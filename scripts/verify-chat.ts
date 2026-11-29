@@ -974,6 +974,20 @@ try {
     await session.click('dialog[open] .chat-model-options button:nth-child(2)');
     await session.wait("document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'", "WWW Mint 전환");
     await verifyReadingColors("WWW Mint");
+    await session.wait(
+      "document.querySelector('.chat-markdown a')?.href==='https://example.com/verification'",
+      "저장 답변의 외부 링크 주소 보존"
+    );
+    const history = JSON.parse(await fs.readFile(path.join(workspace, "fixture-history.json"), "utf8"));
+    const savedAnswer = history["history-a"][0].items
+      .find((item: Data) => item.id === "saved-answer")?.text;
+    if (typeof savedAnswer !== "string" || !savedAnswer) throw Error("저장 답변 원문을 찾을 수 없습니다.");
+    await session.click('.chat-message-actions button[aria-label="답변 복사"]');
+    await session.wait(
+      "navigator.clipboard.readText().then(text=>text===" + JSON.stringify(savedAnswer) + ")",
+      "Markdown 답변 전체를 원문 그대로 클립보드에 복사"
+    );
+    checks.push("저장 답변의 외부 링크 주소와 전체 Markdown 복사 원문 확인");
     await session.click('.chat-code button');
     await session.wait("document.querySelector('.chat-code button')?.textContent.includes('복사됨')", "Markdown 코드 복사 상태 표시");
     await session.click('.chat-message-actions button:last-child');
