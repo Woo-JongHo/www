@@ -1161,12 +1161,6 @@ try {
     await sendInActive();
     await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='medium'", "새 대화 탭에는 이전 모델의 추론 노력 미적용");
     await session.click('dialog[open] > button:last-child');
-    await session.click('[role=tabpanel]:not([hidden]) [data-thread-id="history-b"]');
-    await session.wait("document.querySelector('[role=tabpanel]:not([hidden]) [data-thread-id=history-b]')?.getAttribute('aria-current')==='true'", "새 탭에서 다른 저장 대화 선택");
-    await sendInActive("새 탭에서 수동 모델 설정 없이 전송");
-    await session.wait("document.querySelector('[role=tabpanel]:not([hidden]) [data-testid=working-status]')?.textContent.includes('응답 종료')", "새 탭의 일반 요청 완료");
-    const autoTurn = object((await readTurns()).at(-1)?.params);
-    if (autoTurn.threadId !== "history-b" || "model" in autoTurn || "effort" in autoTurn) throw Error("명시적으로 적용한 설정이 없는 탭의 모델 기본값을 덮어썼습니다.");
     const unavailableModels = path.join(workspace, "fixture-model-list-reject");
     await fs.writeFile(unavailableModels, "reject");
     try {
@@ -1175,6 +1169,12 @@ try {
     } finally {
       await fs.rm(unavailableModels);
     }
+    await session.click('[role=tabpanel]:not([hidden]) [data-thread-id="history-b"]');
+    await session.wait("document.querySelector('[role=tabpanel]:not([hidden]) [data-thread-id=history-b]')?.getAttribute('aria-current')==='true'", "새 탭에서 다른 저장 대화 선택");
+    await sendInActive("새 탭에서 수동 모델 설정 없이 전송");
+    await session.wait("document.querySelector('[role=tabpanel]:not([hidden]) [data-testid=working-status]')?.textContent.includes('응답 종료')", "새 탭의 일반 요청 완료");
+    const autoTurn = object((await readTurns()).at(-1)?.params);
+    if (autoTurn.threadId !== "history-b" || "model" in autoTurn || "effort" in autoTurn) throw Error("명시적으로 적용한 설정이 없는 탭의 모델 기본값을 덮어썼습니다.");
     await session.click('[role=tablist] .session-tab-item:first-child [role=tab]');
     await sendInActive();
     await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='low'", "첫 탭으로 돌아오면 선택한 모델의 추론 노력 유지");
