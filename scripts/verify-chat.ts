@@ -1155,6 +1155,9 @@ try {
     await measure('short');
     await session.click('[data-thread-id="history-a"]');
     await session.wait("document.querySelectorAll('.command-card').length>=65", '성능 최대 보관 출력·완료 카드 60개 복원');
+    if (await session.evaluate("document.querySelectorAll('.panel[hidden] .pbody .entry').length") !== 0) {
+      throw Error("숨긴 상세 모니터가 저장 이력의 이벤트 행을 렌더링했습니다.");
+    }
     await measure('long-idle');
     const scrollStart=await session.evaluate(`(() => {
       const node=document.querySelector('.transcript');node.scrollTop=0;
@@ -1195,7 +1198,20 @@ try {
       return {calls,units,mutations};
     })()`);
     metrics.push({label:"stream-command-serialization",...object(serialization)});
-    await session.screenshot('performance');await session.terminate();session=null;
+    await session.screenshot('performance');
+    await session.click('[data-testid="monitoring-nav"]');
+    await session.click('[data-testid=activity-panel]:not([hidden]) .na-nav button:last-child');
+    await session.wait(
+      "Array.from(document.querySelectorAll('.panel:not([hidden]) .pbody .entry')).some(row=>row.textContent.includes('item/commandExecution/outputDelta'))",
+      "상세에서 최신 명령 출력 이벤트 표시"
+    );
+    await session.click('.panel button[aria-label="상세 모니터 닫기"]');
+    await session.wait(
+      "document.querySelector('.panel').hidden && !document.querySelector('.panel .pbody .entry')",
+      "상세를 닫으면 이벤트 행을 제거"
+    );
+    await session.terminate();
+    session = null;
     await fs.writeFile(path.join(directory,'performance.json'),JSON.stringify({metrics,checks,build:JSON.parse(await fs.readFile(path.join(root,'dist/build-info.json'),'utf8')),limitations:['합성 input→다음 frame 근사이며 OS 키보드/IME·React commit 측정과 다름','현재 fixture 실행 상태의 출력 빈도에 한정','최대 사건 2000개 경계는 별도 projection 집중검사']},null,2));
     console.log(JSON.stringify({evidence:directory,metrics}));return;
   }
