@@ -655,8 +655,21 @@ try {
     return;
   }
   if (process.argv.includes("--renderer-timing-only")) {
+    const awaitingTiming = (phase: string, status: string, nextPhase: string) => `(async () => {
+      const events = await window.www.events(await window.www.workspace());
+      const timings = events.filter(e => !e.historical && e.method === 'diagnostics/timing');
+      const boundary = timings.find(e => e.params.phase === ${JSON.stringify(phase)} && e.params.status === ${JSON.stringify(status)});
+      return !!boundary && !timings.some(e => e.params.traceId === boundary.params.traceId
+        && e.params.phase === ${JSON.stringify(nextPhase)} && e.params.status === 'completed');
+    })()`;
     await session.input("프레임 계측 확인");
     await session.click('[data-testid="send-button"]');
+    await session.wait(awaitingTiming("turn/start", "started", "turn/start"), "접수 전에는 Native 요청 시작만 확인됨");
+    await pause(200);
+    await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
+    await session.wait(awaitingTiming("turn/start", "completed", "first-native"), "접수 후에도 첫 Native 내용 대기 구간을 구분");
+    await pause(200);
+    await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
     const timingSummary = `(async () => {
       const events = await window.www.events(await window.www.workspace());
       const timings = events.filter(e => !e.historical && e.method === 'diagnostics/timing');
@@ -665,16 +678,22 @@ try {
       const trace = timings.filter(e => e.params.traceId === first.params.traceId);
       if (!trace.some(e => e.params.phase === 'request' && e.params.status === 'completed')) return null;
       if (!events.some(e => e.seq >= first.seq && e.method === 'turn/completed' && e.params?.threadId === first.params.threadId)) return null;
+      const rpc = trace.filter(e => e.params.phase === 'turn/start');
+      const sent = rpc.find(e => e.params.status === 'started');
+      const accepted = rpc.find(e => e.params.status === 'completed');
+      if (!sent || !accepted) return null;
       const expected = trace.map(e => e.seq);
       const details = performance.getEntriesByName('www:renderer-commit-frame').map(e => e.detail);
       const actual = details.filter(e => e.traceId === first.params.traceId).map(e => e.seq);
-      return { expected, actual };
+      return { expected, actual, waitForAcceptanceMs: accepted.params.elapsedMs - sent.params.elapsedMs,
+        waitForNativeContentMs: first.params.elapsedMs - accepted.params.elapsedMs };
     })()`;
     await session.wait(`(async () => {
       const summary = await ${timingSummary};
-      return summary && summary.expected.length > 1 && summary.expected.length === summary.actual.length
+      return summary && summary.waitForAcceptanceMs >= 150 && summary.waitForNativeContentMs >= 150
+        && summary.expected.length > 1 && summary.expected.length === summary.actual.length
         && summary.expected.every((seq, i) => seq === summary.actual[i]);
-    })()`, "새 대화의 모든 timing 사건이 같은 순서로 프레임에 한 번씩 연결됨");
+    })()`, "두 대기 구간을 구분하고 timing 사건이 프레임에 순서대로 한 번씩 연결됨");
     const summary = await session.evaluate(timingSummary);
     await fs.writeFile(path.join(directory, "renderer-timing.json"), JSON.stringify(summary));
     console.log(JSON.stringify({ evidence: directory, summary }));

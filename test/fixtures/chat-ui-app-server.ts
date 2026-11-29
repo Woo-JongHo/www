@@ -175,6 +175,14 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     const turnId = "live-" + Date.now() + "-" + ++turnCounter;
     pending = { threadId, turnId, prompt };
+    if (prompt === "프레임 계측 확인") {
+      releaseAfter("fixture-timing-accept", () => {
+        result(message.id, { turn: { id: turnId } });
+        notify("turn/started", { threadId, turn: { id: turnId } });
+        releaseAfter("fixture-timing-first-native", () => finish());
+      });
+      continue;
+    }
     if (prompt === "사이드바 두 번째 요청 확인") await new Promise((resolve) => setTimeout(resolve, 450));
     const startedBeforeResponse = prompt === "스트리밍 이력 절단 중단 확인";
     if (startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
