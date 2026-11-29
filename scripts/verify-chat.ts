@@ -1162,7 +1162,7 @@ try {
       window.__wwwBenchScroll={intervals,active:true,start:node.scrollTop};
       const step=now=>{if(!window.__wwwBenchScroll.active)return;intervals.push(now-last);last=now;requestAnimationFrame(step);};
       requestAnimationFrame(step);
-      return {x:Math.floor(r.x+r.width/2),y:Math.floor(r.y+r.height/2),max:node.scrollHeight-node.clientHeight};
+      return {x:Math.floor(r.right-3),y:Math.floor(r.top+3)};
     })()`);
     for(let n=0;n<12;n++){
       await session.command('Input.dispatchMouseEvent',{type:'mouseWheel',x:object(scrollStart).x,y:object(scrollStart).y,deltaX:0,deltaY:120});
@@ -1173,8 +1173,8 @@ try {
       const node=document.querySelector('.transcript');const intervals=state.intervals.slice(1).sort((a,b)=>a-b);
       return {samples:intervals.length,scrolled:node.scrollTop-state.start,p95:intervals[Math.ceil(intervals.length*.95)-1],max:intervals.at(-1)};
     })()`);
-    if(Number(object(scroll).scrolled)<=0||Number(object(scroll).samples)<10)throw Error('휠 스크롤 프레임이 확인되지 않았습니다.');
     metrics.push({label:'scroll-long-idle',...object(scroll)});
+    if(Number(object(scroll).scrolled)<=0||Number(object(scroll).samples)<10)throw Error('휠 스크롤 프레임이 확인되지 않았습니다: '+JSON.stringify(scroll));
     await session.input('성능 스트리밍 중단 확인');
     await session.click('[data-testid="send-button"]');
     await session.wait("document.querySelector('[data-testid=\"interrupt-button\"]')", '성능 실행 중 상태');
@@ -1386,6 +1386,10 @@ try {
     const mixedCard = '[data-verify-output68="mixed"]';
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); const p=c.querySelector('pre'); const m=c.querySelector('.cmdline'); return c.innerText.includes('종료 코드 42') && c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && p.clientHeight<p.scrollHeight && m.clientHeight<m.scrollHeight; })()`, '긴 실패 명령과 한 줄 길이가 긴 출력의 미리보기 높이 제한');
     await session.wait(`(() => { const p=document.querySelector('${mixedCard} pre'); return p.querySelector('.syntax-option').textContent.includes('at convert') && p.querySelector('.syntax-number').textContent==='42' && p.querySelector('.syntax-key') && p.textContent.includes('&amp;') && !p.querySelector('img,script') && !window.__commandOutputExecuted; })()`, '혼합 로그 스택·JSON·HTML 강조 및 활성 HTML 부재');
+    await session.wait(
+      `document.querySelector('${mixedCard} pre').textContent.length===2048 && document.querySelector('${mixedCard}').innerText.includes('긴 출력의 앞부분만 표시')`,
+      "접힌 장문은 미리보기 길이를 제한하고 전체 열기 안내 표시"
+    );
     await toggleShortcut(mixedCard + ' .cmdline');
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='true' && getComputedStyle(c.querySelector('pre')).maxHeight==='none'; })()`, 'Ctrl+T는 명령과 출력을 함께 펼침');
     await activateByKey(mixedCard + ' button[aria-pressed]', '혼합 원문 전환 Enter');
