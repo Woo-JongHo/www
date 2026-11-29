@@ -1539,7 +1539,16 @@ try {
   await session.wait("document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('최근 통신 경고') && document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('Native 연결됨') && !document.querySelector('.status')?.innerText.includes('연결 error')", "잘못된 JSON 경고와 살아 있는 연결·명령 스트리밍 구분");
   checks.push("요청 클릭→실시간 카드 관측 " + (Date.now() - started) + "ms (수신→반영 지연과 별개)");
   await session.wait("document.querySelector('.new-content') && document.querySelector('.transcript').scrollTop<2", "실시간 사건 중 과거 읽기 위치 유지");
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.innerText.includes('printf live') && card.classList.contains('item-failed') && card.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='true' && card.querySelector('[data-testid=\"command-preview\"]')?.textContent.startsWith('    실시간 출력 1'))", "실패 종료 후 앞 10줄과 보관 출력 펼침");
+  const liveCommandCard = "Array.from(document.querySelectorAll('.command-card')).find(card=>card.querySelector('.cmdline')?.textContent==='printf live')";
+  await session.wait(
+    `(()=>{ const card=${liveCommandCard}; const preview=card?.querySelector('[data-testid="command-preview"]')?.textContent; return card?.classList.contains('item-failed') && card.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='false' && preview?.startsWith('    실시간 출력 1') && preview?.endsWith('    실시간 출력 10'); })()`,
+    "실패 종료 후 접힌 카드의 앞 10줄 표시"
+  );
+  await session.evaluate(`(${liveCommandCard})?.querySelector('[aria-expanded]')?.click()`);
+  await session.wait(
+    `(()=>{ const card=${liveCommandCard}; return card?.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='true' && card.querySelector('[data-testid="command-preview"]')?.textContent.endsWith('    실시간 출력 11'); })()`,
+    "사용자가 펼치면 보관한 11줄 전체 표시"
+  );
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "실시간 카드 턴 종료");
   await session.toggleMonitor();
   await session.wait(panelState(true, false), "실시간 관측 뒤 상세 닫기와 기본 사이드바 복원");
@@ -1580,7 +1589,7 @@ try {
   await verifyNativeBoundaries(session);
   await session.input("중단 확인");
   await session.click('[data-testid="send-button"]');
-  await session.wait("Array.from(document.querySelectorAll('[data-testid=\"user-request\"]')).at(-1)?.textContent.startsWith('중단 확인') && document.querySelector('[data-testid=\"interrupt-button\"]')", "현재 중단 요청의 실행 중 중단 버튼");
+  await session.wait("Array.from(document.querySelectorAll('[data-testid=\"user-request\"]')).at(-1)?.querySelector(':scope > div')?.textContent==='중단 확인' && document.querySelector('[data-testid=\"interrupt-button\"]')", "현재 중단 요청의 실행 중 중단 버튼");
   await session.click('[data-testid="interrupt-button"]');
   await session.wait("document.querySelector('.status')?.innerText.includes('중단 확인')", "중단 최종 결과 확인");
   await session.wait("document.querySelector('[data-testid=\"result-summary\"]')?.innerText.includes('중단됨')", "중단 결과 요약");
