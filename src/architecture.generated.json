@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "968d1460f8edd6ee73b34b4253d0b6af93c7da7d4a9ecf0feb4fc4d95099cead",
+  "digest"       : "7f28ff15ed3c174d1ba1b036eb4beea17932392047b5c1db9af08b2024e82b51",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -631,8 +631,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · dashboard-view",
       "line"       : 1,
-      "lines"      : 193,
-      "digest"     : "cb288fdc18e7232d0b5d37ff946bd92bda66c1a4dc839911262b866415e64147",
+      "lines"      : 195,
+      "digest"     : "827b99cca547f9531d97a3b226cbc296fd762b3e92d8e1eb927e5d08721b8c9a",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -642,8 +642,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 386,
-      "digest"     : "e878aa357ef04201c4d312de2cb8e8d16459010b048268fba88014415b5daf4a",
+      "lines"      : 398,
+      "digest"     : "031ac4607d18610f70da00c4ab31b68e01b34f2b5d1aee426406795f7a07b8d6",
       "structureId": "arch.native.projects"
     },
     {
@@ -961,8 +961,8 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 332,
-      "digest"     : "396e0878e29e03c31ba5956a1328b23386c3f484b1f411b64da7cd44932159c7",
+      "lines"      : 333,
+      "digest"     : "902b9a273ee5685cb2f6051f9c5ac48eebfaae219383115c76e6387309706377",
       "structureId": "arch.native.protocol"
     },
     {
@@ -7300,7 +7300,7 @@
         "line": 2
       }
     ],
-    "digest": "1c1e2a4e6e63c8f235829c08b5ff60fa226a0315c992e9e7a9d4b31eb1c57e08",
+    "digest": "714185f62676e1d7e4fde21d5469e762269f308cd9991bf5060ee2e2311de0fa",
     "statecharts": {
       "models": [
         {

@@ -262,7 +262,7 @@ function collapseWorktrees(snapshots: DashboardProjectSnapshot[], group: Dashboa
   }
 }
 
-async function readDashboardGitHubIssues(root: string): Promise<DashboardGitHubIssues> {
+async function readDashboardGitHubIssues(root: string, board: DashboardProjectSnapshot[]): Promise<DashboardGitHubIssues> {
   const readJson = async (...parts: string[]): Promise<unknown> => {
     const limit = 64 * 1024;
     const bytes = await readBytes(root, join(root, ...parts), { bytes: limit }, limit);
@@ -278,8 +278,18 @@ async function readDashboardGitHubIssues(root: string): Promise<DashboardGitHubI
     const base = { repository, links, checkedAt: snapshot.checkedAt };
     if (snapshot.status === "failed") return { ...base, status: "failed" };
     const open = snapshot.issues.filter(issue => issue.state === "open");
-    const linked = new Set(links.map(link => link.number));
-    return { ...base, status: "available", open: open.length, unlinkedOpen: open.filter(issue => !linked.has(issue.number)).length };
+    const linked = new Map(links.map(link => [link.number, link.workId]));
+    const workIds = new Set(board.flatMap(project => project.cards.map(card => card.id.toLowerCase())));
+    const missingWork = open.filter(({ number }) => {
+      const workId = linked.get(number);
+      return workId !== undefined && !workIds.has(workId);
+    }).length;
+    const incomplete = board.some(project => project.coverage === "partial" || project.coverage === "failed");
+    return {
+      ...base, status: "available", open: open.length,
+      unlinkedOpen: open.filter(issue => !linked.has(issue.number)).length,
+      missingWorkOpen: missingWork && incomplete ? null : missingWork,
+    };
   } catch (error) {
     return { repository, links, status: code(error) === "ENOENT" ? "missing" : "invalid" };
   }
@@ -300,7 +310,9 @@ export async function readDashboard(projects: readonly DashboardProject[]): Prom
   for (const assess of assessments) await assess();
   collapseWorktrees(snapshots, await group);
   const www = projects.slice(0, DASHBOARD_LIMITS.projects).find(project => project.kind === "www" && project.key === "www");
-  const githubIssues = www && await readDashboardGitHubIssues(www.path);
+  const githubIssues = www && await readDashboardGitHubIssues(
+    www.path, snapshots.filter(({ project, canonicalKey }) => (canonicalKey ?? project.key) === www.key),
+  );
   return { capturedAt: new Date().toISOString(), projects: snapshots, ...(githubIssues && { githubIssues }) };
 }
 

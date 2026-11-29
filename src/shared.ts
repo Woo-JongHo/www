@@ -73,6 +73,7 @@ export interface DashboardGitHubIssues {
   checkedAt?: string;
   open?: number;
   unlinkedOpen?: number;
+  missingWorkOpen?: number | null;
 }
 export interface DashboardSnapshot {
   capturedAt: string; projects: DashboardProjectSnapshot[]; githubIssues?: DashboardGitHubIssues;
