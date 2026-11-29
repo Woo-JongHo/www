@@ -380,7 +380,7 @@ function LineIcon({ kind }: { kind: "folder" | "star" | "refresh" | "chat" | "ma
 interface SessionCloseState { allowed: boolean; reason?: string }
 
 const goalStatusLabels: Record<NativeGoalStatus, string> = {
-  active: "활성", paused: "일시정지", blocked: "차단", usageLimited: "사용량 제한", budgetLimited: "예산 제한", complete: "완료",
+  active: "활성", paused: "일시정지", blocked: "차단", usageLimited: "사용량 제한", budgetLimited: "예산 제한", complete: "호스트 완료 보고 (조건 미확인)",
 };
 
 const chatThemes = [

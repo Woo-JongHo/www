@@ -1012,6 +1012,19 @@ try {
     await session.click(active + ' [data-thread-id="thread-new"]');
     await session.wait("document.querySelector('[data-thread-id=thread-new]')?.getAttribute('aria-current')==='true'", "기존 목표가 있는 저장 대화 다시 열기");
     await submitGoal("/goal", "활성 · " + objective, "같은 스레드의 호스트 목표 복원");
+    await session.input("목표를 바꾸지 않는 일반 요청");
+    await session.click(active + ' [data-testid="send-button"]');
+    await session.wait(
+      "document.querySelector('.transcript')?.textContent.includes('목표를 바꾸지 않는 일반 요청') && document.querySelector('[data-testid=working-status]')?.textContent.includes('응답 종료')",
+      "목표가 활성인 대화의 일반 턴 종료"
+    );
+    await submitGoal("/goal", "활성 · " + objective, "일반 턴 완료 후에도 활성 목표 유지");
+    const goalStore = path.join(workspace, "fixture-goals.json");
+    await fs.writeFile(goalStore, JSON.stringify({
+      "thread-new": { threadId: "thread-new", objective, status: "complete" },
+    }));
+    await submitGoal("/goal", "호스트 완료 보고 (조건 미확인) · " + objective, "호스트 상태를 앱의 완료 조건 확인과 구분");
+
     await session.click(".session-tab-create");
     await session.wait("document.querySelectorAll('[role=tab]').length===2 && document.querySelector('[role=tablist] .session-tab-item:last-child [role=tab]').getAttribute('aria-selected')==='true'", "별도 대화 탭 준비");
     await submitGoal("/goal", "설정된 대화 목표가 없습니다", "새 탭에는 원래 탭의 목표가 없음");
@@ -1026,7 +1039,8 @@ try {
     } finally { await fs.rm(unsupported); }
     const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
     const mutations = calls.filter(call => call.method === "thread/goal/set" || call.method === "thread/goal/clear").map(call => object(call.params));
-    if (calls.some(call => call.method === "turn/start" || call.method === "turn/steer") || mutations.length !== 5 ||
+    if (calls.filter(call => call.method === "turn/start").length !== 1 ||
+      calls.some(call => call.method === "turn/steer") || mutations.length !== 5 ||
       mutations.some(params => params.origin !== "user" || params.threadId !== "thread-new")) throw Error("목표가 해당 스레드의 직접 지시로만 전달되지 않았습니다.");
     checks.push("목표 명령에서 일반 턴·추가 지시 0회, 현재 스레드의 명시적 목표 변경만 전송");
     await session.terminate();
