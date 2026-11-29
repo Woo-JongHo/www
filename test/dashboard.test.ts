@@ -166,6 +166,22 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
       });
     }
     await expect(readDashboardWork(projects, separate.key, primary.id)).resolves.toMatchObject({ projectKey: separate.key, status: "draft" });
+
+    const maximumRecord = () => {
+      const value = { ...record(), padding: "" };
+      value.padding = "x".repeat(DASHBOARD_LIMITS.fileBytes - Buffer.byteLength(JSON.stringify(value)));
+      return value;
+    };
+    const independent = maximumRecord();
+    await write(separate, "009", independent);
+    const maximumFiles = DASHBOARD_LIMITS.totalBytes / DASHBOARD_LIMITS.fileBytes;
+    for (let index = 0; index < maximumFiles; index++) {
+      await write(linked, `budget-${index}`, maximumRecord());
+    }
+    const independentBoard = (await readDashboard(projects)).projects[2];
+    expect(independentBoard?.coverage).toBe("complete");
+    const visibleIds = independentBoard?.cards.map(({ id }) => id);
+    expect(visibleIds).toContain(independent.id);
   });
 });
 
