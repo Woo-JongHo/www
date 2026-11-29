@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "968d1460f8edd6ee73b34b4253d0b6af93c7da7d4a9ecf0feb4fc4d95099cead",
+  "digest"       : "44bfd73e51f71cb12bdebca586fe93b4804306befbc02b9600cf48e83b1818c0",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -730,8 +730,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 117,
-      "digest"     : "1df3a89937f155ce5b0232c76bec3ea0ebe2764ee780d1d94e61661aca7ed13d",
+      "lines"      : 118,
+      "digest"     : "8a8b103c7f2f6732889a3d6ba803d5e300efb4fa840a1fb1fe4a10f1c74b7415",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -752,8 +752,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-lifecycle",
       "line"       : 1,
-      "lines"      : 203,
-      "digest"     : "7880b2291fd931083c8743e2937ac03f07caf13a011ec7f2d96878906f701ba5",
+      "lines"      : 204,
+      "digest"     : "139c7ff07c96c3b8df716a80e2acf1e95127df6f3cf1f4661f99aa15e6379856",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -786,7 +786,7 @@
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
       "lines"      : 1385,
-      "digest"     : "06ae9dedfc0b16a34e61df649fa86740e3f67d646b316b33e6e7e782b178080a",
+      "digest"     : "64387473ec2f651ccd7efc08e9e14f3e114554e91ef4ceec669d30854d5676b3",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -819,7 +819,7 @@
       "role"       : "제한된 WwwApi 노출",
       "line"       : 1,
       "lines"      : 68,
-      "digest"     : "5c66ef01855d58442163eed7e6bb7d3027e47ee0c1d669d0986b408c5fa713de",
+      "digest"     : "2d22c66285abe4b64abad381bf5490b5c96fb6819892b31c410bcb960bc25b08",
       "structureId": "arch.native.bridge"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1591,
-      "digest"     : "f0e175573e4ecd0d50f5e1ff1aba0f277caa66272ff6e71de26748164b05a5ee",
+      "lines"      : 1642,
+      "digest"     : "6e77a14b34eafba9df8386f505d32d348932a284c86e9c35f743f6c9d03d640a",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -961,8 +961,8 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 332,
-      "digest"     : "396e0878e29e03c31ba5956a1328b23386c3f484b1f411b64da7cd44932159c7",
+      "lines"      : 359,
+      "digest"     : "a66a5f5059e6c48652a1eaedfdacfaccdc3bc52370b497f4c3579a471b19f416",
       "structureId": "arch.native.protocol"
     },
     {
@@ -3380,12 +3380,12 @@
       "id"       : "src/native-session.ts:1709",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
-      "mode"     : "type",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
       "line"     : 28,
       "endLine"  : 28,
-      "statement": "import type { AppEvent, ScopedAppEvent, SelectionRef, WorkspaceSelection, ResourceScope, ResourceSnapshot, RpcId, SideQuestionContext, NativeGoalResult, NativeGoalStatus, NativeSessionSummary, NativeReportJob, WorkReportDocument } from \"./shared\";"
+      "statement": "import { nativeModelOption, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
     },
     {
       "id"       : "src/native-side-question.ts:274",
@@ -3619,7 +3619,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1438",
+      "id"       : "src/renderer.tsx:1454",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3630,7 +3630,7 @@
       "statement": "import { executionResultCounts, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1553",
+      "id"       : "src/renderer.tsx:1569",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3641,7 +3641,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:1754",
+      "id"       : "src/renderer.tsx:1770",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -7300,7 +7300,7 @@
         "line": 2
       }
     ],
-    "digest": "1c1e2a4e6e63c8f235829c08b5ff60fa226a0315c992e9e7a9d4b31eb1c57e08",
+    "digest": "34fc80b2a30c3df56af19851a2cb22193ac5243df693ab182f41d244b169661d",
     "statecharts": {
       "models": [
         {

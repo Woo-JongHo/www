@@ -4,6 +4,7 @@
 import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
+import { nativeModelOption } from "../src/shared";
 import { nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, validateChatImage } from "../src/native-chat";
 import { project } from "../src/projection";
 import { JsonRpcClient } from "../src/rpc";
@@ -19,6 +20,22 @@ test("Native params는 Bypass와 진행 설명을 적용하고 턴 입력과 det
   expect(thread.developerInstructions                     ).toContain("매 도구 호출마다 상투적인 문장을 반복하지"                                                                                    ) ;
   expect(thread.developerInstructions                     ).toContain("결론, 실제로 한 일, 확인한 결과, 남은 문제"                                                                                    ) ;
   expect(nativeTurnStartParams("thread", " 사용자 원문\n")).toEqual  ({ threadId: "thread", input: [{ type: "text", text: " 사용자 원문\n", text_elements: [] }], summary: "detailed" }              ) ;
+});
+
+test("모델 목록에는 호스트가 알린 유효한 effort와 기본값만 전달한다", () => {
+  const legacy = { model: "fixture", displayName: "기본 모델", isDefault: true };
+  expect(nativeModelOption(legacy)).toEqual(legacy);
+  expect(nativeModelOption({ ...legacy, hidden: true })).toBeNull();
+  const supported = [
+    { reasoningEffort: "high", description: "높음" },
+    { reasoningEffort: "high", description: "중복" },
+    { reasoningEffort: 1      , description: "잘못된 값" },
+  ];
+
+  const option = { ...legacy, reasoningEfforts: [{ value: "high", description: "높음" }] };
+  expect(nativeModelOption({ ...legacy, supportedReasoningEfforts: supported, defaultReasoningEffort: "high" }))
+    .toEqual({ ...option, defaultReasoningEffort: "high" });
+  expect(nativeModelOption({ ...legacy, supportedReasoningEfforts: supported, defaultReasoningEffort: "low" })).toEqual(option);
 });
 
 test("Native 이미지 입력은 텍스트와 함께 또는 이미지 단독으로 보낼 수 있다", () => {

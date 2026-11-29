@@ -87,10 +87,26 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   }
   if (message.id === undefined) continue;
   if (message.method === "initialize") result(message.id, { userAgent: "fixture" });
+  else if (message.method === "model/list" && existsSync(join(cwd, "fixture-model-list-reject"))) {
+    send({ jsonrpc: "2.0", id: message.id, error: { code: -32603, message: "합성 모델 목록 조회 실패" } });
+  }
   else if (message.method === "model/list") result(message.id, {
     data: [
-      { model: "fixture", displayName: "기본 모델", isDefault: true },
-      ...(existsSync(join(cwd, "fixture-hide-other-model")) ? [] : [{ model: "fixture-other", displayName: "다른 모델", isDefault: false }])
+      {
+        model: "fixture", displayName: "기본 모델", isDefault: true,
+        ...(existsSync(join(cwd, "fixture-effort-models")) && !existsSync(join(cwd, "fixture-legacy-model"))
+          ? { defaultReasoningEffort: "medium", supportedReasoningEfforts: [{ reasoningEffort: "medium", description: "보통" }] } : {}),
+      },
+      ...(existsSync(join(cwd, "fixture-hide-other-model")) ? [] : [{
+        model: "fixture-other", displayName: "다른 모델", isDefault: false,
+        ...(existsSync(join(cwd, "fixture-effort-models")) ? {
+          defaultReasoningEffort: "low",
+          supportedReasoningEfforts: [
+            { reasoningEffort: "low", description: "낮음" },
+            ...(existsSync(join(cwd, "fixture-low-effort-only")) ? [] : [{ reasoningEffort: "high", description: "높음" }]),
+          ],
+        } : {}),
+      }])
     ],
     nextCursor: null
   });

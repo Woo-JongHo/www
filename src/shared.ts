@@ -207,6 +207,33 @@ export interface NativeModelOption {
   model: string;
   displayName: string;
   isDefault: boolean;
+
+  reasoningEfforts?      : { value: string; description: string }[] ;
+  defaultReasoningEffort?: string                                   ;
+}
+
+export function nativeModelOption(raw: unknown): NativeModelOption | null {
+  if (!raw || typeof raw !== "object" || !("model" in raw) || typeof raw.model !== "string" || !raw.model
+    || !("displayName" in raw) || typeof raw.displayName !== "string" || ("hidden" in raw && raw.hidden === true)) return null;
+  const model: NativeModelOption = { model: raw.model, displayName: raw.displayName, isDefault: "isDefault" in raw && raw.isDefault === true };
+  if (!("supportedReasoningEfforts" in raw) || !Array.isArray(raw.supportedReasoningEfforts)) return model;
+
+  const supported: unknown[] = raw.supportedReasoningEfforts;
+
+  const options = new Map<string, { value: string; description: string }>();
+  for (const option of supported) {
+    if (option && typeof option === "object" && "reasoningEffort" in option && "description" in option
+      && typeof option.reasoningEffort === "string" && option.reasoningEffort.trim()
+      && typeof option.description === "string" && !options.has(option.reasoningEffort)) {
+      options.set(option.reasoningEffort, { value: option.reasoningEffort, description: option.description });
+    }
+  }
+  if (options.size === 0) return model;
+  model.reasoningEfforts = [...options.values()];
+  if ("defaultReasoningEffort" in raw && typeof raw.defaultReasoningEffort === "string" && options.has(raw.defaultReasoningEffort)) {
+    model.defaultReasoningEffort = raw.defaultReasoningEffort;
+  }
+  return model;
 }
 
 export type NativeGoalAction = { operation: "get" | "pause" | "resume" | "clear" } | { operation: "set"; objective: string };
@@ -261,7 +288,7 @@ export interface WwwApi {
   setProjectFavorite(selection: SelectionRef, workspaceKey: string, favorite: boolean): Promise<void>;
   switchProject(selection: SelectionRef, workspaceKey: string): Promise<ConversationSelection>;
   startThread(selection: SelectionRef): Promise<{ threadId: string }>;
-  startTurn(selection: SelectionRef, threadId: string, text: string, model?: string, image?: string): Promise<{ turnId: string }>;
+  startTurn(selection: SelectionRef, threadId: string, text: string, model?: string, image?: string, effort?: string): Promise<{ turnId: string }>;
   listModels(selection: SelectionRef): Promise<NativeModelOption[]>;
   compactThread(selection: SelectionRef, threadId: string): Promise<void>;
   controlGoal(selection: SelectionRef, threadId: string, action: NativeGoalAction): Promise<NativeGoalResult>;

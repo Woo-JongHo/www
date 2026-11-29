@@ -18,7 +18,7 @@ import { SessionApiProvider, useSessionApi } from "./session-api";
 import { SessionTabs } from "./session-tabs";
 import { ChatComposer } from "./chat-composer";
 import { chatStatus, isVerificationCommand } from "./chat-status";
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { executionResultCounts, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from "./projection";
 import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from "./shared";
@@ -388,12 +388,14 @@ const chatThemes = [
   { value: "www-mint", label: "WWW Mint" },
 ] as const;
 
-function ChatOptionPicker<Value extends string>({ heading, theme, options, current, saving = false, onChoose, onCancel }: {
+function ChatOptionPicker<Value extends string>({ heading, theme, options, current, saving = false, children, onChoose, onCancel }: {
   heading: string;
   theme: ChatTheme;
   options: readonly { value: Value; label: string }[];
   current: Value | null;
   saving?: boolean;
+
+  children?: ReactNode;
   onChoose(value: Value): void;
   onCancel(): void;
 }) {
@@ -411,8 +413,48 @@ function ChatOptionPicker<Value extends string>({ heading, theme, options, curre
       {options.map(({ value, label }) => <button type="button" className="secondary" key={value}
         disabled={saving} autoFocus={value === current} aria-pressed={value === current} onClick={() => onChoose(value)}>{label}</button>)}
     </div>
+    {children}
     <button type="button" className="secondary" disabled={saving} onClick={onCancel}>취소</button>
   </dialog>;
+}
+
+type ModelChoice = { model: string; effort?: string };
+
+function ChatModelPicker({ models, current, theme, onApply, onCancel }: {
+  models  : NativeModelOption[] ;
+  current : ModelChoice | null  ;
+  theme   : ChatTheme           ;
+  onApply(choice: ModelChoice): void;
+  onCancel(): void;
+}) {
+  const [model, setModel] = useState(current?.model ?? null);
+  const selected = models.find(option => option.model === model);
+
+  const appliedEffort = current?.effort;
+  const isAppliedEffortUnavailable = current?.model === model && appliedEffort !== undefined
+    && !selected?.reasoningEfforts?.some(option => option.value === appliedEffort);
+  const [effort, setEffort] = useState(() => isAppliedEffortUnavailable ? selected?.defaultReasoningEffort : appliedEffort ?? selected?.defaultReasoningEffort);
+  return <ChatOptionPicker heading="모델 선택" theme={theme} current={model}
+    options={models.map(({ model, displayName }) => ({ value: model, label: displayName }))}
+    onCancel={onCancel} onChoose={(value) => {
+      if (value === model) return;
+      setModel(value);
+      setEffort(models.find(option => option.model === value)?.defaultReasoningEffort);
+    }}>
+    {isAppliedEffortUnavailable && <p className="muted" data-testid="model-effort-stale">현재 적용한 추론 노력 {appliedEffort}을 호스트가 더 이상 지원하지 않습니다. 새 설정을 적용해 주세요.</p>}
+    {selected?.reasoningEfforts?.length
+      ? <label className="chat-effort-setting">추론 노력
+        <select data-testid="model-effort" value={effort ?? ""} onChange={(event) => setEffort(event.target.value || undefined)}>
+          {!selected.defaultReasoningEffort && <option value="">호스트 기본값</option>}
+          {selected.reasoningEfforts.map(({ value, description }) => (
+            <option key={value} value={value} title={description}>{value}{value === selected.defaultReasoningEffort ? " · 기본" : ""}</option>
+          ))}
+        </select>
+      </label>
+      : selected && <p className="muted" data-testid="model-effort-unavailable">이 모델의 추론 노력 옵션을 호스트가 제공하지 않습니다.</p>}
+    <button type="button" className="secondary" data-testid="model-settings-apply" disabled={!selected}
+      onClick={() => { if (selected) onApply({ model: selected.model, effort }); }}>적용</button>
+  </ChatOptionPicker>;
 }
 
 function App({ session, active, initial, theme, themeReady, onThemeChange, onCloseState }: {
@@ -520,8 +562,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const [monitorVisible] = useState(() => window.innerWidth >= 1000);
   const [newContent, setNewContent] = useState(false);
   const [sending, setSending] = useState(false);
-  const [modelPicker, setModelPicker] = useState<{ models: NativeModelOption[]; current: string | null } | null>(null);
-  const modelChoice = useRef<string | undefined>(undefined);
+  const [modelPicker, setModelPicker] = useState<{ models: NativeModelOption[]; current: ModelChoice | null } | null>(null);
+  const modelChoice = useRef<ModelChoice | undefined>(undefined);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [sideQuestion, setSideQuestion] = useState<{ selection: SelectionRef; thread: string; question: string; answer?: string; error?: string } | null>(null);
   const sidePending = useRef<{ selection: SelectionRef; thread: string } | null>(null);
@@ -1053,7 +1095,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       if (!isCurrent()) return;
       const configured = [...transcriptState.current.events].reverse().find(event => event.method === "thread/configured")?.params;
       const configuredModel = configured && typeof configured === "object" && "model" in configured && typeof configured.model === "string" ? configured.model : null;
-      const current = modelChoice.current ?? configuredModel ?? models.find(item => item.isDefault)?.model ?? null;
+      const currentModel = configuredModel ?? models.find(item => item.isDefault)?.model;
+      const current = modelChoice.current ?? (currentModel ? { model: currentModel } : null);
       if (!models.length && current === null) throw new Error("선택할 수 있는 모델이 없습니다.");
       setModelPicker({ models, current });
       setInputNotice("");
@@ -1082,6 +1125,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     if ((input.working && !status.steer) || input.approvals > 0) { setInputNotice(status.reason); return; }
     const steerTarget = status.steer && input.turnId && threadRef.current ? { thread: threadRef.current, turn: input.turnId, message: crypto.randomUUID() } : null;
     const selected = requireSelection();
+    const chosenModel = modelChoice.current;
     const generation = ++sendGeneration.current;
     const currentRequest = () => generation === sendGeneration.current && matchesSelection(selected);
     sendingRef.current = true;
@@ -1101,6 +1145,14 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         if (response.turnId !== steerTarget.turn) throw new Error('추가 지시의 접수 턴이 일치하지 않습니다. 접수 여부 미확인');
         return;
       }
+      if (chosenModel?.effort !== undefined) {
+        const models = await api.listModels(selected);
+        if (!currentRequest()) return;
+        const advertised = models.find(option => option.model === chosenModel.model);
+        if (!advertised?.reasoningEfforts?.some(option => option.value === chosenModel.effort)) {
+          throw new Error("현재 모델 또는 추론 노력을 호스트가 더 이상 지원하지 않습니다. /model에서 설정을 다시 적용해 주세요.");
+        }
+      }
       let id = threadId;
       if (!id) {
         id = (await api.startThread(selected)).threadId;
@@ -1114,7 +1166,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
           if (snapshot && matchesSelection(selected) && (version === resourceVersion.current || !resourceRef.current || snapshot.revision > resourceRef.current.revision || snapshot.durableRevision > resourceRef.current.durableRevision)) acceptResources(snapshot);
         }).catch((failure: unknown) => { if (matchesSelection(selected)) setError(`리소스 복원 실패: ${String(failure)}`); });
       }
-      await api.startTurn(selected, id, text, modelChoice.current, image);
+      await api.startTurn(selected, id, text, chosenModel?.model, image, chosenModel?.effort);
       if (!currentRequest()) return;
       void refreshConversations();
     } catch (failure) {
@@ -1478,9 +1530,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   return <>
     {active && themePickerOpen && <ChatOptionPicker heading="채팅 테마 선택" theme={theme} options={chatThemes} current={theme}
       saving={savingTheme} onCancel={closeThemePicker} onChoose={(selected) => { void selectTheme(selected); }}/>}
-    {active && modelPicker && <ChatOptionPicker heading="모델 선택" theme={theme} current={modelPicker.current}
-      options={modelPicker.models.map(({ model, displayName }) => ({ value: model, label: displayName }))}
-      onCancel={closeModelPicker} onChoose={(model) => { modelChoice.current = model; closeModelPicker(); }}/>}
+    {active && modelPicker && <ChatModelPicker models={modelPicker.models} current={modelPicker.current} theme={theme}
+      onCancel={closeModelPicker} onApply={(choice) => { modelChoice.current = choice; closeModelPicker(); }}/>}
     {projectListOpen && <aside ref={listPanel} onKeyDown={(event) => { if (event.key === "Escape" && view !== "home") closeProjectList(); }} className="sidebar home-sidebar" aria-label="프로젝트 선택"><div className="brand">WWW <small>{appBuildInfo.label}</small></div><div className="home-list-actions">{view !== "home" && <button className="secondary" data-testid="project-list-close" onClick={closeProjectList}>현재 화면으로 돌아가기</button>}<button className="secondary" data-testid="global-dashboard-nav" onClick={() => { setView("home"); setProjectListOpen(true); }}>전체 대시보드</button></div><div className="home-project-heading"><strong>RPA</strong><button className="secondary" aria-label="RPA 프로젝트 추가" onClick={choose} disabled={selectionBlocked || !workspace}>+</button></div><div className="home-project-list">{projects.filter(item => item.path !== dashboard?.projects.find(entry => entry.project.kind === "www")?.project.path).map(item => <div className="home-project-row" key={item.workspaceKey}><button className="secondary grow" data-testid={item.workspaceKey === workspace?.workspaceKey ? "open-current-workspace" : undefined} disabled={selectionBlocked && item.workspaceKey !== workspace?.workspaceKey} onClick={() => openDashboardProject(item.workspaceKey)} title={item.path}>{item.name}</button><button className="icon" aria-label={`${item.name} 즐겨찾기 ${item.favorite ? "해제" : "추가"}`} aria-pressed={item.favorite} onClick={() => { void toggleFavorite(item); }} disabled={favoritePending}>☆</button></div>)}{!projectLoading && projects.filter(item => item.path !== dashboard?.projects.find(entry => entry.project.kind === "www")?.project.path).length === 0 && <p className="muted">등록된 RPA 프로젝트가 없습니다.</p>}</div><button className="secondary home-www" data-testid={dashboard?.projects.find(item => item.project.kind === "www")?.project.path === workspace?.path ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && dashboard?.projects.find(item => item.project.kind === "www")?.project.path !== workspace.path)} onClick={() => openDashboardProject("www")}>WWW</button>{projectError && <p role="alert">{projectError}</p>}<p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p></aside>}
     <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button><button className="icon" aria-label="프로젝트 폴더 선택" onClick={choose} disabled={selectionBlocked || !workspace}><LineIcon kind="folder"/></button></div><div><div className="srow active"><span className="avatar">W</span><span className="name">{workspace?.name ?? "선택 중"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && <span className="nav-hint">실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations(); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations(listCursor); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span></div></aside>
     <section className="dashboard-shell" hidden={view !== "home" && view !== "dashboard"} data-testid={view === "home" ? "view-page" : "target-dashboard"}><DashboardView key={`${workspace?.workspaceKey}:${workspace?.selectionEpoch}`} snapshot={dashboard} loading={dashboardLoading} error={dashboardError || null} projectKey={view === "dashboard" ? targetKey ?? dashboard?.projects.find(item => item.project.path === workspace?.path)?.project.key ?? workspace?.workspaceKey : undefined} onRefresh={() => { void refreshDashboard(); }} onLoadWork={loadDashboardWork}/>{view === "dashboard" && targetKey !== "www" && <p className="dashboard-scope-note">생태계는 현재 WWW 빌드의 구조를 표시합니다. 선택 프로젝트의 자동 분석은 제공하지 않습니다.</p>}</section>
