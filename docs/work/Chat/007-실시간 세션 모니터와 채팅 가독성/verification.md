@@ -1373,3 +1373,12 @@ AC-10의 전체 구현 수용은 보류다. 이번 시행의 전송 상대는 �
 - 검증 중 원문 유지: 확인
 - 출력: stdout 96바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
 - 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 2026-11-29 macOS 모니터·입력 회귀 재확인
+
+대상은 [PR #92](https://github.com/Woo-JongHo/www/pull/92)가 병합된 `main`의 `2188e93c3a24cd36ffb43581947e8b6b777f7b52`이다. Git 트리 `5bc97909838a7736e78aa012966b96cce8247e7d`를 별도 작업 트리에서 그대로 빌드했다.
+
+- AC-11. 실제 macOS Electron에 합성 Native 사건을 주입하고 기본 사이드바에서 WWW Agent와 spec·design·build·diagnose·verify를 확인했다. 상세의 역할 2개와 스킬 6개를 펼쳐 요청·읽기 명령 관측·읽기 완료·관측 없음 표기와 적용 완료의 구분을 확인했다. `node scripts/verify-native-activity.ts --chat007-monitor` 출력 전체가 `scripts/verification/chat007-contract.ts`의 관찰 기댓값과 일치했다. 앞서 실행한 모듈 추적 래퍼는 Electron이 화면 연결 전에 종료 코드 0으로 닫혀 실패했다. 재실행은 화면 계약을 대조했으며 모듈 추적 완료로 기록하지 않는다.
+- AC-05. `bun test/probes/ime-failed-send.ts`에서 기존 macOS 실물 기록의 신뢰된 Enter 1회와 현재 Electron의 합성 입력 회귀 13개를 각각 확인했다. 현재 후보의 합성 Native는 반복 키 입력과 클릭 뒤 요청을 한 건만 받았다. 전송 실패 후 공백과 줄바꿈을 포함한 초안이 원문과 일치했다. 최신 후보에서 새로운 실물 키보드 입력은 시도하지 않았다.
+- `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts --timeout 30000` 집중 검사 410개가 통과했다.
+- AC-10. 이 시도는 macOS 범위의 추가 관찰이다. Windows 실물 입력은 [#28](https://github.com/Woo-JongHo/www/issues/28)에서 추적하며 최종 읽기 전용 Opus 검토가 남아 있다. 기존 원장 상태와 필수 기준은 보존했다. [이슈 #25의 이전 마감 기록](https://github.com/Woo-JongHo/www/issues/25#issuecomment-7118263095)
