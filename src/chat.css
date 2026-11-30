@@ -100,6 +100,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .command-state{font-family:system-ui,sans-serif;color:var(--chat-state-running)}
 .command-card.item-completed .command-state{color:var(--ok)}
 .command-card.item-failed .command-state{color:var(--chat-state-failed)}
+.command-card.item-failed{border-inline-start:3px solid var(--chat-state-failed)}
 .command-card.item-unknown .command-state{color:var(--chat-state-unknown)}
 .command-card .cmdline{white-space:pre;overflow:auto;max-height:140px;tab-size:4;padding:8px 10px;background:var(--bg);border-radius:4px;color:var(--text)}
 .command-path,.command-note{font:11px/1.6 system-ui,sans-serif;color:var(--muted);overflow-wrap:anywhere;margin-top:5px}
@@ -156,12 +157,33 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .chat-code pre,.chat-code code{color:var(--text)}
 .chat-code code{white-space:inherit;overflow-wrap:anywhere}
 .command-card{--syntax-key:var(--info);--syntax-string:var(--accent);--syntax-number:var(--warn);--syntax-literal:var(--chat-steel)}
-.command-card .cmdline,.command-card pre,.command-output pre,.chat-code pre,.files pre{max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.command-output pre,.chat-code pre,.files pre{max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.command-card :is(.cmdline,pre){max-height:none;overflow-wrap:normal;overscroll-behavior-x:contain}
 .command-card[data-expanded="false"] .cmdline{max-height:7rem;overflow:auto}
 .command-card[data-expanded="false"] pre{max-height:14rem;overflow:auto}
 .command-card .cmdline{color:var(--accent)}
 .command-card pre{max-width:100%}
 .chat-code pre{max-width:100%}
+.chat-code.is-shell{
+  background:var(--bg);
+  border-color:color-mix(in srgb,var(--text) 22%,var(--bg));
+}
+.chat-code.is-shell .chat-code-heading{
+  background:var(--raised);
+  font-size:12px;
+  font-weight:600;
+  color:var(--text);
+}
+.chat-code.is-shell .chat-copy{font-size:11px}
+.chat-code.is-shell pre{
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  white-space:pre;
+  overflow-wrap:normal;
+}
+.chat-code.is-shell code{background:transparent;overflow-wrap:normal}
+.chat-code.is-shell pre:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .chat-markdown table{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .chat-working-status{display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 14px;color:var(--accent);font-size:11px;font-weight:600}
 .chat-working-status [aria-hidden=true]{flex:none;color:currentColor}

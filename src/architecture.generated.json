@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "968d1460f8edd6ee73b34b4253d0b6af93c7da7d4a9ecf0feb4fc4d95099cead",
+  "digest"       : "87e13ee9f3ea897dac25c56896e950f7a4649eac2bac0ba7832800037a70b0e2",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -532,8 +532,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-message",
       "line"       : 1,
-      "lines"      : 56,
-      "digest"     : "9114ee81c2eb912ed763f8116d809d003691caa2f6166fb0c882ebb278204c86",
+      "lines"      : 106,
+      "digest"     : "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
       "structureId": "arch.chat.messages.markdown"
     },
     {
@@ -2552,7 +2552,7 @@
       "statement": "import type { chatStatus } from './chat-status';"
     },
     {
-      "id"       : "src/chat-message.tsx:253",
+      "id"       : "src/chat-message.tsx:301",
       "from"     : "src/chat-message.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "runtime",

@@ -23,6 +23,9 @@ const pause              = (ms: number) => new Promise<void>((resolve) => setTim
 
 const reviewOutput = '{"id":"review-readable","provider":"anthropic","model":"opus","verdict":"not_run","readOnly":true,"execution":{"exitCode":1,"error":null},"large":9007199254740993,"path":"' + 'long-path/'.repeat(70) + '","findings":[]}\n';
 const mixedCommand = Array.from({ length: 20 }, () => "printf mixed").join("\n");
+const bashCommand = "git status --short\n    git log --oneline -1\nprintf '%s\\n' " + "x".repeat(1000);
+const promptCommand = "git status --short\r\n7z l archive.zip\r\necho `date`";
+const promptParagraph = "dev@workstation MINGW64 ~/www\r\n$ " + promptCommand.replaceAll("\r\n", "\r\n$ ");
 const mixedOutput = [
   '[ERROR] 변환 실패 {"code":42}',
   '    at convert (test.ts:9:2)',
@@ -72,7 +75,11 @@ async function seedHistory() {
       },
       {
         id: "saved-answer", type: "agentMessage",
-        phase: "final_answer", text: answer
+        phase: "final_answer", text: process.argv.includes("--bash-reading-only")
+          ? answer + "\n\n### 셸 명령\n\n```bash\n" + bashCommand + "\n```\n\n" +
+            promptParagraph +
+            "\n\n문장 속 `git status`는 인라인 코드로 읽습니다.\n\n$ 100.00은 비용입니다.\n\n$ git is a version control system.\n$ cat is a pet."
+          : answer
       }
     ] }],
     "history-b": [{ id: "saved-turn-b", status: "completed", items: [{ id: "b-answer", type: "agentMessage", text: "두 번째 저장 대화" }] }]
@@ -561,6 +568,45 @@ async function verifyChat() {
 try {
   if (!nativeProbe) await seedHistory();
   session = await start(1);
+  if (process.argv.includes("--bash-reading-only")) {
+    await session.command("Emulation.setDeviceMetricsOverride", { width: 860, height: 680, deviceScaleFactor: 1, mobile: false });
+    await session.click('[data-thread-id="history-a"]');
+    const shell = ".agent .chat-code.is-shell";
+    await session.wait(`document.querySelectorAll('${shell}').length===2`, "Bash 코드 블록과 셸 프롬프트 문단 구분");
+    await session.wait(`(() => {
+      const blocks = Array.from(document.querySelectorAll('${shell}'));
+      const pre = blocks[0].querySelector('pre');
+      const start = pre.scrollLeft;
+      pre.scrollLeft = 64;
+      const moved = pre.scrollLeft > start;
+      pre.scrollLeft = start;
+      return blocks[0].querySelector('.chat-code-heading span').textContent === 'Bash'
+        && blocks[1].querySelector('.chat-code-heading span').textContent === 'Git Bash'
+        && blocks[1].querySelector('pre').textContent === ${JSON.stringify(promptParagraph)}
+        && [...document.querySelectorAll('.chat-markdown p code')].some(code => code.textContent === 'git status')
+        && [...document.querySelectorAll('.chat-markdown p')].some(p => p.textContent === '$ 100.00은 비용입니다.')
+        && [...document.querySelectorAll('.chat-markdown p')].some(p => p.textContent === ${JSON.stringify("$ git is a version control system.\n$ cat is a pet.")})
+        && moved && pre.scrollWidth > pre.clientWidth && innerWidth === 860
+        && document.documentElement.scrollWidth === innerWidth
+        && document.querySelector('.compose').getBoundingClientRect().bottom < innerHeight;
+    })()`, "명령 라벨, 일반 문장과 인라인 코드 보존, 860px 셸 내부 스크롤");
+    for (const [index, expected] of [bashCommand, promptCommand].entries()) {
+      await session.evaluate(`document.querySelectorAll('${shell}')[${index}].querySelector('.chat-copy').focus()`);
+      await session.command("Input.dispatchKeyEvent", {
+        type: "keyDown", key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r",
+        windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13,
+      });
+      await session.command("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+      await session.wait("navigator.clipboard.readText().then(text=>text===" + JSON.stringify(expected) + ")", "키보드로 명령을 복사하고 원문 대조");
+    }
+    await session.screenshot("bash-reading-860");
+    const summary = { result: "passed", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    await session.terminate();
+    session = null;
+    console.log(JSON.stringify(summary));
+    return;
+  }
   if (process.argv.includes("--compose-note-only")) {
     const input = '[data-testid="prompt-input"]';
     const note = ".chat-compose-note";
@@ -1365,9 +1411,9 @@ try {
   await toggleShortcut(reviewCard + ' pre');
   await session.wait(`document.querySelector(${JSON.stringify(savedCard)}).querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && document.querySelector('${reviewCard} [aria-expanded]').getAttribute('aria-expanded')==='false'`, '각 카드 Ctrl+T 접힘 독립 유지');
   await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); return c?.innerText.includes('실행 종료') && c.innerText.includes('종료 코드 0') && c.innerText.includes('미실행') && c.innerText.includes('보고값') && c.querySelector('[data-testid="command-preview"]').textContent.includes('\\n  "id": "review-readable"'); })()`, "종료 코드 0과 검토 미실행 분리·JSON 2칸 정렬");
-  await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const key=c.querySelector('.syntax-key'); const string=c.querySelector('pre .syntax-string'); const number=c.querySelector('pre .syntax-number'); const literal=c.querySelector('pre .syntax-literal'); return [key,string,number,literal].every(Boolean) && new Set([key,string,number,literal].map(n=>getComputedStyle(n).color)).size===4 && c.querySelector('.cmdline .syntax-option') && c.querySelector('.cmdline').scrollWidth<=c.querySelector('.cmdline').clientWidth+1; })()`, "실제 JSON 4종 색상·셸 옵션 강조·명령 줄바꿈");
+  await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const key=c.querySelector('.syntax-key'); const string=c.querySelector('pre .syntax-string'); const number=c.querySelector('pre .syntax-number'); const literal=c.querySelector('pre .syntax-literal'); return [key,string,number,literal].every(Boolean) && new Set([key,string,number,literal].map(n=>getComputedStyle(n).color)).size===4 && c.querySelector('.cmdline .syntax-option') && c.querySelector('.cmdline').scrollWidth>c.querySelector('.cmdline').clientWidth; })()`, "실제 JSON 4종 색상·셸 옵션 강조·명령 내부 가로 스크롤");
   await activateByKey(reviewCard + ' [aria-expanded]', '출력 펼침 Enter');
-  await session.wait(`document.querySelector('${reviewCard} pre').textContent.includes('9007199254740993') && document.querySelector('${reviewCard} pre').scrollWidth<=document.querySelector('${reviewCard} pre').clientWidth+1`, "정렬된 전체 출력의 큰 정수 보존·긴 줄 줄바꿈");
+  await session.wait(`document.querySelector('${reviewCard} pre').textContent.includes('9007199254740993') && document.querySelector('${reviewCard} pre').scrollWidth>document.querySelector('${reviewCard} pre').clientWidth`, "정렬된 전체 출력의 큰 정수 보존·긴 줄 내부 스크롤");
   await session.evaluate(`document.querySelector('${reviewCard}').scrollIntoView({block:'start'})`);
   await session.screenshot('command-json-formatted');
   await session.evaluate(`document.querySelector('${reviewCard} button[aria-pressed]').focus()`);
@@ -1384,7 +1430,7 @@ try {
   if (process.argv.includes("--command-cards")) {
     await session.evaluate("Array.from(document.querySelectorAll('.command-card')).find(c=>c.querySelector('.cmdline').textContent.startsWith('printf mixed')).dataset.verifyOutput68='mixed'");
     const mixedCard = '[data-verify-output68="mixed"]';
-    await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); const p=c.querySelector('pre'); const m=c.querySelector('.cmdline'); return c.innerText.includes('종료 코드 42') && c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && p.clientHeight<p.scrollHeight && m.clientHeight<m.scrollHeight; })()`, '긴 실패 명령과 한 줄 길이가 긴 출력의 미리보기 높이 제한');
+    await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); const p=c.querySelector('pre'); const m=c.querySelector('.cmdline'); return c.innerText.includes('종료 코드 42') && c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && p.clientWidth<p.scrollWidth && m.clientHeight<m.scrollHeight; })()`, '여러 줄 명령의 높이 제한과 긴 오류 줄 내부 가로 스크롤');
     await session.wait(`(() => { const p=document.querySelector('${mixedCard} pre'); return p.querySelector('.syntax-option').textContent.includes('at convert') && p.querySelector('.syntax-number').textContent==='42' && p.querySelector('.syntax-key') && p.textContent.includes('&amp;') && !p.querySelector('img,script') && !window.__commandOutputExecuted; })()`, '혼합 로그 스택·JSON·HTML 강조 및 활성 HTML 부재');
     await toggleShortcut(mixedCard + ' .cmdline');
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='true' && getComputedStyle(c.querySelector('pre')).maxHeight==='none'; })()`, 'Ctrl+T는 명령과 출력을 함께 펼침');
@@ -1418,7 +1464,7 @@ try {
     if (object(measurement.viewport).width !== width || object(measurement.viewport).height !== height || !Array.isArray(measurement.failures) || measurement.failures.length) throw Error("창 치수 검증 실패: " + JSON.stringify(measurement));
     checks.push(`창 ${width}x${height} 전체 넘침·프레임 가시 범위·본문 세로 이동·코드/긴 표 가로 이동`);
     await session.wait("(() => { const t=document.querySelector('.transcript'); const input=document.querySelector('.compose'); return t.clientHeight>0 && t.getBoundingClientRect().bottom<=input.getBoundingClientRect().top+1 && input.getBoundingClientRect().bottom<window.innerHeight && document.documentElement.scrollWidth<=window.innerWidth; })()", `창 폭 ${width}에서 본문·입력 접근`);
-    await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const t=document.querySelector('.transcript'); return c.getBoundingClientRect().width<=t.clientWidth && c.querySelector('.cmdline').scrollWidth<=c.querySelector('.cmdline').clientWidth+1 && document.documentElement.scrollWidth<=innerWidth; })()`, `창 ${width} 명령 카드 가로 넘침 격리`);
+    await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const t=document.querySelector('.transcript'); const command=c.querySelector('.cmdline'); const before=command.scrollLeft; command.scrollLeft=64; const moved=command.scrollLeft>before; command.scrollLeft=before; return c.getBoundingClientRect().width<=t.clientWidth && moved && document.documentElement.scrollWidth<=innerWidth; })()`, `창 ${width} 명령 카드 가로 넘침 격리`);
     await session.screenshot(height === 900 ? `chat-width-${width}` : `chat-viewport-${width}x${height}`);
   }
   if (process.argv.includes('--command-cards')) {
