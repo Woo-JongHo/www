@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "41fb7894ea4c0e07bbc72d10ae41c6a2ae72ff4051306e16f4ea5dc25772fc6b",
+  "digest"       : "f2e9665124374930f2ab99ba688cd50937e838f2c08494cd32cdee32d4dfadb2",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 749,
-      "digest"     : "329e076a4c5ceb109b80f081c6fd76d27b5f021eea9779bbca5d5ba4bca314a7",
+      "lines"      : 751,
+      "digest"     : "b5c58d1f71857de9e3d98a5c67cb0823d56f4172b01696227a51f112bd0510a4",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -1386,7 +1386,7 @@
       "statement": "import { checkSourcePolicy } from \"../source-policy.ts\";"
     },
     {
-      "id"       : "scripts/workflow/evidence.ts:281",
+      "id"       : "scripts/workflow/evidence.ts:307",
       "from"     : "scripts/workflow/evidence.ts",
       "to"       : "scripts/workflow/timing.ts",
       "mode"     : "runtime",
@@ -4193,7 +4193,7 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 605,
+      "line"     : 607,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "59463fc3f302604c7911d0d7cad7095ed84503b07b3ecd9d2424746e5cc66abf",
+    "digest": "520b7560cd134f1ebdb7e4ede4e966d43245ddfa4ca7b06469362cf7b4db833e",
     "statecharts": {
       "models": [
         {
@@ -7544,7 +7544,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "e876ea29d7d232091c46f08a9fd53582cf059334b2ddff985307e40a6374970b",
+      "sourceDigest": "27e38b64c7e81e675ae221509a2ff4429dfcc33c81c9a831744910754a55f9d5",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7556,7 +7556,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "329e076a4c5ceb109b80f081c6fd76d27b5f021eea9779bbca5d5ba4bca314a7"
+          "digest": "b5c58d1f71857de9e3d98a5c67cb0823d56f4172b01696227a51f112bd0510a4"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -7846,7 +7846,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "e876ea29d7d232091c46f08a9fd53582cf059334b2ddff985307e40a6374970b",
+    "sourceDigest": "27e38b64c7e81e675ae221509a2ff4429dfcc33c81c9a831744910754a55f9d5",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -7858,7 +7858,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "329e076a4c5ceb109b80f081c6fd76d27b5f021eea9779bbca5d5ba4bca314a7"
+        "digest": "b5c58d1f71857de9e3d98a5c67cb0823d56f4172b01696227a51f112bd0510a4"
       },
       {
         "file": "scripts/workflow/review.ts",

@@ -2,7 +2,7 @@
  * @architecture arch.development.evidence.verification
  * @implements RESP-DEVELOPMENT-EVIDENCE-VERIFICATION
  */
-import { monitorContract, monitorCriterion, monitorInputs, monitorSourceInputs, validMonitorTrace, type MonitorTrace } from "../verification/chat007-contract.ts";
+import { monitorContract, monitorCriterion, previousMonitorCriterion, monitorInputs, monitorSourceInputs, validMonitorTrace, type MonitorTrace } from "../verification/chat007-contract.ts";
 import { observeTimedChild, timedPhase, timingEvent } from "./timing.ts";
 import { createHash, randomUUID }    from "node:crypto";
 import { spawn, execFile }           from "node:child_process";
@@ -318,14 +318,13 @@ function redactArgument(value: string) {
     .replace(/((?:password|secret|token|api[-_]?key)\s*[=:]\s*)[^\s,;]+/gi, "$1[REDACTED]");
 }
 
-function monitorInvocation(record: unknown, command: unknown, args: unknown, ids: unknown) {
+function monitorInvocation(record: unknown, command: unknown, args: unknown, ids: unknown, description = monitorCriterion) {
   if (!object(record) || record.id !== monitorContract.workId || command !== "bun" || JSON.stringify(args) !== JSON.stringify([monitorContract.verifier]) || JSON.stringify(ids) !== '["AC-11"]') return false;
   const criterion = criterionDefinitions(record).find(item => item.id === monitorContract.criterion);
-  return criterion?.required && criterion.description === monitorCriterion && JSON.stringify(criterion.requirementRefs) === '["docs/specs/chat.md#chat-activity-01"]';
+  return criterion?.required && criterion.description === description && JSON.stringify(criterion.requirementRefs) === '["docs/specs/chat.md#chat-activity-01"]';
 }
 
-function observedMonitorOutput(output: OutputSummary | undefined, scripts?: MonitorTrace) {
-  const values = monitorContract.observations;
+function observedMonitorOutput(output: OutputSummary | undefined, scripts?: MonitorTrace, values = monitorContract.observations) {
   const line = JSON.stringify(scripts ? { values, scripts } : values) + "\n";
   return output?.digest === digest(line) && output.bytes === Buffer.byteLength(line) && output.truncated === false;
 }
@@ -463,9 +462,12 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
       const receipt = attempt.monitorObservation;
       const scripts = receipt?.version === 2 && validMonitorTrace(receipt.scripts) ? receipt.scripts : undefined;
       const expectedInputs = scripts ? monitorSourceInputs(scripts) : monitorInputs;
-      if (!receipt || (receipt.version !== 1 && !scripts) || attempt.command !== attempt.environment?.executable?.path || !monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds)
-        || JSON.stringify(attempt.source.inputs) !== JSON.stringify(expectedInputs) || !observedMonitorOutput(attempt.output?.stdout, scripts)
-        || JSON.stringify(receipt.values) !== JSON.stringify(monitorContract.observations)) reasons.push("monitor_observation_mismatch");
+      const current = monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds);
+      const previous = monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds, previousMonitorCriterion);
+      const values = previous ? { ...monitorContract.observations, agent: "WWW Agent" } : monitorContract.observations;
+      if (!receipt || (receipt.version !== 1 && !scripts) || attempt.command !== attempt.environment?.executable?.path || !(current || previous)
+        || JSON.stringify(attempt.source.inputs) !== JSON.stringify(expectedInputs) || !observedMonitorOutput(attempt.output?.stdout, scripts, values)
+        || JSON.stringify(receipt.values) !== JSON.stringify(values)) reasons.push("monitor_observation_mismatch");
       if (!object(record) || !object(record.workflow) || receipt?.declaredScopeDigest !== digest(JSON.stringify(inputPaths(record.workflow.inputs)))) reasons.push("scope_changed");
     } else {
       if (object(record) && record.id === monitorContract.workId && JSON.stringify(attempt.criterionIds) === '["AC-11"]') reasons.push("monitor_observation_mismatch");

@@ -6,7 +6,7 @@ UUID `work-eed41da3-f22e-4fb9-b9df-9a1a7d76c44f`. 기존 AC-01~AC-12의 정의·
 
 ## 현재 화면 책임과 검증 경계
 
-기본 오른쪽 개요는 WWW Agent 하나·spec/design/build/diagnose/verify 다섯 스킬·실제 관측된 Subagent·현재 Plan/Progress를 표시한다. Hook·전체 카탈로그·누적 리소스·모델·사용량은 상세 모니터에서 읽는다. 이는 Hook 실행 비활성화가 아니다. 후속 표시 범위와 역할 단계 의미는 Chat013/015 및 [Chat 정본](../../../specs/chat.md)이 소유한다.
+기본 오른쪽 개요는 Agent 제목 아래에 spec/design/build/diagnose/verify 다섯 스킬을 표시하며, 실제 관측된 Subagent와 현재 Plan/Progress가 이어진다. Hook·전체 카탈로그·누적 리소스·모델·사용량은 상세 모니터에서 읽는다. 이는 Hook 실행 비활성화가 아니다. 후속 표시 범위와 역할 단계 의미는 Chat013/015 및 [Chat 정본](../../../specs/chat.md)이 소유한다.
 
 AC-11의 표시 범위는 [Chat 013에서 기록한 사용자 결정](../013-오른쪽%20Agent와%20WWW%20Skills%20및%20Hook%20표시%20논의/spec.md#확인된-사용자-결정)을 따른다. 기본 트리에 고정한 다섯 스킬에 더해 상세 모니터의 전체 정의에서 커밋 절차를 볼 수 있다. 이전 시도의 기준 스냅샷은 당시의 기본 여섯 스킬 정의를 보존한다.
 
