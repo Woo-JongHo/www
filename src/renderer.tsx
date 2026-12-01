@@ -1265,6 +1265,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const interrupt = async () => {
     if (!threadId || !chatInput.turnId) return;
     const selected = requireSelection();
+    setError("");
     try { await api.interrupt(selected, threadId, chatInput.turnId); }
     catch (failure) { if (matchesSelection(selected)) setError(String(failure)); }
   };

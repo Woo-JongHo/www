@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "22807efe0a5bf04208510cc841a3b565a1a6b834968b6c33eeca3147e5939b5f",
+  "digest"       : "e223a56cd97066736e6be5c9befe33baf917d41bbb81fa3afb6d7b57a7c5de09",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -785,8 +785,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1385,
-      "digest"     : "64387473ec2f651ccd7efc08e9e14f3e114554e91ef4ceec669d30854d5676b3",
+      "lines"      : 1389,
+      "digest"     : "83d89f7debefa54a26af338085f6089d6600e4fa7b92ee104c1676dcf6e5cae1",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1729,
-      "digest"     : "9ab54d76c4f3a3abd5e2947044f5324acbef745a8b399f7dd4bde724d2429b23",
+      "lines"      : 1730,
+      "digest"     : "9bf622b8183986b2364c0b46a319c6a9d638cfa40eb774cfb48cedcb03f97127",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -917,8 +917,8 @@
       "layer"      : "host",
       "role"       : "JSONL 요청·응답과 EOF 처리",
       "line"       : 1,
-      "lines"      : 98,
-      "digest"     : "ed802a27e2f0a5a8afe95301cd38b5f3a8f99bfc2ed40032ac778d2f6b05b00f",
+      "lines"      : 102,
+      "digest"     : "f1cb6f246ada0187fd60e7e8458a07c96fba3fd4a7839146a72c5da727df7d98",
       "structureId": "arch.native.transport"
     },
     {
@@ -3187,10 +3187,10 @@
       "specifier": "./rpc",
       "line"     : 10,
       "endLine"  : 10,
-      "statement": "import { JsonRpcClient, RpcClosedError, type RpcMessage } from \"./rpc\";"
+      "statement": "import { JsonRpcClient, RpcClosedError, RpcResponseError, type RpcMessage } from \"./rpc\";"
     },
     {
-      "id"       : "src/native-session.ts:449",
+      "id"       : "src/native-session.ts:467",
       "from"     : "src/native-session.ts",
       "to"       : "src/conversations.ts",
       "mode"     : "mixed",
@@ -3201,7 +3201,7 @@
       "statement": "import { createConversationService, type ConversationEvent } from \"./conversations\";"
     },
     {
-      "id"       : "src/native-session.ts:534",
+      "id"       : "src/native-session.ts:552",
       "from"     : "src/native-session.ts",
       "to"       : "src/development.ts",
       "mode"     : "runtime",
@@ -3212,7 +3212,7 @@
       "statement": "import { createDevelopmentService } from \"./development\";"
     },
     {
-      "id"       : "src/native-session.ts:592",
+      "id"       : "src/native-session.ts:610",
       "from"     : "src/native-session.ts",
       "to"       : "src/reports-service.ts",
       "mode"     : "runtime",
@@ -3223,7 +3223,7 @@
       "statement": "import { createReportService } from \"./reports-service\";"
     },
     {
-      "id"       : "src/native-session.ts:649",
+      "id"       : "src/native-session.ts:667",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-reports.ts",
       "mode"     : "type",
@@ -3234,7 +3234,7 @@
       "statement": "import type { createNativeReportHarness } from \"./native-reports\";"
     },
     {
-      "id"       : "src/native-session.ts:716",
+      "id"       : "src/native-session.ts:734",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-report-input.ts",
       "mode"     : "runtime",
@@ -3245,7 +3245,7 @@
       "statement": "import { NativeCompletionCollector } from \"./native-report-input\";"
     },
     {
-      "id"       : "src/native-session.ts:783",
+      "id"       : "src/native-session.ts:801",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-command.ts",
       "mode"     : "runtime",
@@ -3256,7 +3256,7 @@
       "statement": "import { resolveNativeCodex } from \"./native-command\";"
     },
     {
-      "id"       : "src/native-session.ts:838",
+      "id"       : "src/native-session.ts:856",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-side-question.ts",
       "mode"     : "runtime",
@@ -3267,7 +3267,7 @@
       "statement": "import { runNativeSideQuestion } from \"./native-side-question\";"
     },
     {
-      "id"       : "src/native-session.ts:902",
+      "id"       : "src/native-session.ts:920",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-chat.ts",
       "mode"     : "runtime",
@@ -3278,7 +3278,7 @@
       "statement": "import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImage, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from \"./native-chat\";"
     },
     {
-      "id"       : "src/native-session.ts:1050",
+      "id"       : "src/native-session.ts:1068",
       "from"     : "src/native-session.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "runtime",
@@ -3289,7 +3289,7 @@
       "statement": "import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from \"./www-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1176",
+      "id"       : "src/native-session.ts:1194",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-lifecycle.ts",
       "mode"     : "runtime",
@@ -3300,7 +3300,7 @@
       "statement": "import { createNativeLifecycle, createRestoredMessageFilter } from \"./native-lifecycle\";"
     },
     {
-      "id"       : "src/native-session.ts:1265",
+      "id"       : "src/native-session.ts:1283",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-timing.ts",
       "mode"     : "runtime",
@@ -3311,7 +3311,7 @@
       "statement": "import { createNativeTiming } from \"./native-timing\";"
     },
     {
-      "id"       : "src/native-session.ts:1319",
+      "id"       : "src/native-session.ts:1337",
       "from"     : "src/native-session.ts",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3322,7 +3322,7 @@
       "statement": "import { parseHooksListResponse, parseSkillsListResponse } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/native-session.ts:1405",
+      "id"       : "src/native-session.ts:1423",
       "from"     : "src/native-session.ts",
       "to"       : "src/activity-ledger.ts",
       "mode"     : "type",
@@ -3333,7 +3333,7 @@
       "statement": "import type { ActivityLedger } from \"./activity-ledger\";"
     },
     {
-      "id"       : "src/native-session.ts:1462",
+      "id"       : "src/native-session.ts:1480",
       "from"     : "src/native-session.ts",
       "to"       : "src/projects.ts",
       "mode"     : "runtime",
@@ -3344,7 +3344,7 @@
       "statement": "import { createProjectRegistry } from \"./projects\";"
     },
     {
-      "id"       : "src/native-session.ts:1514",
+      "id"       : "src/native-session.ts:1532",
       "from"     : "src/native-session.ts",
       "to"       : "src/dashboard.ts",
       "mode"     : "runtime",
@@ -3355,7 +3355,7 @@
       "statement": "import { readDashboard, readDashboardPlan, readDashboardWork } from \"./dashboard\";"
     },
     {
-      "id"       : "src/native-session.ts:1597",
+      "id"       : "src/native-session.ts:1615",
       "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
@@ -3366,7 +3366,7 @@
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:1647",
+      "id"       : "src/native-session.ts:1665",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "runtime",
@@ -3377,7 +3377,7 @@
       "statement": "import { normalizeNativeResources } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1709",
+      "id"       : "src/native-session.ts:1727",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "50a9462cfd89938cfca38bbb7857d10c279619e860e008395ceb9df86152d08a",
+    "digest": "ea6db53520a2dfc80ef1a3436567d9096126b03c0c86d9614163491866d36351",
     "statecharts": {
       "models": [
         {
@@ -7544,7 +7544,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "27e38b64c7e81e675ae221509a2ff4429dfcc33c81c9a831744910754a55f9d5",
+      "sourceDigest": "292c3e52a7394ec3b047f99b5ba1435a6cdb83ae2f4698b546cee0a3ad521453",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7576,7 +7576,7 @@
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "1e8b010136c98b73d9e92fe3a4c3b99fd5704f0ec4b2a1779c29af82e757ad04"
+          "digest": "a64373c3c687fc9774135751c1c46cfe1645f8b1b430157fbc0f69ab2676b3da"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -7846,7 +7846,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "27e38b64c7e81e675ae221509a2ff4429dfcc33c81c9a831744910754a55f9d5",
+    "sourceDigest": "292c3e52a7394ec3b047f99b5ba1435a6cdb83ae2f4698b546cee0a3ad521453",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -7878,7 +7878,7 @@
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "1e8b010136c98b73d9e92fe3a4c3b99fd5704f0ec4b2a1779c29af82e757ad04"
+        "digest": "a64373c3c687fc9774135751c1c46cfe1645f8b1b430157fbc0f69ab2676b3da"
       },
       {
         "file": "test/workflow-development.test.ts",

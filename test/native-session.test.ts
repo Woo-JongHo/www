@@ -730,6 +730,43 @@ test("Steer 대기·승인·중단·연결 종료와 다른 세션은 자동 재
   } finally { await s.close(); }
 });
 
+for (const delayed of [false, true]) test(`Native가 시작 전 중단을 거절하면 같은 턴이 시작된 뒤 다시 중단할 수 있다 (응답 지연: ${delayed})`, async () => {
+  const prompt = delayed ? "시작 전 중단 경쟁 확인 응답 지연" : "시작 전 중단 경쟁 확인";
+
+  const s = await setup();
+  try {
+    const session = s.add("interrupt-start", s.first);
+
+    const thread = await start(session);
+
+    const selection = selected(session);
+    const { turnId } = await session.invoke("turn:start", [selection, thread, prompt]) as { turnId: string };
+    const calls = async () => (await readFile(join(s.first, "fixture-calls.jsonl"), "utf8")).split("\n")
+      .filter(line => line.includes('"method":"turn/interrupt"'));
+    const startTurn = async () => {
+      await writeFile(join(s.first, "fixture-interrupt-start"), "");
+      await until(() => s.events.some(event => event.method === "turn/started"));
+    };
+    const failure = session.invoke("turn:interrupt", [selection, thread, turnId])
+      .then(() => null, (error: unknown) => error);
+    if (delayed) {
+      await until(() => s.events.some(event => event.method === "fixture/interruptRejectionPending"));
+      await startTurn();
+      expect(session.summary().interrupting).toBe(true);
+      await writeFile(join(s.first, "fixture-interrupt-rejection"), "");
+    }
+    expect(String(await failure)).toContain("no active turn to interrupt");
+    expect(s.latestSummaries().find(summary => summary.id === "interrupt-start")?.interrupting).toBe(false);
+    if (!delayed) await startTurn();
+    expect(await calls()).toHaveLength(1);
+    await session.invoke("turn:interrupt", [selection, thread, turnId]);
+    await until(() => !session.summary().busy);
+    expect(await calls()).toHaveLength(2);
+    expect(s.events.some(event => event.method === "turn/completed"
+      && (event.params as { turn?: { id: string; status: string } }).turn?.status === "interrupted")).toBe(true);
+  } finally { await s.close(); }
+});
+
 test("승인 해소 후에도 중단된 턴의 종료 확인 전에는 Steer를 보내지 않는다", async () => {
   const s = await setup();
   try {

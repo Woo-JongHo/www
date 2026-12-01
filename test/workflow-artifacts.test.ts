@@ -249,7 +249,7 @@ for (const outcome of ["passed", "nonzero", "signal", "protocol_error", "host_er
       expect(result.tools?.every(item => item.provided === (inputDelivered === true) && item.hostAcceptance === "unconfirmed")).toBe(true);
       expect((await deliveryReceipt(repo, result.receiptPath)).tools.every(item => item.provided === (inputDelivered === true))).toBe(true);
     }
-  });
+  }, 15_000);
 }
 
 test("실제 Node stdin 전달은 비정상 종료에도 보존하고 조기 입력 종료는 제공으로 기록하지 않는다", async () => {

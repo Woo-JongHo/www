@@ -191,6 +191,11 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     const turnId = "live-" + Date.now() + "-" + ++turnCounter;
     pending = { threadId, turnId, prompt };
+    if (prompt.startsWith("시작 전 중단 경쟁 확인")) {
+      result(message.id, { turn: { id: turnId, status: "inProgress" } });
+      releaseAfter("fixture-interrupt-start", () => notify("turn/started", { threadId, turn: { id: turnId, status: "inProgress" } }));
+      continue;
+    }
     if (prompt === "프레임 계측 확인") {
       releaseAfter("fixture-timing-accept", () => {
         result(message.id, { turn: { id: turnId } });
@@ -347,6 +352,14 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       send({ jsonrpc: "2.0", id: message.id, error: { code: -32602, message: "턴 종료" } });
     } else result(message.id, { turnId: pending.turnId });
   } else if (message.method === "turn/interrupt") {
+    if (pending?.prompt.startsWith("시작 전 중단 경쟁 확인") && !existsSync(join(cwd, "fixture-interrupt-start"))) {
+      const reject = () => send({ jsonrpc: "2.0", id: message.id, error: { code: -32600, message: "no active turn to interrupt" } });
+      if (pending.prompt.endsWith("응답 지연")) {
+        notify("fixture/interruptRejectionPending", { threadId: pending.threadId, turnId: pending.turnId });
+        releaseAfter("fixture-interrupt-rejection", reject);
+      } else reject();
+      continue;
+    }
     result(message.id, {});
     if (pending?.prompt === "경계 승인 해소 대기") {
       notify("serverRequest/resolved", { threadId: pending.threadId, requestId: "boundary-resolved" });
