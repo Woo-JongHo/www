@@ -35,6 +35,8 @@ async function seedHistory() {
   const wideTable = "| " + Array.from({ length: 24 }, (_, index) => `열 ${index + 1}`).join(" | ") + " |\n| " + Array(24).fill("---").join(" | ") + " |\n| " + Array(24).fill("값").join(" | ") + " |\n\n" ;
 
   const answer = "## 저장된 답변\n\n**이어갈 작업**을 확인했습니다. [검증 문서](https://example.com/verification)\n\n| 항목 | 상태 |\n| --- | --- |\n| 저장 | 완료 |\n\n" + wideTable + "```ts\n    const saved = true;\n" + "    // 긴 코드 " + "x".repeat(1200) + "\n```\n\n[긴 URL](https://example.com/" + "path".repeat(400) + ")\n\nhttps://example.com/" + "long".repeat(400) + "\n\n" + Array.from({ length: 35 }, (_, index) => `기록 문단 ${index}\n\n`).join("") + "마지막 문장 접근 확인.";
+
+  const workFlow = process.argv.includes("--work-flow-only");
   await fs.writeFile(path.join(workspace, "fixture-history.json"), JSON.stringify({
     "history-a": [{ id: "saved-turn-a", status: "completed", items: [
       ...((process.argv.includes("--performance-only") || process.argv.includes("--editing-layout-only")) ? Array.from({length:60}, (_, index) => ({id:`perf-${index}`,type:"commandExecution",command:`printf performance-${index}`,cwd:workspace,status:"completed",exitCode:0,aggregatedOutput:JSON.stringify({index,output:"기록 ".repeat(7500)})})) : []),
@@ -75,7 +77,32 @@ async function seedHistory() {
         phase: "final_answer", text: answer
       }
     ] }],
-    "history-b": [{ id: "saved-turn-b", status: "completed", items: [{ id: "b-answer", type: "agentMessage", text: "두 번째 저장 대화" }] }]
+    "history-b": [{ id: "saved-turn-b", status: "completed", items: [
+      ...(workFlow ? [
+        {
+          id: "b-user", type: "userMessage",
+          content: [{ type: "text", text: "두 번째 저장 요청" }]
+        },
+        {
+          id: "b-summary", type: "reasoning",
+          summary: ["공개 설명을 남겼습니다."]
+        },
+        {
+          id: "b-command", type: "commandExecution", command: "npm run typecheck", cwd: workspace,
+          status: "completed", exitCode: 0, aggregatedOutput: output
+        },
+        {
+          id: "b-files", type: "fileChange", status: "completed",
+          changes: [{ path: "src/sample.ts", diff: "const checked = true;" }]
+        }
+      ] : []),
+      { id: "b-answer", type: "agentMessage", phase: "final_answer", text: "두 번째 저장 대화" + (workFlow ? "\n\n" + "긴 최종 답변.\n\n".repeat(60) : "") }
+    ] }],
+    ...(workFlow ? {
+      "history-c": [{ id: "saved-turn-c", status: "completed", items: [
+        { id: "c-user", type: "userMessage", content: [{ type: "text", text: "답변이 없는 저장 요청" }] }
+      ] }]
+    } : {})
   }));
 }
 
@@ -561,6 +588,63 @@ async function verifyChat() {
 try {
   if (!nativeProbe) await seedHistory();
   session = await start(1);
+  if (process.argv.includes("--work-flow-only")) {
+    const [flow, result, jump] = ['[data-testid="work-flow"]', '[data-testid="result-summary"]', ".work-flow-answer"];
+    const [flowNode, resultNode, jumpNode] = [flow, result, jump].map(selector => `document.querySelector(${JSON.stringify(selector)})`);
+    const focusAt = (text: string) => `(() => {
+      const focused = document.activeElement;
+      const transcript = focused?.closest(".transcript");
+      if (!focused || !transcript || focused.id !== ${jumpNode}?.getAttribute("aria-controls")) return false;
+      const gap = focused.getBoundingClientRect().top - transcript.getBoundingClientRect().top;
+      return focused.textContent.includes(${JSON.stringify(text)}) && gap >= -1 && gap < 48 && transcript.scrollTop > 0;
+    })()`;
+    await session.click('[data-thread-id="history-a"]');
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('실패 2개') && !${flowNode}?.classList.contains('is-compact')`, "실패한 명령이 있는 저장 대화는 상세 결과 즉시 노출");
+    await session.click('[data-thread-id="history-b"]');
+    await session.wait(`${flowNode}?.classList.contains('is-compact') && ${flowNode}.innerText.includes('공개 설명 1개 · 명령 1개 · 파일 변경 1개') && ${resultNode}?.tagName === 'DETAILS' && !${resultNode}.open`, "정상적인 저장 응답의 관측 수와 접힌 상세 요약");
+    await session.screenshot("work-flow-compact");
+    await session.click(`${result} summary`);
+    await session.wait(`${resultNode}.open && ${resultNode}.innerText.includes('1/1개 성공')`, "결과 상세를 펼쳐 검사 성공 건수 확인");
+    await session.click(`${result} summary`);
+    await session.wait(`!${resultNode}.open`, "결과 상세를 다시 접음");
+    await session.command("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await session.evaluate(`${jumpNode}.focus()`);
+    const enter = { key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+    await session.command("Input.dispatchKeyEvent", { type: "keyDown", ...enter });
+    await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+    await session.wait(focusAt("두 번째 저장 대화"), "키보드로 같은 턴의 답변 시작과 키보드 초점 이동");
+    await session.click('[data-thread-id="history-c"]');
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('미제공') && !${jumpNode}`, "최종 답변이 없는 종료에는 상세 요약을 표시하고 이동 버튼 없음");
+    await session.click('[data-thread-id="history-b"]');
+    await session.wait(`${flowNode}?.classList.contains('is-compact')`, "저장 대화로 복원");
+    await session.input("승인 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`document.querySelector('[data-decision="accept"]') && ${flowNode}?.innerText.includes('사용자 결정을 기다리는 중') && !${jumpNode}`, "다음 턴은 이전 답변으로 이동하지 않고 처리 가능한 승인 대기 표시");
+    await session.click('[data-decision="accept"]');
+    await session.wait(`${flowNode}?.classList.contains('is-compact') && ${jumpNode}`, "승인 후 실시간 정상 종료 요약");
+    const point = object(await session.evaluate(`(() => {
+      const button = ${jumpNode};
+      button.scrollIntoView({ block: "center" });
+      const rect = button.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    })()`));
+    await session.command("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...point });
+    await session.command("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...point });
+    await session.wait(`document.activeElement?.id === ${jumpNode}?.getAttribute("aria-controls") && document.activeElement.textContent.includes('같은 대화에서 이어졌습니다.')`, "클릭으로 방금 완료한 턴의 답변으로 이동");
+    await session.input("턴 중단 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('중단됨') && ${resultNode}.innerText.includes('결과 미확인 1개')`, "중단과 실행 결과 미확인 상세는 즉시 표시");
+    await session.input("결과 미확인 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('결과 미확인') && ${flowNode}?.innerText.includes('결과 확인 필요')`, "결과 미확인 종료의 작업 흐름과 상세 결과");
+    checks.push("저장·실시간 정상 종료 요약, 상세 공개·접기, 키보드 스크롤·초점 이동, 현재 턴 격리, 실패·승인 대기·중단·미확인·미제공 표시");
+    await session.terminate();
+    session = null;
+    const summary = { result: "passed", scope: "work-flow-only", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    console.log(JSON.stringify(summary));
+    return;
+  }
   if (process.argv.includes("--compose-note-only")) {
     const input = '[data-testid="prompt-input"]';
     const note = ".chat-compose-note";

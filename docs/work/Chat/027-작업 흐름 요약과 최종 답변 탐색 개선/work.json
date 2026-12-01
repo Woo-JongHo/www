@@ -1,0 +1,874 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-10cd42f3-dd9f-4236-a860-cf9c311e2da8",
+  "title"        : "작업 흐름 요약과 최종 답변 탐색 개선",
+  "kind"         : "feature",
+  "areas": [
+    "ui"
+  ],
+  "owner"        : "ui",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "현재 대화와 저장 대화에서 정상 응답 종료의 작업 흐름에 공개 설명·명령·파일 변경의 관측 수가 표시되고, 상세 결과는 필요할 때 펼친다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+          "path"     : "verification.md#attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+          "path"     : "verification.md#attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+          "path"     : "verification.md#attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+          "path"     : "verification.md#attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+          "path"     : "verification.md#attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-2",
+      "description": "최종 답변이 있으면 현재 작업 흐름에서 키보드와 포인터로 같은 대화와 턴의 답변 시작으로 이동할 수 있다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+          "path"     : "verification.md#attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+          "path"     : "verification.md#attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+          "path"     : "verification.md#attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+          "path"     : "verification.md#attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+          "path"     : "verification.md#attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-3",
+      "description": "실행 중 승인 요청·실패·중단·결과 미확인을 바로 읽을 수 있고 최종 답변 부재를 별도로 표시한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+          "path"     : "verification.md#attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+          "path"     : "verification.md#attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+          "path"     : "verification.md#attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+          "path"     : "verification.md#attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+          "path"     : "verification.md#attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-design-issue-105",
+    "requestHash": "c2f723dfebaac9ded4faa72e685469c3d4cb0a9042a2b3146ca18081216aeada",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/renderer.tsx",
+        "src/chat.css",
+        "docs/specs/chat.md",
+        "scripts/verify-chat.ts",
+        "src/architecture.generated.json",
+        "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/spec.md",
+        "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"npm\",\"run\",\"build\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"check:source\"]",
+        "[\"npm\",\"run\",\"check:workflow\"]",
+        "[\"node\",\"scripts/verify-chat.ts\",\"--work-flow-only\"]"
+      ],
+      "commit"     : true,
+      "publish"    : true,
+      "source"     : "direct_user_request",
+      "requestHash": "c2f723dfebaac9ded4faa72e685469c3d4cb0a9042a2b3146ca18081216aeada"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "scripts/verify-chat.ts",
+      "src/architecture.generated.json",
+      "src/chat.css",
+      "src/renderer.tsx",
+      "test/fixtures/chat-ui-app-server.ts"
+    ],
+    "nextAction": "review",
+    "verifications": [
+      {
+        "id"         : "attempt-4733dd4d-d225-4dfa-96b9-7831a63efb1a",
+        "startedAt"  : "2026-12-01T00:24:59.830Z",
+        "completedAt": "2026-12-01T00:25:23.492Z",
+        "source": {
+          "head": "2188e93c3a24cd36ffb43581947e8b6b777f7b52",
+          "digest": "1f4f8319fb028f60e872f37f5fb188a2fcb03d58338da81702787a2a5f03b14e",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat.css",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "3f2fc5a2be36ac30aacab050fcb705c1ccbf07b2847bfbda6955ea597c316929",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "5402af5612ab05ea48ad25d605a81a3f8f5c9598e3bfd38501dd19b06a9d1e55",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "152673d19fbe1f3ad5362b089963e972b510c3ad218d4d0958703620a438bcd0",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c37915b40ddd0258e385a4bcdb7268e577fddb8602def9faa641242e914b9790",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "3482eb9a7c9d7008f9c5b3f25fc0cd65085b53ae897152e43e6357b21a70e916",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "695e5918b85c20bf78cb4d0bd897302f230d4a454ea229ac1807062e89252f2b",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "현재 대화와 저장 대화에서 정상 응답 종료의 작업 흐름에 공개 설명·명령·파일 변경의 관측 수가 표시되고, 상세 결과는 필요할 때 펼친다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "최종 답변이 있으면 현재 작업 흐름에서 키보드와 포인터로 같은 대화와 턴의 답변 시작으로 이동할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "실행 중 승인 요청·실패·중단·결과 미확인을 바로 읽을 수 있고 최종 답변 부재를 별도로 표시한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-flow-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 1,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "failed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 3827,
+            "digest"         : "e2703d693f4baf04415ca8a293b6d67c82a92a89cd40c463e3918425337a0bb6",
+            "truncated"      : false,
+            "retainedBytes"  : 3827,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-49c748ad-a6aa-473c-871f-c664a6bcf59f",
+        "startedAt"  : "2026-12-01T00:25:51.871Z",
+        "completedAt": "2026-12-01T00:26:15.202Z",
+        "source": {
+          "head": "2188e93c3a24cd36ffb43581947e8b6b777f7b52",
+          "digest": "6d94b9d6cf9c5e183b31eb118db057b5c73e89f23fca38ede5ae575f8c73ea9f",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat.css",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "3f2fc5a2be36ac30aacab050fcb705c1ccbf07b2847bfbda6955ea597c316929",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "8649e6b486035c0df5db9d7e7ff750e749686d1e79c858ed6319503becfaae1c",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "152673d19fbe1f3ad5362b089963e972b510c3ad218d4d0958703620a438bcd0",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c37915b40ddd0258e385a4bcdb7268e577fddb8602def9faa641242e914b9790",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "3482eb9a7c9d7008f9c5b3f25fc0cd65085b53ae897152e43e6357b21a70e916",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "695e5918b85c20bf78cb4d0bd897302f230d4a454ea229ac1807062e89252f2b",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "현재 대화와 저장 대화에서 정상 응답 종료의 작업 흐름에 공개 설명·명령·파일 변경의 관측 수가 표시되고, 상세 결과는 필요할 때 펼친다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "최종 답변이 있으면 현재 작업 흐름에서 키보드와 포인터로 같은 대화와 턴의 답변 시작으로 이동할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "실행 중 승인 요청·실패·중단·결과 미확인을 바로 읽을 수 있고 최종 답변 부재를 별도로 표시한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-flow-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 1,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "failed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 3827,
+            "digest"         : "75bafaf95b330c5ad9ac09e4d7d824b703942ee4c19c62c1abb3df24903117c6",
+            "truncated"      : false,
+            "retainedBytes"  : 3827,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-28e4e201-2e7c-4aa4-a1fa-61eee914ad92",
+        "startedAt"  : "2026-12-01T00:26:38.977Z",
+        "completedAt": "2026-12-01T00:27:02.960Z",
+        "source": {
+          "head": "2188e93c3a24cd36ffb43581947e8b6b777f7b52",
+          "digest": "cbc08ef6565537591edf19b03c55cefa695793b84e2aca285e8b07ce20b449d5",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat.css",
+            "src/renderer.tsx",
+            "test/fixtures/chat-ui-app-server.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "3f2fc5a2be36ac30aacab050fcb705c1ccbf07b2847bfbda6955ea597c316929",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "aaa30f943e099cba8a76dbe01c1907e31b5132cfbcce5137f72e53f209e82cab",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "152673d19fbe1f3ad5362b089963e972b510c3ad218d4d0958703620a438bcd0",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c37915b40ddd0258e385a4bcdb7268e577fddb8602def9faa641242e914b9790",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "3482eb9a7c9d7008f9c5b3f25fc0cd65085b53ae897152e43e6357b21a70e916",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/chat-ui-app-server.ts",
+              "type"  : "file",
+              "digest": "89b43177b6839b50ee3dcb6c902c7ba8e59c2895fef3643c4030a9ce8875a4fe",
+              "mode"  : 493
+            }
+          ]
+        },
+        "criteriaDigest": "695e5918b85c20bf78cb4d0bd897302f230d4a454ea229ac1807062e89252f2b",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "현재 대화와 저장 대화에서 정상 응답 종료의 작업 흐름에 공개 설명·명령·파일 변경의 관측 수가 표시되고, 상세 결과는 필요할 때 펼친다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "최종 답변이 있으면 현재 작업 흐름에서 키보드와 포인터로 같은 대화와 턴의 답변 시작으로 이동할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "실행 중 승인 요청·실패·중단·결과 미확인을 바로 읽을 수 있고 최종 답변 부재를 별도로 표시한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-flow-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 1,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "failed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 3827,
+            "digest"         : "ac56ef823f6e7a423ed0f584ca9de18e53e596524c86577f1b454be2ba774d3b",
+            "truncated"      : false,
+            "retainedBytes"  : 3827,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-2cccf7f6-a7ab-4ba9-a62f-54abce696f40",
+        "startedAt"  : "2026-12-01T00:27:42.629Z",
+        "completedAt": "2026-12-01T00:27:46.803Z",
+        "source": {
+          "head": "2188e93c3a24cd36ffb43581947e8b6b777f7b52",
+          "digest": "36cb29b8ef5c1e6c51bfda533ba805d8bb7502f28f31803488b6bc12b54ea1fc",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat.css",
+            "src/renderer.tsx",
+            "test/fixtures/chat-ui-app-server.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "3f2fc5a2be36ac30aacab050fcb705c1ccbf07b2847bfbda6955ea597c316929",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "709c369205e8f241b985e248e99d9aa61aa5a22f4ced9b36cd0eac2f299c732c",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "152673d19fbe1f3ad5362b089963e972b510c3ad218d4d0958703620a438bcd0",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c37915b40ddd0258e385a4bcdb7268e577fddb8602def9faa641242e914b9790",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "3482eb9a7c9d7008f9c5b3f25fc0cd65085b53ae897152e43e6357b21a70e916",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/chat-ui-app-server.ts",
+              "type"  : "file",
+              "digest": "89b43177b6839b50ee3dcb6c902c7ba8e59c2895fef3643c4030a9ce8875a4fe",
+              "mode"  : 493
+            }
+          ]
+        },
+        "criteriaDigest": "695e5918b85c20bf78cb4d0bd897302f230d4a454ea229ac1807062e89252f2b",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "현재 대화와 저장 대화에서 정상 응답 종료의 작업 흐름에 공개 설명·명령·파일 변경의 관측 수가 표시되고, 상세 결과는 필요할 때 펼친다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "최종 답변이 있으면 현재 작업 흐름에서 키보드와 포인터로 같은 대화와 턴의 답변 시작으로 이동할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "실행 중 승인 요청·실패·중단·결과 미확인을 바로 읽을 수 있고 최종 답변 부재를 별도로 표시한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-flow-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 1269,
+            "digest"         : "ae88be236f80bb6e2f73281960c73d5c7494ecf78c8f00f509edbbd44e4eafc7",
+            "truncated"      : false,
+            "retainedBytes"  : 1269,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-c41d5705-9865-4e14-ab6b-d9fd4a55e9f6",
+        "startedAt"  : "2026-12-01T00:29:35.481Z",
+        "completedAt": "2026-12-01T00:29:42.367Z",
+        "source": {
+          "head": "2188e93c3a24cd36ffb43581947e8b6b777f7b52",
+          "digest": "b46fe1d820dfe07fd2746c5c3c77ade071ce89cc39eeb578acd045aee0b1af65",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat.css",
+            "src/renderer.tsx",
+            "test/fixtures/chat-ui-app-server.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "3f2fc5a2be36ac30aacab050fcb705c1ccbf07b2847bfbda6955ea597c316929",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "595a4a719ef432d99050fe178cfc50b1c37d7705cb3529825b22841fdbe03382",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "152673d19fbe1f3ad5362b089963e972b510c3ad218d4d0958703620a438bcd0",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c37915b40ddd0258e385a4bcdb7268e577fddb8602def9faa641242e914b9790",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "3482eb9a7c9d7008f9c5b3f25fc0cd65085b53ae897152e43e6357b21a70e916",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/chat-ui-app-server.ts",
+              "type"  : "file",
+              "digest": "89b43177b6839b50ee3dcb6c902c7ba8e59c2895fef3643c4030a9ce8875a4fe",
+              "mode"  : 493
+            }
+          ]
+        },
+        "criteriaDigest": "695e5918b85c20bf78cb4d0bd897302f230d4a454ea229ac1807062e89252f2b",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "현재 대화와 저장 대화에서 정상 응답 종료의 작업 흐름에 공개 설명·명령·파일 변경의 관측 수가 표시되고, 상세 결과는 필요할 때 펼친다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "최종 답변이 있으면 현재 작업 흐름에서 키보드와 포인터로 같은 대화와 턴의 답변 시작으로 이동할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "실행 중 승인 요청·실패·중단·결과 미확인을 바로 읽을 수 있고 최종 답변 부재를 별도로 표시한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-flow-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 1269,
+            "digest"         : "8b1fefac5a153cdbae2c3e29601837a0468cf82c3f1fc6ca9a13d99fa7d6e9b7",
+            "truncated"      : false,
+            "retainedBytes"  : 1269,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [],
+    "artifactReviews": [
+      {
+        "id"        : "artifact-9a59052f-54b0-4eeb-85e0-630ea75e2258",
+        "version"   : 1,
+        "reviewedAt": "2026-12-01T00:22:55.419Z",
+        "kind"      : "spec",
+        "depth"     : "brief",
+        "summary"   : "작업 흐름과 최종 답변의 명세 및 집중 확인 범위를 대조했다.",
+        "digest"    : "a7bde97e1618175d39dae33ed1cbd5cadc96f50b883bd6efefbe1f4c766ff5a5",
+        "checks": [
+          {
+            "id"    : "purpose",
+            "result": "satisfied",
+            "reason": "빠른 읽기와 조작 가능한 최종 답변 이동을 #105 범위로 잡았다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/spec.md",
+                "line": 3
+              }
+            ]
+          },
+          {
+            "id"    : "journeys",
+            "result": "satisfied",
+            "reason": "정상 종료, 이동, 예외 상황까지 사용자 행동과 결과가 이어진다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/spec.md",
+                "line": 7
+              }
+            ]
+          },
+          {
+            "id"    : "boundaries",
+            "result": "satisfied",
+            "reason": "작업 흐름의 위치와 승인·실행 프로토콜을 보존한다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/spec.md",
+                "line": 16
+              }
+            ]
+          },
+          {
+            "id"    : "outcomes",
+            "result": "satisfied",
+            "reason": "세 기준이 관찰 가능한 결과를 각각 연결한다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/spec.md",
+                "line": 13
+              }
+            ]
+          }
+        ],
+        "coverage": []
+      },
+      {
+        "id"        : "artifact-c442b4ba-41a8-4ad5-9a59-f0fa068ef32a",
+        "version"   : 1,
+        "reviewedAt": "2026-12-01T00:22:55.890Z",
+        "kind"      : "consistency",
+        "depth"     : "brief",
+        "summary"   : "작업 흐름과 최종 답변의 명세 및 집중 확인 범위를 대조했다.",
+        "digest"    : "ebbb29a440cb9f39a07481d47da02c1599825fa8f26c36ae3bea820b554c32d1",
+        "checks": [
+          {
+            "id"    : "coverage",
+            "result": "satisfied",
+            "reason": "세 기준을 구현과 Electron 확인에 연결했다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md",
+                "line": 3
+              }
+            ]
+          },
+          {
+            "id"    : "alignment",
+            "result": "satisfied",
+            "reason": "집중 확인과 병합 시 전체 확인을 맡긴 시점이 요청과 일치한다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md",
+                "line": 6
+              }
+            ]
+          },
+          {
+            "id"    : "terminology",
+            "result": "satisfied",
+            "reason": "정상 종료와 현재 턴의 개념을 일치시켰다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md",
+                "line": 4
+              }
+            ]
+          }
+        ],
+        "coverage": [
+          {
+            "criterionId": "AC-1",
+            "tasks": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md",
+                "line": 3
+              }
+            ]
+          },
+          {
+            "criterionId": "AC-2",
+            "tasks": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md",
+                "line": 4
+              }
+            ]
+          },
+          {
+            "criterionId": "AC-3",
+            "tasks": [
+              {
+                "path": "docs/work/Chat/027-작업 흐름 요약과 최종 답변 탐색 개선/tasks.md",
+                "line": 5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
