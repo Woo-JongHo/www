@@ -46,6 +46,13 @@ try {
   const input = async (id: string, value: string) => { await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(`[data-session-id="${id}"] [data-testid="prompt-input"]`)});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(n,${JSON.stringify(value)});n.dispatchEvent(new Event('input',{bubbles:true}))})()`); };
   const surface = (id: string) => `[data-session-id="${id}"]`;
   const tab = (id: string) => `[id="session-tab-${id}"]`;
+  const activeSurface = ".session-surface:not([hidden])";
+  const switcher = activeSurface + " .sidebar:not([hidden]) .session-tabs-switcher";
+  const focusedTab = (id: string) => `document.activeElement.id===${JSON.stringify("session-tab-" + id)}`;
+  const key = async (name: string) => {
+    await command("Input.dispatchKeyEvent", { type: "keyDown", key: name });
+    await command("Input.dispatchKeyEvent", { type: "keyUp", key: name });
+  };
   const select = async (id: string) => { await click(tab(id)); await wait(`document.querySelector(${JSON.stringify(surface(id))})?.hidden===false`, `탭 ${id} 활성화`); };
   const chat = async (id: string) => {
     await wait(`document.querySelector(${JSON.stringify(surface(id) + ' [data-testid="prompt-input"]')})`, "세션 화면 준비");
@@ -58,10 +65,20 @@ try {
   const sessions = async () => { const rows = await evaluate("window.www.listSessions()"); if (!Array.isArray(rows)) throw Error("세션 목록 없음"); return rows.map(obj); };
   const calls = async () => (await fs.readFile(path.join(evidence, "calls.jsonl"), "utf8")).trim().split("\n").map(line => obj(JSON.parse(line)));
   const screenshot = async (name: string) => { const value = obj(await command("Page.captureScreenshot", { format: "png" })); await fs.writeFile(path.join(evidence, name + ".png"), Buffer.from(String(value.data), "base64")); };
-  await wait("document.querySelectorAll('[role=tab]').length===1", "최초 세션 탭 준비");
+  await command("Emulation.setFocusEmulationEnabled", { enabled: true });
+  await wait(`document.querySelector(${JSON.stringify(switcher)})?.open===false && !document.querySelector('main.work .session-tabs-bar')`, "전체 대시보드에서는 사이드바 메뉴 안에 초기 탭이 접혀 있음");
+  await wait(`(() => {
+    const current = document.querySelector('.home-sidebar .home-project-entry[aria-current=true]');
+    const rows = Array.from(document.querySelectorAll('.home-sidebar .home-project-entry'));
+    return current && rows.length >= 2 && rows.every(row => getComputedStyle(row).borderTopWidth === '0px') &&
+      rows.some(row => row !== current && getComputedStyle(row).backgroundColor === 'rgba(0, 0, 0, 0)');
+  })()`, "왼쪽 프로젝트는 테두리 없는 행이며 현재 프로젝트만 배경으로 구별");
+  await screenshot("project-list");
   const first = (await sessions())[0];
   const a = String(first?.id);
   await chat(a);
+  await wait("document.querySelector('main.work:not([hidden]) > .session-tabs-bar [role=tablist][aria-orientation=horizontal]') && !document.querySelector('.session-shell > .session-tabs-bar')", "대화 본문에만 가로 탭 표시");
+  await screenshot("chat-tabs");
   await input(a, "session-A");
   await click(surface(a) + ' [data-testid="send-button"]');
   await wait(`window.www.listSessions().then(s=>s.find(x=>x.id===${JSON.stringify(a)})?.approvalCount===1)`, "A 승인과 실행 중");
@@ -72,12 +89,16 @@ try {
   await evaluate(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});t.scrollTop=0;t.dispatchEvent(new Event('scroll'))})()`);
   await input(a, "A 초안 보존");
   await click(surface(a) + ' [data-testid="monitoring-nav"]');
+  await wait(`document.querySelector(${JSON.stringify(switcher)})?.open===false`, "모니터링에서는 대화 메뉴를 먼저 접어서 표시");
+  await click(switcher + " > summary");
+  await wait(`document.querySelector(${JSON.stringify(switcher + " [role=tablist][aria-orientation=vertical]")}) && document.querySelector(${JSON.stringify(switcher)})?.open`, "모니터링에서 사이드바 세로 탭을 열어 전환 가능");
   await click('[aria-label="새 대화 탭 추가"]');
   await wait("document.querySelectorAll('[role=tab]').length===2", "두 번째 독립 탭 생성");
   const second = (await sessions()).find(item => item.id !== a);
   const b = String(second?.id);
   if (obj(firstSession?.workspace).workspaceKey !== obj(second?.workspace).workspaceKey) throw Error("새 탭이 프로젝트를 복제하지 않았습니다.");
   await chat(b);
+  await wait(focusedTab(b), "모니터링에서 추가한 새 탭에 초점 이동");
   const beforeOpen = await calls();
   const collision = String(await evaluate(`(async()=>{try{await window.www.openConversation(await window.www.workspace(${JSON.stringify(b)}),${JSON.stringify(threadA)});return 'allowed'}catch(e){return String(e)}})()`));
   if (collision === "allowed" || !collision.includes("다른 탭")) throw Error("다른 탭 소유 thread 열기 거부 실패: " + collision);
@@ -105,6 +126,14 @@ try {
   await pause(500);
   const after = String(await evaluate(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')}).textContent`));
   if (before === after) throw Error("백그라운드 A 출력이 진행되지 않았습니다.");
+  await key("ArrowLeft");
+  await wait(`${focusedTab(a)} && document.querySelector(${JSON.stringify(switcher)})?.open`, "대화 좌측 방향키가 모니터링 탭을 열고 사이드바 항목에 초점 이동");
+  await key("ArrowDown");
+  await wait(`${focusedTab(b)} && document.activeElement.closest('main.work')`, "사이드바 아래 방향키가 대화 본문의 탭과 초점을 복원");
+  await key("Home");
+  await wait(focusedTab(a), "Home 키가 첫 탭으로 이동");
+  await key("End");
+  await wait(focusedTab(b), "End 키가 마지막 탭으로 이동");
   await select(a);
   await wait(`document.querySelector(${JSON.stringify(surface(a) + ' [data-testid="prompt-input"]')}).value==='A 초안 보존' && !document.querySelector(${JSON.stringify(surface(a) + ' [data-testid="activity-panel"]')}).hidden && document.querySelector(${JSON.stringify(surface(a) + ' .transcript')}).scrollTop<2`, "A 초안·읽기 위치·상세 패널 보존");
   await wait(`document.querySelector(${JSON.stringify(tab(a))}).parentElement.querySelector('.session-tab-close').disabled && document.querySelector(${JSON.stringify(tab(b))}).parentElement.querySelector('.session-tab-close').disabled`, "실행·승인 탭 닫기 UI 제한");
@@ -128,7 +157,7 @@ try {
   for (let i = 0; i < 100; i++) { try { process.kill(pidA, 0); } catch { exited = true; break; } await pause(50); }
   if (!exited) throw Error("닫은 A Native 프로세스가 살아 있습니다.");
   checks.push("유휴 탭 닫기 후 실제 자식 PID 종료");
-  await select(b);
+  await wait(focusedTab(b), "현재 탭을 닫으면 남은 대화 탭으로 초점 복원");
   await wait(`document.querySelector(${JSON.stringify(surface(b) + ' .approval.open')})`, "B 승인 요청 보존");
   await click(surface(b) + ' .approval.open [data-decision="accept"]');
   await click(surface(b) + ' [data-testid="interrupt-button"]');
@@ -152,6 +181,10 @@ try {
   await select(c);
   await click(surface(c) + ' [data-testid="view-page-nav"]');
   await wait(`document.querySelector(${JSON.stringify(surface(c) + ' [data-testid="open-www"]')})`, "WWW 프로젝트 선택 준비");
+  const favorite = surface(c) + " .home-project-favorite";
+  await wait(`document.querySelector(${JSON.stringify(favorite)})?.getAttribute('aria-pressed')==='false'`, "프로젝트 이름과 즐겨찾기가 별도 버튼으로 표시");
+  await click(favorite);
+  await wait(`document.querySelector(${JSON.stringify(favorite)})?.getAttribute('aria-pressed')==='true' && document.querySelector(${JSON.stringify(favorite)})?.textContent==='★'`, "별표에서 즐겨찾기 상태 변경");
   await click(surface(c) + ' [data-testid="open-www"]');
   await wait(`window.www.workspace(${JSON.stringify(c)}).then(x=>x.path===${JSON.stringify(root)})`, "C 프로젝트 전환");
   const isolated = obj(await evaluate(`(async()=>({b:await window.www.workspace(${JSON.stringify(b)}),c:await window.www.workspace(${JSON.stringify(c)})}))()`));

@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-b357d775-d659-47d9-ba1f-6a283762d68c",
+  "title"        : "대화 탭과 프로젝트 탐색 정리",
+  "kind"         : "feature",
+  "areas": [
+    "ui"
+  ],
+  "owner"        : "ui",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "대화 탭은 대화 영역에 위치하며 다른 화면에서는 사이드바에서 열 수 있다. 탭 이동 키와 화면별 상태를 유지한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-ef7b414d-f914-4e09-a77d-5442ed580d50",
+          "path"     : "verification.md#attempt-ef7b414d-f914-4e09-a77d-5442ed580d50",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-2",
+      "description": "프로젝트는 독립된 테두리 없이 한 줄 목록으로 표시한다. 현재 프로젝트, 전환 및 즐겨찾기를 구별할 수 있다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-ef7b414d-f914-4e09-a77d-5442ed580d50",
+          "path"     : "verification.md#attempt-ef7b414d-f914-4e09-a77d-5442ed580d50",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-design-106-chat-navigation",
+    "requestHash": "c2f723dfebaac9ded4faa72e685469c3d4cb0a9042a2b3146ca18081216aeada",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/renderer.tsx",
+        "src/chat.css",
+        "src/session-tabs.css",
+        "src/session-tabs.tsx",
+        "src/architecture.generated.json",
+        "docs/specs/chat.md",
+        "scripts/verify-sessions.ts"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"node\",\"scripts/verify-sessions.ts\"]",
+        "[\"bun\",\"test\",\"test/session-tabs.test.ts\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]",
+        "[\"npm\",\"run\",\"check:source\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "c2f723dfebaac9ded4faa72e685469c3d4cb0a9042a2b3146ca18081216aeada"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "scripts/verify-sessions.ts",
+      "src/chat.css",
+      "src/renderer.tsx",
+      "src/session-tabs.css",
+      "src/session-tabs.tsx"
+    ],
+    "nextAction": "review",
+    "verifications": [
+      {
+        "id"         : "attempt-ef7b414d-f914-4e09-a77d-5442ed580d50",
+        "startedAt"  : "2026-12-01T00:24:08.381Z",
+        "completedAt": "2026-12-01T00:24:17.998Z",
+        "source": {
+          "head": "2188e93c3a24cd36ffb43581947e8b6b777f7b52",
+          "digest": "457d812c16056d278e8bc14fb60f39d07de6b6ac90ae29fd920ff95d915fbd3f",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-sessions.ts",
+            "src/chat.css",
+            "src/renderer.tsx",
+            "src/session-tabs.css",
+            "src/session-tabs.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "2a7fb1332854592f43550cf5e36a5be6f2b501ff51bd9622c847bd6297d091fe",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-sessions.ts",
+              "type"  : "file",
+              "digest": "f40a55ee501ada6c89d3ecd786120effef9eed1751bbf10d1b6d0c206f890060",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "d854d5383f845585a427e52cbb83f90286396267c70dfc08b76e499958c7dbfd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ccc6403d6cb3561c261facf0d171fd00276b60e2dfd78aa74aa6a17f1003788",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.css",
+              "type"  : "file",
+              "digest": "7e7b72cd55f72ce79995d93395f8b5a804ccfee8b411fe38762f2e1b55253217",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.tsx",
+              "type"  : "file",
+              "digest": "91f0d5ec755bf76bb254d99ef729ccfd3f997ea58b9cfd73669953ad4cb1f1fd",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "1fe8e62e5706e8257e006c4a6bdf7e54df99d23b72f9620335c155309e252598",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "대화 탭은 대화 영역에 위치하며 다른 화면에서는 사이드바에서 열 수 있다. 탭 이동 키와 화면별 상태를 유지한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "프로젝트는 독립된 테두리 없이 한 줄 목록으로 표시한다. 현재 프로젝트, 전환 및 즐겨찾기를 구별할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-sessions.ts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 2437,
+            "digest"         : "9c6719d7aead702a750f236b558b2486f5c51735a426f350e14e6408b7b1a352",
+            "truncated"      : false,
+            "retainedBytes"  : 2437,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": []
+  }
+}

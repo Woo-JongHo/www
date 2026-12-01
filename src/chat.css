@@ -134,16 +134,25 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 [hidden]{display:none!important}
 .sidebar.target-sidebar,.sidebar.home-sidebar{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .sidebar .brand{min-height:44px;flex-shrink:0}.sidebar .footer{flex-shrink:0}
-.home-project-heading,.home-project-row{display:flex;align-items:center;gap:8px;padding:8px 14px}
-.home-project-heading{justify-content:space-between}.home-project-list{overflow:auto;min-height:0;padding:4px 0;overscroll-behavior:contain}
-.home-project-row button.grow{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.home-www{margin:12px 14px;text-align:left}.home-scope-note{margin-top:auto;padding:14px;font-size:11px;line-height:1.7}
+.home-project-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
+.home-project-list{overflow:auto;min-height:0;margin:0;padding:0 8px;list-style:none;overscroll-behavior:contain}
+.home-project-row{display:flex;align-items:center;gap:2px}
+.home-project-entry,.home-project-favorite{min-height:34px;border:0;border-radius:4px;background:transparent;color:var(--text)}
+.home-project-entry{flex:1;min-width:0;padding:5px 8px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-project-entry[aria-current=true]{background:var(--row);font-weight:600}
+.home-project-favorite{flex:none;min-width:30px;color:var(--muted)}
+.home-project-favorite[aria-pressed=true]{color:var(--accent)}
+.home-project-entry:hover:not(:disabled),.home-project-favorite:hover:not(:disabled){background:var(--row)}
+.home-sidebar :is(.home-project-entry,.home-project-favorite):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.home-www{flex:none;align-self:stretch;margin:6px 8px}
+.home-project-empty,.home-scope-note{padding:0 14px}
+.home-scope-note{margin-top:auto;padding-block:14px;font-size:11px;line-height:1.7}
 .dashboard-shell{grid-column:2/-1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
 .session-surface:has(.dashboard-shell:not([hidden])){grid-template-columns:220px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 28px}
 .dashboard-scope-note{padding:10px 24px;margin:0;font-size:11px;color:var(--muted)}
 
 #root{display:block;height:100%;width:100%;min-height:0;overflow:hidden}
-.session-shell{height:100%;display:grid;grid-template-rows:38px minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+.session-shell{height:100%;display:grid;grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
 .session-surfaces{min-width:0;min-height:0;overflow:hidden}.session-surface{position:relative;width:100%;height:100%;min-width:0;min-height:0}
 @media(max-width:999px){.session-surface .work:not([hidden])~:is(.panel,.native-activity-panel):not([hidden]){position:absolute;top:44px;bottom:28px}}
 
