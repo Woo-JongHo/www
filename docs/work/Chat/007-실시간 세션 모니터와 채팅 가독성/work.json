@@ -874,9 +874,9 @@
     },
     {
       "id"         : "AC-11",
-      "description": "기본 사이드바는 WWW Agent와 spec·design·build·diagnose·verify 다섯 스킬을 표시한다. 상세 모니터는 두 역할과 여섯 스킬의 정의를 보여주고 요청·문서 읽기·읽기 명령 관측·실제 적용 확인을 구별한다.",
+      "description": "기본 사이드바는 Agent 제목 아래에 spec·design·build·diagnose·verify 다섯 스킬을 표시한다. 상세 모니터는 두 역할과 여섯 스킬의 정의를 보여주고 요청·문서 읽기·읽기 명령 관측·실제 적용 확인을 구별한다.",
       "required"   : true,
-      "result"     : "passed",
+      "result"     : "unverified",
       "requirementRefs": [
         "docs/specs/chat.md#chat-activity-01"
       ],

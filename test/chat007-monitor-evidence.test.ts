@@ -4,13 +4,15 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { monitorContract, monitorInputs, monitorSourceInputs } from "../scripts/verification/chat007-contract";
+import { monitorContract, monitorInputs, monitorSourceInputs, previousMonitorCriterion } from "../scripts/verification/chat007-contract";
 import { verifyMonitorBundle, verifyMonitorScriptRequests } from "../scripts/verification/chat007-inputs";
 import { captureSource, evaluateEvidence, verify } from "../scripts/workflow/evidence";
 
 test("실제 Electron 영수증에서 관찰·명령·소스 경계를 독립적으로 판정한다", async () => {
   const dir = (await readdir("docs/work/Chat")).find(name => name.startsWith("007-"));
-  const record = JSON.parse(await readFile("docs/work/Chat/" + dir + "/work.json", "utf8"));
+  const current = JSON.parse(await readFile("docs/work/Chat/" + dir + "/work.json", "utf8"));
+  const record = { ...current, criteria: current.criteria.map((criterion: { id: string }) =>
+    criterion.id === "AC-11" ? { ...criterion, description: previousMonitorCriterion } : criterion) };
   const receipt = record.workflow.verifications.findLast((v: {monitorObservation?: {version: number}}) => v.monitorObservation?.version === 2);
   const legacy = record.workflow.verifications.findLast((v: {monitorObservation?: {version: number}}) => v.monitorObservation?.version === 1);
   expect(receipt?.executor).toBe("process");
@@ -21,9 +23,14 @@ test("실제 Electron 영수증에서 관찰·명령·소스 경계를 독립적
     // 원장의 실제 화면 출력과 명령을 사용하고 비교 대상 소스·실행기만 격리 fixture에 연결한다.
     const {resolveExecutionEnvironment} = await import("../scripts/workflow/evidence");
     const environment = await resolveExecutionEnvironment(repo, "bun");
+    expect(environment.executable?.path).toEqual(expect.any(String));
     const proof = { ...receipt, command: environment.executable?.path, environment, source: await captureSource({ repo, inputs: monitorSourceInputs(receipt.monitorObservation.scripts), scope: "chat007-monitor" }) };
     const assess = (attempt = proof) => evaluateEvidence({ repo, record, attempt, criterionId: "AC-11" });
-    expect((await assess()).usable).toBe(true);
+    expect(await assess()).toEqual({ usable: true, reasons: [] });
+    const stale = await evaluateEvidence({ repo, record: current, attempt: proof, criterionId: "AC-11" });
+    expect(stale.usable).toBe(false);
+    expect(stale.reasons).toContain("criteria_changed");
+    expect(stale.reasons).toContain("monitor_observation_mismatch");
     await mkdir(path.join(repo, "scripts"));
     const older = { ...legacy, command: environment.executable?.path, environment, source: await captureSource({ repo, inputs: monitorInputs, scope: "chat007-monitor" }) };
     expect((await assess(older)).usable).toBe(true);
@@ -92,5 +99,6 @@ test("새로 import한 스크립트를 Bun 실행기와 자식 Node fixture에�
     const rows = (await readFile(trace, "utf8")).trim().split("\n").map(row => JSON.parse(row));
     expect(rows).toContainEqual(["build", "scripts/new-helper.ts"]);
     expect(rows).toContainEqual(["fixture", "scripts/new-helper.ts"]);
+    expect(rows.every(([, file]) => !/^(?:\.\.(?:\/|$)|\/|[A-Za-z]:)/.test(file))).toBe(true);
   } finally { await rm(repo, { recursive: true, force: true }); }
 });

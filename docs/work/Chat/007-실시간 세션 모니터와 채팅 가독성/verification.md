@@ -1373,3 +1373,34 @@ AC-10의 전체 구현 수용은 보류다. 이번 시행의 전송 상대는 �
 - 검증 중 원문 유지: 확인
 - 출력: stdout 96바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
 - 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 2026-11-29 macOS 모니터·입력 회귀 재확인
+
+대상은 [PR #92](https://github.com/Woo-JongHo/www/pull/92)가 병합된 `main`의 `2188e93c3a24cd36ffb43581947e8b6b777f7b52`이다. Git 트리 `5bc97909838a7736e78aa012966b96cce8247e7d`를 별도 작업 트리에서 그대로 빌드했다.
+
+- AC-11. 실제 macOS Electron에 합성 Native 사건을 주입하고 기본 사이드바에서 WWW Agent와 spec·design·build·diagnose·verify를 확인했다. 상세의 역할 2개와 스킬 6개를 펼쳐 요청·읽기 명령 관측·읽기 완료·관측 없음 표기와 적용 완료의 구분을 확인했다. `node scripts/verify-native-activity.ts --chat007-monitor` 출력 전체가 `scripts/verification/chat007-contract.ts`의 관찰 기댓값과 일치했다. 앞서 실행한 모듈 추적 래퍼는 Electron이 화면 연결 전에 종료 코드 0으로 닫혀 실패했다. 재실행은 화면 계약을 대조했으며 모듈 추적 완료로 기록하지 않는다.
+- AC-05. `bun test/probes/ime-failed-send.ts`에서 기존 macOS 실물 기록의 신뢰된 Enter 1회와 현재 Electron의 합성 입력 회귀 13개를 각각 확인했다. 현재 후보의 합성 Native는 반복 키 입력과 클릭 뒤 요청을 한 건만 받았다. 전송 실패 후 공백과 줄바꿈을 포함한 초안이 원문과 일치했다. 최신 후보에서 새로운 실물 키보드 입력은 시도하지 않았다.
+- `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts --timeout 30000` 집중 검사 410개가 통과했다.
+- AC-10. 이 시도는 macOS 범위의 추가 관찰이다. Windows 실물 입력은 [#28](https://github.com/Woo-JongHo/www/issues/28)에서 추적하며 최종 읽기 전용 Opus 검토가 남아 있다. 기존 원장 상태와 필수 기준은 보존했다. [이슈 #25의 이전 마감 기록](https://github.com/Woo-JongHo/www/issues/25#issuecomment-7118263095)
+
+
+## 2026-12-01 최신 main의 모니터·입력 재검증
+
+`e14ecd27a133cfa37573d59611ac036a8808bcf8` 기준으로 별도 작업 트리에서 Electron을 빌드했다. 이 PR은 검증 문서만 변경한다.
+
+- AC-11. Chat 013의 사용자 결정, Chat 007의 현재 수용 기준, `src/agent-overview.ts`의 기본 목록 및 `src/www-activity.ts`의 상세 정의를 대조했다. macOS Electron과 합성 Native에서 기본 모니터의 spec·design·build·diagnose·verify 다섯 스킬, 상세 모니터의 두 역할과 커밋 절차를 포함한 여섯 스킬을 순서대로 확인했다. 요청됨, 읽기 명령 관측, 읽기 완료, 관측 없음 및 실제 적용 완료와의 구분을 확인했다. `node scripts/verify-native-activity.ts --chat007-monitor` 출력은 계약의 관찰 기댓값과 모두 일치했고 `bun scripts/verification/chat007-monitor.ts`의 화면 및 실행 모듈 추적 검사도 통과했다.
+- AC-05. `bun test/probes/ime-failed-send.ts`로 현재 Electron의 합성 IME 관찰 13개를 확인했다. 반복 Enter와 클릭 뒤 fixture에 요청이 한 건만 도착했고, 전송 실패 뒤 공백과 줄바꿈을 포함한 초안이 원문 그대로 복원됐다. 기존 실물 IME 기록은 이전 후보에서 수집됐다. 현재 후보의 macOS 물리 한글 입력은 미실행이다.
+- 활동 사이드바·Native 활동·WWW 정본 식별·투영의 집중 검사 417개와 빌드·타입·소스·구조·워크플로 검사에 통과했다.
+- 이 시점에 공유 status는 기존 AC-05 및 AC-11 증거에 환경과 소스 변경을 보고했고, AC-10에는 검증 시도가 없었다. 이번 새 관찰은 이 문서에 남겼다. 공식 원장의 시도 연결, 현재 후보의 물리 IME 결과, Windows 실기 [#28](https://github.com/Woo-JongHo/www/issues/28) 및 AC-10의 독립 수용은 별도로 남아 있다.
+
+### 2026-12-01 macOS 두벌식 입력 경로
+
+통합 소스 트리 `c46d34fedf888e77efc41e9dbf001e43fd44099c`로 빌드한 격리 Electron에서 macOS 입력 소스 `com.apple.inputmethod.Korean.2SetKorean`를 확인했다. 앱에 키 위치를 전달해 OS 입력기의 한글 조합을 사용했다. 새 대화에서 `한`을 조합하고 Enter로 한 번 전송했다. 저장 대화에서는 `안녕`을 조합하고 Shift+Enter로 줄을 나눈 뒤 시스템 클립보드에서 두 줄을 붙였다. 위 방향키와 End로 둘째 줄에 문자열을 추가하고 Enter로 전송했다. 앱 표시와 합성 Native 수신 로그 모두 두 전송과 본문 원문이 일치했다. 로그 SHA-256은 `b48a4247e31469832ea4a04a568ca4793b7dd5dc47a0a81911667c6f0f2f6e86`다.
+
+별도 이전 빌드의 첫 조합에서 `하ㄴ`이 한 번 표시되고 전송됐으며 원인은 확인하지 못했다. 그 빌드에서 다시 입력했을 때와 현재 통합 소스의 새 앱에서 `한`을 확인했다. macOS의 프로그램 키 입력 결과이며 사람의 물리 키보드 표본과 Windows 로그인 데스크톱 실기는 포함하지 않는다.
+
+### Agent 제목 변경의 AC-11 검증
+
+#110에서 기본 사이드바의 별도 WWW Agent 소개 블록을 제거했다. 수용 기준과 실제 화면 검사기가 현재의 Agent 제목 아래에서 다섯 단계를 확인하도록 수정했다. 격리 Electron에서 제목, 다섯 기본 스킬, 상세의 두 역할과 여섯 스킬, 문서 읽기와 적용 확인의 구분을 대조했다. 이전 제목의 영수증은 당시 기준 정의에 연결되며 현재 기준을 통과시키지 않는다.
+
+공유 기록의 현재 AC-11은 미검증으로 둔다. 수정 후보 `ef568d7`로 실행한 공식 작업 원장의 현행 판정은 `attempt-a0aa928c-22e3-4bce-86fe-e5d574a29e77`에서 AC-11 적용 가능이었다. 실행 환경에 연결된 영수증은 격리 검증에 보존했고, 새 기준을 공개 원장의 당시 통과 결과로 기록하지 않았다.

@@ -6,7 +6,7 @@ UUID `work-eed41da3-f22e-4fb9-b9df-9a1a7d76c44f`. 기준·권한은 work.json, �
 
 ## 정보 배치와 상태 소유
 
-본문은 사용자 입력→공개 설명·요약·명령·파일→답변을 사건과 항목의 귀속에 따라 읽는다. 기본 오른쪽 개요는 WWW Agent 하나·다섯 개발 스킬·실제 Subagent·현재 Plan/Progress다. 상세 모니터의 질문별 활동·Skill/Hook·모델/사용량과 구분한다. 좁은 창은 본문·입력 접근을 확보하고 상세를 별도로 연다. 기본 개요에서 Hook을 제외해도 실행을 비활성화하지 않는다.
+본문은 사용자 입력→공개 설명·요약·명령·파일→답변을 사건과 항목의 귀속에 따라 읽는다. 기본 오른쪽 개요는 Agent 제목과 다섯 개발 스킬, 실제 Subagent와 현재 Plan/Progress를 표시한다. 상세 모니터의 질문별 활동·Skill/Hook·모델/사용량과 구분한다. 좁은 창은 본문·입력 접근을 확보하고 상세를 별도로 연다. 기본 개요에서 Hook을 제외해도 실행을 비활성화하지 않는다.
 
 Native→main→scoped AppEvent→projection/활동 투영→renderer의 기존 연결을 사용한다. www_development_stage는 현재 session/thread/turn과 작업 UUID에 연결한 역할 단계 선언이며 실제 하네스 실행·업무 수용 영수증이 아니다. 읽기·명시 요청·단계 선언·Subagent 실제 호출/결과·미확인을 나누고 관측하지 않은 성공을 만들지 않는다.
 

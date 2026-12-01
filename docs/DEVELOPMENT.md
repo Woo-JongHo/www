@@ -41,6 +41,10 @@ npm start
 
 이동을 실행하려면 [rclone Google Drive 원격](https://rclone.org/drive/)을 설정하고 `WWW_EVIDENCE_DRIVE`에 `drive:WWW/evidence-archive`처럼 전용 원격 폴더를 지정한다. `node scripts/evidence-retention.ts move <후보의 상대 경로>`는 원본을 해시 주소로 복사하고 원격에서 다시 읽은 SHA-256과 크기를 확인한다. 이동 영수증을 `.www/evidence/archive-index`에 기록한 뒤에만 로컬 파일을 제거한다. 같은 내용은 한 주소에 보관한다. `node scripts/evidence-retention.ts restore <원래 상대 경로>`는 이동 영수증으로 원본을 검증해 복원한다. 이미 존재하는 파일에는 덮어쓰지 않는다.
 
+실제 Drive 왕복을 확인할 때는 접근이 승인된 테스트 전용 원격 폴더와 격리 작업 디렉터리의 합성 파일을 사용한다. 동일한 범위·검사 목록으로 통과한 실행 디렉터리 두 개를 준비한 뒤 `plan`에서 이전 파일만 후보인지 확인한다. `move` 후 원격 바이트의 SHA-256과 크기, 영수증, 로컬 파일이 이동된 상태를 확인한다. `restore` 후 같은 상대 경로의 SHA-256이 이동 전과 일치하는지 대조한다. 사용한 백엔드 종류와 rclone 버전을 결과에 기록한다.
+
+2026-11-29에 `main`의 `2188e93`에서 rclone 1.76.0의 로컬 백엔드로 합성 파일을 이동·복원했다. 30바이트 파일의 왕복 해시가 일치했고, Home Electron의 빈 보드와 640px 다중 프로젝트 상세 검사도 통과했다. 이 환경에는 Google Drive 원격 설정이 없어 Drive 업로드·다운로드는 확인하지 못했다. [아카이브 이슈 #71](https://github.com/Woo-JongHo/www/issues/71)
+
 ## TypeScript 작성 및 하네스
 
 WWW가 소유하는 새 실행 코드·테스트·개발 도구는 TypeScript(`.ts`, `.tsx`, 명시적 ESM 확장자가 필요할 때 `.mts`)로 작성하고 실제 strict 타입 검사 대상에 포함한다. 새 `.js`·`.jsx`·`.mjs`·`.cjs`는 허용하지 않는다. 기존 JavaScript는 `source-policy.json`의 정확한 경로와 SHA로 현재 내용을 동결한다. 그 파일을 수정해야 하면 호출부·테스트와 함께 TypeScript로 이관하며, baseline 자동 갱신이나 새 JavaScript 허용으로 검사를 통과시키지 않는다. 하네스는 저작 전 동결 목록을 보관하고, `source-policy.json`을 쓰기 계획에 선언했더라도 허용 항목 추가·해시 갱신은 거부한다. 예외 제거는 선언된 파일 삭제 또는 과거 TS 실험의 실제 검사 편입에만 허용한다. 직접 관리하던 JavaScript 소스·테스트·fixture·비교 도구는 TypeScript로 이관했고 현재 legacyJavaScript 허용 목록은 비어 있다. 외부 vendor와 빌드 생성물은 이관 대상이 아니다.

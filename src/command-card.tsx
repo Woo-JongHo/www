@@ -7,6 +7,8 @@ import { useChatRowToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, commandPreview, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
 
+const MAX_COLLAPSED_OUTPUT_CODE_UNITS = 2048;
+
 function Highlight({ tokens }: { tokens: SyntaxToken[] }) {
   return tokens.map((token, index) => token.kind === 'plain' ? token.text
     : <span className={`syntax-${token.kind}`} key={index}>{token.text}</span>);
@@ -50,11 +52,16 @@ export function CommandView({ block }: { block: Extract<Block, { kind: "command"
         : block.status === "declined" ? "거절"
           : block.turnInterrupted && block.status === "unknown" ? "턴 중단 · 명령 결과 미확인"
       : block.status === "completed" ? "실행 종료" : "결과 미확인";
+  // 접힌 완료 카드의 긴 한 줄이 전체 대화 레이아웃을 막지 않게 한다.
   const preview = useMemo(() => commandPreview(text, block.running, raw), [text, block.running, raw]);
   const hasHiddenLines = preview.hiddenLines > 0;
-  const expandable = hasHiddenLines || clipped;
+  const previewText = hasHiddenLines ? preview.text : text;
+  const exceedsPreviewLimit = !block.running && previewText.length > MAX_COLLAPSED_OUTPUT_CODE_UNITS;
+  const expandable = hasHiddenLines || exceedsPreviewLimit || clipped;
   const expanded = expandable && open;
-  const outputText = hasHiddenLines && !expanded ? preview.text : text;
+  const outputText = expanded ? text
+    : exceedsPreviewLimit ? previewText.slice(0, MAX_COLLAPSED_OUTPUT_CODE_UNITS).replace(/[\uD800-\uDBFF]$/, '')
+    : previewText;
   useLayoutEffect(() => {
     if (expanded) return;
     const command = commandRef.current;
@@ -100,6 +107,7 @@ export function CommandView({ block }: { block: Extract<Block, { kind: "command"
       <span role="status">{copyStatus}</span>
     </div>
     <pre ref={outputRef} tabIndex={0} aria-label={expanded ? "보관된 명령 출력" : "명령 출력 미리보기"} data-testid="command-preview">{highlighted && !raw ? <Highlight tokens={outputTokens}/> : outputText || "출력 없음"}</pre>
+    {exceedsPreviewLimit && !expanded && <div className="command-note">긴 출력의 앞부분만 표시합니다. 펼쳐서 보관된 출력을 확인할 수 있습니다.</div>}
     {hasHiddenLines && !expanded && <div className="command-note">{block.outputTruncated ? "보관된 출력의 " : ""}{block.running ? "최근" : "앞"} 10줄 미리보기 · {block.outputTruncated ? "보관 범위 안에서 " : ""}{preview.hiddenLines.toLocaleString("ko-KR")}줄 생략{display.json && !raw ? " · 정렬된 표시 줄 기준" : ""}</div>}
     {!display.json && !block.running && /^[\s]*[\[{]/.test(block.output) && <div className="command-note">정렬 표시의 크기·구조·유효성 한도를 넘으면 보관 원문으로 표시합니다. 표시 상한은 32,768 UTF-16 코드 단위입니다.</div>}
     {block.outputTruncated && <div className="command-note">보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}

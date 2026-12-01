@@ -805,8 +805,21 @@ try {
     return;
   }
   if (process.argv.includes("--renderer-timing-only")) {
+    const awaitingTiming = (phase: string, status: string, nextPhase: string) => `(async () => {
+      const events = await window.www.events(await window.www.workspace());
+      const timings = events.filter(e => !e.historical && e.method === 'diagnostics/timing');
+      const boundary = timings.find(e => e.params.phase === ${JSON.stringify(phase)} && e.params.status === ${JSON.stringify(status)});
+      return !!boundary && !timings.some(e => e.params.traceId === boundary.params.traceId
+        && e.params.phase === ${JSON.stringify(nextPhase)} && e.params.status === 'completed');
+    })()`;
     await session.input("프레임 계측 확인");
     await session.click('[data-testid="send-button"]');
+    await session.wait(awaitingTiming("turn/start", "started", "turn/start"), "접수 전에는 Native 요청 시작만 확인됨");
+    await pause(200);
+    await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
+    await session.wait(awaitingTiming("turn/start", "completed", "first-native"), "접수 후에도 첫 Native 내용 대기 구간을 구분");
+    await pause(200);
+    await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
     const timingSummary = `(async () => {
       const events = await window.www.events(await window.www.workspace());
       const timings = events.filter(e => !e.historical && e.method === 'diagnostics/timing');
@@ -815,16 +828,22 @@ try {
       const trace = timings.filter(e => e.params.traceId === first.params.traceId);
       if (!trace.some(e => e.params.phase === 'request' && e.params.status === 'completed')) return null;
       if (!events.some(e => e.seq >= first.seq && e.method === 'turn/completed' && e.params?.threadId === first.params.threadId)) return null;
+      const rpc = trace.filter(e => e.params.phase === 'turn/start');
+      const sent = rpc.find(e => e.params.status === 'started');
+      const accepted = rpc.find(e => e.params.status === 'completed');
+      if (!sent || !accepted) return null;
       const expected = trace.map(e => e.seq);
       const details = performance.getEntriesByName('www:renderer-commit-frame').map(e => e.detail);
       const actual = details.filter(e => e.traceId === first.params.traceId).map(e => e.seq);
-      return { expected, actual };
+      return { expected, actual, waitForAcceptanceMs: accepted.params.elapsedMs - sent.params.elapsedMs,
+        waitForNativeContentMs: first.params.elapsedMs - accepted.params.elapsedMs };
     })()`;
     await session.wait(`(async () => {
       const summary = await ${timingSummary};
-      return summary && summary.expected.length > 1 && summary.expected.length === summary.actual.length
+      return summary && summary.waitForAcceptanceMs >= 150 && summary.waitForNativeContentMs >= 150
+        && summary.expected.length > 1 && summary.expected.length === summary.actual.length
         && summary.expected.every((seq, i) => seq === summary.actual[i]);
-    })()`, "새 대화의 모든 timing 사건이 같은 순서로 프레임에 한 번씩 연결됨");
+    })()`, "두 대기 구간을 구분하고 timing 사건이 프레임에 순서대로 한 번씩 연결됨");
     const summary = await session.evaluate(timingSummary);
     await fs.writeFile(path.join(directory, "renderer-timing.json"), JSON.stringify(summary));
     console.log(JSON.stringify({ evidence: directory, summary }));
@@ -1511,8 +1530,22 @@ try {
       metrics.push({label,...object(value)});
     };
     await measure('short');
+
+    const restore = { startedAt: performance.now(), deadlineMs: 12_000 };
+
     await session.click('[data-thread-id="history-a"]');
-    await session.wait("document.querySelectorAll('.command-card').length>=65", '성능 최대 보관 출력·완료 카드 60개 복원');
+
+    const remainingMs = restore.deadlineMs - (performance.now() - restore.startedAt);
+
+    await session.wait("document.querySelectorAll('.command-card').length>=65", '성능 최대 보관 출력·완료 카드 60개 복원', remainingMs);
+
+    const durationMs = performance.now() - restore.startedAt;
+
+    if (durationMs > restore.deadlineMs) throw Error(`긴 기록 복원 제한 시간 초과: ${durationMs}ms`);
+    metrics.push({label:'restore-long',durationMs,deadlineMs:restore.deadlineMs});
+    if (await session.evaluate("document.querySelectorAll('.panel[hidden] .pbody .entry').length") !== 0) {
+      throw Error("숨긴 상세 모니터가 저장 이력의 이벤트 행을 렌더링했습니다.");
+    }
     await measure('long-idle');
     const scrollStart=await session.evaluate(`(() => {
       const node=document.querySelector('.transcript');node.scrollTop=0;
@@ -1520,7 +1553,7 @@ try {
       window.__wwwBenchScroll={intervals,active:true,start:node.scrollTop};
       const step=now=>{if(!window.__wwwBenchScroll.active)return;intervals.push(now-last);last=now;requestAnimationFrame(step);};
       requestAnimationFrame(step);
-      return {x:Math.floor(r.x+r.width/2),y:Math.floor(r.y+r.height/2),max:node.scrollHeight-node.clientHeight};
+      return {x:Math.floor(r.right-3),y:Math.floor(r.top+3)};
     })()`);
     for(let n=0;n<12;n++){
       await session.command('Input.dispatchMouseEvent',{type:'mouseWheel',x:object(scrollStart).x,y:object(scrollStart).y,deltaX:0,deltaY:120});
@@ -1531,8 +1564,8 @@ try {
       const node=document.querySelector('.transcript');const intervals=state.intervals.slice(1).sort((a,b)=>a-b);
       return {samples:intervals.length,scrolled:node.scrollTop-state.start,p95:intervals[Math.ceil(intervals.length*.95)-1],max:intervals.at(-1)};
     })()`);
-    if(Number(object(scroll).scrolled)<=0||Number(object(scroll).samples)<10)throw Error('휠 스크롤 프레임이 확인되지 않았습니다.');
     metrics.push({label:'scroll-long-idle',...object(scroll)});
+    if(Number(object(scroll).scrolled)<=0||Number(object(scroll).samples)<10)throw Error('휠 스크롤 프레임이 확인되지 않았습니다: '+JSON.stringify(scroll));
     await session.input('성능 스트리밍 중단 확인');
     await session.click('[data-testid="send-button"]');
     await session.wait("document.querySelector('[data-testid=\"interrupt-button\"]')", '성능 실행 중 상태');
@@ -1553,7 +1586,20 @@ try {
       return {calls,units,mutations};
     })()`);
     metrics.push({label:"stream-command-serialization",...object(serialization)});
-    await session.screenshot('performance');await session.terminate();session=null;
+    await session.screenshot('performance');
+    await session.click('[data-testid="monitoring-nav"]');
+    await session.click('[data-testid=activity-panel]:not([hidden]) .na-nav button:last-child');
+    await session.wait(
+      "Array.from(document.querySelectorAll('.panel:not([hidden]) .pbody .entry')).some(row=>row.textContent.includes('item/commandExecution/outputDelta'))",
+      "상세에서 최신 명령 출력 이벤트 표시"
+    );
+    await session.click('.panel button[aria-label="상세 모니터 닫기"]');
+    await session.wait(
+      "document.querySelector('.panel').hidden && !document.querySelector('.panel .pbody .entry')",
+      "상세를 닫으면 이벤트 행을 제거"
+    );
+    await session.terminate();
+    session = null;
     await fs.writeFile(path.join(directory,'performance.json'),JSON.stringify({metrics,checks,build:JSON.parse(await fs.readFile(path.join(root,'dist/build-info.json'),'utf8')),limitations:['합성 input→다음 frame 근사이며 OS 키보드/IME·React commit 측정과 다름','현재 fixture 실행 상태의 출력 빈도에 한정','최대 사건 2000개 경계는 별도 projection 집중검사']},null,2));
     console.log(JSON.stringify({evidence:directory,metrics}));return;
   }
@@ -1744,6 +1790,10 @@ try {
     const mixedCard = '[data-verify-output68="mixed"]';
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); const p=c.querySelector('pre'); const m=c.querySelector('.cmdline'); return c.innerText.includes('종료 코드 42') && c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && p.clientWidth<p.scrollWidth && m.clientHeight<m.scrollHeight; })()`, '여러 줄 명령의 높이 제한과 긴 오류 줄 내부 가로 스크롤');
     await session.wait(`(() => { const p=document.querySelector('${mixedCard} pre'); return p.querySelector('.syntax-option').textContent.includes('at convert') && p.querySelector('.syntax-number').textContent==='42' && p.querySelector('.syntax-key') && p.textContent.includes('&amp;') && !p.querySelector('img,script') && !window.__commandOutputExecuted; })()`, '혼합 로그 스택·JSON·HTML 강조 및 활성 HTML 부재');
+    await session.wait(
+      `document.querySelector('${mixedCard} pre').textContent.length===2048 && document.querySelector('${mixedCard}').innerText.includes('긴 출력의 앞부분만 표시')`,
+      "접힌 장문은 미리보기 길이를 제한하고 전체 열기 안내 표시"
+    );
     await toggleShortcut(mixedCard + ' .cmdline');
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='true' && getComputedStyle(c.querySelector('pre')).maxHeight==='none'; })()`, 'Ctrl+T는 명령과 출력을 함께 펼침');
     await activateByKey(mixedCard + ' button[aria-pressed]', '혼합 원문 전환 Enter');
@@ -1898,7 +1948,7 @@ try {
   const livePreview = failedLiveCard + "?.querySelector('[data-testid=\"command-preview\"]')?.textContent";
   await session.wait(failedLiveCard + "?.dataset.expanded==='false' && " + livePreview + "?.startsWith('    실시간 출력 1\\n') && !" + livePreview + "?.includes('    실시간 출력 11')", "실패 종료 후 앞 10줄만 기본 미리보기");
   await session.evaluate(failedLiveCard + "?.querySelector('[aria-expanded=false]').click()");
-  await session.wait(failedLiveCard + "?.dataset.expanded==='true' && " + livePreview + "?.includes('    실시간 출력 11')", "실패 카드에서 보관 출력 펼침");
+  await session.wait(failedLiveCard + "?.dataset.expanded==='true' && " + livePreview + "?.endsWith('    실시간 출력 11')", "실패 카드에서 보관 출력 펼침");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "실시간 카드 턴 종료");
   await session.toggleMonitor();
   await session.wait(panelState(true, false), "실시간 관측 뒤 상세 닫기와 기본 사이드바 복원");

@@ -153,7 +153,9 @@ async function verifyObservability(): Promise<void> {
     const sidebar = chat007 ? await evaluate(`(() => {
       const root = document.querySelector(${JSON.stringify(surface + ' [data-testid="resource-sidebar"]')});
       const text = e => e?.checkVisibility({opacityProperty:true,visibilityProperty:true}) && e.getBoundingClientRect().width > 0 ? e.innerText.trim() : "";
-      return {agent: text(root?.querySelector(".ao-agent-root h3")), sidebar: Array.from(root?.querySelectorAll(".ao-skills > li") ?? [], row => text(row.querySelector("strong")) + ":" + text(row.querySelector("small")))};
+      const header = root?.querySelector(":scope > header.na-header:first-child");
+      const stages = root?.querySelectorAll(':scope > header.na-header:first-child + .na-scroll > [data-testid="agent-tree"]:first-child > .ao-skills:first-child > li');
+      return {agent: text(header?.querySelector("h2")), sidebar: Array.from(stages ?? [], row => text(row.querySelector("strong")) + ":" + text(row.querySelector("small")))};
     })()`) : undefined;
     const prompt = liveHarness ? `현재 독립 검증 공간의 아래 읽기 전용 명령 한 번을 승인합니다. 먼저 www_development_stage에 workId ${workId}, phase verify, status running, attemptId harness-sample을 전달하세요. 응답의 실행 ID를 다음 공식 명령의 eventId 값에 넣어 정확히 한 번 실행하세요. ${JSON.stringify(nodeBinary)} ${JSON.stringify(workflowEntry)} '${JSON.stringify({...workflowOptions,eventId:"여기에-발급-ID"})}' 이어 www_observe_harness에 동일 workId와 phase verify, attemptId harness-sample을 전달한 뒤 종료하세요. 다른 파일이나 명령은 실행하지 마세요.`
       : harnessProbe ? "실제 하네스 영수증 검증 유지"
