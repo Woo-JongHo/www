@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "51e564bb01c70b402ab9d5fc9c92b6291533cf20a5d1d3c52b03212405f53ff5",
+  "digest"       : "78d10769595f44f8e75b8ac434b09269fab7d096ebf62969f76e2ffd7fae3a4f",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · build",
       "line"       : 1,
-      "lines"      : 53,
-      "digest"     : "271070d79a7c5b80b5472cf7ad6a79cecbc23e513e3b6b8328a6289a6e02db39",
+      "lines"      : 56,
+      "digest"     : "32307952947e79f5b187c53844f1c19f12b844d06164e8d684a1583296b8603c",
       "structureId": "arch.tooling.bundle"
     },
     {
