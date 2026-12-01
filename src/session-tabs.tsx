@@ -2,7 +2,6 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 import type { NativeSessionSummary } from "./shared";
 
@@ -16,34 +15,34 @@ export interface SessionTabsProps {
   creating: boolean;
   canCreate?: boolean;
   error?: string;
+  orientation?: "horizontal" | "vertical";
   canClose?: (id: string) => ClosePermission;
 }
 
-export function sessionTabDestination(key: string, index: number, count: number): number | null {
+export function sessionTabDestination(key: string, index: number, count: number, orientation: "horizontal" | "vertical" = "horizontal"): number | null {
   if (count < 1) return null;
-  if (key === "ArrowRight") return (index + 1) % count;
-  if (key === "ArrowLeft") return (index + count - 1) % count;
+  if (key === (orientation === "vertical" ? "ArrowDown" : "ArrowRight")) return (index + 1) % count;
+  if (key === (orientation === "vertical" ? "ArrowUp" : "ArrowLeft")) return (index + count - 1) % count;
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return null;
 }
 
-export function SessionTabs({ tabs, activeId, onSelect, onCreate, onClose, creating, canCreate = true, error, canClose }: SessionTabsProps) {
-  const buttons = useRef(new Map<string, HTMLButtonElement>());
+export function SessionTabs({ tabs, activeId, onSelect, onCreate, onClose, creating, canCreate = true, error, canClose, orientation = "horizontal" }: SessionTabsProps) {
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const destination = sessionTabDestination(event.key, index, tabs.length);
+    const destination = sessionTabDestination(event.key, index, tabs.length, orientation);
     if (destination === null) return;
     event.preventDefault();
     const target = tabs[destination];
-    if (target) { onSelect(target.id); buttons.current.get(target.id)?.focus(); }
+    if (target) onSelect(target.id);
   }
   return <div className="session-tabs-bar">
-    <div className="session-tabs-list" role="tablist" aria-label="Codex 대화 탭">
+    <div className="session-tabs-list" role="tablist" aria-label="Codex 대화 탭" aria-orientation={orientation}>
       {tabs.map((tab, index) => {
         const permission = canClose?.(tab.id);
         const reason = tabs.length === 1 ? "마지막 탭은 닫을 수 없습니다." : tab.approvalCount > 0 ? "승인 요청을 처리한 뒤 닫을 수 있습니다." : tab.busy ? "실행이 끝난 뒤 닫을 수 있습니다." : permission && !permission.allowed ? permission.reason || "이 탭은 지금 닫을 수 없습니다." : "";
         return <div className={`session-tab-item${tab.id === activeId ? " is-active" : ""}`} key={tab.id}>
-          <button type="button" role="tab" id={`session-tab-${tab.id}`} aria-controls={`session-panel-${tab.id}`} aria-describedby={reason ? `session-close-reason-${tab.id}` : undefined} aria-selected={tab.id === activeId} tabIndex={tab.id === activeId ? 0 : -1} ref={(node) => { if (node) buttons.current.set(tab.id, node); else buttons.current.delete(tab.id); }} onClick={() => onSelect(tab.id)} onKeyDown={(event) => navigate(event, index)}>
+          <button type="button" role="tab" id={`session-tab-${tab.id}`} aria-controls={`session-panel-${tab.id}`} aria-describedby={reason ? `session-close-reason-${tab.id}` : undefined} aria-selected={tab.id === activeId} tabIndex={tab.id === activeId ? 0 : -1} onClick={() => onSelect(tab.id)} onKeyDown={(event) => navigate(event, index)}>
             <span className="session-tab-title" title={tab.title}>{tab.title}</span><span className="session-tab-project" title={tab.workspace.path}>{tab.workspace.name}</span>
             {tab.busy && <span className="session-tab-state running">실행 중</span>}
             {tab.approvalCount > 0 && <span className="session-tab-state approval">승인 {tab.approvalCount}</span>}

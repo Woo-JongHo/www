@@ -1,0 +1,1550 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-701e4b96-38c9-47f7-8045-cc57582e5b97",
+  "title"        : "Sites 시안의 대화 디자인 적용",
+  "kind"         : "feature",
+  "areas": [
+    "ui"
+  ],
+  "owner"        : "ui",
+  "status"       : "done",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-785912a6-1f1e-4b78-a9f8-6431d6b2c0d8",
+          "path"     : "verification.md#attempt-785912a6-1f1e-4b78-a9f8-6431d6b2c0d8",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-57906bba-15f1-47ca-9684-0534b0962908",
+          "path"     : "verification.md#attempt-57906bba-15f1-47ca-9684-0534b0962908",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-79c2bdc2-0e5c-40e6-8263-e297beb8b393",
+          "path"     : "verification.md#attempt-79c2bdc2-0e5c-40e6-8263-e297beb8b393",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-a832be3b-1143-416e-ac17-42cef844a5ac",
+          "path"     : "verification.md#attempt-a832be3b-1143-416e-ac17-42cef844a5ac",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-2",
+      "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-782dffb9-059a-48bb-97de-3cf1fea410c7",
+          "path"     : "verification.md#attempt-782dffb9-059a-48bb-97de-3cf1fea410c7",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-8ea4177b-1cb1-4618-929d-2f7d1fbf8ee3",
+          "path"     : "verification.md#attempt-8ea4177b-1cb1-4618-929d-2f7d1fbf8ee3",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-f82d4d5c-22e5-4481-8680-6eb6c4d1815b",
+          "path"     : "verification.md#attempt-f82d4d5c-22e5-4481-8680-6eb6c4d1815b",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-f325350c-9be5-4586-a116-79a08dfac7e5",
+          "path"     : "verification.md#attempt-f325350c-9be5-4586-a116-79a08dfac7e5",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-6d09f4d7-2647-4de5-9087-006c408e06ec",
+          "path"     : "verification.md#attempt-6d09f4d7-2647-4de5-9087-006c408e06ec",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-d6dfc270-ddd2-4385-8162-086128f1d777",
+          "path"     : "verification.md#attempt-d6dfc270-ddd2-4385-8162-086128f1d777",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-f416520f-7143-4753-9bd9-8b8bfc2d6a4c",
+          "path"     : "verification.md#attempt-f416520f-7143-4753-9bd9-8b8bfc2d6a4c",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-site-design-adoption-20261130",
+    "requestHash": "8e58a5194fc02d2158e8c425a617cb5eb7249f9dea2d6b85b45fd451a5eb32a0",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/chat.css",
+        "docs/design-system.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"node\",\"scripts/verify-chat.ts\",\"--reading-colors-only\"]",
+        "[\"node\",\"scripts/verify-chat.ts\",\"--editing-layout-only\"]",
+        "[\"node\",\"scripts/verify-chat.ts\",\"--slash-only\"]",
+        "[\"bun\",\"test\",\"test/input.test.ts\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "8e58a5194fc02d2158e8c425a617cb5eb7249f9dea2d6b85b45fd451a5eb32a0"
+    },
+    "inputs": [
+      "docs/design-system.md",
+      "scripts/verify-chat.ts",
+      "src/chat-composer.tsx",
+      "src/chat.css",
+      "src/index.html",
+      "src/renderer.tsx"
+    ],
+    "nextAction": "complete",
+    "verifications": [
+      {
+        "id"         : "attempt-785912a6-1f1e-4b78-a9f8-6431d6b2c0d8",
+        "startedAt"  : "2026-11-30T08:29:01.999Z",
+        "completedAt": "2026-11-30T08:29:16.011Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "37a849415b653d9f446b718f8957afd56e4807689ddc8b6435112cdb9696f081",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "99b5545b7909819bb89208513a3040fddb57e1b70dfa69e1097138572de20721",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--reading-colors-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 923,
+            "digest"         : "3872490026f18210739b321f639346d6a558f544f3922b6f733a1a8893e640c6",
+            "truncated"      : false,
+            "retainedBytes"  : 923,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-782dffb9-059a-48bb-97de-3cf1fea410c7",
+        "startedAt"  : "2026-11-30T08:29:35.977Z",
+        "completedAt": "2026-11-30T08:29:52.223Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "37a849415b653d9f446b718f8957afd56e4807689ddc8b6435112cdb9696f081",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "99b5545b7909819bb89208513a3040fddb57e1b70dfa69e1097138572de20721",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--editing-layout-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 1231,
+            "digest"         : "3e478650a6bb19a300c88ece76fcc40b6fc600a7f7b95867a07e98a9062e6e42",
+            "truncated"      : false,
+            "retainedBytes"  : 1231,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-57906bba-15f1-47ca-9684-0534b0962908",
+        "startedAt"  : "2026-11-30T08:30:05.053Z",
+        "completedAt": "2026-11-30T08:30:11.709Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "32d86db79bbd6288e5c3300cc8fe7303346f7adc2beddc58f3b62b3ac2eef8e5",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "e94f8614090f53997b9f5173b774de65981aa30a56030734c6f8d377c5bdcd9b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--reading-colors-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 923,
+            "digest"         : "7542da352f518e209cb4033605b7d75ed9d84d50e09479d81564a9998fdc8ddc",
+            "truncated"      : false,
+            "retainedBytes"  : 923,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-8ea4177b-1cb1-4618-929d-2f7d1fbf8ee3",
+        "startedAt"  : "2026-11-30T08:30:05.043Z",
+        "completedAt": "2026-11-30T08:30:11.725Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "32d86db79bbd6288e5c3300cc8fe7303346f7adc2beddc58f3b62b3ac2eef8e5",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "e94f8614090f53997b9f5173b774de65981aa30a56030734c6f8d377c5bdcd9b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--slash-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 2800,
+            "digest"         : "2ab4a27bcb778a20047afbe2ec29e981a697043b688d82824b56d1b293458c64",
+            "truncated"      : false,
+            "retainedBytes"  : 2800,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-f82d4d5c-22e5-4481-8680-6eb6c4d1815b",
+        "startedAt"  : "2026-11-30T08:30:05.053Z",
+        "completedAt": "2026-11-30T08:30:25.259Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "32d86db79bbd6288e5c3300cc8fe7303346f7adc2beddc58f3b62b3ac2eef8e5",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "e94f8614090f53997b9f5173b774de65981aa30a56030734c6f8d377c5bdcd9b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--editing-layout-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 1231,
+            "digest"         : "ee19de87eb037aca889c1ffc633f0ba7abecf84392b0b37f45031a03350b081c",
+            "truncated"      : false,
+            "retainedBytes"  : 1231,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-79c2bdc2-0e5c-40e6-8263-e297beb8b393",
+        "startedAt"  : "2026-11-30T08:32:21.415Z",
+        "completedAt": "2026-11-30T08:32:32.087Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "4ddce99c327ee42bfe149b56ce29c3528a666810584b32f601cce6ab07250164",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "1520732936af87fe30e82febe41f5154ff644df82ff733cdd2ad86d4ed4afc55",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--reading-colors-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 923,
+            "digest"         : "a8e5fbb67304745b736bc409399f3941ab964a118d39f0b9a05172f5529f8b3c",
+            "truncated"      : false,
+            "retainedBytes"  : 923,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-f325350c-9be5-4586-a116-79a08dfac7e5",
+        "startedAt"  : "2026-11-30T08:32:21.483Z",
+        "completedAt": "2026-11-30T08:32:32.546Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "4ddce99c327ee42bfe149b56ce29c3528a666810584b32f601cce6ab07250164",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "1520732936af87fe30e82febe41f5154ff644df82ff733cdd2ad86d4ed4afc55",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--slash-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 2800,
+            "digest"         : "6c696dd52d11d8d9af04a7ac93410ff5917f55b888d88708b0a0792719475e20",
+            "truncated"      : false,
+            "retainedBytes"  : 2800,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-6d09f4d7-2647-4de5-9087-006c408e06ec",
+        "startedAt"  : "2026-11-30T08:32:21.487Z",
+        "completedAt": "2026-11-30T08:32:41.735Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "4ddce99c327ee42bfe149b56ce29c3528a666810584b32f601cce6ab07250164",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "1520732936af87fe30e82febe41f5154ff644df82ff733cdd2ad86d4ed4afc55",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--editing-layout-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 1231,
+            "digest"         : "64754a0e66206b283b4c35100f21fa6f752b3b9d3dde3da63d0085e0b63913bb",
+            "truncated"      : false,
+            "retainedBytes"  : 1231,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-a832be3b-1143-416e-ac17-42cef844a5ac",
+        "startedAt"  : "2026-11-30T08:33:20.785Z",
+        "completedAt": "2026-11-30T08:33:31.798Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "97befba10c92cc8538bd05f86a7f3b75770071e2b24d782f918e2c0d751bbf44",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "f75e583405bb83332b453d18ce595801a40b3a01b562f0d9c8f7128800b2a8a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--reading-colors-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 923,
+            "digest"         : "5f136635334b76ce641b4eb3e2ab0a2ad9540ef89b572865b8c02dacc7b58cbe",
+            "truncated"      : false,
+            "retainedBytes"  : 923,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-d6dfc270-ddd2-4385-8162-086128f1d777",
+        "startedAt"  : "2026-11-30T08:33:20.802Z",
+        "completedAt": "2026-11-30T08:33:34.058Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "97befba10c92cc8538bd05f86a7f3b75770071e2b24d782f918e2c0d751bbf44",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "f75e583405bb83332b453d18ce595801a40b3a01b562f0d9c8f7128800b2a8a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--slash-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 2800,
+            "digest"         : "79020a1d7c7d3574a636ac4d7b6b7cd95f101c5eeb64bc70402a572d7a768687",
+            "truncated"      : false,
+            "retainedBytes"  : 2800,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-f416520f-7143-4753-9bd9-8b8bfc2d6a4c",
+        "startedAt"  : "2026-11-30T08:33:20.786Z",
+        "completedAt": "2026-11-30T08:33:46.102Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "97befba10c92cc8538bd05f86a7f3b75770071e2b24d782f918e2c0d751bbf44",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat-composer.tsx",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "2b517cc0ce17b56493cf5d0945fc18bf74dd1bfd80ea8ce55631a369a3bd6d2d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "dffa5c352062e2334ee3e3546d8cf440ab97b240656ed3ccb9ffd39a938186cb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "9d02adedf02ca931bca6243101382492b1158362cc16150f67eedfe311823126",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "f75e583405bb83332b453d18ce595801a40b3a01b562f0d9c8f7128800b2a8a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문과 답변, 선택된 대화 및 입력 조작의 시각 위계를 확인할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "좁은 창에서도 입력·전송·슬래시 명령과 키보드 포커스가 동작한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--editing-layout-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 1231,
+            "digest"         : "4e2fdbe9c852cb7a13fd154d5296b34cc6bc7ee53667b29287cc1181ed232c7e",
+            "truncated"      : false,
+            "retainedBytes"  : 1231,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id"                  : "review-ab0c2f1e-ea9c-4879-9263-b417c03acc9e",
+        "inputPathsHash"      : "aa02c4321bfc84ca9a3da9369e2f238e9af006c523de7a738f32735f2ecad1d0",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "4e9ea03ddce638da684b634ae3a7ec0ecab166bfc8ba84cd41a7d9a26da30ea9",
+        "criteriaDigest"      : "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "102c711521ae2c4f9cf3d428514f06132bedee98520a0b7a9e08afcfa864c279"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat.css의 `.transcript .user`가 `border`를 다시 지정해 src/index.html의 `.request-failed` 오류 테두리를 덮어쓴다. src/renderer.tsx:63에서 전송 실패 질문에 `user request-failed`를 부여해도 라벤더 테두리로 표시되므로 기존 실패 상태의 시각 표시가 사라진다.",
+          "AC-1의 검증 근거가 부족하다. scripts/verify-chat.ts의 `--reading-colors-only`는 두 테마의 질문·답변과 Markdown 색상을 검사하지만 선택된 대화 행이나 입력 조작의 시각 위계는 검사하지 않으며, 캡처도 `main.work`로 제한해 대화 목록을 포함하지 않는다.",
+          "AC-2의 좁은 창 슬래시 명령 검증 근거가 부족하다. scripts/verify-chat.ts의 `--editing-layout-only`는 860×680에서 입력과 중단을 확인하지만 슬래시 메뉴를 검사하지 않고, `--slash-only`는 창 크기를 좁히지 않은 채 명령 선택을 검사한다. 따라서 두 결과만으로 좁은 창에서 슬래시 명령이 동작한다고 판정할 수 없다.",
+          "검토 범위는 제공된 다섯 개 inline 파일, 해당 작업 트리 diff, scripts/verify-chat.ts와 src/renderer.tsx의 관련 행이다. 테스트는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-ab0c2f1e-ea9c-4879-9263-b417c03acc9e/terra.json",
+        "startedAt"      : "2026-11-30T08:31:06.490Z",
+        "completedAt"    : "2026-11-30T08:31:36.285Z",
+        "workId"         : "work-701e4b96-38c9-47f7-8045-cc57582e5b97",
+        "workRequestId"  : "www-site-design-adoption-20261130",
+        "workRequestHash": "8e58a5194fc02d2158e8c425a617cb5eb7249f9dea2d6b85b45fd451a5eb32a0",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-aa3be0b0-68c9-44dc-8283-0fff950fe13a",
+        "inputPathsHash"      : "77c30210064fecf537b044c4ff74a8ff4999086a73f3625b71e552c14888f404",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "0a2d95a755ff21685b680c3aa26e52da341b38cffa72722c2afca99cb3c169d7",
+        "criteriaDigest"      : "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "6c2cf4656511d39418e5ac6abd1caae0ec1b967ea613e41cdad4b06462a91837"
+        },
+        "failure": null,
+        "findings": [
+          "제공된 입력 번들의 명세·검증 기록·디자인 문서·CSS·HTML과 현재 diff, 보강 검증 결과 JSON을 대조한 범위에서 수정이 필요한 구체적 결함을 발견하지 못했다.",
+          "검증 결과는 제공된 기록을 검토한 것이며, 이번 독립 검토에서는 테스트를 실행하지 않았다. 실제 OS 한국어 IME와 Windows 실기는 제공된 검증 범위 밖이다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-aa3be0b0-68c9-44dc-8283-0fff950fe13a/terra.json",
+        "startedAt"      : "2026-11-30T08:34:17.415Z",
+        "completedAt"    : "2026-11-30T08:34:45.531Z",
+        "workId"         : "work-701e4b96-38c9-47f7-8045-cc57582e5b97",
+        "workRequestId"  : "www-site-design-adoption-20261130",
+        "workRequestHash": "8e58a5194fc02d2158e8c425a617cb5eb7249f9dea2d6b85b45fd451a5eb32a0"
+      }
+    ],
+    "documentationReviews": [
+      {
+        "id"             : "documentation-4a194c5c-4604-415f-b6f1-08d7949c3503",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T08:30:16.784Z",
+        "sourceDigest"   : "32d86db79bbd6288e5c3300cc8fe7303346f7adc2beddc58f3b62b3ac2eef8e5",
+        "criteriaDigest" : "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "documentsDigest": "20610180b31133647af9cc8230273900c35c469a18a62b034a9a9f4df7bc9269",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 대화 입력과 Native 사건의 책임과 흐름이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "updated",
+            "reason"  : "대화 선택·질문·입력의 테마별 토큰과 포커스 규칙을 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 집중 검증 진입점을 사용한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "대화와 프로젝트별 작업 공간의 목적과 사용 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 접수, 검증, 검토 및 보고서 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "unchanged",
+            "reason"  : "테마 선택과 복원, 입력·명령·전송의 기능 계약이 유지된다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-c89401ca-eba6-42f6-9d53-ff234e457b60",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T08:32:52.353Z",
+        "sourceDigest"   : "4ddce99c327ee42bfe149b56ce29c3528a666810584b32f601cce6ab07250164",
+        "criteriaDigest" : "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "documentsDigest": "20610180b31133647af9cc8230273900c35c469a18a62b034a9a9f4df7bc9269",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 대화 입력과 Native 사건의 책임과 흐름이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "updated",
+            "reason"  : "대화 선택·질문·입력의 테마별 토큰과 포커스 규칙을 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 집중 검증 진입점을 사용한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "대화와 프로젝트별 작업 공간의 목적과 사용 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 접수, 검증, 검토 및 보고서 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "unchanged",
+            "reason"  : "테마 선택과 복원, 입력·명령·전송의 기능 계약이 유지된다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-88fcf5e8-3121-44b7-be5f-078188344297",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T08:34:10.354Z",
+        "sourceDigest"   : "97befba10c92cc8538bd05f86a7f3b75770071e2b24d782f918e2c0d751bbf44",
+        "criteriaDigest" : "999d178c67efdf9a7aa7bfe846440796bcd1f53253a7b4366f1d883788d1f977",
+        "documentsDigest": "20610180b31133647af9cc8230273900c35c469a18a62b034a9a9f4df7bc9269",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 대화 입력과 Native 사건의 책임과 흐름이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "updated",
+            "reason"  : "대화 선택·질문·입력의 테마별 토큰과 포커스 규칙을 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 집중 검증 진입점을 사용한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "대화와 프로젝트별 작업 공간의 목적과 사용 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 접수, 검증, 검토 및 보고서 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "unchanged",
+            "reason"  : "테마 선택과 복원, 입력·명령·전송의 기능 계약이 유지된다."
+          }
+        ]
+      }
+    ],
+    "reportingRequired": true
+  }
+}
