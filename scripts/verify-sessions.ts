@@ -127,6 +127,11 @@ try {
   if (misuse === "allowed" || !misuse.includes("다른 대화 탭")) throw Error("다른 탭 토큰 거부 실패: " + misuse);
   if ((await calls()).slice(callsBeforeToken.length).some(row => !row.method && row.id === 42)) throw Error("오용 토큰이 Native에 전달됐습니다.");
   checks.push("같은 requestId 42의 서로 다른 토큰과 교차 오용 거부");
+  for (const session of [a,b]) {
+    const toggle = surface(session) + ' .command-card button[aria-expanded=false]';
+    await wait(`Boolean(document.querySelector(${JSON.stringify(toggle)}))`, "세션별 명령 한 줄 요약");
+    await evaluate(`document.querySelector(${JSON.stringify(toggle)}).click()`);
+  }
   await wait(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')})?.textContent.includes('session-A-tick-') && document.querySelector(${JSON.stringify(surface(b) + ' .command-card pre')})?.textContent.includes('session-B-tick-')`, "양쪽 Native 출력 스트리밍");
   const before = String(await evaluate(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')}).textContent`));
   await pause(500);

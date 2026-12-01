@@ -39,7 +39,7 @@ renderer는 프로젝트 선택 전 View Page와 선택 대상의 대시보드·
 | `src/projection.ts` | 관찰 사건을 thread/turn/item/request에 연결하고 화면 블록·상태로 바꾸는 순수 투영 |
 | `src/native-activity.ts` | 같은 사건을 답변 턴·활동·모델 관측·누적 토큰과 안전한 턴 차분·계정 한도로 바꾸는 순수 투영 |
 | `src/activity-sidebar.ts` | 등록 Skills·Hooks snapshot과 구조화된 읽기·동기 Hook 시작을 고정 행·pulse로 바꾸고 thread/run/중복 경계를 지키는 순수 투영 |
-| `src/agent-overview.ts`, `src/agent-overview-view.tsx`, `src/agent-overview.css` | 고정 WWW Agent·다섯 스킬·실제 Subagent와 Plan/Progress 개요의 투영·표현 |
+| `src/agent-overview.ts`, `src/agent-overview-view.tsx`, `src/agent-overview.css` | 현재 요청·공개 진행·계획·실제 Subagent의 투영·표현 |
 | `src/native-activity-view.tsx`, `src/native-activity.css` | 기본 Agent 개요 배치·원장 경고와 별도 상세 모니터·카탈로그·누적 관측·모션 축소 표시 |
 | `src/activity-ledger.ts` | main 전용 최소 관측 원장, 안정 ID upsert·원자 저장·한도·오류·coverage |
 | `src/projects.ts` | realpath 기반 프로젝트 식별, 앱 데이터의 최근·즐겨찾기 인덱스 |
@@ -71,7 +71,7 @@ SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로
 
 ## 요청·사건·실패 흐름
 
-기본 사이드바는 `agent-overview.ts`가 투영한 고정 WWW Agent·다섯 스킬·실제 Subagent와 Plan/Progress 개요를 읽는다. 원장 DTO는 기본바의 누락·저장 실패 경고에만 쓰고 누적 리소스·Hook·전체 카탈로그는 상세 모니터에서 표시한다. 다음 목록·pulse 계약은 그 상세 모니터 카탈로그에 적용하며 누적 관측 원장과 구별한다. renderer가 제한된 IPC로 목록 새로고침을 요청하면 main은 같은 app-server 연결에서 `skills/list`와 `hooks/list`를 독립 호출하고 cwd·필수 배열·항목 shape를 검증한 최소 메타데이터를 `activity/skillsListed`·`activity/hooksListed` 사건으로 게시한다. `skills/changed`는 Skills 재조회 신호이며 스레드 시작 뒤에는 선택 환경을 포함한 Hook 목록을 다시 읽는다. workspace·thread별 최신 요청 세대는 요청을 시작할 때 main이 교체하고 응답 게시 전에 다시 대조하므로, 새 요청이 대기하거나 실패한 동안에도 이전 응답을 수용하지 않는다. 선택 thread 목록은 workspace 목록보다 우선한다. 한 목록의 실패가 다른 목록을 숨기지 않고 부분 응답은 전체 목록으로 표현하지 않는다.
+기본 사이드바는 `agent-overview.ts`가 투영한 현재 요청·공개 진행·계획·실제 Subagent를 읽는다. 원장 DTO는 기본바의 누락·저장 실패 경고에만 쓰고 누적 리소스·Hook·전체 카탈로그는 상세 모니터에서 표시한다. 다음 목록·pulse 계약은 그 상세 모니터 카탈로그에 적용하며 누적 관측 원장과 구별한다. renderer가 제한된 IPC로 목록 새로고침을 요청하면 main은 같은 app-server 연결에서 `skills/list`와 `hooks/list`를 독립 호출하고 cwd·필수 배열·항목 shape를 검증한 최소 메타데이터를 `activity/skillsListed`·`activity/hooksListed` 사건으로 게시한다. `skills/changed`는 Skills 재조회 신호이며 스레드 시작 뒤에는 선택 환경을 포함한 Hook 목록을 다시 읽는다. workspace·thread별 최신 요청 세대는 요청을 시작할 때 main이 교체하고 응답 게시 전에 다시 대조하므로, 새 요청이 대기하거나 실패한 동안에도 이전 응답을 수용하지 않는다. 선택 thread 목록은 workspace 목록보다 우선한다. 한 목록의 실패가 다른 목록을 숨기지 않고 부분 응답은 전체 목록으로 표현하지 않는다.
 
 실제 app-server 초기화 성공만 transport 연결 세대를 증가시킨다. 대화 복원·새 대화는 `transport/status`로 현재 표시 상태와 같은 연결 세대를 전달하므로 채팅 투영의 연결 표시는 유지하면서 사이드바의 연결 수명주기 중복 방지를 지우지 않는다. 사이드바는 단조 증가 AppEvent seq를 scalar high-water mark로 압축한다. Skill 읽기와 Hook run key는 연결 세대별 실제 문자열 집합으로 정확히 보존하며, 해시는 고정 64개 bucket을 고르는 용도로만 쓴다. reducer update마다 wrapper와 bucket 배열을 한 번 복사하고 변경된 bucket의 `Set`만 copy-on-write하므로 이전 React state를 변경하지 않으면서 전체 집합 복사를 피한다. 이 필수 상태는 연결 세대의 고유 key 수에 비례해 증가하고 실제 새 연결에서만 회수한다. 관측·pulse·thread 목록 cache는 각각 512·512·32개로 제한한다.
 
@@ -203,7 +203,7 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 
 ## Chat 표시 컴포넌트와 디자인 역할
 
-`src/command-card.tsx`는 투영의 명령 상태와 관측 시각을 읽고 펼침을 기존 대화별 행 메모리에 보존한다. `src/command-preview.ts`가 논리 줄 미리보기 경계, 원문 토큰을 보존하는 제한된 JSON 표시 정렬·구문 토큰·검토 출력 보고값 식별을 소유하며 원본 보관 한도는 `projection.ts`가 계속 소유한다. 카드의 원문 전환·복사는 수신 문자열을 사용하고 JSON 표시는 저장·투영 상태를 변경하지 않는다. `renderer.tsx`는 모니터 접힘과 본문 크기 변경 시 따라가기를 연결한다. `native-activity.ts`는 최신 작업과 과거 선택을 위한 사건 투영·연결·마지막 활동을 제공하고 뷰는 공개 과정과 실시간 상태를 구분한다.
+`src/command-card.tsx`는 투영의 명령 상태와 관측 시각을 읽고 펼침을 기존 대화별 행 메모리에 보존한다. `src/command-preview.ts`가 원문 토큰을 보존하는 제한된 JSON 표시 정렬·구문 토큰·검토 출력 보고값 식별을 소유하며 원본 보관 한도는 `projection.ts`가 계속 소유한다. 카드의 원문 전환·복사는 수신 문자열을 사용하고 JSON 표시는 저장·투영 상태를 변경하지 않는다. `renderer.tsx`는 모니터 접힘과 본문 크기 변경 시 따라가기를 연결한다. `native-activity.ts`는 최신 작업과 과거 선택을 위한 사건 투영·연결·마지막 활동을 제공하고 뷰는 공개 과정과 실시간 상태를 구분한다.
 
 [WWW 디자인 역할](../agents/www-design/AGENT.md)은 디자인 산출물·상태 규칙·개발 인계를 맡는 계약이다. 기존 `www-design` 단계 스킬과 다른 역할이며 파일 존재만으로 호스트 자동 등록을 뜻하지 않는다. 제품 Native의 모델·권한을 변경하지 않는다. 토큰과 컴포넌트 규칙은 [디자인 시스템](design-system.md)에 기록한다.
 

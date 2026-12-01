@@ -2,20 +2,6 @@
  * @architecture arch.chat.messages.preview
  * @implements RESP-CHAT-MESSAGES-PREVIEW
  */
-export function commandPreview(output: string, running: boolean, preserveLineEndings = false): { text: string; hiddenLines: number } {
-  if (!output) return { text: "", hiddenLines: 0 };
-  if (preserveLineEndings) {
-    const lines = output.match(/[^\n]*\n|[^\n]+$/g) ?? [];
-    return { text: (running ? lines.slice(-10) : lines.slice(0, 10)).join(""), hiddenLines: Math.max(0, lines.length - 10) };
-  }
-  const lines = output.replace(/\r\n/g, "\n").split("\n");
-  if (lines.at(-1) === "") lines.pop();
-  return {
-    text: (running ? lines.slice(-10) : lines.slice(0, 10)).join("\n"),
-    hiddenLines: Math.max(0, lines.length - 10)
-  };
-}
-
 export interface SyntaxToken {
   text: string;
   kind: 'key' | 'string' | 'number' | 'literal' | 'option' | 'plain';

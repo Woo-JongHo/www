@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from "./activity-sidebar";
 import type { AppEvent, ResourceSnapshot } from "./shared";
 import { projectAgentOverview } from "./agent-overview";
-import { AgentOverviewView } from "./agent-overview-view";
+import { AgentOverviewView, AgentStageEvidence } from "./agent-overview-view";
 import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from "./native-activity";
 import { WWW_ARTIFACTS, type WwwArtifact } from "./www-activity";
 
@@ -291,6 +291,7 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
         <summary>단계 관측 연결</summary>
         <p className="na-subtle">{agentDiagnostics.stageConnection}</p>
         {agentDiagnostics.selectionBasis && <p className="na-subtle">{agentDiagnostics.selectionBasis}</p>}
+        <AgentStageEvidence projection={agentDiagnostics}/>
       </details>}
       <details className="na-secondary-usage"><summary>모델·토큰·계정 관측</summary>
         <div className="na-model-row"><span>{turn?.model?.basis === "rerouted" ? "전환 관측 모델" : "설정 모델"}</span><strong data-testid="activity-model">{turn?.model?.name ?? "모델 정보 대기"}</strong>{turn?.model?.provider && <span>{turn.model.provider}</span>}</div>
@@ -323,7 +324,6 @@ export function ResourceActivitySidebar({ events, resources, threadId, workspace
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
       <AgentOverviewView projection={projection} sending={sending}/>
       <footer className="na-source-note">
-        <p>문서 읽기와 실제 선택은 구분합니다. Subagent 완료는 제공된 작업 상태로만 표시합니다.</p>
         {resources?.coverage.completeness === "partial" && <p>관측 원장에 부분 이력이 있습니다. 상세 모니터에서 근거를 확인할 수 있습니다.</p>}
         {resources && resources.coverage.gaps.length > 0 && <p className="na-warning" role="status">누락·불완전: {resources.coverage.gaps.join(" · ")}</p>}
         {resources && resources.storage !== "saved" && resources.storage !== "saving" && <p className="na-warning" role="status">관측 원장 {resources.storage === "volatile" ? "임시 보관 · 저장 실패" : resources.storage === "full" ? "저장 한도 도달" : resources.storage === "corrupt" ? "저장 손상 · 원본 보전" : "저장소 사용 불가"}</p>}
