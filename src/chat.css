@@ -84,17 +84,16 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   grid-template-columns:auto minmax(0,1fr);
   min-width:0;
   padding:10px 12px 8px;
-  border:1px solid var(--chat-selection-border);
+  border:1px solid var(--border);
   border-radius:12px;
-  background:var(--chat-selection-surface);
+  background:var(--surface);
 }
-.compose .prompt{color:var(--chat-selection-accent)}
+.compose .prompt{color:var(--muted)}
 .compose textarea{min-width:0;min-height:44px;max-height:160px;border-radius:5px;line-height:1.6}
 .compose textarea::placeholder{color:var(--muted)}
 .compose .actions{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-end}
-.compose .primary{background:var(--chat-selection-accent);color:var(--chat-send-text)}
-.compose textarea:focus-visible{outline:2px solid var(--chat-selection-accent);outline-offset:-2px}
-.compose button:focus-visible{outline:2px solid var(--chat-selection-accent);outline-offset:2px}
+.compose textarea:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.compose button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .work-flow{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:12px}
 .work-flow.is-active{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
 .work-flow.is-compact{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:4px 10px;border:0;border-radius:0;background:var(--surface)}
@@ -298,7 +297,6 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   --chat-selection-surface:#242131;
   --chat-selection-border:#524968;
   --chat-selection-accent:#c4b2f2;
-  --chat-send-text:#241b34;
 }
 [data-chat-theme="terminal-basic"] {
   color-scheme: light;
@@ -318,7 +316,6 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   --chat-selection-surface:#f0ebf8;
   --chat-selection-border:#817294;
   --chat-selection-accent:#594280;
-  --chat-send-text:#fffefd;
   --chat-card-surface:var(--surface);
   --chat-card-border:var(--border);
   --chat-state-running:var(--accent);

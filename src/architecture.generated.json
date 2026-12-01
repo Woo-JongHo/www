@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "59dbfdb21a4445ebb3cfee50a628711aa9a5c3cb5b97d5dd4296dda9ef604579",
+  "digest"       : "e8ea09a76485f18b39a0f7dd9b8f219bb32c8b70ef9a4f86645b64a1bbda70d2",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -466,8 +466,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
-      "lines"      : 97,
-      "digest"     : "44423d9f959f989e85e10905e8aa823f250fc7b043fb285792a33e8efd6eca49",
+      "lines"      : 95,
+      "digest"     : "355181b06baef20b37e1c5ec896eaddfe61f9e17a6a87ef65608cc21bcc9ac59",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -708,8 +708,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 328,
-      "digest"     : "f8005a0c5d077c86cdeb976cd3f77a85445f063be12fdc870c20422c95fcc6a3",
+      "lines"      : 335,
+      "digest"     : "d4e8d93c87ed20288188c3797f796809cc6594cf2624a043f3464fefb50489ca",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "5fd2eb6c72c3d5a526020ad1e3590ba01e3702c0278f99ffa399ee28f549cd69",
+    "digest": "cde51b0f8ff9d80fd0ad9877562e5bd8ffcd79f0000cd2081d12e5af37f9a687",
     "statecharts": {
       "models": [
         {

@@ -244,6 +244,8 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => { if (!hidden) panelRef.current?.focus({ preventScroll: true }); }, [hidden]);
   const projection = useMemo(() => projectNativeActivity(events, threadId, workspacePath), [events, threadId, workspacePath]);
+
+  const agentDiagnostics = useMemo(() => hidden ? null : projectAgentOverview(events, threadId, workspacePath), [events, threadId, workspacePath, hidden]);
   const [selection, setSelection] = useState<{ threadId: string | null; id: string } | null>(null);
   const [now, setNow] = useState(Date.now);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
@@ -285,6 +287,11 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
         {turn ? <TurnBody key={turn.id} turn={turn} expanded={expanded} onToggle={onToggle}/> : <p className="na-empty">선택한 질문의 활동이 아직 없습니다.</p>}
         {projection.sessionEntries.length > 0 && <section className="na-session"><h3>턴 연결이 없는 세션 사건</h3><ol className="na-track">{projection.sessionEntries.map((entry) => <EntryView key={entry.id} entry={entry} expanded={expanded} onToggle={onToggle}/>)}</ol></section>}
       </details>
+      {agentDiagnostics && <details className="na-secondary-usage" data-testid="agent-stage-diagnostics">
+        <summary>단계 관측 연결</summary>
+        <p className="na-subtle">{agentDiagnostics.stageConnection}</p>
+        {agentDiagnostics.selectionBasis && <p className="na-subtle">{agentDiagnostics.selectionBasis}</p>}
+      </details>}
       <details className="na-secondary-usage"><summary>모델·토큰·계정 관측</summary>
         <div className="na-model-row"><span>{turn?.model?.basis === "rerouted" ? "전환 관측 모델" : "설정 모델"}</span><strong data-testid="activity-model">{turn?.model?.name ?? "모델 정보 대기"}</strong>{turn?.model?.provider && <span>{turn.model.provider}</span>}</div>
         <p className="na-subtle">{turn?.model?.basis === "configured" ? "실제 실행 모델은 별도 확인 필요" : "Native가 제공한 정보"}</p>

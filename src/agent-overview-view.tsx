@@ -44,8 +44,6 @@ export function AgentOverviewView({ projection, sending }: { projection: AgentOv
   const active = current && projection.activePlanIndex !== null ? plan[projection.activePlanIndex] : null;
   return <>
     <section className="ao-agents" aria-label="Agent 트리" data-testid="agent-tree">
-      <div className="ao-agent-root"><span className="ao-role-mark" aria-hidden="true">W</span><div><h3>WWW Agent</h3><p>{!sending && projection.selectionBasis ? projection.selectionBasis : "현재 스킬 선택 미확인"}</p></div></div>
-      <p className="ao-empty ao-stage-connection">{projection.stageConnection}</p>
       <ul className="ao-skills" aria-label="WWW 개발 Skills">
         {projection.skills.map((skill) => <li key={skill.id} data-skill-id={skill.id} className={selected === skill.id ? "ao-skill is-selected" : "ao-skill"} aria-current={selected === skill.id ? "step" : undefined}>
           <span className="ao-skill-light" aria-hidden="true"/>

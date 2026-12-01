@@ -1039,11 +1039,17 @@ try {
     const verifyReadingColors = async (themeLabel: string) => {
       await session!.click('[data-thread-id="history-a"]');
       await session!.wait("document.querySelector('.chat-markdown h2')?.textContent==='저장된 답변'", themeLabel + " 저장 답변 복원");
+      await session!.input("입력창 색상 확인");
+      await session!.evaluate("document.querySelector('[data-testid=prompt-input]').focus()");
       const reading = object(await session!.evaluate(`(() => {
         const surface = document.querySelector('.session-surface:not([hidden])');
         const work = surface?.querySelector('main.work');
         const question = surface?.querySelector('[data-testid="user-request"]');
         const answer = surface?.querySelector('.agent');
+        const composer = work.querySelector('.compose');
+        const input = composer.querySelector('textarea');
+        const send = composer.querySelector('[data-testid=send-button]');
+
         const color = selector => getComputedStyle(answer.querySelector(selector)).color;
         const background = element => {
           for (let node = element; node; node = node.parentElement) {
@@ -1053,6 +1059,7 @@ try {
           return '';
         };
         const channels = value => {
+          if (value.startsWith('#')) return value.slice(1).match(/../g).map(pair => parseInt(pair, 16));
           const values = value.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
           if (!values || values.length !== 3) return null;
           return value.startsWith('color(srgb') ? values.map(channel => channel * 255) : values;
@@ -1074,6 +1081,11 @@ try {
           return ratio(getComputedStyle(element).color, background(element));
         };
         return {
+          composerNeutral: channels(background(composer)).join() === channels(getComputedStyle(work).getPropertyValue('--surface').trim()).join(),
+          inputContrast: ratio(getComputedStyle(input).color, background(input)),
+          sendContrast: ratio(getComputedStyle(send).color, background(send)),
+          inputFocused: input === document.activeElement && getComputedStyle(input).outlineStyle === 'solid' &&
+            getComputedStyle(input).outlineColor === background(send) && !send.disabled,
           theme: work?.dataset.chatTheme,
           scheme: getComputedStyle(work).colorScheme,
           roles: [question?.querySelector('.chat-role-question')?.textContent, answer?.querySelector('.chat-role-answer')?.textContent],
@@ -1126,6 +1138,14 @@ try {
         throw Error(themeLabel + " 질문·답변·Markdown 읽기 색상 오류: " + JSON.stringify(reading));
       }
       checks.push(themeLabel + " 질문·답변 본문, 화자 표시와 Markdown 계층의 4.5:1 대비, 강조 링크의 파란 밑줄");
+      if (reading.composerNeutral !== true || reading.inputFocused !== true ||
+          typeof reading.inputContrast !== "number" || reading.inputContrast < 4.5 ||
+          typeof reading.sendContrast !== "number" || reading.sendContrast < 4.5) {
+        throw Error(themeLabel + " 입력창 표면·포커스·대비 확인 실패: " + JSON.stringify(reading));
+      }
+      checks.push(themeLabel + " 중립 입력창과 키보드 초점, 입력·보내기 대비 4.5:1");
+      await session!.input("");
+
       await session!.evaluate("document.querySelector('[data-testid=\\\"user-request\\\"] .chat-role-question').scrollIntoView({block:'start'})");
       await session!.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       await session!.screenshot("reading-question-" + reading.theme, ".session-surface:not([hidden]) main.work");
@@ -1173,6 +1193,23 @@ try {
     await session.click('dialog[open] .chat-model-options button:nth-child(2)');
     await session.wait("document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'", "WWW Mint 전환");
     await verifyReadingColors("WWW Mint");
+    await session.wait(`(() => {
+      const sidebar = document.querySelector('[data-testid=resource-sidebar]:not([hidden])');
+      const heading = sidebar?.querySelector('.na-header');
+      const steps = sidebar?.querySelectorAll('.ao-skill');
+      return heading?.textContent.includes('Agent') && steps?.length === 5 &&
+        !sidebar.querySelector('.ao-agent-root, .ao-stage-connection') &&
+        !sidebar.textContent.includes('현재 스킬 선택 미확인') &&
+        steps[0].getBoundingClientRect().top - heading.getBoundingClientRect().bottom < 24;
+    })()`, "Agent 제목 바로 아래에 다섯 단계 표시");
+    await session.screenshot("compact-agent-and-composer");
+    await session.click('[data-testid=resource-sidebar] button[aria-label="상세 실행 모니터 열기"]');
+    const diagnostics = '[data-testid=activity-panel]:not([hidden]) [data-testid=agent-stage-diagnostics]';
+    await session.wait(`document.querySelector('${diagnostics}')?.open === false`, "상세 모니터에서 접힌 단계 관측 진단");
+    await session.click(diagnostics + " summary");
+    await session.wait(`document.querySelector('${diagnostics}[open]')?.innerText.includes('복원 대화')`, "상세에서 실제 복원 연결 상태 확인");
+    await session.click('[data-testid=activity-panel] button[aria-label="상세 모니터 닫기"]');
+    await session.wait("document.querySelector('main.work:not([hidden]) .compose')", "상세 모니터 닫고 채팅으로 복귀");
     await session.wait(
       "document.querySelector('.chat-markdown a')?.href==='https://example.com/verification'",
       "저장 답변의 외부 링크 주소 보존"
