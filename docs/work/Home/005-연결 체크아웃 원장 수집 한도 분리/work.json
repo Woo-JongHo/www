@@ -9,12 +9,7 @@
   "owner"        : "dev",
   "status"       : "verifying",
   "blockedReason": null,
-  "relations": [
-    {
-      "type": "relates_to",
-      "target": "work-9f9fb8bf-3818-4a45-a0b6-25677b3780e5"
-    }
-  ],
+  "relations": [],
   "criteria": [
     {
       "id"         : "AC-1",

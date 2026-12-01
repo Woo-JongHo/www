@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "77ecd4a0ec4ca3ddcacff704ef9c0626ab2d632ea3a53bbaa011eaec06a941ff",
+  "digest"       : "e3c1f16a943c9b32e672656b7d3bb8f75a469c188b2dc9124757d29f1e4c30fa",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "102794463e1e8789a0e5bcc39b894dcb10a2b481bdf77f74e39e9f3761c2f043",
+    "digest": "34d399ad1cc15417eb667fa85826ec724fb6e92eab61aad9cbb74b19bf4fbee5",
     "statecharts": {
       "models": [
         {
