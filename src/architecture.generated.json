@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "9c491a5e2a7b8447e417a9e7b1c94235939321e86d22d21af1c162f2080c5e59",
+  "digest"       : "535c5d052101085701385c37fccda4ea5fa3ee74fcf7a2d44efb583fdb88704e",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -642,8 +642,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 408,
-      "digest"     : "c40f95b4b0164abf11aa1103570a1d2bf71b9dad7e809a036bba5ead728afb09",
+      "lines"      : 413,
+      "digest"     : "5c31f2e3111a791465c9dc27fe5612eef85d38593ff80139954e10b38256cb6e",
       "structureId": "arch.native.projects"
     },
     {
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "47687152e857de8235fae9e70a83cd3c353c5b7ee149ff7ce42de0bc80b23847",
+    "digest": "fca363bb6d2b1224d93a2177f7106e948c7330df4baad86ca7d06ca89a8ffb87",
     "statecharts": {
       "models": [
         {

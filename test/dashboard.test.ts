@@ -177,6 +177,15 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
     const separateOmitted = await readDashboard([canonical, linked, ...fillers, separate]);
     expect(separateOmitted.projects.at(-1)?.canonicalKey).toBeUndefined();
     expect(separateOmitted.githubIssues).toMatchObject({ missingWorkOpen: 1 });
+    await fs.rename(join(canonical.path, ".git"), join(canonical.path, "git-unavailable"));
+    try {
+      const discoveryFailed = await readDashboard(projects);
+      expect(discoveryFailed.projects[0]).toMatchObject({ coverage: "complete" });
+      expect(discoveryFailed.projects[0]?.canonicalKey).toBeUndefined();
+      expect(discoveryFailed.githubIssues).toMatchObject({ missingWorkOpen: null });
+    } finally {
+      await fs.rename(join(canonical.path, "git-unavailable"), join(canonical.path, ".git"));
+    }
 
     const maximumRecord = () => {
       const value = { ...record(), padding: "" };
