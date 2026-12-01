@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { architectureCanonicalTool, canonicalArchitectureJson, writeCanonicalArchitecture, type CanonicalTool } from "../scripts/generate-architecture.ts";
@@ -60,6 +60,18 @@ test("OFF는 결정적 새 JSON·값·순서를 유지하고 stale 및 순서 dr
   expect(() => writeCanonicalArchitecture(root, { longer: value.longer, short: 1, nested: value.nested }, true, tool)).toThrow("snapshot");
   expect(readFileSync(path.join(root, "src/architecture.generated.json"), "utf8")).toBe(first);
   expect(calls().every(command => command === "mode")).toBe(true);
+}));
+
+test("정규 JSON이 같으면 쓰기 모드에서도 snapshot을 교체하지 않는다", () => fixture((root, tool) => {
+  const file      = path.join(root, "src/architecture.generated.json") ;
+  const timestamp = new Date("2020-01-02T03:04:05Z")                   ;
+  writeFileSync(file, JSON.stringify(value, null, "\t") + "\n");
+  utimesSync(file, timestamp, timestamp);
+  const before = statSync(file);
+  writeCanonicalArchitecture(root, value, false, tool);
+  const after = statSync(file);
+  expect(after.mtimeMs).toBe(before.mtimeMs);
+  expect(after.mode).toBe(before.mode);
 }));
 
 for (const modeName of ["check", "align", "refactor"]) test(`${modeName}는 기존 staged canonical 왕복을 유지한다`, () => fixture((root, tool, mode, calls) => {
