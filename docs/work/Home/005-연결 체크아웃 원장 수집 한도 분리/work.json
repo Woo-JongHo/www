@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-b5a3b80f-db2c-4e94-bf59-99644788beeb",
+  "title"        : "연결 체크아웃 원장 수집 한도 분리",
+  "kind"         : "bug",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [
+    {
+      "type": "relates_to",
+      "target": "work-9f9fb8bf-3818-4a45-a0b6-25677b3780e5"
+    }
+  ],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+          "path"     : "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+          "path"     : "verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-2",
+      "description": "실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+          "path"     : "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+          "path"     : "verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "dashboard-linked-size-20261202",
+    "requestHash": "c1abbf0e761d2cb4ba548347230dc6d1866009f4619a8f9113d92f6df4cef12b",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/dashboard.ts",
+        "test/dashboard.test.ts",
+        "docs/specs/dashboard.md",
+        "docs/github-issues.json"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"/Users/jonghoPro/.bun/bin/bun\",\"test\",\"test/dashboard.test.ts\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "c1abbf0e761d2cb4ba548347230dc6d1866009f4619a8f9113d92f6df4cef12b"
+    },
+    "inputs": [
+      "docs/github-issues.json",
+      "docs/specs/dashboard.md",
+      "src/dashboard.ts",
+      "test/dashboard.test.ts"
+    ],
+    "nextAction": "complete",
+    "verifications": [
+      {
+        "id"         : "attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+        "startedAt"  : "2026-12-01T17:53:55.403Z",
+        "completedAt": "2026-12-01T17:54:00.853Z",
+        "source": {
+          "head": "2063d2894487e850e183e8fa9bc992f0e74ae4fe",
+          "digest": "0aa702bdf4032f869c64b63a4af882b6446cdc4a64d5045b6d2af7ab8c5d5b31",
+          "inputs": [
+            "docs/github-issues.json",
+            "docs/specs/dashboard.md",
+            "src/dashboard.ts",
+            "test/dashboard.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/github-issues.json",
+              "type"  : "file",
+              "digest": "ceb0ed7537c66d67a111071fe9fe8bd6d5b402d2de1a739f8dc4e97b61ade3ce",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/dashboard.md",
+              "type"  : "file",
+              "digest": "1df7a46abcfc45baf5d31dfdb1ff047fb7e8077ed3d20f20f6e0437497843840",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.ts",
+              "type"  : "file",
+              "digest": "f101514a705c2af146428796c713704fc657f93ca7693ddc04cd60e7cf77f9ee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/dashboard.test.ts",
+              "type"  : "file",
+              "digest": "3f0e22011a79ddc8947d241cf242bf71b89c3c3dd476b6daab167a94e07cc486",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/Users/jonghoPro/.bun/bin/bun",
+        "requestedCommand": "/Users/jonghoPro/.bun/bin/bun",
+        "args": [
+          "test",
+          "test/dashboard.test.ts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/Users/jonghoPro/.bun/bin/bun",
+            "digest": "539598c775882420b9d8deb7dc14d845f20f7d26f5600c50ab067dde6ac3f3bf"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 28,
+            "digest"         : "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+            "truncated"      : false,
+            "retainedBytes"  : 28,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 2632,
+            "digest"         : "ad15e6d9a5cd0553f0b977b4b14434beb1eccf32be12084afb539fb50b2a6c64",
+            "truncated"      : false,
+            "retainedBytes"  : 2632,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+        "startedAt"  : "2026-12-01T17:54:57.900Z",
+        "completedAt": "2026-12-01T17:55:10.860Z",
+        "source": {
+          "head": "2063d2894487e850e183e8fa9bc992f0e74ae4fe",
+          "digest": "6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de",
+          "inputs": [
+            "docs/github-issues.json",
+            "docs/specs/dashboard.md",
+            "src/dashboard.ts",
+            "test/dashboard.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/github-issues.json",
+              "type"  : "file",
+              "digest": "ceb0ed7537c66d67a111071fe9fe8bd6d5b402d2de1a739f8dc4e97b61ade3ce",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/dashboard.md",
+              "type"  : "file",
+              "digest": "1df7a46abcfc45baf5d31dfdb1ff047fb7e8077ed3d20f20f6e0437497843840",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.ts",
+              "type"  : "file",
+              "digest": "f101514a705c2af146428796c713704fc657f93ca7693ddc04cd60e7cf77f9ee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/dashboard.test.ts",
+              "type"  : "file",
+              "digest": "44e19721a56fde647f48ab9e0f9ee4770577dfe82c1f014ef95a1a9e62e7103a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/Users/jonghoPro/.bun/bin/bun",
+        "requestedCommand": "/Users/jonghoPro/.bun/bin/bun",
+        "args": [
+          "test",
+          "test/dashboard.test.ts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/Users/jonghoPro/.bun/bin/bun",
+            "digest": "539598c775882420b9d8deb7dc14d845f20f7d26f5600c50ab067dde6ac3f3bf"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 28,
+            "digest"         : "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+            "truncated"      : false,
+            "retainedBytes"  : 28,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 2642,
+            "digest"         : "e69d52bbdfccaabcd50372b8003f72abe8a4bc4e98517007738c63ffc8735a1b",
+            "truncated"      : false,
+            "retainedBytes"  : 2642,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id": "review-da499eaf-afaf-4aef-85db-4c909bbf13ad",
+        "authority": {
+          "path": ".www/evidence/reviews/review-da499eaf-afaf-4aef-85db-4c909bbf13ad/authority.json",
+          "hash": "dfdc41a582e850d0e072ecfc36c8de9252469d6d675d8448a7f12536629e0d46"
+        },
+        "inputPathsHash"      : "fc5656827cff0dc78b3f029037155a64d28fbd8cd7cf3fb01171f21f52cdc7cc",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "2550694265e5f94f45f2d58c1dbb1c9e34a9cee4ff6363a24136d54cd80f0e84",
+        "criteriaDigest"      : "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+        "policyHash"          : "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "09b1850ae11e223fb9d21b8d290129bfd9c8d9c5843a389ee7e84ac264d58782"
+        },
+        "failure": null,
+        "findings": [
+          "제공된 네 파일의 인라인 내용과 작업 명세·검증 기록을 대조했으며, 수용 기준에 대한 구체적인 결함은 발견하지 못했습니다.",
+          "검증 기록에는 대상 테스트의 통과가 기록되어 있습니다. 이번 검토에서는 테스트를 실행하지 않았으며, 검증 출력 원문은 제공되지 않았습니다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-da499eaf-afaf-4aef-85db-4c909bbf13ad/terra.json",
+        "startedAt"      : "2026-12-01T17:56:37.756Z",
+        "completedAt"    : "2026-12-01T17:57:04.471Z",
+        "workId"         : "work-b5a3b80f-db2c-4e94-bf59-99644788beeb",
+        "workRequestId"  : "dashboard-linked-size-20261202",
+        "workRequestHash": "c1abbf0e761d2cb4ba548347230dc6d1866009f4619a8f9113d92f6df4cef12b"
+      }
+    ],
+    "reportingRequired": true,
+    "documentationReviews": [
+      {
+        "id"             : "documentation-d5e65b85-055f-4920-9c23-371bfaeea232",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-01T17:56:17.016Z",
+        "sourceDigest"   : "6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de",
+        "criteriaDigest" : "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+        "documentsDigest": "ea45ee1e3a83ad462041478ee2725c988eecd0ad45144dd0c504464279d98798",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 main 수집기의 한도 처리를 조정했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "동일한 대시보드 테스트와 빌드 명령으로 검사한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "보드의 목적과 사용 대상은 같다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 원장의 기록·검토 계약은 기존 절차를 따른다."
+          },
+          {
+            "path"    : "docs/specs/dashboard.md",
+            "decision": "updated",
+            "reason"  : "목록과 상세가 사용하는 두 읽기 예산 및 순서를 명시했다."
+          }
+        ]
+      }
+    ]
+  }
+}
