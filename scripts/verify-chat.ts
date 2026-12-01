@@ -37,7 +37,7 @@ async function seedHistory() {
   const output    = Array.from({ length: 11 }, (_, index) => `    명령 출력 ${index + 1}`).join("\n")                                                                                                      ;
   const wideTable = "| " + Array.from({ length: 24 }, (_, index) => `열 ${index + 1}`).join(" | ") + " |\n| " + Array(24).fill("---").join(" | ") + " |\n| " + Array(24).fill("값").join(" | ") + " |\n\n" ;
 
-  const answer = "## 저장된 답변\n\n**이어갈 작업**을 확인했습니다. [검증 문서](https://example.com/verification)\n\n| 항목 | 상태 |\n| --- | --- |\n| 저장 | 완료 |\n\n" + wideTable + "```ts\n    const saved = true;\n" + "    // 긴 코드 " + "x".repeat(1200) + "\n```\n\n[긴 URL](https://example.com/" + "path".repeat(400) + ")\n\nhttps://example.com/" + "long".repeat(400) + "\n\n" + Array.from({ length: 35 }, (_, index) => `기록 문단 ${index}\n\n`).join("") + "마지막 문장 접근 확인.";
+  const answer = "## 저장된 답변\n\n**이어갈 작업**을 확인했습니다. [검증 문서](https://example.com/verification) [**강조 링크**](https://example.com/emphasis)\n\n| 항목 | 상태 |\n| --- | --- |\n| 저장 | 완료 |\n\n" + wideTable + "```ts\n    const saved = true;\n" + "    // 긴 코드 " + "x".repeat(1200) + "\n```\n\n[긴 URL](https://example.com/" + "path".repeat(400) + ")\n\nhttps://example.com/" + "long".repeat(400) + "\n\n" + Array.from({ length: 35 }, (_, index) => `기록 문단 ${index}\n\n`).join("") + "마지막 문장 접근 확인.";
 
   const workFlow = process.argv.includes("--work-flow-only");
   await fs.writeFile(path.join(workspace, "fixture-history.json"), JSON.stringify({
@@ -134,6 +134,20 @@ async function resolveNativeExecutable() {
 const nativeExecutable = nativeProbe ? await resolveNativeExecutable() : null;
 if (nativeExecutable) await fs.writeFile(path.join(directory, "native-executable.json"), JSON.stringify(nativeExecutable, null, 2));
 
+async function externalLinkProbe(round: number): Promise<string> {
+  const appRoot = path.join(directory, "external-link-probe");
+  await fs.mkdir(appRoot, { recursive: true });
+  await fs.writeFile(path.join(appRoot, "package.json"), JSON.stringify({ name: "www", main: "main.cjs" }));
+  await fs.writeFile(path.join(appRoot, "main.cjs"), `
+    const { app, shell } = require("electron");
+    const { appendFileSync } = require("node:fs");
+    app.getAppPath = () => ${JSON.stringify(root)};
+    shell.openExternal = async url => appendFileSync(${JSON.stringify(path.join(directory, "external-links-" + round + ".jsonl"))}, JSON.stringify(url) + "\\n");
+    require(${JSON.stringify(path.join(root, "dist/main.js"))});
+  `);
+  return appRoot;
+}
+
 async function start(round: number, selectedWorkspace = workspace) {
   const callsBefore = await fs.readFile(path.join(selectedWorkspace, "fixture-calls.jsonl"), "utf8").catch(() => "");
 
@@ -143,7 +157,8 @@ async function start(round: number, selectedWorkspace = workspace) {
   const env    = { ...process.env }                                                        ;
   delete env.ELECTRON_RUN_AS_NODE;
   const binary = path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron");
-  const child: ChildProcess = spawn(binary, [root, "--remote-debugging-port=" + port, "--user-data-dir=" + path.join(directory, "profile")], {
+  const appRoot = process.argv.includes("--reading-colors-only") ? await externalLinkProbe(round) : root;
+  const child: ChildProcess = spawn(binary, [appRoot, "--remote-debugging-port=" + port, "--user-data-dir=" + path.join(directory, "profile")], {
     cwd: root, stdio: ["ignore", stdout.fd, stderr.fd],
     env: { ...env, WWW_PROBE_SHOW_WINDOW: process.argv.includes("--performance-only") ? "1" : "0", WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: selectedWorkspace, WWW_CODEX_BIN: nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0" }
   });
@@ -1078,6 +1093,9 @@ try {
           colors: ['h2', 'strong', 'a', 'th'].map(selector => color('.chat-markdown ' + selector)),
           contrasts: ['h2', 'strong', 'a', 'th'].map(selector => contrast('.chat-markdown ' + selector)),
           underline: getComputedStyle(answer.querySelector('.chat-markdown a')).textDecorationLine,
+          nestedEmphasis: color('.chat-markdown a strong') === color('.chat-markdown p > strong') &&
+            contrast('.chat-markdown a strong') >= 4.5 &&
+            getComputedStyle(answer.querySelector('.chat-markdown a:has(strong)')).textDecorationLine.includes('underline'),
           tableScrollable: (() => {
             const table = Array.from(answer.querySelectorAll('.chat-markdown table')).at(-1);
             if (!table) return false;
@@ -1099,7 +1117,7 @@ try {
           !Array.isArray(reading.colors) || new Set(reading.colors).size !== 4 ||
           !Array.isArray(reading.contrasts) || reading.contrasts.some(value => typeof value !== "number" || value < 4.5) ||
           typeof reading.underline !== "string" || !reading.underline.includes("underline") ||
-          reading.tableScrollable !== true) {
+          reading.nestedEmphasis !== true || reading.tableScrollable !== true) {
         throw Error(themeLabel + " 질문·답변·Markdown 읽기 색상 오류: " + JSON.stringify(reading));
       }
       checks.push(themeLabel + " 질문·답변 본문, 화자 표시와 Markdown 계층의 4.5:1 대비");
@@ -1154,6 +1172,18 @@ try {
       "document.querySelector('.chat-markdown a')?.href==='https://example.com/verification'",
       "저장 답변의 외부 링크 주소 보존"
     );
+    await session.click('.agent .chat-markdown a[href="https://example.com/verification"]');
+    const opened = await fs.readFile(path.join(directory, "external-links-1.jsonl"), "utf8")
+      .catch(async () => {
+        for (let attempt = 0; attempt < 20; attempt += 1) {
+          await pause(50);
+          const recorded = await fs.readFile(path.join(directory, "external-links-1.jsonl"), "utf8").catch(() => "");
+          if (recorded) return recorded;
+        }
+        throw Error("Electron 외부 링크 열기 호출을 관찰하지 못했습니다.");
+      });
+    if (opened.trim() !== JSON.stringify("https://example.com/verification")) throw Error("외부 링크 전달 주소 불일치");
+    checks.push("답변 링크 클릭에서 Electron 외부 열기 어댑터까지 HTTPS 주소 확인");
     const history = JSON.parse(await fs.readFile(path.join(workspace, "fixture-history.json"), "utf8"));
     const savedAnswer = history["history-a"][0].items
       .find((item: Data) => item.id === "saved-answer")?.text;
