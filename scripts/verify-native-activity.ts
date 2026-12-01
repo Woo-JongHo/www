@@ -215,7 +215,14 @@ async function verifyObservability(): Promise<void> {
       const panel = monitor + ' [data-testid="agent-plan-document"]';
       await wait(`document.querySelector(${JSON.stringify(panel)})?.dataset.documentStatus==='available'`, "정확한 문서 버전과 출처 DOM 표시");
       await click(panel + " summary");
-      await wait(`document.querySelector(${JSON.stringify(panel + " details[open]")})?.textContent.includes(${JSON.stringify(planSha)}) && document.querySelector(${JSON.stringify(panel + " pre")})?.textContent.includes('현재 구현 범위')`, "확인한 계획 원문과 SHA 열기");
+      const planView = {
+        detail: JSON.stringify(panel + " details[open]"),
+        source: JSON.stringify(panel + " details[open] pre"),
+      };
+      await wait(`document.querySelector(${planView.detail})?.innerText.includes(${JSON.stringify(planSha)}) && document.querySelector(${planView.source})?.textContent`, "계획 원문과 연결 SHA 표시");
+      const shownPlan = await evaluate(`document.querySelector(${planView.source})?.textContent`);
+      if (typeof shownPlan !== "string" || createHash("sha256").update(shownPlan).digest("hex") !== planSha) throw new Error("표시한 계획 원문의 SHA-256이 연결한 문서와 다릅니다.");
+      checks.push("표시한 계획 원문으로 연결 SHA 재계산");
       if (!livePlan) {
         await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-testid="agent-plan"]')})?.textContent.includes('Native 계획 항목')`, "Native 계획과 계획 문서의 동시 표시");
         await wait(`window.www.workspace(${JSON.stringify(first)}).then(s=>window.www.events(s)).then(e=>e.filter(x=>x.method==='www/planLinked').length===1 && e.filter(x=>x.method==='fixture/stageResponse').length>=5 && e.some(x=>x.method==='fixture/stageResponse' && x.params.callId==='foreign-work-plan' && x.params.success===false))`, "타 작업·타 턴·동명 알림·중복이 계획 사건으로 게시되지 않음");
