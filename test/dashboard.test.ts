@@ -130,13 +130,25 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
     await write(linked, "001", { ...primary, id: primary.id.toUpperCase(), status: "draft", title: "중복 작업" });
     await write(linked, "002", onlyLinked);
     await write(separate, "001", { ...primary, status: "draft", title: "독립 원본 작업" });
+    const onlySeparate = record();
+    await write(separate, "002", onlySeparate);
+    await fs.writeFile(join(canonical.path, "docs", "github-issues.json"), JSON.stringify({
+      schemaVersion: 1, repository: "owner/www", repositoryId: 123,
+      links: [{ workId: onlyLinked.id, number: 64 }, { workId: onlySeparate.id, number: 65 }],
+    }));
+    await fs.mkdir(join(canonical.path, ".www"));
+    await fs.writeFile(join(canonical.path, ".www", "github-issues.snapshot.json"), JSON.stringify({
+      schemaVersion: 1, repositoryId: 123, checkedAt: "2026-11-24T00:00:00.000Z", status: "available",
+      issues: [{ number: 64, state: "open" }, { number: 65, state: "open" }],
+    }));
 
     const projects = [linked, canonical, separate];
     const snapshot = await readDashboard(projects);
+    expect(snapshot.githubIssues).toMatchObject({ open: 2, unlinkedOpen: 0, missingWorkOpen: 1 });
     expect(snapshot.projects.map(({ canonicalKey, cards }) => ({ canonicalKey, cards: cards.map(({ id, status }) => [id, status]) }))).toEqual([
       { canonicalKey: "www", cards: [[onlyLinked.id, "verifying"]] },
       { canonicalKey: undefined, cards: [[primary.id, "done"]] },
-      { canonicalKey: undefined, cards: [[primary.id, "draft"]] },
+      { canonicalKey: undefined, cards: [[primary.id, "draft"], [onlySeparate.id, "in_progress"]] },
     ]);
     const html = renderToStaticMarkup(createElement(DashboardView, {
       snapshot, loading: false, error: null, projectKey: linked.key, onRefresh: () => {},
@@ -144,6 +156,8 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
     expect(html).toContain("정본의 작업");
     expect(html).toContain("연결 체크아웃 · 연결 실험");
     expect(html).toContain("연결 전용 작업");
+    expect(html).toContain("GitHub #64");
+    expect(html).toContain("연결 원장 없음 1개");
     expect(html).not.toContain("독립 원본 작업");
     await expect(readDashboardWork(projects, linked.key, primary.id)).resolves.toMatchObject({ projectKey: canonical.key, status: "done" });
     for (const key of [canonical.key, linked.key]) {
@@ -152,6 +166,42 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
       });
     }
     await expect(readDashboardWork(projects, separate.key, primary.id)).resolves.toMatchObject({ projectKey: separate.key, status: "draft" });
+    const fillers = Array.from({ length: DASHBOARD_LIMITS.projects - 2 }, (_, index): DashboardProject => ({
+      ...separate, key: `filler-${index}`, path: join(base, `filler-${index}`),
+    }));
+    const linkedOmitted = await readDashboard([canonical, separate, ...fillers, linked]);
+    expect(linkedOmitted.projects.at(-1)).toMatchObject({
+      canonicalKey: canonical.key, coverage: "failed", issues: [{ code: "project_count_limit" }],
+    });
+    expect(linkedOmitted.githubIssues).toMatchObject({ missingWorkOpen: null });
+    const separateOmitted = await readDashboard([canonical, linked, ...fillers, separate]);
+    expect(separateOmitted.projects.at(-1)?.canonicalKey).toBeUndefined();
+    expect(separateOmitted.githubIssues).toMatchObject({ missingWorkOpen: 1 });
+    await fs.rename(join(canonical.path, ".git"), join(canonical.path, "git-unavailable"));
+    try {
+      const discoveryFailed = await readDashboard(projects);
+      expect(discoveryFailed.projects[0]).toMatchObject({ coverage: "complete" });
+      expect(discoveryFailed.projects[0]?.canonicalKey).toBeUndefined();
+      expect(discoveryFailed.githubIssues).toMatchObject({ missingWorkOpen: null });
+    } finally {
+      await fs.rename(join(canonical.path, "git-unavailable"), join(canonical.path, ".git"));
+    }
+
+    const maximumRecord = () => {
+      const value = { ...record(), padding: "" };
+      value.padding = "x".repeat(DASHBOARD_LIMITS.fileBytes - Buffer.byteLength(JSON.stringify(value)));
+      return value;
+    };
+    const independent = maximumRecord();
+    await write(separate, "009", independent);
+    const maximumFiles = DASHBOARD_LIMITS.totalBytes / DASHBOARD_LIMITS.fileBytes;
+    for (let index = 0; index < maximumFiles; index++) {
+      await write(linked, `budget-${index}`, maximumRecord());
+    }
+    const independentBoard = (await readDashboard(projects)).projects[2];
+    expect(independentBoard?.coverage).toBe("complete");
+    const visibleIds = independentBoard?.cards.map(({ id }) => id);
+    expect(visibleIds).toContain(independent.id);
   });
 });
 
@@ -161,7 +211,10 @@ test("WWW 보드는 명시 이슈 연결과 GitHub 조회 집계를 로컬 작�
     const work = record("done", { title: "이슈에 연결된 완료 기록" });
     await save("linked", work);
     await save("unlinked", record());
-    const config = { schemaVersion: 1, repository: "owner/www", repositoryId: 123, links: [{ workId: work.id, number: 64 }] };
+    const missing = record();
+    const config = { schemaVersion: 1, repository: "owner/www", repositoryId: 123, links: [
+      { workId: work.id, number: 64 }, { workId: missing.id, number: 65 },
+    ] };
     const file = join(project.path, "docs", "github-issues.json");
     await fs.writeFile(file, JSON.stringify(config));
     const appData = join(project.path, ".www");
@@ -183,12 +236,17 @@ test("WWW 보드는 명시 이슈 연결과 GitHub 조회 집계를 로컬 작�
     await fs.writeFile(snapshot, JSON.stringify(available));
     const html = await render();
     expect(html).toContain("GitHub 열린 이슈 3개");
-    expect(html).toContain("미연결 2개");
+    expect(html).toContain("미연결 1개");
+    expect(html).toContain("연결 원장 없음 1개");
     expect(html).toContain("업무 단계별 집계");
     expect(html).toContain("GitHub #64");
     expect(html).toContain("GitHub 이슈 미연결");
     expect((await readDashboard([www])).projects[0]?.cards).toHaveLength(2);
     expect((await readDashboard([project])).githubIssues).toBeUndefined();
+    const invalid = await save("invalid", { ...record(), status: "invalid" });
+    expect(await render()).toContain("연결 원장 미확인");
+    expect(await render()).not.toContain("연결 원장 없음 1개");
+    await fs.rm(invalid);
 
     await fs.writeFile(snapshot, JSON.stringify({ ...available, status: "failed" }));
     const failed = await render();

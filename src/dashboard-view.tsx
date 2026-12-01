@@ -135,6 +135,8 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
       {github.status === "available"
         ? <p>GitHub 열린 이슈 {github.open}개 · 조회 기준 · 미연결 {github.unlinkedOpen}개 · {github.repository}</p>
         : <p>GitHub 열린 이슈 수 미확인 · {github.status === "failed" ? "조회 실패" : github.status === "invalid" ? "조회 기록 또는 연결 설정 오류" : "조회 기록 없음"}</p>}
+      {github.missingWorkOpen === null && <p>연결 원장 미확인 · WWW 보드 수집이 불완전합니다.</p>}
+      {(github.missingWorkOpen ?? 0) > 0 && <p>연결 원장 없음 {github.missingWorkOpen}개 · 열린 이슈에 등록된 작업 UUID를 WWW 보드에서 찾지 못했습니다.</p>}
       {github.checkedAt && <p>GitHub 조회 시각 <time dateTime={github.checkedAt}>{github.checkedAt}</time></p>}
     </div>}
     {loading && <p className="dashboard-notice" role="status">작업 기록을 불러오는 중입니다.</p>}

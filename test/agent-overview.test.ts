@@ -387,12 +387,14 @@ describe("기본 오른쪽 바", () => {
   function markup(events: AppEvent[], sending = false) {
     return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, threadId: "t", workspacePath: "/repo", sending, hidden: false, onOpenMonitor: () => {} }));
   }
-  test("미관측 상태에서도 고정 트리와 개요를 표시하고 Hook·범용 목록을 제외한다", () => {
+  test("Agent 제목 아래 다섯 단계와 개요를 표시하고 소개 문구와 범용 목록을 제외한다", () => {
     const html = markup([start(), event(2, "hook/started", { threadId: "t", turnId: "a", run: { id: "h", eventName: "preToolUse", executionMode: "sync", status: "running" } })]);
     for (const id of ["spec", "design", "build", "diagnose", "verify"]) expect(html).toContain(`data-skill-id="www-${id}"`);
     expect(html.match(/data-skill-id=/g)).toHaveLength(5);
-    expect(html).toContain("WWW Agent");
-    expect(html).toContain("현재 스킬 선택 미확인");
+    expect(html).toContain("<h2>Agent</h2>");
+    expect(html).not.toContain("ao-agent-root");
+    expect(html).not.toContain("현재 스킬 선택 미확인");
+    expect(html).not.toContain("단계 관측 연결 설정 미확인");
     expect(html).toContain("단계·체크리스트 미제공");
     expect(html).not.toContain("preToolUse");
     expect(html).not.toContain("www-commit");

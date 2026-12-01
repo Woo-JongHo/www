@@ -1,10 +1,7 @@
 .agent-sidebar .na-nav{margin-top:0}
 .ao-agents,.ao-overview{padding:20px}
-.ao-agent-root{display:flex;align-items:center;gap:10px}
-.ao-role-mark{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border:1px solid var(--na-control-border);border-radius:7px;color:var(--na-accent);font-size:12px;font-weight:650}
-.ao-agent-root h3{font-size:13px}
-.ao-agent-root p{margin-top:2px;font-size:10px;color:var(--na-muted);overflow-wrap:anywhere}
-.ao-skills{list-style:none;padding:10px 0 0 14px;margin-left:13px!important;border-left:1px solid var(--na-border)}
+.ao-agents{padding-top:6px}
+.ao-skills{list-style:none;padding:0 0 0 14px;margin-left:13px!important;border-left:1px solid var(--na-border)}
 .ao-skill{display:grid;grid-template-columns:7px minmax(0,1fr) auto;column-gap:9px;align-items:center;padding:9px 8px;margin:2px -8px;border:1px solid transparent;border-radius:6px}
 .ao-skill-light{width:6px;height:6px;border:1px solid var(--na-muted);border-radius:50%}
 .ao-skill-name{display:flex;align-items:baseline;gap:8px;min-width:0}

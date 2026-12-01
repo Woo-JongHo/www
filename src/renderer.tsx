@@ -18,7 +18,7 @@ import { SessionApiProvider, useSessionApi } from "./session-api";
 import { SessionTabs, type SessionTabsProps } from "./session-tabs";
 import { ChatComposer } from "./chat-composer";
 import { chatStatus, isVerificationCommand } from "./chat-status";
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { executionResultCounts, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from "./projection";
 import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from "./shared";
@@ -399,7 +399,7 @@ function LineIcon({ kind }: { kind: "folder" | "star" | "refresh" | "chat" | "ma
 interface SessionCloseState { allowed: boolean; reason?: string }
 
 const goalStatusLabels: Record<NativeGoalStatus, string> = {
-  active: "활성", paused: "일시정지", blocked: "차단", usageLimited: "사용량 제한", budgetLimited: "예산 제한", complete: "완료",
+  active: "활성", paused: "일시정지", blocked: "차단", usageLimited: "사용량 제한", budgetLimited: "예산 제한", complete: "호스트 완료 보고 (조건 미확인)",
 };
 
 const chatThemes = [
@@ -407,12 +407,14 @@ const chatThemes = [
   { value: "www-mint", label: "WWW Mint" },
 ] as const;
 
-function ChatOptionPicker<Value extends string>({ heading, theme, options, current, saving = false, onChoose, onCancel }: {
+function ChatOptionPicker<Value extends string>({ heading, theme, options, current, saving = false, children, onChoose, onCancel }: {
   heading: string;
   theme: ChatTheme;
   options: readonly { value: Value; label: string }[];
   current: Value | null;
   saving?: boolean;
+
+  children?: ReactNode;
   onChoose(value: Value): void;
   onCancel(): void;
 }) {
@@ -430,8 +432,48 @@ function ChatOptionPicker<Value extends string>({ heading, theme, options, curre
       {options.map(({ value, label }) => <button type="button" className="secondary" key={value}
         disabled={saving} autoFocus={value === current} aria-pressed={value === current} onClick={() => onChoose(value)}>{label}</button>)}
     </div>
+    {children}
     <button type="button" className="secondary" disabled={saving} onClick={onCancel}>취소</button>
   </dialog>;
+}
+
+type ModelChoice = { model: string; effort?: string };
+
+function ChatModelPicker({ models, current, theme, onApply, onCancel }: {
+  models  : NativeModelOption[] ;
+  current : ModelChoice | null  ;
+  theme   : ChatTheme           ;
+  onApply(choice: ModelChoice): void;
+  onCancel(): void;
+}) {
+  const [model, setModel] = useState(current?.model ?? null);
+  const selected = models.find(option => option.model === model);
+
+  const appliedEffort = current?.effort;
+  const isAppliedEffortUnavailable = current?.model === model && appliedEffort !== undefined
+    && !selected?.reasoningEfforts?.some(option => option.value === appliedEffort);
+  const [effort, setEffort] = useState(() => isAppliedEffortUnavailable ? selected?.defaultReasoningEffort : appliedEffort ?? selected?.defaultReasoningEffort);
+  return <ChatOptionPicker heading="모델 선택" theme={theme} current={model}
+    options={models.map(({ model, displayName }) => ({ value: model, label: displayName }))}
+    onCancel={onCancel} onChoose={(value) => {
+      if (value === model) return;
+      setModel(value);
+      setEffort(models.find(option => option.model === value)?.defaultReasoningEffort);
+    }}>
+    {isAppliedEffortUnavailable && <p className="muted" data-testid="model-effort-stale">현재 적용한 추론 노력 {appliedEffort}을 호스트가 더 이상 지원하지 않습니다. 새 설정을 적용해 주세요.</p>}
+    {selected?.reasoningEfforts?.length
+      ? <label className="chat-effort-setting">추론 노력
+        <select data-testid="model-effort" value={effort ?? ""} onChange={(event) => setEffort(event.target.value || undefined)}>
+          {!selected.defaultReasoningEffort && <option value="">호스트 기본값</option>}
+          {selected.reasoningEfforts.map(({ value, description }) => (
+            <option key={value} value={value} title={description}>{value}{value === selected.defaultReasoningEffort ? " · 기본" : ""}</option>
+          ))}
+        </select>
+      </label>
+      : selected && <p className="muted" data-testid="model-effort-unavailable">이 모델의 추론 노력 옵션을 호스트가 제공하지 않습니다.</p>}
+    <button type="button" className="secondary" data-testid="model-settings-apply" disabled={!selected}
+      onClick={() => { if (selected) onApply({ model: selected.model, effort }); }}>적용</button>
+  </ChatOptionPicker>;
 }
 
 function App({ session, active, initial, theme, themeReady, onThemeChange, onCloseState, sessionTabs }: {
@@ -540,8 +582,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const [monitorVisible] = useState(() => window.innerWidth >= 1000);
   const [newContent, setNewContent] = useState(false);
   const [sending, setSending] = useState(false);
-  const [modelPicker, setModelPicker] = useState<{ models: NativeModelOption[]; current: string | null } | null>(null);
-  const modelChoice = useRef<string | undefined>(undefined);
+  const [modelPicker, setModelPicker] = useState<{ models: NativeModelOption[]; current: ModelChoice | null } | null>(null);
+  const modelChoice = useRef<ModelChoice | undefined>(undefined);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [sideQuestion, setSideQuestion] = useState<{ selection: SelectionRef; thread: string; question: string; answer?: string; error?: string } | null>(null);
   const sidePending = useRef<{ selection: SelectionRef; thread: string } | null>(null);
@@ -1073,7 +1115,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       if (!isCurrent()) return;
       const configured = [...transcriptState.current.events].reverse().find(event => event.method === "thread/configured")?.params;
       const configuredModel = configured && typeof configured === "object" && "model" in configured && typeof configured.model === "string" ? configured.model : null;
-      const current = modelChoice.current ?? configuredModel ?? models.find(item => item.isDefault)?.model ?? null;
+      const currentModel = configuredModel ?? models.find(item => item.isDefault)?.model;
+      const current = modelChoice.current ?? (currentModel ? { model: currentModel } : null);
       if (!models.length && current === null) throw new Error("선택할 수 있는 모델이 없습니다.");
       setModelPicker({ models, current });
       setInputNotice("");
@@ -1102,6 +1145,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     if ((input.working && !status.steer) || input.approvals > 0) { setInputNotice(status.reason); return; }
     const steerTarget = status.steer && input.turnId && threadRef.current ? { thread: threadRef.current, turn: input.turnId, message: crypto.randomUUID() } : null;
     const selected = requireSelection();
+    const chosenModel = modelChoice.current;
     const generation = ++sendGeneration.current;
     const currentRequest = () => generation === sendGeneration.current && matchesSelection(selected);
     sendingRef.current = true;
@@ -1121,6 +1165,14 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         if (response.turnId !== steerTarget.turn) throw new Error('추가 지시의 접수 턴이 일치하지 않습니다. 접수 여부 미확인');
         return;
       }
+      if (chosenModel?.effort !== undefined) {
+        const models = await api.listModels(selected);
+        if (!currentRequest()) return;
+        const advertised = models.find(option => option.model === chosenModel.model);
+        if (!advertised?.reasoningEfforts?.some(option => option.value === chosenModel.effort)) {
+          throw new Error("현재 모델 또는 추론 노력을 호스트가 더 이상 지원하지 않습니다. /model에서 설정을 다시 적용해 주세요.");
+        }
+      }
       let id = threadId;
       if (!id) {
         id = (await api.startThread(selected)).threadId;
@@ -1134,7 +1186,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
           if (snapshot && matchesSelection(selected) && (version === resourceVersion.current || !resourceRef.current || snapshot.revision > resourceRef.current.revision || snapshot.durableRevision > resourceRef.current.durableRevision)) acceptResources(snapshot);
         }).catch((failure: unknown) => { if (matchesSelection(selected)) setError(`리소스 복원 실패: ${String(failure)}`); });
       }
-      await api.startTurn(selected, id, text, modelChoice.current, image);
+      await api.startTurn(selected, id, text, chosenModel?.model, image, chosenModel?.effort);
       if (!currentRequest()) return;
       void refreshConversations();
     } catch (failure) {
@@ -1516,9 +1568,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   return <>
     {active && themePickerOpen && <ChatOptionPicker heading="채팅 테마 선택" theme={theme} options={chatThemes} current={theme}
       saving={savingTheme} onCancel={closeThemePicker} onChoose={(selected) => { void selectTheme(selected); }}/>}
-    {active && modelPicker && <ChatOptionPicker heading="모델 선택" theme={theme} current={modelPicker.current}
-      options={modelPicker.models.map(({ model, displayName }) => ({ value: model, label: displayName }))}
-      onCancel={closeModelPicker} onChoose={(model) => { modelChoice.current = model; closeModelPicker(); }}/>}
+    {active && modelPicker && <ChatModelPicker models={modelPicker.models} current={modelPicker.current} theme={theme}
+      onCancel={closeModelPicker} onApply={(choice) => { modelChoice.current = choice; closeModelPicker(); }}/>}
     {projectListOpen && <aside ref={listPanel} onKeyDown={(event) => { if (event.key === "Escape" && view !== "home") closeProjectList(); }} className="sidebar home-sidebar" aria-label="프로젝트 선택">
       <div className="brand">WWW <small>{appBuildInfo.label}</small></div>
       <div className="home-list-actions">

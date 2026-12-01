@@ -25,7 +25,7 @@ import { createProjectRegistry } from "./projects";
 import { readDashboard, readDashboardPlan, readDashboardWork } from "./dashboard";
 import { readRpaStandard } from "./rpa-standard";
 import { normalizeNativeResources } from "./native-activity";
-import type { AppEvent, ScopedAppEvent, SelectionRef, WorkspaceSelection, ResourceScope, ResourceSnapshot, RpcId, SideQuestionContext, NativeGoalResult, NativeGoalStatus, NativeSessionSummary, NativeReportJob, WorkReportDocument } from "./shared";
+import { nativeModelOption, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "./shared";
 
 
 export interface NativeSessionOptions {
@@ -1029,7 +1029,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     assertSelection(expected);
     assertConversationIdle();
     const client = await connect();
-    const models = new Map<string, { model: string; displayName: string; isDefault: boolean }>();
+    const models = new Map<string, NonNullable<ReturnType<typeof nativeModelOption>>>();
     const seen = new Set<string>();
     let cursor: string | null = null;
     do {
@@ -1038,9 +1038,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       if (rpc !== client || !Array.isArray(page.data)) throw new Error("현재 연결의 모델 목록을 확인할 수 없습니다.");
       for (const raw of page.data) {
-        const item = optionalRecord(raw);
-        if (typeof item?.model !== "string" || !item.model || typeof item.displayName !== "string" || item.hidden === true) continue;
-        models.set(item.model, { model: item.model, displayName: item.displayName, isDefault: item.isDefault === true });
+        const item = nativeModelOption(raw);
+        if (item) models.set(item.model, item);
       }
       cursor = typeof page.nextCursor === "string" && page.nextCursor ? page.nextCursor : null;
       if (cursor) {
@@ -1159,7 +1158,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   });
 
-  handle("turn:start", async (_event, expected: unknown, threadId: unknown, text: unknown, model: unknown, image: unknown) => {
+  handle("turn:start", async (_event, expected: unknown, threadId: unknown, text: unknown, model: unknown, image: unknown, effort: unknown) => {
     assertSelection(expected);
     const validThreadId = requiredString(threadId, "thread ID");
     assertSelection(expected);
@@ -1168,6 +1167,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     const chatImage = validateChatImage(image);
     if (typeof text !== "string" || (!text.trim() && !chatImage) || text.length > 100_000) throw new Error("Invalid prompt");
     if (model !== undefined && (typeof model !== "string" || !model.trim() || model.length > 200)) throw new Error("유효한 모델을 선택해 주세요.");
+    if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
     const prompt          = text.trim () ;
     const clientRequestId = randomUUID() ;
     const trace = nativeTiming.forTurn(validThreadId, () => isCurrent(expected));
@@ -1194,7 +1194,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           return client;
         },
         valid: (client) => isCurrent(expected) && rpc === client && workspace === root && activeThreadId === validThreadId,
-        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage ? { image: chatImage } : {}),
+        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }),
         requestBoundary: (method, status) => {
           if (method === "thread/read" || method === "thread/resume" || method === "thread/turns/list" || method === "turn/start") trace.mark(method, status);
         },
