@@ -653,7 +653,7 @@ try {
     return;
   }
   if (process.argv.includes("--work-flow-only")) {
-    const [flow, result, jump] = ['[data-testid="work-flow"]', '[data-testid="result-summary"]', ".work-flow-answer"];
+    const [flow, result, jump] = ['[data-testid="work-flow"]', '[data-testid="result-summary"][data-current-turn]', ".work-flow-answer"];
     const [flowNode, resultNode, jumpNode] = [flow, result, jump].map(selector => `document.querySelector(${JSON.stringify(selector)})`);
     const focusAt = (text: string) => `(() => {
       const focused = document.activeElement;
@@ -671,6 +671,7 @@ try {
     await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('실패 2개') && !${flowNode}?.classList.contains('is-compact')`, "실패한 명령이 있는 저장 대화는 상세 결과 즉시 노출");
     await openSavedTurn("history-b");
     await session.wait(`${flowNode}?.classList.contains('is-compact') && ${flowNode}.innerText.includes('공개 설명 1개 · 명령 1개 · 파일 변경 1개') && ${resultNode}?.tagName === 'DETAILS' && !${resultNode}.open`, "정상적인 저장 응답의 관측 수와 접힌 상세 요약");
+    await session.wait(`${resultNode}.querySelector('summary')?.innerText.includes('검증 1/1개 성공') && ${resultNode}.previousElementSibling?.textContent.includes('두 번째 저장 대화')`, "접힌 요약에서 검증 건수와 같은 턴의 답변 배치 확인");
     await session.screenshot("work-flow-compact");
     await session.click(`${result} summary`);
     await session.wait(`${resultNode}.open && ${resultNode}.innerText.includes('1/1개 성공')`, "결과 상세를 펼쳐 검사 성공 건수 확인");
@@ -691,6 +692,7 @@ try {
     await session.wait(`document.querySelector('[data-decision="accept"]') && ${flowNode}?.innerText.includes('사용자 결정을 기다리는 중') && !${jumpNode}`, "다음 턴은 이전 답변으로 이동하지 않고 처리 가능한 승인 대기 표시");
     await session.click('[data-decision="accept"]');
     await session.wait(`${flowNode}?.classList.contains('is-compact') && ${jumpNode}`, "승인 후 실시간 정상 종료 요약");
+    await session.wait(`document.querySelectorAll('[data-testid="result-summary"]').length === 2 && ${resultNode}.parentElement.textContent.includes('같은 대화에서 이어졌습니다.')`, "이전 요약 보존 및 새 요약을 해당 답변과 연결");
     const point = object(await session.evaluate(`(() => {
       const button = ${jumpNode};
       button.scrollIntoView({ block: "center" });
@@ -1710,7 +1712,7 @@ try {
     await session.wait("document.querySelector('[data-testid=\"working-status\"]').textContent.includes('Working')", '모니터 왕복에도 같은 활성 턴 유지');
     await session.click('[data-testid="interrupt-button"]');
     await session.wait("!document.querySelector('[data-testid=\"interrupt-button\"]')", '별도 중단 조작 후 실제 턴 종료');
-    await session.wait("document.querySelector('[data-testid=\"working-status\"]').textContent.includes('중단됨') && document.querySelector('[data-testid=\"result-summary\"] .result-summary-heading')?.textContent.includes('중단됨')", '시작 사건이 잘린 뒤에도 실제 중단 결과와 요약 표시');
+    await session.wait("document.querySelector('[data-testid=\"working-status\"]').textContent.includes('중단됨') && document.querySelector('[data-testid=\"result-summary\"][data-current-turn] .result-summary-heading')?.textContent.includes('중단됨')", '시작 사건이 잘린 뒤에도 실제 중단 결과와 요약 표시');
     const calls=(await fs.readFile(path.join(workspace,'fixture-calls.jsonl'),'utf8')).trim().split('\n').map(line=>object(JSON.parse(line)));
     const turns=calls.filter(call=>call.method==='turn/start'), steers=calls.filter(call=>call.method==='turn/steer'), stops=calls.filter(call=>call.method==='turn/interrupt');
     if(turns.length!==1||steers.length!==3||stops.length!==1||new Set(steers.map(call=>object(call.params).clientUserMessageId)).size!==3||new Set(steers.map(call=>object(call.params).expectedTurnId)).size!==1)throw Error('Steer 실제 stdio 중복/같은턴 경계 오류');
@@ -1921,7 +1923,7 @@ try {
   await session.input("사이드바 두 번째 요청 확인");
   await session.click('[data-testid="send-button"]');
   await session.wait(currentSidebar + ".innerText.includes('전송 중') && !" + currentSidebar + ".innerText.includes('첫 요청 전용 단계') && !" + currentSidebar + ".innerText.includes('preToolUse')", "B 전송 중 기본 사이드바에서 A plan·Hook 결과를 제거");
-  await session.wait(currentSidebar + ".innerText.includes('단계·체크리스트 미제공') && !" + currentSidebar + ".innerText.includes('전송 중')", "B 수락 후 plan·호출 미제공을 이전 A 완료로 채우지 않음");
+  await session.wait(currentSidebar + ".innerText.includes('계획 수신 대기') && !" + currentSidebar + ".innerText.includes('전송 중')", "B 수락 후 plan·호출 미제공을 이전 A 완료로 채우지 않음");
   await session.wait(currentSidebar + ".innerText.includes('두 번째 요청 전용 단계') && !" + currentSidebar + ".innerText.includes('첫 요청 전용 단계') && !" + currentSidebar + ".innerText.includes('preToolUse')", "B의 새 plan만 기본 사이드바에 갱신");
   await session.screenshot("sidebar-second-request");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]').disabled", "기본 사이드바 두 번째 요청 종료");
@@ -1966,7 +1968,7 @@ try {
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "무활동 턴 종료");
   await session.input("결과 미확인 확인");
   await session.click('[data-testid="send-button"]');
-  await session.wait("document.querySelector('[data-testid=\"work-flow\"]')?.innerText.includes('결과 확인 필요') && document.querySelector('[data-testid=\"result-summary\"]')?.innerText.includes('결과 미확인')", "알 수 없는 종료의 흐름과 결과 요약");
+  await session.wait("document.querySelector('[data-testid=\"work-flow\"]')?.innerText.includes('결과 확인 필요') && document.querySelector('[data-testid=\"result-summary\"][data-current-turn]')?.innerText.includes('결과 미확인')", "알 수 없는 종료의 흐름과 결과 요약");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "결과 미확인 턴 종료");
   await session.evaluate("Array.from(document.querySelectorAll('.command-card')).find((card)=>card.innerText.includes('printf live'))?.scrollIntoView({block:'center'})");
   await session.screenshot("live-command");
@@ -2000,7 +2002,7 @@ try {
   await session.wait("Array.from(document.querySelectorAll('[data-testid=\"user-request\"]')).at(-1)?.querySelector(':scope > div')?.textContent==='중단 확인' && document.querySelector('[data-testid=\"interrupt-button\"]')", "현재 중단 요청의 실행 중 중단 버튼");
   await session.click('[data-testid="interrupt-button"]');
   await session.wait("document.querySelector('.status')?.innerText.includes('중단 확인')", "중단 최종 결과 확인");
-  await session.wait("document.querySelector('[data-testid=\"result-summary\"]')?.innerText.includes('중단됨')", "중단 결과 요약");
+  await session.wait("document.querySelector('[data-testid=\"result-summary\"][data-current-turn]')?.innerText.includes('중단됨')", "중단 결과 요약");
   await session.click('[data-testid="new-conversation"]');
   await session.wait("!document.querySelector('.chat-markdown h2')", "새 대화 이력 분리");
   await session.input("새 대화 시작");
