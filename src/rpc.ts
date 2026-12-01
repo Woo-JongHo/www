@@ -13,6 +13,10 @@ export class RpcClosedError extends Error {
   constructor(message: string, readonly uncertain: boolean) { super(message); }
 }
 
+export class RpcResponseError extends Error {
+  constructor(readonly response: unknown) { super(JSON.stringify(response)); }
+}
+
 export class JsonRpcClient extends EventEmitter {
   private nextId = 1;
   private buffer = "";
@@ -78,7 +82,7 @@ export class JsonRpcClient extends EventEmitter {
         const pending = this.pending.get(id);
         if (!pending) continue;
         this.pending.delete(id);
-        if ("error" in message) pending.reject(new Error(JSON.stringify(message.error)));
+        if ("error" in message) pending.reject(new RpcResponseError(message.error));
         else pending.resolve(message.result);
       } else if (typeof message.method === "string") {
         this.emit("message", message);

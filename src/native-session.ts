@@ -7,7 +7,7 @@ import { spawn, execFileSync, type ChildProcessWithoutNullStreams } from "node:c
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { JsonRpcClient, RpcClosedError, type RpcMessage } from "./rpc";
+import { JsonRpcClient, RpcClosedError, RpcResponseError, type RpcMessage } from "./rpc";
 import { createConversationService, type ConversationEvent } from "./conversations";
 import { createDevelopmentService } from "./development";
 import { createReportService } from "./reports-service";
@@ -1319,6 +1319,10 @@ export function createNativeSession(options: NativeSessionOptions) {
       publish({ kind: "notification", method: "turn/interruptAcknowledged", params: { threadId, turnId } });
     } catch (error) {
       assertSelection(expected);
+      const response = error instanceof RpcResponseError ? optionalRecord(error.response) : null;
+      if (interruptingTurn === turnId && response?.code === -32600 && response.message === "no active turn to interrupt") {
+        interruptingTurn = null;
+      }
       publish({ kind: "notification", method: "turn/interruptUncertain", params: { threadId, turnId, message: String(error) } });
       throw error;
     }
