@@ -36,9 +36,10 @@ test("목표가 활성인 대화에서도 실행 및 승인 경계를 유지한�
     const session = fixture.add("goal-approval", fixture.first);
     expect(session.summary().approvalCount).toBe(0);
     const thread = await start(session);
-    await expect(session.invoke("thread:goal", [
+    const goal = await session.invoke("thread:goal", [
       selected(session), thread, { operation: "set", objective: "승인에 필요한 작업이 끝났는지 확인한다" },
-    ])).resolves.toMatchObject({ goal: { status: "active" } });
+    ]);
+    expect(goal).toMatchObject({ goal: { status: "active" } });
 
     await session.invoke("turn:start", [selected(session), thread, "목표 진행 중 승인 확인"]);
     await until(() => session.summary().approvalCount === 1);
