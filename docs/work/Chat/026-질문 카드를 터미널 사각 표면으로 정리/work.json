@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-d86fe6db-b0f2-45b9-bd70-590d088c3d9f",
+  "title"        : "질문 카드를 터미널 사각 표면으로 정리",
+  "kind"         : "feature",
+  "areas": [
+    "ui"
+  ],
+  "owner"        : "ui",
+  "status"       : "done",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "두 테마에서 질문이 강조 테두리와 둥근 모서리 없이 배경색으로 구별되고 화자 이름을 읽을 수 있다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-6e9ce3c7-0996-4d2a-9a3d-9262fdb8402f",
+          "path"     : "verification.md#attempt-6e9ce3c7-0996-4d2a-9a3d-9262fdb8402f",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-question-terminal-surface-20261201",
+    "requestHash": "2616f51ea98b26fd9d923ddd6bcb4e8ed08dcb9f87f635b48f379490f7b19664",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/chat.css",
+        "docs/design-system.md",
+        "scripts/verify-chat.ts"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"node\",\"scripts/verify-chat.ts\",\"--reading-colors-only\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "2616f51ea98b26fd9d923ddd6bcb4e8ed08dcb9f87f635b48f379490f7b19664"
+    },
+    "inputs": [
+      "docs/design-system.md",
+      "scripts/verify-chat.ts",
+      "src/chat.css",
+      "src/index.html",
+      "src/renderer.tsx"
+    ],
+    "nextAction": "complete",
+    "verifications": [
+      {
+        "id"         : "attempt-6e9ce3c7-0996-4d2a-9a3d-9262fdb8402f",
+        "startedAt"  : "2026-12-01T00:06:29.858Z",
+        "completedAt": "2026-12-01T00:06:36.591Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "788ef35da3267de4fb66b15da086fbb43a18e2fa72f19810890cd88f05375af3",
+          "inputs": [
+            "docs/design-system.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/index.html",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/design-system.md",
+              "type"  : "file",
+              "digest": "bc0970a83dac71c0cc1c1a998005c8cb0506075c8f761f43672006e60b58ebff",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "75a84835abd5e44cf3f552b03b9bc3cee167c8f26e149e73d1a3e77ab4ad8157",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "0c67c546a672e8d907eee86222551386fd1496dd3651db1458f0312be88eae3b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5df56eaa220ef405d2f0cec78a91ed712a77ce3c90d5cd5ec543dffdd43994ec",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "1ddcb7ad6e624774dc7ac7a116463ecfa142c6a15699718ebf315c18f944c351",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "6cb447f18cc93522924f5e4a0d291a7cd8070939589bfad9ad3ee1501f7eed8e",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "두 테마에서 질문이 강조 테두리와 둥근 모서리 없이 배경색으로 구별되고 화자 이름을 읽을 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--reading-colors-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 873,
+            "digest"         : "745f98e71bd4185d74f8d9453921568ea31d2a3a716b444cd735bff81ee6b32e",
+            "truncated"      : false,
+            "retainedBytes"  : 873,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id"                  : "review-05e297ab-c131-4e07-bf18-a8e019d00af9",
+        "inputPathsHash"      : "57e63f72e280f6cba6cf43ac94f6966682210467ba75d5712604d10c8b084cc4",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "60fb747062f3f0211ae72b38d6a071c9137637641b5854d85c715311522ce7e0",
+        "criteriaDigest"      : "6cb447f18cc93522924f5e4a0d291a7cd8070939589bfad9ad3ee1501f7eed8e",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "a7c719b4d5a1e335ac0bbb063c19b84ead4dea3745ec58fd413b3c312f0e6dc8"
+        },
+        "failure": null,
+        "findings": [
+          "제공된 명세·검증 기록·CSS와 실제 렌더링 및 검증 코드의 관련 부분을 대조한 결과, 수정을 요구할 구체적인 결함을 발견하지 못했습니다.",
+          "검증 기록의 Electron 시나리오는 정상 저장 질문을 두 테마에서 확인한 범위이며, 실패 카드의 실제 GUI 표시는 이번 검토에서 확인하지 않았습니다. 테스트는 실행하지 않았습니다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-05e297ab-c131-4e07-bf18-a8e019d00af9/terra.json",
+        "startedAt"      : "2026-12-01T00:07:09.038Z",
+        "completedAt"    : "2026-12-01T00:07:27.438Z",
+        "workId"         : "work-d86fe6db-b0f2-45b9-bd70-590d088c3d9f",
+        "workRequestId"  : "www-question-terminal-surface-20261201",
+        "workRequestHash": "2616f51ea98b26fd9d923ddd6bcb4e8ed08dcb9f87f635b48f379490f7b19664"
+      }
+    ],
+    "documentationReviews": [
+      {
+        "id"             : "documentation-6cb546f7-0330-41dd-8d6e-29f5a365c777",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-01T00:07:00.519Z",
+        "sourceDigest"   : "788ef35da3267de4fb66b15da086fbb43a18e2fa72f19810890cd88f05375af3",
+        "criteriaDigest" : "6cb447f18cc93522924f5e4a0d291a7cd8070939589bfad9ad3ee1501f7eed8e",
+        "documentsDigest": "fc9765a3b71068f61fe415a27d3550552706945e5fbdc1e51ccee427c1a071ac",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 렌더링 책임과 상태 제공 경로를 사용한다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "updated",
+            "reason"  : "질문 표면을 선택 및 입력 토큰에서 분리하고 실패 배경을 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 집중 검증 옵션을 사용한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "질문을 읽는 제품 흐름과 화면 목적이 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증 및 검토 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "unchanged",
+            "reason"  : "질문 접수·전송·실패의 기능 계약이 유지된다."
+          }
+        ]
+      }
+    ],
+    "reportingRequired": true
+  }
+}

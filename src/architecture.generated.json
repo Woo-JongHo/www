@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "968d1460f8edd6ee73b34b4253d0b6af93c7da7d4a9ecf0feb4fc4d95099cead",
+  "digest"       : "59dbfdb21a4445ebb3cfee50a628711aa9a5c3cb5b97d5dd4296dda9ef604579",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -532,8 +532,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-message",
       "line"       : 1,
-      "lines"      : 56,
-      "digest"     : "9114ee81c2eb912ed763f8116d809d003691caa2f6166fb0c882ebb278204c86",
+      "lines"      : 106,
+      "digest"     : "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
       "structureId": "arch.chat.messages.markdown"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1591,
-      "digest"     : "f0e175573e4ecd0d50f5e1ff1aba0f277caa66272ff6e71de26748164b05a5ee",
+      "lines"      : 1671,
+      "digest"     : "7d2be96eb6c258a06f0ab351226049bbcfea39e0359ba2d8e229cf3b774d4049",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -950,8 +950,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · session-tabs",
       "line"       : 1,
-      "lines"      : 61,
-      "digest"     : "3f809d591c8490dd5a2e9ee7ee581ebd4279422d55ad4512cb6745d9bbd5f8f8",
+      "lines"      : 60,
+      "digest"     : "91f0d5ec755bf76bb254d99ef729ccfd3f997ea58b9cfd73669953ad4cb1f1fd",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2552,7 +2552,7 @@
       "statement": "import type { chatStatus } from './chat-status';"
     },
     {
-      "id"       : "src/chat-message.tsx:253",
+      "id"       : "src/chat-message.tsx:301",
       "from"     : "src/chat-message.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "runtime",
@@ -3589,15 +3589,15 @@
       "id"       : "src/renderer.tsx:1125",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
-      "mode"     : "runtime",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./session-tabs",
       "line"     : 18,
       "endLine"  : 18,
-      "statement": "import { SessionTabs } from \"./session-tabs\";"
+      "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1171",
+      "id"       : "src/renderer.tsx:1194",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
@@ -3608,7 +3608,7 @@
       "statement": "import { ChatComposer } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1219",
+      "id"       : "src/renderer.tsx:1242",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
@@ -3619,7 +3619,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1438",
+      "id"       : "src/renderer.tsx:1461",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3630,7 +3630,7 @@
       "statement": "import { executionResultCounts, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1553",
+      "id"       : "src/renderer.tsx:1576",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3641,7 +3641,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:1754",
+      "id"       : "src/renderer.tsx:1777",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3784,14 +3784,14 @@
       "statement": "import type { WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/session-tabs.tsx:156",
+      "id"       : "src/session-tabs.tsx:124",
       "from"     : "src/session-tabs.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 7,
-      "endLine"  : 7,
+      "line"     : 6,
+      "endLine"  : 6,
       "statement": "import type { NativeSessionSummary } from \"./shared\";"
     },
     {
@@ -4932,12 +4932,6 @@
     {
       "file"     : "src/session-tabs.tsx",
       "line"     : 5,
-      "specifier": "react",
-      "reason"   : "external"
-    },
-    {
-      "file"     : "src/session-tabs.tsx",
-      "line"     : 6,
       "specifier": "react",
       "reason"   : "external"
     },
@@ -7300,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "1c1e2a4e6e63c8f235829c08b5ff60fa226a0315c992e9e7a9d4b31eb1c57e08",
+    "digest": "5fd2eb6c72c3d5a526020ad1e3590ba01e3702c0278f99ffa399ee28f549cd69",
     "statecharts": {
       "models": [
         {

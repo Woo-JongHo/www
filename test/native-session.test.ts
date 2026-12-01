@@ -28,7 +28,7 @@ async function until(check: () => boolean): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
 }
-async function setup(hooks: { beforeUpsert?: () => Promise<void>; projectIO?: ProjectRegistryIO; stageProbe?: boolean; compactionTimeoutMs?: number; onChild?: (child: ChildProcessWithoutNullStreams, count: number) => void } = {}) {
+async function setup(hooks: { beforeUpsert?: () => Promise<void>; projectIO?: ProjectRegistryIO; stageProbe?: boolean; compactionTimeoutMs?: number; onChild?: (child: ChildProcessWithoutNullStreams, count: number) => void; openExternal?: (url: string) => Promise<void> } = {}) {
   const root = await realpath(await mkdtemp(join(tmpdir(), "www-sessions-")));
   const userData = join(root, "profile");
   const first = join(root, "first");
@@ -58,7 +58,7 @@ async function setup(hooks: { beforeUpsert?: () => Promise<void>; projectIO?: Pr
         events.push(event);
         if (event.method === "turn/interruptRequested") interruptSnapshots.push(...publishedSummaries);
       }, onResources: snapshot => resources.push(snapshot), onChanged() { changes++; publishedSummaries = sessions.list().map(existing => existing.summary()); },
-      chooseDirectory: async () => directory, exportReport: async () => null, openExternal: async () => {},
+      chooseDirectory: async () => directory, exportReport: async () => null, openExternal: hooks.openExternal ?? (async () => {}),
       spawnNative(cwd) {
         const child = spawn(process.execPath, [join(import.meta.dir, hooks.stageProbe ? "fixtures/activity-app-server.ts" : "fixtures/chat-ui-app-server.ts")], { cwd, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, ...(hooks.stageProbe ? { WWW_STAGE_PROBE: "1" } : {}) } });
         children.push(child);
@@ -81,6 +81,21 @@ async function start(session: Session): Promise<string> {
   const result = await session.invoke("thread:start", [selected(session)]) as { threadId: string };
   return result.threadId;
 }
+
+test("대화의 웹 링크만 외부 열기 호출로 전달한다", async () => {
+  const openedUrls: string[] = [];
+  const fixture = await setup({
+    openExternal: async (url) => { openedUrls.push(url); }
+  });
+  try {
+    const session = fixture.add("links", fixture.first);
+    await session.invoke("link:open", ["https://example.com/verification"]);
+    await expect(session.invoke("link:open", ["file:///tmp/private.txt"])).rejects.toThrow("웹 링크만");
+    expect(openedUrls).toEqual(["https://example.com/verification"]);
+  } finally {
+    await fixture.close();
+  }
+});
 
 test("이력 절단 뒤 현재 Native 턴에 추가 지시를 보내며 닫힌 연결이나 다른 선택은 사용할 수 없다", async () => {
   const fixture = await setup();

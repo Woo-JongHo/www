@@ -1,0 +1,3049 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+  "title"        : "Bash 명령과 실행 출력 가독성 개선",
+  "kind"         : "feature",
+  "areas": [
+    "ui"
+  ],
+  "owner"        : "ui",
+  "status"       : "verifying",
+  "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-334495f5-bc7e-4606-b7b0-6cb7e4a44506",
+          "path"     : "verification.md#attempt-334495f5-bc7e-4606-b7b0-6cb7e4a44506",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-603d5e32-10a4-46db-9ee0-44ce7a878140",
+          "path"     : "verification.md#attempt-603d5e32-10a4-46db-9ee0-44ce7a878140",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-e9881359-dbd7-44b7-bcbc-b00c9e128551",
+          "path"     : "verification.md#attempt-e9881359-dbd7-44b7-bcbc-b00c9e128551",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-9c780629-345b-4594-856a-844179e776a7",
+          "path"     : "verification.md#attempt-9c780629-345b-4594-856a-844179e776a7",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-b19a1627-f4cc-4a15-aa23-76e7dd358fe5",
+          "path"     : "verification.md#attempt-b19a1627-f4cc-4a15-aa23-76e7dd358fe5",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-37148321-a769-4728-bbd8-3331de59d5f1",
+          "path"     : "verification.md#attempt-37148321-a769-4728-bbd8-3331de59d5f1",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-990b3d34-2e2e-4a99-803c-4d0e72e2d31f",
+          "path"     : "verification.md#attempt-990b3d34-2e2e-4a99-803c-4d0e72e2d31f",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-cb5d5647-d7fd-47fd-af5c-55334a56c9d9",
+          "path"     : "verification.md#attempt-cb5d5647-d7fd-47fd-af5c-55334a56c9d9",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-afce113b-c987-42e6-8c1e-6e0111c1c48e",
+          "path"     : "verification.md#attempt-afce113b-c987-42e6-8c1e-6e0111c1c48e",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-19933164-f676-4edd-8a1b-452581d41fc9",
+          "path"     : "verification.md#attempt-19933164-f676-4edd-8a1b-452581d41fc9",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-2",
+      "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-c9a78b65-1c37-4e9c-a666-ac27b0f802ab",
+          "path"     : "verification.md#attempt-c9a78b65-1c37-4e9c-a666-ac27b0f802ab",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-8c0ac7df-e991-409d-9350-0f803236d535",
+          "path"     : "verification.md#attempt-8c0ac7df-e991-409d-9350-0f803236d535",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-c9b23240-74c5-4333-9496-f78ad9a5cd35",
+          "path"     : "verification.md#attempt-c9b23240-74c5-4333-9496-f78ad9a5cd35",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-c5cbd3f0-dcba-4773-b1df-a0fbcffd425c",
+          "path"     : "verification.md#attempt-c5cbd3f0-dcba-4773-b1df-a0fbcffd425c",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-2a7d50be-e990-4888-a3ab-4f3ff67c14ad",
+          "path"     : "verification.md#attempt-2a7d50be-e990-4888-a3ab-4f3ff67c14ad",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-072d6128-ea06-4990-9c77-b8357c32c41d",
+          "path"     : "verification.md#attempt-072d6128-ea06-4990-9c77-b8357c32c41d",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-555a721f-bced-44bc-8606-73a539994f4d",
+          "path"     : "verification.md#attempt-555a721f-bced-44bc-8606-73a539994f4d",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-92872033-74c9-4169-80cc-62c8f803d1a6",
+          "path"     : "verification.md#attempt-92872033-74c9-4169-80cc-62c8f803d1a6",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-a6c07518-fb07-4000-a367-b05234ecf114",
+          "path"     : "verification.md#attempt-a6c07518-fb07-4000-a367-b05234ecf114",
+          "summary"  : "종료 코드 0, 기준 unverified"
+        },
+        {
+          "attemptId": "attempt-7f54db8b-5bc5-4989-995b-3139c5128148",
+          "path"     : "verification.md#attempt-7f54db8b-5bc5-4989-995b-3139c5128148",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-chat-bash-readability-103",
+    "requestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/chat-message.tsx",
+        "src/chat.css",
+        "src/architecture.generated.json",
+        "scripts/verify-chat.ts",
+        "docs/specs/chat.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"node\",\"scripts/verify-chat.ts\",\"--bash-reading-only\"]",
+        "[\"node\",\"scripts/verify-chat.ts\",\"--command-cards\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "scripts/verify-chat.ts",
+      "src/architecture.generated.json",
+      "src/chat-message.tsx",
+      "src/chat.css",
+      "src/command-card.tsx"
+    ],
+    "nextAction": "review",
+    "verifications": [
+      {
+        "id"         : "attempt-334495f5-bc7e-4606-b7b0-6cb7e4a44506",
+        "startedAt"  : "2026-11-30T08:55:25.847Z",
+        "completedAt": "2026-11-30T08:55:29.313Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "f152f37043398f816c22126cf717892652735d1081526ef2f66e6fb41361c068",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "5e746109405ef5a61d71b22b5e06bf196f08e7a6781af14ad0d7db46d905a9a6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "d2c306fc61c468a7c740d3f808723389c8c85f1a2003187cc8e7516b9c9ffd06",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "256f73afe8489008392577110ae05564e3989800b9bcbb0f13e655ca4cb939d3",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "ef8fe15926adf3af0f23bb4898fcbb5b7c3ddd7590faf168998fd057fed2d299",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "c4640083fe74e1b311b131c93fcc4d5b6a770a3885dc05cf95d4f47ebac87034",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-c9a78b65-1c37-4e9c-a666-ac27b0f802ab",
+        "startedAt"  : "2026-11-30T08:55:48.814Z",
+        "completedAt": "2026-11-30T08:55:52.762Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "f152f37043398f816c22126cf717892652735d1081526ef2f66e6fb41361c068",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "5e746109405ef5a61d71b22b5e06bf196f08e7a6781af14ad0d7db46d905a9a6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "d2c306fc61c468a7c740d3f808723389c8c85f1a2003187cc8e7516b9c9ffd06",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "256f73afe8489008392577110ae05564e3989800b9bcbb0f13e655ca4cb939d3",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "ef8fe15926adf3af0f23bb4898fcbb5b7c3ddd7590faf168998fd057fed2d299",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20516,
+            "digest"         : "efeb64ecf41c7b4e3b8e09f0d8ad6fc2cb87ba5e4f86d55ef13ea2e5ced463a2",
+            "truncated"      : false,
+            "retainedBytes"  : 20516,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-603d5e32-10a4-46db-9ee0-44ce7a878140",
+        "startedAt"  : "2026-11-30T08:57:56.628Z",
+        "completedAt": "2026-11-30T08:58:00.091Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "19834572c1394189d471f477cd5c8caf7064fd85aec08e0ddff7c5fe54c29d12",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "8463168fa80bee195662fe216b6c3aa7fce064cc74f34cd0cfdd1f6e0accc7a4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "83ad12c860a0f31a04640627e6804f50638922eda5ca68d6cdc0b7b1a3b3bab7",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "ec0cb1ab80b4a302fa9bf02426f734bdb714121d1c3e70bc9fa3f981addd6d6f",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "709fec7864969418be5b66406a89d2daba6337240b1b7355de7af5001abe4ec0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "f366024f5121a4fc1d1707d8f9eaa9d08310ee3cbee0e48fa4b7cb21e986aabd",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-8c0ac7df-e991-409d-9350-0f803236d535",
+        "startedAt"  : "2026-11-30T08:58:00.927Z",
+        "completedAt": "2026-11-30T08:58:05.134Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "19834572c1394189d471f477cd5c8caf7064fd85aec08e0ddff7c5fe54c29d12",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "8463168fa80bee195662fe216b6c3aa7fce064cc74f34cd0cfdd1f6e0accc7a4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "83ad12c860a0f31a04640627e6804f50638922eda5ca68d6cdc0b7b1a3b3bab7",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "ec0cb1ab80b4a302fa9bf02426f734bdb714121d1c3e70bc9fa3f981addd6d6f",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "709fec7864969418be5b66406a89d2daba6337240b1b7355de7af5001abe4ec0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20518,
+            "digest"         : "1b7fed45cb8400a525f86aa45988992012dd3b1a2e0f615b068ee548a55180ab",
+            "truncated"      : false,
+            "retainedBytes"  : 20518,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-e9881359-dbd7-44b7-bcbc-b00c9e128551",
+        "startedAt"  : "2026-11-30T08:59:35.114Z",
+        "completedAt": "2026-11-30T08:59:39.171Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "9965e9d4d075421635bba7d018cb3d454e2884d87ffa6a07b6dfa41ff4fde2a3",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "8463168fa80bee195662fe216b6c3aa7fce064cc74f34cd0cfdd1f6e0accc7a4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "b1741944da951f24b07114496cb441bd56f5ae638163f87865cb8ef6c7d82a2f",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "3c4009cd1a2ea4b39a97c257ad51ec2bf2222c9ac4f1e1a4234f18509881843e",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "b26c90a8a6292d6400db3581e87d6289fd62742a496a6b5bd3fd3cdf02609d6b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "52d2bb00c954f47b2c373359d8b096800b7355eadee2edeaba9152133c80b6bd",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-c9b23240-74c5-4333-9496-f78ad9a5cd35",
+        "startedAt"  : "2026-11-30T08:59:40.103Z",
+        "completedAt": "2026-11-30T08:59:44.630Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "9965e9d4d075421635bba7d018cb3d454e2884d87ffa6a07b6dfa41ff4fde2a3",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "8463168fa80bee195662fe216b6c3aa7fce064cc74f34cd0cfdd1f6e0accc7a4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "b1741944da951f24b07114496cb441bd56f5ae638163f87865cb8ef6c7d82a2f",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "3c4009cd1a2ea4b39a97c257ad51ec2bf2222c9ac4f1e1a4234f18509881843e",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "b26c90a8a6292d6400db3581e87d6289fd62742a496a6b5bd3fd3cdf02609d6b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20516,
+            "digest"         : "bf5b1db0aa3e08c745fae00b9f5ea7f7eecffb74bd7ddc1136b20306655eb766",
+            "truncated"      : false,
+            "retainedBytes"  : 20516,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-9c780629-345b-4594-856a-844179e776a7",
+        "startedAt"  : "2026-11-30T09:01:09.276Z",
+        "completedAt": "2026-11-30T09:01:12.600Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "814d3f418f9cd128a8fc8d2c77dbcf7f171193b2e565a18dc85f812bf14e2c9c",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "3b4f7fe4c3462f12a7429e739e3da6d09549f8efdb9ecb6fb830c2421e5f545d",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "7e170f25f6ae724198d6b12b479885b686dc60fcc922b8f69d8dfbb567e2441a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "6b4b36b54708e8d4394ebccf4c880797e7461e81d9c429c0045205f78a344eaf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "1202f0ae3ee2949c9a43255a8959f8c84f1a5c975adeb6eaa9fc88b21f29d954",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-c5cbd3f0-dcba-4773-b1df-a0fbcffd425c",
+        "startedAt"  : "2026-11-30T09:01:13.164Z",
+        "completedAt": "2026-11-30T09:01:16.347Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "814d3f418f9cd128a8fc8d2c77dbcf7f171193b2e565a18dc85f812bf14e2c9c",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "3b4f7fe4c3462f12a7429e739e3da6d09549f8efdb9ecb6fb830c2421e5f545d",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "7e170f25f6ae724198d6b12b479885b686dc60fcc922b8f69d8dfbb567e2441a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "6b4b36b54708e8d4394ebccf4c880797e7461e81d9c429c0045205f78a344eaf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "77a042044206dc41fe48d4f5d19b7a848bd1a0d6e577357401261e3d0316b675",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20518,
+            "digest"         : "cd7ec9b840182b33a41c9152ee034aa667f910edb4d9dce8bbe4e7e50181b7d5",
+            "truncated"      : false,
+            "retainedBytes"  : 20518,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-b19a1627-f4cc-4a15-aa23-76e7dd358fe5",
+        "startedAt"  : "2026-11-30T09:02:46.395Z",
+        "completedAt": "2026-11-30T09:02:49.698Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "e9f9df833d86503ad210661ea8cf5984fc17938ca2734070dca1c7d51e20a344",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "7d75895647f0e4c418c12cd09f4027f21818fb73d199dde7e90af0bd149e2085",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "7e170f25f6ae724198d6b12b479885b686dc60fcc922b8f69d8dfbb567e2441a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "6b4b36b54708e8d4394ebccf4c880797e7461e81d9c429c0045205f78a344eaf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "7727f8dee220f9e700a55b36335095c7b60c0aa606c99198ab0f50fa5613425c",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-2a7d50be-e990-4888-a3ab-4f3ff67c14ad",
+        "startedAt"  : "2026-11-30T09:02:50.256Z",
+        "completedAt": "2026-11-30T09:02:54.483Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "e9f9df833d86503ad210661ea8cf5984fc17938ca2734070dca1c7d51e20a344",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "7d75895647f0e4c418c12cd09f4027f21818fb73d199dde7e90af0bd149e2085",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "7e170f25f6ae724198d6b12b479885b686dc60fcc922b8f69d8dfbb567e2441a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "6b4b36b54708e8d4394ebccf4c880797e7461e81d9c429c0045205f78a344eaf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20543,
+            "digest"         : "d3b04cf15bb8c616719c12a7db86f9d3380eefa36f60394032a7dc0aa2d6e2af",
+            "truncated"      : false,
+            "retainedBytes"  : 20543,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-37148321-a769-4728-bbd8-3331de59d5f1",
+        "startedAt"  : "2026-11-30T09:04:14.444Z",
+        "completedAt": "2026-11-30T09:04:17.388Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "435e80ca04f46e938a2fea043c8caaa183be1e4ea3744dc8c480d362eec0cb31",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "f0573f8b3304bbc374539c0594831f3220171b2a3df44c738384ceac90cdbec6",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "f29101a06a77d1587c12e7ab65ab91879563ac4d23afbebd603310067f5c06e2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "7b60ded19d56ac552bc5edb332c644af890c12bc388f5c9eaeff4326b1f767d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "2134098a0d70dbd4bc90697d6f376445c2c9b1d228e1881502f1f7264daeecab",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-072d6128-ea06-4990-9c77-b8357c32c41d",
+        "startedAt"  : "2026-11-30T09:04:17.945Z",
+        "completedAt": "2026-11-30T09:04:21.231Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "435e80ca04f46e938a2fea043c8caaa183be1e4ea3744dc8c480d362eec0cb31",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "f0573f8b3304bbc374539c0594831f3220171b2a3df44c738384ceac90cdbec6",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "f29101a06a77d1587c12e7ab65ab91879563ac4d23afbebd603310067f5c06e2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "7b60ded19d56ac552bc5edb332c644af890c12bc388f5c9eaeff4326b1f767d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20543,
+            "digest"         : "2aaafd0fb622fe6cf3e16478c4ca714e5059a8adbc0e9b49b6a0cf2de8ef0233",
+            "truncated"      : false,
+            "retainedBytes"  : 20543,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-990b3d34-2e2e-4a99-803c-4d0e72e2d31f",
+        "startedAt"  : "2026-11-30T09:04:37.675Z",
+        "completedAt": "2026-11-30T09:04:41.047Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "a1b94e90dd7250cde7974da7f2967e6a5b0a0f6fa5ede0e590c0775bd604f985",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "70cbb305897fa6d4830d42915b4e770c276f4b6afb087db90f445efb0ecc8faa",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "f29101a06a77d1587c12e7ab65ab91879563ac4d23afbebd603310067f5c06e2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "7b60ded19d56ac552bc5edb332c644af890c12bc388f5c9eaeff4326b1f767d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "cb47a75779d46d875eb247e6f6ecebfbd75f7bc2f57dfe2ba5ccdd8a7ea0dd1b",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-555a721f-bced-44bc-8606-73a539994f4d",
+        "startedAt"  : "2026-11-30T09:04:41.650Z",
+        "completedAt": "2026-11-30T09:04:44.883Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "a1b94e90dd7250cde7974da7f2967e6a5b0a0f6fa5ede0e590c0775bd604f985",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "e2bac189d1aaa9da8fe8ca26668d24088d7172ddf0c8e4f031bed440debfa974",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "70cbb305897fa6d4830d42915b4e770c276f4b6afb087db90f445efb0ecc8faa",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "f29101a06a77d1587c12e7ab65ab91879563ac4d23afbebd603310067f5c06e2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "7b60ded19d56ac552bc5edb332c644af890c12bc388f5c9eaeff4326b1f767d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20543,
+            "digest"         : "7ad04b29fc1e6aaf577f4b805b8b46542a78b86433541e7479d3c38cd20f615b",
+            "truncated"      : false,
+            "retainedBytes"  : 20543,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-cb5d5647-d7fd-47fd-af5c-55334a56c9d9",
+        "startedAt"  : "2026-11-30T09:06:27.074Z",
+        "completedAt": "2026-11-30T09:06:32.466Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "c65c0820fdead5684d751a1f3a68851ea67bb91951aaebb2c7f8fe66dd450889",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "7d76658dfd42c52c1ce7e9509167696a6d0bd007e7d650264fd45dd9a7b29808",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "b2dda47e2035d4195bfa7cb4c72adc48defb8305cf9c9472ceb5a04fc8b754df",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "e36243ac7e472a76b523346e1c9b13df0ec78d6b7662d09b4d3f71c03b39c359",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "7e5501b368a8795ba612bcf20da28a4a48e406a7baea3bd52709c84207ecddf3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "ea1105cd7de4b97cf3142d870d81e472f094241582dd3b42515706bc41a4d4be",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-92872033-74c9-4169-80cc-62c8f803d1a6",
+        "startedAt"  : "2026-11-30T09:06:33.236Z",
+        "completedAt": "2026-11-30T09:22:31.670Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "c65c0820fdead5684d751a1f3a68851ea67bb91951aaebb2c7f8fe66dd450889",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "7d76658dfd42c52c1ce7e9509167696a6d0bd007e7d650264fd45dd9a7b29808",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "b2dda47e2035d4195bfa7cb4c72adc48defb8305cf9c9472ceb5a04fc8b754df",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "e36243ac7e472a76b523346e1c9b13df0ec78d6b7662d09b4d3f71c03b39c359",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "7e5501b368a8795ba612bcf20da28a4a48e406a7baea3bd52709c84207ecddf3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20545,
+            "digest"         : "50ae4fd4f33a65cfbcd14125356e6caa5a476d3caf3647f49c42964b3170c383",
+            "truncated"      : false,
+            "retainedBytes"  : 20545,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-afce113b-c987-42e6-8c1e-6e0111c1c48e",
+        "startedAt"  : "2026-11-30T13:53:15.353Z",
+        "completedAt": "2026-11-30T13:53:18.497Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "4a42fea9dc3c52f76dcedc3578575ff412869483e80de74aef51bda0838a8398",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "0e388c64844f05e8eb778fd4c66e20d84438e6bb078daafda585e98a03204c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "de7fca6eb20f41e8019f0d22ed20472cbe53f366e3a7290e730c6b06d746810b",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "71baedd801fa292de011e1698977cb75bbeb6759c8e53c06a31d85b83ab26c89",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 1,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "failed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 337,
+            "digest"         : "3e686cf03e2c7e5b3acdb65d9f207700d014c4bf9fcc305e1e47fce55e20c81a",
+            "truncated"      : false,
+            "retainedBytes"  : 337,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-a6c07518-fb07-4000-a367-b05234ecf114",
+        "startedAt"  : "2026-11-30T13:53:18.949Z",
+        "completedAt": "2026-11-30T13:53:21.921Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "4a42fea9dc3c52f76dcedc3578575ff412869483e80de74aef51bda0838a8398",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "0e388c64844f05e8eb778fd4c66e20d84438e6bb078daafda585e98a03204c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "de7fca6eb20f41e8019f0d22ed20472cbe53f366e3a7290e730c6b06d746810b",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "71baedd801fa292de011e1698977cb75bbeb6759c8e53c06a31d85b83ab26c89",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "failed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": false,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20545,
+            "digest"         : "cbcfa6fc18df346f563838f148430c4d553ae34f7d34cb932f802b079cab6c62",
+            "truncated"      : false,
+            "retainedBytes"  : 20545,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-19933164-f676-4edd-8a1b-452581d41fc9",
+        "startedAt"  : "2026-11-30T13:53:29.056Z",
+        "completedAt": "2026-11-30T13:53:30.913Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "87fafd2e2a7764bc30fcc61bf656a491a8d0e70c19093915fa219f9100c81562",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "0e388c64844f05e8eb778fd4c66e20d84438e6bb078daafda585e98a03204c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "5447565709eba11a5e72fb4c5a40a39491dd46451af8329cc159a42bdb30b6a7",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "71baedd801fa292de011e1698977cb75bbeb6759c8e53c06a31d85b83ab26c89",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--bash-reading-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 568,
+            "digest"         : "8c1be81a6bd0757b0602a60a7fdcaec1cf43e272ea75a57e317436595121af11",
+            "truncated"      : false,
+            "retainedBytes"  : 568,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-7f54db8b-5bc5-4989-995b-3139c5128148",
+        "startedAt"  : "2026-11-30T13:53:31.382Z",
+        "completedAt": "2026-11-30T13:53:34.148Z",
+        "source": {
+          "head": "4ef02b9ba1834d9457aeeab6943a1ddef2a4d46b",
+          "digest": "87fafd2e2a7764bc30fcc61bf656a491a8d0e70c19093915fa219f9100c81562",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/architecture.generated.json",
+            "src/chat-message.tsx",
+            "src/chat.css",
+            "src/command-card.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "0e388c64844f05e8eb778fd4c66e20d84438e6bb078daafda585e98a03204c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "5447565709eba11a5e72fb4c5a40a39491dd46451af8329cc159a42bdb30b6a7",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "71baedd801fa292de011e1698977cb75bbeb6759c8e53c06a31d85b83ab26c89",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "011f5ea51ea34dfc314b5e078cd5898ff31516f428338cab6cde97d8b04aa120",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "a9d37c96ad027fddf97290e57932f43eed38e5d85adf7036183a36d6a4e63c0a",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "명시적인 Bash 코드와 셸 프롬프트 문단을 구분하고 실제 복사 결과와 좁은 창 가로 스크롤을 확인한다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실행 명령의 성공·실패 상태와 기존 펼치기 및 원문 복사가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--command-cards"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 20543,
+            "digest"         : "4803810edbdb164cb5f27229b53a4b2b7bdd63de389bf26fab52dfe5fbb24fe7",
+            "truncated"      : false,
+            "retainedBytes"  : 20543,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 0,
+            "digest"         : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "truncated"      : false,
+            "retainedBytes"  : 0,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id"                  : "review-7e612cf1-6dce-436f-89a8-5e2b71e6f2bb",
+        "inputPathsHash"      : "9dfdfe83cdd4ab9197a78a227f7fba5fd04ae97f806829e6f131699ee64e12b1",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "e613eed0ccfb605c999cd0963efd4ba545653650fe25c587e69493c035813971",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "414a2f5f94402142619ef413f5be8ea6bbbe9ed560ec7bc0495e9b098428e641"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat-message.tsx의 promptCommands는 children이 단일 문자열일 때만 셸 프롬프트로 인식한다. 예를 들어 `$ echo `date``처럼 명령에 백틱 명령 치환이 있으면 Markdown이 인라인 코드 요소로 파싱하므로 일반 문단으로 남고, 프롬프트를 제외한 명령 복사도 제공되지 않는다. 제공된 검증 시나리오는 문자열로만 구성된 프롬프트를 검사해 이 경계를 확인하지 않는다.",
+          "src/chat-message.tsx의 promptCommands는 `$ ` 다음 첫 글자를 영문자와 일부 기호로 제한하므로 `$ 7z x archive.zip` 같은 유효한 셸 명령을 코드 박스로 표시하지 않는다. 이는 모든 줄이 `$ ` 프롬프트로 시작하는 일반 텍스트 문단을 처리한다는 현행 명세와 다르다.",
+          "검토 범위는 제공된 inputBundle의 일곱 파일과 수용 기준이다. 테스트는 실행하지 않았으며, 제공된 검증 기록과 검증기 소스만 대조했다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-7e612cf1-6dce-436f-89a8-5e2b71e6f2bb/terra.json",
+        "startedAt"      : "2026-11-30T08:56:36.595Z",
+        "completedAt"    : "2026-11-30T08:56:55.994Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-7420c16a-2eb9-407b-99ec-976ab7b8ed87",
+        "inputPathsHash"      : "fa39faa99e45623b9ef086b6c52689989031ca80565a12c1a73222dc5b87d5ba",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "31d8b9aee68c6a2b055be5059a210ebce8f4c3e971acc43fde692f4c265673fc",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "b73c6618f48678ef70aeff4bb17f814894485d73f3724e82e5005212687abf46"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat-message.tsx의 promptCommands 정규식은 숫자 뒤의 마침표도 명령 시작 문자로 인정한다. 예를 들어 일반 문장 `$ 100.00은 비용입니다.`가 셸 명령 박스로 표시되고 복사할 때 `$ `가 제거된다. 작업 명세의 일반 문장 보존과 충돌하며, 제공된 검증 fixture의 `$ 100은 비용입니다.`는 이 경계를 검사하지 않는다.",
+          "검토 범위는 제공된 inputBundle의 선택된 소스·명세·검증 기록이다. 파일 시스템의 추가 자료는 읽지 않았고 테스트도 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-7420c16a-2eb9-407b-99ec-976ab7b8ed87/terra.json",
+        "startedAt"      : "2026-11-30T08:58:45.245Z",
+        "completedAt"    : "2026-11-30T08:59:02.464Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-b12ee1d8-6fc5-4070-8de2-c51876336a83",
+        "inputPathsHash"      : "74eff3792668c4ddb2f7e651afd6a455d67846a4de59a0f8d7c660ad56222600",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "5f8175553958c74b988602a0771265c1196b843bb061a73a03b69e5445879088",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "c47088b4ddbda1d5f7eec5a07accb481bc225b5e921e9a55f6398cda81d886da"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat-message.tsx의 promptCommands는 `$ ` 뒤 첫 문자가 영문자이면 나머지가 일반 문장인지 확인하지 않는다. 예를 들어 `$ price is shown in dollars.`는 셸 명령 박스로 표시되고 복사 시 `$ `가 제거된다. 이는 명령과 구분되지 않은 일반 문장을 기존 서식으로 표시해야 하는 AC-1 시나리오에 어긋난다. 제공된 검증은 숫자로 시작하는 비용 문장만 확인해 이 경계를 다루지 않는다.",
+          "검토 범위는 제공된 inline inputBundle의 소스와 명세·검증 기록이다. 테스트는 실행하지 않았으며 omitted 파일은 읽지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-b12ee1d8-6fc5-4070-8de2-c51876336a83/terra.json",
+        "startedAt"      : "2026-11-30T09:00:13.658Z",
+        "completedAt"    : "2026-11-30T09:00:29.498Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-1715039f-f5fc-484e-a951-7e895eb06d2a",
+        "inputPathsHash"      : "071bc8c5696024b9100ba0a9cca1a5ff902f98468f978032f72449c034e07c82",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "afae15143475719571680ccb1f0f08a6432b61ce50a4e40d66cf5b9750c07a09",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "f0bbcd4f070ba336612272f6a5ef74c77b3eef79643a8e3735d93338226477ba"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat.css의 `.command-card .cmdline,.command-card pre` 규칙은 `white-space:pre-wrap; overflow-wrap:anywhere`를 적용한다. 따라서 긴 실행 명령과 출력 줄이 내부 가로 스크롤 대신 줄바꿈되어, docs/specs/chat.md의 명령과 출력 영역에서 긴 줄을 가로로 읽는 요구를 충족하지 않는다. scripts/verify-chat.ts의 --command-cards 검증도 scrollWidth가 clientWidth 이하인지를 확인하므로 이 요구의 충족 근거가 아니다.",
+          "검토 범위는 제공된 inputBundle의 명세·검증 기록·소스에 한정했다. 테스트는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-1715039f-f5fc-484e-a951-7e895eb06d2a/terra.json",
+        "startedAt"      : "2026-11-30T09:01:41.560Z",
+        "completedAt"    : "2026-11-30T09:01:57.892Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-6ce9680c-06a3-4404-adb6-e4e34cfe33c3",
+        "inputPathsHash"      : "733f44ca66f0c2835318dd7b2d546a3dddade4978b1ac9b547844f257210bceb",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "4e9eb27a56a269faa6e828b1ee1908871e3a804e14f828672441e62df37915d5",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "b95b10d1c3b7ee6a393ebb9301cec45d96944810113ba808517f5a01df2bc7c4"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat-message.tsx의 promptCommands는 입력을 /\\r?\\n/으로 분리한 뒤 \\n으로 결합한다. 따라서 CRLF 줄바꿈을 가진 여러 줄 셸 프롬프트를 복사하면 프롬프트뿐 아니라 줄바꿈도 변경되어 원문의 줄바꿈을 보존하지 못한다. scripts/verify-chat.ts의 promptCommand는 LF만 사용하므로 이 경계를 검증하지 않는다.",
+          "검토 범위는 제공된 inputBundle의 명세, 검증 기록, 검증기와 세 소스 파일이다. 테스트는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-6ce9680c-06a3-4404-adb6-e4e34cfe33c3/terra.json",
+        "startedAt"      : "2026-11-30T09:03:26.976Z",
+        "completedAt"    : "2026-11-30T09:03:44.681Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-0051029c-3768-4c0a-af0b-06d9d6b9ca27",
+        "inputPathsHash"      : "a44a1108290a2daf878d1a7f7ad6857081be8c7c9da5c8fb6f08b8398fa73e02",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "2176b39df015a5b6da5b2040b88c5a6108856fe0cba6a242b65ebdeb7cee1bcb",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "79f1ab0907e040bc8a4003956974b6cbf1b5a9480fc704fcaf5544b2422c4c22"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat-message.tsx의 isPromptLine은 첫 단어가 지원 명령이면 나머지 내용을 확인하지 않는다. 예를 들어 일반 문장 `$ git is a version control system.`은 셸 명령 박스로 표시되고 복사 시 `$ `가 제거된다. 일반 문장을 기존 서식으로 유지한다는 AC-1 경계를 충족하지 못한다. 현재 검증 사례는 `$ price is shown in dollars.`처럼 첫 단어가 지원 명령이 아닌 문장만 확인한다.",
+          "검토 범위는 제공된 inputBundle의 명세, 검증 기록, 검증 스크립트와 세 소스 파일이다. 테스트는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-0051029c-3768-4c0a-af0b-06d9d6b9ca27/terra.json",
+        "startedAt"      : "2026-11-30T09:05:26.315Z",
+        "completedAt"    : "2026-11-30T09:05:44.391Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-a9275230-b628-478a-8d74-5d9bf60ef00b",
+        "inputPathsHash"      : "d8321fa9697dc79f79c1db833e7c881d80d8d8b97836010d76fbf3241eb6fcca",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "412b7df4725c9abd357fa54747a6ec9e076a03c2374adebf1b186ed41ae97095",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "7a41cc1fcdf4344181f78dc6826eb1069ae65f60172c7aaee3ba9336a4f47423"
+        },
+        "failure": null,
+        "findings": [
+          "src/chat-message.tsx의 isPromptLine은 첫 단어가 지원 명령인지 확인할 뿐 나머지가 일반 문장인지 구분하지 않는다. 예를 들어 두 줄 문단 `$ git is a version control system.`과 `$ cat is a pet.`은 각각 git과 cat으로 시작하므로 셸 명령 묶음으로 표시되고, 복사 시 두 줄의 `$ `가 제거된다. 이는 일반 문장을 기존 서식으로 유지해야 하는 AC-1의 경계를 벗어난다. scripts/verify-chat.ts는 해당 영문 문장을 단일 줄로만 검사하여 이 경우를 다루지 않는다.",
+          "검토 범위는 제공된 inputBundle의 명세·검증 기록·검증 스크립트·세 소스 파일이다. 테스트는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-a9275230-b628-478a-8d74-5d9bf60ef00b/terra.json",
+        "startedAt"      : "2026-11-30T13:12:53.865Z",
+        "completedAt"    : "2026-11-30T13:13:12.916Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-f890ef6e-7364-42b0-b660-395cab15f235",
+        "inputPathsHash"      : "f0b89ed6a5c9123fcbfb3dbd01d01389ef7f4d833a2df2d602524de54f790b01",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "350d8c16d9e20e70b3f3044a83b70421752c36fa378a9224b02c216e6da7acb9",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app-server timeout",
+          "receiptHash": "539b939b58b61fb2fa0d44b0b343c8e5bdb9d79d535990dd63cedae238f77d8f"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-f890ef6e-7364-42b0-b660-395cab15f235/terra.json",
+        "startedAt"      : "2026-11-30T13:59:45.316Z",
+        "completedAt"    : "2026-11-30T14:04:44.129Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id"                  : "review-d742e21a-8bdd-4f42-8803-57ec1439d31b",
+        "inputPathsHash"      : "95c841e56daee3dd1acc257c926bb5b1d8cba9aa2cddd854e66aa6ec39996b2c",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "350d8c16d9e20e70b3f3044a83b70421752c36fa378a9224b02c216e6da7acb9",
+        "criteriaDigest"      : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "policyHash"          : "e39b824e407f3fda8cac0bf509c13a626608c92d0870ba7ebf01d81c486eb340",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app-server timeout",
+          "receiptHash": "d8324991f8ed19da857f74ed4c91e616899c308a6275373834b272b2f4452d9a"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-d742e21a-8bdd-4f42-8803-57ec1439d31b/terra.json",
+        "startedAt"      : "2026-11-30T14:05:09.801Z",
+        "completedAt"    : "2026-11-30T14:08:30.862Z",
+        "workId"         : "work-cc437051-779d-463f-9046-f3e3db043fc0",
+        "workRequestId"  : "www-chat-bash-readability-103",
+        "workRequestHash": "efedd0b851c5d210b520c615faa1232f9f23d81daaf221dd3302df1d31361a33",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      }
+    ],
+    "documentationReviews": [
+      {
+        "id"             : "documentation-513cc1d4-803f-4bbd-83d1-81cf560e94cb",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T08:56:27.839Z",
+        "sourceDigest"   : "f152f37043398f816c22126cf717892652735d1081526ef2f66e6fb41361c068",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "ef718ac1c53eaaa0363720e71c27de9cb7504f348519c16324554a4e5c74ca4f",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-c1236cdf-4db1-4989-b237-4a24c2169734",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T08:58:36.186Z",
+        "sourceDigest"   : "19834572c1394189d471f477cd5c8caf7064fd85aec08e0ddff7c5fe54c29d12",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "d312c4eadc45c70e4c529389d808854a6adb00a07e6bbb74f493640cc76643a1",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-1d06a6a0-ee09-495c-b086-125ba54aaf05",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T09:00:10.462Z",
+        "sourceDigest"   : "9965e9d4d075421635bba7d018cb3d454e2884d87ffa6a07b6dfa41ff4fde2a3",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "d312c4eadc45c70e4c529389d808854a6adb00a07e6bbb74f493640cc76643a1",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-9d69be3c-f97c-4250-b018-2c03130d0aeb",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T09:01:38.412Z",
+        "sourceDigest"   : "814d3f418f9cd128a8fc8d2c77dbcf7f171193b2e565a18dc85f812bf14e2c9c",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "adac6d0b0307078a79b5972bcfcf5cfc19cee7665bd204b3b1118b9623e50772",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-425a6fff-ccfd-4e71-b4be-b35f5859e226",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T09:03:23.763Z",
+        "sourceDigest"   : "e9f9df833d86503ad210661ea8cf5984fc17938ca2734070dca1c7d51e20a344",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "adac6d0b0307078a79b5972bcfcf5cfc19cee7665bd204b3b1118b9623e50772",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-749864da-4f12-4318-9cca-106e546488a0",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T09:05:23.024Z",
+        "sourceDigest"   : "a1b94e90dd7250cde7974da7f2967e6a5b0a0f6fa5ede0e590c0775bd604f985",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "adac6d0b0307078a79b5972bcfcf5cfc19cee7665bd204b3b1118b9623e50772",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-72fe3f81-1292-4106-9eb0-e1cc5aaad6a8",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T13:12:50.068Z",
+        "sourceDigest"   : "c65c0820fdead5684d751a1f3a68851ea67bb91951aaebb2c7f8fe66dd450889",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "83b0dafa87e223c3cdc4f9397eefa30785d0f114462b571509d34b884d7419f3",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-645337a6-0d45-4a34-b2da-daeffc780e9f",
+        "version"        : 1,
+        "reviewedAt"     : "2026-11-30T13:59:41.621Z",
+        "sourceDigest"   : "87fafd2e2a7764bc30fcc61bf656a491a8d0e70c19093915fa219f9100c81562",
+        "criteriaDigest" : "073032b8b3cf1f6191c4b3cecfc1765d509f58bc25a4b40338c8207a6f278c15",
+        "documentsDigest": "73fc1d77ecda9bb94c12d6ee1268229e048801c20ac8f29a953fbf0054f3d365",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "Markdown 컴포넌트와 Native 실행 카드의 책임이 유지된다."
+          },
+          {
+            "path"    : "docs/design-system.md",
+            "decision": "unchanged",
+            "reason"  : "기존 배경·텍스트·실패 의미 토큰을 사용한다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "같은 Electron 검증기에 집중 시나리오를 추가했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "제품 목적과 화면 범위가 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 검증·보고 절차를 사용한다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "셸 코드 박스의 표시와 복사, 내부 스크롤 동작을 명시했다."
+          }
+        ]
+      }
+    ],
+    "reportingRequired": true
+  }
+}

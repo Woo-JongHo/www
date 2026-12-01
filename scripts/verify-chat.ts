@@ -23,6 +23,9 @@ const pause              = (ms: number) => new Promise<void>((resolve) => setTim
 
 const reviewOutput = '{"id":"review-readable","provider":"anthropic","model":"opus","verdict":"not_run","readOnly":true,"execution":{"exitCode":1,"error":null},"large":9007199254740993,"path":"' + 'long-path/'.repeat(70) + '","findings":[]}\n';
 const mixedCommand = Array.from({ length: 20 }, () => "printf mixed").join("\n");
+const bashCommand = "git status --short\n    git log --oneline -1\nprintf '%s\\n' " + "x".repeat(1000);
+const promptCommand = "git status --short\r\n7z l archive.zip\r\necho `date`";
+const promptParagraph = "dev@workstation MINGW64 ~/www\r\n$ " + promptCommand.replaceAll("\r\n", "\r\n$ ");
 const mixedOutput = [
   '[ERROR] 변환 실패 {"code":42}',
   '    at convert (test.ts:9:2)',
@@ -35,6 +38,8 @@ async function seedHistory() {
   const wideTable = "| " + Array.from({ length: 24 }, (_, index) => `열 ${index + 1}`).join(" | ") + " |\n| " + Array(24).fill("---").join(" | ") + " |\n| " + Array(24).fill("값").join(" | ") + " |\n\n" ;
 
   const answer = "## 저장된 답변\n\n**이어갈 작업**을 확인했습니다. [검증 문서](https://example.com/verification)\n\n| 항목 | 상태 |\n| --- | --- |\n| 저장 | 완료 |\n\n" + wideTable + "```ts\n    const saved = true;\n" + "    // 긴 코드 " + "x".repeat(1200) + "\n```\n\n[긴 URL](https://example.com/" + "path".repeat(400) + ")\n\nhttps://example.com/" + "long".repeat(400) + "\n\n" + Array.from({ length: 35 }, (_, index) => `기록 문단 ${index}\n\n`).join("") + "마지막 문장 접근 확인.";
+
+  const workFlow = process.argv.includes("--work-flow-only");
   await fs.writeFile(path.join(workspace, "fixture-history.json"), JSON.stringify({
     "history-a": [{ id: "saved-turn-a", status: "completed", items: [
       ...((process.argv.includes("--performance-only") || process.argv.includes("--editing-layout-only")) ? Array.from({length:60}, (_, index) => ({id:`perf-${index}`,type:"commandExecution",command:`printf performance-${index}`,cwd:workspace,status:"completed",exitCode:0,aggregatedOutput:JSON.stringify({index,output:"기록 ".repeat(7500)})})) : []),
@@ -72,10 +77,39 @@ async function seedHistory() {
       },
       {
         id: "saved-answer", type: "agentMessage",
-        phase: "final_answer", text: answer
+        phase: "final_answer", text: process.argv.includes("--bash-reading-only")
+          ? answer + "\n\n### 셸 명령\n\n```bash\n" + bashCommand + "\n```\n\n" +
+            promptParagraph +
+            "\n\n문장 속 `git status`는 인라인 코드로 읽습니다.\n\n$ 100.00은 비용입니다.\n\n$ git is a version control system.\n$ cat is a pet."
+          : answer
       }
     ] }],
-    "history-b": [{ id: "saved-turn-b", status: "completed", items: [{ id: "b-answer", type: "agentMessage", text: "두 번째 저장 대화" }] }]
+    "history-b": [{ id: "saved-turn-b", status: "completed", items: [
+      ...(workFlow ? [
+        {
+          id: "b-user", type: "userMessage",
+          content: [{ type: "text", text: "두 번째 저장 요청" }]
+        },
+        {
+          id: "b-summary", type: "reasoning",
+          summary: ["공개 설명을 남겼습니다."]
+        },
+        {
+          id: "b-command", type: "commandExecution", command: "npm run typecheck", cwd: workspace,
+          status: "completed", exitCode: 0, aggregatedOutput: output
+        },
+        {
+          id: "b-files", type: "fileChange", status: "completed",
+          changes: [{ path: "src/sample.ts", diff: "const checked = true;" }]
+        }
+      ] : []),
+      { id: "b-answer", type: "agentMessage", phase: "final_answer", text: "두 번째 저장 대화" + (workFlow ? "\n\n" + "긴 최종 답변.\n\n".repeat(60) : "") }
+    ] }],
+    ...(workFlow ? {
+      "history-c": [{ id: "saved-turn-c", status: "completed", items: [
+        { id: "c-user", type: "userMessage", content: [{ type: "text", text: "답변이 없는 저장 요청" }] }
+      ] }]
+    } : {})
   }));
 }
 
@@ -561,6 +595,107 @@ async function verifyChat() {
 try {
   if (!nativeProbe) await seedHistory();
   session = await start(1);
+  if (process.argv.includes("--bash-reading-only")) {
+    await session.command("Emulation.setDeviceMetricsOverride", { width: 860, height: 680, deviceScaleFactor: 1, mobile: false });
+    await session.click('[data-thread-id="history-a"]');
+    const shell = ".agent .chat-code.is-shell";
+    await session.wait(`document.querySelectorAll('${shell}').length===2`, "Bash 코드 블록과 셸 프롬프트 문단 구분");
+    await session.wait(`(() => {
+      const blocks = Array.from(document.querySelectorAll('${shell}'));
+      const pre = blocks[0].querySelector('pre');
+      const start = pre.scrollLeft;
+      pre.scrollLeft = 64;
+      const moved = pre.scrollLeft > start;
+      pre.scrollLeft = start;
+      return blocks[0].querySelector('.chat-code-heading span').textContent === 'Bash'
+        && blocks[1].querySelector('.chat-code-heading span').textContent === 'Git Bash'
+        && blocks[1].querySelector('pre').textContent === ${JSON.stringify(promptParagraph)}
+        && [...document.querySelectorAll('.chat-markdown p code')].some(code => code.textContent === 'git status')
+        && [...document.querySelectorAll('.chat-markdown p')].some(p => p.textContent === '$ 100.00은 비용입니다.')
+        && [...document.querySelectorAll('.chat-markdown p')].some(p => p.textContent === ${JSON.stringify("$ git is a version control system.\n$ cat is a pet.")})
+        && moved && pre.scrollWidth > pre.clientWidth && innerWidth === 860
+        && document.documentElement.scrollWidth === innerWidth
+        && document.querySelector('.compose').getBoundingClientRect().bottom < innerHeight;
+    })()`, "명령 라벨, 일반 문장과 인라인 코드 보존, 860px 셸 내부 스크롤");
+    for (const [index, expected] of [bashCommand, promptCommand].entries()) {
+      await session.evaluate(`document.querySelectorAll('${shell}')[${index}].querySelector('.chat-copy').focus()`);
+      await session.command("Input.dispatchKeyEvent", {
+        type: "keyDown", key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r",
+        windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13,
+      });
+      await session.command("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+      await session.wait("navigator.clipboard.readText().then(text=>text===" + JSON.stringify(expected) + ")", "키보드로 명령을 복사하고 원문 대조");
+    }
+    await session.screenshot("bash-reading-860");
+    const summary = { result: "passed", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    await session.terminate();
+    session = null;
+    console.log(JSON.stringify(summary));
+    return;
+  }
+  if (process.argv.includes("--work-flow-only")) {
+    const [flow, result, jump] = ['[data-testid="work-flow"]', '[data-testid="result-summary"]', ".work-flow-answer"];
+    const [flowNode, resultNode, jumpNode] = [flow, result, jump].map(selector => `document.querySelector(${JSON.stringify(selector)})`);
+    const focusAt = (text: string) => `(() => {
+      const focused = document.activeElement;
+      const transcript = focused?.closest(".transcript");
+      if (!focused || !transcript || focused.id !== ${jumpNode}?.getAttribute("aria-controls")) return false;
+      const gap = focused.getBoundingClientRect().top - transcript.getBoundingClientRect().top;
+      return focused.textContent.includes(${JSON.stringify(text)}) && gap >= -1 && gap < 48 && transcript.scrollTop > 0;
+    })()`;
+    const openSavedTurn = async (thread: string) => {
+      const selector = `[data-thread-id="${thread}"]:not(:disabled)`;
+      await session!.wait(`document.querySelector(${JSON.stringify(selector)})`, "저장 대화 선택 준비 " + thread);
+      await session!.click(selector);
+    };
+    await openSavedTurn("history-a");
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('실패 2개') && !${flowNode}?.classList.contains('is-compact')`, "실패한 명령이 있는 저장 대화는 상세 결과 즉시 노출");
+    await openSavedTurn("history-b");
+    await session.wait(`${flowNode}?.classList.contains('is-compact') && ${flowNode}.innerText.includes('공개 설명 1개 · 명령 1개 · 파일 변경 1개') && ${resultNode}?.tagName === 'DETAILS' && !${resultNode}.open`, "정상적인 저장 응답의 관측 수와 접힌 상세 요약");
+    await session.screenshot("work-flow-compact");
+    await session.click(`${result} summary`);
+    await session.wait(`${resultNode}.open && ${resultNode}.innerText.includes('1/1개 성공')`, "결과 상세를 펼쳐 검사 성공 건수 확인");
+    await session.click(`${result} summary`);
+    await session.wait(`!${resultNode}.open`, "결과 상세를 다시 접음");
+    await session.command("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await session.evaluate(`${jumpNode}.focus()`);
+    const enter = { key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+    await session.command("Input.dispatchKeyEvent", { type: "keyDown", ...enter });
+    await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+    await session.wait(focusAt("두 번째 저장 대화"), "키보드로 같은 턴의 답변 시작과 키보드 초점 이동");
+    await openSavedTurn("history-c");
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('미제공') && !${jumpNode}`, "최종 답변이 없는 종료에는 상세 요약을 표시하고 이동 버튼 없음");
+    await openSavedTurn("history-b");
+    await session.wait(`${flowNode}?.classList.contains('is-compact')`, "저장 대화로 복원");
+    await session.input("승인 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`document.querySelector('[data-decision="accept"]') && ${flowNode}?.innerText.includes('사용자 결정을 기다리는 중') && !${jumpNode}`, "다음 턴은 이전 답변으로 이동하지 않고 처리 가능한 승인 대기 표시");
+    await session.click('[data-decision="accept"]');
+    await session.wait(`${flowNode}?.classList.contains('is-compact') && ${jumpNode}`, "승인 후 실시간 정상 종료 요약");
+    const point = object(await session.evaluate(`(() => {
+      const button = ${jumpNode};
+      button.scrollIntoView({ block: "center" });
+      const rect = button.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    })()`));
+    await session.command("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...point });
+    await session.command("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...point });
+    await session.wait(`document.activeElement?.id === ${jumpNode}?.getAttribute("aria-controls") && document.activeElement.textContent.includes('같은 대화에서 이어졌습니다.')`, "클릭으로 방금 완료한 턴의 답변으로 이동");
+    await session.input("턴 중단 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('중단됨') && ${resultNode}.innerText.includes('결과 미확인 1개')`, "중단과 실행 결과 미확인 상세는 즉시 표시");
+    await session.input("결과 미확인 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('결과 미확인') && ${flowNode}?.innerText.includes('결과 확인 필요')`, "결과 미확인 종료의 작업 흐름과 상세 결과");
+    checks.push("저장·실시간 정상 종료 요약, 상세 공개·접기, 키보드 스크롤·초점 이동, 현재 턴 격리, 실패·승인 대기·중단·미확인·미제공 표시");
+    await session.terminate();
+    session = null;
+    const summary = { result: "passed", scope: "work-flow-only", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    console.log(JSON.stringify(summary));
+    return;
+  }
   if (process.argv.includes("--compose-note-only")) {
     const input = '[data-testid="prompt-input"]';
     const note = ".chat-compose-note";
@@ -927,7 +1062,8 @@ try {
           theme: work?.dataset.chatTheme,
           scheme: getComputedStyle(work).colorScheme,
           roles: [question?.querySelector('.chat-role-question')?.textContent, answer?.querySelector('.chat-role-answer')?.textContent],
-          questionBorder: getComputedStyle(question).borderInlineStartWidth,
+          questionBorder: getComputedStyle(question).borderWidth,
+          questionRadius: getComputedStyle(question).borderRadius,
           questionBackground: getComputedStyle(question).backgroundColor,
           answerBackground: getComputedStyle(answer).backgroundColor,
           questionContrast: (() => {
@@ -950,7 +1086,8 @@ try {
       })()`));
       if (reading.theme !== (themeLabel === "Terminal Basic" ? "terminal-basic" : "www-mint") ||
           !Array.isArray(reading.roles) || reading.roles.join("|") !== "내 질문|Codex 답변" ||
-          reading.questionBorder !== "3px" || reading.questionBackground === reading.answerBackground ||
+          reading.questionBorder !== "0px" || reading.questionRadius !== "0px" ||
+          reading.questionBackground === reading.answerBackground ||
           typeof reading.questionContrast !== "number" || reading.questionContrast < 4.5 ||
           !Array.isArray(reading.colors) || new Set(reading.colors).size !== 4 ||
           !Array.isArray(reading.contrasts) || reading.contrasts.some(value => typeof value !== "number" || value < 4.5) ||
@@ -958,7 +1095,7 @@ try {
           reading.tableScrollable !== true) {
         throw Error(themeLabel + " 질문·답변·Markdown 읽기 색상 오류: " + JSON.stringify(reading));
       }
-      checks.push(themeLabel + " 질문·답변 화자 표시, Markdown 제목·강조·링크·표 헤더 색상과 4.5:1 대비");
+      checks.push(themeLabel + " 질문 사각 표면·화자 표시 및 Markdown 계층의 4.5:1 대비");
       await session!.evaluate("document.querySelector('[data-testid=\\\"user-request\\\"] .chat-role-question').scrollIntoView({block:'start'})");
       await session!.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       await session!.screenshot("reading-question-" + reading.theme, ".session-surface:not([hidden]) main.work");
@@ -974,6 +1111,20 @@ try {
     await session.click('dialog[open] .chat-model-options button:nth-child(2)');
     await session.wait("document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'", "WWW Mint 전환");
     await verifyReadingColors("WWW Mint");
+    await session.wait(
+      "document.querySelector('.chat-markdown a')?.href==='https://example.com/verification'",
+      "저장 답변의 외부 링크 주소 보존"
+    );
+    const history = JSON.parse(await fs.readFile(path.join(workspace, "fixture-history.json"), "utf8"));
+    const savedAnswer = history["history-a"][0].items
+      .find((item: Data) => item.id === "saved-answer")?.text;
+    if (typeof savedAnswer !== "string" || !savedAnswer) throw Error("저장 답변 원문을 찾을 수 없습니다.");
+    await session.click('.chat-message-actions button[aria-label="답변 복사"]');
+    await session.wait(
+      "navigator.clipboard.readText().then(text=>text===" + JSON.stringify(savedAnswer) + ")",
+      "Markdown 답변 전체를 원문 그대로 클립보드에 복사"
+    );
+    checks.push("저장 답변의 외부 링크 주소와 전체 Markdown 복사 원문 확인");
     await session.click('.chat-code button');
     await session.wait("document.querySelector('.chat-code button')?.textContent.includes('복사됨')", "Markdown 코드 복사 상태 표시");
     await session.click('.chat-message-actions button:last-child');
@@ -1365,9 +1516,9 @@ try {
   await toggleShortcut(reviewCard + ' pre');
   await session.wait(`document.querySelector(${JSON.stringify(savedCard)}).querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && document.querySelector('${reviewCard} [aria-expanded]').getAttribute('aria-expanded')==='false'`, '각 카드 Ctrl+T 접힘 독립 유지');
   await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); return c?.innerText.includes('실행 종료') && c.innerText.includes('종료 코드 0') && c.innerText.includes('미실행') && c.innerText.includes('보고값') && c.querySelector('[data-testid="command-preview"]').textContent.includes('\\n  "id": "review-readable"'); })()`, "종료 코드 0과 검토 미실행 분리·JSON 2칸 정렬");
-  await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const key=c.querySelector('.syntax-key'); const string=c.querySelector('pre .syntax-string'); const number=c.querySelector('pre .syntax-number'); const literal=c.querySelector('pre .syntax-literal'); return [key,string,number,literal].every(Boolean) && new Set([key,string,number,literal].map(n=>getComputedStyle(n).color)).size===4 && c.querySelector('.cmdline .syntax-option') && c.querySelector('.cmdline').scrollWidth<=c.querySelector('.cmdline').clientWidth+1; })()`, "실제 JSON 4종 색상·셸 옵션 강조·명령 줄바꿈");
+  await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const key=c.querySelector('.syntax-key'); const string=c.querySelector('pre .syntax-string'); const number=c.querySelector('pre .syntax-number'); const literal=c.querySelector('pre .syntax-literal'); return [key,string,number,literal].every(Boolean) && new Set([key,string,number,literal].map(n=>getComputedStyle(n).color)).size===4 && c.querySelector('.cmdline .syntax-option') && c.querySelector('.cmdline').scrollWidth>c.querySelector('.cmdline').clientWidth; })()`, "실제 JSON 4종 색상·셸 옵션 강조·명령 내부 가로 스크롤");
   await activateByKey(reviewCard + ' [aria-expanded]', '출력 펼침 Enter');
-  await session.wait(`document.querySelector('${reviewCard} pre').textContent.includes('9007199254740993') && document.querySelector('${reviewCard} pre').scrollWidth<=document.querySelector('${reviewCard} pre').clientWidth+1`, "정렬된 전체 출력의 큰 정수 보존·긴 줄 줄바꿈");
+  await session.wait(`document.querySelector('${reviewCard} pre').textContent.includes('9007199254740993') && document.querySelector('${reviewCard} pre').scrollWidth>document.querySelector('${reviewCard} pre').clientWidth`, "정렬된 전체 출력의 큰 정수 보존·긴 줄 내부 스크롤");
   await session.evaluate(`document.querySelector('${reviewCard}').scrollIntoView({block:'start'})`);
   await session.screenshot('command-json-formatted');
   await session.evaluate(`document.querySelector('${reviewCard} button[aria-pressed]').focus()`);
@@ -1384,7 +1535,7 @@ try {
   if (process.argv.includes("--command-cards")) {
     await session.evaluate("Array.from(document.querySelectorAll('.command-card')).find(c=>c.querySelector('.cmdline').textContent.startsWith('printf mixed')).dataset.verifyOutput68='mixed'");
     const mixedCard = '[data-verify-output68="mixed"]';
-    await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); const p=c.querySelector('pre'); const m=c.querySelector('.cmdline'); return c.innerText.includes('종료 코드 42') && c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && p.clientHeight<p.scrollHeight && m.clientHeight<m.scrollHeight; })()`, '긴 실패 명령과 한 줄 길이가 긴 출력의 미리보기 높이 제한');
+    await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); const p=c.querySelector('pre'); const m=c.querySelector('.cmdline'); return c.innerText.includes('종료 코드 42') && c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='false' && p.clientWidth<p.scrollWidth && m.clientHeight<m.scrollHeight; })()`, '여러 줄 명령의 높이 제한과 긴 오류 줄 내부 가로 스크롤');
     await session.wait(`(() => { const p=document.querySelector('${mixedCard} pre'); return p.querySelector('.syntax-option').textContent.includes('at convert') && p.querySelector('.syntax-number').textContent==='42' && p.querySelector('.syntax-key') && p.textContent.includes('&amp;') && !p.querySelector('img,script') && !window.__commandOutputExecuted; })()`, '혼합 로그 스택·JSON·HTML 강조 및 활성 HTML 부재');
     await toggleShortcut(mixedCard + ' .cmdline');
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='true' && getComputedStyle(c.querySelector('pre')).maxHeight==='none'; })()`, 'Ctrl+T는 명령과 출력을 함께 펼침');
@@ -1418,7 +1569,7 @@ try {
     if (object(measurement.viewport).width !== width || object(measurement.viewport).height !== height || !Array.isArray(measurement.failures) || measurement.failures.length) throw Error("창 치수 검증 실패: " + JSON.stringify(measurement));
     checks.push(`창 ${width}x${height} 전체 넘침·프레임 가시 범위·본문 세로 이동·코드/긴 표 가로 이동`);
     await session.wait("(() => { const t=document.querySelector('.transcript'); const input=document.querySelector('.compose'); return t.clientHeight>0 && t.getBoundingClientRect().bottom<=input.getBoundingClientRect().top+1 && input.getBoundingClientRect().bottom<window.innerHeight && document.documentElement.scrollWidth<=window.innerWidth; })()", `창 폭 ${width}에서 본문·입력 접근`);
-    await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const t=document.querySelector('.transcript'); return c.getBoundingClientRect().width<=t.clientWidth && c.querySelector('.cmdline').scrollWidth<=c.querySelector('.cmdline').clientWidth+1 && document.documentElement.scrollWidth<=innerWidth; })()`, `창 ${width} 명령 카드 가로 넘침 격리`);
+    await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const t=document.querySelector('.transcript'); const command=c.querySelector('.cmdline'); const before=command.scrollLeft; command.scrollLeft=64; const moved=command.scrollLeft>before; command.scrollLeft=before; return c.getBoundingClientRect().width<=t.clientWidth && moved && document.documentElement.scrollWidth<=innerWidth; })()`, `창 ${width} 명령 카드 가로 넘침 격리`);
     await session.screenshot(height === 900 ? `chat-width-${width}` : `chat-viewport-${width}x${height}`);
   }
   if (process.argv.includes('--command-cards')) {
@@ -1535,7 +1686,12 @@ try {
   await session.wait("document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('최근 통신 경고') && document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('Native 연결됨') && !document.querySelector('.status')?.innerText.includes('연결 error')", "잘못된 JSON 경고와 살아 있는 연결·명령 스트리밍 구분");
   checks.push("요청 클릭→실시간 카드 관측 " + (Date.now() - started) + "ms (수신→반영 지연과 별개)");
   await session.wait("document.querySelector('.new-content') && document.querySelector('.transcript').scrollTop<2", "실시간 사건 중 과거 읽기 위치 유지");
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.innerText.includes('printf live') && card.classList.contains('item-failed') && card.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='true' && card.querySelector('[data-testid=\"command-preview\"]')?.textContent.startsWith('    실시간 출력 1'))", "실패 종료 후 앞 10줄과 보관 출력 펼침");
+  const failedLiveCard = "Array.from(document.querySelectorAll('.command-card.item-failed')).find(card=>card.querySelector('.cmdline')?.textContent==='printf live')";
+
+  const livePreview = failedLiveCard + "?.querySelector('[data-testid=\"command-preview\"]')?.textContent";
+  await session.wait(failedLiveCard + "?.dataset.expanded==='false' && " + livePreview + "?.startsWith('    실시간 출력 1\\n') && !" + livePreview + "?.includes('    실시간 출력 11')", "실패 종료 후 앞 10줄만 기본 미리보기");
+  await session.evaluate(failedLiveCard + "?.querySelector('[aria-expanded=false]').click()");
+  await session.wait(failedLiveCard + "?.dataset.expanded==='true' && " + livePreview + "?.includes('    실시간 출력 11')", "실패 카드에서 보관 출력 펼침");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "실시간 카드 턴 종료");
   await session.toggleMonitor();
   await session.wait(panelState(true, false), "실시간 관측 뒤 상세 닫기와 기본 사이드바 복원");
@@ -1576,7 +1732,7 @@ try {
   await verifyNativeBoundaries(session);
   await session.input("중단 확인");
   await session.click('[data-testid="send-button"]');
-  await session.wait("Array.from(document.querySelectorAll('[data-testid=\"user-request\"]')).at(-1)?.textContent.startsWith('중단 확인') && document.querySelector('[data-testid=\"interrupt-button\"]')", "현재 중단 요청의 실행 중 중단 버튼");
+  await session.wait("Array.from(document.querySelectorAll('[data-testid=\"user-request\"]')).at(-1)?.querySelector(':scope > div')?.textContent==='중단 확인' && document.querySelector('[data-testid=\"interrupt-button\"]')", "현재 중단 요청의 실행 중 중단 버튼");
   await session.click('[data-testid="interrupt-button"]');
   await session.wait("document.querySelector('.status')?.innerText.includes('중단 확인')", "중단 최종 결과 확인");
   await session.wait("document.querySelector('[data-testid=\"result-summary\"]')?.innerText.includes('중단됨')", "중단 결과 요약");
