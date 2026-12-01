@@ -195,15 +195,42 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
     const independent = maximumRecord();
     await write(separate, "009", independent);
     const maximumFiles = DASHBOARD_LIMITS.totalBytes / DASHBOARD_LIMITS.fileBytes;
-    for (let index = 0; index < maximumFiles; index++) {
+    // 각 묶음은 한도 안이지만 정본·연결 원장의 합계는 64 MiB를 넘긴다.
+    for (let index = 0; index < maximumFiles / 2; index++) {
+      const duplicated = maximumRecord();
+      await write(canonical, `budget-${index}`, duplicated);
+      await write(linked, `budget-${index}`, duplicated);
+    }
+    const withinLimits = await readDashboard(projects);
+    expect(withinLimits.projects.map(item => item.coverage)).toEqual(["complete", "complete", "complete"]);
+    expect(withinLimits.projects[0]?.cards.map(card => card.id)).toEqual([onlyLinked.id]);
+    await expect(readDashboardWork(projects, canonical.key, onlyLinked.id)).resolves.toMatchObject({ projectKey: linked.key });
+    for (let index = maximumFiles / 2; index < maximumFiles; index++) {
       await write(linked, `budget-${index}`, maximumRecord());
     }
-    const independentBoard = (await readDashboard(projects)).projects[2];
+    const overLimit = await readDashboard(projects);
+    expect(overLimit.projects[0]?.coverage).toBe("partial");
+    expect(overLimit.projects[0]?.issues.some(issue => issue.code === "total_size_limit")).toBe(true);
+    const independentBoard = overLimit.projects[2];
     expect(independentBoard?.coverage).toBe("complete");
     const visibleIds = independentBoard?.cards.map(({ id }) => id);
     expect(visibleIds).toContain(independent.id);
+
+    // 한도를 두 경로로 나눠도 연결 묶음의 합산 상한과 상세 탐색 순서는 같다.
+    const later = { ...linked, key: "later", path: linked.path + "-2" };
+    git(canonical.path, "worktree", "add", "-q", "--detach", later.path);
+    await fs.mkdir(join(later.path, "docs", "work"), { recursive: true });
+    for (let index = maximumFiles / 2; index < maximumFiles; index++) {
+      const folder = join("docs", "work", `budget-${index}`);
+      await fs.rename(join(linked.path, folder), join(later.path, folder));
+    }
+    const reversed = [later, ...projects];
+    const shared = await readDashboard(reversed);
+    expect(shared.projects.map(item => item.coverage)).toEqual(["partial", "complete", "complete", "complete"]);
+    expect(shared.projects[0]?.issues.some(issue => issue.code === "total_size_limit")).toBe(true);
+    await expect(readDashboardWork(reversed, later.key, onlyLinked.id)).resolves.toMatchObject({ projectKey: linked.key });
   });
-});
+}, 30_000);
 
 test("WWW 보드는 명시 이슈 연결과 GitHub 조회 집계를 로컬 작업 집계와 분리한다", async () => {
   await fixture(async (project, _base, save) => {
