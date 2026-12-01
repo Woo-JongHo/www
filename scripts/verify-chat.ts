@@ -1870,6 +1870,11 @@ try {
   await session.wait(panelState(true,false), 'Escape로 대화 복귀');
   await session.wait(chatPreserved, '모니터링 왕복 후 초안과 과거 읽기 보존');
   await session.wait("document.activeElement===document.querySelector('[data-testid=\"monitoring-nav\"]')", '모니터 닫기 뒤 의미 있는 메뉴 초점 복귀');
+  await session.click('[data-testid="view-page-nav"]');
+  await session.wait("document.querySelector('.home-sidebar')?.contains(document.activeElement)", '프로젝트 목록에 초점 진입');
+  await session.evaluate("document.querySelector('[data-testid=\"project-list-close\"]').focus()");
+  await session.click('[data-testid="project-list-close"]');
+  await session.wait("document.activeElement===document.querySelector('[data-testid=\"view-page-nav\"]')", '프로젝트 목록을 닫으면 열기 버튼으로 초점 복귀');
   await session.input("");
   await session.screenshot("restored-chat");
   await session.click('.chat-code button');
