@@ -65,7 +65,7 @@ test("현재 OS 실제 실행은 argv를 보존하고 Windows에서는 exe 바�
     return;
   }
   const directory = await mkdtemp(path.join(os.tmpdir(), "www provider 한글 "));
-  t.after(() => rm(directory, { recursive: true, force: true }));
+  t.after(() => rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
   const executable = path.join(directory, "codex.exe");
   await copyFile(process.execPath, executable);
   const value     = "한글 공백 & literal"                                                                               ;

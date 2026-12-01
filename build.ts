@@ -20,7 +20,10 @@ async function bundle(entry: string, target: "node" | "browser", format: "cjs" |
     outdir      : out                        ,
     target                                   ,
     format                                   ,
-    define: { __WWW_BUILD_INFO__: JSON.stringify(info) },
+    define: {
+      __WWW_BUILD_INFO__: JSON.stringify(info),
+      ...(target === "browser" ? { "process.env.NODE_ENV": JSON.stringify("production") } : {}),
+    },
     minify   : false                           ,
     naming   : entry.replace(/\.tsx?$/, ".js") ,
     external : target === "node" ? ["electron"] : []

@@ -533,3 +533,11 @@ Mac 실제 Native 전체 시나리오는 동결된 현재 코드로 다시 실�
 통합 소스 트리 `c46d34fedf888e77efc41e9dbf001e43fd44099c`로 빌드한 격리 Electron에서 macOS 입력 소스 `com.apple.inputmethod.Korean.2SetKorean`를 확인했다. 앱에 키 위치를 전달해 OS 입력기의 한글 조합을 사용했다. 새 대화에서 `한`을 조합하고 Enter로 한 번 전송했다. 저장 대화에서는 `안녕`을 조합하고 Shift+Enter로 줄을 나눈 뒤 시스템 클립보드에서 두 줄을 붙였다. 위 방향키와 End로 둘째 줄에 문자열을 추가하고 Enter로 전송했다. 앱 표시와 합성 Native 수신 로그 모두 두 전송과 본문 원문이 일치했다. 로그 SHA-256은 `b48a4247e31469832ea4a04a568ca4793b7dd5dc47a0a81911667c6f0f2f6e86`다.
 
 별도 이전 빌드의 첫 조합에서 `하ㄴ`이 한 번 표시되고 전송됐으며 원인은 확인하지 못했다. 그 빌드에서 다시 입력했을 때와 현재 통합 소스의 새 앱에서 `한`을 확인했다. macOS의 프로그램 키 입력 결과이며 사람의 물리 키보드 표본과 Windows 로그인 데스크톱 실기는 포함하지 않는다.
+
+### 2026-12-01 Windows 임시 실행 파일 정리
+
+이전 통합 후보의 Windows CI에서 검토 테스트의 본문 실행 뒤 임시 `codex.exe` 삭제 중 `EBUSY`가 발생했다. 결합 후보의 동일 테스트는 통과했다. 실제 Windows에서 별도의 임시 파일을 독점으로 연 상태를 재현했으며 즉시 삭제는 `EBUSY`였다. 잠금을 해제한 후 기존 공용 fixture와 같은 최대 3회 재시도로 315ms에 삭제됐다. 이 재현은 일시적 잠금에 대한 정리 동작을 확인하며 당시 잠금 소유자까지 밝히지 않는다. 변경한 파일의 검토 테스트는 macOS와 Windows에서 각각 17개 통과했다. [이전 Windows 검사](https://github.com/Woo-JongHo/www/actions/runs/46571632568/job/142384035177) · [결합 Windows 검사](https://github.com/Woo-JongHo/www/actions/runs/46571693815/job/142384364446)
+
+별도 Windows 호스트에서 기본 Git 설정으로 복제한 작업 트리는 원본 LF가 CRLF로 바뀌면서 일부 검사를 통과하지 못했다. Windows 설치 안내에 CI와 같이 첫 체크아웃 전에 저장소 로컬 `core.autocrlf=false`를 적용하는 복제 방법을 추가했다. 이 방법으로 Windows에 다시 복제해 동결 파일 두 개와 CI의 작업 트리 바이트가 Git blob과 일치하고 상대 발견 링크 준비가 통과함을 확인했다. 로그인 세션의 두벌식 실기는 여전히 미실행이다.
+
+#116의 첫 Windows CI에서 검토 fixture의 정리는 통과했고, 실제 실행·argv·해시를 검사하는 다른 fixture가 복제한 `codex.exe`의 정리도 동일한 `EBUSY`로 실패했다. 이 경로에도 같은 유한 재시도를 적용했다. Windows와 macOS의 공급자 호출 검사는 각각 9개 통과했고, Windows에서는 실제 실행과 argv·바이트 지문 단언 및 정리를 모두 완료했다. [첫 Windows CI](https://github.com/Woo-JongHo/www/actions/runs/46574364452/job/142393127984)
