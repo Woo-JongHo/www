@@ -267,7 +267,7 @@ jobs:
         if: ${{ steps.windows_package.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: www-${{ github.sha }}-win32-x64
+          name: www-${{ env.WWW_CHECKOUT_SHA }}-win32-x64
           path: .www/packages/WWW-Electron-win32-x64
           retention-days: 14
           include-hidden-files: true
