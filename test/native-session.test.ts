@@ -97,6 +97,32 @@ test("대화의 웹 링크만 외부 열기 호출로 전달한다", async () =>
   }
 });
 
+test("목표가 활성인 대화에서도 실행 및 승인 경계를 유지한다", async () => {
+  const fixture = await setup();
+  try {
+    const session = fixture.add("goal-approval", fixture.first);
+    expect(session.summary().approvalCount).toBe(0);
+    const thread = await start(session);
+    await expect(session.invoke("thread:goal", [
+      selected(session), thread, { operation: "set", objective: "승인에 필요한 작업이 끝났는지 확인한다" },
+    ])).resolves.toMatchObject({ goal: { status: "active" } });
+
+    await session.invoke("turn:start", [selected(session), thread, "목표 진행 중 승인 확인"]);
+    await until(() => session.summary().approvalCount === 1);
+    await expect(session.invoke("thread:goal", [selected(session), thread, { operation: "clear" }])).rejects.toThrow("승인 요청");
+    expect(session.summary().approvalCount).toBe(1);
+    const approval = fixture.events.find(event => event.sessionId === session.id && event.kind === "request");
+    if (!approval) throw new Error("Native 승인 요청이 없습니다.");
+    await session.invoke("approval:respond", [selected(session), approval.requestId, "decline", approval.approvalToken]);
+    await until(() => !session.summary().busy);
+    await expect(session.invoke("thread:goal", [selected(session), thread, { operation: "get" }])).resolves.toMatchObject({ goal: { status: "active" } });
+    const calls = await readFile(join(fixture.first, "fixture-calls.jsonl"), "utf8");
+    expect(calls).not.toContain('"method":"thread/goal/clear"');
+  } finally {
+    await fixture.close();
+  }
+});
+
 test("이력 절단 뒤 현재 Native 턴에 추가 지시를 보내며 닫힌 연결이나 다른 선택은 사용할 수 없다", async () => {
   const fixture = await setup();
   try {

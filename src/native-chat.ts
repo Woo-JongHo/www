@@ -102,12 +102,13 @@ export function nativeThreadStartParams(cwd: string, developmentStage = false) {
   };
 }
 
-export function nativeTurnStartParams(threadId: string, text: string, model?: string, image?: string) {
+export function nativeTurnStartParams(threadId: string, text: string, model?: string, image?: string, effort?: string) {
   return {
     threadId                                              ,
     input   : nativeUserInput(text, image),
     summary : "detailed",
-    ...(model === undefined ? {} : { model })
+    ...(model === undefined ? {} : { model }),
+    ...(effort === undefined ? {} : { effort })
   };
 }
 

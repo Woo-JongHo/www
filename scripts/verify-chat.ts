@@ -789,7 +789,7 @@ try {
     await session.input("/model");
     await session.click('[data-testid="send-button"]');
     await session.wait("document.querySelectorAll('dialog[open] .chat-model-options button').length>0", "실제 Native 모델 목록 표시", 30_000);
-    await session.click('dialog[open] > button');
+    await session.click('dialog[open] > button:last-child');
     await session.input("도구를 사용하지 말고 검증 준비 완료라고 한 문장으로 답하세요.");
     await session.click('[data-testid="send-button"]');
     await session.wait("document.querySelector('[data-testid=\"working-status\"]').textContent.includes('응답 종료')", "실제 Native 대화 이력 생성", 45_000);
@@ -1275,6 +1275,19 @@ try {
     await session.click(active + ' [data-thread-id="thread-new"]');
     await session.wait("document.querySelector('[data-thread-id=thread-new]')?.getAttribute('aria-current')==='true'", "기존 목표가 있는 저장 대화 다시 열기");
     await submitGoal("/goal", "활성 · " + objective, "같은 스레드의 호스트 목표 복원");
+    await session.input("목표를 바꾸지 않는 일반 요청");
+    await session.click(active + ' [data-testid="send-button"]');
+    await session.wait(
+      "document.querySelector('.transcript')?.textContent.includes('목표를 바꾸지 않는 일반 요청') && document.querySelector('[data-testid=working-status]')?.textContent.includes('응답 종료')",
+      "목표가 활성인 대화의 일반 턴 종료"
+    );
+    await submitGoal("/goal", "활성 · " + objective, "일반 턴 완료 후에도 활성 목표 유지");
+    const goalStore = path.join(workspace, "fixture-goals.json");
+    await fs.writeFile(goalStore, JSON.stringify({
+      "thread-new": { threadId: "thread-new", objective, status: "complete" },
+    }));
+    await submitGoal("/goal", "호스트 완료 보고 (조건 미확인) · " + objective, "호스트 상태를 앱의 완료 조건 확인과 구분");
+
     await session.click(".session-tab-create");
     await session.wait("document.querySelectorAll('[role=tab]').length===2 && document.querySelector('[role=tablist] .session-tab-item:last-child [role=tab]').getAttribute('aria-selected')==='true'", "별도 대화 탭 준비");
     await submitGoal("/goal", "설정된 대화 목표가 없습니다", "새 탭에는 원래 탭의 목표가 없음");
@@ -1289,9 +1302,11 @@ try {
     } finally { await fs.rm(unsupported); }
     const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
     const mutations = calls.filter(call => call.method === "thread/goal/set" || call.method === "thread/goal/clear").map(call => object(call.params));
-    if (calls.some(call => call.method === "turn/start" || call.method === "turn/steer") || mutations.length !== 5 ||
+    const ordinaryTurns = calls.filter(call => call.method === "turn/start");
+    if (ordinaryTurns.length !== 1 || !JSON.stringify(ordinaryTurns[0]?.params).includes("목표를 바꾸지 않는 일반 요청") ||
+      calls.some(call => call.method === "turn/steer") || mutations.length !== 5 ||
       mutations.some(params => params.origin !== "user" || params.threadId !== "thread-new")) throw Error("목표가 해당 스레드의 직접 지시로만 전달되지 않았습니다.");
-    checks.push("목표 명령에서 일반 턴·추가 지시 0회, 현재 스레드의 명시적 목표 변경만 전송");
+    checks.push("일반 요청만 턴 1회 전송, 추가 지시 없이 현재 스레드의 명시적 목표 변경만 전송");
     await session.terminate();
     session = null;
     const summary = { result: "passed", scope: "goal-only", evidence: directory, checks };
@@ -1300,13 +1315,17 @@ try {
     return;
   }
   if (process.argv.includes("--slash-only")) {
+    await fs.writeFile(path.join(workspace, "fixture-effort-models"), "effort");
     const input = '[data-testid="prompt-input"]';
     const key = async (name: string, code: number) => {
       await session!.command("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
       await session!.command("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
     };
     const focusInput = async () => { await session!.evaluate("document.querySelector(" + JSON.stringify(input) + ").focus()"); };
-    const turnStarts = async () => (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8").catch(() => "")).split("\n").filter(Boolean).map((line) => object(JSON.parse(line))).filter((call) => call.method === "turn/start").length;
+    const readCalls = async () => (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8").catch(() => ""))
+      .split("\n").filter(Boolean).map(line => object(JSON.parse(line)));
+    const readTurns = async () => (await readCalls()).filter(call => call.method === "turn/start");
+    const turnStarts = async () => (await readTurns()).length;
     await session.input("/");
     await session.wait("Array.from(document.querySelectorAll('[data-testid=slash-command-option]'), option => option.textContent).join(',')==='/model,/compact,/btw,/goal,/theme'", "빈 입력의 슬래시 명령 다섯 개 표시");
     await session.screenshot("slash-command-menu", '[data-testid="slash-command-list"]');
@@ -1340,19 +1359,40 @@ try {
     await session.wait("document.querySelector('.chat-compose-note').textContent.includes('압축할 이력')", "빈 대화 압축 방지");
     await submit("/model");
     await session.wait("document.querySelector('dialog[open] button[aria-pressed=true]')?.textContent==='기본 모델'", "현재 모델 선택기에 표시");
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='medium'", "기본 모델의 추론 노력 기본값 표시");
     await session.click('dialog[open] .chat-model-options button:nth-child(2)');
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='low'", "모델을 바꾸면 해당 모델의 추론 노력 기본값 표시");
+    await session.evaluate("(()=>{const effort=document.querySelector('[data-testid=model-effort]');effort.value='high';effort.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    await session.click('[data-testid="model-settings-apply"]');
     await submit("/model");
-    await session.wait("document.querySelector('dialog[open] button[aria-pressed=true]')?.textContent==='다른 모델'", "선택한 모델 유지");
-    await session.click('dialog[open] > button');
+    await session.wait("document.querySelector('dialog[open] button[aria-pressed=true]')?.textContent==='다른 모델' && document.querySelector('[data-testid=model-effort]')?.value==='high'", "적용한 모델과 추론 노력 유지");
+    await session.click('dialog[open] .chat-model-options button:first-child');
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='medium'", "선택 초안은 대상 모델의 값으로 전환");
+    await session.click('dialog[open] > button:last-child');
     await session.wait("document.activeElement===document.querySelector('[data-testid=\"prompt-input\"]')", "모델 선택 취소 시 입력창으로 초점 복귀");
     const hideOtherModel = path.join(workspace, "fixture-hide-other-model");
     await fs.writeFile(hideOtherModel, "hide");
     try {
       await submit("/model");
       await session.wait("document.querySelector('[data-testid=\"unavailable-current-option\"]')?.textContent.includes('fixture-other') && document.querySelector('dialog[open] .chat-model-options').textContent.includes('기본 모델') && !document.querySelector('dialog[open] button[aria-pressed=true]')", "목록에서 빠진 현재 모델과 선택 가능한 모델을 함께 표시");
-      await session.click('dialog[open] > button');
+      await session.click('dialog[open] > button:last-child');
     } finally {
       await fs.rm(hideOtherModel);
+    }
+    const limitedEffort = path.join(workspace, "fixture-low-effort-only");
+    await fs.writeFile(limitedEffort, "limit");
+    try {
+      await submit("/model");
+      await session.wait("document.querySelector('[data-testid=model-effort-stale]')?.textContent.includes('high') && document.querySelector('[data-testid=model-effort]')?.value==='low'", "사라진 적용값과 대체 기본값을 구분해 표시");
+      await session.click('dialog[open] > button:last-child');
+      const starts = await turnStarts();
+
+      const blockedText = "지원 목록 변경 뒤 초안";
+      await submit(blockedText);
+      await session.wait("document.body.innerText.includes('호스트가 더 이상 지원하지 않습니다') && document.querySelector('[data-testid=prompt-input]').value===" + JSON.stringify(blockedText), "사라진 추론 노력으로 전송하지 않고 초안을 복원");
+      if (await turnStarts() !== starts) throw Error("지원 목록에서 사라진 추론 노력이 전송되었습니다.");
+    } finally {
+      await fs.rm(limitedEffort);
     }
     await submit("/model이 아닌 일반 요청");
     await session.wait("document.querySelector('[data-testid=\"working-status\"]').textContent.includes('응답 종료')", "문장에 포함된 슬래시 일반 전송");
@@ -1367,25 +1407,80 @@ try {
     await submit("/compact");
     await session.wait("document.querySelector('.chat-compose-note').textContent.includes('대화 압축 중')", "Native 압축 진행 표시");
     await session.wait("document.querySelector('.chat-compose-note').textContent.includes('대화 압축 완료')", "Native 압축 완료 표시");
+    await submit("/model");
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='high'", "취소와 모델 목록 갱신 뒤 적용한 추론 노력 보존");
+    await session.click('dialog[open] .chat-model-options button:first-child');
+    await session.click('[data-testid="model-settings-apply"]');
     await submit("성능 스트리밍 중단 확인");
     await session.wait("document.querySelector('[data-testid=interrupt-button]')", "실행 중 입력 상태");
     await session.input("/");
-    await session.wait(
-      "document.querySelector('[data-testid=interrupt-button]') && Array.from(document.querySelectorAll('[data-testid=slash-command-option]'), option => option.textContent).join(',')==='/btw'",
-      "실행 중에는 사이드 질문만 슬래시 메뉴에 표시",
-    );
+    await session.wait("document.querySelectorAll('[data-testid=slash-command-option]').length===1 && document.querySelector('[data-testid=slash-command-option]').textContent==='/btw'", "실행 중에는 사이드 질문만 명령 목록에 표시");
     await session.click('[data-testid="interrupt-button"]');
     await session.wait("!document.querySelector('[data-testid=interrupt-button]')", "중단 뒤 슬래시 명령 입력 게이트 해제");
-    const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
+    const calls = await readCalls();
     const turns = calls.filter(call => call.method === "turn/start");
     const compactions = calls.filter(call => call.method === "thread/compact/start");
-    if (turns.length !== 2 || compactions.length !== 2 || object(turns[1]?.params).model !== "fixture-other" ||
-      compactions.some(call => object(call.params).threadId !== object(turns[1]?.params).threadId) || calls.some(call => call.method === "turn/steer")) {
+    const [first, second] = turns.map(({ params }) => object(params));
+    if (turns.length !== 2 || compactions.length !== 2 || first?.model !== "fixture-other" || first.effort !== "high" ||
+      second?.model !== "fixture" || second.effort !== "medium" || compactions.some(call => object(call.params).threadId !== object(turns[1]?.params).threadId) || calls.some(call => call.method === "turn/steer")) {
       throw Error("슬래시 명령의 stdio 전달 범위가 일치하지 않습니다.");
+    }
+    await submit("/model");
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='medium'", "기존 탭의 모델 설정 다시 열기");
+    await session.click('dialog[open] .chat-model-options button:nth-child(2)');
+    await session.click('[data-testid="model-settings-apply"]');
+    await session.click(".session-tab-create");
+    await session.wait("document.querySelectorAll('[role=tab]').length===2 && !!document.querySelector('[role=tabpanel]:not([hidden]) [data-testid=prompt-input]')", "새 탭의 채팅 입력 준비");
+    const sendInActive = async (value = "/model") => {
+      const panel = "[role=tabpanel]:not([hidden])";
+      await session!.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(panel + " textarea")});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+      await session!.click(panel + ' [data-testid="send-button"]');
+    };
+    await sendInActive();
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='medium'", "새 대화 탭에는 이전 모델의 추론 노력 미적용");
+    await session.click('dialog[open] > button:last-child');
+    const unavailableModels = path.join(workspace, "fixture-model-list-reject");
+    await fs.writeFile(unavailableModels, "reject");
+    try {
+      await sendInActive();
+      await session.wait("!document.querySelector('dialog[open]') && document.querySelector('[role=tabpanel]:not([hidden]) .chat-compose-note')?.textContent.includes('합성 모델 목록 조회 실패')", "모델 목록 실패를 현재 탭에 안내");
+    } finally {
+      await fs.rm(unavailableModels);
+    }
+    await session.click('[role=tabpanel]:not([hidden]) [data-thread-id="history-b"]');
+    await session.wait("document.querySelector('[role=tabpanel]:not([hidden]) [data-thread-id=history-b]')?.getAttribute('aria-current')==='true'", "새 탭에서 다른 저장 대화 선택");
+    await sendInActive("새 탭에서 수동 모델 설정 없이 전송");
+    await session.wait("document.querySelector('[role=tabpanel]:not([hidden]) [data-testid=working-status]')?.textContent.includes('응답 종료')", "새 탭의 일반 요청 완료");
+    const autoTurn = object((await readTurns()).at(-1)?.params);
+    if (autoTurn.threadId !== "history-b" || "model" in autoTurn || "effort" in autoTurn) throw Error("명시적으로 적용한 설정이 없는 탭의 모델 기본값을 덮어썼습니다.");
+    await session.click('[role=tablist] .session-tab-item:first-child [role=tab]');
+    await sendInActive();
+    await session.wait("document.querySelector('[data-testid=model-effort]')?.value==='low'", "첫 탭으로 돌아오면 선택한 모델의 추론 노력 유지");
+    await session.click('dialog[open] > button:last-child');
+    const startsBeforeReject = await turnStarts();
+
+    const rejectedDraft = "effort 선택 뒤 전송 실패 확인";
+    await submit(rejectedDraft);
+    await session.wait("document.body.innerText.includes('합성 전송 실패') && document.querySelector('[data-testid=prompt-input]').value===" + JSON.stringify(rejectedDraft), "호스트의 전송 거절 뒤 초안 복원");
+    if (await turnStarts() !== startsBeforeReject + 1) throw Error("거절된 추론 노력 요청의 전송 횟수가 다릅니다.");
+    const legacyModel = path.join(workspace, "fixture-legacy-model");
+    await fs.writeFile(legacyModel, "legacy");
+    try {
+      await submit("/model");
+      await session.wait("!!document.querySelector('[data-testid=model-settings-apply]')", "이전 호스트의 모델 선택 준비");
+      await session.click('dialog[open] .chat-model-options button:first-child');
+      await session.wait("!!document.querySelector('[data-testid=model-effort-unavailable]') && !document.querySelector('[data-testid=model-effort]')", "추론 노력 목록이 없는 모델의 사용 범위 표시");
+      await session.click('[data-testid="model-settings-apply"]');
+      await submit("이전 호스트의 일반 전송");
+      await session.wait("document.querySelector('[data-testid=working-status]').textContent.includes('응답 종료')", "추론 노력 없이 일반 전송 유지");
+      const last = object((await readTurns()).at(-1)?.params);
+      if (last.model !== "fixture" || "effort" in last) throw Error("미지원 호스트에 추론 노력이 전달되었습니다.");
+    } finally {
+      await fs.rm(legacyModel);
     }
     await session.terminate();
     session = null;
-    const summary = { result: "passed", scope: "slash-only", evidence: directory, checks: [...checks, "슬래시 메뉴의 키보드·마우스 선택은 기존 명령을 실행하고 turn/start를 발행하지 않음"] };
+    const summary = { result: "passed", scope: "slash-only", evidence: directory, checks: [...checks, "슬래시 메뉴의 키보드·마우스 선택은 기존 명령을 실행하고 turn/start를 발행하지 않음", "실제 stdio 요청에서 선택한 추론 노력과 모델 변경 후 기본값을 각각 확인"] };
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
     console.log(JSON.stringify(summary));
     return;
