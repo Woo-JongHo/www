@@ -491,7 +491,12 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const [projectListOpen, setProjectListOpen] = useState(initial);
   const projectListButton = useRef<HTMLButtonElement>(null);
   const listPanel = useRef<HTMLElement>(null);
-  const closeProjectList = () => { setProjectListOpen(false); requestAnimationFrame(() => projectListButton.current?.focus()); };
+  const closeProjectList = () => {
+    setProjectListOpen(false);
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) projectListButton.current?.focus();
+    });
+  };
   useEffect(() => { if (projectListOpen) listPanel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus(); }, [projectListOpen]);
   const [view, setView] = useState<"home" | "dashboard" | "chat" | "ecosystem" | "reports" | "monitoring" | "rpa-standard">(initial ? "home" : "chat");
   const [mapNavigationOpen, setMapNavigationOpen] = useState(false);

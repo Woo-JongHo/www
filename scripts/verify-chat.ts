@@ -211,9 +211,12 @@ async function start(round: number, selectedWorkspace = workspace) {
     };
     const wait = async (expression: string, label: string, timeoutMs = 20_000, retryResourceTransition = false) => {
       const until     = Date.now() + timeoutMs                                                                                                  ;
-      const transient = "Error invoking remote method 'activity:resources': Error: 대화를 전환하고 있습니다. 리소스 조회를 다시 시도해 주세요." ;
+      const transient = [
+        "대화를 전환하고 있습니다. 리소스 조회를 다시 시도해 주세요.",
+        "프로젝트 선택이 변경됐습니다. 다시 시도해 주세요.",
+      ].map(message => `Error invoking remote method 'activity:resources': Error: ${message}`);
       const predicate = retryResourceTransition
-        ? "(async()=>{try{return Boolean(await (" + expression + "));}catch(error){if(error instanceof Error && error.message===" + JSON.stringify(transient) + ")return false;throw error;}})()"
+        ? "(async()=>{try{return Boolean(await (" + expression + "));}catch(error){if(error instanceof Error && " + JSON.stringify(transient) + ".includes(error.message))return false;throw error;}})()"
         : "(async()=>Boolean(await (" + expression + ")))()";
       while (Date.now() < until) {
         if (await evaluate(predicate)) { checks.push(label); return; }
@@ -1870,6 +1873,11 @@ try {
   await session.wait(panelState(true,false), 'Escape로 대화 복귀');
   await session.wait(chatPreserved, '모니터링 왕복 후 초안과 과거 읽기 보존');
   await session.wait("document.activeElement===document.querySelector('[data-testid=\"monitoring-nav\"]')", '모니터 닫기 뒤 의미 있는 메뉴 초점 복귀');
+  await session.click('[data-testid="view-page-nav"]');
+  await session.wait("document.querySelector('.home-sidebar')?.contains(document.activeElement)", '프로젝트 목록에 초점 진입');
+  await session.evaluate("document.querySelector('[data-testid=\"project-list-close\"]').focus()");
+  await session.click('[data-testid="project-list-close"]');
+  await session.wait("document.activeElement===document.querySelector('[data-testid=\"view-page-nav\"]')", '프로젝트 목록을 닫으면 열기 버튼으로 초점 복귀');
   await session.input("");
   await session.screenshot("restored-chat");
   await session.click('.chat-code button');
