@@ -246,10 +246,8 @@ export function writeCanonicalArchitecture(root: string, value: unknown, check: 
   const output  = canonicalArchitectureJson(root, value, tool)      ;
   const current = existsSync(file) ? readFileSync(file) : undefined ;
   if (before === undefined ? current !== undefined : current === undefined || !before.equals(current)) throw new Error("생성 중 snapshot이 바뀌었습니다.");
-  if (check) {
-    if (current?.toString("utf8") !== output) throw new Error("코드 설계도 snapshot이 현재 소스와 다릅니다.");
-    return;
-  }
+  if (current?.equals(Buffer.from(output))) return;
+  if (check) throw new Error("코드 설계도 snapshot이 현재 소스와 다릅니다.");
   const temporary = `${file}.canonical-${randomUUID()}`;
   try {
     writeFileSync(temporary, output, { flag: "wx", mode: 0o600 });

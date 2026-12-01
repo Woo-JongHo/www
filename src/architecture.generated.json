@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "e223a56cd97066736e6be5c9befe33baf917d41bbb81fa3afb6d7b57a7c5de09",
+  "digest"       : "d9fe83b6fcfcd0b6420ac543d1373134f6ff7fd9f3618920439afcc3ddf4a141",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -81,8 +81,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · generate-architecture",
       "line"       : 1,
-      "lines"      : 273,
-      "digest"     : "39d6c51cf2a0c9a4d925325f7b4eeac6f249bae3b300b1eee8e0ae8096763b9c",
+      "lines"      : 271,
+      "digest"     : "f5a1c193ffe2a6a889849eb2fb39a4abaf0103f2973786f557d6010485941e6a",
       "structureId": "arch.tooling.map-generation"
     },
     {
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "ea6db53520a2dfc80ef1a3436567d9096126b03c0c86d9614163491866d36351",
+    "digest": "27f295263d7e699a9b62f7188da94657bcb03a74e7f2cb00eaed74ec63d57289",
     "statecharts": {
       "models": [
         {
