@@ -273,7 +273,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .chat-role-answer{color:var(--text)}
 .transcript .agent .chat-markdown :is(h1,h2,h3,h4,h5,h6){color:var(--chat-heading)}
 .transcript .agent .chat-markdown strong{color:var(--chat-key-point)}
-.transcript .agent .chat-markdown a{color:var(--chat-link)}
+.transcript .agent .chat-markdown a{color:var(--chat-link);text-decoration-color:var(--chat-link)}
 .transcript .agent .chat-markdown th{color:var(--chat-table-heading)}
 
 /* Terminal Basic은 #65가 설정하는 light color-scheme에 맞춰 진한 읽기 색을 쓴다. */

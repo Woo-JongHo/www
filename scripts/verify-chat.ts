@@ -1093,9 +1093,12 @@ try {
           colors: ['h2', 'strong', 'a', 'th'].map(selector => color('.chat-markdown ' + selector)),
           contrasts: ['h2', 'strong', 'a', 'th'].map(selector => contrast('.chat-markdown ' + selector)),
           underline: getComputedStyle(answer.querySelector('.chat-markdown a')).textDecorationLine,
-          nestedEmphasis: color('.chat-markdown a strong') === color('.chat-markdown p > strong') &&
-            contrast('.chat-markdown a strong') >= 4.5 &&
-            getComputedStyle(answer.querySelector('.chat-markdown a:has(strong)')).textDecorationLine.includes('underline'),
+          nestedEmphasis: (() => {
+            const link = getComputedStyle(answer.querySelector('.chat-markdown a:has(strong)'));
+            return color('.chat-markdown a strong') === color('.chat-markdown p > strong') &&
+              contrast('.chat-markdown a strong') >= 4.5 &&
+              link.textDecorationLine.includes('underline') && link.textDecorationColor === color('.chat-markdown a');
+          })(),
           tableScrollable: (() => {
             const table = Array.from(answer.querySelectorAll('.chat-markdown table')).at(-1);
             if (!table) return false;
@@ -1120,7 +1123,7 @@ try {
           reading.nestedEmphasis !== true || reading.tableScrollable !== true) {
         throw Error(themeLabel + " 질문·답변·Markdown 읽기 색상 오류: " + JSON.stringify(reading));
       }
-      checks.push(themeLabel + " 질문·답변 본문, 화자 표시와 Markdown 계층의 4.5:1 대비");
+      checks.push(themeLabel + " 질문·답변 본문, 화자 표시와 Markdown 계층의 4.5:1 대비, 강조 링크의 파란 밑줄");
       await session!.evaluate("document.querySelector('[data-testid=\\\"user-request\\\"] .chat-role-question').scrollIntoView({block:'start'})");
       await session!.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       await session!.screenshot("reading-question-" + reading.theme, ".session-surface:not([hidden]) main.work");
