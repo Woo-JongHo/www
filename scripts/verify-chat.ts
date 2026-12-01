@@ -557,7 +557,7 @@ async function verifyImeEnter(session: Awaited<ReturnType<typeof start>>) {
 }
 
 async function verifyClipboardImage(session: Awaited<ReturnType<typeof start>>) {
-  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j0f0AAAAASUVORK5CYII=";
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DA8J8BAAf/Af8Bf4mnAAAAAElFTkSuQmCC";
   const input = "document.querySelector('[data-testid=prompt-input]')";
   const preview = "document.querySelector('[data-testid=chat-attachment] img')";
   await session.evaluate(input + ".focus()");
@@ -574,7 +574,7 @@ async function verifyClipboardImage(session: Awaited<ReturnType<typeof start>>) 
   })()`);
   if (textPasteUnblocked !== true) throw Error("기존 텍스트 붙여넣기를 이미지 첨부가 가로챘습니다.");
   await pasteFixtureImage();
-  await session.wait(`!!${preview} && !document.querySelector('[data-testid=send-button]').disabled`, "이미지 미리보기와 단독 전송 가능");
+  await session.wait(`${preview}?.naturalWidth===2 && ${preview}?.naturalHeight===1 && !document.querySelector('[data-testid=send-button]').disabled`, "실제 이미지 미리보기와 단독 전송 가능");
   await session.click("[data-testid=chat-attachment] button");
   await session.wait(`!${preview} && document.querySelector('[data-testid=send-button]').disabled`, "이미지 제거 후 빈 입력 전송 차단");
   await pasteFixtureImage();
