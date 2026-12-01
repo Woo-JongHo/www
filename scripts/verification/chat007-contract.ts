@@ -21,7 +21,6 @@ export const monitorInputs = ["src", "scripts", "test/fixtures/activity-app-serv
   "docs/architecture", "docs/specs/chat.md", ...monitorContract.observations.detail.map(row => row[2]), "agents/www/review-policy.json",
   "build.ts", "tsconfig.tools.json", "bunfig.toml"].sort();
 export const monitorCriterion = "기본 사이드바는 Agent 제목 아래에 spec·design·build·diagnose·verify 다섯 스킬을 표시한다. 상세 모니터는 두 역할과 여섯 스킬의 정의를 보여주고 요청·문서 읽기·읽기 명령 관측·실제 적용 확인을 구별한다.";
-export const previousMonitorCriterion = "기본 사이드바는 WWW Agent와 spec·design·build·diagnose·verify 다섯 스킬을 표시한다. 상세 모니터는 두 역할과 여섯 스킬의 정의를 보여주고 요청·문서 읽기·읽기 명령 관측·실제 적용 확인을 구별한다.";
 
 export const monitorPhases = ["verifier", "build", "build-data", "node", "fixture", "main.ts", "preload.ts", "renderer.tsx"] as const;
 export type MonitorTrace = Record<typeof monitorPhases[number], string[]>;
@@ -57,3 +56,6 @@ export function monitorSourceInputs(trace: MonitorTrace) {
   }
   return [...files].sort();
 }
+
+// 과거 화면에서 발급된 영수증을 해당 기준으로 읽을 때 사용한다.
+export const previousMonitorCriterion = "기본 사이드바는 WWW Agent와 spec·design·build·diagnose·verify 다섯 스킬을 표시한다. 상세 모니터는 두 역할과 여섯 스킬의 정의를 보여주고 요청·문서 읽기·읽기 명령 관측·실제 적용 확인을 구별한다.";
