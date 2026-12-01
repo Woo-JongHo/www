@@ -298,7 +298,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       const itemId = turnId + "-markdown-stream";
       notify("item/agentMessage/delta", { threadId, turnId, itemId, phase: "final_answer", delta: "## 스트리밍 답변\n\n" });
       notify("item/agentMessage/delta", { threadId, turnId, itemId, phase: "final_answer",
-        delta: "일반 본문 **핵심** [검증 문서](https://example.com/verification)\n\n| 항목 | 상태 |\n| --- | --- |\n| 표시 | 스트리밍 |" });
+        delta: "일반 본문 **핵심** [검증 문서](https://example.com/verification) [**강조 링크**](https://example.com/emphasis)\n\n| 항목 | 상태 |\n| --- | --- |\n| 표시 | 스트리밍 |" });
     }
     else if (prompt === "스트리밍 이력 절단 중단 확인") {
       setTimeout(() => {

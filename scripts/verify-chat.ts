@@ -1089,6 +1089,7 @@ try {
             const body = question.querySelector(':scope > div');
             return ratio(getComputedStyle(body).color, background(body));
           })(),
+          answerRoleContrast: contrast('.chat-role-answer'),
           answerBodyContrast: contrast('.chat-markdown p'),
           colors: ['h2', 'strong', 'a', 'th'].map(selector => color('.chat-markdown ' + selector)),
           contrasts: ['h2', 'strong', 'a', 'th'].map(selector => contrast('.chat-markdown ' + selector)),
@@ -1116,6 +1117,7 @@ try {
           reading.questionBackground === reading.answerBackground ||
           typeof reading.questionContrast !== "number" || reading.questionContrast < 4.5 ||
           typeof reading.questionBodyContrast !== "number" || reading.questionBodyContrast < 4.5 ||
+          typeof reading.answerRoleContrast !== "number" || reading.answerRoleContrast < 4.5 ||
           typeof reading.answerBodyContrast !== "number" || reading.answerBodyContrast < 4.5 ||
           !Array.isArray(reading.colors) || new Set(reading.colors).size !== 4 ||
           !Array.isArray(reading.contrasts) || reading.contrasts.some(value => typeof value !== "number" || value < 4.5) ||
@@ -1150,13 +1152,13 @@ try {
           for (let parent = node.parentElement; background === 'rgba(0, 0, 0, 0)' && parent; parent = parent.parentElement) {
             background = getComputedStyle(parent).backgroundColor;
           }
-          return [style.color, background, style.textDecorationLine].join('|');
+          return [style.color, background, style.textDecorationLine, style.textDecorationColor].join('|');
         };
         const heading = stream.querySelector('.chat-markdown h2');
         const link = stream.querySelector('.chat-markdown a');
         return heading?.textContent === '스트리밍 답변' &&
           link?.href === 'https://example.com/verification' &&
-          ['p', 'h2', 'strong', 'a', 'th'].every(tag => {
+          ['p', 'h2', 'strong', 'a', 'th', 'a:has(strong)', 'a strong'].every(tag => {
             const selector = '.chat-markdown ' + tag;
             const live = paint(stream.querySelector(selector));
             return live !== null && live === paint(restored.querySelector(selector));
