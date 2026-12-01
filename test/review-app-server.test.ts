@@ -161,7 +161,7 @@ test('실제 Terra userMessage echo 축약 재생은 입력과 턴을 결합하�
 async function setup(t: import('node:test').TestContext) {
   const repo = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'review-rpc-')));
   const oldPath = process.env.PATH, oldMode = process.env.WWW_REVIEW_FIXTURE_MODE;
-  t.after(async () => { process.env.PATH = oldPath; if (oldMode === undefined) delete process.env.WWW_REVIEW_FIXTURE_MODE; else process.env.WWW_REVIEW_FIXTURE_MODE = oldMode; await fs.rm(repo, { recursive: true, force: true }); });
+  t.after(async () => { process.env.PATH = oldPath; if (oldMode === undefined) delete process.env.WWW_REVIEW_FIXTURE_MODE; else process.env.WWW_REVIEW_FIXTURE_MODE = oldMode; await fs.rm(repo, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); });
   if (process.platform === 'win32') {
     await fs.link(await (windowsFixture ??= buildWindowsFixture()), path.join(repo, 'codex.exe'));
   } else await fs.writeFile(path.join(repo, 'codex'), fixture, { mode: 0o700 });

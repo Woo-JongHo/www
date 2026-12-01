@@ -4,9 +4,11 @@
 
 ## 새 작업 공간
 
-기존 작업 트리를 덮어쓰지 않는 별도 경로에 현재 저장소를 clone한다. Windows 네이티브 Node, npm, Bun, Git과 Codex 설치가 필요하다.
+Windows 네이티브 Node, npm, Bun, Git과 Codex 설치가 필요하다. 기존 작업 트리를 보존하려면 별도 폴더에 복제한다. 동결 소스의 바이트와 줄바꿈을 검사하므로 CI와 같은 저장소 로컬 `core.autocrlf=false`를 첫 체크아웃부터 적용한다.
 
 ```powershell
+git clone -c core.autocrlf=false https://github.com/Woo-JongHo/www.git www-windows
+Set-Location www-windows
 npm.cmd ci
 node scripts/windows-setup.ts
 npm.cmd run check
