@@ -233,11 +233,11 @@ async function commonGitDirectory(root: string): Promise<string | null> {
 async function wwwWorktrees(
   projects: readonly DashboardProject[],
   omitted: readonly DashboardProject[] = [],
-): Promise<DashboardProject[]> {
+): Promise<{ members: DashboardProject[]; incomplete: boolean }> {
   const canonical = projects.find((project) => project.kind === "www");
-  if (!canonical || (projects.length < 2 && omitted.length === 0)) return [];
+  if (!canonical || (projects.length < 2 && omitted.length === 0)) return { members: [], incomplete: false };
   const common = await commonGitDirectory(canonical.path);
-  if (!common) return [];
+  if (!common) return { members: [], incomplete: true };
   try {
     const listing = await gitMetadata(canonical.path, ["worktree", "list", "--porcelain", "-z"]);
     const paths = new Set(listing.split("\0").filter((field) => field.startsWith("worktree ")).map((field) => resolve(field.slice(9))));
@@ -245,8 +245,11 @@ async function wwwWorktrees(
     const aliases = await Promise.all(candidates.map(async (project) => await commonGitDirectory(project.path) === common ? project : null));
     const verified = aliases.filter((project) => project !== null).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     // 한도 밖 연결 체크아웃은 원장을 읽지 않고 수집 누락에만 반영한다.
-    return [canonical, ...verified, ...omitted.filter((project) => paths.has(project.path))];
-  } catch { return []; }
+    return {
+      members: [canonical, ...verified, ...omitted.filter((project) => paths.has(project.path))],
+      incomplete: verified.length < candidates.length,
+    };
+  } catch { return { members: [], incomplete: true }; }
 }
 
 function collapseWorktrees(snapshots: DashboardProjectSnapshot[], group: DashboardProject[]): void {
@@ -267,7 +270,9 @@ function collapseWorktrees(snapshots: DashboardProjectSnapshot[], group: Dashboa
   }
 }
 
-async function readDashboardGitHubIssues(root: string, board: DashboardProjectSnapshot[]): Promise<DashboardGitHubIssues> {
+async function readDashboardGitHubIssues(
+  root: string, board: DashboardProjectSnapshot[], worktreeDiscoveryIncomplete: boolean,
+): Promise<DashboardGitHubIssues> {
   const readJson = async (...parts: string[]): Promise<unknown> => {
     const limit = 64 * 1024;
     const bytes = await readBytes(root, join(root, ...parts), { bytes: limit }, limit);
@@ -289,7 +294,7 @@ async function readDashboardGitHubIssues(root: string, board: DashboardProjectSn
       const workId = linked.get(number);
       return workId !== undefined && !workIds.has(workId);
     }).length;
-    const incomplete = board.some(project => project.coverage === "partial" || project.coverage === "failed");
+    const incomplete = worktreeDiscoveryIncomplete || board.some(project => project.coverage === "partial" || project.coverage === "failed");
     return {
       ...base, status: "available", open: open.length,
       unlinkedOpen: open.filter(issue => !linked.has(issue.number)).length,
@@ -307,7 +312,7 @@ export async function readDashboard(projects: readonly DashboardProject[]): Prom
   const budget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
   const approved = projects.slice(0, DASHBOARD_LIMITS.projects);
   const omitted = projects.slice(DASHBOARD_LIMITS.projects);
-  const group = await wwwWorktrees(approved, omitted);
+  const { members: group, incomplete } = await wwwWorktrees(approved, omitted);
   // 연결 체크아웃의 중복 원장 읽기가 독립 프로젝트의 수집 예산을 가로채지 않게 한다.
   const linked = new Set(group.slice(1));
   const ordered = approved.map((project, index) => ({ project, index }))
@@ -321,7 +326,7 @@ export async function readDashboard(projects: readonly DashboardProject[]): Prom
   collapseWorktrees(snapshots, group);
   const www = approved.find(project => project.kind === "www" && project.key === "www");
   const githubIssues = www && await readDashboardGitHubIssues(
-    www.path, snapshots.filter(({ project, canonicalKey }) => (canonicalKey ?? project.key) === www.key),
+    www.path, snapshots.filter(({ project, canonicalKey }) => (canonicalKey ?? project.key) === www.key), incomplete,
   );
   return { capturedAt: new Date().toISOString(), projects: snapshots, ...(githubIssues && { githubIssues }) };
 }
@@ -360,7 +365,7 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   if (matches.length !== 1 || !WORK_ID.test(workId)) throw new Error("프로젝트 또는 작업 식별자가 올바르지 않습니다.");
   const requested = matches[0]!;
   const evidenceBudget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
-  const group = await wwwWorktrees(projects.slice(0, DASHBOARD_LIMITS.projects));
+  const { members: group } = await wwwWorktrees(projects.slice(0, DASHBOARD_LIMITS.projects));
   const candidates = group.some((project) => project.key === projectKey) ? group : [requested];
   let source: { project: DashboardProject; card: DashboardWork } | undefined;
   for (const project of candidates) {
