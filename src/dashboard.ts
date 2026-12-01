@@ -230,9 +230,12 @@ async function commonGitDirectory(root: string): Promise<string | null> {
 }
 
 /** 같은 물리 Git 저장소의 등록된 worktree만 WWW 정본과 묶는다. */
-async function wwwWorktrees(projects: readonly DashboardProject[]): Promise<DashboardProject[]> {
+async function wwwWorktrees(
+  projects: readonly DashboardProject[],
+  omitted: readonly DashboardProject[] = [],
+): Promise<DashboardProject[]> {
   const canonical = projects.find((project) => project.kind === "www");
-  if (!canonical || projects.length < 2) return [];
+  if (!canonical || (projects.length < 2 && omitted.length === 0)) return [];
   const common = await commonGitDirectory(canonical.path);
   if (!common) return [];
   try {
@@ -240,7 +243,9 @@ async function wwwWorktrees(projects: readonly DashboardProject[]): Promise<Dash
     const paths = new Set(listing.split("\0").filter((field) => field.startsWith("worktree ")).map((field) => resolve(field.slice(9))));
     const candidates = projects.filter((project) => project.path !== canonical.path && paths.has(project.path));
     const aliases = await Promise.all(candidates.map(async (project) => await commonGitDirectory(project.path) === common ? project : null));
-    return [canonical, ...aliases.filter((project) => project !== null).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)];
+    const verified = aliases.filter((project) => project !== null).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    // 한도 밖 연결 체크아웃은 원장을 읽지 않고 수집 누락에만 반영한다.
+    return [canonical, ...verified, ...omitted.filter((project) => paths.has(project.path))];
   } catch { return []; }
 }
 
@@ -301,13 +306,14 @@ export async function readDashboard(projects: readonly DashboardProject[]): Prom
   const assessments: (() => Promise<void>)[] = [];
   const budget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
   const approved = projects.slice(0, DASHBOARD_LIMITS.projects);
-  const group = await wwwWorktrees(approved);
+  const omitted = projects.slice(DASHBOARD_LIMITS.projects);
+  const group = await wwwWorktrees(approved, omitted);
   // 연결 체크아웃의 중복 원장 읽기가 독립 프로젝트의 수집 예산을 가로채지 않게 한다.
   const linked = new Set(group.slice(1));
   const ordered = approved.map((project, index) => ({ project, index }))
     .sort((a, b) => Number(linked.has(a.project)) - Number(linked.has(b.project)));
   for (const { project, index } of ordered) snapshots[index] = await readProject(project, budget, assessments);
-  for (const project of projects.slice(DASHBOARD_LIMITS.projects)) {
+  for (const project of omitted) {
     snapshots.push({ project, coverage: "failed", cards: [], issues: [{ code: "project_count_limit", path: "docs/work", message: "전체 프로젝트 수집 한도(100개)를 넘었습니다." }] });
   }
   // 원장 수집을 먼저 마쳐 증거 읽기 한도가 다른 프로젝트의 카드를 가리지 않게 한다.

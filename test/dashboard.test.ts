@@ -166,6 +166,17 @@ test("같은 Git 공통 디렉터리의 WWW 작업은 정본을 우선하고 연
       });
     }
     await expect(readDashboardWork(projects, separate.key, primary.id)).resolves.toMatchObject({ projectKey: separate.key, status: "draft" });
+    const fillers = Array.from({ length: DASHBOARD_LIMITS.projects - 2 }, (_, index): DashboardProject => ({
+      ...separate, key: `filler-${index}`, path: join(base, `filler-${index}`),
+    }));
+    const linkedOmitted = await readDashboard([canonical, separate, ...fillers, linked]);
+    expect(linkedOmitted.projects.at(-1)).toMatchObject({
+      canonicalKey: canonical.key, coverage: "failed", issues: [{ code: "project_count_limit" }],
+    });
+    expect(linkedOmitted.githubIssues).toMatchObject({ missingWorkOpen: null });
+    const separateOmitted = await readDashboard([canonical, linked, ...fillers, separate]);
+    expect(separateOmitted.projects.at(-1)?.canonicalKey).toBeUndefined();
+    expect(separateOmitted.githubIssues).toMatchObject({ missingWorkOpen: 1 });
 
     const maximumRecord = () => {
       const value = { ...record(), padding: "" };
