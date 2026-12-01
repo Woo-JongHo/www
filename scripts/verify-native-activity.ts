@@ -215,7 +215,14 @@ async function verifyObservability(): Promise<void> {
       const panel = monitor + ' [data-testid="agent-plan-document"]';
       await wait(`document.querySelector(${JSON.stringify(panel)})?.dataset.documentStatus==='available'`, "정확한 문서 버전과 출처 DOM 표시");
       await click(panel + " summary");
-      await wait(`document.querySelector(${JSON.stringify(panel + " details[open]")})?.textContent.includes(${JSON.stringify(planSha)}) && document.querySelector(${JSON.stringify(panel + " pre")})?.textContent.includes('현재 구현 범위')`, "확인한 계획 원문과 SHA 열기");
+      const planView = {
+        detail: JSON.stringify(panel + " details[open]"),
+        source: JSON.stringify(panel + " details[open] pre"),
+      };
+      await wait(`document.querySelector(${planView.detail})?.innerText.includes(${JSON.stringify(planSha)}) && document.querySelector(${planView.source})?.textContent`, "계획 원문과 연결 SHA 표시");
+      const shownPlan = await evaluate(`document.querySelector(${planView.source})?.textContent`);
+      if (typeof shownPlan !== "string" || createHash("sha256").update(shownPlan).digest("hex") !== planSha) throw new Error("표시한 계획 원문의 SHA-256이 연결한 문서와 다릅니다.");
+      checks.push("표시한 계획 원문으로 연결 SHA 재계산");
       if (!livePlan) {
         await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-testid="agent-plan"]')})?.textContent.includes('Native 계획 항목')`, "Native 계획과 계획 문서의 동시 표시");
         await wait(`window.www.workspace(${JSON.stringify(first)}).then(s=>window.www.events(s)).then(e=>e.filter(x=>x.method==='www/planLinked').length===1 && e.filter(x=>x.method==='fixture/stageResponse').length>=5 && e.some(x=>x.method==='fixture/stageResponse' && x.params.callId==='foreign-work-plan' && x.params.success===false))`, "타 작업·타 턴·동명 알림·중복이 계획 사건으로 게시되지 않음");
@@ -363,8 +370,18 @@ async function verifyObservability(): Promise<void> {
     await wait(`document.querySelector(${JSON.stringify(surface + ' [data-thread-id="stage-probe-restored"]')})`, "읽기 전용으로 복원할 대화 선택 준비");
     await click(surface + ' [data-thread-id="stage-probe-restored"]');
     await wait(`${selector}.then(scope=>window.www.events(scope)).then(events=>events.some(event=> event.historical && event.params?.item?.id==='restored-public-commentary'))`, "Native 재개에서 실제 복원 표본 수신");
+    const restoredChat = JSON.stringify(surface + ' main.work:not([hidden]) .transcript');
+    await wait(`document.querySelector(${restoredChat})?.textContent.includes('이전 대화의 공개 설명')`, "복원한 대화 본문 표시");
     await click(surface + ' [data-testid="monitoring-nav"]');
-    await wait(`document.querySelector(${JSON.stringify(monitor)})?.textContent.includes('복원 대화의 단계 관측 미연결') && !document.querySelector(${JSON.stringify(monitor)})?.textContent.includes('진행 선언')`, "복원 대화에서 이전 작업의 단계 선언을 새 연결로 표시하지 않음");
+    const diagnostics = surface + ' [data-testid="activity-panel"]:not([hidden]) [data-testid="agent-stage-diagnostics"]';
+    await wait(`document.querySelector(${JSON.stringify(diagnostics)})`, "복원 대화의 상세 관측 진단 준비");
+    await click(diagnostics + " summary");
+    await wait(`(() => {
+      const detail = document.querySelector(${JSON.stringify(diagnostics)});
+      const overview = document.querySelector(${JSON.stringify(monitor)});
+      return detail?.open && detail.innerText.includes('복원 대화의 단계 관측 미연결')
+        && overview && !overview.innerText.includes('진행 선언');
+    })()`, "복원 대화의 상세에서 단계 미연결을 표시하고 이전 선언을 재생하지 않음");
     const summary = { result: "passed", mode: "observability", coverage: "현재 dist의 실제 Electron·IPC·합성 stdio·340px 모니터 컨테이너 제약. 물리 340px 창·OS 입력·모델 도구 사용·실제 하네스·실계정은 검증하지 않음", checks, geometry, constrained, build: JSON.parse(await fs.readFile(path.join(root, "dist/build-info.json"), "utf8")) };
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
     console.log(JSON.stringify({ ...summary, evidence: path.relative(root, directory) }));
