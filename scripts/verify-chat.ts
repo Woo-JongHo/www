@@ -1070,6 +1070,11 @@ try {
             const label = question.querySelector('.chat-role-question');
             return ratio(getComputedStyle(label).color, background(label));
           })(),
+          questionBodyContrast: (() => {
+            const body = question.querySelector(':scope > div');
+            return ratio(getComputedStyle(body).color, background(body));
+          })(),
+          answerBodyContrast: contrast('.chat-markdown p'),
           colors: ['h2', 'strong', 'a', 'th'].map(selector => color('.chat-markdown ' + selector)),
           contrasts: ['h2', 'strong', 'a', 'th'].map(selector => contrast('.chat-markdown ' + selector)),
           underline: getComputedStyle(answer.querySelector('.chat-markdown a')).textDecorationLine,
@@ -1089,13 +1094,15 @@ try {
           reading.questionBorder !== "0px" || reading.questionRadius !== "0px" ||
           reading.questionBackground === reading.answerBackground ||
           typeof reading.questionContrast !== "number" || reading.questionContrast < 4.5 ||
+          typeof reading.questionBodyContrast !== "number" || reading.questionBodyContrast < 4.5 ||
+          typeof reading.answerBodyContrast !== "number" || reading.answerBodyContrast < 4.5 ||
           !Array.isArray(reading.colors) || new Set(reading.colors).size !== 4 ||
           !Array.isArray(reading.contrasts) || reading.contrasts.some(value => typeof value !== "number" || value < 4.5) ||
           typeof reading.underline !== "string" || !reading.underline.includes("underline") ||
           reading.tableScrollable !== true) {
         throw Error(themeLabel + " 질문·답변·Markdown 읽기 색상 오류: " + JSON.stringify(reading));
       }
-      checks.push(themeLabel + " 질문 사각 표면·화자 표시 및 Markdown 계층의 4.5:1 대비");
+      checks.push(themeLabel + " 질문·답변 본문, 화자 표시와 Markdown 계층의 4.5:1 대비");
       await session!.evaluate("document.querySelector('[data-testid=\\\"user-request\\\"] .chat-role-question').scrollIntoView({block:'start'})");
       await session!.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       await session!.screenshot("reading-question-" + reading.theme, ".session-surface:not([hidden]) main.work");
@@ -1106,7 +1113,39 @@ try {
       await session!.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       await session!.screenshot("reading-markdown-" + reading.theme, ".session-surface:not([hidden]) main.work");
     };
+    const verifyStreamingColors = async (themeLabel: string) => {
+      await session!.input("Markdown 읽기 색상 중단 확인");
+      await session!.click('[data-testid="send-button"]');
+      await session!.wait(`(() => {
+        const stream = document.querySelector('.agent.streaming');
+        const restored = document.querySelector('.agent:not(.streaming)');
+        if (stream?.querySelector('.chat-role-answer')?.textContent !== 'Codex 답변' ||
+            !stream.querySelector('.chat-markdown p')?.textContent.includes('일반 본문') ||
+            !restored) return false;
+        const paint = node => {
+          if (!node) return null;
+          const style = getComputedStyle(node);
+          let background = style.backgroundColor;
+          for (let parent = node.parentElement; background === 'rgba(0, 0, 0, 0)' && parent; parent = parent.parentElement) {
+            background = getComputedStyle(parent).backgroundColor;
+          }
+          return [style.color, background, style.textDecorationLine].join('|');
+        };
+        const heading = stream.querySelector('.chat-markdown h2');
+        const link = stream.querySelector('.chat-markdown a');
+        return heading?.textContent === '스트리밍 답변' &&
+          link?.href === 'https://example.com/verification' &&
+          ['p', 'h2', 'strong', 'a', 'th'].every(tag => {
+            const selector = '.chat-markdown ' + tag;
+            const live = paint(stream.querySelector(selector));
+            return live !== null && live === paint(restored.querySelector(selector));
+          });
+      })()`, themeLabel + " 스트리밍 본문·제목·강조·링크·표 헤더가 저장 답변과 같은 스타일");
+      await session!.click('[data-testid="interrupt-button"]');
+      await session!.wait("!document.querySelector('.agent.streaming') && !document.querySelector('[data-testid=interrupt-button]')", themeLabel + " 스트리밍 중단 정산");
+    };
     await verifyReadingColors("Terminal Basic");
+    await verifyStreamingColors("Terminal Basic");
     await openThemePicker();
     await session.click('dialog[open] .chat-model-options button:nth-child(2)');
     await session.wait("document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'", "WWW Mint 전환");
@@ -1130,6 +1169,7 @@ try {
     await session.click('.chat-message-actions button:last-child');
     await session.wait("document.querySelector('[data-testid=\"prompt-input\"]').value.includes('> ## 저장된 답변')", "Markdown 답변 인용이 초안에 추가");
     await session.input("");
+    await verifyStreamingColors("WWW Mint");
     await session.input("스트리밍 이력 절단 중단 확인");
     await session.click('[data-testid="send-button"]');
     await session.wait("document.querySelector('.agent.streaming .chat-role-answer')?.textContent==='Codex 답변' && document.querySelector('.agent.streaming .chat-markdown')?.textContent.includes('이력 절단 뒤에도 들어온 응답')", "스트리밍 답변에도 Codex 화자 표시");

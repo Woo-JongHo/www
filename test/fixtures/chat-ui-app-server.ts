@@ -294,6 +294,12 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       for (let index = 0; index < 2_050; index++) notify("fixture/stream", { threadId, turnId, index });
     }
     else if (prompt.includes("승인 확인")) send({ jsonrpc: "2.0", id: 42, method: "item/commandExecution/requestApproval", params: { threadId, turnId, command: "printf approved" } });
+    else if (prompt === "Markdown 읽기 색상 중단 확인") {
+      const itemId = turnId + "-markdown-stream";
+      notify("item/agentMessage/delta", { threadId, turnId, itemId, phase: "final_answer", delta: "## 스트리밍 답변\n\n" });
+      notify("item/agentMessage/delta", { threadId, turnId, itemId, phase: "final_answer",
+        delta: "일반 본문 **핵심** [검증 문서](https://example.com/verification)\n\n| 항목 | 상태 |\n| --- | --- |\n| 표시 | 스트리밍 |" });
+    }
     else if (prompt === "스트리밍 이력 절단 중단 확인") {
       setTimeout(() => {
         for (let index = 0; index < 2_050; index++) notify("fixture/stream", { threadId, turnId, index });
