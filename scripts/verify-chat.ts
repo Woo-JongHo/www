@@ -927,7 +927,8 @@ try {
           theme: work?.dataset.chatTheme,
           scheme: getComputedStyle(work).colorScheme,
           roles: [question?.querySelector('.chat-role-question')?.textContent, answer?.querySelector('.chat-role-answer')?.textContent],
-          questionBorder: getComputedStyle(question).borderInlineStartWidth,
+          questionBorder: getComputedStyle(question).borderWidth,
+          questionRadius: getComputedStyle(question).borderRadius,
           questionBackground: getComputedStyle(question).backgroundColor,
           answerBackground: getComputedStyle(answer).backgroundColor,
           questionContrast: (() => {
@@ -950,7 +951,8 @@ try {
       })()`));
       if (reading.theme !== (themeLabel === "Terminal Basic" ? "terminal-basic" : "www-mint") ||
           !Array.isArray(reading.roles) || reading.roles.join("|") !== "내 질문|Codex 답변" ||
-          reading.questionBorder !== "3px" || reading.questionBackground === reading.answerBackground ||
+          reading.questionBorder !== "0px" || reading.questionRadius !== "0px" ||
+          reading.questionBackground === reading.answerBackground ||
           typeof reading.questionContrast !== "number" || reading.questionContrast < 4.5 ||
           !Array.isArray(reading.colors) || new Set(reading.colors).size !== 4 ||
           !Array.isArray(reading.contrasts) || reading.contrasts.some(value => typeof value !== "number" || value < 4.5) ||
@@ -958,7 +960,7 @@ try {
           reading.tableScrollable !== true) {
         throw Error(themeLabel + " 질문·답변·Markdown 읽기 색상 오류: " + JSON.stringify(reading));
       }
-      checks.push(themeLabel + " 질문·답변 화자 표시, Markdown 제목·강조·링크·표 헤더 색상과 4.5:1 대비");
+      checks.push(themeLabel + " 질문 사각 표면·화자 표시 및 Markdown 계층의 4.5:1 대비");
       await session!.evaluate("document.querySelector('[data-testid=\\\"user-request\\\"] .chat-role-question').scrollIntoView({block:'start'})");
       await session!.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       await session!.screenshot("reading-question-" + reading.theme, ".session-surface:not([hidden]) main.work");
