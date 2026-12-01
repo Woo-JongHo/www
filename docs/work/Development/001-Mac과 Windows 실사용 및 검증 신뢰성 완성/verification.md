@@ -539,3 +539,5 @@ Mac 실제 Native 전체 시나리오는 동결된 현재 코드로 다시 실�
 이전 통합 후보의 Windows CI에서 검토 테스트의 본문 실행 뒤 임시 `codex.exe` 삭제 중 `EBUSY`가 발생했다. 결합 후보의 동일 테스트는 통과했다. 실제 Windows에서 별도의 임시 파일을 독점으로 연 상태를 재현했으며 즉시 삭제는 `EBUSY`였다. 잠금을 해제한 후 기존 공용 fixture와 같은 최대 3회 재시도로 315ms에 삭제됐다. 이 재현은 일시적 잠금에 대한 정리 동작을 확인하며 당시 잠금 소유자까지 밝히지 않는다. 변경한 파일의 검토 테스트는 macOS와 Windows에서 각각 17개 통과했다. [이전 Windows 검사](https://github.com/Woo-JongHo/www/actions/runs/46571632568/job/142384035177) · [결합 Windows 검사](https://github.com/Woo-JongHo/www/actions/runs/46571693815/job/142384364446)
 
 별도 Windows 호스트에서 기본 Git 설정으로 복제한 작업 트리는 원본 LF가 CRLF로 바뀌면서 일부 검사를 통과하지 못했다. Windows 설치 안내에 CI와 같이 첫 체크아웃 전에 저장소 로컬 `core.autocrlf=false`를 적용하는 복제 방법을 추가했다. 이 방법으로 Windows에 다시 복제해 동결 파일 두 개와 CI의 작업 트리 바이트가 Git blob과 일치하고 상대 발견 링크 준비가 통과함을 확인했다. 로그인 세션의 두벌식 실기는 여전히 미실행이다.
+
+#116의 첫 Windows CI에서 검토 fixture의 정리는 통과했고, 실제 실행·argv·해시를 검사하는 다른 fixture가 복제한 `codex.exe`의 정리도 동일한 `EBUSY`로 실패했다. 이 경로에도 같은 유한 재시도를 적용했다. Windows와 macOS의 공급자 호출 검사는 각각 9개 통과했고, Windows에서는 실제 실행과 argv·바이트 지문 단언 및 정리를 모두 완료했다. [첫 Windows CI](https://github.com/Woo-JongHo/www/actions/runs/46574364452/job/142393127984)
