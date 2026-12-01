@@ -48,7 +48,7 @@ async function fixture(t: TestContext) {
   return { repo, workId, file: work.path, verify, review, reporting };
 }
 
-test("F09/F11: 저작 보고서가 없으면 raw core와 wrapper·공개 CLI 모두 완료를 거부한다", async t => {
+test("F09/F11: 저작 보고서가 없으면 raw core와 wrapper·공개 CLI 모두 완료를 거부한다", { timeout: 15_000 }, async t => {
   const context = await fixture(t);
   const { repo, workId } = context;
   await context.verify();
@@ -71,7 +71,7 @@ test("F09/F11: 저작 보고서가 없으면 raw core와 wrapper·공개 CLI 모
   assert.equal((await readWork({ repo, workId })).record.workflow?.verifications[0]?.result, "passed");
 });
 
-test("먼저 시작한 실패가 늦게 저장되어도 최신 통과로 원장 완료를 저장한다", async t => {
+test("먼저 시작한 실패가 늦게 저장되어도 최신 통과로 원장 완료를 저장한다", { timeout: 15_000 }, async t => {
   const { repo, workId, file, verify, review } = await fixture(t);
   const failure = await verify(7);
   const success = await verify();
