@@ -5,7 +5,7 @@ import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { nativeModelOption } from "../src/shared";
-import { nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, validateChatImage } from "../src/native-chat";
+import { nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, validateChatImage, validateChatImages } from "../src/native-chat";
 import { project } from "../src/projection";
 import { JsonRpcClient } from "../src/rpc";
 import type { AppEvent } from "../src/shared";
@@ -98,4 +98,21 @@ test("WWW 단계 관측 도구는 명시한 새 WWW 대화에만 제공한다", 
   expect(www.developerInstructions).toContain("도구가 실제 제공된 경우에만");
   expect(www.developerInstructions).toContain("하네스 실행이나 업무 수용");
   expect(www.dynamicTools?.[0]?.inputSchema.additionalProperties).toBe(false);
+});
+
+
+test("복수 이미지는 입력 순서를 보존하고 새 턴과 추가 지시에 동일하게 전달한다", () => {
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  const jpeg = "data:image/jpeg;base64,/9j/";
+  const images = [png, jpeg];
+  const attachments = images.map(url => ({ type: "image", url }));
+  expect(validateChatImages(images)).toEqual(images);
+  expect(nativeTurnStartParams("thread", "", undefined, images).input).toEqual(attachments);
+  expect(nativeTurnSteerParams("thread", "turn", "", "message", images).input).toEqual(attachments);
+  expect(nativeTurnStartParams("thread", "설명", undefined, images).input).toEqual([{ type: "text", text: "설명", text_elements: [] }, ...attachments]);
+  expect(validateChatImages(undefined)).toEqual([]);
+  expect(validateChatImages([])).toEqual([]);
+  expect(() => validateChatImages(Array(9).fill(png))).toThrow("8장");
+  expect(() => validateChatImages([png, undefined])).toThrow();
+  expect(() => validateChatImages([png, "data:image/png;base64,QUJDRA=="])).toThrow();
 });

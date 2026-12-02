@@ -3,6 +3,7 @@
  * @implements RESP-CHAT-SESSIONS-REQUESTS
  */
 const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_CHAT_IMAGES = 8;
 
 export function validateChatImage(value: unknown): string | undefined {
   if (value === undefined) return undefined;
@@ -19,11 +20,21 @@ export function validateChatImage(value: unknown): string | undefined {
   return value;
 }
 
-function nativeUserInput(text: string, image?: string) {
+export function validateChatImages(value: unknown): string[] {
+  if (value === undefined) return [];
+  const images = Array.isArray(value) ? value : [value];
+  if (images.length > MAX_CHAT_IMAGES) throw new Error(`이미지는 메시지당 ${MAX_CHAT_IMAGES}장까지 보낼 수 있습니다.`);
+  return images.map(image => {
+    const valid = validateChatImage(image);
+    if (!valid) throw new Error("유효한 이미지를 첨부해 주세요.");
+    return valid;
+  });
+}
+
+function nativeUserInput(text: string, image?: string | readonly string[]) {
   const message = { type: "text", text, text_elements: [] };
-  if (!image) return [message];
-  const attachment = { type: "image", url: image };
-  return text.trim() ? [message, attachment] : [attachment];
+  const attachments = validateChatImages(image).map(url => ({ type: "image", url }));
+  return text.trim() || attachments.length === 0 ? [message, ...attachments] : attachments;
 }
 /** 새 Native 대화에서 요청하는 사용자용 진행 설명. 원문 사고는 요청하지 않는다. */
 export const NATIVE_PROGRESS_INSTRUCTIONS = [
@@ -102,7 +113,7 @@ export function nativeThreadStartParams(cwd: string, developmentStage = false) {
   };
 }
 
-export function nativeTurnStartParams(threadId: string, text: string, model?: string, image?: string, effort?: string) {
+export function nativeTurnStartParams(threadId: string, text: string, model?: string, image?: string | readonly string[], effort?: string) {
   return {
     threadId                                              ,
     input   : nativeUserInput(text, image),
@@ -112,6 +123,6 @@ export function nativeTurnStartParams(threadId: string, text: string, model?: st
   };
 }
 
-export function nativeTurnSteerParams(threadId: string, expectedTurnId: string, text: string, clientUserMessageId: string, image?: string) {
+export function nativeTurnSteerParams(threadId: string, expectedTurnId: string, text: string, clientUserMessageId: string, image?: string | readonly string[]) {
   return { threadId, expectedTurnId, clientUserMessageId, input: nativeUserInput(text, image) };
 }

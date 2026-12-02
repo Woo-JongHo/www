@@ -168,6 +168,11 @@ async function verifyObservability(): Promise<void> {
     await wait(`window.www.workspace(${JSON.stringify(first)}).then(s=>window.www.events(s)).then(e=>e.some(x=>x.method===${JSON.stringify(method)}))`, "실제 main 관측 사건 수신");
     await click(surface + ' [data-testid="monitoring-nav"]');
     const monitor = surface + ' [data-testid="monitoring-overview"]';
+    const stageDetails = surface + ' [data-testid="activity-panel"]:not([hidden]) [data-testid="agent-stage-diagnostics"]';
+    if (!chat007 && !planProbe) {
+      await wait(`document.querySelector(${JSON.stringify(stageDetails)})`, "상세 진단 준비");
+      await click(stageDetails + " summary");
+    }
     if (chat007) {
       const flow = JSON.stringify(surface + ' [data-testid="www-flow"]');
       await evaluate(`Array.from(document.querySelector(${flow}).querySelectorAll("[data-artifact-id] details:not([open]) summary"), e => e.click())`);
@@ -186,7 +191,7 @@ async function verifyObservability(): Promise<void> {
     }
     if (harnessProbe) {
       const expected = failedHarness ? "실패" : "성공";
-      const skill = monitor + ' [data-skill-id="www-verify"]';
+      const skill = stageDetails + ' [data-skill-id="www-verify"]';
       const events = `window.www.workspace(${JSON.stringify(first)}).then(scope=>window.www.events(scope))`;
       await wait(`document.querySelector(${JSON.stringify(skill)})?.textContent.includes(${JSON.stringify("하네스 실행 확인 · " + expected)}) && document.querySelector(${JSON.stringify(skill)})?.textContent.includes('업무 수용 미확인')`, "공식 하네스 결과와 업무 수용의 구분");
       if (!liveHarness) {
@@ -205,7 +210,7 @@ async function verifyObservability(): Promise<void> {
       const other = `[data-session-id="${tab}"]`;
       await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="monitoring-nav"]')})`, "두 번째 탭 준비");
       await click(other + ' [data-testid="monitoring-nav"]');
-      await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="agent-tree"]')}) && !document.querySelector(${JSON.stringify(other + ' [data-testid="agent-tree"]')})?.textContent.includes('하네스 실행 확인')`, "다른 탭에 영수증 미노출");
+      await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="agent-overview"]')}) && !document.querySelector(${JSON.stringify(other + ' [data-testid="agent-overview"]')})?.textContent.includes('하네스 실행 확인')`, "다른 탭에 영수증 미노출");
       const summary = { result: "passed", mode: liveHarness ? "harness-receipt-live" : "harness-receipt", checks, receipts: evidence, evidence: path.relative(root, directory) };
       await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
       console.log(JSON.stringify(summary));
@@ -234,7 +239,7 @@ async function verifyObservability(): Promise<void> {
       const other = `[data-session-id="${tab}"]`;
       await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="monitoring-nav"]')})`, "두 번째 탭 준비");
       await click(other + ' [data-testid="monitoring-nav"]');
-      await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="agent-plan"]')}) && !document.querySelector(${JSON.stringify(other + ' [data-testid="agent-plan-document"]')})`, "다른 탭에는 연결한 계획이 없음");
+      await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="agent-overview"]')}) && !document.querySelector(${JSON.stringify(other + ' [data-testid="agent-plan-document"]')})`, "다른 탭에는 연결한 계획이 없음");
       if (!livePlan) {
         await click(other + ' [data-testid="chat-nav"]');
         const sendPrompt = async (text: string) => {
@@ -278,7 +283,7 @@ async function verifyObservability(): Promise<void> {
       return;
     }
     if (liveObservability) {
-      await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-skill-id="www-verify"]')})?.textContent.includes('진행 선언')`, "실제 모델의 verify 진행 선언이 모니터에 표시됨");
+      await wait(`document.querySelector(${JSON.stringify(stageDetails + ' [data-skill-id="www-verify"]')})?.textContent.includes('진행 선언')`, "실제 모델의 verify 진행 선언이 모니터에 표시됨");
       const stageEvents: unknown = await evaluate(`window.www.workspace(${JSON.stringify(first)}).then(s=>window.www.events(s)).then(events=>events.filter(event=>event.method==='www/developmentStage').map(event=>event.params))`);
       if (!Array.isArray(stageEvents) || stageEvents.length !== 2) throw new Error("실제 단계 선언 두 건이 필요합니다.");
       const [selected, running] = stageEvents.map(value => object(value) ? value : {});
@@ -295,10 +300,10 @@ async function verifyObservability(): Promise<void> {
       console.log(JSON.stringify(summary));
       return;
     }
-    await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-skill-id="www-build"]')})?.textContent.includes('진행 선언')`, "구현 역할 선언 DOM 수용");
-    await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-testid="agent-progress"]')})?.textContent.includes('계획 미연결 공개 진행 설명')`, "계획 없는 공개 설명 DOM 수용");
-    await wait(`document.querySelector(${JSON.stringify(monitor)})?.textContent.includes('하네스 실행 미연결')`, "역할 선언과 실제 하네스 구분");
-    await wait(`document.querySelectorAll(${JSON.stringify(monitor + ' .ao-skill-state')}).length===5 && !Array.from(document.querySelectorAll(${JSON.stringify(monitor + ' .ao-skill-state')})).some(x=>x.textContent==='대기')`, "미관측 스킬을 대기로 꾸미지 않음");
+    await wait(`document.querySelector(${JSON.stringify(stageDetails + ' [data-skill-id="www-build"]')})?.textContent.includes('진행 선언')`, "구현 역할 선언 DOM 수용");
+    await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-testid="agent-progress"]')})?.textContent.includes('계획 없이 현재 단계를 확인하고 있습니다.')`, "계획 없는 공개 설명 DOM 수용");
+    await wait(`document.querySelector(${JSON.stringify(stageDetails)})?.innerText.includes('하네스 실행 미연결')`, "역할 선언과 실제 하네스 구분");
+    await wait(`!document.querySelector(${JSON.stringify(monitor + ' [data-skill-id]')})`, "미관측 스킬을 대기로 꾸미지 않음");
     await screenshot("observability-desktop.png");
     await click('[aria-label="새 대화 탭 추가"]');
     await wait("window.www.listSessions().then(s=>s.length===2)", "두 번째 탭 생성");
@@ -308,7 +313,7 @@ async function verifyObservability(): Promise<void> {
     await click(`[data-session-id="${second}"] [data-testid="monitoring-nav"]`);
     await wait(`!document.querySelector(${JSON.stringify('[data-session-id="' + second + '"] [data-testid="monitoring-overview"]')})?.textContent.includes('진행 선언')`, "다른 탭으로 단계 선언 누출 없음");
     await click(`[id="session-tab-${first}"]`);
-    await wait(`document.querySelector(${JSON.stringify(monitor + ' [data-skill-id="www-build"]')})?.textContent.includes('진행 선언')`, "원래 탭의 단계 보존");
+    await wait(`document.querySelector(${JSON.stringify(stageDetails + ' [data-skill-id="www-build"]')})?.textContent.includes('진행 선언')`, "원래 탭의 단계 보존");
     await command("Emulation.setDeviceMetricsOverride", { width: 760, height: 900, deviceScaleFactor: 1, mobile: false });
     await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     await pause(100);
@@ -334,15 +339,15 @@ async function verifyObservability(): Promise<void> {
       if(focus instanceof HTMLElement)focus.focus();
       return {original,width:rect.width,clientWidth:panel.clientWidth,scrollWidth:panel.scrollWidth,
         overflow:panel.scrollWidth>panel.clientWidth,contentPreserved:panel.innerText===before,
-        skillCount:panel.querySelectorAll('.ao-skills>li').length,
+        skillCount:panel.querySelectorAll('[data-skill-id]').length,
         progress:panel.querySelector('[data-testid="agent-progress"]')?.textContent,
         controlCount:controls.length,outside,focusAccepted:!!focus&&document.activeElement===focus,
         reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
     })()`);
     await fs.writeFile(path.join(directory, "observability-340.json"), JSON.stringify(constrained, null, 2));
     if (!object(constrained) || constrained.width !== 340 || constrained.overflow !== false
-      || constrained.contentPreserved !== true || constrained.skillCount !== 5
-      || typeof constrained.progress !== "string" || !constrained.progress.includes("계획 미연결 공개 진행 설명")
+      || constrained.contentPreserved !== true || constrained.skillCount !== 0
+      || typeof constrained.progress !== "string" || !constrained.progress.includes("계획 없이 현재 단계를 확인하고 있습니다.")
       || typeof constrained.controlCount !== "number" || constrained.controlCount < 1
       || !Array.isArray(constrained.outside) || constrained.outside.length !== 0
       || constrained.focusAccepted !== true || constrained.reducedMotion !== true) {
@@ -375,7 +380,7 @@ async function verifyObservability(): Promise<void> {
     await click(surface + ' [data-testid="monitoring-nav"]');
     const diagnostics = surface + ' [data-testid="activity-panel"]:not([hidden]) [data-testid="agent-stage-diagnostics"]';
     await wait(`document.querySelector(${JSON.stringify(diagnostics)})`, "복원 대화의 상세 관측 진단 준비");
-    await click(diagnostics + " summary");
+    if (!await evaluate(`document.querySelector(${JSON.stringify(diagnostics)})?.open`)) await click(diagnostics + " summary");
     await wait(`(() => {
       const detail = document.querySelector(${JSON.stringify(diagnostics)});
       const overview = document.querySelector(${JSON.stringify(monitor)});

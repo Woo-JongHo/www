@@ -3,7 +3,7 @@
  * @verifies RESP-CHAT-MESSAGES-PREVIEW
  */
 import { describe, expect, test } from "bun:test";
-import { commandLogTokens, commandOutput, commandPreview, jsonTokens, shellTokens } from "../src/command-preview";
+import { commandLogTokens, commandOutput, jsonTokens, shellTokens } from "../src/command-preview";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CommandView } from "../src/command-card";
@@ -11,44 +11,24 @@ import { ChatRowMemoryContext } from "../src/chat-row-state";
 import { project } from "../src/projection";
 import type { AppEvent } from "../src/shared";
 
-describe("명령 출력 미리보기", () => {
-  test("빈 출력과 들여쓰기, CRLF, 긴 줄을 보존한다", () => {
-    expect(commandPreview("", false)).toEqual({ text: "", hiddenLines: 0 });
-    const output = "    들여쓰기\r\n\t탭\r\n" + "x".repeat(2000);
-    expect(commandPreview(output, false).text).toBe(output.replace(/\r\n/g, "\n"));
-  });
-  test("1줄과 10줄은 생략하지 않고 종료 개행은 논리 줄로 세지 않는다", () => {
-    for (const count of [1, 10]) {
-      const output = Array.from({ length: count }, (_, index) => `  ${index}`).join("\n");
-      expect(commandPreview(output + "\n", false)).toEqual({ text: output, hiddenLines: 0 });
-    }
-  });
-  test("11줄과 대량 출력은 실행 중 최근 10줄, 종료 뒤 앞 10줄이다", () => {
-    for (const count of [11, 10000]) {
-      const lines = Array.from({ length: count }, (_, index) => `  ${index}`);
-      expect(commandPreview(lines.join("\n"), true)).toEqual({ text: lines.slice(-10).join("\n"), hiddenLines: count - 10 });
-      expect(commandPreview(lines.join("\n"), false)).toEqual({ text: lines.slice(0, 10).join("\n"), hiddenLines: count - 10 });
-    }
-  });
-});
+function renderCommand(block: Extract<ReturnType<typeof project>["blocks"][number], { kind: "command" }>, open = true, raw = false) {
+  const memory = new Map([[block.id, open], [`${block.id}:raw-output`, raw]]);
+  return renderToStaticMarkup(createElement(ChatRowMemoryContext.Provider, { value: memory }, createElement(CommandView, { block })));
+}
 
-test("긴 출력은 한 영역에서 펼치며 짧은 출력에는 전환이 없다", () => {
-  for (const count of [0, 10, 11]) {
-    const output = Array.from({ length: count }, (_, index) => `줄-${index}`).join("\n");
-    const block = project([{ seq: 1, at: "2026-11-13T00:00:00Z", kind: "notification", method: "item/completed", params: { item: { id: `cmd-${count}`, type: "commandExecution", status: "completed", exitCode: 0, aggregatedOutput: output } } }]).blocks[0];
+test("접힌 명령은 상태와 첫 줄만 표시하고 펼친 뒤 전체 명령·경로·출력을 읽는다", () => {
+  for (const output of ["", "짧은 출력", "긴 출력".repeat(2000)]) {
+    const item = { id: "shell", type: "commandExecution", command: "git status\n다음 명령", cwd: "/프로젝트", status: "completed", exitCode: 0, aggregatedOutput: output };
+    const block = project([{ seq: 1, at: "2026-11-13T00:00:00Z", kind: "notification", method: "item/completed", params: { item } }]).blocks[0];
     if (block?.kind !== "command") throw Error("명령 없음");
-    const render = (open: boolean) => renderToStaticMarkup(createElement(ChatRowMemoryContext.Provider, { value: new Map([[block.id, open]]) }, createElement(CommandView, { block })));
-    const collapsed = render(false);
-    const expanded = render(true);
-    expect((collapsed.match(/data-testid="command-preview"/g) ?? []).length).toBe(1         ) ;
-    expect((expanded.match(/data-testid="command-preview"/g) ?? []).length ).toBe(1         ) ;
-    expect(collapsed.includes("aria-expanded=")                            ).toBe(count > 10) ;
-    expect(expanded.includes("aria-expanded=")                             ).toBe(count > 10) ;
-    if (count > 10) {
-      expect(collapsed                             ).not.toContain("줄-10") ;
-      expect(expanded                              )    .toContain("줄-10") ;
-      expect((expanded.match(/줄-0/g) ?? []).length)    .toBe     (1      ) ;
-    }
+    const collapsed = renderCommand(block, false);
+    expect(collapsed).toContain("git status");
+    expect(collapsed).toContain("실행 종료");
+    expect(collapsed).toContain('aria-expanded="false"');
+    for (const hidden of ["다음 명령", "/프로젝트", "<pre", "원문 복사"]) expect(collapsed).not.toContain(hidden);
+    const expanded = renderCommand(block);
+    for (const shown of ["다음 명령", "/프로젝트", output || "출력 없음"]) expect(expanded).toContain(shown);
+    expect(expanded).toContain('aria-expanded="true"');
   }
 });
 
@@ -77,22 +57,15 @@ test("HTML과 혼합 로그는 태그·스택·JSON을 색 토큰으로만 구�
     item: { id: "raw-log", type: "commandExecution", status: "failed", exitCode: 42, aggregatedOutput: raw },
   } }]).blocks[0];
   if (block?.kind !== "command") throw Error("명령 없음");
-  const highlighted = renderToStaticMarkup(createElement(CommandView, { block }));
+  const highlighted = renderCommand(block);
   expect(highlighted).toContain("로그 · 구문 강조");
   expect(highlighted).toContain('class="syntax-option">at check');
   expect(highlighted).toContain("&lt;img src=x onerror=alert(1)&gt;");
   expect(highlighted).toContain("&amp;amp;");
   expect(highlighted).not.toContain("<img");
-  const memory = new Map([[`${block.id}:raw-output`, true]]);
-  const original = renderToStaticMarkup(createElement(ChatRowMemoryContext.Provider, { value: memory }, createElement(CommandView, { block })));
+  const original = renderCommand(block, true, true);
   expect(original).not.toContain('class="syntax-option">at check');
   expect(original).toContain(raw.replaceAll('"', "&quot;").replace("<img src=x onerror=alert(1)>&amp;", "&lt;img src=x onerror=alert(1)&gt;&amp;amp;"));
-});
-
-test("접힌 원문 미리보기에도 보관된 구분자를 그대로 사용한다", () => {
-  const lines = Array.from({ length: 12 }, (_, index) => `  로그 ${index}\r\n`);
-  expect(commandPreview(lines.join(""), false, true)).toEqual({ text: lines.slice(0, 10).join(""), hiddenLines: 2 });
-  expect(commandPreview(lines.join(""), true, true)).toEqual({ text: lines.slice(-10).join(""), hiddenLines: 2 });
 });
 
 test("짧은 원문 출력은 끝 개행과 들여쓰기를 그대로 표시한다", () => {
@@ -100,11 +73,10 @@ test("짧은 원문 출력은 끝 개행과 들여쓰기를 그대로 표시한�
   for (const [index, output] of outputs.entries()) {
     const block = project([{ seq: 1, at: "2026-11-13T00:00:00Z", kind: "notification", method: "item/completed", params: { item: { id: `short-${index}`, type: "commandExecution", status: "completed", exitCode: 0, aggregatedOutput: output } } }]).blocks[0];
     if (block?.kind !== "command") throw Error("명령 없음");
-    const memory = new Map([[`${block.id}:raw-output`, true]]);
-    const html = renderToStaticMarkup(createElement(ChatRowMemoryContext.Provider, { value: memory }, createElement(CommandView, { block })));
+    const html = renderCommand(block, true, true);
     const content = html.match(/<pre[^>]*data-testid="command-preview"[^>]*>([\s\S]*?)<\/pre>/)?.[1];
     expect(content?.replaceAll("&quot;", '"')).toBe(output || "출력 없음");
-    expect(html).not.toContain("aria-expanded=");
+    expect(html).toContain('aria-expanded="true"');
   }
 });
 
@@ -120,9 +92,10 @@ test("명령별 펼침과 JSON 원문 선택은 서로 독립적이다", () => {
   const secondHtml = render(second);
   expect(firstHtml )    .toContain("key11"               ) ;
   expect(firstHtml )    .toContain('aria-expanded="true"') ;
-  expect(secondHtml)    .toContain('aria-pressed="true"' ) ;
-  expect(secondHtml).not.toContain("aria-expanded="      ) ;
-  expect(secondHtml)    .toContain("key11"               ) ;
+  expect(secondHtml).toContain('aria-expanded="false"');
+  expect(secondHtml).not.toContain("key11");
+  memory.set(second.id, true);
+  expect(render(second)).toContain('aria-pressed="true"');
 });
 
 test("원본 보관 한도 초과는 보관된 범위의 미리보기와 원본 줄 수 미확인으로 안내한다", () => {
@@ -130,10 +103,9 @@ test("원본 보관 한도 초과는 보관된 범위의 미리보기와 원본 
   const event: AppEvent = { seq: 1, at: "2026-11-13T00:00:00Z", kind: "notification", method: "item/completed", params: { item: { id: "large", type: "commandExecution", status: "completed", exitCode: 0, aggregatedOutput: output } } } ;
   const block           = project([event]).blocks[0]                                                                                                                                                                                      ;
   if (block?.kind !== "command") throw Error("명령 투영 없음");
-  const html = renderToStaticMarkup(createElement(CommandView, { block }));
-  expect(block.outputTruncated).toBe     (true                            ) ;
-  expect(html                 ).toContain("보관된 출력의 앞 10줄 미리보기") ;
-  expect(html                 ).toContain("보관 범위 안에서"              ) ;
+  const html = renderCommand(block);
+  expect(block.outputTruncated).toBe(true);
+  expect(html).toContain("UTF-16 코드 단위");
   expect(html                 ).toContain("제거된 원본 줄 수는 미확인"    ) ;
   expect(html                 ).toContain("중간 줄에서 시작할 수 있습니다") ;
 });
@@ -177,7 +149,7 @@ describe("명령 카드 구조화 출력", () => {
       expect(commandOutput(raw,true,false).review).toBeNull();
       const block = project([{seq:1,at:'2026-11-15T00:00:00Z',kind:'notification',method:'item/completed',params:{item:{id:'review',type:'commandExecution',command:'node --input-type=module -e \'test\'',status:'completed',exitCode:0,aggregatedOutput:raw}}}]).blocks[0];
       if (block?.kind !== 'command') throw Error('명령 없음');
-      const html = renderToStaticMarkup(createElement(CommandView,{block}));
+      const html = renderCommand(block);
       expect(html        ).toContain('실행 종료'                                             ) ;
       expect(html        ).toContain('종료 코드 0'                                           ) ;
       expect(html        ).toContain({pass:'통과',fail:'수정 필요',not_run:'미실행'}[verdict]) ;
@@ -193,7 +165,7 @@ describe("명령 카드 구조화 출력", () => {
     expect(shellTokens(command).map(token=>token.text).join('')).toBe(command);
     const block = project([{seq:1,at:'2026-11-15T00:00:00Z',kind:'notification',method:'item/completed',params:{item:{id:'xss',type:'commandExecution',command,status:'completed',exitCode:0,aggregatedOutput:'{"html":"<img src=x onerror=alert(1)>"}'}}}]).blocks[0];
     if (block?.kind !== 'command') throw Error('명령 없음');
-    const html=renderToStaticMarkup(createElement(CommandView,{block}));
+    const html = renderCommand(block);
     expect(html).not.toContain('<script>' ) ;
     expect(html).not.toContain('<img'     ) ;
     expect(html)    .toContain('&lt;img'  ) ;

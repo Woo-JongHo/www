@@ -439,7 +439,7 @@
       "id"         : "arch.chat.messages.execution",
       "parent"     : "arch.chat.messages",
       "title"      : "실행 카드와 출력 표시",
-      "description": "명령 실행 상태·경과·출력 미리보기와 펼침을 실행 카드에 표시한다.",
+      "description": "실행 상태와 명령 첫 줄을 표시하고 펼친 카드에서 명령·경과·출력을 읽는다.",
       "allowedDependencies": [
         "arch.chat.messages.preview",
         "arch.chat.messages.projection",
@@ -449,8 +449,8 @@
     {
       "id"         : "arch.chat.messages.preview",
       "parent"     : "arch.chat.messages",
-      "title"      : "명령 출력 미리보기",
-      "description": "명령 출력의 논리 줄을 나눠 실행 중·종료 후 미리보기와 생략 범위를 계산한다.",
+      "title"      : "명령과 출력 구문 표시",
+      "description": "셸 명령과 로그의 구문을 구분하고 종료된 JSON 출력의 표시 형식을 계산한다.",
       "allowedDependencies": []
     },
     {
