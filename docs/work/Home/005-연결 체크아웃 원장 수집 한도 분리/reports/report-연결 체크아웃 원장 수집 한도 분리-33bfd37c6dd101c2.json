@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-b5a3b80f-db2c-4e94-bf59-99644788beeb",
+  "title"        : "연결 체크아웃 원장 수집 한도 분리",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-5e41ed0f-c384-49d6-982e-bf86b3fa1904",
+      "workId"        : "work-b5a3b80f-db2c-4e94-bf59-99644788beeb",
+      "title"         : "연결 체크아웃 원장 수집 한도 분리",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-01T17:54:01.548Z",
+      "event"         : "verify",
+      "workRecordHash": "ef39bbde1bb43c61ff3c4db9fbd1ba5bc91f88b6b3c45827d5f52c50df977623",
+      "sourceDigest"  : "0aa702bdf4032f869c64b63a4af882b6446cdc4a64d5045b6d2af7ab8c5d5b31",
+      "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+      "semanticHash"  : "d5278afeed6996d116c7f1eb823587471f0641b82e125ba4e4521bb97ca782f7",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+            "command": "/Users/jonghoPro/.bun/bin/bun",
+            "args": [
+              "test",
+              "test/dashboard.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-01T17:54:00.853Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Home/005-연결 체크아웃 원장 수집 한도 분리/work.json",
+        "workRecordHash": "ef39bbde1bb43c61ff3c4db9fbd1ba5bc91f88b6b3c45827d5f52c50df977623",
+        "sourceDigest"  : "0aa702bdf4032f869c64b63a4af882b6446cdc4a64d5045b6d2af7ab8c5d5b31",
+        "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-66e03fc7-70d3-4ced-b9de-f3a3ca9125f4",
+      "workId"        : "work-b5a3b80f-db2c-4e94-bf59-99644788beeb",
+      "title"         : "연결 체크아웃 원장 수집 한도 분리",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-01T17:55:12.466Z",
+      "event"         : "verify",
+      "workRecordHash": "60375ce670248ff84eb3041dc207615a6260572c6821ba967e58664880be89ab",
+      "sourceDigest"  : "6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de",
+      "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+      "semanticHash"  : "578661f3d252d60e9df72bef12cf6c58628e8f3d966c98cfe2ae5566fd4daa38",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+            "command": "/Users/jonghoPro/.bun/bin/bun",
+            "args": [
+              "test",
+              "test/dashboard.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-01T17:54:00.853Z"
+          },
+          {
+            "id": "attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+            "command": "/Users/jonghoPro/.bun/bin/bun",
+            "args": [
+              "test",
+              "test/dashboard.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-01T17:55:10.860Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Home/005-연결 체크아웃 원장 수집 한도 분리/work.json",
+        "workRecordHash": "60375ce670248ff84eb3041dc207615a6260572c6821ba967e58664880be89ab",
+        "sourceDigest"  : "6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de",
+        "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-bf95a2b7-542f-4704-a7e3-093bb43c33a8",
+      "workId"        : "work-b5a3b80f-db2c-4e94-bf59-99644788beeb",
+      "title"         : "연결 체크아웃 원장 수집 한도 분리",
+      "summary"       : "GitHub #123의 대시보드 수집 오류를 수정하고 실제 Electron 화면에서 두 체크아웃의 수집과 상세 열기를 확인했다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-01T17:57:33.003Z",
+      "event"         : "finish",
+      "workRecordHash": "66b7b39d6e693eb9de2664dbbd0fbef615a7b4ac4ca1ee3aa1f704907e6ca564",
+      "sourceDigest"  : "6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de",
+      "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897",
+      "semanticHash"  : "18d6736bca4d631fcefd7598e59a002e75027d8b851a0581ddb5025645910b77",
+      "narrative": {
+        "summary": "GitHub #123의 대시보드 수집 오류를 수정하고 실제 Electron 화면에서 두 체크아웃의 수집과 상세 열기를 확인했다.",
+        "before" : "정본과 연결 체크아웃의 합계가 64 MiB를 넘어 실제 원장에서 total_size_limit 27건이 발생했다.",
+        "after"  : "같은 조합에서 정본·연결 체크아웃이 모두 수집 완료였다. 연결 전용 카드 43개와 수집 오류 0건을 관찰했고 앱에서 상세를 열었다.",
+        "changes": [
+          "정본과 독립 프로젝트가 공유하는 64 MiB 예산에 더해 확인된 연결 체크아웃 전체가 공유하는 64 MiB 예산을 적용했다.",
+          "목록과 상세가 경로 순서대로 연결 체크아웃을 읽도록 하고 기존 표시 순서와 UUID 우선순위를 유지했다.",
+          "합산 경계·실제 초과·복수 연결 경로·상세 열기 회귀를 추가했다."
+        ],
+        "decisions": [
+          "등록된 체크아웃 개수에 따라 전체 한도가 늘어나지 않게 했다."
+        ],
+        "limitations": [
+          "기능 테스트 23개, 소스 정책, 타입 검사, 빌드 및 독립 Terra 검토를 통과했다. BoxBox 정렬 검사는 대상 파일에 미해결 지적이 있다.",
+          "현재 로컬 빌드에서 확인했다. GitHub 이슈는 열려 있다."
+        ],
+        "next": [
+          "변경을 배포할 때 GitHub #123에 반영한다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-72453bff-e81b-476f-97b3-e9f4400463f6",
+            "command": "/Users/jonghoPro/.bun/bin/bun",
+            "args": [
+              "test",
+              "test/dashboard.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-01T17:54:00.853Z"
+          },
+          {
+            "id": "attempt-78e275be-1e24-4fea-b38b-b851cec19bfa",
+            "command": "/Users/jonghoPro/.bun/bin/bun",
+            "args": [
+              "test",
+              "test/dashboard.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-01T17:55:10.860Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-da499eaf-afaf-4aef-85db-4c909bbf13ad",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-da499eaf-afaf-4aef-85db-4c909bbf13ad/terra.json",
+            "findings": [
+              "제공된 네 파일의 인라인 내용과 작업 명세·검증 기록을 대조했으며, 수용 기준에 대한 구체적인 결함은 발견하지 못했습니다.",
+              "검증 기록에는 대상 테스트의 통과가 기록되어 있습니다. 이번 검토에서는 테스트를 실행하지 않았으며, 검증 출력 원문은 제공되지 않았습니다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Home/005-연결 체크아웃 원장 수집 한도 분리/work.json",
+        "workRecordHash": "66b7b39d6e693eb9de2664dbbd0fbef615a7b4ac4ca1ee3aa1f704907e6ca564",
+        "sourceDigest"  : "6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de",
+        "criteriaDigest": "e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897"
+      }
+    }
+  ]
+}

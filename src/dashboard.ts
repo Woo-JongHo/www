@@ -305,19 +305,26 @@ async function readDashboardGitHubIssues(
   }
 }
 
+/** 연결 체크아웃끼리는 한도를 공유한다. 등록 경로 수에 비례해 한도를 늘리지 않는다. */
+function dashboardBudgets(group: readonly DashboardProject[]) {
+  const linked = new Set(group.slice(1));
+  const primaryBudget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
+  const linkedBudget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
+  return (project: DashboardProject) => linked.has(project) ? linkedBudget : primaryBudget;
+}
+
 /** IPC에서 받은 경로를 전달하지 않는다. 호출자는 main의 등록 목록과 고정 WWW 범위만 제공한다. */
 export async function readDashboard(projects: readonly DashboardProject[]): Promise<DashboardSnapshot> {
   const snapshots: DashboardProjectSnapshot[] = [];
   const assessments: (() => Promise<void>)[] = [];
-  const budget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
   const approved = projects.slice(0, DASHBOARD_LIMITS.projects);
   const omitted = projects.slice(DASHBOARD_LIMITS.projects);
   const { members: group, incomplete } = await wwwWorktrees(approved, omitted);
-  // 연결 체크아웃의 중복 원장 읽기가 독립 프로젝트의 수집 예산을 가로채지 않게 한다.
-  const linked = new Set(group.slice(1));
-  const ordered = approved.map((project, index) => ({ project, index }))
-    .sort((a, b) => Number(linked.has(a.project)) - Number(linked.has(b.project)));
-  for (const { project, index } of ordered) snapshots[index] = await readProject(project, budget, assessments);
+  const budgetFor = dashboardBudgets(group);
+  // 상세 조회와 같은 우선순위로 연결 체크아웃을 읽고, 결과는 등록 순서대로 표시한다.
+  const linked = group.slice(1).filter(project => approved.includes(project));
+  const ordered = [...approved.filter(project => !linked.includes(project)), ...linked];
+  for (const project of ordered) snapshots[approved.indexOf(project)] = await readProject(project, budgetFor(project), assessments);
   for (const project of omitted) {
     snapshots.push({ project, coverage: "failed", cards: [], issues: [{ code: "project_count_limit", path: "docs/work", message: "전체 프로젝트 수집 한도(100개)를 넘었습니다." }] });
   }
@@ -364,12 +371,12 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   const matches = projects.filter(project => project.key === projectKey);
   if (matches.length !== 1 || !WORK_ID.test(workId)) throw new Error("프로젝트 또는 작업 식별자가 올바르지 않습니다.");
   const requested = matches[0]!;
-  const evidenceBudget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
   const { members: group } = await wwwWorktrees(projects.slice(0, DASHBOARD_LIMITS.projects));
+  const budgetFor = dashboardBudgets(group);
   const candidates = group.some((project) => project.key === projectKey) ? group : [requested];
   let source: { project: DashboardProject; card: DashboardWork } | undefined;
   for (const project of candidates) {
-    const snapshot = await readProject(project, evidenceBudget);
+    const snapshot = await readProject(project, budgetFor(project));
     if (snapshot.coverage === "partial" || snapshot.coverage === "failed") throw new Error("프로젝트 작업 목록이 불완전하여 작업의 유일성을 확인할 수 없습니다.");
     const card = snapshot.cards.find(item => item.id.toLowerCase() === workId.toLowerCase());
     if (card) { source = { project, card }; break; }
@@ -381,7 +388,7 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   const { card: current, value } = parseWork(bytes, project.key, card.sourcePath);
   if (current.id !== card.id) throw new Error("작업 기록이 수집 중 변경되었습니다.");
   if (!Array.isArray(value.criteria)) throw new Error("작업 기준이 올바르지 않습니다.");
-  const states = await dashboardApplicability(project.path, value, observations(project, evidenceBudget));
+  const states = await dashboardApplicability(project.path, value, observations(project, budgetFor(project)));
   const criteria: DashboardWorkDetail["criteria"] = value.criteria.map((criterion: Record<string, unknown>) => ({
     id: criterion.id as string, description: criterion.description as string, required: criterion.required as boolean,
     result: criterion.result as DashboardWorkDetail["criteria"][number]["result"],

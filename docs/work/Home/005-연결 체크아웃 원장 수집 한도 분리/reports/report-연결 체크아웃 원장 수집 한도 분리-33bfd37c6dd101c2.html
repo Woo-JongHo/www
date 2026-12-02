@@ -1,0 +1,239 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>연결 체크아웃 원장 수집 한도 분리 — WWW 작업 보고서</title><style>
+:root{color-scheme:light dark;--canvas:#f5f7f4;--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c;--body:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:500 14px/1.7 var(--body)}.page{max-width:1180px;margin:24px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}.book{font-weight:700}.written,.muted,.support,.limit{color:var(--muted)}.layout{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px}.toc{padding-top:32px}.toc ol{list-style:none;margin:0;padding:0;position:sticky;top:16px}.toc a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 10px;color:var(--muted);text-decoration:none;border-radius:6px}.toc a:hover,.toc a:focus-visible{background:var(--soft);color:var(--green)}.toc span{font-size:12px}.document{min-width:0;padding:32px 38px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.chapter+.chapter{border-top:1px solid var(--line);margin-top:27px;padding-top:27px}.chapter h2{font-size:17px;line-height:1.4;margin:0 0 16px}.number{color:var(--green);margin-right:8px}h1{font-size:28px;line-height:1.3;margin:8px 0 14px;overflow-wrap:anywhere}h3{font-size:14px;margin:16px 0 8px}h4{font-size:13px;margin:12px 0 6px}p{margin:8px 0}p,li,dd,dt,td,th{overflow-wrap:anywhere}.lead{font-size:16px}.story{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;background:var(--soft);padding:12px 16px}.state-grid p{margin:0}.state-grid span{display:block;color:var(--muted);font-size:12px}.state-grid strong{font-size:14px}.state-note,.top-next,.record-result,.review-state{font-size:13px}.blocker,.omission{border-left:3px solid var(--red);padding:10px 14px;background:var(--warn)}.blocker strong{display:block}.approach{display:grid;grid-template-columns:1fr 1fr;gap:24px}.paper{margin:12px 0}.paper h2{font-size:15px}.results{border-collapse:collapse;width:100%;table-layout:fixed}.results th,.results td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}.results th{color:var(--muted)}.requirement,.decision,.check,.next{padding:8px 0;border-bottom:1px solid var(--line)}dl{margin:8px 0}dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:5px 0}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}.requirements>div{grid-template-columns:minmax(0,1fr) minmax(130px,.45fr)}.applicability{border-left:3px solid var(--green);padding:8px 12px;background:var(--soft)}ul,ol{padding-left:20px}li+li{margin-top:6px}details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:list-item;cursor:pointer;color:var(--green);font-weight:600;padding:10px 0}a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}.raw{color:var(--muted)}code,pre{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:460px;overflow:auto;background:var(--soft);padding:12px}.source{padding:12px 0}.print-note{display:none}@media(max-width:790px){.layout{display:block}.toc{padding:12px 0}.toc ol{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc li{margin:0}.document{padding:27px 28px 20px}}@media(max-width:540px){.page{margin:0;padding:0 12px}header{flex-wrap:wrap}.document{padding:22px 18px 16px}h1{font-size:23px}.chapter h2{font-size:16px}.approach,.state-grid{grid-template-columns:1fr}.results thead{display:none}.results,.results tbody,.results tr,.results td{display:block}.results tr{border-bottom:1px solid var(--line);padding:8px 0}.results td{border:0;padding:3px 0}.results td::before{content:attr(data-label) ": ";font-weight:700}dl>div,.requirements>div{grid-template-columns:1fr;gap:2px}}@media(prefers-color-scheme:dark){:root{--canvas:#141714;--paper:#181c19;--ink:#edf1eb;--muted:#b0b9ad;--line:#343d32;--green:#a7cdb1;--soft:#222821;--amber:#edc77b;--warn:#3a301e;--red:#ffb4a8}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media print{:root{--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c}body{background:white;color:#26312b}.page{max-width:none;margin:0;padding:0}.layout{display:block}.toc{display:none}.document{border:0;padding:0}.chapter+.chapter{break-inside:auto}.state-grid{break-inside:avoid}.check,.requirement,.decision,.next{break-inside:avoid}#report-raw,.history-entry details[id$="-raw"]{display:none!important}.history-entry:not([open]){display:none}.print-note{display:block}.document{color:#26312b}.state-grid,.applicability{background:#f3f6f2}summary{color:#35654a}}
+dd.result-status{font-weight:600}dd.result-passed{color:var(--green)}dd.result-failed{color:var(--red)}dd.result-blocked,dd.result-unverified{color:var(--amber)}
+</style></head><body><main class="page"><header><span class="book">WWW / 작업 보고서</span><span class="written">2026년 12월 2일 오전 2:57 · 한국 시간 · 작성자 보고서</span></header><div class="layout"><nav class="toc" aria-label="읽는 순서"><ol><li><a href="#section-1"><span>01</span> 결론과 상태</a></li><li><a href="#section-2"><span>02</span> 문제와 접근</a></li><li><a href="#section-3"><span>03</span> 변경 결과</a></li><li><a href="#section-4"><span>04</span> 검증과 한계</a></li><li><a href="#section-5"><span>05</span> 남은 일과 완료 조건</a></li><li><a href="#section-6"><span>06</span> 변경 이력과 상세 근거</a></li></ol></nav><article class="document"><section class="chapter" id="section-1"><h2><span class="number">01</span>결론과 상태</h2><h1>연결 체크아웃 원장 수집 한도 분리</h1><p class="lead">GitHub #123의 대시보드 수집 오류를 수정하고 실제 Electron 화면에서 두 체크아웃의 수집과 상세 열기를 확인했다.</p><div id="report-story" class="story">정본과 연결 체크아웃의 합계가 64 MiB를 넘어 실제 원장에서 total_size_limit 27건이 발생했다.
+
+같은 조합에서 정본·연결 체크아웃이 모두 수집 완료였다. 연결 전용 카드 43개와 수집 오류 0건을 관찰했고 앱에서 상세를 열었다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><p class="top-next"><strong>다음 행동</strong> 변경을 배포할 때 GitHub #123에 반영한다.</p></section><section class="chapter" id="section-2"><h2><span class="number">02</span>문제와 접근</h2><div class="approach"><div><h3>시작점</h3><p>정본과 연결 체크아웃의 합계가 64 MiB를 넘어 실제 원장에서 total_size_limit 27건이 발생했다.</p></div><div><h3>접근과 결과</h3><p>같은 조합에서 정본·연결 체크아웃이 모두 수집 완료였다. 연결 전용 카드 43개와 수집 오류 0건을 관찰했고 앱에서 상세를 열었다.</p></div></div><section class="paper" id="report-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>등록된 체크아웃 개수에 따라 전체 한도가 늘어나지 않게 했다.</li></ul></section></section><section class="chapter" id="section-3"><h2><span class="number">03</span>변경 결과</h2><div class="legacy-changes"><h3>기록된 변경</h3><ul><li>정본과 독립 프로젝트가 공유하는 64 MiB 예산에 더해 확인된 연결 체크아웃 전체가 공유하는 64 MiB 예산을 적용했다.</li><li>목록과 상세가 경로 순서대로 연결 체크아웃을 읽도록 하고 기존 표시 순서와 UUID 우선순위를 유지했다.</li><li>합산 경계·실제 초과·복수 연결 경로·상세 열기 회귀를 추가했다.</li></ul></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl></section><section class="chapter" id="section-4"><h2><span class="number">04</span>검증과 한계</h2><section class="paper" id="report-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>기능 테스트 23개, 소스 정책, 타입 검사, 빌드 및 독립 Terra 검토를 통과했다. BoxBox 정렬 검사는 대상 파일에 미해결 지적이 있다.</li><li>현재 로컬 빌드에서 확인했다. GitHub 이슈는 열려 있다.</li></ul></section></section><section class="chapter" id="section-5"><h2><span class="number">05</span>남은 일과 완료 조건</h2><section class="paper" id="report-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>변경을 배포할 때 GitHub #123에 반영한다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section></section><section class="chapter" id="section-6"><h2><span class="number">06</span>변경 이력과 상세 근거</h2><p>2026년 12월 2일 오전 2:57 · 선택한 발행 기록 · GitHub #123의 대시보드 수집 오류를 수정하고 실제 Electron 화면에서 두 체크아웃의 수집과 상세 열기를 확인했다.</p><section class="paper" id="report-history"><h2>같은 제목에 쌓인 기록</h2><p>현재 펼친 기록 외 2개의 기록을 이 파일에 함께 보관합니다.</p><details class="history-entry"><summary>2026년 12월 2일 오전 2:55 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>연결 체크아웃 원장 수집 한도 분리</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-66e03fc7-70d3-4ced-b9de-f3a3ca9125f4-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p></section><section class="paper" id="history-report-66e03fc7-70d3-4ced-b9de-f3a3ca9125f4-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-66e03fc7-70d3-4ced-b9de-f3a3ca9125f4-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5a3b80f-db2c-4e94-bf59-99644788beeb<br>report-66e03fc7-70d3-4ced-b9de-f3a3ca9125f4</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>60375ce670248ff84eb3041dc207615a6260572c6821ba967e58664880be89ab</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de</code></dd></div><div><dt>기준 지문</dt><dd><code>e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-1&quot;,
+      &quot;description&quot;: &quot;정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-2&quot;,
+      &quot;description&quot;: &quot;실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+      &quot;command&quot;: &quot;/Users/jonghoPro/.bun/bin/bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/dashboard.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-01T17:54:00.853Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-78e275be-1e24-4fea-b38b-b851cec19bfa&quot;,
+      &quot;command&quot;: &quot;/Users/jonghoPro/.bun/bin/bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/dashboard.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-01T17:55:10.860Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: []
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 2일 오전 2:54 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>연결 체크아웃 원장 수집 한도 분리</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 1 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-5e41ed0f-c384-49d6-982e-bf86b3fa1904-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p></section><section class="paper" id="history-report-5e41ed0f-c384-49d6-982e-bf86b3fa1904-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-5e41ed0f-c384-49d6-982e-bf86b3fa1904-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5a3b80f-db2c-4e94-bf59-99644788beeb<br>report-5e41ed0f-c384-49d6-982e-bf86b3fa1904</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>ef39bbde1bb43c61ff3c4db9fbd1ba5bc91f88b6b3c45827d5f52c50df977623</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>0aa702bdf4032f869c64b63a4af882b6446cdc4a64d5045b6d2af7ab8c5d5b31</code></dd></div><div><dt>기준 지문</dt><dd><code>e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-1&quot;,
+      &quot;description&quot;: &quot;정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-2&quot;,
+      &quot;description&quot;: &quot;실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+      &quot;command&quot;: &quot;/Users/jonghoPro/.bun/bin/bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/dashboard.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-01T17:54:00.853Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: []
+}</pre></div></details></article></details></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><div class="source"><p>작업의 기준·실행 기록과 이 보고서의 출처를 대조할 때 확인할 파일입니다.</p><code>docs/work/Home/005-연결 체크아웃 원장 수집 한도 분리/work.json</code></div><p class="print-note">인쇄에는 접힌 과거 이력과 원시 상세가 포함되지 않습니다. 전체 근거는 HTML에서 펼쳐 확인하세요.</p><details id="report-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5a3b80f-db2c-4e94-bf59-99644788beeb<br>report-bf95a2b7-542f-4704-a7e3-093bb43c33a8</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>66b7b39d6e693eb9de2664dbbd0fbef615a7b4ac4ca1ee3aa1f704907e6ca564</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>6d2ae78009d85240534dbbb1c44031d984820c10e5528a32c480c54139b2d8de</code></dd></div><div><dt>기준 지문</dt><dd><code>e146ed516adac255ca717bf975b2a447441de78bdd0ef11ecc59298556a43897</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-1&quot;,
+      &quot;description&quot;: &quot;정본·연결 원장 묶음이 각각 64 MiB 이내이면 합계가 64 MiB를 넘어도 카드와 연결 전용 상세를 수집한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-2&quot;,
+      &quot;description&quot;: &quot;실제 원장 예산 초과를 보고하고 중복 UUID는 정본을 우선하며 독립 프로젝트의 예산을 보호한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-78e275be-1e24-4fea-b38b-b851cec19bfa&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-72453bff-e81b-476f-97b3-e9f4400463f6&quot;,
+      &quot;command&quot;: &quot;/Users/jonghoPro/.bun/bin/bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/dashboard.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-01T17:54:00.853Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-78e275be-1e24-4fea-b38b-b851cec19bfa&quot;,
+      &quot;command&quot;: &quot;/Users/jonghoPro/.bun/bin/bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/dashboard.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-01T17:55:10.860Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-da499eaf-afaf-4aef-85db-4c909bbf13ad&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-da499eaf-afaf-4aef-85db-4c909bbf13ad/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;제공된 네 파일의 인라인 내용과 작업 명세·검증 기록을 대조했으며, 수용 기준에 대한 구체적인 결함은 발견하지 못했습니다.&quot;,
+        &quot;검증 기록에는 대상 테스트의 통과가 기록되어 있습니다. 이번 검토에서는 테스트를 실행하지 않았으며, 검증 출력 원문은 제공되지 않았습니다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;GitHub #123의 대시보드 수집 오류를 수정하고 실제 Electron 화면에서 두 체크아웃의 수집과 상세 열기를 확인했다.&quot;,
+  &quot;before&quot;: &quot;정본과 연결 체크아웃의 합계가 64 MiB를 넘어 실제 원장에서 total_size_limit 27건이 발생했다.&quot;,
+  &quot;after&quot;: &quot;같은 조합에서 정본·연결 체크아웃이 모두 수집 완료였다. 연결 전용 카드 43개와 수집 오류 0건을 관찰했고 앱에서 상세를 열었다.&quot;,
+  &quot;changes&quot;: [
+    &quot;정본과 독립 프로젝트가 공유하는 64 MiB 예산에 더해 확인된 연결 체크아웃 전체가 공유하는 64 MiB 예산을 적용했다.&quot;,
+    &quot;목록과 상세가 경로 순서대로 연결 체크아웃을 읽도록 하고 기존 표시 순서와 UUID 우선순위를 유지했다.&quot;,
+    &quot;합산 경계·실제 초과·복수 연결 경로·상세 열기 회귀를 추가했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;등록된 체크아웃 개수에 따라 전체 한도가 늘어나지 않게 했다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;기능 테스트 23개, 소스 정책, 타입 검사, 빌드 및 독립 Terra 검토를 통과했다. BoxBox 정렬 검사는 대상 파일에 미해결 지적이 있다.&quot;,
+    &quot;현재 로컬 빌드에서 확인했다. GitHub 이슈는 열려 있다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;변경을 배포할 때 GitHub #123에 반영한다.&quot;
+  ]
+}</pre></div></details></section></article></div></main></body></html>
