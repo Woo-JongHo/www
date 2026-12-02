@@ -34,6 +34,7 @@ export interface AgentOverviewProjection {
   stageConnection: string;
   skills: { id: SkillId; name: string; label: string; observed: boolean; selected: boolean; basis: string | null; declaration: WwwDevelopmentStage | null }[];
   subagents: Subagent[];
+  currentSubagentIds: ReadonlySet<string>;
   plan: PlanStep[];
   activePlanIndex: number | null;
   planState: "provided" | "empty" | "unprovided" | "invalid";
@@ -94,6 +95,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   let planAmbiguous = false;
   let planSteerUncertain = false;
   const agents = new Map<string, Subagent>();
+  const currentSubagentIds = new Set<string>();
   const boundaries = new Map<string, AgentBoundary>();
   const operations = new Set<string>();
   const operationStarts = new Map<string, number>();
@@ -227,6 +229,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
           if (!priorResult) agent.message = text(state.message) || agent.message;
         }
         agents.set(id, agent);
+        if (eventTurnId && eventTurnId === current?.turnId) currentSubagentIds.add(id);
       }
     }
     if ((event.method === "item/started" || event.method === "item/completed") && item.type === "subAgentActivity") {
@@ -254,6 +257,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
         agent.path ??= text(item.agentPath) || null;
         agent.model ??= text(item.model) || null;
         agents.set(id, agent);
+        if (eventTurnId && eventTurnId === current?.turnId) currentSubagentIds.add(id);
       }
     }
     if (!current?.turnId || eventTurnId !== current.turnId) continue;
@@ -411,5 +415,5 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     return { ...skill, observed: observations.length > 0, selected: skill.id === selectedSkillId, basis, declaration };
   });
   if (planDocument && (stageWorks.size > 1 || (stageWorks.size === 1 && !stageWorks.has(planDocument.workId)))) planAmbiguous = true;
-  return { threadId, current, selectedSkillId, selectionBasis, stageConnection, skills, subagents: [...agents.values()], plan: finalPlan, activePlanIndex, planState, nativePlanAt, planDocument: planAmbiguous || planSteerUncertain ? null : planDocument, planAmbiguous, planSteerUncertain, historyTruncated: native.historyTruncated, progress };
+  return { threadId, current, selectedSkillId, selectionBasis, stageConnection, skills, subagents: [...agents.values()], currentSubagentIds, plan: finalPlan, activePlanIndex, planState, nativePlanAt, planDocument: planAmbiguous || planSteerUncertain ? null : planDocument, planAmbiguous, planSteerUncertain, historyTruncated: native.historyTruncated, progress };
 }

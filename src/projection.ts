@@ -92,6 +92,7 @@ export type Block =
 
 export interface Projection {
   blocks           : Block[]        ;
+  terminalTurns    : ReadonlyMap<string, TurnState> ;
   working          : boolean        ;
   threadId         : string | null  ;
   turnId           : string | null  ;
@@ -120,6 +121,10 @@ export function executionResultCounts(blocks: readonly Block[]): ExecutionResult
     declined   : [...commands, ...files].filter((block) => block.status === "declined").length,
     unresolved : [...commands, ...files].filter((block) => block.status === "unknown" || block.running).length
   };
+}
+
+export function hasUnresolvedApproval(blocks: readonly Block[]): boolean {
+  return blocks.some(block => block.kind === "approval" && block.state !== "responded");
 }
 
 const object = (value: unknown): Record<string, unknown> =>
@@ -182,6 +187,7 @@ export function project(events: readonly AppEvent[]): Projection {
 
   const seen        = new Set<number>()                                                                            ;
   const terminalScopes = new Map<string, string>();
+  const terminalTurns = new Map<string, TurnState>();
   const closedTurns = new Set<string>()                                                                            ;
   const summaries   = new Map<string, { sections: Map<number, string>; completed: boolean; truncated: boolean }>() ;
   // fragment 소유권은 공개 Block 타입 대신 투영 내부에서 항목·섹션에 연결한다.
@@ -325,6 +331,10 @@ export function project(events: readonly AppEvent[]): Projection {
     if (event.method === "turn/started" && !activeTurn && turnId !== null) closeMessages(threadId, turnId);
     if (event.method === "turn/completed") {
       closeMessages(relatedThreadId, relatedTurnId);
+      if (relatedThreadId && relatedTurnId) {
+        const status = object(params.turn).status;
+        terminalTurns.set(key, status === "completed" || status === "failed" || status === "interrupted" ? status : "unknown");
+      }
       if (event.historical && object(params.turn).status === "unknown") {
         restoredTurnScopes.set(key, scope);
         const restored = restoredItems.get(key) ?? { scope, ids: new Set<string>(), suspended: false, resumed: false };
@@ -343,6 +353,7 @@ export function project(events: readonly AppEvent[]): Projection {
       }
     }
     if (event.method === "turn/started"                ) {
+      terminalTurns.delete(key);
       const restored = restoredItems.get(key);
       // 과거 unknown은 실행 증거가 아니다. 같은 선택의 실제 시작만 합성 종료를 해제한다.
       if (!event.historical && activeTurn && turn === "unknown" && typeof params.threadId === "string" && typeof object(params.turn).id === "string"
@@ -388,6 +399,7 @@ export function project(events: readonly AppEvent[]): Projection {
       closedTurns.add(turnKey(threadId, turnId));
       if (turn === "running" || turn === "starting") {
         turn = "unknown";
+        if (threadId && turnId) terminalTurns.set(turnKey(threadId, turnId), turn);
         if (interrupt === "requested" || interrupt === "accepted") interrupt = "uncertain";
       }
       for (const block of blocks) {
@@ -724,6 +736,7 @@ export function project(events: readonly AppEvent[]): Projection {
   const historyTruncated = restored ? object(restored.params).complete !== true : events.length > 0 && events[0]!.seq > 1;
   return {
     blocks           ,
+    terminalTurns    ,
     working          ,
     threadId         ,
     turnId           ,

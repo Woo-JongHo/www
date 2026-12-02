@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "d9fe83b6fcfcd0b6420ac543d1373134f6ff7fd9f3618920439afcc3ddf4a141",
+  "digest"       : "c0bef7d0e66d9f821edc8b78a0080b25e6225d93bbd4cae66f5e0928e407ac71",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -466,8 +466,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
-      "lines"      : 95,
-      "digest"     : "355181b06baef20b37e1c5ec896eaddfe61f9e17a6a87ef65608cc21bcc9ac59",
+      "lines"      : 103,
+      "digest"     : "e1c0f04c9c9a4fe5633ac5ab2df4ba9299b5ee6265848b515fbc15a68d8d7053",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -477,8 +477,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 416,
-      "digest"     : "544b2c4e902e7a557579bf0d677191b9586c4dc81e0de979addf9053acf503c7",
+      "lines"      : 420,
+      "digest"     : "29e99815736bb8c8153f80b76fec79349e12dbb21d8db0b74a8c69b7a5ae94ae",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -829,8 +829,8 @@
       "layer"      : "model",
       "role"       : "공개 사건을 읽을 수 있는 블록으로 투영",
       "line"       : 1,
-      "lines"      : 758,
-      "digest"     : "785c2ae0463c0c07e16bb2a849c5e7121264a28d886870801133554d04360c4c",
+      "lines"      : 771,
+      "digest"     : "9d6862ee3af5d0880b2c82dc21a0216d91b0f4d24a37ceb88d584aa8a636d436",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1730,
-      "digest"     : "9bf622b8183986b2364c0b46a319c6a9d638cfa40eb774cfb48cedcb03f97127",
+      "lines"      : 1759,
+      "digest"     : "756a427dee1aa237580b873dfe880b81947e0a260a4c268bd9fc368545f547ac",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -3627,10 +3627,10 @@
       "specifier": "./projection",
       "line"     : 23,
       "endLine"  : 23,
-      "statement": "import { executionResultCounts, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
+      "statement": "import { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1592",
+      "id"       : "src/renderer.tsx:1615",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3641,7 +3641,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:1793",
+      "id"       : "src/renderer.tsx:1816",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "27f295263d7e699a9b62f7188da94657bcb03a74e7f2cb00eaed74ec63d57289",
+    "digest": "8e1afc04e9d0513dd94b8ecc3fcd674900331af1d97ab2316594f0ad3b518adf",
     "statecharts": {
       "models": [
         {

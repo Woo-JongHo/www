@@ -24,6 +24,14 @@ function call(seq: number, overrides: object = {}, method = "item/started", hist
 }
 
 describe("WWW Agent 개요", () => {
+  test("이전 턴 Subagent 상태를 보존하되 현재 개요에는 현재 턴에서 관측한 항목만 표시한다", () => {
+    const first = item(2, { id: "first", type: "subAgentActivity", agentThreadId: "old", kind: "completed" }, "item/completed");
+    const second = item(4, { id: "second", type: "subAgentActivity", agentThreadId: "new", kind: "started" }, "item/started", "b");
+    const projection = projectAgentOverview([start(), first, start(3, "b"), second], "t");
+    expect(projection.subagents.map(agent => agent.id)).toEqual(["old", "new"]);
+    expect([...projection.currentSubagentIds]).toEqual(["new"]);
+  });
+
   test("공식 실행 영수증을 같은 턴의 최신 단계 시도와만 결속한다", () => {
     const workId = "work-36d312bc-a767-4e3e-a581-01898b35f75f";
     const stage = { threadId: "t", turnId: "a", workId, phase: "verify", attemptId: "first" };
@@ -395,7 +403,7 @@ describe("기본 오른쪽 바", () => {
     expect(html).not.toContain("ao-agent-root");
     expect(html).not.toContain("현재 스킬 선택 미확인");
     expect(html).not.toContain("단계 관측 연결 설정 미확인");
-    expect(html).toContain("단계·체크리스트 미제공");
+    expect(html).toContain("계획 수신 대기");
     expect(html).not.toContain("preToolUse");
     expect(html).not.toContain("www-commit");
     expect(html).not.toContain("대화 누적 리소스");
