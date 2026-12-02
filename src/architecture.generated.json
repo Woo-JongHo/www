@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "c0bef7d0e66d9f821edc8b78a0080b25e6225d93bbd4cae66f5e0928e407ac71",
+  "digest"       : "7a3b22d51bd2a142b9521809fccc7b487363d55a7f65a44d967717ee0386978d",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -467,7 +467,7 @@
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
       "lines"      : 103,
-      "digest"     : "e1c0f04c9c9a4fe5633ac5ab2df4ba9299b5ee6265848b515fbc15a68d8d7053",
+      "digest"     : "36e12bfeeeb4b24c36486b15c82fdf4c5749cd2a1c217ed376b521f99baea03a",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -576,8 +576,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 118,
-      "digest"     : "357cc5da60f71fb69ec3144ee3cc38cabc16fb249b853ebc045d5e97eec458de",
+      "lines"      : 91,
+      "digest"     : "95a8c6b7ef44f623d2b7ce0fcbca327229303cafb640a463292a254c7801a047",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -587,8 +587,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · command-preview",
       "line"       : 1,
-      "lines"      : 112,
-      "digest"     : "e6c3c81115f181175b81ff330f4acae2c7ca3882ae8692e98dbeb26760911a6b",
+      "lines"      : 98,
+      "digest"     : "396a66aa92f8242d947c5689bf2aaf251d50da7505b09f1e14615ee4a63b8c1b",
       "structureId": "arch.chat.messages.preview"
     },
     {
@@ -709,7 +709,7 @@
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
       "lines"      : 335,
-      "digest"     : "d4e8d93c87ed20288188c3797f796809cc6594cf2624a043f3464fefb50489ca",
+      "digest"     : "a6e8129684dc6c08d9e64eaa8d5f6e50299e1cc3433ba8ab22310bcdb0a7ef05",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1759,
-      "digest"     : "756a427dee1aa237580b873dfe880b81947e0a260a4c268bd9fc368545f547ac",
+      "lines"      : 1765,
+      "digest"     : "ec132058d31f38868584e2f35c30a1d552a7af7d4b9e9f0ee8f8dc7ceb743105",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2585,7 +2585,7 @@
       "statement": "import type { InterruptState, TransportState, TurnState } from './shared';"
     },
     {
-      "id"       : "src/command-card.tsx:177",
+      "id"       : "src/command-card.tsx:160",
       "from"     : "src/command-card.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "runtime",
@@ -2596,7 +2596,7 @@
       "statement": "import { useChatRowToggle } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/command-card.tsx:230",
+      "id"       : "src/command-card.tsx:213",
       "from"     : "src/command-card.tsx",
       "to"       : "src/command-preview.ts",
       "mode"     : "mixed",
@@ -2604,10 +2604,10 @@
       "specifier": "./command-preview",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import { commandLogTokens, commandOutput, commandPreview, jsonTokens, shellTokens, type SyntaxToken } from \"./command-preview\";"
+      "statement": "import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from \"./command-preview\";"
     },
     {
-      "id"       : "src/command-card.tsx:358",
+      "id"       : "src/command-card.tsx:325",
       "from"     : "src/command-card.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -2989,10 +2989,10 @@
       "specifier": "./agent-overview-view",
       "line"     : 9,
       "endLine"  : 9,
-      "statement": "import { AgentOverviewView } from \"./agent-overview-view\";"
+      "statement": "import { AgentOverviewView, AgentStageEvidence } from \"./agent-overview-view\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:498",
+      "id"       : "src/native-activity-view.tsx:518",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
@@ -3003,7 +3003,7 @@
       "statement": "import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:669",
+      "id"       : "src/native-activity-view.tsx:689",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
@@ -5388,7 +5388,7 @@
         "id"         : "arch.chat.messages.execution",
         "parent"     : "arch.chat.messages",
         "title"      : "실행 카드와 출력 표시",
-        "description": "명령 실행 상태·경과·출력 미리보기와 펼침을 실행 카드에 표시한다.",
+        "description": "실행 상태와 명령 첫 줄을 표시하고 펼친 카드에서 명령·경과·출력을 읽는다.",
         "allowedDependencies": [
           "arch.chat.messages.preview",
           "arch.chat.messages.projection",
@@ -5398,8 +5398,8 @@
       {
         "id"         : "arch.chat.messages.preview",
         "parent"     : "arch.chat.messages",
-        "title"      : "명령 출력 미리보기",
-        "description": "명령 출력의 논리 줄을 나눠 실행 중·종료 후 미리보기와 생략 범위를 계산한다.",
+        "title"      : "명령과 출력 구문 표시",
+        "description": "셸 명령과 로그의 구문을 구분하고 종료된 JSON 출력의 표시 형식을 계산한다.",
         "allowedDependencies": []
       },
       {
@@ -5958,7 +5958,7 @@
       {
         "id"                    : "RESP-CHAT-MESSAGES-PREVIEW",
         "nodeId"                : "arch.chat.messages.preview",
-        "description"           : "명령 출력 미리보기 책임을 구현하고 관련 동작을 검증한다.",
+        "description"           : "명령과 출력의 구문 표시를 구현하고 관련 동작을 검증한다.",
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "8e1afc04e9d0513dd94b8ecc3fcd674900331af1d97ab2316594f0ad3b518adf",
+    "digest": "467ac6d185392299be1453c6cf9493055146ce99e25dc81974ababa1ee59b30d",
     "statecharts": {
       "models": [
         {

@@ -1382,7 +1382,13 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       if (textarea.value !== "보존할 입력 초안" || textarea.selectionStart !== 3 || textarea.selectionEnd !== 7) throw new Error("Probe lost draft or selection");
       if (command.getAttribute("aria-expanded") === "true") throw new Error("Probe lost manual command collapse state");
       if (!document.querySelector(".new-content")) throw new Error("Probe did not preserve historical scroll position");
-      if (!document.querySelector(".cmd.item-failed") || !document.body.textContent?.includes("UTF-16 코드 단위")) throw new Error("Probe did not render failure and long-output boundary");
+      const failedToggle = document.querySelector<HTMLButtonElement>(".cmd.item-failed button[aria-expanded=false]");
+      if (!failedToggle) throw new Error("Probe expected compact failed command");
+      failedToggle.click();
+      await afterTwoFrames();
+      if (!failedToggle.closest(".command-card")?.textContent?.includes("UTF-16 코드 단위")) throw new Error("Probe did not render long-output boundary");
+      failedToggle.click();
+      await afterTwoFrames();
       const ecosystemNavigation = document.querySelector('[data-testid="ecosystem-nav"]');
       if (!(ecosystemNavigation instanceof HTMLButtonElement)) throw new Error("Probe expected ecosystem navigation");
       const readingPosition = transcript.scrollTop;

@@ -245,7 +245,7 @@
   {
     "id": "RESP-CHAT-MESSAGES-PREVIEW",
     "nodeId": "arch.chat.messages.preview",
-    "description": "명령 출력 미리보기 책임을 구현하고 관련 동작을 검증한다.",
+    "description": "명령과 출력의 구문 표시를 구현하고 관련 동작을 검증한다.",
     "implementationRequired": true,
     "verificationRequired": true
   },
