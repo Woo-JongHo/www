@@ -2,7 +2,7 @@
  * @verifies RESP-CHAT-MESSAGES-PROJECTION
  */
 import { expect, test } from "bun:test";
-import { executionResultCounts, project } from "../src/projection";
+import { executionResultCounts, hasUnresolvedApproval, project } from "../src/projection";
 import { restoreConversationEvents } from "../src/conversations";
 import type { AppEvent, ScopedAppEvent } from "../src/shared";
 const event = (seq: number, method: string, params: unknown, extra: Partial<AppEvent> & { approvalToken?: string; connectionGeneration?: number; processEpoch?: string; sessionId?: string; workspaceKey?: string; selectionEpoch?: number } = {}): AppEvent => ({ seq, at: "2026-01-01T00:00:00Z", kind: "notification", method, params, ...extra });
@@ -15,6 +15,21 @@ test("결과 요약 집계는 명령과 파일의 실패·미확인을 함께 �
     event(4, "item/started", { threadId: "t", turnId: "a", item: { id: "unknown-file", type: "fileChange", changes: [] } })
   ]).blocks;
   expect(executionResultCounts(blocks)).toEqual({ commands: 1, files: 2, failed: 1, declined: 0, unresolved: 1 });
+});
+
+test("응답이 끝난 턴의 결과를 유지하고 이어진 턴의 연결 종료와 격리한다", () => {
+  const result = project([
+    event(1, "turn/started", { threadId: "t", turn: { id: "a" } }),
+    event(2, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } }),
+    event(3, "turn/started", { threadId: "t", turn: { id: "b" } }),
+    event(4, "turn/completed", { threadId: "other", turn: { id: "a", status: "failed" } }),
+    event(5, "transport/closed", {}),
+  ]);
+  expect([...result.terminalTurns]).toEqual([
+    [JSON.stringify(["t", "a"]), "completed"],
+    [JSON.stringify(["other", "a"]), "failed"],
+    [JSON.stringify(["t", "b"]), "unknown"],
+  ]);
 });
 
 test("명시적 명령 거절과 턴 중단의 명령 결과 미확인을 구별한다", () => {
@@ -44,7 +59,8 @@ test("projects streaming answer and completion", () => {
 
 test("marks unknown structured request unsupported without decisions", () => {
   const result = project([event(1, "tool/requestUserInput", { question: "x" }, { kind: "request", requestId: "req", supported: false })]);
-  expect(result.blocks[0]).toMatchObject({ kind: "approval", supported: false, requestId: "req" });
+  expect(result.blocks[0]).toMatchObject({ kind: "approval", supported: false, requestId: "req", state: "open" });
+  expect(hasUnresolvedApproval(result.blocks)).toBe(true);
 });
 
 test("같은 item ID를 서로 다른 turn에서 합치지 않는다", () => {
@@ -667,6 +683,12 @@ for (const scope of [{ generation: 2, process: "process" }, { generation: 1, pro
     expect(project(events).blocks).toMatchObject([{ state: "responded" }, { state: "responded", open: false }]);
   });
 }
+
+test("같은 승인 토큰에 대한 서버 종료는 사용자 응답 전송과 구분한다", () => {
+  const request = approvalRequest(1, "token");
+  const resolution = event(2, "approval/responded", { threadId: "t", resolvedByServer: true }, { requestId: 7, approvalToken: "token" });
+  expect(project([request, resolution]).blocks).toMatchObject([{ kind: "approval", state: "responded", open: false, resolvedByServer: true }]);
+});
 
 test("같은 승인 ID의 다른 thread·숫자문자·unsupported 카드와 위조 params token을 격리한다", () => {
   const events = [approvalRequest(1, "a"), approvalRequest(2, "b", 7, "other"), approvalRequest(3, "c", "7"),

@@ -49,18 +49,16 @@ function resourceSidebar(events: readonly AppEvent[], sending = false, threadId:
   return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, threadId, workspacePath: "/repo", sending, hidden: false, onOpenMonitor: () => {} }));
 }
 
-test("기본 Agent 개요는 고정 Skills 다섯 개와 계획을 보이고 Hook은 상세에서만 보존한다", () => {
+test("기본 Agent 개요는 현재 계획을 표시하고 단계와 Hook은 상세에서 확인한다", () => {
   const events = [
     begin,
     event(2, "turn/plan/updated", { threadId: "t", turnId: "a", plan: [{ step: "현재 계획", status: "inProgress" }] }),
     event(3, "hook/completed", { threadId: "t", turnId: "a", run: hookRun }),
   ];
   const sidebar = resourceSidebar(events);
-  expect(sidebar.match(/data-skill-id=/g)?.length).toBe(5);
-  for (const name of ["www-spec", "www-design", "www-build", "www-diagnose", "www-verify"]) expect(sidebar).toContain(name);
-  expect(sidebar)    .toContain('data-testid="agent-tree"'    ) ;
-  expect(sidebar)    .toContain('data-testid="agent-plan"'    ) ;
-  expect(sidebar)    .toContain('data-testid="agent-progress"') ;
+  expect(sidebar).not.toContain('data-skill-id=');
+  expect(sidebar).toContain('data-testid="agent-overview"');
+  expect(sidebar).toContain('data-testid="agent-plan"');
   expect(sidebar)    .toContain("현재 계획"                   ) ;
   expect(sidebar).not.toContain("postToolUse"                 ) ;
   expect(sidebar).not.toContain("/plugin/hooks.json"          ) ;
@@ -82,7 +80,7 @@ test("전송 중에는 과거 요청의 계획을 새 요청으로 표시하지 
   ];
   expect(resourceSidebar(events)).toContain("OLD_PLAN");
   const sending = resourceSidebar(events, true);
-  expect(sending)    .toContain("새 요청을 보내고 있습니다") ;
+  expect(sending)    .toContain("전송 중") ;
   expect(sending).not.toContain("OLD_PLAN"                 ) ;
   expect(sending).not.toContain("OLD_CALL"                 ) ;
 });
