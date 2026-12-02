@@ -4,6 +4,7 @@
  * @verifies RESP-CHAT-SESSIONS-READING
  * @verifies RESP-CHAT-WORKSPACE
  */
+import type { ChatAttachment } from '../src/chat-state';
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
@@ -217,7 +218,7 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
 
 
 describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
-  async function sending(draft = "재연결 뒤 실패해도 보존할 초안") {
+  async function sending(draft = "재연결 뒤 실패해도 보존할 초안", images: ChatAttachment[] = []) {
     const source = await readFile(new URL("../src/renderer.tsx", import.meta.url), "utf8");
     const part = (from: string, to: string) => {
       const start = source.indexOf(from);
@@ -227,8 +228,10 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
     };
     let reject!: (failure: Error) => void;
     const request = new Promise<void>((_resolve, fail) => { reject = fail; });
+    let markStarted!: () => void;
+    const started = new Promise<void>(resolve => { markStarted = resolve; });
     const selected = { workspaceKey: "workspace", selectionEpoch: 1, processEpoch: "process" };
-    const state = { prompt: draft, pending: null as string | null, sending: false, error: "", calls: 0, sent: [] as string[], failed: null as string | null };
+    const state = { images, failedImages: [] as ChatAttachment[], lastPayload: [] as string[], prompt: draft, pending: null as string | null, sending: false, error: "", calls: 0, sent: [] as string[], failed: null as string | null };
     const code = `
       const selectionRef = { current: selected };
       const requireSelection = () => selectionRef.current;
@@ -242,10 +245,10 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       const prompt = state.prompt;
       const promptRef = { get current() { return state.prompt; }, set current(value) { state.prompt = value; } };
       const failedDraftRef = { get current() { return state.failed; }, set current(value) { state.failed = value; } };
-      const imageRef = { current: undefined };
-      const failedImageRef = { current: undefined };
+      const imageRef = { get current() { return state.images; }, set current(value) { state.images = value; } };
+      const failedImageRef = { get current() { return state.failedImages; }, set current(value) { state.failedImages = value; } };
       const imageReader = { current: null };
-      const setImage = value => { imageRef.current = value; };
+      const setImage = value => { imageRef.current = value ?? []; };
       const setImageReading = () => {};
       const setHasDraft = () => {};
       const setFailedDraft = value => { state.failed = value; };
@@ -261,7 +264,7 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       const setSending = value => { state.sending = value; };
       const setSendEventStart = () => {};
       const setError = value => { state.error = value; };
-      const window = { www: { startTurn(_selection, _threadId, text) { state.calls++; state.sent.push(text); return request; } } };
+      const window = { www: { startTurn(_selection, _threadId, text, _model, files) { state.lastPayload = files; markStarted(); state.calls++; state.sent.push(text); return request; } } };
       const api = window.www;
       const refreshConversations = () => {};
       const promptInput = { current: null };
@@ -276,14 +279,40 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       consumeEvents(snapshot: ScopedAppEvent[], live: ScopedAppEvent[]): void;
       select(selection: typeof selected): void;
       transcriptState: { current: ConversationEventState };
-    } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(code), { state, selected, request, reduceConversationEvents, liveChatInput, slashCommand, MAX_PROMPT_CHARS, performance, chatStatus });
+    } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(code), { state, selected, request, markStarted, reduceConversationEvents, liveChatInput, slashCommand, MAX_PROMPT_CHARS, performance, chatStatus, readAttachmentDataUrl: (file: File) => file.text() });
     const snapshot: ScopedAppEvent[] = [
       { ...selected, connectionGeneration: 2, seq: 10, at: "", kind: "transport", method: "transport/status", params: { state: "connected" }, historical: true },
       { ...selected, connectionGeneration: 2, seq: 11, at: "", kind: "notification", method: "thread/configured", params: { threadId: "thread" }, historical: true }
     ];
     const marker: ScopedAppEvent = { ...selected, connectionGeneration: 2, seq: 12, at: "", kind: "notification", method: "conversation/reconnected", params: { threadId: "thread", events: snapshot } };
-    return { renderer, state, selected, marker, reject };
+    return { renderer, state, selected, marker, reject, started };
   }
+
+  test("이미지 단독 요청의 실패도 순서를 보존하고 새 첨부와 충돌하면 별도 복원한다", async () => {
+    const payload = ["data:image/png;base64,first", "data:image/png;base64,second"];
+    const makeImage = (id: string, content: string): ChatAttachment => ({ id, file: new File([content], id), thumbnail: new Blob() });
+    const images = payload.map((url, index) => makeImage(String(index), url));
+    const newImage = makeImage("new", "new-image");
+    const s = await sending("", images);
+    const pending = s.renderer.run();
+    expect(s.state.images).toEqual([]);
+    s.state.images = [newImage];
+    await s.started;
+    s.reject(new Error("이미지 전송 실패"));
+    await pending;
+    expect(s.state.images).toEqual([newImage]);
+    expect(s.state.failed).toBe("");
+    expect(s.state.failedImages).toEqual(images);
+    s.renderer.restoreFailedDraft();
+    expect(s.state.images).toEqual([newImage]);
+    s.state.images = [];
+    s.renderer.restoreFailedDraft();
+    expect(s.state.images).toEqual(images);
+    expect(s.state.failedImages).toEqual([]);
+    expect(s.state.failed).toBeNull();
+    expect(s.state.calls).toBe(1);
+    expect(s.state.lastPayload).toEqual(payload);
+  });
 
   test("같은 전송의 resume snapshot 수용 뒤 turn/start 실패도 초안을 복구하고 재전송하지 않는다", async () => {
     const s = await sending();

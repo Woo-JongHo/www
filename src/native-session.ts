@@ -15,7 +15,7 @@ import type { createNativeReportHarness } from "./native-reports";
 import { NativeCompletionCollector } from "./native-report-input";
 import { resolveNativeCodex } from "./native-command";
 import { runNativeSideQuestion } from "./native-side-question";
-import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImage, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
+import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from "./www-activity";
 import { createNativeLifecycle, createRestoredMessageFilter } from "./native-lifecycle";
 import { createNativeTiming } from "./native-timing";
@@ -1164,8 +1164,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     assertSelection(expected);
     assertConversationIdle();
     if (validThreadId !== activeThreadId) throw new Error("현재 선택한 대화에만 요청을 보낼 수 있습니다.");
-    const chatImage = validateChatImage(image);
-    if (typeof text !== "string" || (!text.trim() && !chatImage) || text.length > 100_000) throw new Error("Invalid prompt");
+    const chatImage = validateChatImages(image);
+    if (typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid prompt");
     if (model !== undefined && (typeof model !== "string" || !model.trim() || model.length > 200)) throw new Error("유효한 모델을 선택해 주세요.");
     if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
     const prompt          = text.trim () ;
@@ -1194,7 +1194,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           return client;
         },
         valid: (client) => isCurrent(expected) && rpc === client && workspace === root && activeThreadId === validThreadId,
-        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }),
+        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage.length ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }),
         requestBoundary: (method, status) => {
           if (method === "thread/read" || method === "thread/resume" || method === "thread/turns/list" || method === "turn/start") trace.mark(method, status);
         },
@@ -1248,8 +1248,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     const thread = requiredString(threadId, "thread ID");
     const turn = requiredString(turnId, "turn ID");
     const id = requiredString(messageId, "client user message ID");
-    const chatImage = validateChatImage(image);
-    if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage) || text.length > 100_000) throw new Error("Invalid steer input");
+    const chatImage = validateChatImages(image);
+    if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid steer input");
     if (steerIds.has(id)) throw new Error("이미 전송한 추가 지시 ID입니다.");
     if (steering) throw new Error("이전 추가 지시의 접수를 확인하고 있습니다.");
     if (switchingConversation || turnStarting || compactTurn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("시작·승인·중단·압축 처리가 끝난 뒤 추가 지시를 보낼 수 있습니다.");

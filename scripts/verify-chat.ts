@@ -608,6 +608,73 @@ async function verifyClipboardImage(session: Awaited<ReturnType<typeof start>>) 
   checks.push("텍스트·이미지 혼합 전송, 이미지 단독 전송, 슬래시 텍스트가 붙은 이미지 전송, 제거와 실패 초안 복원, 텍스트 붙여넣기 비차단 확인");
 }
 
+async function verifyMultipleImages(session: Awaited<ReturnType<typeof start>>) {
+  const pngs = ["iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DA8J8BAAf/Af8Bf4mnAAAAAElFTkSuQmCC", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"];
+  const urls = pngs.map(png => "data:image/png;base64," + png);
+  const field = "document.querySelector('[data-testid=prompt-input]')";
+  const previews = "Array.from(document.querySelectorAll('[data-testid=chat-attachment] img'))";
+  const attach = (indices: number[], select = false) => session.evaluate(`(() => {
+    const data = new DataTransfer();
+    for (const index of ${JSON.stringify(indices)}) data.items.add(new File([Uint8Array.from(atob(${JSON.stringify(pngs)}[index]), character => character.charCodeAt(0))], 'screen-' + index + '.png', {type:'image/png'}));
+    if (${select}) { const input = document.querySelector('[data-testid=image-file-input]'); input.files = data.files; input.dispatchEvent(new Event('change', {bubbles:true})); }
+    else ${field}.dispatchEvent(new ClipboardEvent('paste', {clipboardData:data,bubbles:true,cancelable:true}));
+  })()`);
+  const dimensions = Object.fromEntries(urls.map((url,index) => [url,index === 0 ? [2,1] : [1,1]]));
+  const expectImages = (expected: string[], label: string) => session.wait(
+    `(() => { const images = ${previews}; return images.length === ${expected.length} && images.every((image, index) => image.complete && image.src.startsWith('blob:') && image.naturalWidth === ${JSON.stringify(expected.map(url => dimensions[url]))}[index][0] && image.naturalHeight === ${JSON.stringify(expected.map(url => dimensions[url]))}[index][1]); })()`,
+    label,
+  );
+  await session.evaluate(`(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 800;
+    const context = canvas.getContext('2d');
+    context.fillStyle = 'green';
+    context.fillRect(0, 0, 1200, 800);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    const data = new DataTransfer();
+    data.items.add(new File([blob], 'large.png', {type:'image/png'}));
+    ${field}.dispatchEvent(new ClipboardEvent('paste', {clipboardData:data,bubbles:true,cancelable:true}));
+  })()`);
+  await session.wait(`(() => { const [image] = ${previews}; return image?.naturalWidth === 320 && image.naturalHeight === 213 && image.src.startsWith('blob:'); })()`, "1200px 원본의 320px 미리보기");
+  const thumbnailUrl = await session.evaluate(`${previews}[0].src`);
+  await session.click('[aria-label="이미지 1 제거"]');
+  await expectImages([], "큰 이미지 개별 제거");
+  await session.wait(`new Promise(resolve => { const image = new Image(); image.onload = () => resolve(false); image.onerror = () => resolve(true); image.src = ${JSON.stringify(thumbnailUrl)}; })`, "제거한 미리보기 Blob URL 해제");
+  await attach([0]); await expectImages([urls[0]], "첫 스크린샷");
+  await attach([1]); await expectImages(urls, "순차 붙여넣기 두 장 순서");
+  await session.screenshot('multiple-image-previews');
+  await session.click('[aria-label="이미지 1 제거"]'); await expectImages([urls[1]], "첫 이미지만 제거");
+  await attach([0], true);
+  const reversed = [urls[1], urls[0]];
+  await expectImages(reversed, "파일 선택 append");
+  await session.input("여러 이미지 전송 실패 확인"); await session.click('[data-testid=send-button]');
+  await expectImages(reversed, "실패 후 이미지 순서 복원");
+  await session.wait(`${field}.value==='여러 이미지 전송 실패 확인' && document.body.innerText.includes('합성 전송 실패')`, "실패 텍스트 복원");
+  await session.screenshot('multiple-image-failed-restored');
+  await session.input(''); await session.click('[data-testid=send-button]'); await expectImages([], "이미지 단독 전송");
+  await session.wait("document.querySelector('[data-testid=working-status]')?.textContent.includes('응답 종료')", "이미지 요청 종료");
+  await attach([0, 1]); await expectImages(urls, "클립보드 복수 파일 순서");
+  const oldPreview = await session.evaluate(`${previews}[0].src`);
+  await session.input('대화별 이미지 초안'); await session.click('[data-thread-id="history-a"]'); await expectImages([], "다른 대화 격리");
+  await session.wait(`new Promise(resolve => { const image = new Image(); image.onload = () => resolve(false); image.onerror = () => resolve(true); image.src = ${JSON.stringify(oldPreview)}; })`, "대화 전환으로 이전 미리보기 Blob URL 해제");
+  await session.wait('!!document.querySelector(\'[data-thread-id="thread-new"]\')', "새 대화 목록 갱신");
+  await session.click('[data-thread-id="thread-new"]'); await expectImages(urls, "복귀 시 이미지 순서 복원");
+  await session.wait(`${field}.value==='대화별 이미지 초안'`, "복귀 시 텍스트 복원");
+  await attach([0, 1, 0, 1, 0, 1, 0]); await session.wait("document.querySelector('.chat-compose-note')?.textContent.includes('8장')", "장수 제한 안내"); await expectImages(urls, "제한 초과 기존 첨부 보존");
+  await session.input('중단 확인'); await session.click('[data-testid=send-button]');
+  await session.wait("document.querySelector('[data-testid=send-button]')?.textContent.includes('Steer')", "추가 지시 가능한 턴");
+  await attach([1, 0]); await expectImages(reversed, "진행 중 복수 이미지");
+  await session.click('[data-testid=send-button]'); await expectImages([], "이미지만 추가 지시");
+  await session.wait("!document.querySelector('[data-testid=send-button]').textContent.includes('전송 중')", "추가 지시 접수");
+  const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
+  const inputs = calls.filter(call => call.method === 'turn/start' || call.method === 'turn/steer').map(call => object(call.params).input);
+  const imageUrls = (value: unknown) => Array.isArray(value) ? value.filter(item => object(item).type === 'image').map(item => object(item).url) : [];
+  if (JSON.stringify(inputs.map(imageUrls)) !== JSON.stringify([reversed, reversed, urls, reversed]) || !calls.some(call => call.method === 'turn/steer')) throw Error('복수 이미지 Native 입력 순서 불일치');
+  await session.screenshot('multiple-image-steer-accepted'); await session.click('[data-testid=interrupt-button]');
+  checks.push('순차·복수 paste, 파일 선택 append, 개별 제거, 실패 복원, 이미지 단독 start·steer, 대화 전환과 장수 제한: 실제 Electron IPC·stdio 확인');
+}
+
 let session: Awaited<ReturnType<typeof start>> | null = null;
 async function verifyChat() {
 try {
@@ -752,6 +819,12 @@ try {
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
     console.log(JSON.stringify(summary));
     return;
+  }
+  if (process.argv.includes("--multiple-images-only")) {
+    await verifyMultipleImages(session); await session.terminate(); session = null;
+    const summary = { result: "passed", scope: "multiple-images-only", checks, limitations: ["실제 Electron과 합성 Native; OS 클립보드와 실제 모델은 별도 검증"] };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    console.log(JSON.stringify({ evidence: directory, summary })); return;
   }
   if (process.argv.includes("--clipboard-image-only")) {
     await verifyClipboardImage(session);

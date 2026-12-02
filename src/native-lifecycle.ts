@@ -129,7 +129,7 @@ export function createNativeLifecycle(emit: Emit) {
       prompt: string;
       model?: string;
       effort?: string;
-      image?: string;
+      image?: string | readonly string[];
       restored(value: RestoredConversation): void;
       beforeStart(): void;
       requestBoundary?(method: string, status: "started" | "completed" | "failed"): void;

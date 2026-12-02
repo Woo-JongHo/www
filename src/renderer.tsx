@@ -16,7 +16,8 @@ import { RpaStandardView } from "./rpa-standard-view";
 import { DashboardView } from "./dashboard-view";
 import { SessionApiProvider, useSessionApi } from "./session-api";
 import { SessionTabs, type SessionTabsProps } from "./session-tabs";
-import { ChatComposer } from "./chat-composer";
+import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from "./chat-composer";
+import type { ChatAttachment } from "./chat-state";
 import { chatStatus, isVerificationCommand } from "./chat-status";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -27,6 +28,16 @@ import type { NativeTimingEvent, ChatTheme, DashboardSnapshot, DashboardWork, Na
 document.title = `WWW ${appBuildInfo.label}`;
 
 declare global { interface Window { www: WwwApi } }
+
+function readAttachmentDataUrl(file: File): Promise<string> {
+  const reader = new FileReader();
+  return new Promise((resolve, reject) => {
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("이미지 데이터 없음"));
+    reader.onerror = () => reject(reader.error);
+    reader.onabort = () => reject(new Error("이미지 읽기 중단"));
+    reader.readAsDataURL(file);
+  });
+}
 
 const MAX_RAW_EVENTS = 2_000;
 
@@ -544,7 +555,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const [hasDraft, setHasDraft] = useState(false);
   const setPrompt = useCallback((text: string) => {
     promptRef.current = text;
-    setHasDraft(text.length > 0 || Boolean(imageRef.current));
+    setHasDraft(text.length > 0 || imageRef.current.length > 0);
     setPromptSnapshot((current) => ({ text, revision: current.revision + 1 }));
   }, []);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
@@ -605,12 +616,12 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const timingReceipts = useRef(new Map<string, number | null>());
   const [failedDraft, setFailedDraft] = useState<string | null>(null);
   const failedDraftRef = useRef<string | null>(null);
-  const failedImageRef = useRef<string | undefined>(undefined);
-  const imageRef = useRef<string | undefined>(undefined);
-  const imageReader = useRef<FileReader | null>(null);
-  const [draftImage, setDraftImage] = useState<string | undefined>(undefined);
+  const failedImageRef = useRef<readonly ChatAttachment[]>([]);
+  const imageRef = useRef<readonly ChatAttachment[]>([]);
+  const imageReader = useRef(false);
+  const [draftImage, setDraftImage] = useState<readonly ChatAttachment[]>([]);
   const [imageReading, setImageReading] = useState(false);
-  const setImage = (image?: string) => { imageRef.current = image; setDraftImage(image); };
+  const setImage = (image: readonly ChatAttachment[] = []) => { imageRef.current = image; setDraftImage(image); };
   const transcriptRef       = useRef<HTMLDivElement>(null)             ;
   const transcriptScrollTop = useRef(0)                                ;
   const followTail          = useRef(true)                             ;
@@ -642,7 +653,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       : chatInput.working ? "실행을 중단하고 결과를 확인한 뒤 닫아 주세요."
         : chatInput.approvals > 0 ? "승인 요청을 처리한 뒤 닫아 주세요."
           : failedDraft !== null ? "실패한 요청을 복원하거나 버린 뒤 닫아 주세요."
-            : hasDraft || [...readingStates.current].some(([key, state]) => key !== currentKey && (state.draft.length > 0 || Boolean(state.image)))
+            : hasDraft || [...readingStates.current].some(([key, state]) => key !== currentKey && (state.draft.length > 0 || Boolean(state.image?.length)))
               ? "이 탭의 대화에 남은 초안을 보내거나 비운 뒤 닫아 주세요." : undefined;
     onCloseState(sessionId, { allowed: reason === undefined, ...(reason ? { reason } : {}) });
   }, [sessionId, currentKey, sending, switching, compacting, chatInput.working, chatInput.approvals, failedDraft, hasDraft, onCloseState]);
@@ -1137,8 +1148,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     const draft = promptRef.current;
     const text = draft.trim();
     const image = imageRef.current;
-    if (!selectionRef.current || (!text && !image) || imageReader.current || failedDraftRef.current !== null || sendingRef.current || switchingRef.current || text.length > MAX_PROMPT_CHARS) return;
-    const command = image ? null : slashCommand(text);
+    if (!selectionRef.current || (!text && image.length === 0) || imageReader.current || failedDraftRef.current !== null || sendingRef.current || switchingRef.current || text.length > MAX_PROMPT_CHARS) return;
+    const command = image.length ? null : slashCommand(text);
     if (command) {
       await runSlash(command, text);
       return;
@@ -1164,8 +1175,13 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     setImage();
     setPrompt("");
     try {
+      const payload: string[] = [];
+      for (const attachment of image) {
+        payload.push(await readAttachmentDataUrl(attachment.file));
+        if (!currentRequest()) return;
+      }
       if (steerTarget) {
-        const response = await api.steerTurn(selected, steerTarget.thread, steerTarget.turn, draft, steerTarget.message, image);
+        const response = await api.steerTurn(selected, steerTarget.thread, steerTarget.turn, draft, steerTarget.message, payload);
         if (!currentRequest()) return;
         if (response.turnId !== steerTarget.turn) throw new Error('추가 지시의 접수 턴이 일치하지 않습니다. 접수 여부 미확인');
         return;
@@ -1191,12 +1207,12 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
           if (snapshot && matchesSelection(selected) && (version === resourceVersion.current || !resourceRef.current || snapshot.revision > resourceRef.current.revision || snapshot.durableRevision > resourceRef.current.durableRevision)) acceptResources(snapshot);
         }).catch((failure: unknown) => { if (matchesSelection(selected)) setError(`리소스 복원 실패: ${String(failure)}`); });
       }
-      await api.startTurn(selected, id, text, chosenModel?.model, image, chosenModel?.effort);
+      await api.startTurn(selected, id, text, chosenModel?.model, payload, chosenModel?.effort);
       if (!currentRequest()) return;
       void refreshConversations();
     } catch (failure) {
       if (!currentRequest()) return;
-      if (promptRef.current !== "" || imageRef.current || imageReader.current) {
+      if (promptRef.current !== "" || imageRef.current.length > 0 || imageReader.current) {
         failedDraftRef.current = draft;
         failedImageRef.current = image;
         setFailedDraft(draft);
@@ -1216,43 +1232,37 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   };
   const attachImage = async (file: File): Promise<boolean> => {
     const selected = selectionRef.current;
-    if (!selected || imageReader.current || imageRef.current || switchingRef.current) return false;
+    if (!selected || imageReader.current || switchingRef.current) return false;
     const generation = switchGeneration.current;
     const sendAtStart = sendGeneration.current;
-    const reader = new FileReader();
-    imageReader.current = reader;
+    imageReader.current = true;
     setImageReading(true);
     try {
-      const image = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("이미지 데이터 없음"));
-        reader.onerror = () => reject(reader.error);
-        reader.onabort = () => reject(new Error("이미지 읽기 중단"));
-        reader.readAsDataURL(file);
-      });
+      const thumbnail = await createChatThumbnail(file);
       if (!matchesSelection(selected) || switchGeneration.current !== generation || sendGeneration.current !== sendAtStart) return false;
-      setImage(image);
+      setImage([...imageRef.current, { id: crypto.randomUUID(), file, thumbnail }]);
       setHasDraft(true);
       return true;
     } finally {
-      imageReader.current = null;
+      imageReader.current = false;
       setImageReading(false);
     }
   };
   const restoreFailedDraft = () => {
     const draft = failedDraftRef.current;
-    if (draft === null || promptRef.current !== "" || imageRef.current) return;
+    if (draft === null || promptRef.current !== "" || imageRef.current.length > 0) return;
     promptRef.current = draft;
     setImage(failedImageRef.current);
-    setHasDraft(draft.length > 0 || Boolean(failedImageRef.current));
+    setHasDraft(draft.length > 0 || failedImageRef.current.length > 0);
     setPrompt(draft);
     failedDraftRef.current = null;
-    failedImageRef.current = undefined;
+    failedImageRef.current = [];
     setFailedDraft(null);
     promptInput.current?.focus();
   };
   const discardFailedDraft = () => {
     failedDraftRef.current = null;
-    failedImageRef.current = undefined;
+    failedImageRef.current = [];
     setFailedDraft(null);
   };
   const choose = () => changeProject();
@@ -1604,7 +1614,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     <section className="dashboard-shell" hidden={view !== "home" && view !== "dashboard"} data-testid={view === "home" ? "view-page" : "target-dashboard"}><DashboardView key={`${workspace?.workspaceKey}:${workspace?.selectionEpoch}`} snapshot={dashboard} loading={dashboardLoading} error={dashboardError || null} projectKey={view === "dashboard" ? targetKey ?? dashboard?.projects.find(item => item.project.path === workspace?.path)?.project.key ?? workspace?.workspaceKey : undefined} onRefresh={() => { void refreshDashboard(); }} onLoadWork={loadDashboardWork}/>{view === "dashboard" && targetKey !== "www" && <p className="dashboard-scope-note">생태계는 현재 WWW 빌드의 구조를 표시합니다. 선택 프로젝트의 자동 분석은 제공하지 않습니다.</p>}</section>
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs}/>}
-      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span></div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} onScroll={(event) => { if (view !== "chat") return; const element = event.currentTarget; transcriptScrollTop.current = element.scrollTop; followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48; readingStates.current.set(currentKey, { draft: promptRef.current, image: imageRef.current, scrollTop: element.scrollTop, followTail: followTail.current }); if (followTail.current) setNewContent(false); }}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div><WorkFlow turn="starting" blocks={[]} events={[]} transport={chatInput.transport} interrupt={chatInput.interrupt} /></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/><ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow}/></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={() => { followTail.current = true; transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" }); setNewContent(false); }}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current && <div className="chat-attachment"><img src={failedImageRef.current} alt="실패한 요청의 첨부 이미지"/></div>}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<ChatComposer snapshot={promptSnapshot} inputRef={promptInput} image={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={() => { setImage(); setHasDraft(promptRef.current.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || Boolean(imageRef.current)); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
+      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span></div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} onScroll={(event) => { if (view !== "chat") return; const element = event.currentTarget; transcriptScrollTop.current = element.scrollTop; followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48; readingStates.current.set(currentKey, { draft: promptRef.current, image: imageRef.current, scrollTop: element.scrollTop, followTail: followTail.current }); if (followTail.current) setNewContent(false); }}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div><WorkFlow turn="starting" blocks={[]} events={[]} transport={chatInput.transport} interrupt={chatInput.interrupt} /></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/><ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow}/></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={() => { followTail.current = true; transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" }); setNewContent(false); }}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
     <ResourceActivitySidebar events={events} resources={resources} threadId={threadId} workspacePath={workspace?.path} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat" || !monitorVisible} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
       <header className="monitoring-identity"><h1>세션 모니터링</h1><p>{workspace?.name ?? '프로젝트 준비 중'} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? '새 대화 · 아직 생성하지 않음'}</code></p><p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p><button className="secondary" data-testid="monitoring-return-chat" onClick={() => { setView('chat'); requestAnimationFrame(() => promptInput.current?.focus()); }}>대화로 돌아가기{approvals.length ? ` · 승인 ${approvals.length}건 처리` : ''}</button></header>

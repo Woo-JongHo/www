@@ -84,9 +84,15 @@ export function currentTurnEvents(events: readonly AppEvent[], turnId: string | 
   );
 }
 
+export interface ChatAttachment {
+  id: string;
+  file: File;
+  thumbnail: Blob;
+}
+
 export interface ConversationReadingState {
   draft     : string  ;
-  image?    : string  ;
+  image?    : readonly ChatAttachment[];
   scrollTop : number  ;
   followTail: boolean ;
 }
