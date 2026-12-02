@@ -91,8 +91,8 @@ async function seedHistory() {
           content: [{ type: "text", text: "두 번째 저장 요청" }]
         },
         {
-          id: "b-summary", type: "reasoning",
-          summary: ["공개 설명을 남겼습니다."]
+          id: "b-summary", type: "agentMessage", phase: "commentary",
+          text: "공개 설명을 남겼습니다."
         },
         {
           id: "b-command", type: "commandExecution", command: "npm run typecheck", cwd: workspace,
@@ -672,6 +672,16 @@ try {
     await openSavedTurn("history-b");
     await session.wait(`${flowNode}?.classList.contains('is-compact') && ${flowNode}.innerText.includes('공개 설명 1개 · 명령 1개 · 파일 변경 1개') && ${resultNode}?.tagName === 'DETAILS' && !${resultNode}.open`, "정상적인 저장 응답의 관측 수와 접힌 상세 요약");
     await session.wait(`${resultNode}.querySelector('summary')?.innerText.includes('검증 1/1개 성공') && ${resultNode}.previousElementSibling?.textContent.includes('두 번째 저장 대화')`, "접힌 요약에서 검증 건수와 같은 턴의 답변 배치 확인");
+    const process = 'document.querySelector("[data-testid=turn-process]")';
+    await session.wait(`${process}?.querySelector('summary').textContent === '작업 과정' && !${process}.querySelector('details').open && ${process}.innerText.includes('공개 설명을 남겼습니다.') && !${process}.innerText.includes('npm run typecheck')`, "저장 턴에서 시간 추정 없이 접힌 작업 과정과 짧은 진행을 표시");
+    await session.command("Emulation.setFocusEmulationEnabled", { enabled: true });
+    const processEnter = { key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+    await session.evaluate(`${process}.querySelector('summary').focus()`);
+    await session.command("Input.dispatchKeyEvent", { type: "keyDown", ...processEnter });
+    await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...processEnter });
+    await session.wait(`${process}.querySelector('details').open && ${process}.innerText.includes('npm run typecheck')`, "키보드로 작업 과정을 펼쳐 현재 턴의 명령을 확인");
+    await session.click('[data-testid=turn-process] summary');
+    await session.wait(`!${process}.querySelector('details').open`, "작업 과정을 다시 접음");
     await session.screenshot("work-flow-compact");
     await session.click(`${result} summary`);
     await session.wait(`${resultNode}.open && ${resultNode}.innerText.includes('1/1개 성공')`, "결과 상세를 펼쳐 검사 성공 건수 확인");
@@ -708,6 +718,13 @@ try {
     await session.input("결과 미확인 확인");
     await session.click('[data-testid="send-button"]');
     await session.wait(`${resultNode}?.tagName === 'SECTION' && ${resultNode}.innerText.includes('결과 미확인') && ${flowNode}?.innerText.includes('결과 확인 필요')`, "결과 미확인 종료의 작업 흐름과 상세 결과");
+    await session.input("경계 승인 해소 대기");
+    await session.click('[data-testid="send-button"]');
+    await session.wait("document.querySelector('.approval.open [data-decision]')", "서버 종료 전 승인에 바로 접근");
+    await session.click('[data-testid="interrupt-button"]');
+    await session.wait("Array.from(document.querySelectorAll('[data-testid=approval-card]')).some(card => card.innerText.includes('승인 요청 종료') && card.innerText.includes('더 이상 활성 상태가 아닙니다') && !card.querySelector('[data-decision]') && !card.closest('details'))", "이미 종료된 승인의 안내를 작업 과정 밖에 표시");
+    await fs.writeFile(path.join(workspace, "fixture-resolved-release"), "release\n");
+    await session.wait(`${resultNode}?.innerText.includes('중단됨')`, "승인 종료 이후 턴 중단 상태 확인");
     checks.push("저장·실시간 정상 종료 요약, 상세 공개·접기, 키보드 스크롤·초점 이동, 현재 턴 격리, 실패·승인 대기·중단·미확인·미제공 표시");
     await session.terminate();
     session = null;
@@ -1738,6 +1755,8 @@ try {
   metrics.push({ label: "renderer timing", entries: await session.evaluate("performance.getEntriesByName('www:renderer-commit-frame').map(e=>({name:e.name,startTime:e.startTime,detail:e.detail}))") });
   await session.wait("document.querySelector('.chat-markdown table') && document.querySelector('.chat-code pre')", "표와 fenced code 실제 DOM");
   await session.wait("!document.body.innerText.includes('PRIVATE_REASONING_DO_NOT_RENDER')", "비공개 reasoning 미노출");
+  await session.click('[data-testid="turn-process"] summary');
+  await session.wait("document.querySelector('[data-testid=turn-process] details').open", "작업 과정을 펼쳐 명령 카드에 접근");
   await session.wait("Array.from(document.querySelectorAll('.command-card')).length >= 4 && Array.from(document.querySelectorAll('.command-card')).every(c=>c.dataset.expanded==='false' && c.querySelector('.command-summary') && !c.querySelector('pre,.cmdline,.command-path') && c.getBoundingClientRect().height<=40)", "복원한 명령은 상태와 첫 줄만 한 행으로 표시");
   await session.evaluate("for (const card of document.querySelectorAll('.command-card')) card.dataset.verifyCommand=card.querySelector('.command-summary').textContent.split(' ').slice(0,2).join('-')");
   const savedCard = '[data-verify-command="printf-saved"]';

@@ -684,6 +684,12 @@ for (const scope of [{ generation: 2, process: "process" }, { generation: 1, pro
   });
 }
 
+test("같은 승인 토큰에 대한 서버 종료는 사용자 응답 전송과 구분한다", () => {
+  const request = approvalRequest(1, "token");
+  const resolution = event(2, "approval/responded", { threadId: "t", resolvedByServer: true }, { requestId: 7, approvalToken: "token" });
+  expect(project([request, resolution]).blocks).toMatchObject([{ kind: "approval", state: "responded", open: false, resolvedByServer: true }]);
+});
+
 test("같은 승인 ID의 다른 thread·숫자문자·unsupported 카드와 위조 params token을 격리한다", () => {
   const events = [approvalRequest(1, "a"), approvalRequest(2, "b", 7, "other"), approvalRequest(3, "c", "7"),
     event(4, "item/commandExecution/requestApproval", { threadId: "t", duplicateRequestId: true }, { kind: "request", requestId: 7, supported: false, approvalToken: "a" }),

@@ -8,7 +8,7 @@ import { CommandView } from "./command-card";
 import { NativeActivityView, ResourceActivitySidebar } from "./native-activity-view";
 import { ChatMessage } from "./chat-message";
 import { ChatDetails, ChatRowMemoryContext, type ChatRowMemory } from "./chat-row-state";
-import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
+import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
 import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from "./activity-sidebar";
 import { ReportsView } from "./reports-view";
 import { EcosystemView } from "./ecosystem-view";
@@ -69,7 +69,7 @@ function BlockView({ block, decide, quote }: { block: Exclude<Block, { kind: "co
   if (block.kind === "answer" ) return <div className={`agent ${block.streaming ? "streaming" : ""}`}><span className="chat-role chat-role-answer">Codex 답변</span><ChatMessage text={block.text} streaming={block.streaming} onQuote={quote}/></div>;
   if (block.kind === "files"  ) return <div className={`files item-${block.status}`} data-testid="file-change"><div>파일 변경 · {fileStatus(block)}</div>{block.changes.length ? block.changes.map((change) => <ChatDetails key={change.path} memoryKey={`${block.id}:${change.path}`}><summary>{change.path}</summary>{change.diff === null ? <div className="muted">변경 내용 미제공</div> : <pre data-testid="file-diff">{change.diff || "제공된 변경 내용이 비어 있습니다."}</pre>}{change.truncated && <div className="muted">변경 내용의 최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 앞부분은 복원할 수 없습니다.</div>}</ChatDetails>) : "파일 정보 미제공"}</div>;
   const approvalToken = "approvalToken" in block && typeof block.approvalToken === "string" ? block.approvalToken : null;
-  return <div className={`approval ${block.open ? "open" : ""}`} data-testid="approval-card"><div className="ahead">{!block.supported ? "지원하지 않는 요청" : block.state === "open" && block.open && approvalToken !== null ? "승인 필요" : block.state === "responding" ? "응답 전송 중" : block.state === "responded" ? "응답 전송됨" : "응답 결과 미확인"}</div><div className="abody">{block.summary}</div>{block.supported && block.open && approvalToken !== null && <div className="aact"><button data-decision="accept" onClick={() => decide(block.requestId, "accept", approvalToken)}>허용</button><button data-decision="acceptForSession" onClick={() => decide(block.requestId, "acceptForSession", approvalToken)}>세션 허용</button><button data-decision="decline" onClick={() => decide(block.requestId, "decline", approvalToken)}>거절</button><button data-decision="cancel" onClick={() => decide(block.requestId, "cancel", approvalToken)}>중단</button></div>}</div>;
+  return <div className={`approval ${block.open ? "open" : ""}`} data-testid="approval-card"><div className="ahead">{!block.supported ? "지원하지 않는 요청" : block.state === "open" && block.open && approvalToken !== null ? "승인 필요" : block.state === "responding" ? "응답 전송 중" : block.resolvedByServer ? "승인 요청 종료" : block.state === "responded" ? "응답 전송됨" : "응답 결과 미확인"}</div><div className="abody">{block.summary}{block.resolvedByServer && <p>승인 요청이 더 이상 활성 상태가 아닙니다. 작업 상태를 확인하고 필요하면 다시 요청해 주세요.</p>}</div>{block.supported && block.open && approvalToken !== null && <div className="aact"><button data-decision="accept" onClick={() => decide(block.requestId, "accept", approvalToken)}>허용</button><button data-decision="acceptForSession" onClick={() => decide(block.requestId, "acceptForSession", approvalToken)}>세션 허용</button><button data-decision="decline" onClick={() => decide(block.requestId, "decline", approvalToken)}>거절</button><button data-decision="cancel" onClick={() => decide(block.requestId, "cancel", approvalToken)}>중단</button></div>}</div>;
 }
 
 function elapsedLabel(milliseconds: number): string {
@@ -115,6 +115,43 @@ function NativePreparation({ events, sinceSeq }: { events: readonly AppEvent[]; 
       <ol>{trace.map((item, index) => <li key={index}>{labels[item.phase] ?? item.phase} · {item.status === "started" ? "시작" : item.status === "completed" ? "확인" : item.status === "failed" ? "실패" : "취소"} · {(item.elapsedMs / 1000).toFixed(2)}초</li>)}</ol>
     </details>
   </section>;
+}
+
+type ProcessBlock = Extract<Block, { kind: "explanation" | "command" | "files" }>;
+
+type TranscriptRow = { block: Block; process?: ProcessBlock[] };
+
+function transcriptProcessRows(blocks: readonly Block[]): TranscriptRow[] {
+  const rows: TranscriptRow[] = [];
+  for (const block of blocks) {
+    const process = block.kind === "explanation" || block.kind === "command" || block.kind === "files";
+    const previous = rows.at(-1);
+    if (process && block.threadId && block.turnId) {
+      if (previous?.process && previous.block.threadId === block.threadId && previous.block.turnId === block.turnId) {
+        previous.process.push(block);
+      } else {
+        rows.push({ block, process: [block] });
+      }
+    } else {
+      rows.push({ block });
+    }
+  }
+  return rows;
+}
+
+function TurnProcess({ blocks, elapsed, children }: {
+  blocks: readonly ProcessBlock[];
+  elapsed?: string;
+  children: ReactNode;
+}) {
+  const progress = blocks.filter(block => block.kind === "explanation" && block.source === "commentary" && block.text.trim()).at(-1);
+  return <div className="turn-process" data-testid="turn-process">
+    <details>
+      <summary>{elapsed ? `${elapsed} 작업함` : "작업 과정"}</summary>
+      <div className="turn-process-items">{children}</div>
+    </details>
+    {progress?.kind === "explanation" && <p className="turn-process-preview">{progress.text}</p>}
+  </div>;
 }
 
 function WorkFlow({ turn, blocks, events, transport, interrupt, compact = false, answerTarget = null }: {
@@ -1559,15 +1596,45 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     return new Map([...turns.values()].map(entry => [entry.answer ?? entry.blocks.at(-1)!, entry] as const));
   }, [projection.blocks, projection.terminalTurns]);
   const hasCurrentResult = [...resultAnchors.keys()].some(block => block.turnId === visibleTurnId && block.threadId === projection.threadId);
-  const transcriptRows = useMemo(() => projection.blocks.map(block =>
-    <div className="chat-flow-item" key={`${currentKey}:${blockKey(block)}`} {...(block === finalAnswer ? {
+  const processRows = useMemo(() => transcriptProcessRows(projection.blocks), [projection.blocks]);
+  const workTimes = useMemo(() => {
+    const started = new Map<string, number>();
+    const elapsed = new Map<string, string>();
+    for (const event of events) {
+      if (event.historical || (event.method !== "turn/started" && event.method !== "turn/completed")) continue;
+      const threadId = eventThreadId(event);
+      const turnId = eventTurnId(event);
+      const at = Date.parse(event.at);
+      if (!threadId || !turnId || !Number.isFinite(at)) continue;
+      const turn = conversationKey(threadId, turnId);
+      if (event.method === "turn/started") {
+        if (!started.has(turn)) started.set(turn, at);
+      } else {
+        const start = started.get(turn);
+        if (start !== undefined && at >= start && !elapsed.has(turn)) elapsed.set(turn, elapsedLabel(at - start));
+      }
+    }
+    return elapsed;
+  }, [events]);
+  const transcriptRows = useMemo(() => {
+    const shownTimes = new Set<string>();
+    const renderBlock = (block: Block) => block.kind === "command"
+      ? <MemoCommandView {...block}/> : <MemoBlockView block={block} decide={decide} quote={quote}/>;
+    return processRows.map(({ block, process }) => {
+      const turn = process && block.threadId && block.turnId ? conversationKey(block.threadId, block.turnId) : null;
+      const workTime = turn && !shownTimes.has(turn) ? workTimes.get(turn) : undefined;
+      if (workTime && turn) shownTimes.add(turn);
+      return <div className="chat-flow-item" key={`${currentKey}:${blockKey(block)}`} {...(block === finalAnswer ? {
       id: answerId, tabIndex: -1, role: "group", "aria-label": "Codex 최종 답변"
     } : {})}>
-      {block.kind === "command" ? <MemoCommandView {...block}/> : <MemoBlockView block={block} decide={decide} quote={quote}/>}
+      {process ? <TurnProcess blocks={process} elapsed={workTime}>
+        {process.map(item => <div className="chat-flow-item" key={blockKey(item)}>{renderBlock(item)}</div>)}
+      </TurnProcess> : renderBlock(block)}
       {block.kind === "user" && !block.steerStatus && (block.turnId === visibleTurnId || block.state !== "accepted")
         && <WorkFlow turn={chatInput.turn} blocks={activeBlocks} events={events} transport={chatInput.transport} interrupt={chatInput.interrupt} compact={compactFlow && block.state === "accepted"} answerTarget={block.state === "accepted" ? answerTarget : null}/>}
       {(() => {
-        const result = resultAnchors.get(block);
+        const resultBlock = process?.find(item => resultAnchors.has(item)) ?? block;
+        const result = resultAnchors.get(resultBlock);
         if (!result) return null;
         const current = block.turnId === visibleTurnId && block.threadId === projection.threadId;
         const counts = executionResultCounts(result.blocks);
@@ -1575,8 +1642,9 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
           && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0;
         return <ResultSummary blocks={result.blocks} turn={result.turn} compact={compact} current={current}/>;
       })()}
-    </div>
-  ), [projection.blocks, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors]);
+    </div>;
+    });
+  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors]);
   const approvals    = activeBlocks.filter((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open) ;
   const commands     = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command"                ) ;
   const files        = activeBlocks.filter((block): block is Extract<Block, { kind: "files" }> => block.kind === "files"                    ) ;

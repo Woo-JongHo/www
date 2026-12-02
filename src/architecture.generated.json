@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "7a3b22d51bd2a142b9521809fccc7b487363d55a7f65a44d967717ee0386978d",
+  "digest"       : "757be160676f5174966b6c07e459e7e51c4f64589d4e623cc7312a3b246d743e",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -829,8 +829,8 @@
       "layer"      : "model",
       "role"       : "공개 사건을 읽을 수 있는 블록으로 투영",
       "line"       : 1,
-      "lines"      : 771,
-      "digest"     : "9d6862ee3af5d0880b2c82dc21a0216d91b0f4d24a37ceb88d584aa8a636d436",
+      "lines"      : 773,
+      "digest"     : "fe603db422d80aa2071dbff35d50784fc41d154f36017abe4a46274412ae3149",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1765,
-      "digest"     : "ec132058d31f38868584e2f35c30a1d552a7af7d4b9e9f0ee8f8dc7ceb743105",
+      "lines"      : 1833,
+      "digest"     : "330c826f7ccfcbc14b7c96f53136c9824b671b001de405f82b8eb9b8ed5be34e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -3517,10 +3517,10 @@
       "specifier": "./chat-state",
       "line"     : 11,
       "endLine"  : 11,
-      "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
+      "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:737",
+      "id"       : "src/renderer.tsx:750",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3531,7 +3531,7 @@
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:857",
+      "id"       : "src/renderer.tsx:870",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
@@ -3542,7 +3542,7 @@
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:903",
+      "id"       : "src/renderer.tsx:916",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
@@ -3553,7 +3553,7 @@
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:953",
+      "id"       : "src/renderer.tsx:966",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
@@ -3564,7 +3564,7 @@
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1008",
+      "id"       : "src/renderer.tsx:1021",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
@@ -3575,7 +3575,7 @@
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1058",
+      "id"       : "src/renderer.tsx:1071",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -3586,7 +3586,7 @@
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1125",
+      "id"       : "src/renderer.tsx:1138",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
@@ -3597,7 +3597,7 @@
       "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1194",
+      "id"       : "src/renderer.tsx:1207",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
@@ -3608,7 +3608,7 @@
       "statement": "import { ChatComposer } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1242",
+      "id"       : "src/renderer.tsx:1255",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
@@ -3619,7 +3619,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1477",
+      "id"       : "src/renderer.tsx:1490",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3630,7 +3630,7 @@
       "statement": "import { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1615",
+      "id"       : "src/renderer.tsx:1628",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3641,7 +3641,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:1816",
+      "id"       : "src/renderer.tsx:1829",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -7294,7 +7294,7 @@
         "line": 2
       }
     ],
-    "digest": "467ac6d185392299be1453c6cf9493055146ce99e25dc81974ababa1ee59b30d",
+    "digest": "45c8b451b60458396ed7953ca843b0645ff5cce78699bf7d83805a84ed1b99af",
     "statecharts": {
       "models": [
         {
