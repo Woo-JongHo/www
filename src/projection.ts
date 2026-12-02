@@ -81,6 +81,7 @@ export type Block =
       id        : string        ;
       requestId : RpcId         ;
       approvalToken: string | null;
+      resolvedByServer?: boolean;
       threadId  : string | null ;
       turnId    : string | null ;
       method    : string        ;
@@ -726,6 +727,7 @@ export function project(events: readonly AppEvent[]): Projection {
       );
       if (approval) {
         approval.state = event.method === "approval/responding" ? "responding" : event.method === "approval/responded" ? "responded" : "uncertain";
+        if (event.method === "approval/responded" && params.resolvedByServer === true) approval.resolvedByServer = true;
         approval.open = false;
       }
     }
