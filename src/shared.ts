@@ -19,6 +19,18 @@ export interface NativeTimingEvent {
 }
 
 export type WorkStatus = "draft" | "ready" | "in_progress" | "verifying" | "done" | "cancelled";
+export interface MapNode {
+  id: string; kind: "process" | "task" | "unit"; name: string; parent: string | null;
+  policy?: RpaStandardUnit;
+  code?: string;
+  description?: string;
+  descriptionLine?: number;
+  path: string | null; symbol: string | null; line: number | null; endLine: number | null;
+}
+export interface FtaNodeMap {
+  liveCheckedAt?: string;
+  nodes: MapNode[]; capturedAt: string | null; fingerprint: string | null; error: string | null;
+}
 export interface RpaStandardUnit {
   id: string;
   effect: "none" | "read" | "write_local" | "write_external";
@@ -110,8 +122,9 @@ export interface SelectionRef {
 export interface ScopedAppEvent extends AppEvent, SelectionRef {
   connectionGeneration: number;
 }
-export interface WorkspaceSelection extends WorkspaceInfo, SelectionRef { hasRpaProfile?: boolean }
+export interface WorkspaceSelection extends WorkspaceInfo, SelectionRef { hasRpaProfile?: boolean; isWww?: boolean }
 export interface ProjectInfo {
+  isWww?       : boolean ;
   workspaceKey : string  ;
   name         : string  ;
   path         : string  ;
@@ -284,6 +297,7 @@ export interface WwwApi {
   workspace(sessionId?: string): Promise<WorkspaceSelection>;
   listProjects(selection: SelectionRef): Promise<readonly ProjectInfo[]>;
   dashboard(selection: SelectionRef): Promise<DashboardSnapshot>;
+  ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;
   dashboardWork(selection: SelectionRef, projectKey: string, workId: string): Promise<DashboardWorkDetail>;
   selectWww(selection: SelectionRef): Promise<ConversationSelection>;

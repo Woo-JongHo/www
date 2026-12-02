@@ -119,6 +119,12 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/028-%EB%8C%80%ED%99%94%20%ED%83%AD%EA%B3%BC%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%83%90%EC%83%89%20%EC%A0%95%EB%A6%AC/spec.md)
 - [작업 레코드](Chat/028-%EB%8C%80%ED%99%94%20%ED%83%AD%EA%B3%BC%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%83%90%EC%83%89%20%EC%A0%95%EB%A6%AC/work.json)
 
+
+### 029 — 대화 탭 프로젝트 그룹
+
+- [명세](Chat/029-%EB%8C%80%ED%99%94%20%ED%83%AD%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B7%B8%EB%A3%B9/spec.md)
+- [작업 레코드](Chat/029-%EB%8C%80%ED%99%94%20%ED%83%AD%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B7%B8%EB%A3%B9/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화
@@ -283,6 +289,12 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Development/001-Mac%EA%B3%BC%20Windows%20%EC%8B%A4%EC%82%AC%EC%9A%A9%20%EB%B0%8F%20%EA%B2%80%EC%A6%9D%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%99%84%EC%84%B1/spec.md)
 - [작업 레코드](Development/001-Mac%EA%B3%BC%20Windows%20%EC%8B%A4%EC%82%AC%EC%9A%A9%20%EB%B0%8F%20%EA%B2%80%EC%A6%9D%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%99%84%EC%84%B1/work.json)
 
+
+### 002 — 개인 데이터 SQLite 전환 설계
+
+- [명세](Development/002-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/spec.md)
+- [작업 레코드](Development/002-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/work.json)
+
 ## Ecosystem
 
 ### 001 — WWW 생태계 노드 탐색
@@ -381,6 +393,12 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [설계](RPA/001-%EA%B3%B5%ED%86%B5%20%EC%A0%88%EC%B0%A8%EC%99%80%20%ED%91%9C%EC%A4%80%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EB%B0%8F%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B3%B5%EA%B0%84/design.md)
 - [다음 구현 계획](RPA/001-%EA%B3%B5%ED%86%B5%20%EC%A0%88%EC%B0%A8%EC%99%80%20%ED%91%9C%EC%A4%80%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EB%B0%8F%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B3%B5%EA%B0%84/tasks.md)
 - [작업 레코드](RPA/001-%EA%B3%B5%ED%86%B5%20%EC%A0%88%EC%B0%A8%EC%99%80%20%ED%91%9C%EC%A4%80%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EB%B0%8F%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B3%B5%EA%B0%84/work.json)
+
+
+### 002 — FTA 원산지 코드 Node Map
+
+- [명세](RPA/002-FTA%20%EC%9B%90%EC%82%B0%EC%A7%80%20%EC%BD%94%EB%93%9C%20Node%20Map/spec.md)
+- [작업 레코드](RPA/002-FTA%20%EC%9B%90%EC%82%B0%EC%A7%80%20%EC%BD%94%EB%93%9C%20Node%20Map/work.json)
 
 ## Native
 

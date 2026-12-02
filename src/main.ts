@@ -5,7 +5,7 @@
 import { appBuildInfo } from "./build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createNativeSession } from "./native-session";
 import { createSessionRegistry } from "./session-registry";
@@ -14,6 +14,8 @@ import { createProjectRegistry } from "./projects";
 import { createNativeReportHarness } from "./native-reports";
 import { judgeNativeReport } from "./report-judge";
 import type { ChatTheme } from "./shared";
+import { openMapStore } from "./node-map-store";
+import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map";
 import { reportFileStem } from "../scripts/workflow/report-names.ts";
 
 const DIST = join(app.getAppPath(), "dist");
@@ -58,10 +60,30 @@ function publishSessions(): void {
   lastSessions = fingerprint;
   window?.webContents.send("sessions:changed", snapshot);
 }
+let mapDatabase: string;
+let mapRefresh: Promise<string | undefined> | undefined;
+let mapTimer: ReturnType<typeof setInterval> | undefined;
+
+function refreshFtaMap() {
+  if (!mapRefresh) mapRefresh = (async () => {
+    const registered = await projects.list();
+    const fta = registered.find(project => project.name.toLowerCase() === "fta원산지");
+    if (fta && existsSync(fta.path)) {
+      const map = await updateFtaNodeMap(fta.path, mapDatabase);
+      if (!map.error) return new Date().toISOString();
+    }
+  })().finally(() => { mapRefresh = undefined; });
+  return mapRefresh;
+}
+
 function addSession(workspace: string, registrationError: string | null = null) {
   const session = createNativeSession({
     id: randomUUID(), workspace, processEpoch, appVersion: appBuildInfo.version, ledger, projects, wwwRoot: WWW_ROOT, dist: DIST, reports, reportHarness, ownership: sessions,
     registrationError,
+    async ftaNodeMap() {
+      const liveCheckedAt = await refreshFtaMap();
+      return { ...loadFtaNodeMap(mapDatabase), liveCheckedAt };
+    },
     onEvent: event => window?.webContents.send("app:event", event),
     onResources: snapshot => window?.webContents.send("activity:resources", snapshot),
     onChanged: publishSessions,
@@ -117,7 +139,7 @@ function registerChatTheme(): void {
 }
 
 function registerIpc(): void {
-  const scopedChannels = ["dashboard:get", "rpa:standard", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "workspace:choose", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
+  const scopedChannels = ["dashboard:get", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "workspace:choose", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
     const { session, selection } = selectedSession(args[0]);
     return session.invoke(channel, [selection, ...args.slice(1)]);
@@ -313,6 +335,13 @@ if (ownsInstance) void app.whenReady().then(async () => {
   app.setPath("userData", userData);
   const workspace = realpathSync(PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? resolve(process.env.WWW_PROBE_WORKSPACE) : app.getPath("home"));
   projects = createProjectRegistry({ userData });
+  mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : join(WWW_ROOT,"data","projects.sqlite3");
+  if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase);
+  openMapStore(mapDatabase).close();
+  const refresh = () => { void refreshFtaMap().catch(error => console.warn("Node Map 갱신 실패", error)); };
+  refresh();
+  mapTimer = setInterval(refresh, 10000);
+  mapTimer.unref();
   ledger = createActivityLedger({ userData, processEpoch, onSnapshot: snapshot => { for (const session of sessions.list()) session.acceptResourceSnapshot(snapshot); } });
   let registrationError: string | null = null;
   if (PROBE_PATH && process.env.WWW_PROBE_WORKSPACE) await projects.register(workspace).catch((error: unknown) => { registrationError = String(error); console.warn("현재 프로젝트 등록 실패", error); });
@@ -325,6 +354,7 @@ app.on("before-quit", event => {
   event.preventDefault();
   if (stopping) return;
   stopping = true;
+  clearInterval(mapTimer);
   reportAbort.abort();
   let deadline: ReturnType<typeof setTimeout> | undefined;
   let expired = false;

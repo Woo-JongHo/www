@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+  "title"        : "FTA 원산지 코드 Node Map",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "ready",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-2",
+      "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-3",
+      "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "fta-local-node-map-133",
+    "requestHash": "5ec1bd0739dd195b123abcbf82dd009b1726595e23e06b544abeb39048c8aa09",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/node-map.ts",
+        "src/node-map-store.ts",
+        "src/node-map-view.tsx",
+        "src/node-map.css",
+        "src/rpa-standard.ts",
+        "src/preload.ts",
+        "src/main.ts",
+        "src/shared.ts",
+        "src/renderer.tsx",
+        "src/native-session.ts",
+        "src/index.html",
+        "build.ts",
+        "scripts/node-map.ts",
+        "test/node-map.test.ts",
+        "data/projects.sqlite3",
+        "src/architecture.generated.json",
+        "package.json"
+      ],
+      "mutationSurfaces": [],
+      "verifierCommands": [],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "5ec1bd0739dd195b123abcbf82dd009b1726595e23e06b544abeb39048c8aa09"
+    },
+    "inputs": [
+      "docs/specs/dashboard.md",
+      "src/native-session.ts",
+      "src/rpa-standard.ts",
+      "src/shared.ts"
+    ],
+    "nextAction": "build",
+    "verifications": [],
+    "reviews": []
+  }
+}

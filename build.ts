@@ -3,6 +3,7 @@
  * @implements RESP-TOOLING-BUNDLE
  */
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { dirname, join } from "node:path";
 import { writeArchitecture } from "./scripts/generate-architecture.ts";
 import { verifyMonitorBundle } from "./scripts/verification/chat007-inputs.ts";
@@ -42,6 +43,11 @@ copyFileSync(join(root, "src", "native-activity.css"), join(out, "native-activit
 copyFileSync(join(root, "src", "chat.css"), join(out, "chat.css"));
 copyFileSync(join(root, "src", "agent-overview.css"), join(out, "agent-overview.css"));
 copyFileSync(join(root, "src", "dashboard.css"), join(out, "dashboard.css"));
+const mapCatalog = new DatabaseSync(join(root,"data","projects.sqlite3"), {readOnly:true});
+try { mapCatalog.prepare("VACUUM INTO ?").run(join(out,"projects.sqlite3")); }
+finally { mapCatalog.close(); }
+copyFileSync(join(root, "src", "node-map.css"), join(out, "node-map.css"));
+copyFileSync(join(root, "src", "rpa-node-map-theme.css"), join(out, "rpa-node-map-theme.css"));
 copyFileSync(join(root, "src", "session-tabs.css"), join(out, "session-tabs.css"));
 copyFileSync(join(root, "src", "ecosystem.css"), join(out, "ecosystem.css"));
 const policyDirectory = join(out, "agents", "www");

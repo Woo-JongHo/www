@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-03f42937-4e66-4ee2-8fae-7927c29c3262",
+  "title"        : "대화 탭 프로젝트 그룹",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "ready",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "WOO에는 www, RPA에는 등록한 FTA가 나타나고 실제 로컬 프로젝트 대화로 이동한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-2",
+      "description": "열린 탭의 전환·닫기 및 키보드 이동을 유지한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "chat-project-tab-groups-woo-rpa",
+    "requestHash": "e59964fe5349eb77a5fa9cc1e65853c38e1311f6c1c585042d5ea34013848363",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/renderer.tsx",
+        "src/session-tabs.tsx",
+        "src/session-tabs.css",
+        "src/shared.ts",
+        "src/native-session.ts",
+        "src/architecture.generated.json",
+        "test/session-tabs.test.ts"
+      ],
+      "mutationSurfaces": [],
+      "verifierCommands": [],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "e59964fe5349eb77a5fa9cc1e65853c38e1311f6c1c585042d5ea34013848363"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "src/native-session.ts",
+      "src/projects.ts",
+      "src/renderer.tsx",
+      "src/session-tabs.tsx"
+    ],
+    "nextAction": "build",
+    "verifications": [],
+    "reviews": []
+  }
+}

@@ -30,3 +30,15 @@ test("마지막 탭은 닫을 수 없고 방향키는 목록 끝에서 순환한
   expect(sessionTabDestination("Enter", 1, 3)).toBeNull();
   expect(sessionTabDestination("ArrowLeft", 0, 0)).toBeNull();
 });
+
+test("WOO와 RPA 아래에 등록 프로젝트와 해당 세션을 표시한다", () => {
+  const www = tab("woo-tab", { workspace: { ...workspace, isWww: true } });
+  const fta = tab("fta-tab");
+  const html = renderToStaticMarkup(createElement(SessionTabs, {
+    tabs: [fta, www], activeId: fta.id, creating: false,
+    projects: [{ workspaceKey: workspace.workspaceKey, name: "FTA원산지", path: workspace.path, favorite: false }],
+    onSelect() {}, onCreate() {}, onClose() {}, onOpenProject() {},
+  }));
+  expect(html).toMatch(/aria-label="WOO".*?>www<.*?id="session-tab-woo-tab".*?aria-label="RPA".*?>FTA원산지<.*?id="session-tab-fta-tab"/);
+  expect(html).not.toContain('aria-label="현재 폴더"');
+});

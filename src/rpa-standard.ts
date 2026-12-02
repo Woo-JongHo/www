@@ -70,7 +70,7 @@ async function read(root: string, relative: string) {
 }
 
 function json(data: Buffer): unknown { return JSON.parse(data.toString("utf8").replace(/^\uFEFF/, "")); }
-function yaml(data: Buffer): unknown {
+export function parseRpaYaml(data: Buffer): unknown {
   const document = parseDocument(data.toString("utf8"), { uniqueKeys: true, strict: true });
   if (document.errors.length) throw new Error("YAML 형식 오류");
   return document.toJS({ maxAliasCount: 0 });
@@ -86,7 +86,7 @@ function list(value: unknown, limit: number): unknown[] {
   return value;
 }
 
-function parseMap(value: unknown, projectId: string) {
+export function parseMap(value: unknown, projectId: string) {
   if (!record(value) || value.project !== projectId) throw new Error("프로젝트 지도 불일치");
   const seen = new Set<string>();
   function id(value: unknown, pattern: RegExp, prefix = "") {
@@ -118,7 +118,7 @@ async function readCases(root: string, path: unknown, project: string, units: Se
   if (path === undefined) return [];
   const file = await read(root, text(path));
   if (!file) return [];
-  const value = yaml(file);
+  const value = parseRpaYaml(file);
   if (!record(value) || value.schemaVersion !== 1 || !Array.isArray(value.cases) || value.cases.length > 5000) throw new Error("Case 형식 오류");
   const seen = new Set<string>();
   return value.cases.map(item => {
@@ -204,7 +204,7 @@ export async function readRpaStandard(root: string): Promise<RpaStandardSnapshot
   if (!/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(projectId)) throw new Error("프로젝트 ID 형식 오류");
   const map = await read(root, text(profile.map));
   if (!map) throw new Error("RPA 지도가 없습니다.");
-  const processes = parseMap(yaml(map), projectId);
+  const processes = parseMap(parseRpaYaml(map), projectId);
   const units = new Set(processes.flatMap(process => process.tasks.flatMap(task => task.units.map(unit => unit.id))));
   const [core, run, cases] = await Promise.all([
     readCore(root).catch(() => ({ status: "invalid" as const, version: null, matched: 0, total: Object.keys(coreFiles).length, differences: [] })),

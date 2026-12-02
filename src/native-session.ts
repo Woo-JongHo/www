@@ -6,6 +6,7 @@
 import { spawn, execFileSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { JsonRpcClient, RpcClosedError, RpcResponseError, type RpcMessage } from "./rpc";
 import { createConversationService, type ConversationEvent } from "./conversations";
@@ -51,6 +52,7 @@ export interface NativeSessionOptions {
   openExternal(url: string): Promise<void>;
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
+  ftaNodeMap?(): Promise<import("./shared").FtaNodeMap>;
   registrationError?: string | null;
   workspaceMetadata?(workspace: string): { branch: string | null; changes: number };
 }
@@ -84,6 +86,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   const resourceLoads = new Map<string, Promise<ResourceScope>>();
   const collections = new Set<Promise<unknown>>();
   const resourceCollections = new Map<string, Promise<void>>();
+  const localHome = realpathSync(homedir());
   let workspace = options.workspace;
   let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
 
@@ -617,7 +620,7 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   function workspaceSnapshot(): WorkspaceSelection {
     const current = metadata?.path === workspace ? metadata : null;
-    return { ...selection(), name: basename(workspace), path: workspace, branch: current?.branch ?? null, changes: current?.changes ?? 0, hasRpaProfile: current?.hasRpaProfile ?? false };
+    return { ...selection(), isWww: workspace === options.wwwRoot, name: basename(workspace), path: workspace, branch: current?.branch ?? null, changes: current?.changes ?? 0, hasRpaProfile: current?.hasRpaProfile ?? false };
   }
   function workspaceInfo(): WorkspaceSelection {
     const hasRpaProfile = workspace !== options.wwwRoot && existsSync(join(workspace, "rpa-workspace.json"));
@@ -783,6 +786,13 @@ export function createNativeSession(options: NativeSessionOptions) {
     } finally { drainPreviousThread(transition); threadTransition = null; if (isCurrent(expected) || selectionEpoch === expected.selectionEpoch + 1) switchingConversation = false; }
   }
 
+  handle("rpa:node-map", async (_event, expected: unknown) => {
+    assertSelection(expected);
+    if (!options.ftaNodeMap) throw Error("FTA Node Map 저장소 연결이 없습니다.");
+    const result = await options.ftaNodeMap();
+    assertSelection(expected);
+    return result;
+  });
   handle("rpa:standard", async (_event, expected: unknown) => {
     assertSelection(expected);
     const root = workspace;
@@ -803,7 +813,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     assertSelection(expected);
     const approvedProjects = [
       { key: "www", name: "WWW", path: options.wwwRoot, kind: "www" as const },
-      ...registered.filter(project => project.path !== options.wwwRoot).map(project => ({ key: project.workspaceKey, name: project.name, path: project.path, kind: "rpa" as const })),
+      ...registered.filter(project => project.path !== localHome && project.path !== options.wwwRoot).map(project => ({ key: project.workspaceKey, name: project.name, path: project.path, kind: "rpa" as const })),
     ];
     const result = detail === undefined ? await readDashboard(approvedProjects)
       : await readDashboardWork(approvedProjects, (detail as { projectKey: string }).projectKey, (detail as { workId: string }).workId);
@@ -960,7 +970,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       projectRegistrationError = null;
     }
-    const result = await projects.list(); assertSelection(expected); return result;
+    const result = await projects.list(); assertSelection(expected);
+    return result.filter(project => project.path !== localHome).map(project => project.path === options.wwwRoot ? { ...project, isWww: true } : project);
   });
   handle("projects:favorite", async (_event, expected: unknown, key: unknown, favorite: unknown) => {
     assertSelection(expected);
