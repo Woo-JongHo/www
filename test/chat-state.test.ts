@@ -269,7 +269,7 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       const refreshConversations = () => {};
       const promptInput = { current: null };
       ${part("  const consumeEvents =", "\n  const listGeneration =")}
-      ${part("  const run = async () =>", "\n  const choose =")}
+      ${part("  const run = async () =>", "\n  const decide =")}
       globalThis.rendererSend = { run, consumeEvents, restoreFailedDraft, discardFailedDraft, select(value) { selectionRef.current = value; }, transcriptState };
     `;
     const renderer: {

@@ -2,6 +2,7 @@
  * @architecture arch.tooling.bundle
  * @implements RESP-TOOLING-BUNDLE
  */
+import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { dirname, join } from "node:path";
@@ -10,7 +11,12 @@ import { verifyMonitorBundle } from "./scripts/verification/chat007-inputs.ts";
 import { buildInfo, ovisNoticePath } from "./scripts/release.ts";
 const root = import.meta.dir    ;
 const out  = join(root, "dist") ;
-writeArchitecture(root);
+function checkCatalog(file: string) {
+  execFileSync("node", [join(root, "src", "www-map-cli.ts"), "check", file], { stdio: "inherit" });
+}
+const sourceCatalog = join(root, "data", "projects.sqlite3");
+writeArchitecture(root, true);
+checkCatalog(sourceCatalog);
 const info = buildInfo(root);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -43,9 +49,11 @@ copyFileSync(join(root, "src", "native-activity.css"), join(out, "native-activit
 copyFileSync(join(root, "src", "chat.css"), join(out, "chat.css"));
 copyFileSync(join(root, "src", "agent-overview.css"), join(out, "agent-overview.css"));
 copyFileSync(join(root, "src", "dashboard.css"), join(out, "dashboard.css"));
-const mapCatalog = new DatabaseSync(join(root,"data","projects.sqlite3"), {readOnly:true});
-try { mapCatalog.prepare("VACUUM INTO ?").run(join(out,"projects.sqlite3")); }
+const distributableCatalog = join(out, "projects.sqlite3")                       ;
+const mapCatalog           = new DatabaseSync(sourceCatalog, { readOnly: true }) ;
+try { mapCatalog.prepare("VACUUM INTO ?").run(distributableCatalog); }
 finally { mapCatalog.close(); }
+checkCatalog(distributableCatalog);
 copyFileSync(join(root, "src", "node-map.css"), join(out, "node-map.css"));
 copyFileSync(join(root, "src", "rpa-node-map-theme.css"), join(out, "rpa-node-map-theme.css"));
 copyFileSync(join(root, "src", "session-tabs.css"), join(out, "session-tabs.css"));

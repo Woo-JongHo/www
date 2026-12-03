@@ -31,14 +31,25 @@ test("마지막 탭은 닫을 수 없고 방향키는 목록 끝에서 순환한
   expect(sessionTabDestination("ArrowLeft", 0, 0)).toBeNull();
 });
 
-test("WOO와 RPA 아래에 등록 프로젝트와 해당 세션을 표시한다", () => {
-  const www = tab("woo-tab", { workspace: { ...workspace, isWww: true } });
-  const fta = tab("fta-tab");
+test("카탈로그 그룹과 표시명 순서를 보존하고 연결된 경로의 세션만 배치한다", () => {
+  const catalogRoot = { projectId: "catalog-root", groupId: "alpha", group: "개발 도구", name: "개발 환경", workspaceKey: "www-local", path: "/www", favorite: false };
+  const catalogTarget = { projectId: "catalog-target", groupId: "beta", group: "팀 프로젝트", name: "원산지 업무", workspaceKey: workspace.workspaceKey, path: workspace.path, favorite: true };
+  const unlinked = { ...catalogTarget, projectId: "catalog-unlinked", name: "통계", workspaceKey: "", path: "", favorite: false };
+  const rootTab = tab("root", { workspace: { ...workspace, workspaceKey: catalogRoot.workspaceKey } });
+  const targetTab = tab("target");
+  const oldTab = tab("old", { workspace: { ...workspace, workspaceKey: "old-local", name: "디스크 폴더" } });
   const html = renderToStaticMarkup(createElement(SessionTabs, {
-    tabs: [fta, www], activeId: fta.id, creating: false,
-    projects: [{ workspaceKey: workspace.workspaceKey, name: "FTA원산지", path: workspace.path, favorite: false }],
+    tabs: [targetTab, oldTab, rootTab], activeId: targetTab.id, creating: false,
+    projects: [catalogRoot, catalogTarget, unlinked],
     onSelect() {}, onCreate() {}, onClose() {}, onOpenProject() {},
   }));
-  expect(html).toMatch(/aria-label="WOO".*?>www<.*?id="session-tab-woo-tab".*?aria-label="RPA".*?>FTA원산지<.*?id="session-tab-fta-tab"/);
-  expect(html).not.toContain('aria-label="현재 폴더"');
+  expect(html).toMatch(/aria-label="개발 도구".*?>개발 환경<.*?id="session-tab-root".*?aria-label="팀 프로젝트".*?>원산지 업무<.*?id="session-tab-target".*?disabled="">통계<.*?id="session-tab-old"/);
+  expect(html).not.toContain("디스크 폴더");
+});
+
+test("빈 카탈로그에서는 프로젝트를 생성하지 않고 열린 대화 탭만 유지한다", () => {
+  const html = render([tab("기존 대화")], "기존 대화");
+  expect(html).toContain('role="tab"');
+  expect(html).not.toContain("tab-project-name");
+  expect(html).not.toContain('role="group"');
 });

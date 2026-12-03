@@ -2,19 +2,33 @@
 import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { developmentStatechart, statechartSnapshotState, workflowEvidenceState, workflowModelFor, readWorkflowReport, type WorkflowEvidence, type WorkflowReportDocument } from "../src/workflow-statechart";
+import { developmentStatechart, statechartSnapshotState, workflowEvidenceState, workflowModelFor, readWorkflowReport, type WorkflowStatechart, type WorkflowEvidence, type WorkflowReportDocument } from "../src/workflow-statechart";
 import { WorkflowStatechartView } from "../src/workflow-statechart-view";
 
 const base: WorkflowEvidence = { workId: "work-example", status: "verifying", canComplete: false, reasons: [], sourceDigest: "source-digest" };
-function render(options: { evidence?: WorkflowEvidence; empty?: boolean; stale?: boolean; report?: WorkflowReportDocument } = {}) {
-  return renderToStaticMarkup(createElement(WorkflowStatechartView, { model: options.empty ? null : developmentStatechart, snapshotState: options.stale ? "stale" : "unverified", modelDigest: "model-digest", sourceDigest: "source-digest", onClose() {}, onReadEvidence: async () => base, initialEvidence: options.evidence, onReadReport: async () => ({ document: null, repository: "fixture", warnings: [] }), initialReport: options.report }));
+function render(options: { evidence?: WorkflowEvidence; model?: WorkflowStatechart; empty?: boolean; stale?: boolean; report?: WorkflowReportDocument } = {}) {
+  return renderToStaticMarkup(createElement(WorkflowStatechartView, { model: options.empty ? null : options.model ?? developmentStatechart, snapshotState: options.stale ? "stale" : "unverified", modelDigest: "model-digest", sourceDigest: "source-digest", onClose() {}, onReadEvidence: async () => base, initialEvidence: options.evidence, onReadReport: async () => ({ document: null, repository: "fixture", warnings: [] }), initialReport: options.report }));
 }
 describe("상태도 근거의 표시 경계", () => {
   test("같은 책임 ID에서만 모델을 제공하고 없는 모델을 안내한다", () => {
-    expect(workflowModelFor("arch.development.records.state")).toBe(developmentStatechart);
-    expect(workflowModelFor("arch.chat")).toBeNull();
+    expect(workflowModelFor([developmentStatechart], "arch.development.records.state")).toBe(developmentStatechart);
+    expect(workflowModelFor([developmentStatechart], "arch.chat")).toBeNull();
     expect(render({ empty: true })).toContain("이 책임에는 상태 모델이 등록되지 않았습니다");
     expect(render({ empty: true })).toContain("원래 지도로 돌아가기");
+  });
+  test("SQLite에 저장된 구형 모델의 제목과 전이를 그대로 보여주고 식별 변경을 표시한다", () => {
+    const model = structuredClone(developmentStatechart);
+    model.title = "이전 버전의 저장된 상태도";
+    model.transitions[0]!.event = "저장된 구현 시작";
+    const snapshot = { statecharts: { models: [model], modelDigest: "model", sourceDigest: "source", sources: [{ file: "work.ts", digest: "abc" }] }, nodes: [{ file: "work.ts", digest: "abc" }] };
+    const stored = workflowModelFor(snapshot.statecharts.models, model.structureId);
+    expect(stored).toBe(model);
+    const html = render({ model: stored!, stale: statechartSnapshotState(snapshot, model.structureId).state === "stale" });
+    expect(html).toContain(model.title);
+    expect(html).toContain(model.transitions[0]!.event);
+    expect(html).toContain("오래된 모델·소스 식별");
+    expect(workflowModelFor([], model.structureId)).toBeNull();
+    expect(workflowModelFor([{ ...model, transitions: [{}] }], model.structureId)).toBeNull();
   });
   test("정상 정의·전이·근거·반례를 제공하며 실행 미확인을 통과로 표시하지 않는다", () => {
     const html = render();
@@ -61,6 +75,18 @@ describe("상태도 근거의 표시 경계", () => {
     expect(html).toContain('sandbox=""');
     expect(html).toContain('referrerPolicy="no-referrer"');
     expect(html).toContain("attempt-1 · injected · linux fixture");
+  });
+  test("SQLite에서 객체 키 순서가 바뀌어도 같은 모델이며 상태 순서와 전이 내용은 그대로 검사한다", () => {
+    const model = structuredClone(developmentStatechart);
+    model.states = model.states.map(({ id, title }) => ({ title, id }));
+    const stored = Object.fromEntries(Object.entries(model).reverse());
+    const snapshot = { statecharts: { models: [stored], modelDigest: "model", sourceDigest: "source", sources: [{ file: "work.ts", digest: "abc" }] }, nodes: [{ file: "work.ts", digest: "abc" }] };
+    expect(statechartSnapshotState(snapshot).state).toBe("unverified");
+    model.states.reverse();
+    expect(statechartSnapshotState(snapshot).state).toBe("stale");
+    model.states.reverse();
+    model.transitions[0]!.to = "work.done";
+    expect(statechartSnapshotState(snapshot).state).toBe("stale");
   });
   test("생성 검사 자료가 없거나 모델·소스가 달라지면 현행 결과로 승격하지 않는다", () => {
     expect(statechartSnapshotState({}).state).toBe("missing");

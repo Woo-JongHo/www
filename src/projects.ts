@@ -11,7 +11,7 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 const BYTE_BUDGET = 256 * 1024;
 
-type Project = { workspaceKey: string; name: string; path: string; favorite: boolean };
+type Project = { workspaceKey: string; name: string; path: string; favorite: boolean; projectId?: string };
 type Entry = Project & { lastOpened: number };
 type Body = { schemaVersion: 1; scope: string; projects: Entry[] };
 
@@ -57,7 +57,8 @@ function parse(bytes: Buffer, scope: string): Body {
   const orders = new Set<number>();
   const projects: Entry[] = [];
   for (const row of value.projects) {
-    if (!record(row) || !fields(row, ["workspaceKey", "name", "path", "favorite", "lastOpened"])
+    if (!record(row) || !fields(row, ["workspaceKey", "name", "path", "favorite", "lastOpened", ...(Object.hasOwn(row,"projectId") ? ["projectId"] : [])])
+      || (Object.hasOwn(row,"projectId") && !text(row.projectId, 1024, 4096))
       || !validPath(row.path) || !text(row.name, 255, 1024) || row.name !== basename(row.path)
       || typeof row.workspaceKey !== "string" || row.workspaceKey !== hash(row.path)
       || typeof row.favorite !== "boolean" || typeof row.lastOpened !== "number"
@@ -65,7 +66,7 @@ function parse(bytes: Buffer, scope: string): Body {
       || keys.has(row.workspaceKey) || orders.has(row.lastOpened)) throw new Error("프로젝트 항목 schema 오류");
     keys.add(row.workspaceKey);
     orders.add(row.lastOpened);
-    projects.push({ workspaceKey: row.workspaceKey, name: row.name, path: row.path, favorite: row.favorite, lastOpened: row.lastOpened });
+    projects.push({ workspaceKey: row.workspaceKey, name: row.name, path: row.path, favorite: row.favorite, lastOpened: row.lastOpened, ...(typeof row.projectId === "string" ? { projectId: row.projectId } : {}) });
   }
   const body: Body = { schemaVersion: 1, scope, projects };
   if (value.checksum !== hash(JSON.stringify(body))) throw new Error("프로젝트 인덱스 checksum 불일치");
@@ -109,7 +110,7 @@ async function syncDirectory(handle: fs.FileHandle): Promise<void> {
 }
 
 function project(row: Entry): Project {
-  return { workspaceKey: row.workspaceKey, name: row.name, path: row.path, favorite: row.favorite };
+  return { workspaceKey: row.workspaceKey, name: row.name, path: row.path, favorite: row.favorite, ...(row.projectId ? { projectId: row.projectId } : {}) };
 }
 
 export function createProjectRegistry(options: { userData: string; io?: ProjectRegistryIO }) {
@@ -206,9 +207,10 @@ export function createProjectRegistry(options: { userData: string; io?: ProjectR
         return body.projects.sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.lastOpened - a.lastOpened).map(project);
       });
     },
-    register(workspacePath: string): Promise<Project> {
+    register(workspacePath: string, projectId?: string): Promise<Project> {
       return enqueue(async () => {
         if (!text(workspacePath, 8192, 16384)) throw new Error("유효하지 않은 프로젝트 경로");
+        if (projectId !== undefined && !text(projectId, 1024, 4096)) throw new Error("프로젝트 ID가 올바르지 않습니다.");
         const path = await fs.realpath(workspacePath);
         const name = basename(path);
         if (!validPath(path) || !text(name, 255, 1024) || !(await fs.stat(path)).isDirectory()) throw new Error("접근 가능한 프로젝트 directory 필요");
@@ -218,8 +220,10 @@ export function createProjectRegistry(options: { userData: string; io?: ProjectR
         const previous = body.projects.find((row) => row.workspaceKey === workspaceKey);
         const lastOpened = body.projects.reduce((maximum, row) => Math.max(maximum, row.lastOpened), 0) + 1;
         if (!Number.isSafeInteger(lastOpened)) throw new Error("프로젝트 최근 순번 한도 초과");
-        const row: Entry = { workspaceKey, name, path, favorite: previous?.favorite ?? false, lastOpened };
-        body.projects = body.projects.filter((entry) => entry.workspaceKey !== workspaceKey);
+        if (previous?.projectId && projectId && projectId !== previous.projectId) throw new Error("이 폴더는 다른 프로젝트에 연결되어 있습니다.");
+        const id = projectId ?? previous?.projectId;
+        const row: Entry = { workspaceKey, name, path, favorite: previous?.favorite ?? false, lastOpened, ...(id ? { projectId: id } : {}) };
+        body.projects = body.projects.filter((entry) => entry.workspaceKey !== workspaceKey && (!id || entry.projectId !== id));
         body.projects.push(row);
         await write(body);
         return project(row);

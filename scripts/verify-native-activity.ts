@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 실제 Electron과 합성 subprocess의 활동 표시 연결을 검사한다. 실제 모델·계정 검증은 아니다.
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:net";
@@ -425,6 +426,7 @@ try {
     WWW_PROBE_ACTIVITY  : "1"
   };
   for (const key of ["ELECTRON_RUN_AS_NODE", "WWW_NATIVE_PROBE", "WWW_PROBE_REPORTS", "WWW_PROBE_NATIVE_REPORTS", "WWW_PROBE_REPORT_JUDGE_BIN", "WWW_PROBE_DEVELOPMENT_WORK_ID", "WWW_PROBE_EXPECT_DEVELOPMENT_COMPLETE"]) delete env[key];
+  await seedProbeProjects(root, path.join(directory, "profile"), [fixture]);
   await run("electron", binary, [root, `--user-data-dir=${path.join(directory, "profile")}`], env);
   const result: unknown = JSON.parse(await fs.readFile(reportPath, "utf8"));
   if (!object(result)) throw new Error("Electron probe 객체가 없습니다.");

@@ -31,23 +31,28 @@ export function sessionTabDestination(key: string, index: number, count: number,
   return null;
 }
 
-export function SessionTabs({ tabs, activeId, onSelect, onCreate, onClose, creating, canCreate = true, error, canClose, projects = [], selectionBlocked = false, onOpenProject, orientation = "horizontal" }: SessionTabsProps) {
-  const entries = new Map<string, { key: string; label: string; group: string; sessions: NativeSessionSummary[] }>();
-  entries.set("www", { key: "www", label: "www", group: "WOO", sessions: [] });
+export function groupCatalogProjects(projects: readonly ProjectInfo[]) {
+  const groups = new Map<string, { id: string; label: string; projects: ProjectInfo[] }>();
   for (const project of projects) {
-    entries.set(project.workspaceKey, { key: project.workspaceKey, label: project.name, group: "RPA", sessions: [] });
+    const existing = groups.get(project.groupId);
+    if (existing) existing.projects.push(project);
+    else groups.set(project.groupId, { id: project.groupId, label: project.group, projects: [project] });
   }
-  const unassigned: NativeSessionSummary[] = [];
+  return [...groups.values()];
+}
+
+export function SessionTabs({ tabs, activeId, onSelect, onCreate, onClose, creating, canCreate = true, error, canClose, projects = [], selectionBlocked = false, onOpenProject, orientation = "horizontal" }: SessionTabsProps) {
+  const groups = groupCatalogProjects(projects);
+  const sessions = new Map<string, NativeSessionSummary[]>();
   for (const tab of tabs) {
-    const key = tab.workspace.isWww ? "www" : tab.workspace.workspaceKey;
-    const entry = entries.get(key);
-    if (entry) entry.sessions.push(tab);
-    else unassigned.push(tab);
+    const key = tab.workspace.workspaceKey;
+    const existing = sessions.get(key);
+    if (existing) existing.push(tab);
+    else sessions.set(key, [tab]);
   }
-  const groups = ["WOO", "RPA"].map(label => ({
-    label, projects: [...entries.values()].filter(entry => entry.group === label),
-  }));
-  const orderedTabs = [...groups.flatMap(group => group.projects.flatMap(project => project.sessions)), ...unassigned];
+  const connected = new Set(projects.filter(project => project.workspaceKey).map(project => project.workspaceKey));
+  const unassigned = tabs.filter(tab => !connected.has(tab.workspace.workspaceKey));
+  const orderedTabs = [...groups.flatMap(group => group.projects.flatMap(project => sessions.get(project.workspaceKey) ?? [])), ...unassigned];
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const destination = sessionTabDestination(event.key, index, tabs.length, orientation);
     if (destination === null) return;
@@ -71,13 +76,17 @@ export function SessionTabs({ tabs, activeId, onSelect, onCreate, onClose, creat
   }
   return <div className="session-tabs-bar">
     <div className="session-tabs-list" role="tablist" aria-label="Codex 대화 탭" aria-orientation={orientation}>
-      {groups.map(group => <div key={group.label} className="tab-project-group" role="group" aria-label={group.label}>
+      {groups.map(group => <div key={group.id} className="tab-project-group" role="group" aria-label={group.label}>
         <strong className="tab-group-label">{group.label}</strong>
-        {group.projects.map(project => <div key={project.key} className="tab-project">
-          <button type="button" className="tab-project-name" disabled={!onOpenProject || (selectionBlocked && !project.sessions.some(tab => tab.id === activeId))}
-            onClick={() => onOpenProject?.(project.key)}>{project.label}</button>
-          {project.sessions.map(renderTab)}
-        </div>)}
+        {group.projects.map(project => {
+          const projectTabs = sessions.get(project.workspaceKey) ?? [];
+          const current = projectTabs.some(tab => tab.id === activeId);
+          return <div key={project.projectId} data-project-id={project.projectId} className="tab-project">
+            <button type="button" className="tab-project-name" disabled={!project.path || !onOpenProject || (selectionBlocked && !current)}
+              onClick={() => onOpenProject?.(project.projectId)}>{project.name}</button>
+            {projectTabs.map(renderTab)}
+          </div>;
+        })}
       </div>)}
       {unassigned.map(renderTab)}
     </div>

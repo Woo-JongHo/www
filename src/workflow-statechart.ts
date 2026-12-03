@@ -24,20 +24,50 @@ export const workflowEvidenceLabels: Record<WorkflowEvidenceState, string> = {
   missing: "실행 근거 없음", unverified: "검증 미실행 또는 수용 미충족", failed: "검증 실패", stale: "오래된 검증", current: "현재 업무 완료 허용",
 };
 function object(value: unknown): value is Record<string, unknown> { return !!value && typeof value === "object" && !Array.isArray(value); }
+function sameJsonValue(left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  if (Array.isArray(left)) {
+    return Array.isArray(right) && left.length === right.length && left.every((item, index) => sameJsonValue(item, right[index]));
+  }
+  if (!object(left) || !object(right)) return false;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && sameJsonValue(left[key], right[key]));
+}
+
 /** 번들의 식별 대조이며 선택 저장소의 실시간 소스 검사나 행동 검증 결과가 아니다. */
-export function statechartSnapshotState(snapshot: unknown): { state: "missing" | "stale" | "unverified"; modelDigest: string | null; sourceDigest: string | null } {
+export function statechartSnapshotState(snapshot: unknown, structureId = definition.structureId): { state: "missing" | "stale" | "unverified"; modelDigest: string | null; sourceDigest: string | null } {
   if (!object(snapshot) || !object(snapshot.statecharts)) return { state: "missing", modelDigest: null, sourceDigest: null };
   const data = snapshot.statecharts;
   const modelDigest = typeof data.modelDigest === "string" ? data.modelDigest : null;
   const sourceDigest = typeof data.sourceDigest === "string" ? data.sourceDigest : null;
-  const matchingModel = Array.isArray(data.models) && data.models.some(model => JSON.stringify(model) === JSON.stringify(definition));
+  const matchingModel = sameJsonValue(workflowModelFor(data.models, structureId), definition);
   const sources = data.sources;
   const nodes = snapshot.nodes;
   const matchingSources = Array.isArray(sources) && sources.length > 0 && Array.isArray(nodes) && sources.every(source => object(source) && (String(source.file).startsWith("test/") || nodes.some(node => object(node) && node.file === source.file && node.digest === source.digest)));
   return { state: matchingModel && matchingSources && modelDigest && sourceDigest ? "unverified" : "stale", modelDigest, sourceDigest };
 }
-export function workflowModelFor(structureId: string): WorkflowStatechart | null {
-  return structureId === definition.structureId ? definition : null;
+function hasTextFields(value: unknown, fields: string[]): value is Record<string, unknown> {
+  return object(value) && fields.every(key => typeof value[key] === "string");
+}
+function listOf(value: unknown, check: (entry: unknown) => boolean): boolean {
+  return Array.isArray(value) && value.every(check);
+}
+function isReference(value: unknown): boolean { return hasTextFields(value, ["file", "symbol"]); }
+function isText(value: unknown): boolean { return typeof value === "string"; }
+
+function isWorkflowStatechart(value: unknown): value is WorkflowStatechart {
+  return hasTextFields(value, ["id", "structureId", "title", "initial"]) && value.schemaVersion === 1
+    && listOf(value.states, state => hasTextFields(state, ["id", "title"]))
+    && listOf(value.rules, rule => hasTextFields(rule, ["id", "description"]))
+    && listOf(value.transitions, item => hasTextFields(item, ["id", "from", "to", "event", "effect"])
+      && listOf(item.guards, isText) && listOf(item.code, isReference) && listOf(item.tests, isReference))
+    && listOf(value.counterexamples, item => hasTextFields(item, ["id", "rejectedBy"])
+      && listOf(item.events, isText) && isReference(item.test));
+}
+export function workflowModelFor(models: unknown, structureId: string): WorkflowStatechart | null {
+  if (!Array.isArray(models)) return null;
+  const candidate: unknown = models.find(model => object(model) && model.structureId === structureId);
+  return isWorkflowStatechart(candidate) ? candidate : null;
 }
 
 export interface WorkflowReportDocument {

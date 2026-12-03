@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 실제 Electron과 IPC 응답을 사용하고 컴포넌트에 전달하는 순서만 제어한다.
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { execFileSync, spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
 import { createServer } from "node:net";
@@ -19,6 +20,7 @@ for (const [index, id] of ids.entries()) {
   await fs.mkdir(folder, { recursive: true });
   await fs.writeFile(path.join(folder, "work.json"), JSON.stringify({ schemaVersion: 1, id, title: `경합 ${index}`, status: "in_progress", blockedReason: null, areas: ["ui"], owner: "ui", criteria: [{ id: "AC-1", description: `기준 ${index}`, required: true, result: "unverified" }] }));
 }
+await seedProbeProjects(root, profile, [workspace]);
 const entry = path.join(evidence, "race-entry.tsx");
 const bundle = path.join(evidence, "race-bundle.js");
 await fs.writeFile(entry, `import React, { useState } from 'react';

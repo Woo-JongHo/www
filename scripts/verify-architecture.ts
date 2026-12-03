@@ -3,6 +3,7 @@ import { promises as fs } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
 import { writeArchitecture } from "./generate-architecture.ts";
 
 type Data = Record<string, unknown>;
@@ -10,7 +11,9 @@ function isObject(value: unknown): value is Data { return value !== null && type
 function object(value: unknown): Data { return isObject(value) ? value : {}; }
 
 const root                         = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")        ;
-const directory                    = await fs.mkdtemp(path.join(root, ".www/evidence/architecture-"))        ;
+const evidence                     = path.join(root, ".www/evidence")                                       ;
+await fs.mkdir(evidence, { recursive: true });
+const directory                    = await fs.mkdtemp(path.join(evidence, "architecture-"))                  ;
 const checks : string[]            = []                                                                      ;
 const pause                        = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) ;
 let child    : ChildProcess | null = null                                                                    ;
@@ -28,13 +31,25 @@ async function freePort(): Promise<number> {
 try {
   const snapshot = writeArchitecture(root, true);
   checks.push(`현재 소스 snapshot 일치: ${snapshot.digest}`);
+  const profile = path.join(directory, "profile");
+  await fs.mkdir(profile);
+  const profileDatabase = path.join(profile, "projects.sqlite3");
+  await fs.copyFile(path.join(root, "dist/projects.sqlite3"), profileDatabase);
+  const ftaProfile = new DatabaseSync(profileDatabase);
+  const localFta = "probe-user-fta";
+  try {
+    ftaProfile.exec("DELETE FROM node_map_current WHERE project_id='www'");
+    const changed = ftaProfile.prepare(`UPDATE node_map_snapshots SET digest=? WHERE project_id='fta-origin'
+      AND id=(SELECT snapshot_id FROM node_map_current WHERE project_id='fta-origin')`).run(localFta);
+    if (changed.changes !== 1) throw Error("프로필 검증용 FTA 지도를 준비할 수 없습니다.");
+  } finally { ftaProfile.close(); }
   const port = await freePort()   ;
   const env  = { ...process.env } ;
   for (const key of ["ELECTRON_RUN_AS_NODE", "WWW_PROBE_ACTIVITY", "WWW_PROBE_REPORTS", "WWW_PROBE_NATIVE_REPORTS", "WWW_PROBE_DEVELOPMENT_WORK_ID"]) delete env[key];
   const binary = process.platform === "darwin" ? path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron") : path.join(root, "node_modules/electron/dist", process.platform === "win32" ? "electron.exe" : "electron") ;
   const output = await fs.open(path.join(directory, "electron.log"), "w")                                                                                                                                                                       ;
   try {
-    child = spawn(binary, [root, `--remote-debugging-port=${port}`, `--user-data-dir=${path.join(directory, "profile")}`], {
+    child = spawn(binary, [root, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], {
       cwd: root, stdio: ["ignore", output.fd, output.fd],
       env: { ...env, WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: root, WWW_CODEX_BIN: path.join(root, "test/fixtures/sessions-app-server.ts"), WWW_SESSION_FIXTURE_DIR: directory },
     });
@@ -138,11 +153,17 @@ try {
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     const rootId       = snapshot.structure.rootId                                                                                        ;
     const rootChildren = snapshot.structure.nodes.filter((entry) => entry.parent === rootId).map((entry) => entry.id).sort()              ;
-    const current      = (id: string) => `document.querySelector('.blueprint-work').dataset.currentId===${JSON.stringify(id)}`            ;
+    const current      = (id: string) => `document.querySelector('.blueprint-work')?.dataset.currentId===${JSON.stringify(id)}`            ;
     const selected     = (id: string) => `document.querySelector('.blueprint-detail').dataset.selectedId===${JSON.stringify(id)}`         ;
     const nodeSelector = (id: string) => `[data-node-id="${id}"]`                                                                         ;
     const focus        = async (id: string) => { await evaluate(`document.querySelector(${JSON.stringify(nodeSelector(id))}).focus()`); } ;
     await assert(current(rootId), '최초 arch.www 경로');
+    const stored = object(await evaluate("(async () => { const map = await window.www.wwwNodeMap(); return { digest: map.digest, root: map.structure.rootId, childCount: map.structure.nodes.filter(node => node.parent === map.structure.rootId).length }; })()"));
+    if (stored.digest !== snapshot.digest || stored.root !== rootId || stored.childCount !== rootChildren.length) throw Error("SQLite에서 읽은 WWW 지도와 빌드 입력이 다릅니다.");
+    checks.push("현재 FTA만 연결된 프로필에서 Electron preload를 거쳐 번들의 WWW 지도 루트와 자식 수, digest 조회");
+    const fta = object(await evaluate("(async () => { const map = await window.www.ftaNodeMap(await window.www.workspace()); return { digest: map.fingerprint, count: map.nodes.length }; })()"));
+    if (fta.digest !== localFta || typeof fta.count !== "number" || fta.count < 1) throw Error("이전 프로필의 FTA 지도가 보존되지 않았습니다.");
+    checks.push("WWW 번들을 사용하는 동안 기존 프로필에만 있는 FTA 지도 조회");
     await assert("document.querySelector('.blueprint-detail').hidden && document.querySelector('.sidebar').getBoundingClientRect().width===64", '기본 지도는 64px rail과 접힌 상세로 시작');
     await assert("document.querySelector('.blueprint-viewport').clientWidth>=innerWidth*.9 && document.querySelector('.blueprint-viewport').clientHeight>=document.querySelector('.blueprint-work').clientHeight*.6", '중앙 지도가 가로 90%·main 높이 60% 이상 차지');
     await assert("getComputedStyle(document.querySelector('.sidebar>.agents')).display==='none'", '지도에서 프로젝트·대화 목록 기본 접힘');
@@ -172,7 +193,7 @@ try {
     await assert(`JSON.stringify([...document.querySelectorAll('.blueprint-node')].map(n=>n.dataset.nodeId).sort())===${JSON.stringify(JSON.stringify(rootChildren))}`, '처음은 정본 root의 직계 자식만 표시');
     await assert(`document.querySelector('.blueprint-parent').dataset.nodeId===${JSON.stringify(rootId)} && document.querySelectorAll('.blueprint-hierarchy').length===${rootChildren.length}`, '정본 부모와 각 직계 책임의 계층 연결 표시');
     await assert("[...document.querySelectorAll('.blueprint-hierarchy title')].every(node=>node.textContent.includes('계층') && node.textContent.includes('실행 순서 아님'))", '계층 관계를 실행 추적으로 위장하지 않음');
-    await assert(`document.querySelector('.blueprint-summary>code').title===${JSON.stringify(snapshot.digest)}`, '실제 Electron 번들이 현재 snapshot digest 수용');
+    await assert(`document.querySelector('.blueprint-summary>code').title===${JSON.stringify(snapshot.digest)}`, '구조 지도 화면이 SQLite에서 조회한 빌드 digest 표시');
     const readable = "[...document.querySelectorAll('.blueprint-node text')].every(t=>{const r=t.getBoundingClientRect();const v=document.querySelector('.blueprint-viewport').getBoundingClientRect();return r.left>=v.left && r.right<=v.right && r.width>0 && r.height>=11})" ;
     const overview = "document.querySelectorAll('.blueprint-node').length===6 && [...document.querySelectorAll('.blueprint-node rect')].every(n=>{const r=n.getBBox();return r.width===360 && r.height===112})"                                                                  ;
     await assert(overview, '1440×900 root 6개가 같은 360×112 규격으로 표시');

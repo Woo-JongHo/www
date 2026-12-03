@@ -7,6 +7,8 @@ import { createActivityLedger } from "../../src/activity-ledger";
 import { createNativeSession } from "../../src/native-session";
 import { createSessionRegistry } from "../../src/session-registry";
 import { createProjectRegistry, type ProjectRegistryIO } from "../../src/projects";
+import { createCatalogProjects } from "../../src/project-catalog";
+import { openMapStore } from "../../src/node-map-store";
 import { createNativeReportHarness } from "../../src/native-reports";
 import { judgeNativeReport } from "../../src/report-judge";
 import type { NativeSessionSummary, ResourceSnapshot, ScopedAppEvent, SelectionRef } from "../../src/shared";
@@ -32,8 +34,15 @@ export async function setup(hooks: { beforeUpsert?: () => Promise<void>; project
   let publishedSummaries: NativeSessionSummary[] = [];
   const interruptSnapshots: NativeSessionSummary[] = [];
   const processEpoch = randomUUID();
-  const projects = createProjectRegistry({ userData, io: hooks.projectIO });
-  await Promise.all([projects.register(first), projects.register(second)]);
+  const database = join(userData, "projects.sqlite3");
+  const store = openMapStore(database);
+  try {
+    store.exec(`INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES
+      ('second','rpa','연결된 로컬 프로젝트',2), ('unconnected','rpa','연결할 프로젝트',3)`);
+  } finally { store.close(); }
+  const local = createProjectRegistry({ userData, io: hooks.projectIO });
+  await local.register(second, "second");
+  const projects = createCatalogProjects({ database, wwwRoot: first, local });
   const actualLedger = createActivityLedger({ userData, processEpoch, onSnapshot: snapshot => {
     for (const session of sessions.list()) session.acceptResourceSnapshot(snapshot);
   } });
@@ -41,9 +50,9 @@ export async function setup(hooks: { beforeUpsert?: () => Promise<void>; project
   const reports = createNativeReportHarness({ judge: input => judgeNativeReport(input) });
   let directory: string | null = null;
   let changes = 0;
-  function add(id: string, workspace: string, workspaceMetadata?: (workspace: string) => { branch: string | null; changes: number }, registrationError?: string) {
+  function add(id: string, workspace: string, workspaceMetadata?: (workspace: string) => { branch: string | null; changes: number }) {
     const session = createNativeSession({
-      id, workspace, processEpoch, appVersion: "test", ledger, projects, workspaceMetadata, registrationError, wwwRoot: first, dist: root,
+      id, workspace, projectId: workspace === first ? "www" : workspace === second ? "second" : null, processEpoch, appVersion: "test", ledger, projects, workspaceMetadata, wwwRoot: first, dist: root,
       reports: { enabled: false }, reportHarness: () => reports, ownership: sessions, compactionTimeoutMs: hooks.compactionTimeoutMs,
       onEvent: event => {
         events.push(event);
@@ -65,7 +74,7 @@ export async function setup(hooks: { beforeUpsert?: () => Promise<void>; project
     await ledger.close();
     await rm(root, { recursive: true, force: true });
   }
-  return { root, first, second, add, close, sessions, events, resources, children, interruptSnapshots, latestSummaries: () => publishedSummaries, changes: () => changes, choose(path: string | null) { directory = path; } };
+  return { root, first, second, database, add, close, sessions, events, resources, children, interruptSnapshots, latestSummaries: () => publishedSummaries, changes: () => changes, choose(path: string | null) { directory = path; } };
 }
 export const selected = (session: Session): SelectionRef => session.workspaceInfo();
 export async function start(session: Session): Promise<string> {

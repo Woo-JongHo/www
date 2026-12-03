@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 실제 Electron·IPC·stdio 검증이며 Native는 합성 fixture다.
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
 import { createServer } from "node:net";
@@ -12,6 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const evidence = await fs.mkdtemp(path.join(root, ".www/evidence/sessions-ui-"));
 const workspace = path.join(evidence, "workspace");
 await fs.mkdir(workspace);
+await seedProbeProjects(root, path.join(evidence, "profile"), [workspace]);
 const checks: string[] = [];
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const server = createServer();
@@ -84,6 +86,9 @@ try {
   await wait(`window.www.listSessions().then(s=>s.find(x=>x.id===${JSON.stringify(a)})?.approvalCount===1)`, "A 승인과 실행 중");
   const firstSession = (await sessions()).find(item => item.id === a);
   const threadA = String(firstSession?.threadId);
+  await click(surface(a) + ' .turn-process details > summary');
+  const commandToggle = ' .command-card button[aria-expanded=false]';
+  await click(surface(a) + commandToggle);
   await pause(1800);
   await wait(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});return t.scrollHeight>t.clientHeight})()`, "A 읽기 위치를 확인할 스크롤 영역");
   await evaluate(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});t.scrollTop=0;t.dispatchEvent(new Event('scroll'))})()`);
@@ -127,16 +132,14 @@ try {
   if (misuse === "allowed" || !misuse.includes("다른 대화 탭")) throw Error("다른 탭 토큰 거부 실패: " + misuse);
   if ((await calls()).slice(callsBeforeToken.length).some(row => !row.method && row.id === 42)) throw Error("오용 토큰이 Native에 전달됐습니다.");
   checks.push("같은 requestId 42의 서로 다른 토큰과 교차 오용 거부");
-  for (const session of [a,b]) {
-    const toggle = surface(session) + ' .command-card button[aria-expanded=false]';
-    await wait(`Boolean(document.querySelector(${JSON.stringify(toggle)}))`, "세션별 명령 한 줄 요약");
-    await evaluate(`document.querySelector(${JSON.stringify(toggle)}).click()`);
-  }
+  await click(surface(b) + ' .turn-process details > summary');
+  await click(surface(b) + commandToggle);
   await wait(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')})?.textContent.includes('session-A-tick-') && document.querySelector(${JSON.stringify(surface(b) + ' .command-card pre')})?.textContent.includes('session-B-tick-')`, "양쪽 Native 출력 스트리밍");
   const before = String(await evaluate(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')}).textContent`));
   await pause(500);
   const after = String(await evaluate(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')}).textContent`));
   if (before === after) throw Error("백그라운드 A 출력이 진행되지 않았습니다.");
+  await evaluate(`document.querySelector(${JSON.stringify(tab(b))}).focus()`);
   await key("ArrowLeft");
   await wait(`${focusedTab(a)} && document.querySelector(${JSON.stringify(switcher)})?.open`, "대화 좌측 방향키가 모니터링 탭을 열고 사이드바 항목에 초점 이동");
   await key("ArrowDown");
@@ -191,7 +194,7 @@ try {
   await input(b, "");
   await evaluate(`(() => {
     const input = document.querySelector(${JSON.stringify(surface(b) + ' [data-testid="prompt-input"]')});
-    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j0f0AAAAASUVORK5CYII=";
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DA8J8BAAf/Af8Bf4mnAAAAAElFTkSuQmCC";
     const bytes = Uint8Array.from(atob(png), character => character.charCodeAt(0));
     const data = new DataTransfer();
     data.items.add(new File([bytes], "draft.png", { type: "image/png" }));
@@ -207,7 +210,7 @@ try {
   const previousThread = surface(b) + ` [data-thread-id="${threadB}"]:not(:disabled)`;
   await wait(`document.querySelector(${JSON.stringify(previousThread)})`, "이미지 초안이 있던 대화 선택 가능");
   await click(previousThread);
-  await wait(`${imageDraft}?.src.startsWith('data:image/png') && ${closeDraftTab}.disabled`, "첨부가 복원되고 탭 닫기 차단이 유지됨");
+  await wait(`${imageDraft}?.naturalWidth===2 && ${imageDraft}.src.startsWith('blob:') && ${closeDraftTab}.disabled`, "첨부가 복원되고 탭 닫기 차단이 유지됨");
   await click(surface(b) + ' [data-testid="chat-attachment"] button');
   await wait(`!${imageDraft} && !${closeDraftTab}.disabled`, "첨부 제거 뒤 탭 닫기 허용");
   await select(c);

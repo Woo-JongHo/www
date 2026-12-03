@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 // 실제 Electron 화면·CDP 입력·IPC를 검증한다. Native는 기존 합성 fixture다.
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
+import { createHash } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { execFileSync, spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
 import { createServer } from "node:net";
@@ -29,11 +32,41 @@ if (mode === "multiple") {
       await fs.writeFile(path.join(work, "verification.md"), "");
     }
   }
-  const modulePath = "../src/projects.ts";
-  const { createProjectRegistry } = await import(modulePath);
-  const registry = createProjectRegistry({ userData: profile });
-  await registry.register(workspace);
-  await registry.register(workspaceB);
+}
+// 과거 형식의 기기별 JSON에만 남은 폴더를 함께 둔다.
+await seedProbeProjects(root, profile, mode === "multiple" ? [workspace, workspaceB] : []);
+const legacyPath = path.join(evidence, "json-only-project");
+await fs.mkdir(legacyPath);
+const registryModule = "../src/projects.ts";
+const { createProjectRegistry } = await import(registryModule);
+await createProjectRegistry({ userData: await fs.realpath(profile) }).register(await fs.realpath(legacyPath));
+const databasePath = path.join(profile, "projects.sqlite3");
+const db = new DatabaseSync(databasePath, { readOnly: true });
+const catalog = db.prepare("SELECT project_id AS id, display_name AS name, group_id AS groupId FROM projects ORDER BY project_id").all();
+const ftaOrigin = db.prepare("SELECT repository_url FROM projects WHERE project_id = 'fta-origin'").get()?.repository_url;
+db.close();
+
+const files = ["main.js", "preload.js", "renderer.js", "projects.sqlite3"];
+const fingerprints = Object.fromEntries(await Promise.all(files.map(async name =>
+  [name, createHash("sha256").update(await fs.readFile(path.join(root, "dist", name))).digest("hex")])));
+const fixtureDatabase = createHash("sha256").update(await fs.readFile(databasePath)).digest("hex");
+const ftaCheckout = path.join(evidence, "local-fta-checkout");
+let entry = root;
+if (mode === "empty") {
+  if (typeof ftaOrigin !== "string") throw Error("FTA 검증용 저장소 주소를 찾지 못했습니다.");
+  await fs.mkdir(ftaCheckout);
+  execFileSync("git", ["init", "-q", ftaCheckout]);
+  execFileSync("git", ["-C", ftaCheckout, "remote", "add", "origin", ftaOrigin]);
+  // OS 파일 대화상자의 반환만 합성하고 같은 배포용 main, preload, renderer를 실행한다.
+  entry = path.join(evidence, "picker-probe.cjs");
+  await fs.writeFile(entry, `const { app, dialog } = require("electron");
+    app.setAppPath(${JSON.stringify(root)});
+    let calls = 0;
+    dialog.showOpenDialog = async (_window, options) => {
+      if (!options.title.endsWith(" 폴더 연결") || options.properties.join() !== "openDirectory") throw Error("예상과 다른 폴더 대화상자");
+      return ++calls === 1 ? { canceled: true, filePaths: [] } : { canceled: false, filePaths: [${JSON.stringify(ftaCheckout)}] };
+    };
+    require(${JSON.stringify(path.join(root, "dist/main.js"))});`);
 }
 const checks: string[] = [];
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -47,7 +80,7 @@ const stdout = await fs.open(path.join(evidence, "electron.stdout"), "w");
 const stderr = await fs.open(path.join(evidence, "electron.stderr"), "w");
 const env: NodeJS.ProcessEnv = { ...process.env, WWW_PROBE_PATH: path.join(evidence, "disabled.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: mode === "empty" ? root : workspace, WWW_CODEX_BIN: path.join(root, "test/fixtures/sessions-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0", WWW_SESSION_FIXTURE_DIR: evidence };
 delete env.ELECTRON_RUN_AS_NODE;
-const child = spawn(path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"), [root, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], { cwd: root, env, stdio: ["ignore", stdout.fd, stderr.fd] });
+const child = spawn(path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"), [entry, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], { cwd: root, env, stdio: ["ignore", stdout.fd, stderr.fd] });
 let socket: WebSocket | null = null;
 let evaluate: ((expression: string) => Promise<unknown>) | null = null;
 let failure: unknown = null;
@@ -76,7 +109,7 @@ try {
   const screenshot = async (name: string) => { const result = object(await command("Page.captureScreenshot", { format: "png" })); await fs.writeFile(path.join(evidence, name + ".png"), Buffer.from(String(result.data), "base64")); };
   const visible = (selector: string) => `(()=>{const n=document.querySelector(${JSON.stringify(selector)});return n instanceof HTMLElement && !n.closest('[hidden]') && n.getBoundingClientRect().width>0 && n.getBoundingClientRect().height>0})()`;
   const target = async (label: string, expectedPath: string) => {
-    await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.target-sidebar .srow.active .name')?.textContent===${JSON.stringify(path.basename(expectedPath))} && window.www.workspace().then(w=>w.path===${JSON.stringify(expectedPath)})`, `${label} 대상 대시보드와 화면 프로젝트명·선택 경로`);
+    await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.target-sidebar .srow.active .name')?.textContent===${JSON.stringify(expectedPath === root ? "www" : path.basename(expectedPath))} && window.www.workspace().then(w=>w.path===${JSON.stringify(expectedPath)})`, `${label} 대상 대시보드와 화면 프로젝트명·선택 경로`);
     await wait(`JSON.stringify(Array.from(document.querySelectorAll('.workspace-nav > button')).map(n=>n.dataset.testid))===${JSON.stringify(JSON.stringify(["dashboard-nav", "chat-nav", "ecosystem-nav", "reports-nav", "monitoring-nav"]))}`, `${label} 다섯 공통 메뉴 순서`);
     for (const [name, selector, panel] of [
       ["대시보드", "dashboard-nav", '[data-testid="target-dashboard"]'],
@@ -104,28 +137,60 @@ try {
     if (calls.length || fixtures.length) throw Error(`${label}: Native가 시작됐습니다: ${JSON.stringify({ calls, fixtures })}`);
     checks.push(label + " 실제 자손 fixture 프로세스 0·fixture 호출 0");
   };
-  await wait(`${visible('[data-testid="view-page"]')} && ${visible('[aria-label="RPA 프로젝트 추가"]')}`, "전체 보기와 RPA 추가 버튼 표시");
-  await wait("document.querySelector('[aria-label=\"RPA 프로젝트 추가\"]')?.disabled===false", "RPA 추가 버튼 활성");
+  await wait(visible('[data-testid="view-page"]'), "전체 대시보드 표시");
+  const expectedCatalog = JSON.stringify(catalog);
+  await wait(`JSON.stringify(Array.from(document.querySelectorAll('.home-project-row'), row => ({
+    id: row.dataset.projectId, name: row.querySelector('.home-project-entry').textContent,
+    groupId: row.closest('[data-group-id]').dataset.groupId
+  })).sort((a,b)=>a.id.localeCompare(b.id)))===${JSON.stringify(expectedCatalog)}`, "홈의 전체 ID·이름·그룹이 SQLite와 일치");
+  await wait("!document.querySelector('[aria-label=\"RPA 프로젝트 추가\"]') && typeof window.www.chooseWorkspace==='undefined'", "일반 폴더 등록 버튼·preload 진입점 제거");
+  await wait(`(async()=>{const s=await window.www.workspace();const list=await window.www.listProjects(s);
+    const board=await window.www.dashboard(s);
+    return JSON.stringify(list.map(x=>x.projectId).sort())===${JSON.stringify(JSON.stringify(catalog.map(r=>r.id)))}
+      && list.every(x=>x.path!==${JSON.stringify(legacyPath)})
+      && JSON.stringify(board.projects.map(x=>x.project.key).sort())===JSON.stringify(list.filter(x=>x.path).map(x=>x.projectId).sort())
+      && board.projects.every(x=>x.project.path!==${JSON.stringify(legacyPath)});})()`, "기기 JSON에만 남은 미등록 폴더를 목록·대시보드에서 제외");
+  await wait(`(async()=>{const s=await window.www.workspace(); const wrong=${JSON.stringify(legacyPath)};
+    for(const operation of ['switchProject','connectProject']) {
+      try { await window.www[operation](s,wrong); return false; } catch(error) { if(!String(error).includes('등록된 프로젝트가 없습니다'))return false; }
+    } return (await window.www.workspace()).path===s.path;})()`, "미등록 경로 전환·연결 IPC 거절 및 현재 선택 보존");
   if (mode === "empty") {
-    await wait("document.querySelector('.home-project-list')?.textContent.includes('등록된 RPA 프로젝트가 없습니다.') && document.querySelectorAll('.home-project-row').length===0 && document.querySelector('[data-testid=\"open-current-workspace\"]')?.disabled===false", "RPA 0개 빈 문구·행 0·별도 WWW");
+    await wait("document.querySelector('[data-project-id=fta-origin] .home-project-entry')?.disabled===true && document.querySelector('[data-project-id=fta-origin] [data-testid=connect-project]')?.disabled===false && document.querySelector('[data-project-id=www] .home-project-entry')?.disabled===false", "로컬 연결 전 FTA는 폴더 연결 가능, WWW는 열기 가능");
     await wait("document.querySelector('.dashboard-captured') && document.querySelectorAll('.dashboard-card').length>0", "RPA 0개 전체 WWW 보드 수집");
     await noNative("RPA 0개 전체 보드 조회");
+    await click('[data-testid="fta-map-saved"]');
+    await wait("Number(document.querySelector('[data-testid=fta-node-map]')?.shadowRoot?.querySelector('.map-count')?.textContent.match(/Unit (\\d+)/)?.[1])>0", "미연결 FTA 저장 지도에서 Unit 수 확인");
+    await screenshot("unlinked-fta-map");
+    await click('[data-testid="global-dashboard-nav"]');
+    await wait(visible('[data-testid="view-page"]'), "저장 지도에서 전체 대시보드 복귀");
     await screenshot("empty-view-page");
     await click('[data-testid="open-current-workspace"]');
     await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.dashboard-captured')`, "RPA 0개 WWW 대상 보드 조회");
     await noNative("RPA 0개 WWW 보드 조회");
     await screenshot("empty-www-dashboard");
+    await click('[data-testid="view-page-nav"]');
+    const connectFta = '[data-project-id="fta-origin"] [data-testid="connect-project"]';
+    await click(connectFta);
+    await wait(`document.querySelector(${JSON.stringify(connectFta)})?.disabled===false && window.www.workspace().then(w=>w.path===${JSON.stringify(root)})`, "폴더 선택 취소 후 현재 WWW 유지");
+    await click(connectFta);
+    await wait(`${visible('[data-testid="target-dashboard"]')} && window.www.workspace().then(w=>w.path===${JSON.stringify(ftaCheckout)})`, "등록 FTA의 폴더 연결 후 해당 체크아웃 선택");
+    await click('[data-testid="view-page-nav"]');
+    await wait("document.querySelector('[data-project-id=fta-origin] [data-testid=open-current-workspace]')?.disabled===false && !document.querySelector('[data-project-id=fta-origin] [data-testid=connect-project]')", "연결된 FTA 행에 열기 반영");
+    const persisted = await createProjectRegistry({ userData: await fs.realpath(profile) }).list();
+    if (!persisted.some((row: {projectId?: string; path: string}) => row.projectId === "fta-origin" && row.path === ftaCheckout)) throw Error("FTA 기기별 연결 저장 실패");
+    checks.push("프로필을 다시 읽어 FTA ID·체크아웃 연결 확인");
+    await screenshot("linked-fta");
   } else {
-    await wait("document.querySelectorAll('.home-project-row').length===2 && document.querySelector('[data-testid=\"open-current-workspace\"]')?.disabled===false && document.querySelector('.dashboard-captured')", "등록 RPA 두 개와 전체 보드 준비");
+    await wait("document.querySelectorAll('.home-project-row[data-project-id^=probe-]').length===2 && document.querySelector('[data-testid=\"open-current-workspace\"]')?.disabled===false && document.querySelector('.dashboard-captured')", "등록 RPA 두 개와 전체 보드 준비");
     await wait("document.querySelectorAll('.dashboard-coverage-item button').length===0 && document.querySelector('.dashboard-coverage')?.textContent.includes('수집 완료')", "중앙 수집 상태를 유지하고 프로젝트 열기 진입 버튼 제거");
     const cards = `Array.from(document.querySelectorAll('.dashboard-card')).map(n=>({project:n.querySelector('.dashboard-card-project').textContent,title:n.querySelector('strong').textContent}))`;
-    await wait(`(()=>{const x=${cards};return x.some(c=>c.project==='rpa-a'&&c.title==='RPA A 고유 카드')&&x.some(c=>c.project==='rpa-b'&&c.title==='RPA B 고유 카드')&&x.some(c=>c.project==='WWW')})()`, "전체 보드에 RPA A·B와 WWW 실제 카드");
+    await wait(`(()=>{const x=${cards};return x.some(c=>c.project==='rpa-a'&&c.title==='RPA A 고유 카드')&&x.some(c=>c.project==='rpa-b'&&c.title==='RPA B 고유 카드')&&x.some(c=>c.project==='www')})()`, "전체 보드에 RPA A·B와 WWW 실제 카드");
     const globalCards = await evalPage(cards);
     if (!Array.isArray(globalCards)) throw Error("전체 카드 집합 없음");
     const group = (name: string) => globalCards.map(object).filter(card => card.project === name).map(card => String(card.title)).sort();
     const cardsA = group("rpa-a");
     const cardsB = group("rpa-b");
-    const cardsWww = group("WWW");
+    const cardsWww = group("www");
     if (cardsA.length !== 1 || cardsB.length !== 1 || !cardsWww.length) throw Error("전체 보드 프로젝트별 fixture 집합 오류");
     if (!projectNavigationOnly) {
     const scopedCards = await evalPage("Array.from(document.querySelectorAll('.dashboard-card')).map(n=>({project:n.querySelector('.dashboard-card-project')?.textContent,key:n.dataset.projectKey,id:n.dataset.workId}))");
@@ -303,7 +368,7 @@ try {
     await wait(visible('[data-testid="view-page"]'), "WWW에서 전체 보기 복귀");
     await screenshot("view-page-return");
   }
-  const summary = { result: "passed", evidence, checks, mode, coverage: "실제 Electron·CDP 포인터·preload IPC, 합성 Native fixture. RPA 0개는 내부 WWW workspace 선택 상태다. 폴더 선택 OS 대화상자 성공·취소·실패와 실제 모델·Windows는 이 검사 범위 밖." };
+  const summary = { result: "passed", evidence, checks, mode, fingerprints, fixtureDatabase, catalog, coverage: "실제 Electron·CDP 포인터·preload IPC, 합성 Native fixture. 미연결 시나리오에서 OS 폴더 선택 결과만 합성했다. 실제 모델 및 Windows는 이 검사 범위 밖." };
   await fs.writeFile(path.join(evidence, "summary.json"), JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary));
 } catch (error) {

@@ -2,12 +2,11 @@
  * @architecture arch.blueprint.layout
  * @implements RESP-BLUEPRINT-LAYOUT
  */
-import snapshot from "./architecture.generated.json";
+import type { WwwMapSnapshot } from "./shared";
 
-export const architecture = snapshot;
-export type ArchitectureNode  = typeof snapshot.nodes[number]  ;
-export type ArchitectureEdge  = typeof snapshot.edges[number]  ;
-export type ArchitectureLayer = typeof snapshot.layers[number] ;
+export type ArchitectureNode  = WwwMapSnapshot["nodes"][number]  ;
+export type ArchitectureEdge  = WwwMapSnapshot["edges"][number]  ;
+export type ArchitectureLayer = WwwMapSnapshot["layers"][number] ;
 export interface PlacedNode {
   id    : string ;
   x     : number ;
@@ -16,18 +15,18 @@ export interface PlacedNode {
   height: number
 }
 
-export function architectureMatches(query: string, layer = "all"): ArchitectureNode[] {
+export function architectureMatches(architecture: WwwMapSnapshot, query: string, layer = "all"): ArchitectureNode[] {
   const needle = query.trim().toLocaleLowerCase("ko-KR");
   return architecture.nodes.filter((node) => (layer === "all" || node.layer === layer) && `${node.file} ${node.role} ${node.title}`.toLocaleLowerCase("ko-KR").includes(needle));
 }
 
-export function architectureConnections(id: string) {
+export function architectureConnections(architecture: WwwMapSnapshot, id: string) {
   return architecture.edges.filter((edge) => edge.from === id || edge.to === id).map((edge) => ({
     edge, outgoing: edge.from === id, node: architecture.nodes.find((node) => node.id === (edge.from === id ? edge.to : edge.from))!,
   }));
 }
 
-export function layerConnections() {
+export function layerConnections(architecture: WwwMapSnapshot) {
   const groups = new Map<string, { from: string; to: string; runtime: number; types: number }>();
   for (const edge of architecture.edges) {
     const from = architecture.nodes.find((node) => node.id === edge.from)!.layer ;
@@ -42,7 +41,7 @@ export function layerConnections() {
   return [...groups.values()];
 }
 
-export function architectureLayout(overview: boolean, layer = "all") {
+export function architectureLayout(architecture: WwwMapSnapshot, overview: boolean, layer = "all") {
   const visibleLayers = architecture.layers.filter((entry) => layer === "all" || entry.id === layer);
   if (overview) {
     const nodes = visibleLayers.map((entry, index) => ({ id: entry.id, x: 28, y: 32 + index * 106, width: 540, height: 80 }));

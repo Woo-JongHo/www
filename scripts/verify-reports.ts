@@ -1,3 +1,4 @@
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { reportFileStem } from "./workflow/report-names.ts";
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -171,6 +172,7 @@ try {
   for (const key of Object.keys(env).filter((key) => /BOXBOX/i.test(key))) delete env[key];
   for (const key of ["ELECTRON_RUN_AS_NODE", "WWW_NATIVE_PROBE", "WWW_PROBE_DEVELOPMENT_WORK_ID", "WWW_PROBE_EXPECT_DEVELOPMENT_COMPLETE"]) delete env[key];
   await fs.writeFile(path.join(directory, "runtime-prechecks.json"), JSON.stringify({ runtimeBoxboxConfiguration, runtimeExecutables, runtimePath, legacyWorkUnchanged, noOpUnchanged, runtimeDependencies: Object.keys(manifest.dependencies), bundleSha256: createHash("sha256").update(bundle).digest("hex"), boundary: "fixture 개발 설정 부재·runtime 의존성·main/preload/renderer bundle·child PATH만 검사. 머신 전역 CLI 제거를 주장하지 않음" }, null, 2));
+  await seedProbeProjects(root, path.join(directory, "profile"), [fixture]);
   await fs.writeFile(path.join(directory, "electron.log"), await run(binary, [root, `--user-data-dir=${path.join(directory, "profile")}`], { env }));
   const value: unknown = JSON.parse(await fs.readFile(reportPath, "utf8"));
   const object = (value: unknown): value is Record<string, unknown> =>
@@ -297,6 +299,7 @@ try {
     for (const key of ['ELECTRON_RUN_AS_NODE', 'WWW_NATIVE_PROBE', 'WWW_PROBE_NATIVE_REPORTS', 'WWW_PROBE_REPORT_JUDGE_BIN', 'WWW_PROBE_DEVELOPMENT_WORK_ID', 'WWW_PROBE_EXPECT_DEVELOPMENT_COMPLETE', 'WWW_PROBE_REPORT_MEANING_ID']) delete env[key];
     env.WWW_PROBE_REPORT_MEANING_ID = item.report.id;
     try {
+      await seedProbeProjects(root, path.join(folder, 'profile'), [fixture]);
       await fs.writeFile(path.join(folder, 'electron.log'), await run(binary, [root, `--user-data-dir=${path.join(folder, 'profile')}`], env));
       const value: unknown = JSON.parse(await fs.readFile(reportPath, 'utf8'));
       if (!object(value) || value.error || !object(value.reportArtifacts) || !object(value.reportArtifacts.embedded)) throw new Error(`실제 probe 결과 오류 ${JSON.stringify(value)}`);
