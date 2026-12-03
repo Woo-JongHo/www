@@ -2,6 +2,9 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
+import type architectureSnapshot from "./architecture.generated.json";
+
+export type WwwMapSnapshot = typeof architectureSnapshot;
 export type RpcId = string | number;
 export const MAX_CHAT_IMAGES = 8;
 export const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
