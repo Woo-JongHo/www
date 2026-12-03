@@ -9,7 +9,7 @@ import { UnitDetail, type MapAnchor } from "./node-map-detail";
 import { MapCanvas, MapIcon } from "./node-map-canvas";
 import { useSessionApi } from "./session-api";
 
-export function NodeMapView({workspace}:{workspace:WorkspaceSelection}) {
+export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelection;initialUnit?:string}) {
   const api=useSessionApi();
   const {sessionId,workspaceKey,selectionEpoch,processEpoch}=workspace;
   const [root,setRoot]=useState<ShadowRoot|null>(null);
@@ -41,6 +41,16 @@ export function NodeMapView({workspace}:{workspace:WorkspaceSelection}) {
   const nodes=map?.nodes??[], units=nodes.filter(n=>n.kind==="unit");
   const cards=nodes.filter(n=>n.kind==="task").map(task=>({task,units:units.filter(u=>u.parent===task.id)}));
   const unit=units.find(n=>n.id===selection),task=cards.find(c=>c.task.id===unit?.parent);
+  const openedUnit=useRef("");
+  useEffect(()=>{
+    if (!initialUnit || openedUnit.current===initialUnit) return;
+    const found=units.find(item=>item.id===initialUnit);
+    if(found?.parent){
+      openedUnit.current=initialUnit;
+      select(found.id);
+      setFocus({id:found.parent,seq:1});
+    }
+  },[initialUnit,map]);
   const term=query.trim().toLocaleLowerCase();
   const matches=(n:MapNode)=>[n.name,n.id,n.symbol,n.path].some(s=>s?.toLocaleLowerCase().includes(term));
   const results=cards.flatMap(c=>c.units.filter(u=>matches(c.task)||matches(u)));
@@ -80,11 +90,11 @@ export function NodeMapView({workspace}:{workspace:WorkspaceSelection}) {
             {term && <div className="search-results">{results.length ? results.map(u=><button key={u.id} className="search-result" onClick={e=>openUnit(u,e.currentTarget,true)}>
               <strong>{u.name}</strong><small>{u.id}</small></button>) : <p>검색 결과가 없습니다.</p>}</div>}</div></div>
         <div className="workspace-body">
-          {mode==="map" ? <MapCanvas cards={cards} selected={selection} focus={focus} onSelect={(id,trigger)=>{const u=units.find(n=>n.id===id);if(u)openUnit(u,trigger);}}/>
+          {mode==="map" ? <MapCanvas localPaths={map?.localPaths} cards={cards} selected={selection} focus={focus} onSelect={(id,trigger)=>{const u=units.find(n=>n.id===id);if(u)openUnit(u,trigger);}}/>
             : <section className="unit-list-view" aria-label="Unit 목록">{cards.map(({task,units},i)=><section className="unit-list-group" key={task.id}>
               <div className="unit-list-heading"><span>TASK {String(i+1).padStart(2,"0")}</span><h2>{task.name}</h2></div>{units.map((u,j)=><button key={u.id} className={"unit-list-item"+(u.id===selection?" active":"")} onClick={e=>openUnit(u,e.currentTarget)}>
                 <span>{j+1}</span><span>{u.name}<small>{u.id}</small></span><MapIcon name="chevron"/></button>)}</section>)}</section>}
-          {unit && task && <UnitDetail unit={unit} task={task.task} anchor={anchor} onClose={close}
+          {unit && task && <UnitDetail siblings={task.units} onChoose={select} localPaths={map?.localPaths} unit={unit} task={task.task} anchor={anchor} onClose={close}
             onPrevious={selectedIndex>0?()=>select(units[selectedIndex-1].id):undefined}
             onNext={selectedIndex<units.length-1?()=>select(units[selectedIndex+1].id):undefined}/> }
         </div></>}

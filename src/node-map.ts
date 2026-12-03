@@ -7,13 +7,14 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { promisify } from "node:util";
+import type { FunctionContract, MapStep, MapLog, UnitMapDetail } from "./shared";
+import { resourcesForUnit,mapResourceConfig } from "./node-map-resources.ts";
 import { parseMap, parseRpaYaml } from "./rpa-standard.ts";
 import { FTA_ID, openMapStore, publishMap, readStoredMap, type CapturedNode } from "./node-map-store.ts";
 
-const run = promisify(execFile);
+declare const __WWW_NODE_INSPECTOR__:string;
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-const schema = "fta-python-map-v2";
+const schema = "fta-python-map-v4";
 
 // 설치된 RPA 검사기와 Python 표준 AST만 사용한다. 프로젝트 모듈은 import하지 않는다.
 const inspector = String.raw`
@@ -86,6 +87,9 @@ def check():
         if not (isinstance(address,ast.Constant) and address.value==key and isinstance(call,ast.Attribute)
                 and isinstance(call.value,ast.Name) and (modules.get(call.value.id),call.attr)==bindings.get(key)):
             raise ValueError("process.py:"+str(step.lineno)+" · "+key+" 실행 순서 또는 연결 함수 불일치")
+    details = inspect_units(root, {key:bindings[key] for key in expected})
+    for row in rows:
+        row.append(details.get(row[0]))
     return rows
 try:
     print(json.dumps({"rows":check()},ensure_ascii=True))
@@ -93,7 +97,7 @@ except Exception as err:
     print(json.dumps({"error":str(err)[:800]},ensure_ascii=True))
 `;
 
-async function inputs(root: string) {
+async function inputs(root: string, helper:string) {
   const inputs = new Map<string, Buffer>();
   let size = 0;
   async function file(path: string) {
@@ -115,11 +119,43 @@ async function inputs(root: string) {
   }
   for (const path of ["rpa-workspace.json","rpa-map.yaml","rpa-map.md","process.py","run.py"]) await file(path);
   for (const dir of ["task","core"]) await scripts(dir);
-  const digest = hash(JSON.stringify([schema,hash(inspector), ...Array.from(inputs, ([path,data]) => [path,hash(data)])]));
-  return { inputs, digest };
+  for (const path of ["config/internal.yaml","config/process1.yaml"]) {
+    try { await file(path); }
+    catch(error) { if(!(error instanceof Error && "code" in error && error.code==="ENOENT")) throw error; }
+  }
+  const config=mapResourceConfig(inputs.get("config/internal.yaml")??inputs.get("config/process1.yaml"));
+  const processes=parseMap(parseRpaYaml(inputs.get("rpa-map.yaml")!),"FTA원산지");
+  const inventory=processes.flatMap(p=>p.tasks.flatMap(t=>t.units.map(u=>resourcesForUnit(u.id,config))));
+  const digest = hash(JSON.stringify([schema,hash(helper),hash(inspector),inventory, ...Array.from(inputs, ([path,data]) => [path,hash(data)])]));
+  return { inputs, digest, config,processes };
 }
 
-interface Anchor { path: string; symbol: string; line: number; endLine: number; label: string }
+type Logic = Omit<UnitMapDetail,"io">;
+function record(value:unknown):value is Record<string,unknown> { return !!value && typeof value==="object"; }
+function location(value:Record<string,unknown>) {
+  return typeof value.path==="string" && /^(task|core)\/[\w./-]+\.py$/.test(value.path) &&
+    !value.path.split("/").includes("..") && typeof value.line==="number" && Number.isSafeInteger(value.line) && value.line>0;
+}
+function contract(value:unknown):value is FunctionContract {
+  return record(value) && typeof value.returns==="string" && Array.isArray(value.parameters) &&
+    value.parameters.every((p:unknown)=>record(p) && typeof p.name==="string" && typeof p.value==="string");
+}
+function step(value:unknown):value is MapStep {
+  return record(value) && contract(value.contract) && location(value) && typeof value.title==="string" && typeof value.condition==="string" &&
+    typeof value.symbol==="string" && typeof value.code==="string" && typeof value.endLine==="number" && value.endLine>=Number(value.line);
+}
+function logEntry(value:unknown):value is MapLog {
+  return record(value) && location(value) && typeof value.text==="string" && typeof value.condition==="string" &&
+    typeof value.level==="string" && ["success","failure","summary","progress","warning","runner"].includes(String(value.kind));
+}
+function logic(value:unknown):Logic {
+  if(!record(value) || !contract(value.contract) || !Array.isArray(value.steps) || !value.steps.length || !value.steps.every(step) ||
+    !Array.isArray(value.logs) || !value.logs.every(logEntry) || !Array.isArray(value.unresolved) ||
+    !value.unresolved.every((entry:unknown)=>typeof entry==="string")) throw Error("Unit 단계 또는 로그의 근거 형식 오류");
+  return {contract:value.contract,steps:value.steps,logs:value.logs,unresolved:value.unresolved};
+}
+
+interface Anchor { detail?:Logic; path: string; symbol: string; line: number; endLine: number; label: string }
 function anchors(output: string) {
   const response: unknown = JSON.parse(output);
   if (!response || typeof response !== "object") throw Error("AST 응답 오류");
@@ -127,12 +163,12 @@ function anchors(output: string) {
   if (!("rows" in response) || !Array.isArray(response.rows)) throw Error("AST 위치 정보 누락");
   const result = new Map<string, Anchor>();
   for (const row of response.rows) {
-    if (!Array.isArray(row) || row.length !== 6) throw Error("AST 위치 정보 오류");
+    if (!Array.isArray(row) || row.length !== 7) throw Error("AST 위치 정보 오류");
     const [id,path,symbol,line,endLine,label] = row;
     if (typeof id!=="string" || typeof path!=="string" || typeof symbol!=="string" || typeof label!=="string" ||
         !Number.isSafeInteger(line) || !Number.isSafeInteger(endLine) || line<1 || endLine<line) throw Error("AST 위치 정보 오류");
     if (result.has(id)) throw Error(id+" 중복 선언 · "+path+" / "+result.get(id)!.path);
-    result.set(id,{path,symbol,line,endLine,label});
+    result.set(id,{path,symbol,line,endLine,label,detail:symbol==="__task__"?undefined:logic(row[6])});
   }
   return result;
 }
@@ -141,16 +177,23 @@ export async function updateFtaNodeMap(root: string, database: string) {
   const db = openMapStore(database);
   let digest: string | null = null;
   try {
-    const first = await inputs(root);
+    const helper=typeof __WWW_NODE_INSPECTOR__==="string" ? __WWW_NODE_INSPECTOR__ :
+      await readFile(new URL("../scripts/node-map-inspect.py",import.meta.url),"utf8");
+    const first = await inputs(root,helper);
     digest = first.digest;
     const previous = readStoredMap(db);
-    if (previous.fingerprint === digest && !previous.error && previous.nodes.every(node => node.kind !== "unit" || node.code) &&
+    if (previous.fingerprint === digest && !previous.error && previous.nodes.every(node => node.kind !== "unit" || node.code && node.detail?.contract) &&
         !db.prepare("SELECT 1 FROM current_node_map_units WHERE side_effect IS NULL LIMIT 1").get()) return previous;
     const profile = JSON.parse(first.inputs.get("rpa-workspace.json")!.toString("utf8"));
     if (profile.projectId !== "FTA원산지" || profile.map !== "rpa-map.yaml") throw Error("FTA원산지 프로필과 지도 경로를 확인하세요.");
-    const processes = parseMap(parseRpaYaml(first.inputs.get("rpa-map.yaml")!),profile.projectId);
-    const {stdout} = await run(process.platform==="win32" ? "python" : "python3",["-P","-X","utf8","-c",inspector,root],
-      {timeout:45000,maxBuffer:2_000_000,windowsHide:true,cwd:dirname(process.execPath)});
+    const processes = first.processes;
+    const stdout=await new Promise<string>((resolve,reject)=>{
+      const child=execFile(process.platform==="win32"?"python":"python3",["-P","-X","utf8","-",root],
+        {timeout:60000,maxBuffer:32_000_000,windowsHide:true,cwd:dirname(process.execPath),encoding:"utf8"},
+        (error,out,stderr)=>error?reject(Error("Python 지도 검사 실패 · "+(stderr.trim().split("\n").at(-1)||error.code))):resolve(out));
+      child.stdin?.on("error",reject);
+      child.stdin?.end(helper+"\n"+inspector,"utf8");
+    });
     const bindings = anchors(stdout);
     const nodes: CapturedNode[] = [];
     const descriptions = new Map<string,{text:string;line:number}>();
@@ -169,7 +212,8 @@ export async function updateFtaNodeMap(root: string, database: string) {
       const code = kind === "unit" && source ? first.inputs.get(source.path)!.toString("utf8")
         .split(/\r?\n/).slice(source.line-1,source.endLine).join("\n") : undefined;
       const description = source && descriptions.get(source.path+"/"+source.symbol);
-      nodes.push({ id,kind,policy,code,description:description?.text,descriptionLine:description?.line,name:source?.label || name,parent,path:source?.path ?? null,symbol:source?.symbol ?? null,
+      const detail=source?.detail ? {...source.detail,io:resourcesForUnit(id,first.config)} : undefined;
+      nodes.push({ id,kind,detail,policy,code,description:description?.text,descriptionLine:description?.line,name:source?.label || name,parent,path:source?.path ?? null,symbol:source?.symbol ?? null,
         line:source?.line ?? null,endLine:source?.endLine ?? null,digest:source ? hash(first.inputs.get(source.path)!) : null });
     }
     for (const process of processes) {
@@ -180,7 +224,7 @@ export async function updateFtaNodeMap(root: string, database: string) {
       }
     }
     for (const [id,source] of bindings) throw Error(id + " · YAML에 없는 구현 · " + source.path);
-    if ((await inputs(root)).digest !== digest) throw Error("검사 중 입력 변경 · 다음 검사에서 다시 읽습니다.");
+    if ((await inputs(root,helper)).digest !== digest) throw Error("검사 중 입력 변경 · 다음 검사에서 다시 읽습니다.");
     publishMap(db,digest,nodes);
   } catch (cause) {
     const error = cause instanceof Error ? cause.message.split("\n")[0].replaceAll(root + "/", "").replaceAll(root + "\\", "").slice(0,900) : "Node Map 검사 실패";

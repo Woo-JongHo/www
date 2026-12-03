@@ -2,7 +2,7 @@
  * @architecture arch.tooling.bundle
  * @implements RESP-TOOLING-BUNDLE
  */
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { dirname, join } from "node:path";
 import { writeArchitecture } from "./scripts/generate-architecture.ts";
@@ -23,6 +23,7 @@ async function bundle(entry: string, target: "node" | "browser", format: "cjs" |
     format                                   ,
     define: {
       __WWW_BUILD_INFO__: JSON.stringify(info),
+      ...(entry==="main.ts" ? {__WWW_NODE_INSPECTOR__:JSON.stringify(readFileSync(join(root,"scripts","node-map-inspect.py"),"utf8"))} : {}),
       ...(target === "browser" ? { "process.env.NODE_ENV": JSON.stringify("production") } : {}),
     },
     minify   : false                           ,

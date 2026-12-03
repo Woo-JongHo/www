@@ -14,7 +14,10 @@ import { createProjectRegistry } from "./projects";
 import { createNativeReportHarness } from "./native-reports";
 import { judgeNativeReport } from "./report-judge";
 import type { ChatTheme } from "./shared";
+import { commandFrom, operationsService } from "./operations";
+import type { DashboardSnapshot } from "./shared";
 import { openMapStore } from "./node-map-store";
+import { localMapPaths } from "./node-map-resources";
 import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map";
 import { reportFileStem } from "../scripts/workflow/report-names.ts";
 
@@ -82,7 +85,14 @@ function addSession(workspace: string, registrationError: string | null = null) 
     registrationError,
     async ftaNodeMap() {
       const liveCheckedAt = await refreshFtaMap();
-      return { ...loadFtaNodeMap(mapDatabase), liveCheckedAt };
+      const fta=(await projects.list()).find(project=>project.name.toLowerCase()==="fta원산지");
+      const localPaths=fta ? await localMapPaths(fta.path) : {};
+      const map=loadFtaNodeMap(mapDatabase);
+      if(!fta && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
+        const bundled=loadFtaNodeMap(join(DIST,"projects.sqlite3"));
+        if(bundled.nodes.some(n=>n.detail?.contract)) return {...bundled,localPaths,error:map.error};
+      }
+      return { ...map,liveCheckedAt,localPaths };
     },
     onEvent: event => window?.webContents.send("app:event", event),
     onResources: snapshot => window?.webContents.send("activity:resources", snapshot),
@@ -139,6 +149,18 @@ function registerChatTheme(): void {
 }
 
 function registerIpc(): void {
+  const operations=operationsService(app.getPath("userData"));
+  ipcMain.handle("operations:run", (_event, expected:unknown, value:unknown) => {
+    const {session,selection}=selectedSession(expected);
+    return operations(commandFrom(value),{
+      check:()=>session.assertSelection(selection),
+      dashboard:async()=>await session.invoke("dashboard:get",[selection]) as DashboardSnapshot,
+      choose:async()=>{
+        const result=await dialog.showOpenDialog(window!,{title:"FTA 실행 로그 폴더",properties:["openDirectory"]});
+        return result.canceled?null:result.filePaths[0]??null;
+      }
+    });
+  });
   const scopedChannels = ["dashboard:get", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "workspace:choose", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
     const { session, selection } = selectedSession(args[0]);
