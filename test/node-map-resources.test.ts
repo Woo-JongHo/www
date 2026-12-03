@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { localMapPaths, mapResourceConfig, resourcesForUnit } from "../src/node-map-resources";
@@ -28,7 +28,7 @@ test("입출력은 설정과 분기를 따르고 임시저장·메일·보관을
 });
 
 test("연결된 PC의 허용 경로만 반환하고 TEMP 기본 위치는 입력 폴더에서 계산한다",async()=>{
-  const root=await mkdtemp(join(tmpdir(),"fta-io-"));
+  const root=await realpath(await mkdtemp(join(tmpdir(),"fta-io-")));
   try {
     expect(await localMapPaths(root)).toEqual({});
     await mkdir(join(root,"input"));

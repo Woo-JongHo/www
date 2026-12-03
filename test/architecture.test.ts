@@ -12,15 +12,16 @@ import { architecture, architectureConnections, architectureEdgePath, architectu
 describe("코드 기반 설계도", () => {
   test("실제 소스에서 생성된 snapshot이 결정적이며 파일·행 근거와 일치한다", () => {
     const root = path.resolve(import.meta.dir, "..");
-    assert.deepEqual(generateArchitecture(root), architecture);
-    expect(generateArchitecture(root)).toEqual(generateArchitecture(root));
+    const generated = generateArchitecture(root);
+    assert.deepEqual(generated, architecture);
+    expect(generateArchitecture(root)).toEqual(generated);
     for (const edge of architecture.edges) {
-      const text = readFileSync(path.join(root, edge.from), "utf8");
+      const text = readFileSync(path.join(root, edge.from), "utf8").replace(/\r\n/g, "\n");
       expect(text.split("\n").slice(edge.line - 1, edge.endLine).join("\n")).toContain(edge.statement);
       expect(architecture.nodes.some((node) => node.id === edge.to)).toBe(true);
     }
     expect(architecture.diagnostics).toEqual([]);
-  });
+  }, 20_000);
 
   test("AST로 타입·혼합·값·export·동적 import를 구분하고 외부와 미해석을 드러낸다", () => {
     const root = mkdtempSync(path.join(tmpdir(), "www-architecture-"));

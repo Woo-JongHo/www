@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "225e54ef16d356e501a799ecb21708455b992012bf80b3a4b123693ad775f60d",
+  "digest"       : "0566f3dbbd237fc46120409f8b7d940b321d686b739684babc95af61863cd828",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -49,7 +49,7 @@
       "role"       : "앱 모듈 · build",
       "line"       : 1,
       "lines"      : 63,
-      "digest"     : "29ac6c990ce62f8eb9422f130a5a2426e15d21f432f686a09a6ea9a53e7ba118",
+      "digest"     : "a02fddae2eb69634a6e0e804d0d7b5eba3cb87aa07d2f3e424d3eaeec77dc316",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -60,7 +60,7 @@
       "role"       : "구조 ID·요구 선언과 허용 의존 계약 검사",
       "line"       : 1,
       "lines"      : 355,
-      "digest"     : "3f6a433957b949dab12fa1a7ea3b251703f26b645ec36d3e872184da14bd8a0f",
+      "digest"     : "f433bfe64eddda358d0406948bcbed3755a6a3f938ed0a9a86c0bd97901f792f",
       "structureId": "arch.tooling.structure-contract"
     },
     {
@@ -82,7 +82,7 @@
       "role"       : "앱 모듈 · generate-architecture",
       "line"       : 1,
       "lines"      : 271,
-      "digest"     : "f5a1c193ffe2a6a889849eb2fb39a4abaf0103f2973786f557d6010485941e6a",
+      "digest"     : "9f12e1ed6eda4b364879e712c76cef44b61673054b67eba13717ea8da2911582",
       "structureId": "arch.tooling.map-generation"
     },
     {
@@ -181,7 +181,7 @@
       "role"       : "개발 절차 모듈 · decomposition",
       "line"       : 1,
       "lines"      : 255,
-      "digest"     : "3efee1b729f4ec8f61fa42ced5e036e8ea96c8ef408f9dd8cae059d92acd5542",
+      "digest"     : "1cba8397362a0f833c67ada7c43bf8d508305061c0c4c7be8ef239208df356ea",
       "structureId": "arch.development.execution"
     },
     {
@@ -698,7 +698,7 @@
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
       "lines"      : 394,
-      "digest"     : "7604a54a1381af3fe695aff475fd1f97b2a9e2a1cd5cb1ba94eea96a4982b056",
+      "digest"     : "a30c43af6bf7b4ed96bb68d9286baa7ea5b10f9edb5a3c595f8ea49e0e4fa7b9",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -819,7 +819,7 @@
       "role"       : "앱 모듈 · node-map-canvas",
       "line"       : 1,
       "lines"      : 353,
-      "digest"     : "3d7af3c73e9365def0d4cdf34c608af1d55602f79cd2ec76c3c05d1797ab654b",
+      "digest"     : "d03285560d525ebf7933a6a2f8c474272dc6eb6b94a7034f4b408d63ce331864",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -841,7 +841,7 @@
       "role"       : "앱 모듈 · node-map-detail",
       "line"       : 1,
       "lines"      : 129,
-      "digest"     : "8dc192e21ad154d857f716fff7cc176f198cb31e0a114e8631c41cd9f226d626",
+      "digest"     : "9a677db54abe2285369fff75977a85353e89029cbcc65b6a4fb1dc79924f1b2f",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -852,7 +852,7 @@
       "role"       : "앱 모듈 · node-map-log-examples",
       "line"       : 1,
       "lines"      : 94,
-      "digest"     : "d811da4dbdaa15fc192d43ce338fbc1c3a514fdc9d51cd0e983190a5f87eca11",
+      "digest"     : "74defa44d62a62e4bec01be89a7a4381eb1cc9a757eddfb153a5ac894406c4ca",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -863,7 +863,7 @@
       "role"       : "앱 모듈 · node-map-resources",
       "line"       : 1,
       "lines"      : 204,
-      "digest"     : "1982aebc6064cf28f6c0ac0fd7e5e265447c17eaad24898e3598ab45f360f505",
+      "digest"     : "0ac2bf81102875c8d5cadb25b271220b2a0feeca854c82bed16417bd4625912a",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -874,7 +874,7 @@
       "role"       : "앱 모듈 · node-map-store",
       "line"       : 1,
       "lines"      : 184,
-      "digest"     : "80ba8a48ac5bb661b5419a8818c5a0e5367f1b85a912b94c1ccb8f7da8a5bd90",
+      "digest"     : "12ed668534f116f07f354205bced916ed9aba235cc5b0bf57a0fd8309b47b9f8",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -885,7 +885,7 @@
       "role"       : "앱 모듈 · node-map-view",
       "line"       : 1,
       "lines"      : 103,
-      "digest"     : "c027885647d7973ccde3a628272ffef714ab1f86b16eb5bca793bc4223e7da00",
+      "digest"     : "caefdd4f067f70a830e5d984262fb01d2b94f669e24ef570d7e99e386ac7b098",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -896,7 +896,7 @@
       "role"       : "앱 모듈 · node-map",
       "line"       : 1,
       "lines"      : 242,
-      "digest"     : "5742eaef226d9bd186e4a91b97072a770ce581648b2941ad2eba63e713b50858",
+      "digest"     : "c9bb30781b00c1848f6390345da52282f02d1d12beef0f087cc5bb3eb9fd7bcc",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -907,7 +907,7 @@
       "role"       : "앱 모듈 · operations-fta",
       "line"       : 1,
       "lines"      : 195,
-      "digest"     : "4de6d69a6cf5fc4003881e52a98afebd72e4d5737bc6e0e1736c393cb1ca86b9",
+      "digest"     : "2e3faf9bbbedb73b6cb66e7537a09806ba244b7328f92891cb515157afda31b6",
       "structureId": "arch.native.projects"
     },
     {
@@ -918,7 +918,7 @@
       "role"       : "앱 모듈 · operations-items",
       "line"       : 1,
       "lines"      : 209,
-      "digest"     : "345b1e061d916a3d8498e65abaf7386ce69c1feb688b23297884a74b3c756471",
+      "digest"     : "154640850cff234465a9d5cbd22a3fba2e567dc5ebbb0b6548cf0cb3cd228b4c",
       "structureId": "arch.native.projects"
     },
     {
@@ -940,7 +940,7 @@
       "role"       : "앱 모듈 · operations-view",
       "line"       : 1,
       "lines"      : 101,
-      "digest"     : "c383fc30266595828723c3ef9d3ad587354e2e51a627d925218809f5677d4d24",
+      "digest"     : "9d9c49f5a9d02e490b1ec7ffb46e44c063fd142ccd2a4155c8552210f60f419d",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -951,7 +951,7 @@
       "role"       : "앱 모듈 · operations",
       "line"       : 1,
       "lines"      : 71,
-      "digest"     : "376cb10b7d20933d5e3142350b15faa376d08103c8c2e867d23097b6b165ab69",
+      "digest"     : "dc4446dfba7af7ba974458d543a4d4f3a5f3914760081ac61c51e25902c5f239",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -962,7 +962,7 @@
       "role"       : "제한된 WwwApi 노출",
       "line"       : 1,
       "lines"      : 70,
-      "digest"     : "4ce75176ec26a6cad84acb94dc12e0984bcb54c35db0c4d1ba7005dfdd1617a4",
+      "digest"     : "3721fc0de6b6b303525ddf6d58b1883e3faea73f3ea90069bd04b02bccbe4199",
       "structureId": "arch.native.bridge"
     },
     {
@@ -995,7 +995,7 @@
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
       "lines"      : 1866,
-      "digest"     : "3977e890e75d2a1aeac38003594634fd9cc83185790507b520aa61599ff851ac",
+      "digest"     : "af34de18484c9cfa20b06484fce8dffb4f5c6fb94170a06f26cec35bae767ea6",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1105,7 +1105,7 @@
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
       "lines"      : 433,
-      "digest"     : "447262f29ff0d8cb84680eb06e81069712b92cfd4f5aabe04f63c0dd7c3a141a",
+      "digest"     : "75b8d3b9a842baf1df45d7015622ba46ebc499d0aa655bc8afac241bf07cfb6c",
       "structureId": "arch.native.protocol"
     },
     {
@@ -1144,7 +1144,7 @@
   ],
   "edges": [
     {
-      "id"       : "build.ts:262",
+      "id"       : "build.ts:255",
       "from"     : "build.ts",
       "to"       : "scripts/generate-architecture.ts",
       "mode"     : "runtime",
@@ -3003,7 +3003,7 @@
       "statement": "import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from \"./architecture-tree\";"
     },
     {
-      "id"       : "src/main.ts:88",
+      "id"       : "src/main.ts:84",
       "from"     : "src/main.ts",
       "to"       : "src/build-info.ts",
       "mode"     : "runtime",
@@ -3014,7 +3014,7 @@
       "statement": "import { appBuildInfo } from \"./build-info\";"
     },
     {
-      "id"       : "src/main.ts:420",
+      "id"       : "src/main.ts:411",
       "from"     : "src/main.ts",
       "to"       : "src/native-session.ts",
       "mode"     : "runtime",
@@ -3025,7 +3025,7 @@
       "statement": "import { createNativeSession } from \"./native-session\";"
     },
     {
-      "id"       : "src/main.ts:477",
+      "id"       : "src/main.ts:467",
       "from"     : "src/main.ts",
       "to"       : "src/session-registry.ts",
       "mode"     : "runtime",
@@ -3036,7 +3036,7 @@
       "statement": "import { createSessionRegistry } from \"./session-registry\";"
     },
     {
-      "id"       : "src/main.ts:538",
+      "id"       : "src/main.ts:527",
       "from"     : "src/main.ts",
       "to"       : "src/activity-ledger.ts",
       "mode"     : "mixed",
@@ -3047,7 +3047,7 @@
       "statement": "import { createActivityLedger, type ActivityLedger } from \"./activity-ledger\";"
     },
     {
-      "id"       : "src/main.ts:618",
+      "id"       : "src/main.ts:606",
       "from"     : "src/main.ts",
       "to"       : "src/projects.ts",
       "mode"     : "runtime",
@@ -3058,7 +3058,7 @@
       "statement": "import { createProjectRegistry } from \"./projects\";"
     },
     {
-      "id"       : "src/main.ts:671",
+      "id"       : "src/main.ts:658",
       "from"     : "src/main.ts",
       "to"       : "src/native-reports.ts",
       "mode"     : "runtime",
@@ -3069,7 +3069,7 @@
       "statement": "import { createNativeReportHarness } from \"./native-reports\";"
     },
     {
-      "id"       : "src/main.ts:734",
+      "id"       : "src/main.ts:720",
       "from"     : "src/main.ts",
       "to"       : "src/report-judge.ts",
       "mode"     : "runtime",
@@ -3080,7 +3080,7 @@
       "statement": "import { judgeNativeReport } from \"./report-judge\";"
     },
     {
-      "id"       : "src/main.ts:787",
+      "id"       : "src/main.ts:772",
       "from"     : "src/main.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3091,7 +3091,7 @@
       "statement": "import type { ChatTheme } from \"./shared\";"
     },
     {
-      "id"       : "src/main.ts:831",
+      "id"       : "src/main.ts:815",
       "from"     : "src/main.ts",
       "to"       : "src/operations.ts",
       "mode"     : "runtime",
@@ -3102,7 +3102,7 @@
       "statement": "import { commandFrom, operationsService } from \"./operations\";"
     },
     {
-      "id"       : "src/main.ts:895",
+      "id"       : "src/main.ts:878",
       "from"     : "src/main.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3113,7 +3113,7 @@
       "statement": "import type { DashboardSnapshot } from \"./shared\";"
     },
     {
-      "id"       : "src/main.ts:947",
+      "id"       : "src/main.ts:929",
       "from"     : "src/main.ts",
       "to"       : "src/node-map-store.ts",
       "mode"     : "runtime",
@@ -3124,7 +3124,7 @@
       "statement": "import { openMapStore } from \"./node-map-store\";"
     },
     {
-      "id"       : "src/main.ts:997",
+      "id"       : "src/main.ts:978",
       "from"     : "src/main.ts",
       "to"       : "src/node-map-resources.ts",
       "mode"     : "runtime",
@@ -3135,7 +3135,7 @@
       "statement": "import { localMapPaths } from \"./node-map-resources\";"
     },
     {
-      "id"       : "src/main.ts:1052",
+      "id"       : "src/main.ts:1032",
       "from"     : "src/main.ts",
       "to"       : "src/node-map.ts",
       "mode"     : "runtime",
@@ -3146,7 +3146,7 @@
       "statement": "import { loadFtaNodeMap, updateFtaNodeMap } from \"./node-map\";"
     },
     {
-      "id"       : "src/main.ts:1116",
+      "id"       : "src/main.ts:1095",
       "from"     : "src/main.ts",
       "to"       : "scripts/workflow/report-names.ts",
       "mode"     : "runtime",
@@ -3641,7 +3641,7 @@
       "statement": "export type { NativeTimingEvent, NativeTimingPhase, NativeTimingStatus } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map-canvas.tsx:164",
+      "id"       : "src/node-map-canvas.tsx:159",
       "from"     : "src/node-map-canvas.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3663,7 +3663,7 @@
       "statement": "import { loadFtaNodeMap, updateFtaNodeMap } from \"./node-map.ts\";"
     },
     {
-      "id"       : "src/node-map-detail.tsx:144",
+      "id"       : "src/node-map-detail.tsx:139",
       "from"     : "src/node-map-detail.tsx",
       "to"       : "src/node-map-log-examples.ts",
       "mode"     : "runtime",
@@ -3674,7 +3674,7 @@
       "statement": "import { examplesForUnit } from \"./node-map-log-examples\";"
     },
     {
-      "id"       : "src/node-map-detail.tsx:204",
+      "id"       : "src/node-map-detail.tsx:198",
       "from"     : "src/node-map-detail.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3685,7 +3685,7 @@
       "statement": "import type { FunctionContract, MapIO, MapLog, MapLogExample, MapNode, UnitMapDetail } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map-detail.tsx:309",
+      "id"       : "src/node-map-detail.tsx:302",
       "from"     : "src/node-map-detail.tsx",
       "to"       : "src/node-map-canvas.tsx",
       "mode"     : "runtime",
@@ -3696,7 +3696,7 @@
       "statement": "import { MapIcon } from \"./node-map-canvas\";"
     },
     {
-      "id"       : "src/node-map-log-examples.ts:84",
+      "id"       : "src/node-map-log-examples.ts:80",
       "from"     : "src/node-map-log-examples.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3707,7 +3707,7 @@
       "statement": "import type { MapLog, MapLogExample } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map-resources.ts:270",
+      "id"       : "src/node-map-resources.ts:263",
       "from"     : "src/node-map-resources.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3718,7 +3718,7 @@
       "statement": "import type { MapIO } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map-store.ts:133",
+      "id"       : "src/node-map-store.ts:128",
       "from"     : "src/node-map-store.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3729,7 +3729,7 @@
       "statement": "import type { FtaNodeMap, MapNode, RpaStandardUnit } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map-view.tsx:194",
+      "id"       : "src/node-map-view.tsx:188",
       "from"     : "src/node-map-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3740,7 +3740,7 @@
       "statement": "import type { FtaNodeMap, MapNode, WorkspaceSelection } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map-view.tsx:268",
+      "id"       : "src/node-map-view.tsx:261",
       "from"     : "src/node-map-view.tsx",
       "to"       : "src/node-map-detail.tsx",
       "mode"     : "mixed",
@@ -3751,7 +3751,7 @@
       "statement": "import { UnitDetail, type MapAnchor } from \"./node-map-detail\";"
     },
     {
-      "id"       : "src/node-map-view.tsx:333",
+      "id"       : "src/node-map-view.tsx:325",
       "from"     : "src/node-map-view.tsx",
       "to"       : "src/node-map-canvas.tsx",
       "mode"     : "runtime",
@@ -3762,7 +3762,7 @@
       "statement": "import { MapCanvas, MapIcon } from \"./node-map-canvas\";"
     },
     {
-      "id"       : "src/node-map-view.tsx:390",
+      "id"       : "src/node-map-view.tsx:381",
       "from"     : "src/node-map-view.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -3773,7 +3773,7 @@
       "statement": "import { useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/node-map.ts:330",
+      "id"       : "src/node-map.ts:321",
       "from"     : "src/node-map.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3784,7 +3784,7 @@
       "statement": "import type { FunctionContract, MapStep, MapLog, UnitMapDetail } from \"./shared\";"
     },
     {
-      "id"       : "src/node-map.ts:413",
+      "id"       : "src/node-map.ts:403",
       "from"     : "src/node-map.ts",
       "to"       : "src/node-map-resources.ts",
       "mode"     : "runtime",
@@ -3795,7 +3795,7 @@
       "statement": "import { resourcesForUnit,mapResourceConfig } from \"./node-map-resources.ts\";"
     },
     {
-      "id"       : "src/node-map.ts:492",
+      "id"       : "src/node-map.ts:481",
       "from"     : "src/node-map.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
@@ -3806,7 +3806,7 @@
       "statement": "import { parseMap, parseRpaYaml } from \"./rpa-standard.ts\";"
     },
     {
-      "id"       : "src/node-map.ts:553",
+      "id"       : "src/node-map.ts:541",
       "from"     : "src/node-map.ts",
       "to"       : "src/node-map-store.ts",
       "mode"     : "mixed",
@@ -3817,7 +3817,7 @@
       "statement": "import { FTA_ID, openMapStore, publishMap, readStoredMap, type CapturedNode } from \"./node-map-store.ts\";"
     },
     {
-      "id"       : "src/operations-fta.ts:274",
+      "id"       : "src/operations-fta.ts:265",
       "from"     : "src/operations-fta.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3828,7 +3828,7 @@
       "statement": "import type { FtaRun, FtaCase, FtaAction, FtaMonitoring } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-fta.ts:350",
+      "id"       : "src/operations-fta.ts:340",
       "from"     : "src/operations-fta.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3839,7 +3839,7 @@
       "statement": "export type { FtaRun, FtaCase, FtaAction, FtaMonitoring } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-items.ts:361",
+      "id"       : "src/operations-items.ts:351",
       "from"     : "src/operations-items.ts",
       "to"       : "src/dashboard-github.mts",
       "mode"     : "mixed",
@@ -3850,7 +3850,7 @@
       "statement": "import { parseGitHubIssueConfig, type GitHubIssueLink } from \"./dashboard-github.mts\";"
     },
     {
-      "id"       : "src/operations-items.ts:449",
+      "id"       : "src/operations-items.ts:438",
       "from"     : "src/operations-items.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3861,7 +3861,7 @@
       "statement": "import type { DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-items.ts:562",
+      "id"       : "src/operations-items.ts:549",
       "from"     : "src/operations-items.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3872,7 +3872,7 @@
       "statement": "import type { TodoItem, ItemSource } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-items.ts:617",
+      "id"       : "src/operations-items.ts:603",
       "from"     : "src/operations-items.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3883,7 +3883,7 @@
       "statement": "export type { TodoItem, ItemSource } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-view.tsx:138",
+      "id"       : "src/operations-view.tsx:133",
       "from"     : "src/operations-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3894,7 +3894,7 @@
       "statement": "import type { OperationsCommand, OperationsSnapshot } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-view.tsx:210",
+      "id"       : "src/operations-view.tsx:204",
       "from"     : "src/operations-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3905,7 +3905,7 @@
       "statement": "import type { DashboardSnapshot, DashboardWorkDetail, WorkspaceSelection } from \"./shared\";"
     },
     {
-      "id"       : "src/operations-view.tsx:303",
+      "id"       : "src/operations-view.tsx:296",
       "from"     : "src/operations-view.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
@@ -3916,7 +3916,7 @@
       "statement": "import { WorkDetailContent } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/operations-view.tsx:358",
+      "id"       : "src/operations-view.tsx:350",
       "from"     : "src/operations-view.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -3927,7 +3927,7 @@
       "statement": "import { useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/operations.ts:248",
+      "id"       : "src/operations.ts:241",
       "from"     : "src/operations.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3938,7 +3938,7 @@
       "statement": "import type { OperationsCommand, OperationsSnapshot, DashboardSnapshot } from \"./shared\";"
     },
     {
-      "id"       : "src/operations.ts:339",
+      "id"       : "src/operations.ts:331",
       "from"     : "src/operations.ts",
       "to"       : "src/operations-fta.ts",
       "mode"     : "runtime",
@@ -3949,7 +3949,7 @@
       "statement": "import { initFta, importFtaLogs, monitoring, resolveFta } from \"./operations-fta\";"
     },
     {
-      "id"       : "src/operations.ts:423",
+      "id"       : "src/operations.ts:414",
       "from"     : "src/operations.ts",
       "to"       : "src/operations-items.ts",
       "mode"     : "runtime",
@@ -3960,7 +3960,7 @@
       "statement": "import { initItems, collectItems, listItems, listItemSources, pinItem } from \"./operations-items\";"
     },
     {
-      "id"       : "src/operations.ts:523",
+      "id"       : "src/operations.ts:513",
       "from"     : "src/operations.ts",
       "to"       : "src/operations-sync.ts",
       "mode"     : "runtime",
@@ -3971,7 +3971,7 @@
       "statement": "import { syncOperations, rememberEmptyOperations, operationsSyncedAt } from \"./operations-sync\";"
     },
     {
-      "id"       : "src/preload.ts:138",
+      "id"       : "src/preload.ts:133",
       "from"     : "src/preload.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3993,7 +3993,7 @@
       "statement": "import type {\n  AppEvent,\n  ApprovalState,\n  InterruptState,\n  RequestState,\n  RpcId,\n  TransportState,\n  TurnState,\n} from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:84",
+      "id"       : "src/renderer.tsx:80",
       "from"     : "src/renderer.tsx",
       "to"       : "src/build-info.ts",
       "mode"     : "runtime",
@@ -4004,7 +4004,7 @@
       "statement": "import { appBuildInfo } from \"./build-info\";"
     },
     {
-      "id"       : "src/renderer.tsx:130",
+      "id"       : "src/renderer.tsx:125",
       "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity.ts",
       "mode"     : "runtime",
@@ -4015,7 +4015,7 @@
       "statement": "import { projectNativeActivity } from \"./native-activity\";"
     },
     {
-      "id"       : "src/renderer.tsx:190",
+      "id"       : "src/renderer.tsx:184",
       "from"     : "src/renderer.tsx",
       "to"       : "src/command-card.tsx",
       "mode"     : "runtime",
@@ -4026,7 +4026,7 @@
       "statement": "import { CommandView } from \"./command-card\";"
     },
     {
-      "id"       : "src/renderer.tsx:237",
+      "id"       : "src/renderer.tsx:230",
       "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity-view.tsx",
       "mode"     : "runtime",
@@ -4037,7 +4037,7 @@
       "statement": "import { NativeActivityView, ResourceActivitySidebar } from \"./native-activity-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:324",
+      "id"       : "src/renderer.tsx:316",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-message.tsx",
       "mode"     : "runtime",
@@ -4048,7 +4048,7 @@
       "statement": "import { ChatMessage } from \"./chat-message\";"
     },
     {
-      "id"       : "src/renderer.tsx:371",
+      "id"       : "src/renderer.tsx:362",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "mixed",
@@ -4059,7 +4059,7 @@
       "statement": "import { ChatDetails, ChatRowMemoryContext, type ChatRowMemory } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:462",
+      "id"       : "src/renderer.tsx:452",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
@@ -4070,7 +4070,7 @@
       "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:761",
+      "id"       : "src/renderer.tsx:750",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -4081,7 +4081,7 @@
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:882",
+      "id"       : "src/renderer.tsx:870",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
@@ -4092,7 +4092,7 @@
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:929",
+      "id"       : "src/renderer.tsx:916",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
@@ -4103,7 +4103,7 @@
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:980",
+      "id"       : "src/renderer.tsx:966",
       "from"     : "src/renderer.tsx",
       "to"       : "src/operations-view.tsx",
       "mode"     : "runtime",
@@ -4114,7 +4114,7 @@
       "statement": "import { OperationsView } from \"./operations-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1033",
+      "id"       : "src/renderer.tsx:1018",
       "from"     : "src/renderer.tsx",
       "to"       : "src/node-map-view.tsx",
       "mode"     : "runtime",
@@ -4125,7 +4125,7 @@
       "statement": "import { NodeMapView } from \"./node-map-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1081",
+      "id"       : "src/renderer.tsx:1065",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
@@ -4136,7 +4136,7 @@
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1137",
+      "id"       : "src/renderer.tsx:1120",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
@@ -4147,7 +4147,7 @@
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1188",
+      "id"       : "src/renderer.tsx:1170",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -4158,7 +4158,7 @@
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1256",
+      "id"       : "src/renderer.tsx:1237",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
@@ -4169,7 +4169,7 @@
       "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1326",
+      "id"       : "src/renderer.tsx:1306",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
@@ -4180,7 +4180,7 @@
       "statement": "import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1419",
+      "id"       : "src/renderer.tsx:1398",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "type",
@@ -4191,7 +4191,7 @@
       "statement": "import type { ChatAttachment } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1472",
+      "id"       : "src/renderer.tsx:1450",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
@@ -4202,7 +4202,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1710",
+      "id"       : "src/renderer.tsx:1685",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -4213,7 +4213,7 @@
       "statement": "import { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1849",
+      "id"       : "src/renderer.tsx:1823",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -4224,7 +4224,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:2051",
+      "id"       : "src/renderer.tsx:2024",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -8221,7 +8221,7 @@
         "line": 2
       }
     ],
-    "digest": "5064b0e9e73885014681d99672c8b33a168ea381479f28909da407371ce96ee3",
+    "digest": "788872eb0e375a51f0f052b8f2715717f507dfcbb02a781c7abe83967d2b2527",
     "statecharts": {
       "models": [
         {
@@ -8471,7 +8471,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "292c3e52a7394ec3b047f99b5ba1435a6cdb83ae2f4698b546cee0a3ad521453",
+      "sourceDigest": "074957623737ff0cd99c0a052902f6b1a6dc196c493d6a0ad8cbf4e2c2374784",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -8479,7 +8479,7 @@
         },
         {
           "file": "scripts/workflow/decomposition.ts",
-          "digest": "3efee1b729f4ec8f61fa42ced5e036e8ea96c8ef408f9dd8cae059d92acd5542"
+          "digest": "1cba8397362a0f833c67ada7c43bf8d508305061c0c4c7be8ef239208df356ea"
         },
         {
           "file": "scripts/workflow/evidence.ts",
@@ -8503,7 +8503,7 @@
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "a64373c3c687fc9774135751c1c46cfe1645f8b1b430157fbc0f69ab2676b3da"
+          "digest": "96ed8985f790ab66f55eff76b0b884a8e2edd7de47a454597de17d8252692ef4"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -8773,7 +8773,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "292c3e52a7394ec3b047f99b5ba1435a6cdb83ae2f4698b546cee0a3ad521453",
+    "sourceDigest": "074957623737ff0cd99c0a052902f6b1a6dc196c493d6a0ad8cbf4e2c2374784",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8781,7 +8781,7 @@
       },
       {
         "file": "scripts/workflow/decomposition.ts",
-        "digest": "3efee1b729f4ec8f61fa42ced5e036e8ea96c8ef408f9dd8cae059d92acd5542"
+        "digest": "1cba8397362a0f833c67ada7c43bf8d508305061c0c4c7be8ef239208df356ea"
       },
       {
         "file": "scripts/workflow/evidence.ts",
@@ -8805,7 +8805,7 @@
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "a64373c3c687fc9774135751c1c46cfe1645f8b1b430157fbc0f69ab2676b3da"
+        "digest": "96ed8985f790ab66f55eff76b0b884a8e2edd7de47a454597de17d8252692ef4"
       },
       {
         "file": "test/workflow-development.test.ts",

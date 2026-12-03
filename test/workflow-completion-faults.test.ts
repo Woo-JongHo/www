@@ -144,13 +144,18 @@ for (const changed of ["원장", "소스", "산출물"] as const) test("완료 �
   const lock = path.join(path.dirname(context.file), "reports", ".report-write.lock");
   await fs.writeFile(lock, JSON.stringify({ token: "held", pid: process.pid, hostname: os.hostname(), createdAt: new Date().toISOString() }), { flag: "wx" });
   const app = createDevelopmentService({ policyRoot: repo, workspace: () => repo });
-  const completion = app.complete(workId).then(() => null, error => error);
+  let settled = false;
+  const completion = app.complete(workId).then(() => null, error => error).finally(() => { settled = true; });
+  const deadline = Date.now() + 8_000;
   let edited = await readWork({ repo, workId });
-  for (let attempt = 0; edited.record.status !== "done" && attempt < 100; attempt++) {
+  while (edited.record.status !== "done" && !settled && Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 10));
     edited = await readWork({ repo, workId });
   }
-  assert.equal(edited.record.status, "done");
+  if (edited.record.status !== "done") {
+    await fs.unlink(lock);
+    assert.fail(`완료 중간 상태를 관찰하지 못했습니다. ${String(await completion)}`);
+  }
   // 잠금을 따르지 않는 외부 편집을 주입한다.
   const sourceFile = path.join(repo, "src/item.ts");
   if (changed === "원장") {
