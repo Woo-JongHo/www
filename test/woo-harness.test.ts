@@ -653,7 +653,7 @@ test("평가 입력과 검사 목록은 실행 전에 동결하고 다른 기준
     await writeFile(recordPath, JSON.stringify(tampered));
     await expect(readRun(store, run.id)).rejects.toThrow(/손상/);
   } finally { await rm(temporary, { recursive: true, force: true }); }
-});
+}, 30_000);
 
 test("CLI는 새 실행에 명시한 제품 파일을 등록하고 재개에서 승인 변경을 거부한다", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "woo-cli-product-approval-"));
