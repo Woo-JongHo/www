@@ -1221,7 +1221,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           const binding = await readWorkPanelBinding(root, restored.threadId);
           if (binding && isCurrent(acceptedSelection) && activeThreadId === restored.threadId) {
             if (binding.state === "pending") {
-              showUnconfirmedWorkPanel(restored.threadId, "이전 추가 지시의 작업 연결 저장을 확인하지 못했습니다. /plan으로 작업을 선택하세요.");
+              showUnconfirmedWorkPanel(restored.threadId, "이전 추가 지시의 작업 연결이 확정되지 않았습니다. /plan으로 작업을 선택하세요.");
             } else if (binding.state === "bound") {
               await selectWorkPanel(restored.threadId, [binding.workId], false);
             } else {
@@ -1604,8 +1604,9 @@ export function createNativeSession(options: NativeSessionOptions) {
     let sent = false;
     const root = workspace;
     const panelRequest = ++workPanelRequest;
-    const panelCurrent = () => isCurrent(expected) && rpc === client && workspace === root
+    const panelSelected = () => isCurrent(expected) && workspace === root
       && activeThreadId === thread && workPanelRequest === panelRequest;
+    const panelCurrent = () => panelSelected() && rpc === client;
     let preparedBinding: { previous: WorkPanelBinding | null } | null = null;
     try {
       publish({ kind: "notification", method: "turn/steerPending", params });
@@ -1657,14 +1658,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       publish({ kind: "notification", method: "turn/steerAccepted", params });
       return { turnId: turn };
     } catch (error) {
-      if (preparedBinding) {
+      const uncertain = sent && error instanceof RpcClosedError && error.uncertain;
+      if (preparedBinding && uncertain) {
+        // 준비 기록은 접수 여부를 알 수 없는 동안에도 이전 작업의 자동 복원을 막는다.
+        if (panelSelected()) showUnconfirmedWorkPanel(thread, "추가 지시의 작업 전환 접수를 확인하지 못했습니다. /plan으로 작업을 다시 선택하세요.");
+      } else if (preparedBinding) {
         try { await restoreWorkPanelBinding(root, thread, preparedBinding.previous); }
         catch (restoreError) {
-          if (panelCurrent()) showUnconfirmedWorkPanel(thread, `기존 작업 연결을 복원하지 못했습니다. /plan으로 다시 선택하세요. ${String(restoreError)}`);
+          if (panelSelected()) showUnconfirmedWorkPanel(thread, `기존 작업 연결을 복원하지 못했습니다. /plan으로 다시 선택하세요. ${String(restoreError)}`);
         }
       }
       if (isCurrent(expected) && activeThreadId === thread) {
-        const uncertain = sent && error instanceof RpcClosedError && error.uncertain;
         if (uncertain && rpc === client && activeTurnId === turn && planWorkIds.some(workId => !requestedDevelopmentWorks.has(workId))) {
           publishPlanAmbiguity(turn, "steer_uncertain");
         }

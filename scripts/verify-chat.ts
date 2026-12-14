@@ -872,7 +872,22 @@ async function verifyWorkPanel() {
   await steer(second, "작업판 전환 거절", "turn/steerFailed");
   await originalBinding("거절된 추가 지시는 작업판과 저장 연결을 보존");
   await steer(second, "작업판 전환 미확인", "turn/steerUncertain");
-  await originalBinding("접수 미확인 추가 지시는 작업판과 저장 연결을 보존");
+  await session.wait(`${panel}.dataset.state === 'failed' && ${panel}.innerText.includes('전환 접수를 확인하지 못했습니다') && ${verification}.innerText.includes('미확인')`, "접수 여부를 확인할 수 없는 전환은 즉시 연결 미확인");
+  const uncertainBinding = await savedBindingForA();
+  if (uncertainBinding?.state !== "pending" || uncertainBinding.workId !== other.record.id) throw Error("접수 미확정 기록이 이전 작업으로 되돌아갔습니다.");
+  await session.terminate();
+  session = await start(3);
+  await session.click(choose("history-a"));
+  await session.wait(`${panel}.dataset.state === 'failed' && ${verification}.innerText.includes('미확인')`, "접수 여부 미확인 뒤 다시 열어도 이전 작업을 확정으로 복원하지 않음");
+  const uncertainTurn = "접수 미확인 뒤 일반 Native 입력";
+  await send(session, uncertainTurn);
+  const withoutContext = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n")
+    .map(line => object(JSON.parse(line))).filter(call => call.method === "turn/start").at(-1);
+  if (JSON.stringify(object(withoutContext?.params).additionalContext) !== "{}") throw Error("접수 미확인 뒤 오래된 작업 컨텍스트를 전달했습니다.");
+  checks.push("접수를 확인하지 못한 뒤 다음 Native 입력의 이전 작업 컨텍스트 제거");
+  await send(session, first);
+  await scope(session, selected.record.id, "접수 미확인 뒤 명시 선택으로 작업 A 복원");
+  await holdTurn();
   await steer(second, "작업판 전환 접수", "fixture/panelSteerWaiting");
   const pending = await savedBindingForA();
   if (pending?.state !== "pending" || pending.workId !== other.record.id || await session.evaluate(`${panel}.dataset.workId`) !== selected.record.id) {
@@ -895,7 +910,7 @@ async function verifyWorkPanel() {
   checks.push("접수한 추가 지시 원문과 Native 지문·작업판·파일 연결 일치");
   await session.screenshot("work-panel-steer-accepted");
   await session.terminate();
-  session = await start(3);
+  session = await start(4);
   await session.click(choose("history-a"));
   await scope(session, other.record.id, "재시작 후 접수된 추가 지시의 작업 B 복원");
   await holdTurn();
@@ -914,9 +929,9 @@ async function verifyWorkPanel() {
   if (pendingAfterFailure?.state !== "pending" || pendingAfterFailure.workId !== selected.record.id) throw Error("저장 실패 뒤 미확정 연결 기록이 사라졌습니다.");
   await session.screenshot("work-panel-binding-failed");
   await session.terminate();
-  session = await start(4);
+  session = await start(5);
   await session.click(choose("history-a"));
-  await session.wait(`${panel}.dataset.state === 'failed' && ${panel}.innerText.includes('저장을 확인하지 못했습니다') && ${verification}.innerText.includes('미확인')`, "저장 실패 뒤 재시작에서도 이전 작업 B 복원 방지");
+  await session.wait(`${panel}.dataset.state === 'failed' && ${panel}.innerText.includes('연결이 확정되지 않았습니다') && ${verification}.innerText.includes('미확인')`, "저장 실패 뒤 재시작에서도 이전 작업 B 복원 방지");
   const uncertainFollowup = "미확정 작업 연결 후 일반 요청";
   await send(session, uncertainFollowup);
   const afterFailure = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n")
@@ -932,7 +947,7 @@ async function verifyWorkPanel() {
   await session.wait(`${panel}.dataset.state === 'ambiguous'`, "여러 UUID의 추가 지시는 검증 상태를 모호로 표시");
   if ((await savedBindingForA())?.state !== "ambiguous") throw Error("모호한 연결을 저장하지 않았습니다.");
   await session.terminate();
-  session = await start(5);
+  session = await start(6);
   await session.click(choose("history-a"));
   await session.wait(`${panel}.dataset.state === 'ambiguous' && ${verification}.innerText.includes('미확인')`, "여러 UUID가 접수된 대화의 재시작에서 이전 작업 복원 방지");
   await send(session, first);
