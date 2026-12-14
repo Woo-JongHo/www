@@ -720,6 +720,8 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
   const beforeQuit = main.slice(main.indexOf("let quitFinished = false;"));
   const callbacks: ((response: { response: number }) => void)[] = [];
   const options: unknown[] = [];
+  const mapTimer = Symbol("FTA 운영 지도 새로고침");
+  let timerStops = 0;
   let stops = 0;
   let closes = 0;
   let confirm!: (event: { preventDefault(): void }) => void;
@@ -729,7 +731,8 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
     return prevented;
   };
   runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(beforeQuit), {
-    stopping: false, ownsInstance: true, window: null, console, setTimeout, clearTimeout,
+    stopping: false, ownsInstance: true, window: null, console, setTimeout, clearTimeout, mapTimer,
+    clearInterval(timer: unknown) { expect(timer).toBe(mapTimer); timerStops++; },
     app: { on(name: string, listener: typeof confirm) { if (name === "before-quit") confirm = listener; }, quit: closeEvent },
     dialog: { showMessageBox(input: unknown) {
       options.push(input);
@@ -747,11 +750,13 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
   callbacks[0]!({ response: 0 });
   await new Promise(resolve => setTimeout(resolve, 0));
   expect(stops).toBe(0);
+  expect(timerStops).toBe(0);
   expect(closeEvent()).toBe(true);
   expect(options).toHaveLength(2);
   callbacks[1]!({ response: 1 });
   await until(() => closes === 1);
   expect(stops).toBe(1);
+  expect(timerStops).toBe(1);
   expect(options).toHaveLength(2);
 });
 
