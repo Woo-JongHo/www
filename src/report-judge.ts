@@ -237,12 +237,15 @@ interface ObservedTurn {
   messages: Map<string, string>;
 }
 
-export async function judgeNativeReport(
-  input: NativeReportInput,
-  options: { binary?: string; timeoutMs?: number; signal?: AbortSignal } = {},
-  // 내부 테스트가 실제 stdio 자식 프로세스를 연결하는 경계다.
-  startChild?: (cwd: string) => ChildProcessWithoutNullStreams,
-): Promise<NativeReportDecision> {
+interface ReportJudgeOptions {
+  binary?: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
+
+/** startChild는 내부 테스트가 실제 stdio 자식 프로세스를 연결하는 경계다. */
+export async function judgeNativeReport(input: NativeReportInput, options: ReportJudgeOptions = {},
+  startChild?: (cwd: string) => ChildProcessWithoutNullStreams): Promise<NativeReportDecision> {
   let source: string;
   try { source = encodedInput(input); }
   catch (error: unknown) { throw new ReportJudgeError("REPORT_JUDGE_INVALID_INPUT", error instanceof Error ? error.message : String(error)); }

@@ -58,8 +58,8 @@ export interface NativeSessionOptions {
   workspaceMetadata?(workspace: string): { branch: string | null; changes: number };
 }
 
-const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요.";
-const retainedCommandOutputLimit = 1_048_576;
+const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." ;
+const retainedCommandOutputLimit = 1_048_576                                                       ;
 type RetainedTurn = { id: string | null; events: ScopedAppEvent[]; commandOutputLength: number };
 
 interface CompactTurn {
@@ -1129,7 +1129,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     return enabled;
   });
   handle("reports:native-retry", (_event, key: unknown) => {
-    if (typeof key !== "string" || !/^[a-f0-9]{64}$/.test(key)) throw new Error("자동 보고서 작업 ID가 올바르지 않습니다.");
+    const reportJobId = /^[a-f0-9]{64}$/;
+    if (typeof key !== "string" || !reportJobId.test(key)) throw new Error("자동 보고서 작업 ID가 올바르지 않습니다.");
     return options.reportHarness(reportRepository ?? workspace).retry(reportRepository ?? workspace, key);
   });
   handle("reports:list", () => reports.list());
