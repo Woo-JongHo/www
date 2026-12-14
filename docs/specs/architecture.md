@@ -306,6 +306,13 @@
     "verificationRequired": true
   },
   {
+    "id": "RESP-HARNESS-WORK-PANEL",
+    "nodeId": "arch.chat.work.panel",
+    "description": "하네스가 확인한 작업 원장 상태를 패널과 Native 입력 경계에 연결하고 관련 동작을 검증한다.",
+    "implementationRequired": true,
+    "verificationRequired": true
+  },
+  {
     "id": "RESP-CHAT-SESSIONS-REQUESTS",
     "nodeId": "arch.chat.sessions.requests",
     "description": "Native 대화 요청 구성 책임을 구현하고 관련 동작을 검증한다.",

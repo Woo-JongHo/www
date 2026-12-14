@@ -7,6 +7,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanVerificationCaches, stopVerificationApp } from "./evidence-retention.ts";
+import { openWork, setCurrentTask, setDecompositionPlan, verifyWork } from "./workflow/work.ts";
 
 type Data = Record<string, unknown>;
 const object    = (value: unknown): Data => value && typeof value === "object" && !Array.isArray(value) ? value as Data : {} ;
@@ -16,6 +17,7 @@ const workspace = path.join(directory, "workspace")                             
 const nativeSlash = process.argv.includes("--native-slash");
 const nativeSteer = process.argv.includes("--native-steer");
 const nativeProbe = nativeSlash || nativeSteer;
+const workPanelProbe = process.argv.includes("--work-panel-only");
 await fs.mkdir(workspace);
 const checks  : string[] = []                                                                      ;
 const metrics : Data[]   = []                                                                      ;
@@ -158,7 +160,7 @@ async function start(round: number, selectedWorkspace = workspace) {
   delete env.ELECTRON_RUN_AS_NODE;
   env.WWW_CODEX_BIN = nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts");
   const binary = path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron");
-  const appRoot = process.argv.includes("--reading-colors-only") ? await externalLinkProbe(round) : root;
+  const appRoot = workPanelProbe ? workspace : process.argv.includes("--reading-colors-only") ? await externalLinkProbe(round) : root;
   const child: ChildProcess = spawn(binary, [appRoot, "--remote-debugging-port=" + port, "--user-data-dir=" + path.join(directory, "profile")], {
     cwd: root, stdio: ["ignore", stdout.fd, stderr.fd],
     env: { ...env, WWW_PROBE_SHOW_WINDOW: process.argv.includes("--performance-only") ? "1" : "0", WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: selectedWorkspace, WWW_CODEX_BIN: nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0" }
@@ -311,13 +313,18 @@ async function start(round: number, selectedWorkspace = workspace) {
       return measurement;
     };
     await command("Emulation.setFocusEmulationEnabled", { enabled: true });
-    await wait("document.querySelector('[data-testid=\"view-page\"]') && document.querySelector('[data-testid=\"open-current-workspace\"]')", "프로젝트 선택 전 전체 보기");
+    const projectEntry = workPanelProbe ? ".home-www" : '[data-testid="open-current-workspace"]';
+    if (workPanelProbe) {
+      await wait("document.querySelector('.home-www:not(:disabled)')", "격리 WWW 프로젝트 선택 가능");
+      await click('[data-testid="global-dashboard-nav"]');
+    }
+    await wait(`document.querySelector('[data-testid="view-page"]') && document.querySelector(${JSON.stringify(projectEntry)})`, "프로젝트 선택 전 전체 보기");
     await pause(250);
     const callsAtHome = await fs.readFile(path.join(selectedWorkspace, "fixture-calls.jsonl"), "utf8").catch(() => "");
     if (callsAtHome !== callsBefore) throw Error("프로젝트 선택 전 Native 호출이 발생했습니다.");
     checks.push("전체 보기에서 Native 자동 실행 없음");
     await screenshot("home-" + round);
-    await click('[data-testid="open-current-workspace"]');
+    await click(projectEntry);
     await wait("document.querySelector('[data-testid=\"target-dashboard\"]')", "현재 프로젝트 대시보드 진입");
     await click('[data-testid="chat-nav"]');
     if (!nativeProbe) await wait("document.querySelector('[data-thread-id=\"history-a\"]')", "프로젝트 저장 대화 목록");
@@ -677,9 +684,148 @@ async function verifyMultipleImages(session: Awaited<ReturnType<typeof start>>) 
 }
 
 let session: Awaited<ReturnType<typeof start>> | null = null;
+async function seedPanelWorks() {
+  await fs.cp(path.join(root, "dist"), path.join(workspace, "dist"), { recursive: true });
+  await fs.writeFile(path.join(workspace, "package.json"), JSON.stringify({ name: "www", version: "0.1.0", main: "dist/main.js" }));
+  await fs.mkdir(path.join(workspace, "docs/work"), { recursive: true });
+  await fs.writeFile(path.join(workspace, "docs/work/INDEX.md"), "# 작업 목차\n");
+  const sourcePath = "fixture-input.txt";
+  const source = path.join(workspace, sourcePath);
+  await fs.writeFile(source, "현재 검증 근거\n");
+  const verifier = { command: process.execPath, args: ["--version"] };
+
+  const create = (title: string) => openWork({
+    repo: workspace, role: "www-dev", direct: true, requestId: title, request: title,
+    decision: { intent: "verify", area: "Chat", title, criteria: [
+      { id: "WORK-PASS", description: "현재 증거 있음" },
+      { id: "WORK-PENDING", description: "아직 수행하지 않은 검사" }
+    ] },
+    approval: { writePaths: ["first-result.txt", "second-result.txt"], verifierCommands: [JSON.stringify([verifier.command, ...verifier.args])] },
+    inputs: [sourcePath],
+  });
+  const selected = await create("화면에 연결할 작업 A");
+  const other = await create("격리된 작업 B");
+  const tasks = ["첫 확인", "후속 확인"].map((goal, index) => {
+    const result = index === 0 ? "first-result.txt" : "second-result.txt";
+    return {
+      taskId: index === 0 ? "first" : "second", goal, inputs: [sourcePath],
+      writePaths: [result], excludedPaths: [], dependencies: index === 0 ? [] : ["first"],
+      artifacts: [result], criterionIds: ["WORK-PASS"], verification: verifier, resultPath: result,
+    };
+  });
+  await setDecompositionPlan({ repo: workspace, workId: selected.record.id, plan: { units: tasks } });
+  await setCurrentTask({ repo: workspace, workId: selected.record.id, taskId: "first" });
+  const attempt = await verifyWork({ repo: workspace, workId: selected.record.id, ...verifier, criterionIds: ["WORK-PASS"] });
+  if (attempt.result !== "passed") throw Error("실제 검증 시도에서 통과 증거를 확보하지 못했습니다.");
+  const blocked = JSON.parse(await fs.readFile(other.path, "utf8"));
+  blocked.criteria[1].result = "blocked";
+  blocked.blockedReason = "사용자 기준 대기";
+  await fs.writeFile(other.path, JSON.stringify(blocked));
+  return { selected, other, source };
+}
+
+async function verifyWorkPanel() {
+  const { selected, other, source } = await seedPanelWorks();
+  const panel = 'document.querySelector("[data-testid=work-panel]")';
+  const verification = 'document.querySelector("[data-testid=work-panel-verification]")';
+  const choose = (threadId: string) => '[data-testid="conversation-item"][data-thread-id="' + threadId + '"]';
+  const idle = "!document.querySelector('[data-testid=new-conversation]')?.disabled";
+  const scope = async (app: Awaited<ReturnType<typeof start>>, id: string, label: string) =>
+    app.wait(`${panel}?.dataset.workId === ${JSON.stringify(id)} && ${panel}.dataset.workDigest?.length === 64`, label);
+  const send = async (app: Awaited<ReturnType<typeof start>>, text: string) => {
+    await app.wait(idle, "대화 전환 완료");
+    await app.input(text);
+    await app.wait("document.querySelector('[data-testid=send-button]')?.disabled===false", "전송 가능");
+    await app.click('[data-testid="send-button"]');
+    await app.wait(`document.querySelector('.transcript')?.innerText.includes(${JSON.stringify(text)}) && ${idle}`, "요청과 Native 종료 확인");
+  };
+  const checkInput = async (app: Awaited<ReturnType<typeof start>>, turnId: string, prompt: string, taskId: string, id: string | null) => {
+    const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
+    const method = calls.filter(call => call.method === "turn/start" && object(call.params).threadId === turnId).at(-1);
+    const params = object(method?.params);
+    const input = Array.isArray(params.input) ? object(params.input[0]).text : null;
+    const context = object(object(params.additionalContext).www_work_panel);
+    const digest = await app.evaluate(`${panel}?.dataset.workDigest ?? null`);
+    if (input !== prompt || (id ? typeof context.value !== "string" || context.kind !== "untrusted"
+      || !context.value.includes(id) || !context.value.includes(String(digest)) || !context.value.includes(taskId) : Object.hasOwn(params, "additionalContext"))) {
+      throw Error("실제 stdio에서 대화의 작업·원문·최신 검증 지문 일치를 확인하지 못했습니다.");
+    }
+    checks.push(id ? "패널 작업·현재 과제·지문과 Native 입력이 일치" : "연결 없는 대화에는 하네스 컨텍스트 미전달");
+  };
+
+  session = await start(1);
+  await session.click(choose("history-a"));
+  const first = `/plan ${selected.record.id}`;
+  await send(session, first);
+  await scope(session, selected.record.id, "WORK-1 공식 원장의 작업 A 연결");
+  await session.wait(`${panel}.querySelector('[data-current=true]').innerText.includes('첫 확인')`, "공식 계획의 명시된 현재 작업 표시");
+  await session.wait(`${verification}.querySelector('[data-criterion-id=WORK-PASS]').dataset.applicability==='current'
+    && ${verification}.querySelector('[data-criterion-id=WORK-PENDING]').innerText.includes('미검증')
+    && ${panel}.innerText.includes('verifying')`, "WORK-3 일부 통과와 미검증, 업무 검증 중 구분");
+  await checkInput(session, "history-a", first, "first", selected.record.id);
+
+  await setCurrentTask({ repo: workspace, workId: selected.record.id, taskId: "second" });
+  await fs.writeFile(source, "관련 소스 변경 뒤 과거 증거\n");
+  await session.wait(`${panel}.querySelector('[data-current=true]').innerText.includes('후속 확인')
+    && ${verification}.querySelector('[data-criterion-id=WORK-PASS]').dataset.applicability==='stale'`, "원장 및 관련 입력 변경 뒤 현재 과제와 재검증 표시 갱신");
+  await session.wait(`(() => {
+    const region = ${verification};
+    const scroll = region.closest('aside').querySelector('.na-scroll');
+    const before = region.getBoundingClientRect().top;
+    scroll.scrollTop = scroll.scrollHeight;
+    return region.getBoundingClientRect().height > 0 && Math.abs(before - region.getBoundingClientRect().top) < 1;
+  })()`, "계획 스크롤 동안 오른쪽 검증 영역 고정");
+  await session.screenshot("work-panel-stale");
+  const followUp = "현재 과제에 이어서 답해 주세요";
+  await send(session, followUp);
+  await checkInput(session, "history-a", followUp, "second", selected.record.id);
+
+  await session.click(choose("history-b"));
+  await session.wait(`${panel}?.innerText.includes('연결한 작업이 없습니다')`, "WORK-2 분리 대화에 작업 A가 나타나지 않음");
+  const unrelated = "연결 없는 다른 대화입니다";
+  await send(session, unrelated);
+  await checkInput(session, "history-b", unrelated, "", null);
+  const second = `/plan ${other.record.id}`;
+  await send(session, second);
+  await scope(session, other.record.id, "대화 B를 별개 작업 B로 연결");
+  await session.wait(`${panel}.innerText.includes('사용자 기준 대기') && !${panel}.innerText.includes('후속 확인')`, "작업 B의 차단 사유와 계획 격리");
+
+  await session.terminate();
+  session = null;
+  session = await start(2);
+  await session.click(choose("history-a"));
+  await scope(session, selected.record.id, "재시작 후 A의 작업 바인딩 복원");
+  const restored = "재시작 후 현재 과제를 이어서 확인";
+  await send(session, restored);
+  await checkInput(session, "history-a", restored, "second", selected.record.id);
+  await session.click(choose("history-b"));
+  await scope(session, other.record.id, "재시작 후 B의 다른 작업 바인딩 복원");
+
+  await fs.rename(other.path, other.path + ".absent");
+  await session.wait(`${panel}.dataset.state==='failed' && ${verification}.innerText.includes('미확인')`, "원장 누락 때 이전 결과 대신 조회 실패 표시");
+  const unreadable = "작업 원장을 찾지 못한 경우 확인";
+  await send(session, unreadable);
+  const lines = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n");
+  const lastTurn = lines.map(line => object(JSON.parse(line))).filter(call => call.method === "turn/start").at(-1);
+  const context = object(lastTurn?.params).additionalContext;
+  if (JSON.stringify(context) !== "{}") throw Error("원장 누락 후 과거 컨텍스트를 다시 전송했습니다.");
+  checks.push("WORK-4 실제 Native 입력에서 누락된 작업 컨텍스트 제거");
+
+  await session.screenshot("work-panel-missing");
+  await session.terminate();
+  session = null;
+  const summary = { ok: true, scope: "work-panel-only", evidence: directory, checks };
+  await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+  console.log(JSON.stringify(summary));
+}
+
 async function verifyChat() {
 try {
   if (!nativeProbe) await seedHistory();
+  if (workPanelProbe) {
+    await verifyWorkPanel();
+    return;
+  }
   const catalogProbe = process.argv.includes("--catalog-pages-only");
   if (catalogProbe) await fs.writeFile(path.join(workspace, "fixture-paged-catalog"), "enabled\n");
   session = await start(1);

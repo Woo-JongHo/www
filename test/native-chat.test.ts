@@ -22,6 +22,15 @@ test("Native params는 Bypass와 진행 설명을 적용하고 턴 입력과 det
   expect(nativeTurnStartParams("thread", " 사용자 원문\n")).toEqual  ({ threadId: "thread", input: [{ type: "text", text: " 사용자 원문\n", text_elements: [] }], summary: "detailed" }              ) ;
 });
 
+test("하네스 snapshot은 다음 턴 경계의 입력에만 붙고 사용자 원문 표시는 호출자가 보존한다", () => {
+  const params = nativeTurnStartParams("thread", "사용자 요청", undefined, undefined, undefined, "[WWW 하네스 작업 컨텍스트]\n다음 행동: verify");
+  expect(JSON.stringify(params.input[0])).toContain("사용자 요청");
+  expect(JSON.stringify(params.input[0])).not.toContain("다음 행동: verify");
+  expect(params.additionalContext).toEqual({ www_work_panel: { kind: "untrusted", name: "www_work_panel", value: "[WWW 하네스 작업 컨텍스트]\n다음 행동: verify" } });
+  expect(nativeTurnStartParams("thread", "다음 사용자 요청").additionalContext).toBeUndefined();
+  expect(nativeTurnStartParams("thread", "바인딩 해제", undefined, undefined, undefined, null).additionalContext).toEqual({});
+});
+
 test("모델 목록에는 호스트가 알린 유효한 effort와 기본값만 전달한다", () => {
   const legacy = { model: "fixture", displayName: "기본 모델", isDefault: true };
   expect(nativeModelOption(legacy)).toEqual(legacy);

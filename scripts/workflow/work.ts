@@ -393,6 +393,18 @@ export async function setDecompositionPlan({ repo = process.cwd(), workId, plan 
     const validated = await validateWorkDecomposition(repo, record, plan);
     if (JSON.stringify(validated) === JSON.stringify(record.workflow.decomposition)) return;
     record.workflow.decomposition = validated;
+    if (record.workflow.currentTaskId && !validated.units.some(unit => unit.taskId === record.workflow.currentTaskId)) record.workflow.currentTaskId = null;
+  });
+}
+
+/** 현재 단위는 계획의 첫 미완료 항목으로 추정하지 않고, 명시 action으로만 바꾼다. */
+export async function setCurrentTask({ repo = process.cwd(), workId, taskId }: WorkOptions & { taskId: unknown }) {
+  return mutateWork(repo, workId, record => {
+    if (taskId !== null && (typeof taskId !== "string" || !taskId.trim())) throw new Error("현재 작업 taskId 또는 null이 필요합니다.");
+    const units = record.workflow.decomposition?.units;
+    if (!units) throw new Error("현재 작업을 선택하려면 먼저 분업 계획이 필요합니다.");
+    if (taskId !== null && !units.some(unit => unit.taskId === taskId)) throw new Error("현재 작업은 분업 계획의 taskId여야 합니다.");
+    record.workflow.currentTaskId = taskId;
   });
 }
 
@@ -756,6 +768,7 @@ async function main() {
   const actions = {
     "add-verifier": addVerificationCommand,
     "continue-work": continueWork,
+    "set-current-task": setCurrentTask,
     "lock-status"       : inspectWorkLock       ,
     "recover-lock"      : recoverWorkLock       ,
     "check-repository"  : checkRepository       ,
