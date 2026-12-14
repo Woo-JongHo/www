@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { addVerificationCommand, authorizationDigest, withWorkExecutionLease } from "../scripts/workflow/work.ts";
 import { createHash } from "node:crypto";
+import { promises as fs } from "node:fs";
 import { runTypedWorkflow } from "../scripts/workflow.ts";
 import { runDevelopmentWorkflow, runWorkflow } from "../scripts/workflow/run.ts";
 import { readRuntime, runtimePaths } from "../scripts/workflow/record.ts";
@@ -1469,6 +1470,36 @@ test("기존 대문자 경로의 실행 잠금도 같은 UUID로 조회하고 �
   assert.equal(active.status, "owner_alive");
   assert.ok(active.owner && "token" in active.owner && active.owner.token === token);
   await assert.rejects(withWorkExecutionLease(repo, record.id, "alias-lock", async () => undefined), /같은 작업이 실행 중/);
+});
+
+test("실행 잠금의 일시적 공유 충돌 뒤 같은 소유자와 임시 파일로 상태를 게시한다", async t => {
+  const repo = await repository(t);
+  const { record } = await openWork(request(repo));
+  const workId = record.id;
+  const rename = fs.rename;
+  const attempts: string[] = [];
+  t.mock.method(fs, "rename", async (temporary: string, file: string) => {
+    if (!file.endsWith("execution.lock")) return rename(temporary, file);
+    attempts.push(temporary);
+    if (attempts.length <= 2) {
+      const locked = await inspectWorkLock({ repo, workId });
+      assert.equal(locked.status, "owner_alive");
+      assert.equal(locked.recoverable, false);
+      throw Object.assign(new Error("공유 중인 잠금"), { code: attempts.length === 1 ? "EPERM" : "EBUSY" });
+    }
+    await rename(temporary, file);
+  });
+  await withWorkLock(repo, async (_root, host) => {
+    assert.ok(host);
+    await host.beforeSpawn();
+    assert.equal(attempts.length, 3);
+    assert.equal(new Set(attempts).size, 1);
+    const published = await inspectWorkLock({ repo, workId });
+    assert.ok(published.owner && "token" in published.owner);
+    assert.deepEqual(published.owner.host, { state: "launching" });
+    await host.finished();
+  }, { workId });
+  assert.equal((await inspectWorkLock({ repo, workId })).status, "absent");
 });
 
 test("부모가 종료되어도 실제 실행 호스트가 남아 있으면 잠금을 회수하지 않는다", { timeout: 30_000 }, async t => {

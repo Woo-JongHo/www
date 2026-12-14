@@ -6,6 +6,7 @@ import { randomUUID }     from "node:crypto";
 import { promises as fs } from "node:fs";
 import os                 from "node:os";
 import path               from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 export interface WorkLockOwner {
   schemaVersion : 1       ;
@@ -142,6 +143,21 @@ export async function recoverWorkLock({ repo = process.cwd(), token, workId, sco
   } finally { await handle.close(); await fs.unlink(gate); }
 }
 
+async function replaceOwner(temporary: string, file: string, token: string): Promise<void> {
+  const intervals = [15, 35, 75, 150];
+  for (let attempt = 0; ; attempt++) {
+    try { await fs.rename(temporary, file); return; }
+    catch (error) {
+      const interval = intervals[attempt];
+      if (interval === undefined || (!hasCode(error, "EPERM") && !hasCode(error, "EBUSY"))) throw error;
+      // Windows의 일시적 파일 공유 충돌에서도 기존 소유자를 확인한 뒤 동일한 임시 파일만 게시한다.
+      await delay(interval);
+      const current = await owner(file);
+      if (!current || unknownOwner(current) || current.token !== token) throw new Error("작업 잠금 소유자가 바뀌었습니다.", { cause: error });
+    }
+  }
+}
+
 async function publishOwner(file: string, value: WorkLockOwner, replace = false): Promise<void> {
   const temporary = `${file}.${randomUUID()}.tmp`;
   const handle = await fs.open(temporary, "wx", 0o600);
@@ -150,7 +166,7 @@ async function publishOwner(file: string, value: WorkLockOwner, replace = false)
       await handle.writeFile(`${JSON.stringify(value)}\n`);
       await handle.sync();
     } finally { await handle.close(); }
-    if (replace) await fs.rename(temporary, file);
+    if (replace) await replaceOwner(temporary, file, value.token);
     else await fs.link(temporary, file);
   } finally { await fs.rm(temporary, { force: true }); }
 }
