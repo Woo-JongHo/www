@@ -90,6 +90,19 @@ test("후속 턴의 wait로 확인한 실패는 하위 작업이 시작된 턴�
   expect(result.turnResultIssues.get("b")?.subagentIssue).toBe("하위 작업 실패 1개");
 });
 
+test("후속 wait가 같은 하위 작업의 확정 실패를 확인하면 현재 턴에도 유지한다", () => {
+  const spawn = call(2, { agentsStates: { child: { status: "errored" } } });
+  const closed = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const wait = { id: "wait", type: "collabAgentToolCall", tool: "wait", senderThreadId: "t", receiverThreadIds: ["child"], agentsStates: {} };
+  const rows = [start(), spawn, closed, start(4, "b"), item(5, wait, "item/started", "b")];
+  const verified = item(6, { ...wait, agentsStates: { child: { status: "errored" } } }, "item/completed", "b");
+  const contradictory = item(6, { ...wait, agentsStates: { child: { status: "completed" } } }, "item/completed", "b");
+  expect(projectAgentOverview([...rows, verified], "t").turnResultIssues.get("b")?.subagentIssue).toBe("하위 작업 실패 1개");
+  const unchanged = projectAgentOverview([...rows, contradictory], "t").turnResultIssues;
+  expect(unchanged.get("a")?.subagentIssue).toBe("하위 작업 실패 1개");
+  expect(unchanged.get("b")?.subagentIssue).toBeUndefined();
+});
+
 test("하위 첫 턴의 늦은 실패가 같은 대상의 후속 호출을 정산하지 않는다", () => {
   const birth = item(2, { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/worker" });
   const followup = call(3, { tool: "followupTask", agentsStates: { child: { status: "running" } } });

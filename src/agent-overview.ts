@@ -404,6 +404,9 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
           agent.parentId = threadId;
           if (!priorResult) agent.message = text(state.message) || agent.message;
           if (workOperation || explicit) rememberAgentStatus(eventTurnId, agent, newOperation);
+        } else if (!workOperation && event.method === "item/completed" && conclusive && agent.status === status) {
+          // 같은 작업의 확정 결과를 확인한 턴에도 관측을 남긴다.
+          rememberAgentStatus(eventTurnId, agent);
         }
         agents.set(id, agent);
         if (eventTurnId && eventTurnId === current?.turnId) currentSubagentIds.add(id);

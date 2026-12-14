@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "61aef311f7871e67ce8bf603cda31f64c7cac879ed1256c4f189b7eafd0f480e",
+  "digest"       : "0adceafcdd6576fc9c688e6faf2f4aa172c09e3c26ec1273691eb1f35924a371",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -477,8 +477,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 686,
-      "digest"     : "11cc34ac9ba195567d3548496acb84db7c620ad36f151bbf92d703193f576389",
+      "lines"      : 689,
+      "digest"     : "d3ea216563a305b751c9dca178f2e2e2dac0fcb0af8adbb24e1c1f6e98141d1f",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "1fd0bf5f2d75a1cf63b1a0ddee85f0158f35e9a3792e494bd0925c5bc35920fa",
+    "digest": "e4734f45902a2941662573388b2bd3b0d7af385a2b216f538a34a12b4114d32d",
     "statecharts": {
       "models": [
         {
