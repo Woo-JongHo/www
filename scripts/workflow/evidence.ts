@@ -579,30 +579,30 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
   let currentArgv = [attempt.requestedCommand ?? attempt.command, ...attempt.args];
   let declared: VerificationScope["environment"];
   try {
-    let expectedInputs: string[] | undefined;
+    let expectedDeclaredInputs: string[] | undefined;
     if (object(record) && object(record.workflow) && record.workflow.inputs) {
       const authorized = authorizedAttemptArgv(record.workflow, attempt);
       if (!authorized) reasons.push("command_authorization_changed");
       else {
         currentArgv = authorized;
         declared = verificationScope(record, authorized[0], authorized.slice(1), attempt.criterionIds)?.environment;
-        expectedInputs = verificationSourceInputs(record, authorized[0], authorized.slice(1), attempt.criterionIds);
+        expectedDeclaredInputs = verificationSourceInputs(record, authorized[0], authorized.slice(1), attempt.criterionIds);
       }
     }
     if (attempt.monitorObservation !== undefined) {
       const receipt = attempt.monitorObservation;
       const scripts = receipt?.version === 2 && validMonitorTrace(receipt.scripts) ? receipt.scripts : undefined;
-      const expectedInputs = scripts ? monitorSourceInputs(scripts) : monitorInputs;
+      const expectedObservedInputs = scripts ? monitorSourceInputs(scripts) : monitorInputs;
       const current = monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds);
       const previous = monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds, previousMonitorCriterion);
       const values = previous ? { ...monitorContract.observations, agent: "WWW Agent" } : monitorContract.observations;
       if (!receipt || (receipt.version !== 1 && !scripts) || attempt.command !== attempt.environment?.executable?.path || !(current || previous)
-        || JSON.stringify(attempt.source.inputs) !== JSON.stringify(expectedInputs) || !observedMonitorOutput(attempt.output?.stdout, scripts, values)
+        || JSON.stringify(attempt.source.inputs) !== JSON.stringify(expectedObservedInputs) || !observedMonitorOutput(attempt.output?.stdout, scripts, values)
         || JSON.stringify(receipt.values) !== JSON.stringify(values)) reasons.push("monitor_observation_mismatch");
-      if (!expectedInputs || receipt?.declaredScopeDigest !== digest(JSON.stringify(expectedInputs))) reasons.push("scope_changed");
+      if (!expectedDeclaredInputs || receipt?.declaredScopeDigest !== digest(JSON.stringify(expectedDeclaredInputs))) reasons.push("scope_changed");
     } else {
       if (object(record) && record.id === monitorContract.workId && JSON.stringify(attempt.criterionIds) === '["AC-11"]') reasons.push("monitor_observation_mismatch");
-      if (expectedInputs && JSON.stringify(expectedInputs) !== JSON.stringify(inputPaths(attempt.source.inputs))) reasons.push("scope_changed");
+      if (expectedDeclaredInputs && JSON.stringify(expectedDeclaredInputs) !== JSON.stringify(inputPaths(attempt.source.inputs))) reasons.push("scope_changed");
     }
   } catch { reasons.push("invalid_attempt"); }
   const root = await fs.realpath(repo ?? process.cwd());

@@ -79,9 +79,16 @@ test("실제 Electron 영수증에서 관찰·명령·소스 경계를 독립적
     expect((await assess({ ...proof, result: "failed" })).usable).toBe(false);
     const unobserved = await verify({ repo, record, inputs: record.workflow.inputs, criterionIds: ["AC-11"], command: "bun", args: ["-e", "console.log(1)"] });
     expect((await assess(unobserved)).reasons).toContain("monitor_observation_mismatch");
-    const mixed = await verify({ repo, record, inputs: record.workflow.inputs, criterionIds: ["AC-11", "AC-12"], command: "bun", args: ["-e", "console.log(1)"] });
-    expect((await assess(mixed)).usable).toBe(false);
-    expect((await evaluateEvidence({ repo, record, attempt: mixed, criterionId: "AC-12" })).usable).toBe(true);
+    const mixedVerifier = { command: "bun", args: ["-e", "console.log(1)"] };
+    const { workflow } = record;
+    const approvedRecord = { ...record, workflow: { ...workflow, authorization: { ...workflow.authorization,
+      verifierCommands: [...workflow.authorization.verifierCommands, JSON.stringify([mixedVerifier.command, ...mixedVerifier.args])],
+    } } };
+    const mixed = await verify({ repo, record: approvedRecord, inputs: workflow.inputs, criterionIds: ["AC-11", "AC-12"], ...mixedVerifier });
+    const afterRevocation = await evaluateEvidence({ repo, record, attempt: mixed, criterionId: "AC-12" });
+    expect(afterRevocation.reasons).toContain("command_authorization_changed");
+    expect((await evaluateEvidence({ repo, record: approvedRecord, attempt: mixed, criterionId: "AC-11" })).reasons).toContain("monitor_observation_mismatch");
+    expect((await evaluateEvidence({ repo, record: approvedRecord, attempt: mixed, criterionId: "AC-12" })).usable).toBe(true);
     await mkdir(path.join(repo, "node_modules"));
     expect(() => verifyMonitorBundle(repo, { "test/unrelated.test.ts": { imports: [] } }, {})).toThrow("미등록 번들 입력");
     await writeFile(path.join(repo, "src/renderer.tsx"), "export const read = (p: string) => import(p);");
