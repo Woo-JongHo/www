@@ -1678,8 +1678,17 @@ test('파일에서 읽는 기대값', () => {
       await expect(evaluateRun(positive.store, positive.id)).rejects.toThrow(/macOS/);
       return;
     }
-    const noChange = await makeFixture("write-without-change", fullPlan, "QUICK", undefined, true);
-    const noChangeResult = await evaluateRun(noChange.store, noChange.id);
+    const previousReporter = process.env.GITHUB_ACTIONS;
+    process.env.GITHUB_ACTIONS = "true";
+    const noChangeResult = await (async () => {
+      try {
+        const noChange = await makeFixture("write-without-change", fullPlan, "QUICK", undefined, true);
+        return await evaluateRun(noChange.store, noChange.id);
+      } finally {
+        if (previousReporter === undefined) delete process.env.GITHUB_ACTIONS;
+        else process.env.GITHUB_ACTIONS = previousReporter;
+      }
+    })();
     const noChangeChecks = noChangeResult.verifications?.at(-1)?.observations ?? [];
     if (!noChangeChecks.length || noChangeChecks.some(item => !item.passed)) {
       const failed = await Promise.all(noChangeChecks.filter(item => !item.passed).map(async item => ({

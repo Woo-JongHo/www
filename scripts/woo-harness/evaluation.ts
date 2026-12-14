@@ -706,8 +706,9 @@ export async function runEvaluationCheck(options: {
       if (stat.size > testOutputLimit) { reason = "검사 원문이 너무 커 예정된 테스트 ID를 확인할 수 없습니다."; break; }
       let currentFile: string | null = null;
       for (const line of (await fs.readFile(file, "utf8")).split("\n")) {
-        const header = line.trim().match(/^(?:\.\/)?(.+\.(?:test|spec)\.[cm]?[jt]sx?):$/);
-        if (header) currentFile = header[1];
+        const label = line.trim();
+        const header = label.replace(/^::group::/, "").match(/^(?:\.\/)?(.+\.(?:test|spec)\.[cm]?[jt]sx?):$/);
+        if (header || label === "::endgroup::" || label.startsWith("::group::")) currentFile = header?.[1] ?? null;
         const result = line.match(/^\(pass\) (.*?)(?: \[[\d.]+ms\])?\s*$/);
         if (currentFile && result) observed.add(`${currentFile}::${result[1]}`);
       }
