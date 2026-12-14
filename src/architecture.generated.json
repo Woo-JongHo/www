@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "610f17fe92bf5e43d52b27ec65110c9b358be1d35c5686056dd0ff95570a289a",
+  "digest"       : "9635e75a0df3c40b6e15335b867254fcbfdd75684e6452a2f50d9d4cae4c8753",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 930,
-      "digest"     : "81c388ede2fdb0dc3e4f9075938d90403db00b5cd383172773a78cc1962e2d23",
+      "lines"      : 933,
+      "digest"     : "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -609,8 +609,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard-evidence",
       "line"       : 1,
-      "lines"      : 186,
-      "digest"     : "fd6a11f3f307c0d5a6439a44eb5a5793cba464c494936bad1b9c4bd95c25b797",
+      "lines"      : 187,
+      "digest"     : "a53e674013997d136ea6f891ab2c8998647de0f25f8d2fee1f6dff8bbd5f4a0e",
       "structureId": "arch.native.projects"
     },
     {
@@ -785,8 +785,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1717,
-      "digest"     : "0d3ab0f7afb98fd024f5e89c8868e83b2cdc97cac7d5e41f4c936e70f5cefb3a",
+      "lines"      : 1738,
+      "digest"     : "7a3dc1783ace391ff8935a8e05c663414d5acdaecdf81612fb5e09ab11e9b662",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -4358,7 +4358,7 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 770,
+      "line"     : 773,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "2070064b7a5e2a7951c3790387647c2ae514a953a6202410c60a55a3fcf688f5",
+    "digest": "60f2f94cfc84d6eee6e521faadad5930386e36df31f102e8b32cdffe842ad91e",
     "statecharts": {
       "models": [
         {
@@ -7829,7 +7829,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "2c175df79bb790345107bbdc9d5e7a65740a0b68f675e99f030ce3dc3c015dff",
+      "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7841,7 +7841,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "81c388ede2fdb0dc3e4f9075938d90403db00b5cd383172773a78cc1962e2d23"
+          "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -8131,7 +8131,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "2c175df79bb790345107bbdc9d5e7a65740a0b68f675e99f030ce3dc3c015dff",
+    "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8143,7 +8143,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "81c388ede2fdb0dc3e4f9075938d90403db00b5cd383172773a78cc1962e2d23"
+        "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
       },
       {
         "file": "scripts/workflow/review.ts",
