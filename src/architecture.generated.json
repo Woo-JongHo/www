@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "8595fa019df6888327cd62968bd13d43ad33482662fe0b2575a535640674dfcb",
+  "digest"       : "99361aa7e4b55b5d37d265d1deb466226b78298ef7466a7908ee27e150f297d3",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -378,8 +378,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · schema",
       "line"       : 1,
-      "lines"      : 284,
-      "digest"     : "328063c33ecd9bb38c18464a2298f922bf0e34d47ae6beaadbe626ce11c9437c",
+      "lines"      : 289,
+      "digest"     : "18de2c5330754192b2502d11e655f53f9c2a8e535d491c5601f439497a04826c",
       "structureId": "arch.development.records.validation"
     },
     {
@@ -411,8 +411,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · types",
       "line"       : 1,
-      "lines"      : 252,
-      "digest"     : "e76c90d727e88b353bf121d8f92a3ea6ac02a63ef9b74ba787fe1061057273b7",
+      "lines"      : 254,
+      "digest"     : "459ee3dead1afec0afd44c2fe5477bc9db45c9825e44a8e64be4581c3b954ae9",
       "structureId": "arch.development.records.protocol"
     },
     {
@@ -433,8 +433,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 879,
-      "digest"     : "26aaba77dd9d108ce616eb1b327a8eaec481cbdae1312dec61484e7081d109f6",
+      "lines"      : 892,
+      "digest"     : "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b",
       "structureId": "arch.development.records.state"
     },
     {
@@ -642,8 +642,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 420,
-      "digest"     : "f101514a705c2af146428796c713704fc657f93ca7693ddc04cd60e7cf77f9ee",
+      "lines"      : 434,
+      "digest"     : "97dcad0b4756e7c1dd13317ec628fa2c7ec62d4627c39b7ded47f0e49e17303c",
       "structureId": "arch.native.projects"
     },
     {
@@ -708,8 +708,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 345,
-      "digest"     : "982184c65ba51c3bf2347f36d2dde800401fe48c99250180ba5bf63a025b02fc",
+      "lines"      : 350,
+      "digest"     : "e02cc131f6e92d34ceb04ad249f5b2c1319d3d9d2bcf4e5f7647a7c06b101398",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -730,8 +730,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 129,
-      "digest"     : "603dde59a03ad1b6d9d36bbdfd5f3f6c5043fa2b1c8913f7828396a136d8ee95",
+      "lines"      : 140,
+      "digest"     : "b0a6120626051a1c4a56fdf0113cd37bf17048e4cb3667c3c11e5d8f0867f67f",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -752,8 +752,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-lifecycle",
       "line"       : 1,
-      "lines"      : 314,
-      "digest"     : "9f63643c9259e3e224d886137fc8c37188a5d38abdddda1616d38e1f26448083",
+      "lines"      : 315,
+      "digest"     : "ef94403d224327c06548455a4d4046698406cc706ecfd535daaeeea562a7d351",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -785,8 +785,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1626,
-      "digest"     : "339065a7979ef2cd326b295128742be5ca1214d23b7d2323a376016cecd0ff42",
+      "lines"      : 1717,
+      "digest"     : "0d3ab0f7afb98fd024f5e89c8868e83b2cdc97cac7d5e41f4c936e70f5cefb3a",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -961,8 +961,8 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 395,
-      "digest"     : "b7bc44586c381d59895b29025eb0675f0c1e204b376be0a074957a1dcfb9f3c1",
+      "lines"      : 398,
+      "digest"     : "e71a6230cf0460aa1ce662efe0972e4298ff599068f431cd9b67dc644cdf6b25",
       "structureId": "arch.native.protocol"
     },
     {
@@ -975,6 +975,39 @@
       "lines"      : 159,
       "digest"     : "ac93d6c3dcbba0b0ba2952393d630dd86a6aa179971aab5f7a8a5678c898de7d",
       "structureId": "arch.chat.messages.projection"
+    },
+    {
+      "id"         : "src/work-panel-binding.ts",
+      "file"       : "src/work-panel-binding.ts",
+      "title"      : "work-panel-binding",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · work-panel-binding",
+      "line"       : 1,
+      "lines"      : 86,
+      "digest"     : "cdb8d221244b818fde38e4168f0c012be6fce14da8aa1e2376f84b450a8fe1ef",
+      "structureId": "arch.chat.work.panel"
+    },
+    {
+      "id"         : "src/work-panel-view.tsx",
+      "file"       : "src/work-panel-view.tsx",
+      "title"      : "work-panel-view",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · work-panel-view",
+      "line"       : 1,
+      "lines"      : 34,
+      "digest"     : "ed21cdcf78b630a38bdae75f0178cbd652a7d3d36a53d9546b72f07e7c381428",
+      "structureId": "arch.chat.work.panel"
+    },
+    {
+      "id"         : "src/work-panel.ts",
+      "file"       : "src/work-panel.ts",
+      "title"      : "work-panel",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · work-panel",
+      "line"       : 1,
+      "lines"      : 82,
+      "digest"     : "9b8951a4d7facfab4071a8b7fa85a56ffb494c1045881757916d31b53a8d9e93",
+      "structureId": "arch.chat.work.panel"
     },
     {
       "id"         : "src/workflow-statechart-view.tsx",
@@ -3016,23 +3049,45 @@
     {
       "id"       : "src/native-activity-view.tsx:586",
       "from"     : "src/native-activity-view.tsx",
+      "to"       : "src/work-panel-view.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel-view",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import { WorkPanelVerification, WorkPanelView } from \"./work-panel-view\";"
+    },
+    {
+      "id"       : "src/native-activity-view.tsx:660",
+      "from"     : "src/native-activity-view.tsx",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import { projectWorkPanel } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/native-activity-view.tsx:709",
+      "from"     : "src/native-activity-view.tsx",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:757",
+      "id"       : "src/native-activity-view.tsx:880",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./www-activity",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import { WWW_ARTIFACTS, type WwwArtifact } from \"./www-activity\";"
     },
     {
@@ -3379,34 +3434,56 @@
     {
       "id"       : "src/native-session.ts:1670",
       "from"     : "src/native-session.ts",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 26,
+      "endLine"  : 26,
+      "statement": "import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/native-session.ts:1766",
+      "from"     : "src/native-session.ts",
+      "to"       : "src/work-panel-binding.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel-binding",
+      "line"     : 27,
+      "endLine"  : 27,
+      "statement": "import { readWorkPanelBinding, saveWorkPanelBinding } from \"./work-panel-binding\";"
+    },
+    {
+      "id"       : "src/native-session.ts:1849",
+      "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./rpa-standard",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:1720",
+      "id"       : "src/native-session.ts:1899",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 27,
-      "endLine"  : 27,
+      "line"     : 29,
+      "endLine"  : 29,
       "statement": "import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1820",
+      "id"       : "src/native-session.ts:1999",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 28,
-      "endLine"  : 28,
+      "line"     : 30,
+      "endLine"  : 30,
       "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
     },
     {
@@ -3859,6 +3936,28 @@
       "line"     : 6,
       "endLine"  : 6,
       "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, type NativeSessionSummary } from \"./shared\";"
+    },
+    {
+      "id"       : "src/work-panel-view.tsx:85",
+      "from"     : "src/work-panel-view.tsx",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 5,
+      "endLine"  : 5,
+      "statement": "import type { WorkPanelSnapshot } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/work-panel.ts:135",
+      "from"     : "src/work-panel.ts",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./shared",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import type { AppEvent, DashboardWorkDetail } from \"./shared\";"
     },
     {
       "id"       : "src/workflow-statechart-view.tsx:154",
@@ -5038,6 +5137,24 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/work-panel-binding.ts",
+      "line"     : 6,
+      "specifier": "node:crypto",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/work-panel-binding.ts",
+      "line"     : 7,
+      "specifier": "node:fs",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/work-panel-binding.ts",
+      "line"     : 8,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/workflow-statechart-view.tsx",
       "line"     : 5,
       "specifier": "react",
@@ -5574,7 +5691,8 @@
           "arch.reports.queue",
           "arch.reports.service",
           "arch.native.build-info",
-          "arch.chat.activity.artifacts"
+          "arch.chat.activity.artifacts",
+          "arch.chat.work.panel"
         ]
       },
       {
@@ -5586,6 +5704,7 @@
           "arch.chat.activity.artifacts",
           "arch.chat.activity.catalog",
           "arch.chat.activity.projection",
+          "arch.chat.work.panel",
           "arch.native.protocol"
         ]
       },
@@ -5596,6 +5715,15 @@
         "description": "Native 공개 사건을 계획·호출·리소스·진단 상태로 투영하고 턴과 관측 출처를 구분한다.",
         "allowedDependencies": [
           "arch.chat.activity.artifacts",
+          "arch.native.protocol"
+        ]
+      },
+      {
+        "id"         : "arch.chat.work.panel",
+        "parent"     : "arch.chat.activity",
+        "title"      : "하네스 작업 패널",
+        "description": "main이 확인한 작업 원장 스냅샷을 오른쪽 고정 영역과 Native 다음 입력에 같은 상태로 연결한다.",
+        "allowedDependencies": [
           "arch.native.protocol"
         ]
       },
@@ -6139,13 +6267,22 @@
         "line"                  : 302
       },
       {
+        "id"                    : "RESP-HARNESS-WORK-PANEL",
+        "nodeId"                : "arch.chat.work.panel",
+        "description"           : "하네스가 확인한 작업 원장 상태를 패널과 Native 입력 경계에 연결하고 관련 동작을 검증한다.",
+        "implementationRequired": true,
+        "verificationRequired"  : true,
+        "file"                  : "docs/specs/architecture.md",
+        "line"                  : 309
+      },
+      {
         "id"                    : "RESP-CHAT-SESSIONS-REQUESTS",
         "nodeId"                : "arch.chat.sessions.requests",
         "description"           : "Native 대화 요청 구성 책임을 구현하고 관련 동작을 검증한다.",
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 309
+        "line"                  : 316
       },
       {
         "id"                    : "RESP-NATIVE-LAUNCH",
@@ -6154,7 +6291,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 316
+        "line"                  : 323
       },
       {
         "id"                    : "RESP-REPORTS-COLLECTION",
@@ -6163,7 +6300,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 323
+        "line"                  : 330
       },
       {
         "id"                    : "RESP-REPORTS-QUEUE",
@@ -6172,7 +6309,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 330
+        "line"                  : 337
       },
       {
         "id"                    : "RESP-NATIVE-BRIDGE",
@@ -6181,7 +6318,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 337
+        "line"                  : 344
       },
       {
         "id"                    : "RESP-CHAT-MESSAGES-PROJECTION",
@@ -6190,7 +6327,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 344
+        "line"                  : 351
       },
       {
         "id"                    : "RESP-CHAT-WORKSPACE",
@@ -6199,7 +6336,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 351
+        "line"                  : 358
       },
       {
         "id"                    : "RESP-REPORTS-JUDGEMENT",
@@ -6208,7 +6345,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 358
+        "line"                  : 365
       },
       {
         "id"                    : "RESP-REPORTS-SERVICE",
@@ -6217,7 +6354,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 365
+        "line"                  : 372
       },
       {
         "id"                    : "RESP-REPORTS-VIEW",
@@ -6226,7 +6363,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 372
+        "line"                  : 379
       },
       {
         "id"                    : "RESP-NATIVE-TRANSPORT",
@@ -6235,7 +6372,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 379
+        "line"                  : 386
       },
       {
         "id"                    : "RESP-NATIVE-PROTOCOL",
@@ -6244,7 +6381,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 386
+        "line"                  : 393
       },
       {
         "id"                    : "RESP-CHAT-ACTIVITY-ARTIFACTS",
@@ -6253,7 +6390,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 393
+        "line"                  : 400
       },
       {
         "id"                    : "RESP-NATIVE-BUILD-INFO",
@@ -6262,7 +6399,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 400
+        "line"                  : 407
       }
     ],
     "declarations": [
@@ -6947,6 +7084,30 @@
         "line": 2
       },
       {
+        "file": "src/work-panel-binding.ts",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/work-panel-view.tsx",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/work-panel.ts",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/workflow-statechart-view.tsx",
         "nodeId": "arch.blueprint.layout",
         "requirementIds": [
@@ -7254,6 +7415,13 @@
         "line": 2
       },
       {
+        "file": "test/work-panel.test.ts",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 1
+      },
+      {
         "file": "test/workflow-artifacts.test.ts",
         "requirementIds": [
           "RESP-DEVELOPMENT-ARTIFACTS"
@@ -7411,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "5f792ea95ffc22ba29eaae93c73b2cddfa151d9996f6c922458b89b92fc489f2",
+    "digest": "779c25e8e17af53fab93ff6d941cc8468e614097daa135a29449a6bfee8fcba6",
     "statecharts": {
       "models": [
         {
@@ -7661,7 +7829,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "01c449c8efc43f78b5f0abf2e17144304319c657f75eda3342fb028b3c9c08fc",
+      "sourceDigest": "9b9b8e1a24ea2142e7b4f1688a98516da7771c3c65eadccbcbbae0af17b034ea",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7689,7 +7857,7 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "26aaba77dd9d108ce616eb1b327a8eaec481cbdae1312dec61484e7081d109f6"
+          "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
@@ -7963,7 +8131,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "01c449c8efc43f78b5f0abf2e17144304319c657f75eda3342fb028b3c9c08fc",
+    "sourceDigest": "9b9b8e1a24ea2142e7b4f1688a98516da7771c3c65eadccbcbbae0af17b034ea",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -7991,7 +8159,7 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "26aaba77dd9d108ce616eb1b327a8eaec481cbdae1312dec61484e7081d109f6"
+        "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",

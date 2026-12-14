@@ -7,6 +7,8 @@ import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySi
 import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from "./shared";
 import { projectAgentOverview, type AgentOverviewProjection } from "./agent-overview";
 import { AgentOverviewView, AgentStageEvidence } from "./agent-overview-view";
+import { WorkPanelVerification, WorkPanelView } from "./work-panel-view";
+import { projectWorkPanel } from "./work-panel";
 import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from "./native-activity";
 import { WWW_ARTIFACTS, type WwwArtifact } from "./www-activity";
 
@@ -328,9 +330,11 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   testId?: string;
 }) {
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
+  const workPanel = projectWorkPanel(events, projection.threadId);
   return <aside className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header"><div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div></header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
+      <WorkPanelView panel={workPanel}/>
       <AgentOverviewView projection={projection} sending={sending}/>
       {!sending && testResults}
       <footer className="na-source-note">
@@ -340,5 +344,6 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
         {!resources && unavailable && <p className="na-warning" role="status">관측 원장 복원·수집 실패</p>}
       </footer>
     </div>
+    <WorkPanelVerification panel={workPanel}/>
   </aside>;
 }

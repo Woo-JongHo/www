@@ -94,6 +94,9 @@ export interface DashboardWorkDetail {
   projectKey: string; workId: string; title: string; sourcePath: string; status: WorkStatus;
   owner: string; areas: string[];
   blockedReason: string | null; nextAction: string | null; legacyKind?: DashboardLegacyKind; capturedAt: string;
+  currentTaskId: string | null;
+  digest: string;
+  plan: { taskId: string; goal: string; dependencies: string[]; criterionIds: string[]; verification: string }[];
   criteria: { id: string; description: string; required: boolean; result: "unverified" | "passed" | "failed" | "blocked"; evidenceCount: number; applicability?: DashboardApplicability }[];
   documents: { kind: "spec" | "design" | "tasks" | "verification"; path: string; status: "available" | "missing" | "failed"; content: string | null; message: string | null }[];
 }
