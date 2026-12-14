@@ -116,7 +116,8 @@ export function assertEvaluationSubjectRoles(check: CheckCommand, invocation: Ev
 
 function splitNodeOptions(options: string): string[] {
   const tokens = options.match(/(?:[^\s"\\]|\\.|"(?:[^"\\]|\\.)*")+/g) ?? [];
-  return tokens.map(token => token.replace(/"((?:[^"\\]|\\.)*)"/g, "$1").replace(/\\(.)/g, "$1"));
+  // Windows 절대경로의 `\\`는 shell escape가 아니다. quote와 backslash만 unescape한다.
+  return tokens.map(token => token.replace(/"((?:[^"\\]|\\.)*)"/g, "$1").replace(/\\(["\\])/g, "$1"));
 }
 
 function preloadPaths(args: string[]): string[] {

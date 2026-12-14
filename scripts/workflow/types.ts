@@ -102,6 +102,8 @@ export interface WorkWorkflow {
   continuations?          : WorkContinuation[]      ;
   verifierAuthorizations? : VerifierAuthorization[] ;
   decomposition?          : DecompositionPlan       ;
+  /** 계획에서 사람이 명시적으로 선택한 현재 단위다. 자동 추정하지 않는다. */
+  currentTaskId?          : string | null          ;
   role                    : string                  ;
   requestId               : string                  ;
   requestHash             : string                  ;

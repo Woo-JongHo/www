@@ -113,16 +113,27 @@ export function nativeThreadStartParams(cwd: string, developmentStage = false) {
   };
 }
 
-export function nativeTurnStartParams(threadId: string, text: string, model?: string, image?: string | readonly string[], effort?: string) {
+const MAX_WORK_CONTEXT_CHARS = 16_000;
+/** 사용자 메시지를 바꾸지 않고 experimental application 채널만 교체한다. 빈 map은 이전 snapshot을 명시적으로 지운다. */
+function workPanelContext(context?: string | null) {
+  if (context === undefined) return undefined;
+  if (context === null) return {};
+  const value = context.length > MAX_WORK_CONTEXT_CHARS ? `${context.slice(0, MAX_WORK_CONTEXT_CHARS)}\n[컨텍스트 일부 생략]` : context;
+  return { www_work_panel: { kind: "untrusted" as const, name: "www_work_panel", value } };
+}
+
+export function nativeTurnStartParams(threadId: string, text: string, model?: string, image?: string | readonly string[], effort?: string, context?: string | null) {
   return {
     threadId                                              ,
     input   : nativeUserInput(text, image),
+    ...(workPanelContext(context) === undefined ? {} : { additionalContext: workPanelContext(context) }),
     summary : "detailed",
     ...(model === undefined ? {} : { model }),
     ...(effort === undefined ? {} : { effort })
   };
 }
 
-export function nativeTurnSteerParams(threadId: string, expectedTurnId: string, text: string, clientUserMessageId: string, image?: string | readonly string[]) {
-  return { threadId, expectedTurnId, clientUserMessageId, input: nativeUserInput(text, image) };
+export function nativeTurnSteerParams(threadId: string, expectedTurnId: string, text: string, clientUserMessageId: string, image?: string | readonly string[], context?: string | null) {
+  const additionalContext = workPanelContext(context);
+  return { threadId, expectedTurnId, clientUserMessageId, input: nativeUserInput(text, image), ...(additionalContext === undefined ? {} : { additionalContext }) };
 }

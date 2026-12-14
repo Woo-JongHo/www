@@ -94,6 +94,9 @@ export interface DashboardWorkDetail {
   projectKey: string; workId: string; title: string; sourcePath: string; status: WorkStatus;
   owner: string; areas: string[];
   blockedReason: string | null; nextAction: string | null; legacyKind?: DashboardLegacyKind; capturedAt: string;
+  currentTaskId: string | null;
+  digest: string;
+  plan: { taskId: string; goal: string; dependencies: string[]; criterionIds: string[]; verification: string }[];
   criteria: { id: string; description: string; required: boolean; result: "unverified" | "passed" | "failed" | "blocked"; evidenceCount: number; applicability?: DashboardApplicability }[];
   documents: { kind: "spec" | "design" | "tasks" | "verification"; path: string; status: "available" | "missing" | "failed"; content: string | null; message: string | null }[];
 }
@@ -297,7 +300,7 @@ export interface NativeSessionSummary {
 }
 
 export type ChatTheme = "www-workbench" | "terminal-basic" | "www-mint";
-export const DEFAULT_CHAT_THEME: ChatTheme = "terminal-basic";
+export const DEFAULT_CHAT_THEME: ChatTheme = "www-workbench";
 
 export function isChatTheme(value: unknown): value is ChatTheme {
   return value === "www-workbench" || value === "terminal-basic" || value === "www-mint";

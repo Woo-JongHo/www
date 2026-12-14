@@ -23,6 +23,8 @@ import { parseHooksListResponse, parseSkillsListResponse } from "./activity-side
 import type { ActivityLedger } from "./activity-ledger";
 import { createProjectRegistry } from "./projects";
 import { readDashboard, readDashboardPlan, readDashboardWork } from "./dashboard";
+import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from "./work-panel";
+import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from "./work-panel-binding";
 import { readRpaStandard } from "./rpa-standard";
 import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "./native-activity";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "./shared";
@@ -122,6 +124,9 @@ export function createNativeSession(options: NativeSessionOptions) {
   const declaredDevelopmentWorks = new Set<string>();
   const requestedDevelopmentWorks = new Set<string>();
   let pendingPlanSteer: Promise<void> | null = null;
+  let workPanel: WorkPanelSnapshot | null = null;
+  let workPanelRequest = 0;
+  let workPanelWatch: { threadId: string; workId: string; timer: ReturnType<typeof setInterval> } | null = null;
 
   let reportRepository : string | null                                       = null ;
   let nativeReports    : ReturnType<typeof createNativeReportHarness> | null = null ;
@@ -542,6 +547,71 @@ export function createNativeSession(options: NativeSessionOptions) {
   function publishPlanAmbiguity(turnId: string, reason?: "steer_uncertain"): void {
     publish({ kind: "notification", method: "www/planAmbiguous", params: { threadId: activeThreadId, turnId, source: "work_document", reason } });
   }
+  const workPanelProject = (root: string) => ({ key: "www", name: "WWW", path: root, kind: "www" as const });
+  function publishWorkPanel(snapshot: WorkPanelSnapshot): void {
+    workPanel = snapshot;
+    publish({ kind: "notification", method: "www/workPanel", params: snapshot });
+  }
+  function stopWorkPanelWatch(): void {
+    if (workPanelWatch) clearInterval(workPanelWatch.timer);
+    workPanelWatch = null;
+  }
+  function watchWorkPanel(threadId: string, workId: string): void {
+    if (workPanelWatch?.threadId === threadId && workPanelWatch.workId === workId) return;
+    stopWorkPanelWatch();
+    let pending = false;
+    const timer = setInterval(() => {
+      if (pending || switchingConversation || turnStarting || steering || activeTurnId !== null) return;
+      pending = true;
+      void selectWorkPanel(threadId, [workId], false).finally(() => { pending = false; });
+    }, 4_000);
+    timer.unref();
+    workPanelWatch = { threadId, workId, timer };
+  }
+  async function readWorkPanelSnapshot(root: string, threadId: string, ids: readonly string[]): Promise<WorkPanelSnapshot | null> {
+    const capturedAt = new Date().toISOString();
+    if (ids.length > 1) {
+      return { threadId, state: "ambiguous", workId: null, detail: null, reason: "한 턴에는 하나의 하네스 작업만 연결할 수 있습니다.", capturedAt };
+    }
+    const id = ids[0] ?? (workPanel?.threadId === threadId ? workPanel.workId : null);
+    if (!id) return null;
+    try {
+      const project = workPanelProject(root);
+      const detail = await readDashboardWork([project], project.key, id);
+      return { threadId, state: "available", workId: detail.workId, detail: workPanelDetail(detail), reason: null, capturedAt };
+    } catch (error) {
+      return { threadId, state: "failed", workId: id, detail: null, reason: `하네스 작업을 다시 읽지 못했습니다: ${String(error)}`, capturedAt };
+    }
+  }
+  function applyWorkPanelSnapshot(snapshot: WorkPanelSnapshot): void {
+    if (workPanel?.threadId !== snapshot.threadId || workPanel.workId !== snapshot.workId || workPanel.state !== snapshot.state
+      || workPanel.reason !== snapshot.reason || workPanel.detail?.digest !== snapshot.detail?.digest) publishWorkPanel(snapshot);
+    if (snapshot.workId) watchWorkPanel(snapshot.threadId, snapshot.workId);
+    else stopWorkPanelWatch();
+  }
+  function showUnconfirmedWorkPanel(threadId: string, reason: string): void {
+    applyWorkPanelSnapshot({ threadId, state: "failed", workId: null, detail: null, reason, capturedAt: new Date().toISOString() });
+  }
+  async function storeWorkPanelSelection(root: string, snapshot: WorkPanelSnapshot): Promise<void> {
+    if (snapshot.workId) await saveWorkPanelBinding(root, snapshot.threadId, snapshot.workId);
+    else await saveWorkPanelTransition(root, snapshot.threadId, { state: "ambiguous", workId: null });
+  }
+  async function selectWorkPanel(threadId: string, ids: readonly string[], persist = true): Promise<WorkPanelSnapshot | null> {
+    if (!developmentAvailable()) return null;
+    if (!persist && (turnStarting || steering || activeTurnId !== null)) return null;
+    const expected = selection();
+    const root = workspace;
+    const request = persist ? ++workPanelRequest : workPanelRequest;
+    const current = () => isCurrent(expected) && workspace === root && activeThreadId === threadId && request === workPanelRequest;
+    const snapshot = await readWorkPanelSnapshot(root, threadId, ids);
+    if (!snapshot || !current()) return null;
+    if (persist && ids.length && (!snapshot.workId || workPanel?.workId !== snapshot.workId)) {
+      await storeWorkPanelSelection(root, snapshot);
+    }
+    if (!current()) return null;
+    applyWorkPanelSnapshot(snapshot);
+    return snapshot;
+  }
   function observeDevelopmentCall(client: JsonRpcClient, requestId: RpcId, raw: unknown): void {
     const expected = selection();
     const params = optionalRecord(raw);
@@ -699,6 +769,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           observeDevelopmentCall(client, message.id, message.params);
           return;
         }
+        if (message.method === "www/workPanel") return;
         const threadId = eventThread(message.params);
         if (threadId !== null) {
           if (threadTransition) {
@@ -994,6 +1065,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       title = "새 대화";
       failed = false;
       workspace = actual;
+      workPanel = null;
+      stopWorkPanelWatch();
       sideRequest?.abort();
       sideRequest = null;
       selectionEpoch++;
@@ -1121,6 +1194,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       const restoredPrompt = optionalRecord(restored.events.find(event => event.method === "turn/userPrompt")?.params);
       title = typeof restoredPrompt?.text === "string" ? restoredPrompt.text.slice(0, 40) : "저장 대화";
       activeThreadId = restored.threadId;
+      workPanel = null;
+      stopWorkPanelWatch();
       hasConversationHistory = restored.events.some(event => event.method === "turn/completed");
       compaction = { state: "idle" };
       const restoredStageEligible = developmentAvailable();
@@ -1141,6 +1216,28 @@ export function createNativeSession(options: NativeSessionOptions) {
       for (const message of messages) if (!covered(message)) nativeMessageHandler?.(message);
       restored.accept(() => isCurrent(acceptedSelection) && rpc === client && workspace === root && activeThreadId === restored.threadId);
       if (restoredStageEligible) developmentBinding = { client, root, threadId: restored.threadId };
+      if (restoredStageEligible) {
+        try {
+          const binding = await readWorkPanelBinding(root, restored.threadId);
+          if (binding && isCurrent(acceptedSelection) && activeThreadId === restored.threadId) {
+            if (binding.state === "pending") {
+              showUnconfirmedWorkPanel(restored.threadId, "이전 추가 지시의 작업 연결이 확정되지 않았습니다. /plan으로 작업을 선택하세요.");
+            } else if (binding.state === "bound") {
+              await selectWorkPanel(restored.threadId, [binding.workId], false);
+            } else {
+              applyWorkPanelSnapshot({
+                threadId: restored.threadId, state: "ambiguous", workId: null, detail: null,
+                reason: "한 턴에는 하나의 하네스 작업만 연결할 수 있습니다.", capturedAt: new Date().toISOString(),
+              });
+            }
+          }
+        } catch (error) {
+          if (isCurrent(acceptedSelection) && activeThreadId === restored.threadId) publishWorkPanel({
+            threadId: restored.threadId, state: "failed", workId: null, detail: null,
+            reason: `하네스 작업 연결을 복원하지 못했습니다: ${String(error)}`, capturedAt: new Date().toISOString(),
+          });
+        }
+      }
       void loadSkills(client);
       void loadHooks(client, restored.threadId);
       const resources = await currentResources(selection()).catch((error: unknown) => {
@@ -1171,6 +1268,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       pendingApprovalEvents.clear();
       activeThreadId = null;
       activeTurnId = null;
+      workPanel = null;
+      stopWorkPanelWatch();
       hasConversationHistory = false;
       compaction = { state: "idle" };
       lifecycle.reset();
@@ -1419,6 +1518,9 @@ export function createNativeSession(options: NativeSessionOptions) {
     let promptPublished = false;
     try {
       const root = workspace;
+      const panelSnapshot = await selectWorkPanel(validThreadId, requestedWwwPlanWorkIds(prompt));
+      const panelContext = nativeWorkPanelContext(panelSnapshot) ?? (workPanel?.threadId === validThreadId ? null : undefined);
+      assertSelection(expected);
       const result = record(await lifecycle.start({
         connect: async () => {
           beginThreadTransition("reconnect", validThreadId);
@@ -1428,7 +1530,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           return client;
         },
         valid: (client) => isCurrent(expected) && rpc === client && workspace === root && activeThreadId === validThreadId,
-        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage.length ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }),
+        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage.length ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }), workContext: panelContext,
         requestBoundary: (method, status) => {
           if (method === "thread/read" || method === "thread/resume" || method === "thread/turns/list" || method === "turn/start") trace.mark(method, status);
         },
@@ -1447,8 +1549,10 @@ export function createNativeSession(options: NativeSessionOptions) {
           ]);
           // renderer는 이 snapshot을 교체 적용해야 한다. 과거 userPrompt를 append하면 중복된다.
           publish({ kind: "notification", method: "conversation/reconnected", params: { threadId: restored.threadId, events } });
+          if (workPanel?.threadId === restored.threadId) publishWorkPanel(workPanel);
           for (const message of messages) if (!covered(message)) nativeMessageHandler?.(message);
           if (restoredStageEligible && startedClient) developmentBinding = { client: startedClient, root, threadId: restored.threadId };
+          // turn:start 전에 확정한 snapshot만 Native 입력에 사용한다. 재연결 비동기 읽기는 이를 바꾸지 않는다.
           if (startedClient) { void loadSkills(startedClient); void loadHooks(startedClient, restored.threadId); }
         },
         beforeStart: () => {
@@ -1498,22 +1602,53 @@ export function createNativeSession(options: NativeSessionOptions) {
     steerIds.add(id);
     steering = true;
     let sent = false;
+    const root = workspace;
+    const panelRequest = ++workPanelRequest;
+    const panelSelected = () => isCurrent(expected) && workspace === root
+      && activeThreadId === thread && workPanelRequest === panelRequest;
+    const panelCurrent = () => panelSelected() && rpc === client;
+    let preparedBinding: { previous: WorkPanelBinding | null } | null = null;
     try {
       publish({ kind: "notification", method: "turn/steerPending", params });
       assertSelection(expected);
       if (rpc !== client || activeThreadId !== thread || activeTurnId !== turn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
+      const panelSnapshot = developmentAvailable() ? await readWorkPanelSnapshot(root, thread, planWorkIds) : null;
+      const panelContext = nativeWorkPanelContext(panelSnapshot) ?? (panelSnapshot || workPanel?.threadId === thread ? null : undefined);
+      if (panelSnapshot && planWorkIds.length) {
+        const previous = await readWorkPanelBinding(root, thread);
+        if (previous?.state !== "bound" || previous.workId !== panelSnapshot.workId) {
+          if (!panelCurrent() || activeTurnId !== turn) throw new Error("작업 연결을 준비하는 동안 실행 상태가 변경됐습니다.");
+          await saveWorkPanelTransition(root, thread, { state: "pending", workId: panelSnapshot.workId });
+          preparedBinding = { previous };
+        }
+      }
+      assertSelection(expected);
+      if (!panelCurrent() || activeTurnId !== turn) throw new Error("추가 지시 전송 전에 작업 연결이 변경됐습니다.");
       if (planDecision) pendingPlanSteer = planDecision;
       sent = true;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let value: unknown;
       try {
         value = await Promise.race([
-          client.request("turn/steer", nativeTurnSteerParams(thread, turn, text, id, chatImage)),
+          client.request("turn/steer", nativeTurnSteerParams(thread, turn, text, id, chatImage, panelContext)),
           new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new RpcClosedError("추가 지시 응답 시간 초과", true)), 30_000); })
         ]);
       } finally { if (timer) clearTimeout(timer); }
       if (!isCurrent(expected) || rpc !== client) throw new RpcClosedError("추가 지시 접수 여부를 확인할 수 없습니다.", true);
       if (optionalRecord(value)?.turnId !== turn) throw new RpcClosedError("추가 지시 응답의 턴이 일치하지 않습니다.", true);
+      if (panelSnapshot && panelCurrent()) {
+        let saved = true;
+        if (preparedBinding) {
+          // 접수 후 저장에 실패하면 준비 기록을 보존해 재시작이 이전 작업을 현재로 복원하지 않게 한다.
+          preparedBinding = null;
+          try { await storeWorkPanelSelection(root, panelSnapshot); }
+          catch (error) {
+            saved = false;
+            if (panelCurrent()) showUnconfirmedWorkPanel(thread, `추가 지시는 접수됐으나 작업 연결을 저장하지 못했습니다. /plan으로 다시 선택하세요. ${String(error)}`);
+          }
+        }
+        if (saved && panelCurrent()) applyWorkPanelSnapshot(panelSnapshot);
+      }
       if (activeThreadId === thread && activeTurnId === turn && planWorkIds.length) {
         for (const workId of planWorkIds) requestedDevelopmentWorks.add(workId);
         if (requestedDevelopmentWorks.size > 1 || [...declaredDevelopmentWorks].some(workId => !requestedDevelopmentWorks.has(workId))) {
@@ -1523,8 +1658,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       publish({ kind: "notification", method: "turn/steerAccepted", params });
       return { turnId: turn };
     } catch (error) {
+      const uncertain = sent && error instanceof RpcClosedError && error.uncertain;
+      if (preparedBinding && uncertain) {
+        // 준비 기록은 접수 여부를 알 수 없는 동안에도 이전 작업의 자동 복원을 막는다.
+        if (panelSelected()) showUnconfirmedWorkPanel(thread, "추가 지시의 작업 전환 접수를 확인하지 못했습니다. /plan으로 작업을 다시 선택하세요.");
+      } else if (preparedBinding) {
+        try { await restoreWorkPanelBinding(root, thread, preparedBinding.previous); }
+        catch (restoreError) {
+          if (panelSelected()) showUnconfirmedWorkPanel(thread, `기존 작업 연결을 복원하지 못했습니다. /plan으로 다시 선택하세요. ${String(restoreError)}`);
+        }
+      }
       if (isCurrent(expected) && activeThreadId === thread) {
-        const uncertain = sent && error instanceof RpcClosedError && error.uncertain;
         if (uncertain && rpc === client && activeTurnId === turn && planWorkIds.some(workId => !requestedDevelopmentWorks.has(workId))) {
           publishPlanAmbiguity(turn, "steer_uncertain");
         }
@@ -1611,6 +1755,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     stop(): Promise<void> {
       if (stopPromise) return stopPromise;
       stopping = true;
+      stopWorkPanelWatch();
       sideRequest?.abort();
       if (compactTurn) clearTimeout(compactTurn.timeout);
       nativeTiming.cancel();

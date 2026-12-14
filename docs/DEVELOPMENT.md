@@ -388,6 +388,8 @@ node scripts/verify-chat.ts는 빌드된 실제 Electron을 고립 profile과 cw
 
 ## Chat 표시 변경의 확인
 
+하네스 작업판은 빌드 후 `node scripts/verify-chat.ts --work-panel-only`로 검사한다. 격리한 WWW 작업 공간에서 공식 검증 근거를 만든 뒤 관련 입력을 바꾼다. 실제 Electron의 오른쪽 검증 영역, 대화 전환과 재시작 복원, Native 프로토콜 표본의 다음 입력에서 작업·현재 과제·지문과 읽기 실패 시 상태를 확인한다.
+
 Chat 카드·본문·모니터 변경은 `bun test test/command-preview.test.ts test/projection.test.ts test/input.test.ts test/native-activity.test.ts`로 집중 검사한다. `node scripts/verify-chat.ts`는 별도 임시 원장과 합성 서버를 실제 Electron에 연결해 복원·입력·긴 본문·명령 카드·창 배치를 확인한다. `node scripts/verify-native-activity.ts --ui-only`는 별도 합성 서버로 Skill·Hook·턴 선택과 표시를 확인한다. 실제 Native 사건의 관측은 `bun run test/verify-native-activity-live.ts`로 분리하며 인증과 모델 사용량이 필요하다. CDP 키·composition 합성은 실제 OS 한국어 IME·Windows 실기를 대신하지 않는다.
 
 WWW 디자인 역할의 계약은 `agents/www-design/AGENT.md`, 상태·토큰 정본 안내는 `docs/design-system.md`다. 호스트 자동 등록·활성화는 문서 존재와 별도로 검증한다.

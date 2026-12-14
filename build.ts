@@ -4,21 +4,24 @@
  */
 import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { generateArchitecture, writeArchitecture } from "./scripts/generate-architecture.ts";
+import { architectureCanonicalTool, canonicalArchitectureJson, generateArchitecture, writeArchitecture } from "./scripts/generate-architecture.ts";
 import { buildInfo, ovisNoticePath } from "./scripts/release.ts";
 import { verifyMonitorBundle } from "./scripts/verification/chat007-inputs.ts";
 const root = import.meta.dir    ;
 const out  = join(root, "dist") ;
 const verification = process.argv.includes("--verification");
+const inlineArchitecture = process.argv.includes("--inline-architecture");
 const plugins: Bun.BunPlugin[] = [];
 let verificationArchitectureDigest: string | undefined;
-if (verification) {
+let inlineFiles: ReadonlyMap<string, string> | undefined;
+if (verification || inlineArchitecture) {
   const snapshot = generateArchitecture(root);
   if (snapshot.diagnostics.length) throw new Error(snapshot.diagnostics.join("\n"));
-  verificationArchitectureDigest = snapshot.digest;
+  if (verification) verificationArchitectureDigest = snapshot.digest;
   const snapshotPath = join(root, "src", "architecture.generated.json");
-  const contents = JSON.stringify(snapshot);
-  // 검증 빌드는 현재 구조도를 번들에 넣고 작업 트리의 스냅샷은 쓰지 않는다.
+  const contents = canonicalArchitectureJson(root, snapshot, architectureCanonicalTool(root));
+  // inline 산출물은 write 뒤의 동일 bytes를 식별에 넣되, 추적 snapshot은 바꾸지 않는다.
+  if (inlineArchitecture) inlineFiles = new Map([["src/architecture.generated.json", contents]]);
   plugins.push({
     name: "verification-architecture",
     setup(builder) {
@@ -33,7 +36,7 @@ if (verification) {
 } else {
   writeArchitecture(root);
 }
-const info = buildInfo(root, { verificationArchitectureDigest });
+const info = buildInfo(root, { verificationArchitectureDigest, inlineFiles });
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 async function bundle(entry: string, target: "node" | "browser", format: "cjs" | "iife") {

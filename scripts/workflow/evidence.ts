@@ -129,11 +129,25 @@ const OUTPUT_LIMIT = 65_536                                            ;
 function digest(value: string | Uint8Array) { return createHash("sha256").update(value).digest("hex"); }
 export async function resolveExecutionEnvironment(root: string, command: string, searchPath = process.env.PATH ?? ""): Promise<ExecutionEnvironment> {
   const windows = process.platform === "win32";
+  const provider = windows && /^(?:codex|claude)(?:\.(?:cmd|exe))?$/i.test(command)
+    ? path.win32.basename(command).replace(/\.(?:cmd|exe)$/i, "").toLowerCase()
+    : null;
   const explicit = path.isAbsolute(command) || command.includes("/") || (windows && command.includes("\\"));
   const bases = explicit
     ? [path.resolve(root, command)]
     : searchPath.split(path.delimiter).map((directory) => path.resolve(root, directory || ".", command));
-  const candidates = windows && !explicit && !path.extname(command) ? bases.map(base => base + ".exe") : bases;
+  const candidates = provider && !explicit
+    ? bases.flatMap(base => {
+      const module = path.win32.join(path.win32.dirname(base), "node_modules");
+      return [
+        `${base}.exe`,
+        path.win32.join(module, "@openai", "codex", "node_modules", "@openai", "codex-win32-x64", "vendor", "x86_64-pc-windows-msvc", "bin", "codex.exe"),
+        path.win32.join(module, "@openai", "codex", "vendor", "x86_64-pc-windows-msvc", "codex", "codex.exe"),
+        path.win32.join(module, "@anthropic-ai", "claude-code", "bin", "claude.exe"),
+        path.win32.join(module, "@anthropic-ai", "claude-code", "node_modules", "@anthropic-ai", "claude-code-win32-x64", "claude.exe"),
+      ].filter(candidate => provider === "codex" ? /codex\.exe$/i.test(candidate) : /claude\.exe$/i.test(candidate));
+    })
+    : windows && !explicit && !path.extname(command) ? bases.map(base => base + ".exe") : bases;
   let executable: ExecutionEnvironment["executable"] = null;
   for (const candidate of candidates) {
     try {
@@ -621,6 +635,9 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
       || declared.gitHistory !== priorDeclared.gitHistory
       || JSON.stringify(declared.tools) !== JSON.stringify(priorDeclared.tools)
       || JSON.stringify(declared.environmentPaths) !== JSON.stringify(priorDeclared.environmentPaths)) reasons.push("environment_scope_changed");
+    // 대시보드의 제한 관찰은 선언한 환경 경로·Git 이력을 순회할 권한이 없다.
+    // 이미 읽은 source/artifact 결과는 계속 판정해 알려진 stale을 숨기지 않는다.
+    else if (observations) reasons.push("declared_environment_unavailable");
     else {
       const current = await captureDeclaredEnvironment(root, declared);
       if (current.digest === null || priorDeclared.digest === null) reasons.push("declared_environment_unavailable");

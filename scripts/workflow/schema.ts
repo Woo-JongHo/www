@@ -211,9 +211,14 @@ export function validateWorkRecord(value: unknown, options: ValidationOptions = 
     add(errors, Array.isArray(workflow?.reviews), "workflow.reviews 배열이 필요합니다.");
     validateContinuations(errors, record.id, workflow, authorization);
     if (workflow.decomposition !== undefined) {
-      try { parseDecomposition(workflow.decomposition); }
+      try {
+        const plan = parseDecomposition(workflow.decomposition);
+        add(errors, workflow.currentTaskId === undefined || workflow.currentTaskId === null
+          || typeof workflow.currentTaskId === "string" && plan.units.some(unit => unit.taskId === workflow.currentTaskId), "workflow.currentTaskId는 분업 계획에 명시된 taskId 또는 null이어야 합니다.");
+      }
       catch (error) { errors.push(error instanceof Error ? error.message : String(error)); }
     }
+    if (workflow.currentTaskId !== undefined && workflow.decomposition === undefined) add(errors, workflow.currentTaskId === null, "분업 계획이 없으면 workflow.currentTaskId는 null이어야 합니다.");
     for (const review of objects(workflow.reviews)) if (review.recordingRejection !== undefined) add(errors, Array.isArray(review.recordingRejection) && review.recordingRejection.length > 0 && review.recordingRejection.every(reason => typeof reason === "string" && reason.trim()), "검토 기록 거부 이유는 비어 있지 않은 문자열 배열이어야 합니다.");
     if (workflow?.documentationReviews !== undefined) {
       add(errors, Array.isArray(workflow.documentationReviews), "workflow.documentationReviews는 배열이어야 합니다.");
