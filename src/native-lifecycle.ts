@@ -2,7 +2,7 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { createConversationService, type ConversationEvent, type RestoredConversation } from "./conversations";
+import { createConversationService, subagentObservation, type ConversationEvent, type RestoredConversation, type SubagentObservation, type SubagentTurnOutcome } from "./conversations";
 import { nativeTurnStartParams } from "./native-chat";
 import type { RpcId } from "./shared";
 
@@ -21,6 +21,116 @@ interface Approval {
 
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+export function createNativeSubagentActivity() {
+  const children = new Set<string>();
+  const active = new Map<string, string | null>();
+  const firstTurns = new Map<string, { threadId: string; turnId: string; parentThreadId: string; activityId: string; agentTurnId: string | null; ended: boolean }>();
+  const followups = new Map<string, SubagentTurnOutcome>();
+  const parentTurns = new Map<string, string>();
+  const childRootTurns = new Map<string, string>();
+  const terminalTurns = new Set<string>();
+  const terminalAgentStatuses = new Set(["completed", "interrupted", "errored", "shutdown", "notFound"]);
+
+  function rememberChild(threadId: string, turnId: unknown, item: Record<string, unknown>, restored: boolean, parentThreadId = threadId): boolean {
+    const id = item.agentThreadId;
+    if (item.type !== "subAgentActivity" || item.kind !== "started" || typeof id !== "string" || !id || id === threadId
+      || children.has(id) || typeof turnId !== "string" || !turnId || typeof item.id !== "string" || !item.id) return false;
+    children.add(id);
+    firstTurns.set(id, { threadId, turnId, parentThreadId, activityId: item.id, agentTurnId: null, ended: restored });
+    if (!restored) active.set(id, null);
+    return true;
+  }
+
+  return {
+    get count() { return active.size; },
+    restoreChildren(threadId: string, events: readonly ConversationEvent[]): void {
+      for (const event of events) {
+        if (!event.historical || !object(event.params)
+          || event.params.threadId !== threadId || !object(event.params.item)) continue;
+        if (event.method === "item/completed") rememberChild(threadId, event.params.turnId, event.params.item, true);
+        const parent = event.params.parentThreadId;
+        if (event.method === "www/subagentObserved" && typeof parent === "string" && firstTurns.get(parent)?.threadId === threadId) {
+          rememberChild(threadId, event.params.turnId, event.params.item, true, parent);
+        }
+      }
+    },
+    observe(method: string, params: unknown, root: string | null): SubagentTurnOutcome | SubagentObservation | undefined {
+      if (!object(params) || typeof params.threadId !== "string") return;
+      const sender = params.threadId;
+      const child = children.has(sender);
+      if (method === "turn/started" && sender === root && object(params.turn) && typeof params.turn.id === "string") {
+        parentTurns.set(params.turn.id, sender);
+      }
+      if ((method === "turn/started" || method === "turn/completed") && child && object(params.turn) && typeof params.turn.id === "string") {
+        const turnId = params.turn.id;
+        const key = JSON.stringify([sender, turnId]);
+        const first = firstTurns.get(sender);
+        const rootTurnId = params.turn.rootTurnId;
+        if (method === "turn/started" && !terminalTurns.has(key) && active.get(sender) !== turnId) {
+          active.set(sender, turnId);
+          if (first && typeof rootTurnId === "string" && parentTurns.get(rootTurnId) === first.threadId) childRootTurns.set(sender, rootTurnId);
+          else childRootTurns.delete(sender);
+          if (first && !first.ended) first.agentTurnId ??= turnId;
+          if (first?.ended && typeof rootTurnId === "string" && parentTurns.get(rootTurnId) === first.threadId) {
+            const outcome: SubagentTurnOutcome = { threadId: first.threadId, turnId: rootTurnId, activityId: first.activityId, agentThreadId: sender, agentTurnId: turnId, status: "running", followup: true };
+            followups.set(sender, outcome);
+            return outcome;
+          }
+        }
+        const status = params.turn.status;
+        if (method === "turn/completed" && (status === "completed" || status === "interrupted" || status === "failed")) {
+          terminalTurns.add(key);
+          const activeTurn = active.get(sender);
+          if (activeTurn === turnId || activeTurn === null) {
+            active.delete(sender);
+            childRootTurns.delete(sender);
+          }
+          if (first && !first.ended && first.agentTurnId === turnId) {
+            first.ended = true;
+            if (activeTurn === turnId && rootTurnId === first.turnId && (status === "failed" || first.parentThreadId !== first.threadId)) {
+              return { threadId: first.threadId, turnId: first.turnId, activityId: first.activityId, agentThreadId: sender, agentTurnId: turnId, status };
+            }
+          }
+          const followup = followups.get(sender);
+          if (followup?.agentTurnId === turnId && activeTurn === turnId) {
+            followups.delete(sender);
+            if (followup.turnId === rootTurnId) return { ...followup, status };
+          }
+        }
+        return;
+      }
+      if ((method !== "item/started" && method !== "item/completed") || (sender !== root && !child) || !object(params.item)) return;
+      const item = params.item;
+      const remember = (id: unknown) => {
+        if (typeof id !== "string" || !id || id === sender || id === root || children.has(id)) return;
+        children.add(id);
+        active.set(id, null);
+      };
+      if (item.type === "subAgentActivity" && typeof item.agentThreadId === "string") {
+        if (item.kind === "started") {
+          if (sender === root) rememberChild(sender, params.turnId, item, false);
+          const owner = firstTurns.get(sender)?.threadId;
+          const rootTurnId = childRootTurns.get(sender);
+          if (root && owner === root && rootTurnId && typeof params.turnId === "string" && active.get(sender) === params.turnId) {
+            const birth = subagentObservation({ threadId: root, turnId: rootTurnId, parentThreadId: sender, parentTurnId: params.turnId }, item);
+            if (birth && rememberChild(root, rootTurnId, birth.item, false, sender)) return birth;
+          }
+          remember(item.agentThreadId);
+        }
+        if ((item.kind === "interrupted" || item.kind === "completed") && active.get(item.agentThreadId) === null) active.delete(item.agentThreadId);
+      }
+      if (item.type !== "collabAgentToolCall" || item.senderThreadId !== sender || !Array.isArray(item.receiverThreadIds) || !object(item.agentsStates)) return;
+      for (const id of item.receiverThreadIds) {
+        if (typeof id !== "string") continue;
+        const state = item.agentsStates[id];
+        if (!object(state) || typeof state.status !== "string") continue;
+        if (item.tool === "spawnAgent" && (state.status === "pendingInit" || state.status === "running")) remember(id);
+        if (method === "item/completed" && terminalAgentStatuses.has(state.status) && active.get(id) === null) active.delete(id);
+      }
+    },
+  };
 }
 
 function publicFieldsMatch(saved: unknown, live: unknown): boolean {

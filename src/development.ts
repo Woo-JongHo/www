@@ -23,7 +23,7 @@ export function createDevelopmentService({ policyRoot, workspace }: { policyRoot
       version       : info.policy.version       ,
       hash          : info.hash                 ,
       primaryModel  : info.policy.primary.model ,
-      fallbackModel : info.policy.fallback.model
+      fallbackModel : info.policy.fallback?.model ?? null
     };
   }
 

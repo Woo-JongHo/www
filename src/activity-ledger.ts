@@ -35,6 +35,7 @@ export interface ActivityLedger {
   select(scope: ResourceScope, selectionEpoch: number): Promise<ResourceSnapshot>;
   snapshot(scope: ResourceScope): ResourceSnapshot;
   upsert(scope: ResourceScope, input: ResourceObservationInput): Promise<ResourceSnapshot>;
+  upsertMany(scope: ResourceScope, inputs: readonly ResourceObservationInput[]): Promise<ResourceSnapshot>;
   gap(scope: ResourceScope, reason: ResourceGap): ResourceSnapshot;
   flush(): Promise<{ clean: boolean; failedScopes: ResourceScope[] }>;
   close(): Promise<{ clean: boolean }>;
@@ -477,6 +478,52 @@ export function createActivityLedger(options: ActivityLedgerOptions): ActivityLe
     });
   }
 
+  function admit(state: State, normalized: ResourceObservationInput | null): boolean {
+    if (!normalized) {
+      addGap(state, "unstable-id");
+      return true;
+    }
+    const id = observationId(state.scope, normalized);
+    const previous = state.rows.get(id);
+    const next = merge(previous, { ...normalized, id });
+    if (JSON.stringify(previous) === JSON.stringify(next)) return false;
+    const rows = new Map(state.rows);
+    rows.set(id, next);
+    const rowBytes = Buffer.byteLength(JSON.stringify([...rows.values()]));
+    const stagedBytes = [...states.values()].reduce((total, current) => total + Math.max(0, Buffer.byteLength(encode(body(current, true))) - current.persistedBytes), 0);
+    const growth = Math.max(0, rowBytes - Buffer.byteLength(JSON.stringify([...state.rows.values()])));
+    if (rows.size > MAX_OBSERVATIONS || rowBytes > THREAD_BYTES - HEADER_BYTES || diskUsage + stagedBytes + growth > GLOBAL_BYTES - GLOBAL_RESERVE) {
+      addGap(state, "retention-limit");
+      state.storage = "full";
+    } else {
+      state.rows = rows;
+      state.coverage.startedAt ??= new Date().toISOString();
+      state.revision++;
+      state.pending = true;
+      if (state.storage !== "corrupt" && state.storage !== "unavailable" && state.storage !== "full") state.storage = state.checkpoint ? "saving" : "volatile";
+    }
+    return true;
+  }
+
+  async function upsertMany(scope: ResourceScope, inputs: readonly ResourceObservationInput[]): Promise<ResourceSnapshot> {
+    if (stopping) throw new Error("원장 수집 종료됨");
+    const state = get(scope);
+    const observations = inputs.map(normalize);
+    const admission = (async () => {
+      await state.loading;
+      let changed = false;
+      for (const observation of observations) if (admit(state, observation)) changed = true;
+      if (changed) {
+        notify(state);
+        schedule();
+      }
+      return snapshot(state);
+    })();
+    admissions.add(admission);
+    void admission.then(() => admissions.delete(admission), () => admissions.delete(admission));
+    return admission;
+  }
+
   return {
     async scope(workspacePath, threadId) {
       const actual = await fs.realpath(workspacePath);
@@ -504,45 +551,8 @@ export function createActivityLedger(options: ActivityLedgerOptions): ActivityLe
       return snapshot(state);
     },
     snapshot(scope) { return snapshot(get(scope)); },
-    async upsert(scope, input) {
-      if (stopping) throw new Error("원장 수집 종료됨");
-      const state = get(scope);
-      const normalized = normalize(input);
-      const admission = (async () => {
-        await state.loading;
-        if (!normalized) {
-          addGap(state, "unstable-id");
-          schedule();
-          notify(state);
-          return snapshot(state);
-        }
-        const id = observationId(state.scope, normalized);
-        const previous = state.rows.get(id);
-        const next = merge(previous, { ...normalized, id });
-        if (JSON.stringify(previous) === JSON.stringify(next)) return snapshot(state);
-        const rows = new Map(state.rows);
-        rows.set(id, next);
-        const rowBytes = Buffer.byteLength(JSON.stringify([...rows.values()]));
-        const stagedBytes = [...states.values()].reduce((total, current) => total + Math.max(0, Buffer.byteLength(encode(body(current, true))) - current.persistedBytes), 0);
-        const growth = Math.max(0, rowBytes - Buffer.byteLength(JSON.stringify([...state.rows.values()])));
-        if (rows.size > MAX_OBSERVATIONS || rowBytes > THREAD_BYTES - HEADER_BYTES || diskUsage + stagedBytes + growth > GLOBAL_BYTES - GLOBAL_RESERVE) {
-          addGap(state, "retention-limit");
-          state.storage = "full";
-        } else {
-          state.rows = rows;
-          state.coverage.startedAt ??= new Date().toISOString();
-          state.revision++;
-          state.pending = true;
-          if (state.storage !== "corrupt" && state.storage !== "unavailable" && state.storage !== "full") state.storage = state.checkpoint ? "saving" : "volatile";
-        }
-        notify(state);
-        schedule();
-        return snapshot(state);
-      })();
-      admissions.add(admission);
-      void admission.then(() => admissions.delete(admission), () => admissions.delete(admission));
-      return admission;
-    },
+    upsert: (scope, input) => upsertMany(scope, [input]),
+    upsertMany,
     gap(scope, reason) {
       if (stopping) throw new Error("원장 수집 종료됨");
       if (!gaps.includes(reason)) throw new Error("알 수 없는 누락 사유");

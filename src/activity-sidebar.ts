@@ -5,6 +5,7 @@
 import type { AppEvent, TransportState } from "./shared";
 
 export type ActivitySidebarKind = "skill" | "hook";
+type HookTrustStatus = "managed" | "untrusted" | "trusted" | "modified";
 
 export interface ActivitySidebarRow {
   id                : string                 ;
@@ -13,6 +14,7 @@ export interface ActivitySidebarRow {
   detail            : string | null          ;
   catalogued        : boolean                ;
   enabled           : boolean                ;
+  trustStatus?      : HookTrustStatus | null ;
   lastActivityAt    : string | null          ;
   lastActivitySeq   : number | null          ;
   lastActivityLabel : "읽기" | "시작" | null ;
@@ -59,6 +61,7 @@ interface HookCatalogItem {
   handlerType  : string  ;
   enabled      : boolean ;
   source       : string  ;
+  trustStatus  : HookTrustStatus | null ;
 }
 
 interface RawSkillMetadata extends SkillCatalogItem {
@@ -69,7 +72,7 @@ interface RawHookMetadata extends HookCatalogItem {
   currentHash : string  ;
   isManaged   : boolean ;
   timeoutSec  : number  ;
-  trustStatus : string  ;
+  trustStatus : HookTrustStatus ;
   command?    : string  ;
   async?      : boolean ;
   server?     : string  ;
@@ -156,7 +159,6 @@ export function consumeActivitySidebarPulses(pulses: readonly ActivitySidebarPul
 // 각 업데이트는 바뀐 버킷만 복사해 React 이전 state를 변경하지 않는다.
 
 const skillScopes = new Set(["user", "repo", "system", "admin"]);
-const hookTrust   = new Set(["managed", "untrusted", "trusted", "modified"]);
 const hookSources = new Set([
   "system",
   "user",
@@ -275,6 +277,10 @@ function validHookHandler(item: Record<string, unknown>): boolean {
   return item.handlerType === "prompt" || item.handlerType === "agent";
 }
 
+function isHookTrustStatus(value: unknown): value is HookTrustStatus {
+  return value === "managed" || value === "untrusted" || value === "trusted" || value === "modified";
+}
+
 function validHook(value: unknown): value is RawHookMetadata {
   const item = optionalRecord(value);
   return item !== null
@@ -293,8 +299,7 @@ function validHook(value: unknown): value is RawHookMetadata {
     && item.timeoutSec          >= 0
     && typeof item.source       === "string"
     && hookSources.has(item.source)
-    && typeof item.trustStatus  === "string"
-    && hookTrust.has(item.trustStatus)
+    && isHookTrustStatus(item.trustStatus)
     && validHookHandler(item);
 }
 
@@ -348,6 +353,7 @@ export function parseHooksListResponse(value: unknown, cwd: string): ActivityHoo
       handlerType  : value.handlerType,
       enabled      : value.enabled,
       source       : value.source,
+      trustStatus  : value.trustStatus,
     });
   }
   const complete = !malformed
@@ -411,7 +417,8 @@ function hookCatalog(event: AppEvent): { scope: "workspace" | "thread"; threadId
       || seenKeys.has(key)
     ) { malformed = true; continue; }
     seenKeys.add(key);
-    items.push({ key, eventName, sourcePath, handlerType, displayOrder: Number(displayOrder), enabled: item.enabled, source: text(item.source) });
+    const trustStatus = isHookTrustStatus(item.trustStatus) ? item.trustStatus : null;
+    items.push({ key, eventName, sourcePath, handlerType, displayOrder: Number(displayOrder), enabled: item.enabled, source: text(item.source), trustStatus });
   }
   const generation = Number.isSafeInteger(params.requestGeneration) ? Number(params.requestGeneration) : event.seq;
   return { scope, threadId, snapshot: { seq: event.seq, generation, complete: params.complete === true && !malformed, items } };
@@ -681,7 +688,7 @@ function makeSkillRow(item: SkillCatalogItem): ActivitySidebarRow {
 }
 
 function makeHookRow(item: HookCatalogItem): ActivitySidebarRow {
-  return { id: `hook:${item.key}`, kind: "hook", label: item.eventName, detail: item.key, catalogued: true, enabled: item.enabled, lastActivityAt: null, lastActivitySeq: null, lastActivityLabel: null };
+  return { id: `hook:${item.key}`, kind: "hook", label: item.eventName, detail: item.key, catalogued: true, enabled: item.enabled, trustStatus: item.trustStatus, lastActivityAt: null, lastActivitySeq: null, lastActivityLabel: null };
 }
 
 function applyObservation(row: ActivitySidebarRow, observation: ActivityObservation): void {

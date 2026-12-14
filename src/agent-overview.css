@@ -28,7 +28,14 @@
 .ao-plan-inProgress{color:var(--na-text)!important}
 .ao-plan-inProgress .ao-plan-mark,.ao-plan-completed .ao-plan-mark{color:var(--na-accent)}
 .ao-plan-document{border-top:1px solid var(--na-border);padding-top:8px;font-size:11px;overflow-wrap:anywhere}
-.ao-plan-document pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.ao-plan-document pre{max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.ao-progress-context{font-size:10px;color:var(--na-accent);margin-bottom:7px!important;overflow-wrap:anywhere}
 .ao-progress-prose{font-size:11px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ao-next-step,.ao-judgment{margin-top:12px;padding-top:10px;border-top:1px solid var(--na-border);overflow-wrap:anywhere}
+.ao-next-step,.ao-judgment summary{font-size:11px;line-height:1.6}
+.ao-next-step strong{margin-right:4px}
+.ao-judgment .ao-progress-prose{font-size:12px}
+.ao-judgment details{margin-top:6px}
+.ao-judgment summary{cursor:pointer;color:var(--na-accent)}
 .ao-empty{font-size:10px;line-height:1.7;color:var(--na-muted);padding:4px 0}
 @media(max-width:1100px){.ao-overview{padding-left:16px;padding-right:16px}}

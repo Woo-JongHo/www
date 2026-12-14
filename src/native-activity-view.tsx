@@ -2,10 +2,10 @@
  * @architecture arch.chat.activity.view
  * @implements RESP-CHAT-ACTIVITY-VIEW
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from "./activity-sidebar";
-import type { AppEvent, ResourceSnapshot } from "./shared";
-import { projectAgentOverview } from "./agent-overview";
+import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from "./shared";
+import { projectAgentOverview, type AgentOverviewProjection } from "./agent-overview";
 import { AgentOverviewView, AgentStageEvidence } from "./agent-overview-view";
 import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from "./native-activity";
 import { WWW_ARTIFACTS, type WwwArtifact } from "./www-activity";
@@ -21,7 +21,8 @@ function sidebarClockTime(value: string | null): string {
 function ActivityRow({ row, reaction }: { row: ActivitySidebarRow; reaction: ReactionPhase | null }) {
   const observed = row.lastActivitySeq !== null;
   const reacting = reaction !== null;
-  const state    = reacting ? "새 활동" : observed ? `최근 ${row.lastActivityLabel}` : row.enabled ? "대기" : "꺼짐";
+  const reviewRequired = row.enabled && (row.trustStatus === "untrusted" || row.trustStatus === "modified");
+  const state = reviewRequired ? "신뢰 검토 필요" : reacting ? "새 활동" : observed ? `최근 ${row.lastActivityLabel}` : row.enabled ? "대기" : "꺼짐";
   return <li
     className={`na-row ${observed ? "has-activity" : ""} ${reaction ? `is-reacting reaction-${reaction}` : ""} ${row.enabled ? "" : "is-disabled"}`}
     data-row-id={row.id}
@@ -211,19 +212,25 @@ function WwwFlow({ turn, expanded, onToggle }: { turn: ActivityTurn | null; expa
   </section>;
 }
 
-function Monitor({ projection, now, following, onFollow }: { projection: NativeActivityProjection; now: number; following: boolean; onFollow: () => void }) {
+type MonitorSession = Pick<NativeSessionSummary, "transport" | "configuredModel" | "latestTurnTiming" | "latestTurnEvents">;
+
+function Monitor({ projection, session, now, following, onFollow }: { projection: NativeActivityProjection; session?: MonitorSession; now: number; following: boolean; onFollow: () => void }) {
   const current = projection.turns.at(-1) ?? null;
 
   const running = current !== null && !current.historical && !current.endedAt;
 
-  const connected = projection.transport === "connected";
-
-  const connectionLabel = connected ? "Native 연결됨" : projection.transport === "error" ? "연결 오류" : projection.transport === "closed" ? "연결 끊김" : "연결 상태 미확인";
+  const transport = session?.transport ?? projection.transport;
+  const connectionLabel = transport === "connected" ? "Native 연결됨" : transport === "error" ? "연결 오류" : transport === "closed" ? "연결 끊김" : "연결 상태 미확인";
+  const timing = session?.latestTurnTiming?.turnId === current?.turnId ? session?.latestTurnTiming : undefined;
+  const startedAt = timing?.startedAt ?? (projection.historyTruncated ? null : current?.startedAt);
+  const elapsedLabel = !current ? "시간 대기" : current.historical ? "이력 시간 미제공" : startedAt
+    ? elapsed(startedAt, timing?.endedAt ?? current.endedAt ?? (running ? null : current.lastActivityAt), now)
+    : "경과 시간 미제공";
 
   return <section className="na-monitor" aria-label="현재 세션 모니터" data-testid="activity-live-monitor">
     <div className="na-section-heading"><h3>현재 요청</h3><span className={`na-live-state ${running ? "na-live" : ""}`}><i aria-hidden="true"/>{current ? current.historical ? "복원된 이력" : current.status === "completed" ? "응답 종료" : statusLabel(current.status) : "요청 대기"}</span></div>
     <p className="na-current-title">{current?.title ?? "메시지를 보내면 작업 상태가 표시됩니다."}</p>
-    <div className="na-monitor-times"><span>{connectionLabel}</span><time aria-label="현재 작업 경과 시간">{current ? current.historical ? "이력 시간 미제공" : elapsed(current.startedAt, current.endedAt ?? (running ? null : current.lastActivityAt), now) : "시간 대기"}</time></div>
+    <div className="na-monitor-times"><span>{connectionLabel}</span><time aria-label="현재 작업 경과 시간">{elapsedLabel}</time></div>
     {projection.protocolWarning && <details className="na-protocol-warning"><summary>최근 통신 경고 · <time dateTime={projection.protocolWarning.at}>{clockTime(projection.protocolWarning.at)}</time></summary><p>{projection.protocolWarning.message}</p><p>연결 종료와 별개인 경고입니다. 관측한 작업 상태는 계속 표시합니다.</p></details>}
     {current && <p className="na-last-activity"><time dateTime={current.lastActivityAt}>마지막 활동 {clockTime(current.lastActivityAt)}</time>{running ? ` · ${elapsed(current.lastActivityAt, null, now)} 전` : ""}</p>}
     {current?.status === "blocked" && <p className="na-monitor-warning" role="status">승인을 기다리고 있습니다. 채팅의 승인 요청을 확인하세요.</p>}
@@ -240,12 +247,13 @@ function TurnBody({ turn, expanded, onToggle }: { turn: ActivityTurn; expanded: 
     <section className="na-timeline" aria-label="답변 활동 시간순 기록"><div className="na-section-heading"><h3>작업의 흐름</h3><span className="na-subtle">{turn.historical ? "복원된 이력" : `${turn.entries.length}개 사건`}</span></div>{!progressProvided && <p className="na-subtle na-no-signals">공개 진행 설명 미제공 · 관측한 도구 상태만 표시합니다.</p>}{turn.entries.length ? <ol className="na-track">{turn.entries.map((entry) => <EntryView key={entry.id} entry={entry} expanded={expanded} onToggle={onToggle}/>)}</ol> : <p className="na-empty">사건을 기다리고 있습니다. Native가 보고한 활동이 이곳에 이어집니다.</p>}</section></>;
 }
 
-export function NativeActivityView({ activityState, events, threadId, hidden = false, onShowOverview, onShowEvents, workspacePath, onClose }: { activityState?: ActivitySidebarState; events: readonly AppEvent[]; threadId: string | null; hidden?: boolean; onShowOverview?: () => void; onShowEvents?: () => void; workspacePath?: string; onClose?: () => void }) {
+export function NativeActivityView({ activityState, events, threadId, session, hidden = false, onShowOverview, onShowEvents, workspacePath, onClose }: { activityState?: ActivitySidebarState; events: readonly AppEvent[]; threadId: string | null; session?: MonitorSession; hidden?: boolean; onShowOverview?: () => void; onShowEvents?: () => void; workspacePath?: string; onClose?: () => void }) {
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => { if (!hidden) panelRef.current?.focus({ preventScroll: true }); }, [hidden]);
-  const projection = useMemo(() => projectNativeActivity(events, threadId, workspacePath), [events, threadId, workspacePath]);
+  const retainedEvents = session?.latestTurnEvents;
+  const projection = useMemo(() => projectNativeActivity(events, threadId, workspacePath, retainedEvents), [events, threadId, workspacePath, retainedEvents]);
 
-  const agentDiagnostics = useMemo(() => hidden ? null : projectAgentOverview(events, threadId, workspacePath), [events, threadId, workspacePath, hidden]);
+  const agentDiagnostics = useMemo(() => hidden ? null : projectAgentOverview(events, threadId, workspacePath, retainedEvents), [events, threadId, workspacePath, hidden, retainedEvents]);
   const [selection, setSelection] = useState<{ threadId: string | null; id: string } | null>(null);
   const [now, setNow] = useState(Date.now);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
@@ -258,6 +266,8 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
   const following = selection === null || selection.threadId !== threadId                                  ;
   const latest    = projection.turns.at(-1) ?? null                                                        ;
   const turn      = following ? latest : projection.turns.find((item) => item.id === selection.id) ?? null ;
+  const model = turn?.model ?? (following ? session?.configuredModel : undefined);
+  const modelBasis = turn?.model?.basis ?? (model ? "configured" : null);
   const active    = turn?.status === "running" || turn?.status === "blocked"                               ;
   const ticking   = !hidden && ((active && !turn?.historical) || (latest !== null && !latest.historical && !latest.endedAt)) ;
   useEffect(() => {
@@ -271,14 +281,14 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
   const hookFailures = hooks.filter((entry) => entry.status === "failed").length;
   const hookTrustRequired = hooks.filter((entry) => entry.status === "failed" && entry.description?.includes("hook approval required")).length;
   const nativeMemoryKey = `native-details:${turn?.id ?? "empty"}`;
-  return <aside ref={panelRef} tabIndex={-1} onKeyDown={(event) => { if (event.key === "Escape") onClose?.(); }} className="native-activity-panel" hidden={hidden} aria-label="상세 실행 모니터" data-testid="activity-panel">
+  return <aside ref={panelRef} tabIndex={-1} className="native-activity-panel" hidden={hidden} aria-label="상세 실행 모니터" data-testid="activity-panel">
     <header className="na-header">
       <div className="na-heading"><h2>WWW 개발 흐름</h2><span className={`na-live-state ${live && !hidden ? "na-live" : ""}`}><i aria-hidden="true"/>{latest ? latest.historical ? "복원된 이력" : latest.status === "completed" ? "응답 종료" : statusLabel(latest.status) : "요청 대기"}</span></div>
       <div className="na-nav">{onClose && <button onClick={onClose} aria-label="상세 모니터 닫기">닫기</button>}{onShowOverview && <button onClick={onShowOverview}>개요</button>}{onShowEvents && <button onClick={onShowEvents}>사건</button>}</div>
       <div className="na-turn-picker"><select data-testid="activity-turn-select" aria-label="활동을 볼 답변 선택" value={turn?.id ?? ""} onChange={(event) => setSelection({ threadId, id: event.target.value })}>{!projection.turns.length && <option value="">답변이 아직 없습니다</option>}{projection.turns.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.title || "답변"}</option>)}{!following && !turn && <option value="">선택한 답변의 이력 없음</option>}</select><button className={following ? "na-follow active" : "na-follow"} aria-pressed={following} onClick={() => setSelection(null)}>현재 답변 따라가기</button></div>
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="활동 기록 스크롤">
-      <Monitor projection={projection} now={now} following={following} onFollow={() => setSelection(null)}/>
+      <Monitor projection={projection} session={session} now={now} following={following} onFollow={() => setSelection(null)}/>
       <ActivityInventory activityState={activityState} events={events} threadId={threadId} hidden={hidden}/>
       <WwwFlow key={turn?.id ?? "empty"} turn={turn} expanded={expanded} onToggle={onToggle}/>
       <details className="www-native-details" key={`native-${turn?.id ?? "empty"}`} data-testid="native-activity-details" open={expanded.has(nativeMemoryKey)}>
@@ -294,8 +304,8 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
         <AgentStageEvidence projection={agentDiagnostics}/>
       </details>}
       <details className="na-secondary-usage"><summary>모델·토큰·계정 관측</summary>
-        <div className="na-model-row"><span>{turn?.model?.basis === "rerouted" ? "전환 관측 모델" : "설정 모델"}</span><strong data-testid="activity-model">{turn?.model?.name ?? "모델 정보 대기"}</strong>{turn?.model?.provider && <span>{turn.model.provider}</span>}</div>
-        <p className="na-subtle">{turn?.model?.basis === "configured" ? "실제 실행 모델은 별도 확인 필요" : "Native가 제공한 정보"}</p>
+        <div className="na-model-row"><span>{modelBasis === "rerouted" ? "전환 관측 모델" : "설정 모델"}</span><strong data-testid="activity-model">{model?.name ?? "모델 정보 대기"}</strong>{model?.provider && <span>{model.provider}</span>}</div>
+        <p className="na-subtle">{modelBasis === "configured" ? "실제 실행 모델은 별도 확인 필요" : "Native가 제공한 정보"}</p>
         <UsageView turn={turn} cumulative={projection.usage}/>
         {projection.limits.length > 0 && <section className="na-limits"><h3>계정 사용 한도</h3><p className="na-subtle">계정 수준의 사용 비율이며 모델별 요금이 아닙니다.</p>{projection.limits.map((limit) => <div className="na-limit" key={limit.id}><strong>{limit.name}</strong>{limit.model && <span>{limit.model}</span>}{[limit.primary, limit.secondary].map((window, index) => window && <div key={index}><span>{window.windowDurationMins === null ? "기간 미제공" : `${window.windowDurationMins}분 구간`}</span><span>{tokenNumber(window.usedPercent)}{window.usedPercent === null ? "" : "% 사용"}</span>{window.resetsAt !== null && <span className="na-limit-reset">{limitResetTime(window.resetsAt)}</span>}</div>)}</div>)}</section>}
       </details>
@@ -307,22 +317,22 @@ export function NativeActivityView({ activityState, events, threadId, hidden = f
 
 /** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
-export function ResourceActivitySidebar({ events, resources, threadId, workspacePath, sending, hidden, onOpenMonitor, testId = "resource-sidebar" }: {
+export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, testResults, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
   resources: ResourceSnapshot | null;
-  threadId: string | null;
-  workspacePath?: string;
+  projection: AgentOverviewProjection;
   sending: boolean;
   hidden: boolean;
   onOpenMonitor: () => void;
+  testResults?: ReactNode;
   testId?: string;
 }) {
-  const projection = useMemo(() => projectAgentOverview(events, threadId, workspacePath), [events, threadId, workspacePath]);
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
   return <aside className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header"><div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div></header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
       <AgentOverviewView projection={projection} sending={sending}/>
+      {!sending && testResults}
       <footer className="na-source-note">
         {resources?.coverage.completeness === "partial" && <p>관측 원장에 부분 이력이 있습니다. 상세 모니터에서 근거를 확인할 수 있습니다.</p>}
         {resources && resources.coverage.gaps.length > 0 && <p className="na-warning" role="status">누락·불완전: {resources.coverage.gaps.join(" · ")}</p>}

@@ -12,7 +12,13 @@ renderer는 프로젝트 선택 전 View Page와 선택 대상의 대시보드·
 
 입력은 `chat-composer.tsx`의 로컬 상태와 명시적인 초안·인용·전송 경계로 관리한다. 대화 본문과 완료 카드는 memo 경계, Working 경과 시간은 별도 작은 컴포넌트로 갱신한다. `chat-status.ts`가 실제 관측 상태에서 고정 Working 문구와 Steer 가능 조건을 판정한다. `turn/steer`는 session/selection/thread/expectedTurnId와 사용자 메시지 ID를 검사하고 같은 턴의 API 접수와 모델의 지시 반영을 구분한다. 전송 실패·접수 미확인에서 자동 새 턴이나 자동 재전송을 만들지 않는다.
 
-`native-timing.ts`는 각 Native 세션의 요청 trace·단조 상대 시간·실패/취소 경계를 소유한다. 공유 DTO로 정제한 diagnostics/timing만 화면에 게시하고 실제 Native 사건과 앱 준비 관측을 구분한다. renderer의 수신→두 번째 animation frame은 별도 시간축이다. Agent 개요의 `agent-overview.ts`는 실제 subagent 상태·Native plan·활성 항목에 귀속되는 공개 진행 설명을 순수 투영한다.
+Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 연결 상태, 활성 턴, 승인·중단·압축 상태를 전달한다. renderer는 세션·선택·대화·연결 세대가 일치할 때 입력창과 제출 판단에 사용한다. 최근 2,000건의 채팅 사건은 별도로 투영한다.
+
+채팅 테마는 Electron main이 앱 프로필에 저장한다. renderer의 세션 셸이 읽은 테마를 열린 채팅 탭과 새 탭에 전달한다. 테마 저장에 성공한 뒤 공용 값이 갱신된다.
+
+채팅 입력은 단독 슬래시 명령을 일반 전송 전에 처리한다. 모델 목록과 압축 요청은 현재 Native 세션으로 라우팅한다. 모델 선택은 탭이 유지하고 Native 세션은 압축의 접수와 해당 턴의 실제 종료를 관리한다.
+
+`native-timing.ts`는 각 Native 세션의 요청 trace·단조 상대 시간·실패/취소 경계를 소유한다. 공유 DTO로 정제한 diagnostics/timing만 화면에 게시하고 실제 Native 사건과 앱 준비 관측을 구분한다. renderer의 수신→두 번째 animation frame은 별도 시간축이다. Agent 개요의 `agent-overview.ts`는 실제 subagent 상태·Native plan·활성 항목에 귀속되는 공개 진행 설명을 순수 투영한다. 같은 활성 턴의 `www_link_plan` 호출은 main의 `native-session.ts`가 검증하고 `dashboard.ts`의 경계에서 승인된 작업 폴더의 고정된 `tasks.md`와 요청의 SHA-256을 대조한다. renderer는 main의 스냅샷 경로·확인 시각·원문을 Native plan과 분리해 읽는다. WWW 하네스 관측에서는 `native-session.ts`의 현재 단계 시도가 실행 ID를 발급한다. 공식 CLI는 실제 프로세스 종료 뒤 `record.ts`의 작업별 런타임 원장에 영수증을 추가하고, main은 같은 활성 턴이 발급한 ID에 대해서만 읽는다. 화면은 이를 역할 선언 및 업무 수용과 구분한다.
 
 ## 제품 실행 구조
 
@@ -55,7 +61,7 @@ renderer는 Node 기능을 직접 사용하지 않는다. 권한 있는 동작�
 
 새 탭은 현재 프로젝트에서 시작하며 Native는 실제 대화 목록 조회·요청이 필요할 때 지연 연결한다. 종료 중인 원본 세션의 복제는 거부하고 원본의 프로젝트 등록 오류도 새 탭에 승계하여 등록 성공처럼 숨기지 않는다. 여러 탭은 서로 다른 thread를 동시에 실행할 수 있다. `session-registry.ts`가 같은 workspaceKey/threadId의 재개를 예약하고 성공 시 소유권을 확정하므로 같은 대화를 두 탭에서 중복 실행하지 않는다. 새 대화·프로젝트 전환·탭 제거 때 이전 소유권을 회수한다.
 
-SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로 child·실행·초안·읽기 상태를 제거하지 않는다. backend는 실행·요청/대화 준비·승인 대기가 있는 탭과 마지막 탭의 닫기를 거부한다. frontend는 미전송 초안·실패 원문의 닫기도 막는다. 승인 token에는 세션 접두부를 붙이고 원래 JSON-RPC ID와 함께 해당 세션의 lifecycle에 응답하여 다른 탭의 승인·중단을 처리하지 않는다. 닫기는 해당 세션의 child와 수집 중 작업을 정리한 뒤 registry에서 제거한다. 앱 종료는 모든 세션을 정리하고 공유 원장을 flush하며 저장 미확정 종료를 성공으로 감추지 않는다.
+SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로 child·실행·초안·읽기 상태를 제거하지 않는다. backend는 실행·요청/대화 준비·승인 대기가 있는 탭과 마지막 탭의 닫기를 거부한다. frontend는 미전송 초안·실패 원문의 닫기도 막는다. 승인 token에는 세션 접두부를 붙이고 원래 JSON-RPC ID와 함께 해당 세션의 lifecycle에 응답하여 다른 탭의 승인·중단을 처리하지 않는다. 닫기는 해당 세션의 child와 수집 중 작업을 정리한 뒤 registry에서 제거한다. main은 앱 종료와 기본 창 닫기 전에 모든 세션의 Native 실행·하위 작업·대기 승인을 확인하고 하나의 종료 확인창을 관리한다. 종료 확인을 받은 뒤에는 모든 세션을 정리하고 공유 원장을 flush하며 저장 미확정 종료를 기록한다.
 
 열린 탭 목록·활성 탭·초안·읽기 상태는 현재 앱 메모리다. 재시작 시 새 기본 세션의 View Page에서 시작하며 자동 실행 복구·자동 재전송은 없다. 프로젝트 인덱스·최소 리소스 원장은 복원하고, 저장된 대화 본문은 Native 원장을 명시적으로 다시 열어 읽는다. 일반 셸/PTY는 추가하지 않았다.
 

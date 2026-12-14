@@ -5,7 +5,12 @@ import { SessionTabs, sessionTabDestination } from "../src/session-tabs";
 import type { NativeSessionSummary } from "../src/shared";
 
 const workspace = { name: "프로젝트", path: "/repo", branch: null, changes: 0, workspaceKey: "repo", selectionEpoch: 1, processEpoch: "p" };
-const tab = (id: string, extra: Partial<NativeSessionSummary> = {}): NativeSessionSummary => ({ id, title: id, workspace, threadId: null, busy: false, approvalCount: 0, failed: false, compaction: { state: "idle" }, connectionGeneration: 0, transport: "disconnected", activeTurnId: null, turnStarting: false, interrupting: false, ...extra });
+const tab = (id: string, extra: Partial<NativeSessionSummary> = {}): NativeSessionSummary => ({
+  id, title: id, workspace, threadId: null, busy: false, approvalCount: 0, failed: false,
+  connectionGeneration: 0, transport: "disconnected", activeTurnId: null, turnStarting: false, interrupting: false,
+  compaction: { state: "idle" },
+  ...extra,
+});
 const render = (tabs: NativeSessionSummary[], activeId: string, canClose?: (id: string) => { allowed: boolean; reason?: string }) => renderToStaticMarkup(createElement(SessionTabs, { tabs, activeId, creating: false, onSelect: () => {}, onCreate: () => {}, onClose: () => {}, canClose }));
 
 test("탭의 선택과 패널 연결, 실제 상태 및 닫기 제한을 제공한다", () => {
@@ -29,4 +34,13 @@ test("마지막 탭은 닫을 수 없고 방향키는 목록 끝에서 순환한
   expect(sessionTabDestination("End", 1, 3)).toBe(2);
   expect(sessionTabDestination("Enter", 1, 3)).toBeNull();
   expect(sessionTabDestination("ArrowLeft", 0, 0)).toBeNull();
+});
+
+test("부모 턴이 쉬고 있어도 실행 중인 하위 작업이 있는 탭은 닫히지 않는다", () => {
+  const html = render([tab("a", { activeSubagentCount: 1 }), tab("b")], "b");
+  const close = html.match(/<button[^>]+class="session-tab-close"[^>]+>/g) ?? [];
+  expect(close[0]).toContain("하위 작업이 진행 중입니다.");
+  expect(close[0]).toContain("disabled");
+  expect(close[1]).not.toContain("disabled");
+  expect(html).toContain("하위 작업 중");
 });

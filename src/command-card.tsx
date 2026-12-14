@@ -9,6 +9,45 @@ import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
 
+const testPreviewLimit = 8;
+
+const testStatusLabels = { passed: "통과", failed: "실패", skipped: "건너뜀", todo: "TODO" };
+
+function TestCaseRows({ cases }: { cases: NonNullable<CommandBlock["testObservation"]>["cases"] }) {
+  return <ul className="na-test-cases">{cases.map(({ name, status }, index) =>
+    <li key={index} data-testid="observed-test-case" data-test-outcome={status}>
+      <span>{name}</span><span className="na-test-status">{testStatusLabels[status]}</span>
+    </li>
+  )}</ul>;
+}
+
+export function ObservedTests({ commands, onOpenOutput }: {
+  commands: readonly CommandBlock[];
+  onOpenOutput: (id: string) => void;
+}) {
+  if (commands.length === 0) return null;
+  return <section className="na-test-results" aria-label="테스트 결과" data-testid="observed-tests">
+    <h3>테스트 결과</h3>
+    <p>명령 출력에 기록된 결과</p>
+    {commands.map(({ id, testObservation }) => {
+      if (!testObservation) return null;
+      const { cases, omitted } = testObservation;
+      const orderedCases = cases.length > testPreviewLimit
+        ? [...cases.filter(({ status }) => status === "failed"), ...cases.filter(({ status }) => status !== "failed")]
+        : cases;
+      return <div key={id} className="na-test-run">
+        <TestCaseRows cases={orderedCases.slice(0, testPreviewLimit)}/>
+        {orderedCases.length > testPreviewLimit && <details>
+          <summary>나머지 {orderedCases.length - testPreviewLimit}개 보기</summary>
+          <TestCaseRows cases={orderedCases.slice(testPreviewLimit)}/>
+        </details>}
+        {omitted > 0 && <p>표시 한도 초과 {omitted}개</p>}
+        <button type="button" className="na-test-output" onClick={() => onOpenOutput(id)}>명령 출력 보기</button>
+      </div>;
+    })}
+  </section>;
+}
+
 function Highlight({ tokens }: { tokens: SyntaxToken[] }) {
   return tokens.map((token, index) => token.kind === 'plain' ? token.text
     : <span className={`syntax-${token.kind}`} key={index}>{token.text}</span>);
@@ -44,8 +83,9 @@ function CommandDetails({ block, elapsed }: { block: CommandBlock; elapsed: stri
       <button type="button" disabled={!block.output} onClick={() => { void copy(); }}>원문 복사</button>
       <span role="status">{copyStatus}</span>
     </div>
-    <pre tabIndex={0} aria-label="보관된 명령 출력" data-testid="command-preview">{highlighted && !raw ? <Highlight tokens={outputTokens}/> : text || "출력 없음"}</pre>
+    <pre tabIndex={0} aria-label="보관된 명령 출력" data-testid="command-preview">{highlighted && !raw ? <Highlight tokens={outputTokens}/> : text || (block.earlierOutputOmitted ? "보관 범위를 벗어난 출력" : "출력 없음")}</pre>
     {!display.json && !block.running && /^[\s]*[\[{]/.test(block.output) && <div className="command-note">정렬 표시의 크기·구조·유효성 한도를 넘으면 보관 원문으로 표시합니다. 표시 상한은 32,768 UTF-16 코드 단위입니다.</div>}
+    {block.earlierOutputOmitted && block.output && <div className="command-note">이 명령의 전체 출력은 보관 범위를 벗어났습니다.</div>}
     {block.outputTruncated && <div className="command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}
   </div>;
 }
@@ -61,16 +101,16 @@ export function CommandView({ block }: { block: CommandBlock }) {
     return () => clearInterval(timer);
   }, [open, block.running]);
   const failed = block.status === "failed";
-  const state = block.running ? "실행 중" : failed ? "실패"
+  const state = block.running ? "실행 중" : block.terminationConfirmed ? "턴 중단 · 명령 종료 확인" : failed ? "실패"
     : block.status === "declined" ? "거절"
-    : block.turnInterrupted && block.status === "unknown" ? "턴 중단 · 명령 결과 미확인"
+    : block.turnInterrupted && block.status === "unknown" ? "턴 중단 · 명령 종료 미확인"
     : block.status === "completed" ? "실행 종료" : "결과 미확인";
   const endpoint = block.endedAt ?? (block.running ? now : null);
   const elapsed = block.startedAt !== null && endpoint !== null
     ? `${Math.max(0, Math.floor((endpoint - block.startedAt) / 1000))}초`
     : "시간 미제공";
   const firstLine = block.command?.trimStart().split(/[\r\n]/, 1)[0] || "명령 정보 미제공";
-  return <section className={`cmd command-card item-${block.status}`} data-testid="command-card" data-expanded={open} onKeyDown={event => {
+  return <section className={`cmd command-card item-${block.status}`} data-testid="command-card" data-command-id={block.id} data-expanded={open} onKeyDown={event => {
     if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "t") {
       event.preventDefault();
       event.stopPropagation();

@@ -13,19 +13,19 @@ import { createDevelopmentService } from "./development";
 import { createReportService } from "./reports-service";
 import type { createNativeReportHarness } from "./native-reports";
 import { NativeCompletionCollector } from "./native-report-input";
-import { resolveNativeCodex } from "./native-command";
+import { nativeCodexEnvironment, resolveNativeCodex } from "./native-command";
 import { runNativeSideQuestion } from "./native-side-question";
 import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from "./www-activity";
-import { createNativeLifecycle, createRestoredMessageFilter } from "./native-lifecycle";
+import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "./native-lifecycle";
 import { createNativeTiming } from "./native-timing";
 import { parseHooksListResponse, parseSkillsListResponse } from "./activity-sidebar";
 import type { ActivityLedger } from "./activity-ledger";
 import { createProjectRegistry } from "./projects";
 import { readDashboard, readDashboardPlan, readDashboardWork } from "./dashboard";
 import { readRpaStandard } from "./rpa-standard";
-import { normalizeNativeResources } from "./native-activity";
-import { nativeModelOption, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "./shared";
+import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "./native-activity";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "./shared";
 
 
 export interface NativeSessionOptions {
@@ -36,6 +36,7 @@ export interface NativeSessionOptions {
   ledger: ActivityLedger;
   projects: ReturnType<typeof createProjectRegistry>;
   wwwRoot: string;
+  allowDevelopmentTools?: boolean;
   dist: string;
   reports: { enabled: boolean };
   reportHarness(root: string): ReturnType<typeof createNativeReportHarness>;
@@ -56,6 +57,8 @@ export interface NativeSessionOptions {
 }
 
 const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요.";
+const retainedCommandOutputLimit = 1_048_576;
+type RetainedTurn = { id: string | null; events: ScopedAppEvent[]; commandOutputLength: number };
 
 interface CompactTurn {
   id: string | null;
@@ -88,6 +91,13 @@ export function createNativeSession(options: NativeSessionOptions) {
   let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
 
   let rpc    : JsonRpcClient | null = null  ;
+  let accountLimits: { generation: number; buckets: LimitBucket[] } | null = null;
+  let monitorContext: (Pick<NativeSessionSummary, "configuredModel" | "latestTurnTiming"> & {
+    threadId: string;
+    selectionEpoch: number;
+    connectionGeneration: number;
+    retainedTurn?: RetainedTurn;
+  }) | null = null;
   let threadStarted                 = false ;
   let connecting : Promise<JsonRpcClient> | null = null;
   let activeThreadId : string | null = null;
@@ -118,6 +128,7 @@ export function createNativeSession(options: NativeSessionOptions) {
 
 
   const nativeCompletions = new Map<string, NativeCompletionCollector>()                             ;
+  const wwwWorkspaceKey = createHash("sha256").update(options.wwwRoot).digest("hex");
 
   let transport: NativeSessionSummary["transport"] = "disconnected";
   const pendingApprovalEvents = new Map<string, ScopedAppEvent[]>();
@@ -136,6 +147,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   let activityRequestGeneration = 0                        ;
   const eventLog : ScopedAppEvent[] = []                       ;
   const lifecycle = createNativeLifecycle(publish);
+  let subagentActivity = createNativeSubagentActivity();
   const nativeTiming = createNativeTiming({ now: () => performance.now(), id: randomUUID, emit: (params) => publish({ kind: "notification", method: "diagnostics/timing", params }) });
   type TimingTrace = ReturnType<typeof nativeTiming.begin>;
   const latestActivityRequests = new Map<string, number>();
@@ -157,30 +169,123 @@ export function createNativeSession(options: NativeSessionOptions) {
     void closed.finally(() => childStops.delete(child));
     return closed;
   }
+  function currentMonitorContext() {
+    return monitorContext && monitorContext.threadId === activeThreadId && monitorContext.selectionEpoch === selectionEpoch
+      && monitorContext.connectionGeneration === connectionGeneration ? monitorContext : null;
+  }
+  function rememberCommandCompletion(retained: RetainedTurn, entry: ScopedAppEvent, params: Record<string, unknown>, item: Record<string, unknown>): void {
+    const matchingItem = (event: ScopedAppEvent) => {
+      const priorItem = optionalRecord(optionalRecord(event.params)?.item);
+      return priorItem?.type === "commandExecution" && priorItem.id === item.id ? priorItem : null;
+    };
+    if (typeof item.id !== "string" || !retained.events.some(event => event.method === "item/started" && matchingItem(event))) return;
+    const previousIndex = retained.events.findIndex(event => event.method === "item/completed" && matchingItem(event));
+    if (previousIndex !== -1) {
+      const [previous] = retained.events.splice(previousIndex, 1);
+      const previousOutput = previous && matchingItem(previous)?.aggregatedOutput;
+      if (typeof previousOutput === "string") retained.commandOutputLength -= previousOutput.length;
+    }
+    const { aggregatedOutput, ...itemWithoutOutput } = item;
+    if (typeof aggregatedOutput === "string" && retained.commandOutputLength + aggregatedOutput.length > retainedCommandOutputLimit) {
+      retained.events.push({ ...entry, params: { ...params, item: itemWithoutOutput }, retainedCommandOutputOmitted: true });
+      return;
+    }
+    if (typeof aggregatedOutput === "string") retained.commandOutputLength += aggregatedOutput.length;
+    retained.events.push(entry);
+  }
+  function rememberMonitorContext(entry: ScopedAppEvent): void {
+    const { method } = entry;
+    if (method !== "thread/configured" && (entry.historical ||
+      !["turn/userPrompt", "turn/started", "turn/startAccepted", "turn/completed", "turn/plan/updated", "item/started", "item/completed"].includes(method))) return;
+    const params = optionalRecord(entry.params);
+    if (typeof params?.threadId !== "string" || params.threadId !== activeThreadId) return;
+    const context: NonNullable<typeof monitorContext> = currentMonitorContext() ?? { threadId: params.threadId, selectionEpoch, connectionGeneration };
+    monitorContext = context;
+    if (method === "thread/configured") {
+      context.configuredModel = typeof params.model === "string" && params.model
+        ? { name: params.model, provider: typeof params.modelProvider === "string" ? params.modelProvider : null }
+        : undefined;
+      return;
+    }
+    if (method === "turn/userPrompt") {
+      context.retainedTurn = { id: null, events: [entry], commandOutputLength: 0 };
+      return;
+    }
+    const item = optionalRecord(params.item);
+    const retained = context.retainedTurn;
+    if (method === "item/completed" && item?.type === "commandExecution") {
+      if (retained?.id && retained.id === params.turnId) rememberCommandCompletion(retained, entry, params, item);
+      return;
+    }
+    if (method === "turn/plan/updated" || method === "item/completed") {
+      if (!retained?.id || retained.id !== params.turnId || retained.id !== activeTurnId) return;
+      if (method === "item/completed") {
+        if (item?.type !== "agentMessage" || item.phase !== "commentary" || typeof item.text !== "string") return;
+      }
+      retained.events = retained.events.filter(event => (event.method !== "item/completed"
+          || optionalRecord(optionalRecord(event.params)?.item)?.type !== "agentMessage")
+        && (method !== "turn/plan/updated" || event.method !== "turn/plan/updated"));
+      retained.events.push(entry);
+      return;
+    }
+    if (method === "item/started") {
+      if (retained?.id && retained.id === params.turnId && item?.type === "commandExecution" && typeof item.id === "string"
+        && retained.events.filter(event => event.method !== "item/completed").length < 2_000 && !retained.events.some(event =>
+          event.method === "item/started" && optionalRecord(optionalRecord(event.params)?.item)?.id === item.id)) retained.events.push(entry);
+      return;
+    }
+    const turn = optionalRecord(params.turn);
+    const turnId = method === "turn/startAccepted" ? params.turnId : turn?.id;
+    if (typeof turnId !== "string") return;
+    if (method === "turn/started" || method === "turn/startAccepted") {
+      const prior = context.retainedTurn;
+      const retained = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 };
+      retained.id = turnId;
+      if (!retained.events.some(event => event.method === method)) retained.events.push(entry);
+      context.retainedTurn = retained;
+    }
+    if (method === "turn/completed" && context.retainedTurn?.id === turnId
+      && !context.retainedTurn.events.some(event => event.method === method)) context.retainedTurn.events.push(entry);
+    const timing = context.latestTurnTiming;
+    if (method === "turn/started" && turnId === activeTurnId && timing?.turnId !== turnId) {
+      context.latestTurnTiming = { turnId, startedAt: entry.at, endedAt: null };
+    }
+    if (method === "turn/completed" && timing?.turnId === turnId && timing.endedAt === null) timing.endedAt = entry.at;
+  }
   function observeSummary(entry: ScopedAppEvent): void {
+    rememberMonitorContext(entry);
     const params = optionalRecord(entry.params);
     const turn = optionalRecord(params?.turn);
     if (["transport/closed", "transport/error", "turn/startFailed"].includes(entry.method) || (entry.method === "turn/completed" && turn?.status === "failed")) failed = true;
     if (["transport/connected", "turn/startAccepted"].includes(entry.method)) failed = false;
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
-    if (entry.kind === "transport" || entry.method.startsWith("approval/") || ["thread/configured", "turn/started", "turn/completed", "turn/startAccepted", "turn/startFailed", "turn/userPrompt", "turn/interruptRequested"].includes(entry.method) || entry.kind === "request") options.onChanged();
+    if (entry.kind === "transport" || entry.kind === "request" || entry.method.startsWith("approval/")
+      || entry.method === "item/started" && optionalRecord(params?.item)?.type === "commandExecution"
+      || (entry.method === "turn/plan/updated" || entry.method === "item/completed")
+        && currentMonitorContext()?.retainedTurn?.events.at(-1)?.seq === entry.seq
+      || ["thread/configured", "turn/started", "turn/completed", "turn/startAccepted", "turn/startFailed", "turn/userPrompt", "turn/interruptRequested"].includes(entry.method)) options.onChanged();
   }
   function summary(): NativeSessionSummary {
+    const context = currentMonitorContext();
     return {
       id: options.id,
       title,
       workspace: workspaceSnapshot(),
       threadId: activeThreadId,
       busy: goalPending || turnStarting || steering || activeTurnId !== null || switchingConversation || compactTurn !== null,
+      activeSubagentCount: rpc ? subagentActivity.count : 0,
       approvalCount: lifecycle.approvalCount,
+      ...(pendingApprovalEvents.size ? { pendingApprovalEvents: [...pendingApprovalEvents.values()].flat() } : {}),
       failed,
-      compaction,
       connectionGeneration,
       transport,
       activeTurnId,
+      ...(context?.configuredModel ? { configuredModel: context.configuredModel } : {}),
+      ...(context?.latestTurnTiming ? { latestTurnTiming: { ...context.latestTurnTiming } } : {}),
+      ...(context?.retainedTurn?.id ? { latestTurnEvents: [...context.retainedTurn.events] } : {}),
       turnStarting,
       interrupting: interruptingTurn !== null,
-      ...(pendingApprovalEvents.size ? { pendingApprovalEvents: [...pendingApprovalEvents.values()].flat() } : {}),
+      compaction,
     };
   }
   function selection(): SelectionRef {
@@ -203,6 +308,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     return typeof params?.threadId === "string" ? params.threadId : typeof thread?.id === "string" ? thread.id : typeof turn?.threadId === "string" ? turn.threadId : null;
   }
   function rememberRestoredTerminals(client: JsonRpcClient, threadId: string, events: readonly ConversationEvent[]): void {
+    subagentActivity.restoreChildren(threadId, events);
     terminalSelection = { client, epoch: selectionEpoch, turns: new Set(events.flatMap(event => {
       const params = optionalRecord(event.params);
       const turn = optionalRecord(params?.turn);
@@ -213,6 +319,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     threadTransition = { kind, candidate, previous: (kind === "open" || kind === "clear") && activeThreadId !== candidate ? activeThreadId : null, selection: selection(), client: rpc, messages: [], bytes: 0, error: null };
     return threadTransition;
   }
+  let replayedResourceEvents: ScopedAppEvent[] | null = null;
   function drainPreviousThread(transition: ThreadTransition): void {
     const previous = transition.previous;
     if (previous === null) return;
@@ -222,6 +329,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     transition.messages = transition.messages.filter(message => eventThread(message.params) !== previous);
     const held = threadTransition;
     threadTransition = null;
+    const resourceEvents: ScopedAppEvent[] = [];
+    replayedResourceEvents = resourceEvents;
     try {
       for (const message of messages) nativeMessageHandler?.(message);
       // 한도 초과 뒤 실제 종료 여부를 알 수 없으므로 기존 ready를 재사용하지 않는다.
@@ -233,7 +342,11 @@ export function createNativeSession(options: NativeSessionOptions) {
         lifecycle.closed(rpc, transition.error.message, previous);
         if (uncertainTurn !== null) publish({ kind: "notification", method: "turn/completed", params: { threadId: previous, turn: { id: uncertainTurn, status: "unknown" }, message: transition.error.message } });
       }
-    } finally { threadTransition = held; }
+    } finally {
+      replayedResourceEvents = null;
+      try { collectResourceEvents(resourceEvents); }
+      finally { threadTransition = held; }
+    }
   }
   function assertThreadTransition(): void {
     if (threadTransition?.error) throw threadTransition.error;
@@ -269,23 +382,48 @@ export function createNativeSession(options: NativeSessionOptions) {
     return pending;
   }
   function collectResources(entry: ScopedAppEvent): void {
-    if (stopping || threadTransition || !isCurrent(entry)) return;
+    if (replayedResourceEvents) replayedResourceEvents.push(entry);
+    else collectResourceEvents([entry]);
+  }
+  function collectResourceEvents(entries: readonly ScopedAppEvent[]): void {
+    const entry = entries[0];
+    const id = activeThreadId;
+    if (!entry || !id || stopping || threadTransition || !isCurrent(entry)) return;
     const root = workspace;
-    const normalized = normalizeNativeResources(entry, root, {
-      documentIdentity: (path, cwd) => "document-sha256:" + createHash("sha256").update(resolve(root, cwd, path)).digest("hex"),
+    const chunks = entries.flatMap(event => {
+      if (!isCurrent(event)) return [];
+      const normalized = normalizeNativeResources(event, root, {
+        documentIdentity: (path, cwd) => "document-sha256:" + createHash("sha256").update(resolve(root, cwd, path)).digest("hex"),
+      });
+      const flush = event.method === "turn/completed";
+      return normalized.threadId === id && (normalized.observations.length || normalized.gaps.length || flush)
+        ? [{ ...normalized, flush }] : [];
     });
-    if (!normalized.threadId || normalized.threadId !== activeThreadId) return;
-    if (!normalized.observations.length && !normalized.gaps.length && entry.method !== "turn/completed") return;
-    const id = normalized.threadId;
+    if (!chunks.length) return;
     const key = JSON.stringify([root, id]);
     const previous = resourceCollections.get(key) ?? Promise.resolve();
     const scopeReady = loadResourceScope(root, id, entry.selectionEpoch);
     void scopeReady.catch(() => undefined);
     const pending = previous.then(async () => {
       const scope = await scopeReady;
-      for (const gap of normalized.gaps) ledger.gap(scope, gap);
-      for (const observation of normalized.observations) await ledger.upsert(scope, observation);
-      if (entry.method === "turn/completed") await ledger.flush();
+      let rows: ResourceObservationInput[] = [];
+      const admit = async () => {
+        if (rows.length === 1) await ledger.upsert(scope, rows[0]!);
+        else if (rows.length) await ledger.upsertMany(scope, rows);
+        rows = [];
+      };
+      for (const chunk of chunks) {
+        if (chunk.gaps.length) {
+          await admit();
+          for (const gap of chunk.gaps) ledger.gap(scope, gap);
+        }
+        rows.push(...chunk.observations);
+        if (chunk.flush) {
+          await admit();
+          await ledger.flush();
+        }
+      }
+      await admit();
     }).catch((error: unknown) => {
       console.warn("리소스 수집 실패 · 채팅은 계속됩니다.", error);
       if (isCurrent(entry)) publish({ kind: "notification", method: "activity/resourcesUnavailable", params: { message: String(error) } });
@@ -309,6 +447,56 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (activeThreadId !== id) throw new Error("대화 선택이 변경됐습니다.");
     return { ...ledger.snapshot(scope), sessionId: options.id };
   }
+  // 사용자가 중단한 턴에서 관측한 실행 항목과 일치하는 Native 터미널만 종료한다.
+  async function stopInterruptedTerminals(client: JsonRpcClient, threadId: string, turnId: string): Promise<void> {
+    const itemIds = new Set<string>();
+    for (const entry of eventLog) {
+      if (entry.historical || (entry.method !== "item/started" && entry.method !== "item/completed")) continue;
+      const params = optionalRecord(entry.params);
+      const item = optionalRecord(params?.item);
+      if (params?.threadId === threadId && params.turnId === turnId && item?.type === "commandExecution" && typeof item.id === "string") {
+        itemIds.add(item.id);
+      }
+    }
+    if (itemIds.size === 0) return;
+
+    const ownsConnection = () => !stopping && rpc === client;
+    const targets = new Map<string, string>();
+    const visited = new Set<string>();
+    let cursor: string | null = null;
+    try {
+      while (ownsConnection()) {
+        const page = record(await client.request("thread/backgroundTerminals/list", { threadId, cursor, limit: 100 }));
+        if (!ownsConnection() || !Array.isArray(page.data)) return;
+        for (const value of page.data) {
+          const terminal = optionalRecord(value);
+          if (terminal && typeof terminal.itemId === "string" && itemIds.has(terminal.itemId) &&
+            typeof terminal.processId === "string" && terminal.processId.length > 0) {
+            targets.set(terminal.itemId, terminal.processId);
+          }
+        }
+        if (targets.size === itemIds.size || typeof page.nextCursor !== "string" || !page.nextCursor || visited.has(page.nextCursor)) break;
+        cursor = page.nextCursor;
+        visited.add(cursor);
+      }
+    } catch {
+      // 기능 미지원이나 연결 실패에는 명령 종료를 미확인으로 둔다.
+      return;
+    }
+
+    for (const [itemId, processId] of targets) {
+      if (!ownsConnection()) return;
+      try {
+        const response = record(await client.request("thread/backgroundTerminals/terminate", { threadId, processId }));
+        if (ownsConnection() && response.terminated === true) {
+          publish({ kind: "notification", method: "www/commandTerminationConfirmed", params: { threadId, turnId, itemId } });
+        }
+      } catch {
+        // 다른 대상의 종료 확인을 막지 않는다.
+      }
+    }
+  }
+
   function publish(event: Omit<AppEvent, "seq" | "at">): void {
     const threadId = eventThread(event.params);
     if (stopping || (event.method !== "diagnostics/timing" && threadId !== null && (threadTransition !== null || threadId !== activeThreadId))) return;
@@ -348,6 +536,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   function developmentAvailable(): boolean {
+    if (options.allowDevelopmentTools === false) return false;
     try { return realpathSync(workspace) === realpathSync(options.wwwRoot); } catch { return false; }
   }
   function publishPlanAmbiguity(turnId: string, reason?: "steer_uncertain"): void {
@@ -450,13 +639,15 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (rpc) return Promise.resolve(rpc);
     if (connecting) return connecting;
     const token = ++clientToken;
-    transport = "disconnected";
     const root = workspace;
     const valid = () => !stopping && token === clientToken && workspace === root;
+    subagentActivity = createNativeSubagentActivity();
     connectionGeneration += 1;
     transport = "disconnected";
     const pending: Promise<JsonRpcClient> = new Promise<JsonRpcClient>((resolveClient, reject) => {
-      const child = options.spawnNative ? options.spawnNative(workspace) : spawn(resolveNativeCodex(), ["app-server"], { cwd: workspace, stdio: ["pipe", "pipe", "pipe"] });
+      const child = options.spawnNative ? options.spawnNative(workspace) : spawn(resolveNativeCodex(), ["app-server"], {
+        cwd: workspace, env: nativeCodexEnvironment(), stdio: ["pipe", "pipe", "pipe"],
+      });
       nativeChildren.add(child);
       child.once("close", () => nativeChildren.delete(child));
       childProcess = child;
@@ -493,8 +684,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       client.on("protocolError", (message: string) => { if (valid()) publish({ kind: "transport", method: "transport/error", params: { message } }); });
       const receiveMessage = (message: RpcMessage) => {
         if (!valid()) return;
-        // 이 사건은 검증한 도구 요청만 main이 생산한다. Native의 동명 알림을 신뢰하지 않는다.
-        if (message.method === "www/developmentStage" || message.method === "www/planLinked" || message.method === "www/planAmbiguous" || message.method === "www/harnessObserved") return;
+        if (message.id === undefined && typeof message.method === "string") {
+          const before = subagentActivity.count;
+          const outcome = subagentActivity.observe(message.method, message.params, activeThreadId);
+          if (subagentActivity.count !== before) options.onChanged();
+          if (outcome && !threadTransition && outcome.threadId === activeThreadId) {
+            const method = "item" in outcome ? "www/subagentObserved" : "www/subagentTurnOutcome";
+            publish({ kind: "notification", method, params: outcome });
+          }
+        }
+        // 검증한 사건으로 main이 생산하는 알림이다. Native의 동명 알림을 받지 않는다.
+        if (message.method === "www/developmentStage" || message.method === "www/planLinked" || message.method === "www/planAmbiguous" || message.method === "www/harnessObserved" || message.method === "www/subagentTurnOutcome" || message.method === "www/subagentObserved") return;
         if (message.method === "item/tool/call" && (typeof message.id === "string" || typeof message.id === "number")) {
           observeDevelopmentCall(client, message.id, message.params);
           return;
@@ -518,6 +718,10 @@ export function createNativeSession(options: NativeSessionOptions) {
           if (threadId !== activeThreadId) return;
         }
         const method = String(message.method) ;
+        if (method === "account/rateLimits/updated" && message.id === undefined) {
+          publishAccountLimits(client, message.params);
+          return;
+        }
         nativeTiming.observe(method, message.params);
         const id     = message.id             ;
         const params = optionalRecord(message.params);
@@ -525,6 +729,9 @@ export function createNativeSession(options: NativeSessionOptions) {
         const completesActiveTurn = method === "turn/completed" && params?.threadId === activeThreadId
           && typeof turn?.id === "string" && turn.id === activeTurnId
           && ["completed", "interrupted", "failed"].includes(String(turn.status));
+        const interruptedByUser = completesActiveTurn && turn?.status === "interrupted"
+          && typeof turn.id === "string" && turn.id === interruptingTurn && typeof params?.threadId === "string"
+          ? { threadId: params.threadId, turnId: turn.id } : null;
         if (method === "turn/started" && params?.threadId === activeThreadId && turn && typeof turn.id === "string") {
           if (uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch) return;
           if (terminalSelection?.client === client && terminalSelection.epoch === selectionEpoch && terminalSelection.turns.has(turn.id)) return;
@@ -565,13 +772,14 @@ export function createNativeSession(options: NativeSessionOptions) {
           params: method === "account/rateLimits/updated" ? rateLimitPayload(message.params) : message.params,
           ...(completesActiveTurn ? { completedActiveTurn: true as const } : {}),
         });
+        if (interruptedByUser) void stopInterruptedTerminals(client, interruptedByUser.threadId, interruptedByUser.turnId);
         if (method === "serverRequest/resolved") lifecycle.resolved(client, message.params);
         if (method === "skills/changed") void loadSkills(client, true);
       };
       nativeMessageHandler = receiveMessage;
       client.on("message", receiveMessage);
       trace?.mark("initialize", "started");
-      void client.request("initialize", { clientInfo: { name: "www", title: "WWW", version: options.appVersion }, capabilities: { experimentalApi: developmentAvailable() } })
+      void client.request("initialize", { clientInfo: { name: "www", title: "WWW", version: options.appVersion }, capabilities: { experimentalApi: true } })
         .then(() => {
           if (!valid()) { void terminateChild(child); throw new Error("이전 프로젝트 연결 취소"); }
           client.notify("initialized", {});
@@ -610,14 +818,24 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   function replaceConversationEvents(records: readonly ConversationEvent[]): ScopedAppEvent[] {
     eventLog.splice(0);
-    for (const value of records) { const entry = wire(value); collectResources(entry); eventLog.push(entry); }
+    for (const value of records) {
+      const entry = wire(value);
+      rememberMonitorContext(entry);
+      collectResources(entry);
+      eventLog.push(entry);
+    }
+    if (rpc && accountLimits?.generation === connectionGeneration && accountLimits.buckets.length > 0) {
+      const rateLimitsByLimitId = Object.fromEntries(accountLimits.buckets.map(({ id, name, model, primary, secondary }) =>
+        [id, { limitId: id, limitName: name, normalModelSlug: model, primary, secondary }]));
+      eventLog.push(wire({ kind: "notification", method: "account/rateLimits/updated", params: { rateLimitsByLimitId }, historical: true }));
+    }
     if (eventLog.length > 2000) eventLog.splice(0, eventLog.length - 2000);
     return [...eventLog];
   }
 
   function workspaceSnapshot(): WorkspaceSelection {
     const current = metadata?.path === workspace ? metadata : null;
-    return { ...selection(), name: basename(workspace), path: workspace, branch: current?.branch ?? null, changes: current?.changes ?? 0, hasRpaProfile: current?.hasRpaProfile ?? false };
+    return { ...selection(), name: basename(workspace), path: workspace, branch: current?.branch ?? null, changes: current?.changes ?? 0, hasRpaProfile: current?.hasRpaProfile ?? false, isWww: workspace === options.wwwRoot, wwwWorkspaceKey };
   }
   function workspaceInfo(): WorkspaceSelection {
     const hasRpaProfile = workspace !== options.wwwRoot && existsSync(join(workspace, "rpa-workspace.json"));
@@ -652,14 +870,21 @@ export function createNativeSession(options: NativeSessionOptions) {
     return { rateLimits: snapshot(data.rateLimits), rateLimitsByLimitId: limits && typeof limits === "object" && !Array.isArray(limits) ? Object.fromEntries(Object.entries(limits).map(([key, limit]) => [key, snapshot(limit)])) : null };
   }
 
+  function publishAccountLimits(client: JsonRpcClient, value: unknown): void {
+    if (stopping || rpc !== client) return;
+    const params = rateLimitPayload(value);
+    if (accountLimits?.generation !== connectionGeneration) accountLimits = { generation: connectionGeneration, buckets: [] };
+    mergeAccountLimits(accountLimits.buckets, params);
+    publish({ kind: "notification", method: "account/rateLimits/updated", params });
+  }
+
   async function loadRateLimits(client: JsonRpcClient): Promise<void> {
-    const expected = selection();
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       const result = await Promise.race([client.request("account/rateLimits/read", {}), new Promise<never>((_resolve, reject) => { timeout = setTimeout(() => reject(new Error("한도 응답 대기 시간 초과")), 5000); })]);
-      if (isCurrent(expected) && rpc === client) publish({ kind: "notification", method: "account/rateLimits/updated", params: rateLimitPayload(result) });
+      publishAccountLimits(client, result);
     } catch {
-      if (isCurrent(expected) && rpc === client) publish({ kind: "notification", method: "account/rateLimits/unavailable", params: {} });
+      if (!stopping && rpc === client) publish({ kind: "notification", method: "account/rateLimits/unavailable", params: {} });
     } finally { clearTimeout(timeout); }
   }
 
@@ -730,10 +955,16 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   }
 
+  function assertSubagentWorkIdle(message: string): void {
+    if (rpc && subagentActivity.count > 0) throw new Error(message);
+  }
+
+  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요.";
   const reportSelections = new Map<string, SelectionRef>();
   async function switchWorkspace(expected: SelectionRef, path: string) {
     assertSelection(expected);
     assertConversationIdle();
+    assertSubagentWorkIdle(workspaceSwitchBlocked);
     switchingConversation = true;
     const transition = beginThreadTransition("clear");
     try {
@@ -750,6 +981,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       drainPreviousThread(transition);
       assertThreadTransition();
       if (turnStarting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 프로젝트 전환을 취소했습니다.");
+      assertSubagentWorkIdle(workspaceSwitchBlocked);
       // 위 검사부터 선택 확정까지 await 없는 커밋.
       nativeTiming.cancel();
       clientToken++;
@@ -891,6 +1123,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       activeThreadId = restored.threadId;
       hasConversationHistory = restored.events.some(event => event.method === "turn/completed");
       compaction = { state: "idle" };
+      const restoredStageEligible = developmentAvailable();
       developmentBinding = null;
       activeTurnId = null;
       threadStarted = true;
@@ -902,11 +1135,12 @@ export function createNativeSession(options: NativeSessionOptions) {
       rememberRestoredTerminals(client, restored.threadId, restored.events);
       replaceConversationEvents([
         { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration }, historical: true },
-        { kind: "notification", method: "thread/configured", params: { threadId: restored.threadId, model: restored.model, modelProvider: restored.provider, approvalPolicy: restored.approvalPolicy, sandbox: restored.sandbox, isNew: false, developmentStage: "resume_unavailable" }, historical: true },
+        { kind: "notification", method: "thread/configured", params: { threadId: restored.threadId, model: restored.model, modelProvider: restored.provider, approvalPolicy: restored.approvalPolicy, sandbox: restored.sandbox, isNew: false, developmentStage: restoredStageEligible ? "resume_unconfirmed" : "other_workspace" }, historical: true },
         ...restored.events
       ]);
       for (const message of messages) if (!covered(message)) nativeMessageHandler?.(message);
       restored.accept(() => isCurrent(acceptedSelection) && rpc === client && workspace === root && activeThreadId === restored.threadId);
+      if (restoredStageEligible) developmentBinding = { client, root, threadId: restored.threadId };
       void loadSkills(client);
       void loadHooks(client, restored.threadId);
       const resources = await currentResources(selection()).catch((error: unknown) => {
@@ -1204,15 +1438,17 @@ export function createNativeSession(options: NativeSessionOptions) {
           threadTransition = null;
           const covered = createRestoredMessageFilter(restored.events);
           if (startedClient) rememberRestoredTerminals(startedClient, restored.threadId, restored.events);
+          const restoredStageEligible = startedClient !== null && developmentAvailable();
           developmentBinding = null;
           const events = replaceConversationEvents([
             { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration }, historical: true },
-            { kind: "notification", method: "thread/configured", params: { threadId: restored.threadId, model: restored.model, modelProvider: restored.provider, approvalPolicy: restored.approvalPolicy, sandbox: restored.sandbox, isNew: false, developmentStage: "resume_unavailable" }, historical: true },
+            { kind: "notification", method: "thread/configured", params: { threadId: restored.threadId, model: restored.model, modelProvider: restored.provider, approvalPolicy: restored.approvalPolicy, sandbox: restored.sandbox, isNew: false, developmentStage: restoredStageEligible ? "resume_unconfirmed" : "other_workspace" }, historical: true },
             ...restored.events
           ]);
           // renderer는 이 snapshot을 교체 적용해야 한다. 과거 userPrompt를 append하면 중복된다.
           publish({ kind: "notification", method: "conversation/reconnected", params: { threadId: restored.threadId, events } });
           for (const message of messages) if (!covered(message)) nativeMessageHandler?.(message);
+          if (restoredStageEligible && startedClient) developmentBinding = { client: startedClient, root, threadId: restored.threadId };
           if (startedClient) { void loadSkills(startedClient); void loadHooks(startedClient, restored.threadId); }
         },
         beforeStart: () => {
@@ -1352,6 +1588,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     readReport: reports.read,
     assertClosable() {
       if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
+      assertSubagentWorkIdle(ACTIVE_SUBAGENT_CLOSE_REASON);
       if (goalPending || turnStarting || steering || activeTurnId !== null || switchingConversation || compactTurn || lifecycle.approvalCount > 0) throw new Error("실행 또는 승인 요청이 남아 있습니다. 중단하고 승인 요청을 처리한 뒤 탭을 닫아 주세요.");
     },
     async invoke(channel: string, args: unknown[]): Promise<unknown> {

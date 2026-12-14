@@ -71,3 +71,15 @@
 .na-row.is-reacting.reaction-a,.na-row.is-reacting.reaction-b,.na-row.is-reacting.reaction-a .na-row-dot,.na-row.is-reacting.reaction-b .na-row-dot{animation:none}
 .na-state-failed>.na-signal-light,.na-state-blocked>.na-signal-light,.na-state-interrupted>.na-signal-light{background:var(--na-warm);border-color:var(--na-warm)}
 @media(prefers-reduced-motion:reduce){.na-live i,.na-state-running>.na-signal-light{animation:none}}
+
+.na-test-results{padding:16px 20px;border-top:1px solid var(--na-border)}
+.na-test-results p,.na-test-results summary{color:var(--na-muted);font-size:11px}
+.na-test-results summary{cursor:pointer}
+.na-test-run{margin-top:8px}
+.na-test-run+.na-test-run{padding-top:8px;border-top:1px solid var(--na-border)}
+.na-test-cases{padding:0;list-style:none}
+.na-test-cases li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:3px 0;overflow-wrap:anywhere}
+.na-test-status{color:var(--na-muted);white-space:nowrap;font-size:11px}
+[data-test-outcome="passed"]>.na-test-status{color:var(--na-accent)}
+[data-test-outcome="failed"]>.na-test-status{color:var(--na-warm)}
+.na-test-output{border:0;background:transparent;padding:4px 0;color:var(--na-accent)!important;cursor:pointer;text-decoration:underline}

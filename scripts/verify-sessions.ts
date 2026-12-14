@@ -222,6 +222,30 @@ try {
   const isolated = obj(await evaluate(`(async()=>({b:await window.www.workspace(${JSON.stringify(b)}),c:await window.www.workspace(${JSON.stringify(c)})}))()`));
   if (obj(isolated.b).path !== workspace || obj(isolated.c).path !== root) throw Error("다른 탭 프로젝트 격리 실패");
   checks.push("새 탭 프로젝트 복제 후 전환은 기존 탭에 영향 없음");
+  await click('[aria-label="새 대화 탭 추가"]');
+  await wait("document.querySelectorAll('[role=tab]').length===3", "현재 WWW를 복제한 새 대화 탭 생성");
+  const d = String((await sessions()).find(item => item.id !== b && item.id !== c)?.id);
+  await chat(d);
+  await input(d, "session-WWW");
+  await click(surface(d) + ' [data-testid="send-button"]');
+  const active = `window.www.listSessions().then(s=>s.find(x=>x.id===${JSON.stringify(d)}))`;
+  await wait(`${active}.then(x=>x?.busy&&x.approvalCount===1)`, "대시보드 미조회 WWW 탭의 활성 대화와 승인");
+  const beforeWww = obj(await evaluate(active));
+  await click(surface(d) + ' [data-testid="view-page-nav"]');
+  const wwwButton = surface(d) + ' .home-www';
+  const rpaList = surface(d) + ' .home-project-list [data-testid="open-current-workspace"]';
+  await wait(`document.querySelector(${JSON.stringify(wwwButton)}) && !document.querySelector(${JSON.stringify(rpaList)})`, "등록한 현재 WWW는 대시보드 미조회 상태에도 RPA 목록에서 제외");
+  await wait(`document.querySelector(${JSON.stringify(wwwButton)})?.disabled===false`, "실행 중에도 현재 WWW는 재선택 가능");
+  await click(wwwButton);
+  await wait(`!document.querySelector(${JSON.stringify(surface(d) + ' [data-testid="project-list-close"]')}) && !document.querySelector(${JSON.stringify(surface(d) + ' main.work')})?.hidden`, "현재 WWW 선택은 프로젝트 목록만 닫고 대화 유지");
+  const afterWww = obj(await evaluate(active));
+  if (obj(afterWww.workspace).selectionEpoch !== obj(beforeWww.workspace).selectionEpoch || afterWww.threadId !== beforeWww.threadId || afterWww.approvalCount !== 1 || afterWww.busy !== true) {
+    throw Error("현재 WWW 재선택으로 활성 대화 또는 선택 경계가 바뀌었습니다.");
+  }
+  checks.push("새 WWW 탭의 재선택 뒤 동일 선택·대화·승인 유지");
+  await click(surface(d) + ' .approval.open [data-decision="accept"]');
+  await click(surface(d) + ' [data-testid="interrupt-button"]');
+  await wait(`${active}.then(x=>!x?.busy)`, "WWW 재선택 검사 세션 종료");
   await screenshot("sessions-final");
   const summary = { result: "passed", evidence, checks, threadA, threadB, pidA, pidB, coverage: "실제 Electron·IPC·별도 stdio 자식, 합성 Native fixture. 실제 모델·Windows·OS IME 미검증." };
   await fs.writeFile(path.join(evidence, "summary.json"), JSON.stringify(summary, null, 2));

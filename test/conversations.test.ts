@@ -8,6 +8,7 @@ import { isAbsolute, join, resolve, win32 } from "node:path";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { createConversationService, restoreConversationEvents } from "../src/conversations";
+import { projectNativeActivity } from "../src/native-activity";
 import { project } from "../src/projection";
 import type { AppEvent } from "../src/shared";
 import { runConversationRestart } from "./fixtures/conversations-restart-runner";
@@ -68,6 +69,84 @@ test("기존 Native thread를 Bypass로 재개하고 모델과 과거 공개 항
   expect(JSON.stringify(restored)                              ).not.toContain     ("PRIVATE_REQUEST"                                                            ) ;
   expect(view.working                                          )    .toBe          (false                                                                        ) ;
   expect(view.historyTruncated                                 )    .toBe          (false                                                                        ) ;
+});
+
+test("복원은 부모가 기록한 하위 첫 턴만 읽어 확인한 실패를 전달한다", async () => {
+  const started = { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/worker" };
+  for (const variant of ["valid", "wrong-parent", "wrong-turn", "unsupported"]) {
+    const client = clientFor((method, params) => {
+      const childRequest = (params as { threadId?: string }).threadId === "child";
+      if (method === "thread/read" && childRequest) {
+        const parent = variant === "wrong-parent" ? "other" : thread.id;
+        return { thread: { ...thread, id: "child", source: { subAgent: { thread_spawn: { parent_thread_id: parent, depth: 1 } } } } };
+      }
+      if (method === "thread/read" || method === "thread/resume") return { thread };
+      if (method === "thread/turns/list" && childRequest) {
+        if (variant === "unsupported") throw new Error("Method not found");
+        const rootTurnId = variant === "wrong-turn" ? "other" : oldTurn.id;
+        return { data: [{ id: "child-turn", rootTurnId, status: "failed", itemsView: "notLoaded", items: [], error: { message: "PRIVATE_CHILD_DETAIL" } }] };
+      }
+      if (method === "thread/turns/list") return { data: [{ ...oldTurn, items: [...oldTurn.items, started] }] };
+      throw new Error(method);
+    });
+    const result   = await createConversationService(client, cwd).open(thread.id)          ;
+    const outcomes = result.events.filter(row => row.method === "www/subagentTurnOutcome") ;
+    expect(outcomes).toEqual(variant === "valid" ? [{ kind: "notification", method: "www/subagentTurnOutcome", historical: true, params: {
+      threadId: thread.id, turnId: oldTurn.id, activityId: "spawn", agentThreadId: "child", agentTurnId: "child-turn", status: "failed"
+    } }] : []);
+    expect(client.calls).not.toContainEqual(expect.objectContaining({ method: "thread/resume", params: expect.objectContaining({ threadId: "child" }) }));
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_CHILD_DETAIL");
+  }
+});
+
+test("재실행은 동일 하위의 최신 직접 후속 턴 결과를 복원한다", async () => {
+  const agent = { type: "subAgentActivity", agentThreadId: "child", agentPath: "/root/worker" };
+  const client = clientFor((method, params) => {
+    const childRequest = (params as { threadId?: string }).threadId === "child";
+    if (method === "thread/read" && childRequest) return { thread: { ...thread, id: "child", source: { subAgent: { thread_spawn: { parent_thread_id: thread.id } } } } };
+    if (method === "thread/read" || method === "thread/resume") return { thread };
+    if (method === "thread/turns/list" && childRequest) return { data: [
+      { id: "child-next", rootTurnId: "turn-next", status: "failed", itemsView: "notLoaded" },
+      { id: "child-first", rootTurnId: oldTurn.id, status: "completed", itemsView: "notLoaded" },
+    ] };
+    if (method === "thread/turns/list") return { data: [
+      { id: "turn-next", status: "completed", items: [{ ...agent, id: "send-next", kind: "interacted" }] },
+      { ...oldTurn, items: [...oldTurn.items, { ...agent, id: "spawn", kind: "started" }] },
+    ] };
+    throw new Error(method);
+  });
+  const restored = await createConversationService(client, cwd).open(thread.id);
+  expect(restored.events.filter(row => row.method === "www/subagentTurnOutcome")).toEqual([{
+    kind: "notification", method: "www/subagentTurnOutcome", historical: true,
+    params: { threadId: thread.id, turnId: "turn-next", activityId: "spawn", agentThreadId: "child", agentTurnId: "child-next", status: "failed", followup: true }
+  }]);
+  expect(client.calls).toContainEqual({ method: "thread/turns/list", params: { threadId: "child", limit: 2, sortDirection: "desc", itemsView: "full" } });
+});
+
+test("부모의 전체 저장 항목에서 중첩 하위를 찾고 확인된 소속과 결과만 복원한다", async () => {
+  const outer = { id: "outer-birth", type: "subAgentActivity", kind: "started", agentThreadId: "outer", agentPath: "/root/outer" };
+  const leaf = { id: "leaf-birth", type: "subAgentActivity", kind: "started", agentThreadId: "leaf", agentPath: "/root/outer/leaf" };
+  for (const wrongParent of [false, true]) {
+    const client = clientFor((method, params) => {
+      const id = (params as { threadId?: string }).threadId;
+      if (method === "thread/read" && id !== thread.id) {
+        const parent = id === "outer" ? thread.id : wrongParent ? "other" : "outer";
+        return { thread: { ...thread, id, source: { subAgent: { thread_spawn: { parent_thread_id: parent } } } } };
+      }
+      if (method === "thread/read" || method === "thread/resume") return { thread };
+      if (method === "thread/turns/list" && id === "outer"      ) return { data: [{ id: "outer-turn", rootTurnId: oldTurn.id, status: "completed", itemsView: "full", items: [leaf, { id: "secret", type: "agentMessage", text: "PRIVATE_OUTER" }] }] };
+      if (method === "thread/turns/list" && id === "leaf"       ) return { data: [{ id: "leaf-turn", rootTurnId: oldTurn.id, status: "failed", itemsView: "full", items: [] }] };
+      if (method === "thread/turns/list"                        ) return { data: [{ ...oldTurn, items: [outer] }] };
+      throw new Error(method);
+    });
+    const restored = await createConversationService(client, cwd).open(thread.id)                                                           ;
+    const events   = restored.events.filter(event => event.method === "www/subagentObserved" || event.method === "www/subagentTurnOutcome") ;
+    expect(events).toEqual(wrongParent ? [] : [
+      { kind: "notification", method: "www/subagentObserved", historical: true, params: { threadId: thread.id, turnId: oldTurn.id, parentThreadId: "outer", parentTurnId: "outer-turn", item: leaf } },
+      { kind: "notification", method: "www/subagentTurnOutcome", historical: true, params: { threadId: thread.id, turnId: oldTurn.id, activityId: leaf.id, agentThreadId: "leaf", agentTurnId: "leaf-turn", status: "failed" } },
+    ]);
+    expect(JSON.stringify(restored.events)).not.toContain("PRIVATE_OUTER");
+  }
 });
 
 test("다른 프로젝트·다른 ID·실행 중 thread와 잘못된 응답은 재개하지 않는다", async () => {
@@ -151,6 +230,27 @@ test("저장 공개 항목의 유효 완료 시각은 보존하고 비공개 필
     const item   = (result.find(event => event.method === "item/completed")?.params as { item: Record<string, unknown> }).item                                                       ;
     expect("completedAtMs" in item).toBe(false);
   }
+});
+
+test("저장 MCP 호출의 성공과 실패를 복원하고 도구 인자와 응답 원문은 제외한다", () => {
+  const base = { type: "mcpToolCall", server: "fixture", arguments: "PRIVATE_ARGS", result: "PRIVATE_RESULT" };
+  const restored = restoreConversationEvents("thread", [{ id: "turn", status: "completed", items: [
+    { ...base, id: "ok", tool: "read_ok", status: "completed" },
+    { ...base, id: "bad", tool: "read_error", status: "failed", error: { message: "PRIVATE_ERROR" } },
+    { ...base, id: "unfinished", tool: "read_pending", status: "inProgress" },
+    { ...base, id: "invalid", server: " ", tool: "read_invalid", status: "completed" },
+  ] }], true);
+  const items = restored.filter(event => event.method === "item/completed").map(event => (event.params as { item: unknown }).item);
+  expect(items).toEqual([
+    { id: "ok", type: "mcpToolCall", server: "fixture", tool: "read_ok", status: "completed" },
+    { id: "bad", type: "mcpToolCall", server: "fixture", tool: "read_error", status: "failed" },
+    { id: "unfinished", type: "mcpToolCall", server: "fixture", tool: "read_pending", status: "unknown" },
+  ]);
+  expect(JSON.stringify(restored)).not.toContain("PRIVATE_");
+  const activity = projectNativeActivity(events(restored), "thread");
+  expect(activity.turns[0]?.entries.map(entry => [entry.label, entry.status])).toEqual([
+    ["read_ok", "completed"], ["read_error", "failed"], ["read_pending", "unknown"],
+  ]);
 });
 
 test("저장 Subagent 공개 식별·상태는 복원하고 내부 prompt와 임의 필드는 제외한다", () => {

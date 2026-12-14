@@ -117,7 +117,7 @@ test("명령 거절과 턴 중단의 미확인 결과 문구를 구별한다", (
     if (block?.kind !== "command") throw Error("명령 투영 없음");
     if (status === "unknown") block.turnInterrupted = true;
     const html = renderToStaticMarkup(createElement(CommandView, { block }));
-    expect(html).toContain(status === "declined" ? "거절" : "턴 중단 · 명령 결과 미확인");
+    expect(html).toContain(status === "declined" ? "거절" : "턴 중단 · 명령 종료 미확인");
   }
 });
 

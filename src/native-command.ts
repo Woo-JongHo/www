@@ -3,7 +3,16 @@
  * @implements RESP-NATIVE-LAUNCH
  */
 import { statSync } from "node:fs";
+import { homedir } from "node:os";
+import { posix } from "node:path";
 import { resolveProviderInvocation } from "../scripts/workflow/adapters/windows-command.ts";
+
+export function nativeCodexEnvironment(env = process.env, { platform = process.platform, home = homedir() } = {}): NodeJS.ProcessEnv {
+  if (platform !== "darwin") return env;
+  const searchPaths = (env.PATH || "/usr/bin:/bin:/usr/sbin:/sbin").split(posix.delimiter);
+  const installPaths = [posix.join(home, ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin"];
+  return { ...env, PATH: [...new Set([...searchPaths, ...installPaths])].join(posix.delimiter) };
+}
 
 export function resolveNativeCodex(configured = process.env.WWW_CODEX_BIN): string {
   const command = resolveProviderInvocation({ command: configured || "codex", args: [] }).command;

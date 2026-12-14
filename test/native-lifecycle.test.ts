@@ -4,7 +4,8 @@
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createNativeLifecycle, createRestoredMessageFilter } from "../src/native-lifecycle";
+import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "../src/native-lifecycle";
+import { JsonRpcClient } from "../src/rpc";
 import { createDevelopmentService } from "../src/development";
 import { runInNewContext } from "node:vm";
 import type { ConversationEvent } from "../src/conversations";
@@ -13,6 +14,104 @@ import { runConversationRestart } from "./fixtures/conversations-restart-runner"
 
 const cwd      = "/workspace/project" ;
 const threadId = "thread-persisted"   ;
+
+test("실제 하위 턴을 부모 중단, 다른 대화, 늦은 이전 종료와 구분한다", () => {
+  const activity = createNativeSubagentActivity();
+  const birth = { type: "subAgentActivity", kind: "started", agentThreadId: "child" };
+  const observeTurn = (method: string, sender: string, id: string, status: string) =>
+    activity.observe(method, { threadId: sender, turn: { id, status } }, threadId);
+  activity.observe("item/started", { threadId: "other-parent", item: birth }, threadId);
+  observeTurn("turn/started", "child", "child-turn", "inProgress");
+  expect(activity.count).toBe(0);
+  activity.observe("item/started", { threadId, item: birth }, threadId);
+  observeTurn("turn/started", "child", "child-turn", "inProgress");
+  observeTurn("turn/completed", threadId, "parent-turn", "interrupted");
+  observeTurn("turn/completed", "child", "older-turn", "completed");
+  activity.observe("item/completed", { threadId, item: { ...birth, kind: "completed" } }, threadId);
+  expect(activity.count).toBe(1);
+  observeTurn("turn/completed", "child", "child-turn", "completed");
+  observeTurn("turn/started", "child", "child-turn", "inProgress");
+  activity.observe("item/completed", { threadId, item: birth }, threadId);
+  expect(activity.count).toBe(0);
+  observeTurn("turn/started", "child", "child-followup", "inProgress");
+  expect(activity.count).toBe(1);
+  observeTurn("turn/completed", "child", "child-followup", "interrupted");
+  expect(activity.count).toBe(0);
+});
+
+test("한 번만 연결한 같은 부모의 현재 하위 첫 턴 실패만 알린다", () => {
+  for (const variant of ["valid", "other-parent-turn", "superseded"]) {
+    const activity = createNativeSubagentActivity();
+    const birth = { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child" };
+    const observe = (method: string, id: string, status: string, rootTurnId = "parent-turn") =>
+      activity.observe(method, { threadId: "child", turn: { id, status, rootTurnId, items: ["PRIVATE_CHILD_DETAIL"] } }, threadId);
+    activity.observe("item/started", { threadId, turnId: "parent-turn", item: birth }, threadId);
+    observe("turn/started", "child-turn", "inProgress");
+    if (variant === "superseded") observe("turn/started", "new-turn", "inProgress");
+    const rootTurnId = variant === "other-parent-turn" ? "other" : "parent-turn";
+    const failure = observe("turn/completed", "child-turn", "failed", rootTurnId);
+    expect(failure).toEqual(variant === "valid" ? { threadId, turnId: "parent-turn", activityId: "spawn", agentThreadId: "child", agentTurnId: "child-turn", status: "failed" } : undefined);
+    expect(observe("turn/completed", "child-turn", "failed")).toBeUndefined();
+    expect(activity.count).toBe(variant === "superseded" ? 1 : 0);
+  }
+});
+
+test("같은 직접 하위의 새 턴 시작·종료를 현재 부모 요청에 연결한다", () => {
+  const activity = createNativeSubagentActivity();
+  const birth = { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child" };
+  const observe = (method: string, sender: string, id: string, status: string, rootTurnId = id) =>
+    activity.observe(method, { threadId: sender, turn: { id, status, rootTurnId } }, threadId);
+  observe("turn/started", threadId, "parent-first", "inProgress");
+  activity.observe("item/started", { threadId, turnId: "parent-first", item: birth }, threadId);
+  observe("turn/started", "child", "child-first", "inProgress", "parent-first");
+  observe("turn/completed", "child", "child-first", "completed", "parent-first");
+  observe("turn/started", threadId, "parent-next", "inProgress");
+  const evidence = { threadId, turnId: "parent-next", activityId: "spawn", agentThreadId: "child", agentTurnId: "child-next", followup: true } as const;
+  expect(observe("turn/started", "child", "child-next", "inProgress", "parent-next")).toEqual({ ...evidence, status: "running" });
+  expect(observe("turn/completed", "child", "child-first", "completed", "parent-first")).toBeUndefined();
+  expect(activity.count).toBe(1);
+  expect(observe("turn/completed", "child", "child-next", "failed", "parent-next")).toEqual({ ...evidence, status: "failed" });
+  expect(observe("turn/completed", "child", "child-next", "failed", "parent-next")).toBeUndefined();
+  expect(activity.count).toBe(0);
+
+  const resumed = createNativeSubagentActivity();
+  resumed.restoreChildren(threadId, [{ kind: "notification", method: "item/completed", historical: true, params: { threadId, turnId: "parent-first", item: birth } }]);
+  expect(resumed.count).toBe(0);
+  const turn = { id: "parent-next" };
+  resumed.observe("turn/started", { threadId, turn }, threadId);
+  expect(resumed.observe("turn/started", { threadId: "child", turn: { id: "child-next", rootTurnId: turn.id } }, threadId)).toEqual({ ...evidence, status: "running" });
+});
+
+test("중첩 시작과 종료는 실행 중인 부모 턴과 원래 요청에 연결한다", () => {
+  const activity = createNativeSubagentActivity();
+  const observe = (method: string, params: unknown) => activity.observe(method, params, threadId);
+  const outer = { id: "outer-birth", type: "subAgentActivity", kind: "started", agentThreadId: "outer", agentPath: "/root/outer" };
+  const item = { id: "leaf-birth", type: "subAgentActivity", kind: "started", agentThreadId: "leaf", agentPath: "/root/outer/leaf" } as const;
+  observe("turn/started", { threadId, turn: { id: "parent-turn" } });
+  observe("item/started", { threadId, turnId: "parent-turn", item: outer });
+  observe("turn/started", { threadId: "outer", turn: { id: "outer-turn", rootTurnId: "parent-turn" } });
+  expect(observe("item/started", { threadId: "alien", turnId: "outer-turn", item })).toBeUndefined();
+  expect(observe("item/started", { threadId: "outer", turnId: "outer-turn", item: { ...item, privatePrompt: "PRIVATE" } })).toEqual({
+    threadId, turnId: "parent-turn", parentThreadId: "outer", parentTurnId: "outer-turn", item
+  });
+  expect(observe("item/completed", { threadId: "outer", turnId: "outer-turn", item })).toBeUndefined();
+  observe("turn/started", { threadId: "leaf", turn: { id: "leaf-turn", rootTurnId: "parent-turn" } });
+  expect(activity.count).toBe(2);
+  expect(observe("turn/completed", { threadId: "leaf", turn: { id: "leaf-turn", rootTurnId: "parent-turn", status: "failed" } })).toEqual({
+    threadId, turnId: "parent-turn", activityId: "leaf-birth", agentThreadId: "leaf", agentTurnId: "leaf-turn", status: "failed"
+  });
+  expect(activity.count).toBe(1);
+});
+
+test("하위 턴 ID가 아직 없어도 협업의 대상 상태로 실행과 종료를 확인한다", () => {
+  const activity = createNativeSubagentActivity();
+  const spawn = { type: "collabAgentToolCall", tool: "spawnAgent", senderThreadId: threadId, receiverThreadIds: ["child"], agentsStates: { child: { status: "running" } } };
+  activity.observe("item/completed", { threadId, item: spawn }, threadId);
+  expect(activity.count).toBe(1);
+  const settled = { ...spawn, tool: "wait", agentsStates: { child: { status: "errored" } } };
+  activity.observe("item/completed", { threadId, item: settled }, threadId);
+  expect(activity.count).toBe(0);
+});
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: Error) => void;
@@ -386,6 +485,8 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     let seq = 0;
     let selectionEpoch = 3;
     const connectionGeneration = 8;
+    const rpc = {};
+    let accountLimits = null;
     const eventLog = [];
     const delivered = [];
     const stopping = false;
@@ -406,6 +507,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     const window = { webContents: { send(channel, entry) { delivered.push(entry); } } };
     const selection = () => ({ workspaceKey: "workspace", selectionEpoch, processEpoch: "process" });
     const collectResources = () => {};
+    const rememberMonitorContext = () => {};
     const clientRequestId = "new-prompt";
     const validThreadId = "${threadId}";
     const prompt = "새 입력";
@@ -416,7 +518,13 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     ${part('function replaceConversationEvents(', 'function workspaceInfo(')}
     ${restored}
     ${beforeStart}
-    globalThis.nativeSeam = { restore, beforeStart, eventLog, delivered, selection };
+    const setAccountGeneration = (generation) => {
+      accountLimits = { generation, buckets: [{
+        id: "fixture-account", name: "시험 계정", model: null,
+        primary: { usedPercent: 28, windowDurationMins: 300, resetsAt: 100 }, secondary: null
+      }] };
+    };
+    globalThis.nativeSeam = { restore, beforeStart, eventLog, delivered, selection, setAccountGeneration };
   `;
   const seam: {
     restore(value: { threadId: string; model: string; provider: string; approvalPolicy: string; sandbox: string; events: ConversationEvent[] }): void;
@@ -424,6 +532,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     eventLog: import("../src/shared").ScopedAppEvent[];
     delivered: import("../src/shared").ScopedAppEvent[];
     selection(): import("../src/shared").SelectionRef;
+    setAccountGeneration(generation: number): void;
   } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { createRestoredMessageFilter });
   const history: ConversationEvent[] = [{ kind: "notification", method: "turn/userPrompt", params: { threadId, text: "저장 입력" }, historical: true }];
   const value = { threadId, model: "saved", provider: "provider", approvalPolicy: "never", sandbox: "readOnly", events: history };
@@ -446,6 +555,15 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     expect(params.events).toHaveLength(3);
   }
   expect(seam.selection().selectionEpoch).toBe(3);
+  seam.setAccountGeneration(8);
+  seam.restore(value);
+  expect(seam.eventLog.at(-2)).toMatchObject({
+    method: "account/rateLimits/updated", historical: true, connectionGeneration: 8,
+    params: { rateLimitsByLimitId: { "fixture-account": { primary: { usedPercent: 28 } } } },
+  });
+  seam.setAccountGeneration(7);
+  seam.restore(value);
+  expect(seam.eventLog.some(event => event.method === "account/rateLimits/updated")).toBe(false);
 });
 
 /** main의 실제 Native message 콜백에서 신뢰할 수 없는 params와 로컬 토큰을 분리한다. */
@@ -472,6 +590,7 @@ test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicat
     const trace = { mark() {} };
     ${main.slice(from, to)}
   `), {
+    options: { onChanged() {} }, subagentActivity: createNativeSubagentActivity(),
     client: { on(_name: string, listener: typeof handle) { handle = listener; } },
     lifecycle: { approval(_client: unknown, id: RpcId, thread: unknown) { return s.lifecycle.approval(s.client, id, thread); } },
     publish(event: ConversationEvent) { entries.push(event); }

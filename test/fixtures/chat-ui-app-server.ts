@@ -39,6 +39,7 @@ let turnCounter = 0;
 let pending: { threadId: string; turnId: string; prompt: string } | null = null;
 let performanceTimer: ReturnType<typeof setInterval> | null = null;
 let boundaryApproval = 0;
+let interruptTerminalItemId = "";
 const loadedThreads = new Set<string>();
 
 const object = (value: unknown): Data => value && typeof value === "object" && !Array.isArray(value) ? value as Data : {};
@@ -56,7 +57,7 @@ function boundaryRequest() {
   if (!pending) return;
   send({ jsonrpc: "2.0", id: boundaryApproval < 2 ? 42 : "42", method: "item/commandExecution/requestApproval", params: { ...pending, command: "printf boundary-approval-" + (boundaryApproval + 1) } });
 }
-function finish(status = "completed", answerText?: string) {
+function finish(status = "completed", answerText?: string, observedItems: Data[] = []) {
   if (!pending) return;
   if (performanceTimer) { clearInterval(performanceTimer); performanceTimer = null; }
   const { threadId, turnId, prompt } = pending;
@@ -68,7 +69,7 @@ function finish(status = "completed", answerText?: string) {
   notify("item/completed", { threadId, turnId, item: items[1] });
   notify("turn/completed", { threadId, turn: { id: turnId, status } });
   histories[threadId] ??= [];
-  histories[threadId].push({ id: turnId, status, items });
+  histories[threadId].push({ id: turnId, status, items: [items[0], ...observedItems, items[1]] });
   writeFileSync(storePath, JSON.stringify(histories));
   pending = null;
 }
@@ -87,6 +88,12 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   }
   if (message.id === undefined) continue;
   if (message.method === "initialize") result(message.id, { userAgent: "fixture" });
+  else if (message.method === "account/rateLimits/read" && existsSync(join(cwd, "fixture-hold-rate-limits"))) {
+    releaseAfter("fixture-release-rate-limits", () => {
+      result(message.id, { rateLimits: { limitId: "fixture-account", primary: { usedPercent: 28, windowDurationMins: 300, resetsAt: 100 } } });
+      notify("fixture/rateLimitsAnswered", {});
+    });
+  }
   else if (message.method === "model/list" && existsSync(join(cwd, "fixture-model-list-reject"))) {
     send({ jsonrpc: "2.0", id: message.id, error: { code: -32603, message: "합성 모델 목록 조회 실패" } });
   }
@@ -158,7 +165,19 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       notify("turn/completed", { threadId, turn: { id: turnId, status: failed ? "failed" : "completed", items: [] } });
     }, 450);
   }
-  else if (message.method === "thread/list") result(message.id, { data: Object.keys(histories).map((id) => ({ id, name: id === "history-a" ? "저장 작업 A" : id === "history-b" ? "저장 작업 B" : "새 작업", preview: "복원 가능한 대화", cwd, updatedAt: 1794470000, source: "vscode", originator: "www", status: { type: "idle" } })), nextCursor: null });
+  else if (message.method === "thread/list") {
+    const paged = existsSync(join(cwd, "fixture-paged-catalog"));
+    const older = params.cursor === "older-catalog";
+    if (older && existsSync(join(cwd, "fixture-catalog-page-error"))) {
+      notify("fixture/catalogPageWaiting", {});
+      releaseAfter("fixture-catalog-page-release", () => send({
+        jsonrpc: "2.0", id: message.id, error: { code: -32603, message: "이전 대화 페이지 시험 오류" },
+      }));
+      continue;
+    }
+    const ids = Object.keys(histories).filter(id => !paged || (older ? id === "history-b" : id !== "history-b"));
+    result(message.id, { data: ids.map((id) => ({ id, name: id === "history-a" ? "저장 작업 A" : id === "history-b" ? "저장 작업 B" : "새 작업", preview: "복원 가능한 대화", cwd, updatedAt: 1794470000, source: "vscode", originator: "www", status: { type: "idle" } })), nextCursor: paged && !older ? "older-catalog" : null });
+  }
   else if (message.method === "thread/read" || message.method === "thread/resume") {
     if (message.method === "thread/resume") loadedThreads.add(String(params.threadId));
     result(message.id, { thread: { id: params.threadId, cwd, originator: "www", source: "vscode", status: { type: "idle" }, turns: [] }, model: "fixture", modelProvider: "fixture" });
@@ -205,10 +224,36 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       continue;
     }
     if (prompt === "사이드바 두 번째 요청 확인") await new Promise((resolve) => setTimeout(resolve, 450));
-    const startedBeforeResponse = prompt === "스트리밍 이력 절단 중단 확인";
+    const includeEarlierCommands = prompt === "스트리밍 앞선 명령 종료 확인";
+    const startedBeforeResponse = includeEarlierCommands || prompt === "스트리밍 이력 절단 중단 확인";
     if (startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
     result(message.id, { turn: { id: turnId } });
     if (!startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
+    if (prompt === "테스트 사례 관측 확인") {
+      const id = turnId + "-tests";
+      const item = { id, type: "commandExecution", command: "/bin/zsh -lc 'node --test cases.test.mjs'", cwd };
+      const first = "TAP version 13\nok 1 - 원장 읽기 유지 사례\nnot ok 2 - ";
+      const rest = "의도적인 오류 표시 사례\n1..2\n";
+      notify("item/started", { threadId, turnId, item: { ...item, status: "inProgress" } });
+      notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: id, delta: first });
+      releaseAfter("fixture-test-cases-release", () => {
+        notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: id, delta: rest });
+        const completed = { ...item, status: "failed", exitCode: 1, aggregatedOutput: first + rest };
+        notify("item/completed", { threadId, turnId, item: completed });
+        finish("completed", "명령 출력에서 확인한 테스트입니다.", [completed]);
+      });
+      continue;
+    }
+    if (prompt === "선택한 터미널 중단" || prompt === "종료 API 미지원 확인") {
+      interruptTerminalItemId = turnId + "-terminal";
+      const command = prompt === "선택한 터미널 중단" ? "printf terminal-owned" : "printf terminal-unsupported";
+      notify("item/started", { threadId, turnId, item: { id: interruptTerminalItemId, type: "commandExecution", command, cwd, status: "inProgress" } });
+      continue;
+    }
+    if (prompt === "이전 목록 불러오기와 턴 종료 경합") {
+      releaseAfter("fixture-catalog-turn-release", () => finish());
+      continue;
+    }
     if (prompt === "성능 스트리밍 중단 확인") {
       const id = "turn-performance";
       let count = 0;
@@ -329,9 +374,26 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       notify("item/agentMessage/delta", { threadId, turnId, itemId, phase: "final_answer",
         delta: "일반 본문 **핵심** [검증 문서](https://example.com/verification) [**강조 링크**](https://example.com/emphasis)\n\n| 항목 | 상태 |\n| --- | --- |\n| 표시 | 스트리밍 |" });
     }
-    else if (prompt === "스트리밍 이력 절단 중단 확인") {
+    else if (startedBeforeResponse) {
       setTimeout(() => {
+        notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "이전 단계", status: "inProgress" }] });
+        notify("item/completed", { threadId, turnId, item: { id: turnId + "-old-progress", type: "agentMessage", phase: "commentary", text: "이전 공개 설명" } });
+        if (includeEarlierCommands) {
+          const firstCommand = { id: turnId + "-first-command", type: "commandExecution", command: "bun test first.test.ts", cwd };
+          notify("item/started", { threadId, turnId, item: firstCommand });
+          notify("item/completed", { threadId, turnId, item: { ...firstCommand, status: "failed", exitCode: 1,
+            aggregatedOutput: "bun test v1.4.0\n\nfirst.test.ts:\n(fail) 첫 테스트 실패 [1.00ms]\n\n 0 pass\n 1 fail\n" } });
+          const largeCommand = { id: turnId + "-large-command", type: "commandExecution", command: "printf large-command", cwd };
+          notify("item/started", { threadId, turnId, item: largeCommand });
+          notify("item/completed", { threadId, turnId, item: { ...largeCommand, status: "completed", exitCode: 0,
+            aggregatedOutput: "x".repeat(1_048_576) } });
+        }
+        notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "시험 단계", status: "inProgress" }], explanation: "계획 이유" });
+        notify("item/completed", { threadId, turnId, item: { id: turnId + "-current-progress", type: "agentMessage", phase: "commentary", text: "실행 중 공개 설명" } });
+        notify("item/completed", { threadId, turnId, item: { id: turnId + "-reasoning", type: "reasoning", content: ["공개 답변과 다른 표면"] } });
+        notify("item/started", { threadId, turnId, item: { id: turnId + "-stream-command", type: "commandExecution", command: "printf retained-command", cwd } });
         for (let index = 0; index < 2_050; index++) notify("fixture/stream", { threadId, turnId, index });
+        notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: turnId + "-stream-command", delta: "최근 명령 출력\n" });
         notify("item/agentMessage/delta", { threadId, turnId, itemId: turnId + "-streamed", delta: "이력 절단 뒤에도 들어온 응답" });
       }, 60);
     }
@@ -351,6 +413,17 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       finish();
       send({ jsonrpc: "2.0", id: message.id, error: { code: -32602, message: "턴 종료" } });
     } else result(message.id, { turnId: pending.turnId });
+  } else if (message.method === "thread/backgroundTerminals/list" && interruptTerminalItemId) {
+    if (existsSync(join(cwd, "fixture-no-terminal-api"))) {
+      send({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: "시험 Native에서 터미널 조회 미지원" } });
+      notify("fixture/terminalListUnavailable", { threadId: params.threadId });
+    } else if (params.cursor === "owned-terminal-page") {
+      result(message.id, { data: [{ itemId: interruptTerminalItemId, processId: "owned-terminal" }], nextCursor: null });
+    } else {
+      result(message.id, { data: [{ itemId: "previous-turn-item", processId: "previous-turn-terminal" }], nextCursor: "owned-terminal-page" });
+    }
+  } else if (message.method === "thread/backgroundTerminals/terminate") {
+    result(message.id, { terminated: params.processId === "owned-terminal" });
   } else if (message.method === "turn/interrupt") {
     if (pending?.prompt.startsWith("시작 전 중단 경쟁 확인") && !existsSync(join(cwd, "fixture-interrupt-start"))) {
       const reject = () => send({ jsonrpc: "2.0", id: message.id, error: { code: -32600, message: "no active turn to interrupt" } });
