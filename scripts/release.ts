@@ -18,6 +18,11 @@ export interface BuildInfo {
   sourceDigest: string;
   label: string;
 }
+export interface BuildInfoOptions {
+  verificationArchitectureDigest?: string;
+  /** 디스크를 바꾸지 않고, 이번 산출물에 넣은 생성 파일 bytes로 식별한다. */
+  inlineFiles?: ReadonlyMap<string, string | Uint8Array>;
+}
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const ovisNoticePath = "third-party/ovis.md";
 const verificationIdentityPaths = ["agents/www/review-policy.json", "build.ts", "docs/architecture", "docs/specs", `docs/${ovisNoticePath}`, "package-lock.json", "package.json", "scripts", "src", "tsconfig.json", "tsconfig.tools.json"];
@@ -35,7 +40,7 @@ function verificationSourcePaths(cwd: string): string[] {
 function git(cwd: string, args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
-export function buildInfo(cwd: string = root, { verificationArchitectureDigest }: { verificationArchitectureDigest?: string } = {}): BuildInfo {
+export function buildInfo(cwd: string = root, { verificationArchitectureDigest, inlineFiles }: BuildInfoOptions = {}): BuildInfo {
   const verification = verificationArchitectureDigest !== undefined;
   if (git(cwd, ["rev-parse", "--is-shallow-repository"]) !== "false") throw Error("shallow 저장소에서는 버전을 계산할 수 없습니다.");
   const config: unknown = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
@@ -67,7 +72,7 @@ export function buildInfo(cwd: string = root, { verificationArchitectureDigest }
     try {
       const stat = lstatSync(join(cwd, file));
       hash.update(stat.isSymbolicLink() ? "120000" : (stat.mode & 0o111) ? "100755" : "100644");
-      hash.update(stat.isSymbolicLink() ? readlinkSync(join(cwd, file)) : readFileSync(join(cwd, file)));
+      hash.update(stat.isSymbolicLink() ? readlinkSync(join(cwd, file)) : inlineFiles?.get(file) ?? readFileSync(join(cwd, file)));
     } catch (error) {
       if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") hash.update("missing");
       else throw error;
@@ -101,7 +106,7 @@ export function assertPackagedBuild(appBundle: string, expected: BuildInfo, noti
   const archive = join(appBundle, "Contents", "Resources", "app.asar");
   const embedded: unknown = JSON.parse(extractFile(archive, "dist/build-info.json").toString("utf8"));
   if (JSON.stringify(embedded) !== JSON.stringify(expected)) throw Error("패키지 빌드 식별이 다릅니다.");
-  if (!extractFile(archive, `dist/${ovisNoticePath}`).equals(notice)) throw Error("패키지의 Ovis 사용 고지가 원문과 다릅니다.");
+  if (!extractFile(archive, join("dist", ovisNoticePath)).equals(notice)) throw Error("패키지의 Ovis 사용 고지가 원문과 다릅니다.");
 }
 export const releaseChecks = ["check:environment", "check:architecture", "check:source", "check:workflow", "typecheck", "test", "build"];
 /** 실행별 새 디렉터리에 실제 ZIP bytes의 manifest와 checksum을 기록한다. */

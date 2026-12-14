@@ -59,6 +59,16 @@ test("검증 빌드의 식별은 작업 기록 밖의 실제 빌드 입력만 �
     expect(buildInfo(f.root, options).sourceDigest).not.toBe(ignoredInput.sourceDigest);
   } finally { f.dispose(); }
 });
+test("inline 생성 파일은 디스크를 쓰지 않아도 실제 산출물 bytes로 깨끗한 식별을 만든다", () => {
+  const f = fixture();
+  try {
+    const inline = new Map([["seed", "산출물 전용 생성 bytes"]]);
+    const info = buildInfo(f.root, { inlineFiles: inline });
+    expect(info.dirty).toBe(false);
+    expect(info.label).not.toContain("verification");
+    expect(info.sourceDigest).not.toBe(buildInfo(f.root).sourceDigest);
+  } finally { f.dispose(); }
+});
 test("merge의 옆가지 커밋은 버전 거리에 포함하지 않는다", () => {
   const f = fixture();
   try {

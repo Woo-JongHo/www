@@ -10,7 +10,7 @@ import { inspectWorkLock, withWorkLock } from "../scripts/workflow/lock.ts";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, mkdir, readFile, readdir, readlink, realpath, rm, stat, symlink, unlink, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, mkdir, readFile, readdir, readlink, realpath, rm, stat, symlink, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -39,7 +39,35 @@ const result = {
   failedIds: [],
 };
 
+/** 평가 동결은 Codex 실행 파일의 현재 바이트를 식별하므로, 전역 설치에 의존하지 않는 fixture를 둔다. */
+async function installCodexFixture() {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "www-codex-fixture-"));
+  const executable = path.join(directory, process.platform === "win32" ? "codex.exe" : "codex");
+  await copyFile(process.execPath, executable);
+  const previous = process.env.PATH;
+  process.env.PATH = [directory, previous].filter(Boolean).join(path.delimiter);
+  return async () => {
+    if (previous === undefined) delete process.env.PATH;
+    else process.env.PATH = previous;
+    await rm(directory, { recursive: true, force: true });
+  };
+}
+
+/** Windows에서는 cmd shim 대신 Bun이 만든 실제 exe를 provider가 찾아 실행하게 한다. */
+async function installReviewCodexFixture(directory: string, body: string) {
+  const source = `#!/usr/bin/env node\n${body}`;
+  if (process.platform === "win32") {
+    const entry = path.join(directory, "review-fixture.ts");
+    await writeFile(entry, source);
+    const bun = execFileSync("bun", ["--print", "process.execPath"], { encoding: "utf8" }).trim();
+    execFileSync(bun, ["build", "--compile", "--compile-executable-path", bun, entry, "--outfile", path.join(directory, "codex.exe")], { cwd: directory, timeout: 120_000 });
+  } else {
+    await writeFile(path.join(directory, "codex"), source, { mode: 0o755 });
+  }
+}
+
 test("읽기 전용 발견 원문과 다른 평가를 거부하고 편집 전 한 번만 동결한다", async () => {
+  const uninstallCodex = await installCodexFixture();
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-auto-evaluation-"));
   try {
     const source = path.join(temporary, "source");
@@ -91,7 +119,10 @@ test("읽기 전용 발견 원문과 다른 평가를 거부하고 편집 전 �
       expect(blocked.nativeCalls).toBe(1);
       expect(blocked.reason).toContain("발견 원문");
     }
-  } finally { await rm(temporary, { recursive: true, force: true }); }
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+    await uninstallCodex();
+  }
 });
 
 test("발견 호출이 중단되면 같은 실행에서 재호출하지 않는다", async () => {
@@ -733,19 +764,27 @@ test("별도 검토 프로세스의 403은 영수증으로 회수하고 재개�
     execFileSync("git", ["init", "-q", source]);
     await writeFile(path.join(source, "transform.mjs"), "import fs from 'node:fs';const p=process.argv[2];fs.writeFileSync(p,fs.readFileSync(p,'utf8'));\n");
     await writeFile(path.join(source, "asset.bin"), Uint8Array.of(0, 128, 255));
-    const realCodex = execFileSync("/usr/bin/which", ["codex"], { encoding: "utf8" }).trim();
-    const fake = `#!/bin/sh
-if [ "$1" = "login" ]; then
-  printf 'fixture Codex login\\n'
-  exit 0
-fi
+    const realCodex = process.platform === "win32" ? undefined : execFileSync("/usr/bin/which", ["codex"], { encoding: "utf8" }).trim();
+    if (process.platform === "win32") await installReviewCodexFixture(bin, String.raw`
+const fs = require('node:fs');
+const readline = require('node:readline');
+if (process.argv[2] === 'login') { console.log('fixture Codex login'); process.exit(0); }
+if (process.argv[2] !== 'app-server') process.exit(0);
+fs.appendFileSync(require('node:path').join(process.env.HOME, 'review-calls'), '.\\n');
+const input = readline.createInterface({ input: process.stdin });
+input.once('line', line => {
+  process.stdout.write(JSON.stringify({ id: 1, error: { code: 403, message: 'fixture forbidden' } }) + '\\n');
+  setTimeout(() => process.exit(0), 1_000).unref();
+});
+`);
+    else await writeFile(path.join(bin, "codex"), `#!/bin/sh
+if [ "$1" = "login" ]; then printf 'fixture Codex login\\n'; exit 0; fi
 if [ "$1" != "app-server" ]; then exec "$WOO_REVIEW_REAL_CODEX" "$@"; fi
 printf '.\\n' >> "$HOME/review-calls"
 IFS= read -r request
 printf '%s\\n' '{"id":1,"error":{"code":403,"message":"fixture forbidden"}}'
 while IFS= read -r request; do :; done
-`;
-    await writeFile(path.join(bin, "codex"), fake, { mode: 0o755 });
+`, { mode: 0o755 });
     const stateUrl = new URL("../scripts/woo-harness/state.ts", import.meta.url).href;
     const cliUrl = new URL("../scripts/woo-harness/cli.ts", import.meta.url).href;
     const script = `
@@ -775,7 +814,7 @@ while IFS= read -r request; do :; done
       const binaryBefore=context.beforeFiles.some(file=>file.entry.path==='asset.bin'&&file.entry.digest&&!Object.hasOwn(file,'text'));
       console.log(JSON.stringify({phase:first.phase,review:first.review?.status,attempts:first.review?.attempts,executor:first.review?.result?.executor,observations:first.verifications?.at(-1)?.observations.length,verdict:first.verifications?.at(-1)?.verdict,calls,unchanged:before===after,second:second.phase,binaryBound,binaryBefore}));
     `;
-    const output = execFileSync("node", ["--input-type=module", "-e", script], { encoding: "utf8", timeout: 30_000, env: { ...process.env, HOME: home, WOO_REVIEW_REAL_CODEX: realCodex, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } });
+    const output = execFileSync("node", ["--input-type=module", "-e", script], { encoding: "utf8", timeout: 30_000, env: { ...process.env, HOME: home, ...(realCodex ? { WOO_REVIEW_REAL_CODEX: realCodex } : {}), PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } });
     const result = JSON.parse(output);
     expect(result).toEqual({ phase: "BLOCKED", review: "BLOCKED", attempts: 1, executor: "process", observations: 2, verdict: "PENDING", calls: 1, unchanged: true, second: "BLOCKED", binaryBound: true, binaryBefore: true });
   } finally { await rm(temporary, { recursive: true, force: true }); }
@@ -793,19 +832,16 @@ test("부모가 종료돼도 검토 자식은 시간 상한에서 끝나고 새 
     for (const directory of [source, store, home, bin]) await mkdir(directory);
     execFileSync("git", ["init", "-q", source]);
     await writeFile(path.join(source, "file.txt"), "before");
-    const realCodex = execFileSync("/usr/bin/which", ["codex"], { encoding: "utf8" }).trim();
-    const fake = `#!/bin/sh
-if [ "$1" = "login" ]; then
-  printf 'fixture Codex login\\n'
-  exit 0
-fi
-if [ "$1" != "app-server" ]; then exec "$WOO_REVIEW_REAL_CODEX" "$@"; fi
-printf '.\\n' >> "$HOME/review-calls"
-printf '%s\\n' "$$" > "$HOME/review-pid"
-sleep 30
-`;
-    await writeFile(path.join(bin, "codex"), fake, { mode: 0o755 });
-    const environment = { ...process.env, HOME: home, WOO_REVIEW_REAL_CODEX: realCodex, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` };
+    await installReviewCodexFixture(bin, String.raw`
+const fs = require('node:fs');
+const path = require('node:path');
+if (process.argv[2] === 'login') { console.log('fixture Codex login'); process.exit(0); }
+if (process.argv[2] !== 'app-server') process.exit(0);
+fs.appendFileSync(path.join(process.env.HOME, 'review-calls'), '.\\n');
+fs.writeFileSync(path.join(process.env.HOME, 'review-pid'), String(process.pid));
+setInterval(() => {}, 1_000);
+`);
+    const environment = { ...process.env, HOME: home, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` };
     const moduleUrl = new URL("../scripts/woo-harness/state.ts", import.meta.url).href;
     const bootstrap = `
       import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';
@@ -859,7 +895,7 @@ sleep 30
     if (parent && parent.exitCode === null && parent.signalCode === null) parent.kill("SIGKILL");
     if (runId) {
       const lock = await inspectWorkLock({ repo: path.join(temporary, "store"), workId: `work-${runId.slice(4)}` }).catch(() => null);
-      if (lock?.owner && "host" in lock.owner && lock.owner.host?.state === "registered") {
+      if (process.platform !== "win32" && lock?.owner && "host" in lock.owner && lock.owner.host?.state === "registered") {
         try { process.kill(-lock.owner.host.pid, "SIGKILL"); } catch { /* 이미 종료된 시험 프로세스 */ }
       }
     }
@@ -2221,7 +2257,7 @@ test("사본 결과 저장 직전 프로세스를 종료하면 새 프로세스�
     const run = await registerRun({ store, project: source, request: "개선해줘", mode: "EXPLORE", writeScope: "isolated-copy", acceptance: ["기존 동작을 보존한다"] });
     const candidate = path.join(store, run.id, "candidate");
     const modulePath = new URL("../scripts/woo-harness/state.ts", import.meta.url).href;
-    const interrupted = `import {promises as fs} from 'node:fs'; const original=fs.rename; fs.rename=async (from,to)=>{if(String(to).endsWith('/run.json') && JSON.parse(await fs.readFile(from,'utf8')).phase==='READY'){process.stdout.write('before-save'); await new Promise(()=>setInterval(()=>{},1000));} return original(from,to);}; const m=await import(${JSON.stringify(modulePath)}); await m.prepareRun(${JSON.stringify(store)},${JSON.stringify(run.id)});`;
+    const interrupted = `import {promises as fs} from 'node:fs'; const original=fs.rename; fs.rename=async (from,to)=>{if(/[\\\\/]run\\.json$/.test(String(to)) && JSON.parse(await fs.readFile(from,'utf8')).phase==='READY'){process.stdout.write('before-save'); await new Promise(()=>setInterval(()=>{},1000));} return original(from,to);}; const m=await import(${JSON.stringify(modulePath)}); await m.prepareRun(${JSON.stringify(store)},${JSON.stringify(run.id)});`;
     const child = spawn("node", ["--input-type=module", "-e", interrupted], { stdio: ["ignore", "pipe", "pipe"] });
     let childError = "";
     child.stderr.on("data", chunk => { childError += String(chunk); });
