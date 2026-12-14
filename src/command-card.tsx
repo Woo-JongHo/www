@@ -2,8 +2,8 @@
  * @architecture arch.chat.messages.execution
  * @implements RESP-CHAT-MESSAGES-EXECUTION
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useChatRowToggle } from "./chat-row-state";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
 
@@ -53,12 +53,49 @@ function Highlight({ tokens }: { tokens: SyntaxToken[] }) {
     : <span className={`syntax-${token.kind}`} key={index}>{token.text}</span>);
 }
 
-function CommandDetails({ block, elapsed }: { block: CommandBlock; elapsed: string }) {
+function CommandPreview({ section, text }: { section: "command" | "output"; text: string }) {
+  const content = useRef<HTMLPreElement>(null);
+  const [rows, setRows] = useState(0);
+  const output = section === "output";
+  const limit = output ? 10 : 5;
+
+  useLayoutEffect(() => {
+    const pre = content.current;
+    if (!pre) return;
+    const measure = () => {
+      const lineHeight = Number.parseFloat(getComputedStyle(pre).lineHeight);
+      setRows(Math.round(pre.getBoundingClientRect().height / lineHeight));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(pre);
+    measure();
+    return () => observer.disconnect();
+  }, [text]);
+
+  const omitted = rows > limit ? rows - limit : 0;
+  const note = omitted > 0 && <div className="command-preview-note">{output
+    ? `… 앞 ${omitted}행 생략 · 뒤 ${limit}행 표시`
+    : `… 명령 ${omitted}행 생략`}</div>;
+  return <div className={`command-preview-section command-preview-${section}`} data-testid={`command-${section}-sample`}>
+    {output && <div className="command-preview-label">출력</div>}
+    {output && note}
+    <div className="command-preview-window">
+      <pre ref={content} aria-hidden={omitted > 0 || undefined}>{text}</pre>
+    </div>
+    {!output && note}
+  </div>;
+}
+
+function CommandDetails({ block }: { block: CommandBlock }) {
   const [raw, setRaw] = useChatRowToggle(`${block.id}:raw-output`, false);
   const [copyStatus, setCopyStatus] = useState('');
   useEffect(() => { setCopyStatus(''); }, [block.output]);
-  const display = useMemo(() => commandOutput(block.output, block.running, block.outputTruncated), [block.output, block.running, block.outputTruncated]);
+  const display = useMemo(
+    () => commandOutput(block.output, block.running, block.outputTruncated),
+    [block.output, block.running, block.outputTruncated],
+  );
   const text = raw ? block.output : display.text;
+
   const commandTokens = useMemo(() => shellTokens(block.command || "명령 정보 미제공"), [block.command]);
   const outputTokens = useMemo(() => {
     if (raw || block.running) return [];
@@ -71,7 +108,6 @@ function CommandDetails({ block, elapsed }: { block: CommandBlock; elapsed: stri
   };
   return <div className="command-details">
     <div className="cmdline" tabIndex={0} aria-label="실행 명령"><Highlight tokens={commandTokens}/></div>
-    <div className="command-path">{elapsed}{block.exitCode !== null ? ` · 종료 코드 ${block.exitCode}` : !block.running ? " · 종료 코드 미제공" : ""}</div>
     {block.cwd && <div className="command-path">작업 경로: {block.cwd}</div>}
     {display.review && <div className={`command-review review-${display.review}`}>
       출력의 검토 판정: <strong>{{ pass: '통과', fail: '수정 필요', not_run: '미실행' }[display.review]}</strong>
@@ -85,21 +121,19 @@ function CommandDetails({ block, elapsed }: { block: CommandBlock; elapsed: stri
     </div>
     <pre tabIndex={0} aria-label="보관된 명령 출력" data-testid="command-preview">{highlighted && !raw ? <Highlight tokens={outputTokens}/> : text || (block.earlierOutputOmitted ? "보관 범위를 벗어난 출력" : "출력 없음")}</pre>
     {!display.json && !block.running && /^[\s]*[\[{]/.test(block.output) && <div className="command-note">정렬 표시의 크기·구조·유효성 한도를 넘으면 보관 원문으로 표시합니다. 표시 상한은 32,768 UTF-16 코드 단위입니다.</div>}
-    {block.earlierOutputOmitted && block.output && <div className="command-note">이 명령의 전체 출력은 보관 범위를 벗어났습니다.</div>}
-    {block.outputTruncated && <div className="command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}
   </div>;
 }
 
 export function CommandView({ block }: { block: CommandBlock }) {
-  const [open, setOpen] = useChatRowToggle(block.id, false);
+  const [open, setOpen] = useCommandCardToggle(block.id);
   const summary = useRef<HTMLButtonElement>(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    if (!open || !block.running) return;
+    if (!block.running) return;
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [open, block.running]);
+  }, [block.running]);
   const failed = block.status === "failed";
   const state = block.running ? "실행 중" : block.terminationConfirmed ? "턴 중단 · 명령 종료 확인" : failed ? "실패"
     : block.status === "declined" ? "거절"
@@ -109,7 +143,10 @@ export function CommandView({ block }: { block: CommandBlock }) {
   const elapsed = block.startedAt !== null && endpoint !== null
     ? `${Math.max(0, Math.floor((endpoint - block.startedAt) / 1000))}초`
     : "시간 미제공";
-  const firstLine = block.command?.trimStart().split(/[\r\n]/, 1)[0] || "명령 정보 미제공";
+  const command = block.command || "명령 정보 미제공";
+  const detail = block.exitCode !== null ? `${elapsed} · 종료 코드 ${block.exitCode}`
+    : block.running ? elapsed : `${elapsed} · 종료 코드 미제공`;
+  const output = block.output.trimEnd();
   return <section className={`cmd command-card item-${block.status}`} data-testid="command-card" data-command-id={block.id} data-expanded={open} onKeyDown={event => {
     if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "t") {
       event.preventDefault();
@@ -120,11 +157,17 @@ export function CommandView({ block }: { block: CommandBlock }) {
       }
     }
   }}>
-    <button type="button" ref={summary} className="command-heading" aria-expanded={open} aria-keyshortcuts="Control+T" title={open ? "명령 상세 접기 · Ctrl+T" : "명령 상세 펼치기 · Ctrl+T"} onClick={() => setOpen(!open)}>
+    <button type="button" ref={summary} className="command-heading" aria-expanded={open} aria-keyshortcuts="Control+T Control+O" title={open ? "명령 접기 Ctrl+T · 전체 전환 Ctrl+O" : "명령 펼치기 Ctrl+T · 전체 전환 Ctrl+O"} onClick={() => setOpen(!open)}>
       <span aria-hidden="true" className="command-caret">{open ? "▾" : "▸"}</span>
-      <span className="command-state">{state}{failed && block.exitCode !== null ? ` · 종료 코드 ${block.exitCode}` : ""}</span>
-      <span className="command-summary">{firstLine}</span>
+      <span className="command-state">{state}</span>
+      <span className="command-summary" aria-hidden="true">{command.trimStart().split(/[\r\n]/, 1)[0]}</span>
+      <span className="command-duration">{detail}</span>
     </button>
-    {open && <CommandDetails block={block} elapsed={elapsed}/>}
+    {open ? <CommandDetails block={block}/> : <>
+      <CommandPreview section="command" text={command}/>
+      {output && <CommandPreview section="output" text={output}/>}
+    </>}
+    {block.earlierOutputOmitted && <div className="command-retention command-note">일부 출력은 보관 범위를 벗어났습니다.</div>}
+    {block.outputTruncated && <div className="command-retention command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}
   </section>;
 }

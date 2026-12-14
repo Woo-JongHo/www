@@ -22,6 +22,21 @@ const metrics : Data[]   = []                                                   
 const pause              = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) ;
 
 const reviewOutput = '{"id":"review-readable","provider":"anthropic","model":"opus","verdict":"not_run","readOnly":true,"execution":{"exitCode":1,"error":null},"large":9007199254740993,"path":"' + 'long-path/'.repeat(70) + '","findings":[]}\n';
+const gjcPath = "/workspaces/path/segment/";
+const gjcCommand = [
+  "python3 - <<'PY'",
+  "# 한국어 " + gjcPath.repeat(5),
+  ...Array.from({ length: 5 }, (_, index) => "# 명령 " + (index + 2)),
+  "for i in range(1, 19): print(f'출력 {i:02} ' + ('/workspaces/path/segment/' * 6 if i in (11, 18) else '- ok'))",
+  "raise SystemExit(7)",
+  "PY",
+].join("\n");
+const gjcOutput = Array.from({ length: 18 }, (_, index) => {
+  const line = index + 1;
+  const value = line === 11 || line === 18 ? gjcPath.repeat(6) : "- ok";
+  return `출력 ${String(line).padStart(2, "0")} ${value}\n`;
+}).join("");
+
 const mixedCommand = Array.from({ length: 20 }, () => "printf mixed").join("\n");
 const bashCommand = "git status --short\n    git log --oneline -1\nprintf '%s\\n' " + "x".repeat(1000);
 const promptCommand = "git status --short\r\n7z l archive.zip\r\necho `date`";
@@ -66,6 +81,9 @@ async function seedHistory() {
       ...(process.argv.includes("--command-cards") ? [{
         id: "mixed-command", type: "commandExecution", command: mixedCommand, cwd: workspace,
         status: "failed", exitCode: 42, aggregatedOutput: mixedOutput,
+      }, {
+        id: "gjc-reference", type: "commandExecution", command: gjcCommand, cwd: workspace,
+        status: "failed", exitCode: 7, aggregatedOutput: gjcOutput,
       }] : []),
       {
         id: "auto-transition-command", type: "commandExecution", command: "printf auto-transition", cwd: workspace,
@@ -311,13 +329,16 @@ async function start(round: number, selectedWorkspace = workspace) {
       return measurement;
     };
     await command("Emulation.setFocusEmulationEnabled", { enabled: true });
-    await wait("document.querySelector('[data-testid=\"view-page\"]') && document.querySelector('[data-testid=\"open-current-workspace\"]')", "프로젝트 선택 전 전체 보기");
+    const projectEntry = '.home-project-entry[title=' + JSON.stringify(await fs.realpath(selectedWorkspace)) + ']';
+    await wait("document.querySelector('[data-testid=\"global-dashboard-nav\"]')", "프로젝트 선택 전 시작 화면");
+    await click('[data-testid="global-dashboard-nav"]');
+    await wait(`document.querySelector('[data-testid="view-page"]') && document.querySelector(${JSON.stringify(projectEntry)})`, "프로젝트 선택 전 전체 보기");
     await pause(250);
     const callsAtHome = await fs.readFile(path.join(selectedWorkspace, "fixture-calls.jsonl"), "utf8").catch(() => "");
     if (callsAtHome !== callsBefore) throw Error("프로젝트 선택 전 Native 호출이 발생했습니다.");
     checks.push("전체 보기에서 Native 자동 실행 없음");
     await screenshot("home-" + round);
-    await click('[data-testid="open-current-workspace"]');
+    await click(projectEntry);
     await wait("document.querySelector('[data-testid=\"target-dashboard\"]')", "현재 프로젝트 대시보드 진입");
     await click('[data-testid="chat-nav"]');
     if (!nativeProbe) await wait("document.querySelector('[data-thread-id=\"history-a\"]')", "프로젝트 저장 대화 목록");
@@ -1979,7 +2000,7 @@ try {
   await session.wait("!document.body.innerText.includes('PRIVATE_REASONING_DO_NOT_RENDER')", "비공개 reasoning 미노출");
   await session.click('[data-testid="turn-process"] summary');
   await session.wait("document.querySelector('[data-testid=turn-process] details').open", "작업 과정을 펼쳐 명령 카드에 접근");
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).length >= 4 && Array.from(document.querySelectorAll('.command-card')).every(c=>c.dataset.expanded==='false' && c.querySelector('.command-summary') && !c.querySelector('pre,.cmdline,.command-path') && c.getBoundingClientRect().height<=40)", "복원한 명령은 상태와 첫 줄만 한 행으로 표시");
+  await session.wait("Array.from(document.querySelectorAll('.command-card')).length >= 4 && Array.from(document.querySelectorAll('.command-card')).every(c=>c.dataset.expanded==='false' && c.querySelector('[data-testid=command-command-sample]') && !c.querySelector('.command-details'))", "복원한 명령은 상태와 시각행 미리보기부터 표시");
   await session.evaluate("for (const card of document.querySelectorAll('.command-card')) card.dataset.verifyCommand=card.querySelector('.command-summary').textContent.split(' ').slice(0,2).join('-')");
   const savedCard = '[data-verify-command="printf-saved"]';
   const reviewCard = '[data-verify-command="node---input-type=module"]';
@@ -2031,10 +2052,52 @@ try {
   await session.wait("navigator.clipboard.readText().then(text=>text===" + JSON.stringify(reviewOutput) + ")", "실제 클립보드 원문 완전 일치");
   await session.click(reviewCard + ' button[aria-pressed]');
   await activateByKey(reviewCard + ' [aria-expanded]', '출력 접기 Space', true);
-  await session.wait(`document.querySelector('${reviewCard} [aria-expanded]').getAttribute('aria-expanded')==='false' && !document.querySelector('${reviewCard} pre')`, 'Space로 접은 카드의 출력 제거');
+  await session.wait(`document.querySelector('${reviewCard} [aria-expanded]').getAttribute('aria-expanded')==='false' && document.querySelector('${reviewCard} [data-testid=command-output-sample]')`, 'Space로 출력 미리보기 복원');
   if (process.argv.includes("--command-cards")) {
+    await session.wait(`(async () => {
+      await document.fonts.ready;
+      const work = document.querySelector('.work:not([hidden])');
+      const paragraph = document.querySelector('.agent .chat-markdown p');
+      return work?.dataset.chatTheme === 'www-workbench' &&
+        getComputedStyle(work).backgroundColor === 'rgb(20, 21, 24)' &&
+        getComputedStyle(work).fontFamily.includes('WWW Pretendard') &&
+        getComputedStyle(paragraph).fontFamily.includes('WWW Noto Serif KR') &&
+        [...document.fonts].filter(font => font.family.includes('WWW')).every(font => font.status === 'loaded');
+    })()`, '어두운 Workbench 기본값과 배포한 두 글꼴 확인');
+    const gjcCard = '[data-command-id$=":gjc-reference"]';
+    await session.wait(`(() => {
+      const card = [...document.querySelectorAll('.command-card')].find(node => node.dataset.commandId.endsWith(':gjc-reference'));
+      if (!card || !card.innerText.includes('종료 코드 7')) return false;
+      return ['command', 'output'].every((part, index) => {
+        const section = card.querySelector('[data-testid="command-' + part + '-sample"]');
+        const full = section?.querySelector('pre');
+        const clip = full?.parentElement;
+        if (!full || !clip) return false;
+        const lineHeight = Number.parseFloat(getComputedStyle(full).lineHeight);
+        const viewport = clip.getBoundingClientRect();
+        const content = full.getBoundingClientRect();
+        const limit = index === 0 ? 5 : 10;
+        return Math.abs(viewport.height - limit * lineHeight) < 1 &&
+          Math.abs(index === 0 ? viewport.top - content.top : viewport.bottom - content.bottom) < 1 &&
+          full.innerText.includes(index === 0 ? '한국어' : '출력 18') &&
+          content.height > viewport.height && section.innerText.includes('행 생략');
+      });
+    })()`, 'GJC와 같은 heredoc·한글·경로에서 앞 5개 명령 시각행과 뒤 10개 출력 시각행 확인');
+    await session.evaluate(`[...document.querySelectorAll('.command-card')].find(node => node.dataset.commandId.endsWith(':gjc-reference')).scrollIntoView({block:'center'})`);
+    await session.screenshot('gjc-card-collapsed');
+    await session.evaluate(`document.querySelector(${JSON.stringify(gjcCard + " button")}).focus()`);
+    const allCardsKey = { key: 'o', code: 'KeyO', modifiers: 2, windowsVirtualKeyCode: 79, nativeVirtualKeyCode: 79 };
+    await session.command('Input.dispatchKeyEvent', { type: 'keyDown', ...allCardsKey });
+    await session.command('Input.dispatchKeyEvent', { type: 'keyUp', ...allCardsKey });
+    await session.wait(`[...document.querySelectorAll('.command-card')].every(card => card.dataset.expanded === 'true')`, 'Ctrl+O로 활성 대화의 명령 카드 함께 펼침');
+    await session.wait(`document.querySelector(${JSON.stringify(gjcCard + " .cmdline")}).textContent === ${JSON.stringify(gjcCommand)} && document.querySelector(${JSON.stringify(gjcCard + " pre")}).textContent === ${JSON.stringify(gjcOutput)}`, '보관된 동일 명령과 출력이 원문과 일치');
+    await session.evaluate(`document.querySelector(${JSON.stringify(gjcCard)}).scrollIntoView({block:'center'})`);
+    await session.screenshot('gjc-card-expanded');
+    await session.command('Input.dispatchKeyEvent', { type: 'keyDown', ...allCardsKey });
+    await session.command('Input.dispatchKeyEvent', { type: 'keyUp', ...allCardsKey });
+    await session.wait(`[...document.querySelectorAll('.command-card')].every(card => card.dataset.expanded === 'false')`, 'Ctrl+O로 활성 대화의 명령 카드 함께 접기');
     const mixedCard = '[data-verify-command="printf-mixed"]';
-    await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.innerText.includes('종료 코드 42') && c.querySelector('.command-summary').textContent==='printf mixed' && c.getBoundingClientRect().height<=40 && !c.querySelector('pre,.cmdline'); })()`, '여러 줄 명령과 긴 실패 출력도 기본 한 줄');
+    await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.innerText.includes('종료 코드 42') && c.querySelector('.command-summary').textContent==='printf mixed' && c.querySelectorAll('.command-preview-note').length===2 && !c.querySelector('.command-details'); })()`, '여러 줄 명령과 긴 실패 출력의 생략 표시');
     await toggleShortcut(mixedCard + ' [aria-expanded]');
     await session.wait(`(() => { const c=document.querySelector('${mixedCard}'); return c.querySelector('[aria-expanded]').getAttribute('aria-expanded')==='true' && [c.querySelector('.cmdline'),c.querySelector('pre')].every(n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1); })()`, '여러 줄 명령·긴 출력 모두 내부 가로·세로 스크롤 없음');
     await session.wait(`(() => { const p=document.querySelector('${mixedCard} pre'); return p.querySelector('.syntax-option').textContent.includes('at convert') && p.querySelector('.syntax-number').textContent==='42' && p.querySelector('.syntax-key') && p.textContent.includes('&amp;') && !p.querySelector('img,script') && !window.__commandOutputExecuted; })()`, '혼합 로그 스택·JSON·HTML 강조 및 활성 HTML 부재');
@@ -2070,10 +2133,35 @@ try {
     if (object(measurement.viewport).width !== width || object(measurement.viewport).height !== height || !Array.isArray(measurement.failures) || measurement.failures.length) throw Error("창 치수 검증 실패: " + JSON.stringify(measurement));
     checks.push(`창 ${width}x${height} 전체 넘침·프레임 가시 범위·본문 세로 이동·코드/긴 표 가로 이동`);
     await session.wait("(() => { const t=document.querySelector('.transcript'); const input=document.querySelector('.compose'); return t.clientHeight>0 && t.getBoundingClientRect().bottom<=input.getBoundingClientRect().top+1 && input.getBoundingClientRect().bottom<window.innerHeight && document.documentElement.scrollWidth<=window.innerWidth; })()", `창 폭 ${width}에서 본문·입력 접근`);
-    await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const t=document.querySelector('.transcript'); const summary=c.querySelector('.command-summary'); return c.getBoundingClientRect().width<=t.clientWidth && c.getBoundingClientRect().height<=40 && getComputedStyle(summary).textOverflow==='ellipsis' && document.documentElement.scrollWidth<=innerWidth; })()`, `창 ${width} 명령 요약 한 줄과 카드 폭 확인`);
+    await session.wait(`(() => { const c=document.querySelector('${reviewCard}'); const t=document.querySelector('.transcript'); return c.getBoundingClientRect().width<=t.clientWidth && [...c.querySelectorAll('.command-preview-window')].every(p=>p.scrollWidth<=p.clientWidth+1) && document.documentElement.scrollWidth<=innerWidth; })()`, `창 ${width} 명령 미리보기와 카드 폭 확인`);
     await session.screenshot(height === 900 ? `chat-width-${width}` : `chat-viewport-${width}x${height}`);
   }
   if (process.argv.includes('--command-cards')) {
+    await session.click(savedCard + ' button[aria-expanded]');
+    await session.click(b);
+    await session.wait("!document.querySelector('[data-command-id$=saved-command]')", "다른 대화에는 원래 카드 상태가 나타나지 않음");
+    await session.click(a);
+    await session.wait("document.querySelector('[data-command-id$=saved-command]')?.dataset.expanded==='true'", "대화를 다시 열면 개별 펼침을 복원");
+    await session.evaluate("document.querySelector('[data-command-id$=saved-command] button[aria-expanded]').click()");
+    await session.input("실시간 카드 확인");
+    await session.click('[data-testid="send-button"]');
+    const live = 'Array.from(document.querySelectorAll(".command-card")).find(card=>card.querySelector(".command-summary")?.textContent==="printf live")';
+    await session.wait(`Boolean(${live})`, 'Native 진행 중 카드 수신');
+    await session.evaluate(`(${live}).closest('details').open = true`);
+    await session.wait(`(() => {
+      const card = ${live};
+      const output = card?.querySelector('[data-testid=command-output-sample]');
+      return card?.innerText.includes('실행 중') && card.dataset.expanded === 'false' &&
+        output?.innerText.includes('실시간 출력 11') && output.innerText.includes('뒤 10행 표시');
+    })()`, '실행 중 출력이 늘어도 마지막 10개 시각행만 표시');
+    await session.wait(`(() => { const card = ${live}; return card?.classList.contains('item-failed')
+       && card.innerText.includes('종료 코드 1') && card.dataset.expanded === 'false'; })()`, '실패 종료 뒤 상태와 접힘 유지');
+    await session.wait("!document.querySelector('[data-testid=new-conversation]')?.disabled", "실시간 카드 턴 종료");
+    await session.input("턴 중단 확인");
+    await session.click('[data-testid="send-button"]');
+    await session.wait(`[...document.querySelectorAll('.command-card')].some(card =>
+      card.querySelector('.command-summary')?.textContent === 'printf unfinished' &&
+      card.querySelector('.command-state')?.textContent === '턴 중단 · 명령 종료 미확인')`, '턴 중단과 명령 종료 미확인을 함께 표시');
     await session.terminate();
     session = null;
     const summary = { ok: true, scope: 'command-cards', evidence: directory, fixture: '합성 Native 이력의 명령 카드·원문·클립보드·폭별 레이아웃만 검사. 실제 모델·후속 재연결·Windows·OS IME는 미검증.', checks, metrics };
@@ -2104,6 +2192,7 @@ try {
   await session.click('[data-testid="view-page-nav"]');
   await session.wait("document.querySelector('.home-sidebar') && !document.querySelector('main.work').hidden", '프로젝트 목록 탐색 중 중앙 대화 유지');
   await session.click('[data-testid="open-current-workspace"]');
+  await session.click('[data-testid="chat-nav"]');
   await session.wait(chatPreserved, '현재 프로젝트 재선택은 초안과 읽기 위치 보존');
   await session.toggleMonitor();
   await session.wait(panelState(false,true), '모니터링 메뉴의 세션 상세');
@@ -2154,7 +2243,7 @@ try {
   await session.wait("document.querySelector('[data-testid=\"prompt-input\"]').value===" + JSON.stringify(draft), "대화별 인용 초안 보존");
   await session.wait("document.querySelector('.transcript').scrollTop<2", "대화별 읽기 위치 보존");
   await session.wait("!document.querySelector('.new-content')", "저장 내용 복원에는 새 내용 표시 없음", 2500);
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.innerText.includes('printf auto-transition') && card.classList.contains('item-failed') && card.dataset.expanded==='false' && !card.querySelector('pre'))", "재마운트 뒤 짧은 실패도 기본 한 줄");
+  await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.innerText.includes('printf auto-transition') && card.classList.contains('item-failed') && card.dataset.expanded==='false' && card.querySelector('[data-testid=command-command-sample]'))", "재마운트 뒤 짧은 실패 미리보기 유지");
   await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.querySelector('.command-summary')?.textContent==='printf saved' && card.classList.contains('item-failed') && card.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='false')", "재마운트 뒤 수동 접힘은 새 실패에도 유지");
   const currentSidebar = "document.querySelector('[data-testid=\"resource-sidebar\"] .na-monitor')";
   await session.wait("!document.querySelector('[data-testid=\"resource-sidebar\"]').hidden && document.querySelector('[data-testid=\"activity-panel\"]').hidden", "신규 계약은 실제 보이는 기본 사이드바에서 검사");
@@ -2206,14 +2295,14 @@ try {
   await session.toggleMonitor();
   await session.wait(panelState(false,true), "실시간 관측은 모니터링 페이지에서 확인");
   await session.wait("document.querySelector('[data-testid=\"work-flow\"]')?.innerText.match(/진행 중 · [0-4]초/) && document.querySelector('[data-testid=\"work-flow\"]')?.innerText.includes('마지막 활동')", "후속 요청 경과 시간은 현재 턴에서 시작");
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).some(card=>card.innerText.includes('printf live') && card.innerText.includes('실행 중') && !card.querySelector('pre'))", "실행 중 명령도 한 줄로 진행 상태 표시");
+  await session.wait("Array.from(document.querySelectorAll('.command-card')).some(card=>card.innerText.includes('printf live') && card.innerText.includes('실행 중') && card.querySelector('[data-testid=command-command-sample]'))", "실행 중 명령도 미리보기와 함께 진행 상태 표시");
   await session.wait("document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('최근 통신 경고') && document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('Native 연결됨') && !document.querySelector('.status')?.innerText.includes('연결 error')", "잘못된 JSON 경고와 살아 있는 연결·명령 스트리밍 구분");
   checks.push("요청 클릭→실시간 카드 관측 " + (Date.now() - started) + "ms (수신→반영 지연과 별개)");
   await session.wait("document.querySelector('.new-content') && document.querySelector('.transcript').scrollTop<2", "실시간 사건 중 과거 읽기 위치 유지");
   const failedLiveCard = "Array.from(document.querySelectorAll('.command-card.item-failed')).find(card=>card.querySelector('.command-summary')?.textContent==='printf live')";
 
   const livePreview = failedLiveCard + "?.querySelector('[data-testid=\"command-preview\"]')?.textContent";
-  await session.wait(failedLiveCard + "?.dataset.expanded==='false' && !" + livePreview, "실패 종료 뒤 한 줄 요약 유지");
+  await session.wait(failedLiveCard + "?.dataset.expanded==='false' && !" + livePreview, "실패 종료 뒤 접힘 유지");
   await session.evaluate(failedLiveCard + "?.querySelector('[aria-expanded=false]').click()");
   await session.wait(failedLiveCard + "?.dataset.expanded==='true' && " + livePreview + "?.endsWith('    실시간 출력 11')", "실패 카드에서 보관 출력 펼침");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "실시간 카드 턴 종료");

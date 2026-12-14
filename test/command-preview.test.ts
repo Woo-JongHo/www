@@ -12,11 +12,11 @@ import { project } from "../src/projection";
 import type { AppEvent } from "../src/shared";
 
 function renderCommand(block: Extract<ReturnType<typeof project>["blocks"][number], { kind: "command" }>, open = true, raw = false) {
-  const memory = new Map([[block.id, open], [`${block.id}:raw-output`, raw]]);
+  const memory = new Map([[`command-card:${block.id}`, open], [`${block.id}:raw-output`, raw]]);
   return renderToStaticMarkup(createElement(ChatRowMemoryContext.Provider, { value: memory }, createElement(CommandView, { block })));
 }
 
-test("접힌 명령은 상태와 첫 줄만 표시하고 펼친 뒤 전체 명령·경로·출력을 읽는다", () => {
+test("접힌 명령은 상태와 미리보기를 표시하고 펼친 뒤 전체 명령·경로·출력을 읽는다", () => {
   for (const output of ["", "짧은 출력", "긴 출력".repeat(2000)]) {
     const item = { id: "shell", type: "commandExecution", command: "git status\n다음 명령", cwd: "/프로젝트", status: "completed", exitCode: 0, aggregatedOutput: output };
     const block = project([{ seq: 1, at: "2026-11-13T00:00:00Z", kind: "notification", method: "item/completed", params: { item } }]).blocks[0];
@@ -25,7 +25,9 @@ test("접힌 명령은 상태와 첫 줄만 표시하고 펼친 뒤 전체 명�
     expect(collapsed).toContain("git status");
     expect(collapsed).toContain("실행 종료");
     expect(collapsed).toContain('aria-expanded="false"');
-    for (const hidden of ["다음 명령", "/프로젝트", "<pre", "원문 복사"]) expect(collapsed).not.toContain(hidden);
+    expect(collapsed).toContain("다음 명령");
+    expect(collapsed).toContain("command-command-sample");
+    for (const hidden of ["/프로젝트", "command-details", "원문 복사"]) expect(collapsed).not.toContain(hidden);
     const expanded = renderCommand(block);
     for (const shown of ["다음 명령", "/프로젝트", output || "출력 없음"]) expect(expanded).toContain(shown);
     expect(expanded).toContain('aria-expanded="true"');
@@ -40,8 +42,9 @@ test("실패 명령은 상태와 종료 코드를 유지하며 기본 접힘과 
   const collapsed = render(new Map());
   expect(collapsed).toContain("종료 코드 1");
   expect(collapsed).toContain('aria-expanded="false"');
-  expect(collapsed).not.toContain("실패-10");
-  expect(render(new Map([[block.id, true]]))).toContain("실패-10");
+  expect(collapsed).toContain("command-output-sample");
+  expect(collapsed).not.toContain("command-details");
+  expect(render(new Map([[`command-card:${block.id}`, true]]))).toContain("실패-10");
 });
 
 test("HTML과 혼합 로그는 태그·스택·JSON을 색 토큰으로만 구분하며 CRLF와 엔티티를 보존한다", () => {
@@ -86,15 +89,15 @@ test("명령별 펼침과 JSON 원문 선택은 서로 독립적이다", () => {
   const first = blocks[0];
   const second = blocks[1];
   if (first?.kind !== "command" || second?.kind !== "command") throw Error("명령 없음");
-  const memory = new Map([[first.id, true], [`${second.id}:raw-output`, true]]);
+  const memory = new Map([[`command-card:${first.id}`, true], [`${second.id}:raw-output`, true]]);
   const render = (block: typeof first) => renderToStaticMarkup(createElement(ChatRowMemoryContext.Provider, { value: memory }, createElement(CommandView, { block })));
   const firstHtml = render(first);
   const secondHtml = render(second);
   expect(firstHtml )    .toContain("key11"               ) ;
   expect(firstHtml )    .toContain('aria-expanded="true"') ;
   expect(secondHtml).toContain('aria-expanded="false"');
-  expect(secondHtml).not.toContain("key11");
-  memory.set(second.id, true);
+  expect(secondHtml).not.toContain("command-details");
+  memory.set(`command-card:${second.id}`, true);
   expect(render(second)).toContain('aria-pressed="true"');
 });
 

@@ -297,7 +297,7 @@ export interface NativeSessionSummary {
 }
 
 export type ChatTheme = "www-workbench" | "terminal-basic" | "www-mint";
-export const DEFAULT_CHAT_THEME: ChatTheme = "terminal-basic";
+export const DEFAULT_CHAT_THEME: ChatTheme = "www-workbench";
 
 export function isChatTheme(value: unknown): value is ChatTheme {
   return value === "www-workbench" || value === "terminal-basic" || value === "www-mint";
