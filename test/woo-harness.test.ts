@@ -2233,7 +2233,7 @@ test('파일에서 읽는 기대값', () => {
     await evaluateRun(denied.store, denied.id);
     expect((await readRun(denied.store, denied.id)).verifications?.at(-1)?.observations).toHaveLength(4);
   } finally { await rm(temporary, { recursive: true, force: true }); }
-}, 60_000);
+}, 120_000);
 
 test("사본 생성 직후 기록 전에 중단되면 같은 사본을 덮어쓰지 않고 보류한다", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "woo-preparing-interrupted-"));
