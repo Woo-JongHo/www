@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "5bcbb94b0fd001eaa54f29778f54fd8e9941c2cfa558d53c9e8c42fd8ecfa0fa",
+  "digest"       : "32e7e32a852c8babc61524bbf3a908bc89b620b5e4c69a177dcd037a9ca23197",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -708,8 +708,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 387,
-      "digest"     : "07ff96e357e61de0ef72d4e360ce0880873efd257fbf5db1eba7fd2efc337f5d",
+      "lines"      : 391,
+      "digest"     : "97370396053f488ae8f753a7027361c7dbcf00df9517c105dae691124cda65dc",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -7649,7 +7649,7 @@
         "line": 2
       }
     ],
-    "digest": "6735a72e9b030b4b4044f4444131da9be696ac9d2873892693883672c7442865",
+    "digest": "5e1f1da1f2e43f8e6ef78e0cdb4dd29189d184de1340dc65465c10fc79eb4ee6",
     "statecharts": {
       "models": [
         {
