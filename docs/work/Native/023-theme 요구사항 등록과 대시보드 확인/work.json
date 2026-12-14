@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "work-3620186a-d69a-4769-b753-61abe4c29cb0",
+  "title": "theme 요구사항 등록과 대시보드 확인",
+  "kind": "maintenance",
+  "areas": [
+    "dev"
+  ],
+  "owner": "dev",
+  "status": "verifying",
+  "blockedReason": "Native 실행 요약이며 업무 수용·독립 검토는 별도입니다.",
+  "relations": [],
+  "criteria": [
+    {
+      "id": "AC-NATIVE",
+      "description": "보고서 생성과 업무 수용을 구분한다",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ]
+}

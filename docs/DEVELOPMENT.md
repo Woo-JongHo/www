@@ -33,6 +33,8 @@ npm start
 
 `WWW_CODEX_BIN`은 실행 파일 경로만 바꾼다. 사용자 입력으로 임의 spawn 옵션이나 환경을 받지 않는다.
 
+macOS에서 Electron이 채팅과 자동 보고서의 Native 프로세스를 실행할 때는 기존 PATH 뒤에 `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`을 보완한다. 데스크톱 기동 환경에서도 이 경로에 설치된 Codex CLI와 실행에 필요한 Node를 찾을 수 있다.
+
 ## 검증 앱 캐시와 증거 아카이브
 
 채팅·홈 검증은 Electron 종료를 확인한 뒤 해당 실행의 격리 프로필에서 Chromium 캐시만 정리한다. 검증 중 재시작에는 같은 프로필을 쓰며, 설정·원장·스크린샷·실패 기록·하네스 영수증은 보존한다.
@@ -79,7 +81,37 @@ Sol이 통합 책임을 유지하며 내부 단위를 Luna·Terra·Sol로 나누
 
 결과의 `modelExecution`은 요청·관측 미확인 사유·executor·원본 usage·부분 집계·실패를 보존한다. 디스크 receipt와 runtime 사건의 원문 해시를 대조한다. 주입 결과를 실제 프로세스로 표시하지 않으며 기본 CLI가 저작 안내를 붙이는 동작도 실제 호스트 실행 출처를 유지한다. `docs/skills/MODEL_POLICY.md`는 도구 출처와 실제 전달 문서에 포함되고 해시를 기록하지만 `hostAcceptance: unconfirmed`를 유지한다. 토큰 절감은 같은 완료 조건의 실측 비교 전에는 주장하지 않는다.
 
+활성 WWW 대화의 단계 실행을 모니터에 연결하려면 그 단계 선언이 반환한 `www-chat-…` ID를 기존 작업을 실행하는 공식 CLI의 `eventId`에 넣는다. 이 ID는 정확 argv나 변경 승인에 영향을 주지 않는다. CLI는 예약 사건을 기록하고, 실제 종료한 프로세스에 한해 성공·실패와 검증 시도 식별을 남긴다. 다음 실행에는 새 단계 시도 ID를 발급받는다. 대화의 영수증 조회는 같은 턴의 해당 시도에서만 유효하다.
+
 이 계약은 개발용 역할·스킬·하네스의 내부 배분이다. 제품 Chat의 입력을 자동 분류해 모델을 선택하는 라우터는 구현되지 않았다. 여러 Codex 탭을 만드는 동작도 모델을 자동 배치하거나 관측되지 않은 토큰 절감률을 만드는 기능이 아니다.
+
+### 개인 하네스 실험 진입점
+
+`node scripts/woo-harness/cli.ts run --project <경로> "요청"`은 평가 파일 없이 읽기 전용으로 시작할 수 있다. 변경 요청을 격리 사본에 적용하려면 `run --allow-write`로 승인한다. 격리 사본에서 읽기 전용 Native가 문제와 검증 가능한 사례·검사를 제안하고, 별도 쓰기 호출 전에 결과와 원문·환경을 대조해 기준을 동결한다. 자동으로 제안한 쓰기 작업의 사례는 같은 입력으로 기준과 후보를 비교하며, 기준에서도 모두 통과하면 개선으로 채택하지 않는다. 사례 명령은 관찰값을 기록한 경우 종료 코드 0을 반환하고 하네스가 기대값과 대조한다. 관찰을 완료하지 못한 프로세스의 비영 종료는 실행 오류로 처리한다. 발견이 중단돼 종료 결과가 불명확하면 재호출하지 않는다. 발견과 후속 Native 호출은 같은 시간·호출 예산을 사용한다. `--tools-directory`와 `--npm-cache`로 자동 평가에도 도구와 캐시를 지정할 수 있으며 각각의 내용은 평가 동결 시 지문에 포함한다. 모델이 제안한 검사의 의미와 프로젝트 필수 검사의 충분성은 자동으로 보증되지 않는다.
+
+기존처럼 `--evaluation` JSON의 `cases`·`checks`와 하나 이상의 `--acceptance`를 직접 전달할 수도 있다. Bun 검사에는 `expectedTestIds: ["파일::시험명"]`을 지정해 해당 통과 출력이 빠지면 채택을 막을 수 있다. 이 목록은 자동 발견되지 않으며 콘솔 출력만으로 적대적인 출력 위조를 막지는 못한다. 평가 JSON의 선택적 `environment`에는 절대경로인 `toolsDirectory`와 `npmCache`를 지정할 수 있다. 두 디렉터리의 내용을 실행 전 지문에 포함하고 캐시는 각 검사 사본에 복사해 사용한다. `status --run <ID> --json`은 기록을 바꾸지 않고 후보와 검사기·환경의 현재 적용성을 확인한다. 이전 검사기 지문이 없거나 현재 값이 달라졌으면 현재 판정은 `PENDING`, 과거 판정은 `historicalVerdict`로 분리한다. `resume --run <ID>`는 확인된 단계부터 이어간다. 저장소 경로는 `--store`로 지정할 수 있다.
+
+검사 명령이 프로젝트 경로를 직접 참조하면 기본적으로 그 경로와 내부 심볼릭 링크의 실제 대상을 고정한다. 동결 시 없던 직접 참조 경로에 후보가 검사 파일을 추가해도 검증을 차단한다. 수정할 제품 파일은 고정된 검사기에 전달하는 인자로 사용하고 `subjectPaths`에 지정한다. 인라인 `node -e`, `bun -e`, `python -c`를 사용하거나 실행할 검사기 파일을 `verifierPaths`에 지정한다. 예를 들어 고정 검사기 `node fixtures/check.mjs src/product.mjs {case}`에서 `fixtures/check.mjs`는 `verifierPaths`, `src/product.mjs`는 `subjectPaths`다. `subjectPaths`로 실행 진입점 또는 사전 로드 파일을 지정하면 동결이 차단된다. argv에 드러나지 않는 검사기·기대값·fixture도 `verifierPaths`에 지정한다. 지정한 기존 파일과 디렉터리 내용, 디렉터리 안에 추가되는 파일을 보호한다. `test`, `scripts`, `tools`, `harness` 등 검사에 흔히 쓰이는 디렉터리와 주요 설정은 제품 대상으로 지정해도 기존 검사 변경을 차단한다. 동적 import나 명령 내부에서 간접적으로 읽는 경로는 `verifierPaths`와 필수 검사 목록을 검토할 때 확인한다. `toolsDirectory`를 지정하면 동결과 실행에서 모두 이 디렉터리를 검사 명령의 PATH 맨 앞에 둔다. `env`가 PATH를 지정하면 내부 실행 파일도 지문에 포함하고, 같은 이름의 파일이 추가될 수 있는 프로젝트 내부 검색 경로를 보호한다.
+
+동결한 기대값과 검사기의 판정 데이터는 후보 변경으로부터 보호한다. `subjectPaths` 승인은 고정 사례의 제품 입력에 적용한다. 기존 검사에서도 파일을 참조하면 고정된 기대값과 비교하는 실제 입력임을 확인한 경로만 후보 변경을 허용한다. 기대값 파일은 정적인 경로를 사용하고 `verifierPaths`에 적는다. 경로 또는 역할을 확정할 수 없는 참조가 쓰기 후보의 판정에 영향을 주면 평가를 보류한다.
+
+평가 명령의 제품 입력으로 사용할 파일은 `run --product-file index.html`처럼 프로젝트 상대 경로로 승인한다. 파일이 여러 개면 `--product-file`을 반복한다. 직접 평가 JSON과 자동 발견 모두 이 승인 목록을 사용한다. 등록 API는 `approvedProductPaths`에 목록을 받아 실행 기록에 저장하고 동결된 평가에 그 지문을 묶는다. `subjectPaths`의 각 파일은 승인 목록에 있고 기준과 후보의 해당 경로에 일반 파일로 존재해야 한다. 재개는 최초의 승인 목록을 재사용한다. 과거 실행은 조회할 수 있으며 현재 승인 근거가 없는 제품 경로를 사용한 결과는 적용성 확인에서 보류한다.
+
+`npm test`와 실제 테스트를 실행하는 `npm run check` 같은 패키지 스크립트도 Bun 또는 Node의 검사 요약을 확인한다. 정적으로 확인한 순차 테스트 호출 수와 원문 로그의 요약 수를 대조한다. 종료 코드가 0이어도 요약이 누락됐거나 어느 요약의 실행 수가 0건이거나 생략된 검사가 있으면 실패로 기록한다. 셸의 분기나 반복문, 선행 검사와 대체 검사에 같은 요약이 나올 수 있는 제어 흐름은 평가 동결 단계에서 차단한다. 이 경우 각 테스트 명령을 평가 JSON의 `checks`에 직접 지정한다. 패키지 스크립트와 그 안에서 직접 호출하는 `test` 또는 이름으로 지정하는 `run` 스크립트의 전용 실행 옵션은 평가 동결과 실행 전에 거부한다. npm 워크스페이스 검사는 패키지 선언과 선택 옵션을 바탕으로 필요한 검사 요약 수를 합산한다. 워크스페이스별 요약 수를 확정할 수 없는 명령은 개별 검사로 지정한다. Bun에서 파일을 직접 실행하는 일반 검사 명령도 사용할 수 있다.
+
+패키지 검사의 개별 종료 상태와 원문을 확인하려면 이어지는 명령을 `&&`로 연결한다. 테스트 출력 재지정, 파이프, 백그라운드 실행이나 변수가 고르는 테스트 프로그램은 평가 단계에서 거부한다. 이 경우 테스트 명령을 평가의 `checks`에 직접 지정한다. 확인된 실행보다 많거나 적은 요약은 검사 실패로 기록한다.
+
+완료한 실행의 상태를 조회할 때, 원본의 WWW 작업 폴더 아래에서 생성 형식에 맞는 보고서 JSON·HTML만 바뀌었고 평가에 그 파일을 사용하지 않으면 기존 제품 검사 결과를 유지한다. 검사 명령이나 `verifierPaths`가 내부 심볼릭 링크를 거쳐 참조하는 보고서와 `subjectPaths`가 직접 참조하는 보고서는 일반 평가 입력으로 처리한다. 후보 자체와 다른 파일의 변경, Git HEAD와 실행 환경 변화는 이전과 같이 검사 결과의 적용성에 영향을 준다.
+
+검사와 Native는 독립 감시 프로세스 그룹에서 실행한다. 부모가 종료돼도 시간 상한에 그룹을 종료한다. Native 감시자가 완료 영수증에 stdout·stderr의 SHA-256을 기록하고, 새 프로세스는 원문과 일치할 때 중복 호출 없이 회수한다. 평가 시작과 완료 판정 전에 최종 응답과 두 지문을 보호된 원문과 대조한다. 성공을 기록한 Native 원문이 없거나 달라지면 완료를 차단한다. 상태 조회도 저장된 두 지문을 대조한다. 지문이 없는 이전 원문과 일치 여부를 확인할 수 없는 중단은 과거 기록으로 조회할 수 있으며 재호출은 보류한다. 별도 그룹으로 이탈한 프로세스의 종료는 확인 범위 밖이다.
+
+쓰기 허용 `EXPLORE`는 공유 정책에 따라 Terra의 독립 읽기 전용 검토를 실행한다. Codex app-server가 선택한 모델, 승인 금지와 읽기 전용 상태를 영수증으로 확인한다. 검토가 막히면 독립 비교 검사를 계속하고 후보 채택을 보류한다. 확인된 403은 같은 실행·인증 상태에서 호출을 반복하지 않는다. 다른 인증 상태에서 재개할 때는 소스·평가 환경과 기존 예산을 다시 확인한다. 검토 자식은 부모가 종료돼도 전체 시간 상한에서 종료되며, 결과를 확인할 수 없는 중단은 자동 재호출하지 않는다. 이전 Claude 검토 이력은 그때의 정책에 연결된다.
+
+검토 입력에는 변경된 후보 텍스트와 경로별 전후 식별, 동결 평가의 전체 사례·기대값·명령을 포함한다. 실제 평가 사본과 같은 파일 범위를 비교하므로 Git이 무시한 후보 파일도 변경이 있으면 검토 대상에 넣는다. 수정·삭제·링크 교체된 일반 파일은 보호된 기준 사본에서 지문을 대조해 변경 전 텍스트를 담는다. 바이너리는 경로와 전후 지문을 검토자에게 전달하고 후보 바이너리 원문의 지문을 전체 검토 소스에도 연결한다. 직렬화한 검토 입력이 크기 한도를 넘기면 검토가 보류된다.
+
+현재 실행 후 기준 변경, `THINK`·`BUILD`·`LOOP`는 지원하지 않는다. 실제 검증은 macOS에서 실측한 Codex sandbox 경로로 제한되며, 실제 독립 검토와 모든 인수 시험이 완료된 제품 경로는 아니다. 실험과 실패의 근거는 [작업 검증 기록](work/Workflow/026-WOO%20개인%20하네스%20첫%20버전/verification.md)에 있다.
+
+실행 ID 등록 시 평가 입력을 함께 보존하므로 동결 전에 중단돼도 같은 입력으로 재개한다. CLI는 명시 승인이 없는 실행, VERIFY와 읽기 제한 요청에서 읽기 전용 sandbox를 사용한다. 쓰기 실행을 재개해 새 Native 호출을 시작하려면 `resume --allow-write`를 지정한다. 이미 시작된 실행의 영수증은 승인 옵션 없이 회수한다. 읽기 전용 `EXPLORE`는 독립 사례로 탐색을 마칠 수 있으며, 이때 작업 완료와 별개로 수정 후보 판정은 `PENDING`이다. 상태 조회는 Native 및 검사 원문도 다시 확인한다.
 
 ### BoxBox 작성·검증 경계
 
@@ -145,6 +177,8 @@ WWW 프로젝트 유형(Desktop 포함)의 여섯 Skills 정본은 `skills/www/`
 
 `node scripts/verify-native-activity.ts --observability`는 부모가 동결·빌드한 dist에서 새 WWW 스레드의 단계 선언 도구·계획 없는 Progress·미관측·탭 격리·좁은 화면·모션 축소를 실제 Electron+합성 stdio로 확인한다. 자체 빌드를 하지 않는다. 공식 schema와 실제 initialize/thread-start 등록은 별도 실측이며, 합성 tool/call 왕복과 실제 모델의 도구 선택을 구분한다. 기존 thread/resume의 단계 도구 미지원과 실제 하네스 영수증 미연결을 숨기지 않는다.
 
+`node scripts/verify-native-activity.ts --sidebar-judgment`와 `--sidebar-judgment-live`는 `npm run build -- --verification`으로 직접 빌드한다. 이 모드는 현재 소스에서 계산한 구조도를 번들에 넣고, 추적 중인 `src/architecture.generated.json`은 갱신하지 않는다. 검증 빌드의 식별값은 앱·빌드 입력 범위에서 계산하며 산출물에 `-verification`을 표시한다. 산출물은 기존 생성 디렉터리인 `dist`에 둔다. 일반 `npm run build`는 추적 스냅샷도 동기화한다.
+
 구현 전 검토와 도구 출처는 공식 진입점의 `artifact-context`, `artifact-review`, `artifact-status`, `tool-inventory` action으로 제공한다. 입력·판단 책임·brief/full·상태의 의미는 [산출물 검토 계약](skills/ARTIFACT_REVIEW.md)을 따른다. 예를 들어 `node scripts/workflow.ts '{"action":"tool-inventory","skill":"www-spec"}'`는 실행 없이 출처를 조회한다. 개발 단계 실행은 해당 출처와 검토 상태를 컨텍스트·결과·로컬 영수증에 보존하며 호스트 의미 수용은 미확인으로 남긴다.
 
 현재 작업 접수·재개의 CLI는 `node scripts/workflow.ts '<JSON>'`이며 `action`으로 동작을 선택한다. 이 인터페이스가 구현돼 있다는 사실과 실제 Codex·GUI·검토 흐름의 통합 검증은 구분한다. 입력의 권한 정보는 사용자의 유효한 요청에서 정하며, 예제나 역할 선택이 실행 승인을 만들지 않는다.
@@ -157,7 +191,7 @@ WWW 프로젝트 유형(Desktop 포함)의 여섯 Skills 정본은 `skills/www/`
 npm run workflow -- '{"action":"issue-loop","direct":true,"execute":true,"request":"저장한 설정을 다시 열면 값이 기본값으로 돌아간다. 저장한 값이 표시되어야 한다."}'
 ```
 
-직접 실행 요청 한 번으로 기준선 검사, 공식 저작 하네스, 후보 재검증, Opus 읽기 전용 감사, 문서 영향 판단·저작 보고서와 기존 완료 판정을 같은 UUID에 연결한다. 감사가 적용되는 후보를 확정한 뒤 작성자 한 호출에서 문서별 판단과 결과 서술을 받는다. 필수 정본 외에 추가 문서를 함께 판단하려면 `inputs`에 파일 경로를 선언한다. 저장 직전에 감사 후보·기준·문서의 일치를 다시 확인한다. 검증이나 정상 실행된 감사가 수정 필요를 판정하면 이전 근거를 다음 작성 단계에 전달한다. 수정은 작업당 최대 세 번이다. 게시 권한은 이 진입점에서 부여하지 않는다.
+직접 실행 요청 한 번으로 기준선 검사, 공식 저작 하네스, 후보 재검증, 정책에 설정된 Terra의 읽기 전용 감사, 문서 영향 판단·저작 보고서와 기존 완료 판정을 같은 UUID에 연결한다. 감사가 적용되는 후보를 확정한 뒤 작성자 한 호출에서 문서별 판단과 결과 서술을 받는다. 필수 정본 외에 추가 문서를 함께 판단하려면 `inputs`에 파일 경로를 선언한다. 저장 직전에 감사 후보·기준·문서의 일치를 다시 확인한다. 검증이나 정상 실행된 감사가 수정 필요를 판정하면 이전 근거를 다음 작성 단계에 전달한다. 수정은 작업당 최대 세 번이다. 게시 권한은 이 진입점에서 부여하지 않는다.
 
 같은 입력 또는 같은 `requestId`를 다시 전달하면 기존 UUID와 단계 기록을 읽는다. 체크아웃당 하나의 쓰기 실행을 소유하며, 종료한 같은 호스트의 잠금만 기존 잠금 회수 규칙으로 회수한다. 검사나 감사에서 이미 보존한 현재 결과는 다시 적용할 수 있다. 저작 중 종료되어 사후 검사 기록이 없거나 검증기나 후보가 바뀌면 `blocked`와 확인할 원인을 반환한다.
 
@@ -170,7 +204,7 @@ npm run workflow -- '{"action":"issue-loop","direct":true,"execute":true,"reques
 | `adopt` | 현재 직접 요청·`requestId`·권한·`inputs`·`intent`를 기존 `workId`에 연결. 같은 UUID로 schema2를 사용하고 원래 레코드는 `workflow.legacyRecord`에 보존. 과거 통과를 현재 증거로 승격하지 않음 |
 | `read` | `workId`의 레코드를 읽고 구조를 확인. legacy1을 새 증거로 자동 변환하지 않음 |
 | `advance` | `workId`, `intent`, 필요한 `writes`·`surfaces`로 허용된 다음 단계를 기록. 완료는 별도 판정으로만 수행 |
-| `inputs` | `workId`와 검사 의존 `inputs`를 지정해 범위를 갱신. 현재 기준 결과를 미검증으로 바꾸고 과거 시도는 보존 |
+| `inputs` | `workId`와 전체 입력 `inputs`를 갱신한다. 선택적인 `verificationScopes` 배열의 각 항목은 정확한 `argv`, `criterionIds`, `inputs`를 갖는다. `[]`로 명령별 입력을 해제한다. 과거 시도를 보존하며 `status`로 현재 적용성을 확인한다. |
 | `verify` | `workId`, `command`, `args`, `criterionIds`로 해당 작업에서 허용한 실제 검사를 수행하고 검증 시도·관찰 요약·결과 연결을 기록 |
 | `status` | 현재 소스·기준·필수 검토의 적용 가능성을 읽기 전용으로 판정 |
 | `resume` | 같은 UUID의 현재 적용성을 재평가하고 작업 상태·다음 행동을 갱신. 과거 시도 보존 |
@@ -185,13 +219,15 @@ npm run workflow -- '{"action":"issue-loop","direct":true,"execute":true,"reques
 
 검증·문서 영향 검토·독립 검토를 기록해도 필수 기준의 최신 검증이 누락되거나 오래되면 다음 행동은 `verify`다. 모든 필수 검증이 현재 적용 가능할 때 검증·문서 검토는 `review`로, 적용 가능한 독립 검토는 `complete`로 인계한다. 현재 검사 실패로 구현 수정이 필요한 경우의 `build` 인계는 유지한다. 단계 표시는 업무 완료 판정을 대신하지 않는다.
 
+WWW 역할의 `review` 실행은 필수 기준의 현재 검증 근거가 모두 갖춰진 뒤에 Terra를 호출한다. 누락되거나 오래된 기준은 오류에 표시한다. 별도 직접 검토 권한을 지정하지 않은 호출에서 현재 적용 가능한 기존 검토가 있으면 `executed: false`와 `reviewReused`에 해당 검토 ID를 반환한다. 재사용 시 새 모델 호출·검토 기록·보고서 갱신은 발생하지 않는다.
+
 선언한 분업의 필수 단위가 아직 수용되지 않았으면 기준 검사만 통과했더라도 구현 권한이 있는 작업은 `build`, 없는 작업은 `verify`로 인계하고 실제 미수용 사유를 남긴다. 분업이 없거나 수용된 작업에서 `complete`는 완료 판정을 준비하는 단계이며 즉시 수락됐다는 표시가 아니다. 보고서만 남았다면 보고서 계약의 저작 `report` 후 `report-complete` 순서를 따르고 최종 완료 core가 다시 판정한다.
 
 `open.decision`은 역할이 정리한 `intent`, `area`, `title`, `kind`, `areas`, `owner`, `criteria`와 필요한 기존 `workId`를 전달한다. 각 기준은 ID·설명·필수 여부와 선택적 `requirementRefs`를 가진다. `approval`은 구현·쓰기 경로·변경 표면·허용 검증 명령·커밋·게시 범위이고, `inputs`는 검사 의존 파일·디렉터리의 저장소 상대 경로다. 사용자 원문을 단순 키워드만으로 구현 승인으로 바꾸지 않는다.
 
-CLI의 `runDevelopmentWorkflow` 검토 경로는 선택적으로 `reviewInputPaths: string[]`를 받는다. renderer API/IPC에는 이 옵션을 추가하지 않는다. `runReview.inputPaths`는 inline으로 제공할 literal 파일 목록이다. Terra app-server 검토는 full source manifest와 source digest를 유지하면서 선택한 UTF-8 내용만 총 512KiB까지 제공한다. 지정하지 않은 CLI 호출은 full manifest의 일반 파일과 현재 작업/검증 파일을 기본 후보로 사용한다. 기본 Opus에는 Terra inline preflight를 적용하지 않으며 기존 inputPaths 생략·디렉터리 입력을 유지한다. 직접 Terra는 시작 전에 선택을 준비하고, 기본 Opus는 입증된 quota 소진으로 Terra fallback을 실행할 때만 선택을 준비·검증한다. Terra 시작 전 cap을 넘거나 파일이 없으면 거부하므로 큰 저장소의 Terra 검토에는 명시 선택이 필요하다. Terra 선택의 빈 목록·디렉터리·경로 탈출·심볼릭 링크·비 UTF-8·다른 작업의 원장·기준은 거부한다. full source에 없는 파일은 현재 `work.json`과 같은 폴더의 `verification.md`, `spec.md` 및 해당 작업 레코드만 추가할 수 있다. 그 외 문서는 full source의 일반 파일로 일치해야 한다.
+CLI의 `runDevelopmentWorkflow` 검토 경로는 선택적으로 `reviewInputPaths: string[]`를 받는다. renderer API/IPC에는 이 옵션을 추가하지 않는다. `runReview.inputPaths`는 inline으로 제공할 literal 파일 목록이다. Terra app-server 검토는 full source manifest와 source digest를 유지하면서 선택한 UTF-8 내용만 총 512KiB까지 제공한다. 지정하지 않은 CLI 호출은 full manifest의 일반 파일과 현재 작업/검증 파일을 기본 후보로 사용한다. 현재 기본 Terra 검토는 시작 전에 선택한 파일과 소스 지문을 확인한다. Terra 시작 전 cap을 넘거나 파일이 없으면 거부하므로 큰 저장소의 Terra 검토에는 명시 선택이 필요하다. Terra 선택의 빈 목록·디렉터리·경로 탈출·심볼릭 링크·비 UTF-8·다른 작업의 원장·기준은 거부한다. full source에 없는 파일은 현재 `work.json`과 같은 폴더의 `verification.md`, `spec.md` 및 해당 작업 레코드만 추가할 수 있다. 그 외 문서는 full source의 일반 파일로 일치해야 한다.
 
-선택 receipt의 `inputSelection`은 경로별 UTF-8 bytes/hash, 합계·상한, 선택 내용이 제공되지 않은 full manifest 항목을 구분한다. 실제 명령 관측은 `appServer.readScope.commandsObserved`에 보존하며, `bundleOnly`는 명령 관측 없이 inline bytes를 제공했다는 뜻이다. 추가 관련 파일의 읽기 전용 도구 사용은 허용하지만 미포함 파일을 모두 읽었다고 간주하지 않는다. `validateReview`는 선택 snapshot·범위·bundle·raw prompt·현행 소스/기준/정책/직접 권한을 재대조한다. 잘못된 선택은 Terra 모델 시작 전에 거부하며 자동 재실행하지 않는다. 기본 Opus의 호출에는 Terra cap·선택 검증을 걸지 않는다. quota fallback의 선택이 거부되어도 먼저 저장한 Opus 소진 원문은 보존한다. 기본 Opus와 입증된 quota 소진의 Terra fallback, 기존 receipt 읽기 경로는 유지한다.
+선택 receipt의 `inputSelection`은 경로별 UTF-8 bytes/hash, 합계·상한, 선택 내용이 제공되지 않은 full manifest 항목을 구분한다. 실제 명령 관측은 `appServer.readScope.commandsObserved`에 보존하며, `bundleOnly`는 명령 관측 없이 inline bytes를 제공했다는 뜻이다. 추가 관련 파일의 읽기 전용 도구 사용은 허용하지만 미포함 파일을 모두 읽었다고 간주하지 않는다. `validateReview`는 선택 snapshot·범위·bundle·raw prompt·현행 소스/기준/정책/직접 권한을 재대조한다. 잘못된 선택은 Terra 모델 시작 전에 거부하며 자동 재실행하지 않는다. 이전 Opus 정책에서 생성된 영수증은 해당 버전의 과거 실행으로 보존한다.
 
 새 Terra 실행 원문은 `promptVersion: "literal-read-v1"`로 실제 전달한 읽기 안내와 결속한다. 버전이 없는 과거 원문은 알려진 두 정확한 템플릿만 재구성하고, 명시 버전의 본문 불일치·알 수 없는 버전·임의 프롬프트 변조는 거부한다. 과거 `fail`을 성공으로 바꾸지 않으며 소스·기준의 현재 적용성도 별도로 검사한다. 안내는 실제 읽기 명령 검사기가 허용하는 옵션을 따르고 `rg -A/-B/-C`로 범위를 넓히지 않는다. 문맥은 `sed -n '10,40p'` 같은 제한된 행 읽기를 사용한다.
 

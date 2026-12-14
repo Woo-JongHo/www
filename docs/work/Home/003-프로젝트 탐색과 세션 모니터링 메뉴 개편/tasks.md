@@ -1,5 +1,14 @@
 # 원격 재개 계획
 
+
+## 2026-11-22 현재 재검증
+
+앱 재시작 뒤 프로젝트 B의 저장 대화를 열 때, 저장 대화 선택의 세대가 바뀌는 도중 조회한 리소스 요청이 main에서 거부되는 현상을 Electron 검증에서 관측했다. 제품은 오래된 선택 요청을 정상적으로 거부했다. 이 전환을 기다리는 검증에서만 기존 전환 오류와 이 선택 변경 오류를 재시도하고, 다른 조회 오류와 제한 시간 초과는 실패로 유지한다.
+
+선택 변경 재시도 교정 뒤 실제 Chat 검사는 통과했다. 그 뒤 종합 시도 attempt-8fb45ba2는 구조 검사 중 사라진 BoxBox 임시 파일을 읽어 ENOENT로 종료했다. 구조 검사의 원본 결과는 `.www/evidence/architecture-bAKloF/result.json`이다. 동시 파일 변경 없이 다시 실행한 attempt-95e2e293에서는 구조 검사까지 통과했다.
+
+독립 검토에서 재시도 원인과 일부 명령 소스 경로의 결속 누락을 지적했다. 현재 재검증은 같은 소스 범위에 직접 실행한 모든 검사 파일을 포함하고 단계별 실제 명령·출력·종료 코드를 `.www/evidence/home003-20261122-build-and-navigation.txt`에 남긴다. 후속 독립 검토에 따라 구조 생성기와 구조 계약, 보고서·워크플로 검사에서 불러오는 워크플로 모듈까지 입력에 포함했다. 앞선 종합 실행 로그는 `.www/evidence/home003-attempt-e81b858a-build-and-navigation.txt`에 보존했다. 입력 확장 후 attempt-8ab88fbb에서 다른 확인 작업에 반응한 BoxBox가 보고서 검사의 재빌드 중 임시 파일을 생성해 구조 검사와 소스 안정성 확인이 실패했다. 당시 출력은 `.www/evidence/home003-attempt-8ab88fbb-build-and-navigation.txt`에 보존했고, 이후 다른 도구를 사용하지 않고 다시 실행한다. 아래 인계의 소스와 결과는 당시 기록이다.
+
 ## 현재 재개 인계 — 2026-11-17 Home 검증 회수
 
 현재 실제 다음 단계는 verify다. 고유 v5 GUI·IPC와 공식 sessions/chat 시도를 evidence-current-v5.md에 원문 assertion·artifact SHA·범위로 보존했다. Root의 추가 Native 실제 감사 반례에 따른 v6 최소 교정 대기 중이며, v5 관측을 새 소스 전체 PASS로 승격하지 않는다. v6 뒤 영향 검사와 필요한 정확 GUI를 회수한 다음 전체 기준 actual Terra 감사·저작 보고서·공식 완료/readback을 이어간다. 이번 보고서는 부분 회수이며 업무 완료가 아니다.
