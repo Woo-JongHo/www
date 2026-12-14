@@ -349,19 +349,23 @@ function confirmActiveQuit(event: { preventDefault(): void }): boolean {
     noLink: true,
   };
   confirmingQuit = true;
-  const owner = window && !window.isDestroyed() ? window : null;
-  const choice = owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options);
-  void choice.then(({ response }) => {
-    confirmingQuit = false;
+  void showQuitConfirmation(options);
+  return true;
+}
+
+async function showQuitConfirmation(options: MessageBoxOptions): Promise<void> {
+  try {
+    const owner = window && !window.isDestroyed() ? window : null;
+    const { response } = await (owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options));
     if (response === 1) {
       quitConfirmed = true;
       app.quit();
     }
-  }).catch((error: unknown) => {
-    confirmingQuit = false;
+  } catch (error: unknown) {
     console.warn("앱 종료 확인을 표시할 수 없습니다.", error);
-  });
-  return true;
+  } finally {
+    confirmingQuit = false;
+  }
 }
 
 app.on("before-quit", event => {
