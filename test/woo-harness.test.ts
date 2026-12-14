@@ -1680,7 +1680,15 @@ test('파일에서 읽는 기대값', () => {
     }
     const noChange = await makeFixture("write-without-change", fullPlan, "QUICK", undefined, true);
     const noChangeResult = await evaluateRun(noChange.store, noChange.id);
-    expect(noChangeResult.verifications?.at(-1)?.observations.every(item => item.passed)).toBe(true);
+    const noChangeChecks = noChangeResult.verifications?.at(-1)?.observations ?? [];
+    if (!noChangeChecks.length || noChangeChecks.some(item => !item.passed)) {
+      const failed = await Promise.all(noChangeChecks.filter(item => !item.passed).map(async item => ({
+        check: item.checkId, caseId: item.caseId, target: item.target, code: item.code, reason: item.reason,
+        stdout: (await readFile(item.stdout, "utf8")).slice(-2_000),
+        stderr: (await readFile(item.stderr, "utf8")).slice(-2_000),
+      })));
+      throw Error(JSON.stringify({ reason: noChangeResult.reason, failed }));
+    }
     expect(noChangeResult.verifications?.at(-1)?.verdict).toBe("PENDING");
     expect(noChangeResult.phase).toBe("BLOCKED");
     expect(noChangeResult.reason).toContain("후보 변경");
