@@ -568,6 +568,27 @@ export function createNativeSession(options: NativeSessionOptions) {
     timer.unref();
     workPanelWatch = { threadId, workId, timer };
   }
+  async function readWorkPanelSnapshot(root: string, threadId: string, ids: readonly string[]): Promise<WorkPanelSnapshot | null> {
+    const capturedAt = new Date().toISOString();
+    if (ids.length > 1) {
+      return { threadId, state: "ambiguous", workId: null, detail: null, reason: "한 턴에는 하나의 하네스 작업만 연결할 수 있습니다.", capturedAt };
+    }
+    const id = ids[0] ?? (workPanel?.threadId === threadId ? workPanel.workId : null);
+    if (!id) return null;
+    try {
+      const project = workPanelProject(root);
+      const detail = await readDashboardWork([project], project.key, id);
+      return { threadId, state: "available", workId: detail.workId, detail: workPanelDetail(detail), reason: null, capturedAt };
+    } catch (error) {
+      return { threadId, state: "failed", workId: id, detail: null, reason: `하네스 작업을 다시 읽지 못했습니다: ${String(error)}`, capturedAt };
+    }
+  }
+  function applyWorkPanelSnapshot(snapshot: WorkPanelSnapshot): void {
+    if (workPanel?.threadId !== snapshot.threadId || workPanel.workId !== snapshot.workId || workPanel.state !== snapshot.state
+      || workPanel.reason !== snapshot.reason || workPanel.detail?.digest !== snapshot.detail?.digest) publishWorkPanel(snapshot);
+    if (snapshot.workId) watchWorkPanel(snapshot.threadId, snapshot.workId);
+    else stopWorkPanelWatch();
+  }
   async function selectWorkPanel(threadId: string, ids: readonly string[], persist = true): Promise<WorkPanelSnapshot | null> {
     if (!developmentAvailable()) return null;
     if (!persist && (turnStarting || steering || activeTurnId !== null)) return null;
@@ -576,32 +597,20 @@ export function createNativeSession(options: NativeSessionOptions) {
     const request = persist ? ++workPanelRequest : workPanelRequest;
     const current = () => isCurrent(expected) && workspace === root && activeThreadId === threadId && request === workPanelRequest;
     if (persist && ids.length) stopWorkPanelWatch();
-    if (ids.length > 1) {
-      if (current()) publishWorkPanel({ threadId, state: "ambiguous", workId: null, detail: null, reason: "한 턴에는 하나의 하네스 작업만 연결할 수 있습니다.", capturedAt: new Date().toISOString() });
-      return null;
-    }
-    const id = ids[0] ?? (workPanel?.threadId === threadId ? workPanel.workId : null);
-    if (!id) return null;
-    try {
-      if (persist && ids.length && workPanel?.workId !== id) await saveWorkPanelBinding(root, threadId, id);
-      if (!current()) return null;
-      const project = workPanelProject(root);
-      const detail = await readDashboardWork([project], project.key, id);
-      if (!current()) return null;
-      const snapshot: WorkPanelSnapshot = { threadId, state: "available", workId: detail.workId, detail: workPanelDetail(detail), reason: null, capturedAt: new Date().toISOString() };
-      if (workPanel?.detail?.digest !== detail.digest || workPanel?.state !== "available") publishWorkPanel(snapshot);
-      watchWorkPanel(threadId, detail.workId);
-      return snapshot;
-    } catch (error) {
-      if (current()) {
-        const reason = `하네스 작업을 다시 읽지 못했습니다: ${String(error)}`;
-        if (workPanel?.state !== "failed" || workPanel.workId !== id || workPanel.reason !== reason) {
-          publishWorkPanel({ threadId, state: "failed", workId: id, detail: null, reason, capturedAt: new Date().toISOString() });
-        }
-        watchWorkPanel(threadId, id);
+    const snapshot = await readWorkPanelSnapshot(root, threadId, ids);
+    if (!snapshot || !current()) return null;
+    const selectedWork = persist && ids.length === 1 ? snapshot.workId : null;
+    if (selectedWork && workPanel?.workId !== selectedWork) {
+      try {
+        await saveWorkPanelBinding(root, threadId, selectedWork);
+      } catch (error) {
+        if (current()) applyWorkPanelSnapshot({ ...snapshot, state: "failed", detail: null, reason: `하네스 작업 연결을 저장하지 못했습니다: ${String(error)}` });
+        return null;
       }
-      return null;
     }
+    if (!current()) return null;
+    applyWorkPanelSnapshot(snapshot);
+    return snapshot;
   }
   function observeDevelopmentCall(client: JsonRpcClient, requestId: RpcId, raw: unknown): void {
     const expected = selection();
@@ -1588,8 +1597,10 @@ export function createNativeSession(options: NativeSessionOptions) {
       publish({ kind: "notification", method: "turn/steerPending", params });
       assertSelection(expected);
       if (rpc !== client || activeThreadId !== thread || activeTurnId !== turn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
-      const panelSnapshot = await selectWorkPanel(thread, planWorkIds);
-      const panelContext = nativeWorkPanelContext(panelSnapshot) ?? (workPanel?.threadId === thread ? null : undefined);
+      const root = workspace;
+      const panelRequest = ++workPanelRequest;
+      const panelSnapshot = developmentAvailable() ? await readWorkPanelSnapshot(root, thread, planWorkIds) : null;
+      const panelContext = nativeWorkPanelContext(panelSnapshot) ?? (panelSnapshot || workPanel?.threadId === thread ? null : undefined);
       assertSelection(expected);
       if (rpc !== client || activeThreadId !== thread || activeTurnId !== turn) throw new Error("추가 지시 전송 전에 작업 연결이 변경됐습니다.");
       if (planDecision) pendingPlanSteer = planDecision;
@@ -1604,6 +1615,16 @@ export function createNativeSession(options: NativeSessionOptions) {
       } finally { if (timer) clearTimeout(timer); }
       if (!isCurrent(expected) || rpc !== client) throw new RpcClosedError("추가 지시 접수 여부를 확인할 수 없습니다.", true);
       if (optionalRecord(value)?.turnId !== turn) throw new RpcClosedError("추가 지시 응답의 턴이 일치하지 않습니다.", true);
+      const panelCurrent = () => isCurrent(expected) && rpc === client && workspace === root
+        && activeThreadId === thread && workPanelRequest === panelRequest;
+      if (panelSnapshot && panelCurrent()) {
+        const selectedWork = planWorkIds.length === 1 ? panelSnapshot.workId : null;
+        if (selectedWork && workPanel?.workId !== selectedWork) {
+          try { await saveWorkPanelBinding(root, thread, selectedWork); }
+          catch (error) { console.warn("접수된 추가 지시의 하네스 작업 연결을 저장하지 못했습니다.", error); }
+        }
+        if (panelCurrent()) applyWorkPanelSnapshot(panelSnapshot);
+      }
       if (activeThreadId === thread && activeTurnId === turn && planWorkIds.length) {
         for (const workId of planWorkIds) requestedDevelopmentWorks.add(workId);
         if (requestedDevelopmentWorks.size > 1 || [...declaredDevelopmentWorks].some(workId => !requestedDevelopmentWorks.has(workId))) {

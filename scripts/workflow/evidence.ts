@@ -635,6 +635,9 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
       || declared.gitHistory !== priorDeclared.gitHistory
       || JSON.stringify(declared.tools) !== JSON.stringify(priorDeclared.tools)
       || JSON.stringify(declared.environmentPaths) !== JSON.stringify(priorDeclared.environmentPaths)) reasons.push("environment_scope_changed");
+    // 대시보드의 제한 관찰은 선언한 환경 경로·Git 이력을 순회할 권한이 없다.
+    // 이미 읽은 source/artifact 결과는 계속 판정해 알려진 stale을 숨기지 않는다.
+    else if (observations) reasons.push("declared_environment_unavailable");
     else {
       const current = await captureDeclaredEnvironment(root, declared);
       if (current.digest === null || priorDeclared.digest === null) reasons.push("declared_environment_unavailable");

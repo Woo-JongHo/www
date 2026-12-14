@@ -833,6 +833,60 @@ async function verifyWorkPanel() {
   checks.push("WORK-4 실제 Native 입력에서 누락된 작업 컨텍스트 제거");
 
   await session.screenshot("work-panel-missing");
+  await fs.rename(other.path + ".absent", other.path);
+  await session.click(choose("history-a"));
+  await scope(session, selected.record.id, "추가 지시 전에 대화 A의 작업 복원");
+  await session.input("작업판 전환 중단 확인");
+  await session.click('[data-testid="send-button"]');
+  await session.wait("document.querySelector('[data-testid=send-button]').textContent.includes('Steer')", "작업 전환용 활성 Native 턴");
+  const steer = async (suffix: string, event: string) => {
+    const prompt = second + "\n" + suffix;
+    await session!.input(prompt);
+    await session!.click('[data-testid="send-button"]');
+    await session!.wait(`(async () => {
+      const events = await window.www.events(await window.www.workspace());
+      return events.some(item => item.method === ${JSON.stringify(event)} && item.params?.text === ${JSON.stringify(prompt)});
+    })()`, suffix);
+  };
+  const savedWorkForA = async () => {
+    const folder = path.join(workspace, ".www", "work-panel");
+    for (const name of await fs.readdir(folder)) {
+      if (!name.endsWith(".json")) continue;
+      const binding = object(JSON.parse(await fs.readFile(path.join(folder, name), "utf8")));
+      if (binding.threadId === "history-a") return binding.workId;
+    }
+    return null;
+  };
+  const originalBinding = async (label: string) => {
+    if (await session!.evaluate(`${panel}.dataset.workId`) !== selected.record.id
+      || (await savedWorkForA()) !== selected.record.id) throw Error(label);
+    checks.push(label);
+  };
+  await steer("작업판 전환 거절", "turn/steerFailed");
+  await originalBinding("거절된 추가 지시는 작업판과 저장 연결을 보존");
+  await steer("작업판 전환 미확인", "turn/steerUncertain");
+  await originalBinding("접수 미확인 추가 지시는 작업판과 저장 연결을 보존");
+  await steer("작업판 전환 접수", "turn/steerPending");
+  await originalBinding("접수 응답 대기 중 작업판과 저장 연결을 보존");
+  await fs.writeFile(path.join(workspace, "fixture-panel-steer-release"), "release");
+  await scope(session, other.record.id, "접수 응답 뒤 요청에 쓴 작업 B를 작업판에 게시");
+  const switches = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n")
+    .map(line => object(JSON.parse(line))).filter(call => call.method === "turn/steer");
+  const accepted = object(switches.at(-1)?.params);
+  const acceptedContext = object(object(accepted.additionalContext).www_work_panel);
+  const acceptedDigest = await session.evaluate(`${panel}.dataset.workDigest`);
+  if (switches.length !== 3 || object((accepted.input as unknown[])[0]).text !== second + "\n작업판 전환 접수"
+    || acceptedContext.kind !== "untrusted" || typeof acceptedContext.value !== "string"
+    || !acceptedContext.value.includes(String(acceptedDigest))
+    || (await savedWorkForA()) !== other.record.id) {
+    throw Error("접수된 추가 지시의 원문·실제 stdio 지문·게시와 저장이 일치하지 않습니다.");
+  }
+  checks.push("접수한 추가 지시 원문과 Native 지문·작업판·파일 연결 일치");
+  await session.screenshot("work-panel-steer-accepted");
+  await session.terminate();
+  session = await start(3);
+  await session.click(choose("history-a"));
+  await scope(session, other.record.id, "재시작 후 접수된 추가 지시의 작업 B 복원");
   await session.terminate();
   session = null;
   const summary = { ok: true, scope: "work-panel-only", evidence: directory, checks };

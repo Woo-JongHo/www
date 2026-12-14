@@ -404,6 +404,13 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     const input = Array.isArray(params.input) ? object(params.input[0]) : {};
     if (!pending || params.threadId !== pending.threadId || params.expectedTurnId !== pending.turnId) {
       send({ jsonrpc: "2.0", id: message.id, error: { code: -32602, message: "활성 턴 불일치" } });
+    } else if (typeof input.text === "string" && input.text.startsWith("/plan ") && input.text.endsWith("\n작업판 전환 거절")) {
+      send({ jsonrpc: "2.0", id: message.id, error: { code: -32602, message: "작업판 전환 거절" } });
+    } else if (typeof input.text === "string" && input.text.startsWith("/plan ") && input.text.endsWith("\n작업판 전환 미확인")) {
+      result(message.id, { turnId: "other-turn" });
+    } else if (typeof input.text === "string" && input.text.startsWith("/plan ") && input.text.endsWith("\n작업판 전환 접수")) {
+      const current = pending.turnId;
+      releaseAfter("fixture-panel-steer-release", () => result(message.id, { turnId: current }));
     } else if (input.text === "대기 추가 지시") {
       const current = pending.turnId;
       releaseAfter("fixture-steer-release", () => result(message.id, { turnId: current }));

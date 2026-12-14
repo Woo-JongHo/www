@@ -504,6 +504,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     const activeThreadId = "${threadId}";
     const eventThread = params => params?.threadId ?? null;
     const startedClient = null;
+    let workPanel = null;
     const window = { webContents: { send(channel, entry) { delivered.push(entry); } } };
     const selection = () => ({ workspaceKey: "workspace", selectionEpoch, processEpoch: "process" });
     const collectResources = () => {};
