@@ -37,7 +37,7 @@ const gjcOutput = Array.from({ length: 18 }, (_, index) => {
   const line = index + 1;
   const value = line === 11 || line === 18 ? gjcPath.repeat(6) : "- ok";
   return `출력 ${String(line).padStart(2, "0")} ${value}\n`;
-}).join("");
+}).join("") + "\n".repeat(10) + " \t\n";
 
 const mixedCommand = Array.from({ length: 20 }, () => "printf mixed").join("\n");
 const bashCommand = "git status --short\n    git log --oneline -1\nprintf '%s\\n' " + "x".repeat(1000);
@@ -2336,6 +2336,7 @@ try {
           content.height > viewport.height && section.innerText.includes('행 생략');
       });
     })()`, 'GJC와 같은 heredoc·한글·경로에서 앞 5개 명령 시각행과 뒤 10개 출력 시각행 확인');
+    await session.wait(`document.querySelector(${JSON.stringify(gjcCard + ' [data-testid="command-output-sample"] pre')}).textContent === ${JSON.stringify(gjcOutput.trimEnd())}`, "GJC처럼 접힌 미리보기에서 출력 끝 공백과 빈 줄을 제외");
     await session.evaluate(`[...document.querySelectorAll('.command-card')].find(node => node.dataset.commandId.endsWith(':gjc-reference')).scrollIntoView({block:'center'})`);
     await session.screenshot('gjc-card-collapsed');
     await session.evaluate(`document.querySelector(${JSON.stringify(gjcCard + " button")}).focus()`);
