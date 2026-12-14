@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import type { WorkRecord } from "./types.ts";
 import { artifactReviewErrors } from "./artifacts.ts";
 import { parseDecomposition } from "./decomposition.ts";
+import { parseGitHubCompletion } from "./github-completion.ts";
 import { currentVerifications, latestVerificationGroup } from "./types.ts";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { normalize, resolve, sep } from "node:path";
@@ -210,6 +211,15 @@ export function validateWorkRecord(value: unknown, options: ValidationOptions = 
     add(errors, Array.isArray(workflow?.verifications), "workflow.verifications 배열이 필요합니다.");
     add(errors, Array.isArray(workflow?.reviews), "workflow.reviews 배열이 필요합니다.");
     validateContinuations(errors, record.id, workflow, authorization);
+    if (workflow.githubCompletion !== undefined) {
+      try {
+        const scope = parseGitHubCompletion(workflow.githubCompletion);
+        const required = objects(record.criteria).filter(item => item.required === true).map(item => item.id);
+        add(errors, scope.issues.every(item => required.includes(item.criterionId)), "GitHub 대상 이슈마다 고유한 필수 수용 기준이 필요합니다.");
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : String(error));
+      }
+    }
     if (workflow.decomposition !== undefined) {
       try {
         const plan = parseDecomposition(workflow.decomposition);
