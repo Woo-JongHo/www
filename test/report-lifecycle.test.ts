@@ -139,7 +139,7 @@ test("완료 조건은 저작을 요구하고 기존 서술에 실제 완료 상
   assert.equal(review.verdict, "pass", review.execution.error ?? undefined);
   await recordReview({ repo, workId, review, requestId: current.record.workflow.requestId });
   const reviewed = await assessWork({ repo, workId });
-  assert.ok(!reviewed.legacy && reviewed.review.usable);
+  assert.ok(!reviewed.legacy && reviewed.review.usable, reviewed.legacy ? "legacy 작업은 완료 검토를 수용할 수 없습니다." : JSON.stringify(reviewed.review));
   await assert.rejects(completeReportedWork({ repo, workId }), /저작 작업 보고서/);
   const authored  = await finishWorkReport({ repo, workId, narrative }) ;
   const completed = await completeReportedWork({ repo, workId })        ;

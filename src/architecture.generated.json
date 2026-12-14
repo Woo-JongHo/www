@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "7e77a1e37696d3fde1c37e1a306d7d18a7093abdb15dd746927688a695f9bb1f",
+  "digest"       : "253d62a42d39779abd9534160eca3a5a0fda8977d81ac224f111d3df24835ab3",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -334,8 +334,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · review-app-server",
       "line"       : 1,
-      "lines"      : 272,
-      "digest"     : "c1f7415708105ec0ee2c74604789b7b72ee2ada041b0f1ced38fc25ac867a702",
+      "lines"      : 291,
+      "digest"     : "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
       "structureId": "arch.development.review"
     },
     {
@@ -1716,7 +1716,7 @@
       "statement": "import { observeTimedChild } from \"./timing.ts\";"
     },
     {
-      "id"       : "scripts/workflow/review-app-server.ts:307",
+      "id"       : "scripts/workflow/review-app-server.ts:317",
       "from"     : "scripts/workflow/review-app-server.ts",
       "to"       : "scripts/workflow/adapters/windows-command.ts",
       "mode"     : "runtime",
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "393b2b07d719d66fd366aef33bf6715566752d18bdebbee681ec534de2cd342f",
+    "digest": "bfdfd704ffc3f0fe54859f468a0e2c62d9a581b90263f2ce61692877ac6c5d16",
     "statecharts": {
       "models": [
         {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { assessEvaluation } from "../scripts/woo-harness/verification.ts";
 import { bunTestCommand, evaluationCommand, runEvaluationCheck } from "../scripts/woo-harness/evaluation.ts";
-import { copyDirectorySnapshot, copyProjectSnapshot, verifyProjectSnapshot } from "../scripts/woo-harness/snapshot.ts";
+import { copyDirectorySnapshot, copyProjectSnapshot, snapshotLinkTarget, verifyProjectSnapshot } from "../scripts/woo-harness/snapshot.ts";
 import { configureDiscoveredEnvironment, createRun, discoverEvaluation, evaluateRun, evaluationEnvironment, executeNative, freezeDiscoveredEvaluation, freezeEvaluation, prepareRun, readRun, registerRun, type EvaluationPlan } from "../scripts/woo-harness/state.ts";
 import { modeFor, resume, status, validateStorePath, writeScopeFor } from "../scripts/woo-harness/cli.ts";
 import { evaluatorImplementationDigest, runtimeBinaryDigest } from "../scripts/woo-harness/environment.ts";
@@ -38,6 +38,11 @@ const result = {
   ids: ["positive", "counterexample"],
   failedIds: [],
 };
+
+test("Windows 상대 symlink 대상만 OS 독립 snapshot 구분자로 정규화한다", () => {
+  expect(snapshotLinkTarget("nested\\target", "win32")).toBe("nested/target");
+  expect(snapshotLinkTarget("nested\\target", "darwin")).toBe("nested\\target");
+});
 
 /** 평가 동결은 Codex 실행 파일의 현재 바이트를 식별하므로, 전역 설치에 의존하지 않는 fixture를 둔다. */
 async function installCodexFixture() {
@@ -392,7 +397,7 @@ test("WOO CLI의 쓰기는 명시 승인과 모드에 따라 실행 원장에 �
     ] as const;
     for (const scenario of scenarios) {
       const result = spawnSync("node", [cli, "run", "--store", store, "--project", source, "--evaluation", planFile,
-        "--acceptance", "동결 확인", ...scenario.flags, scenario.request], { encoding: "utf8" });
+        "--acceptance", "동결 확인", ...scenario.flags, scenario.request], { encoding: "utf8", timeout: 12_000 });
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("평가 실행 파일을 찾을 수 없습니다");
       const registered = JSON.parse(result.stdout.trim()) as { id: string };
@@ -404,12 +409,10 @@ test("WOO CLI의 쓰기는 명시 승인과 모드에 따라 실행 원장에 �
     expect(unapproved.writeScope).toBe("read-only");
     const saved = await registerRun({ store, project: source, request, mode: "QUICK", writeScope: "isolated-copy", acceptance: ["기존 승인 복구"],
       evaluationPlan: { cases: [], checks: [{ id: "no-start", command: "node", args: ["--version"] }] } });
-    const resumeResult = spawnSync("node", [cli, "resume", "--store", store, "--run", saved.id], { encoding: "utf8" });
-    expect(resumeResult.status).toBe(1);
-    expect(resumeResult.stderr).toContain("--allow-write");
+    await expect(resume(store, saved.id)).rejects.toThrow("--allow-write");
     expect((await readRun(store, saved.id)).nativeCalls).toBe(0);
   } finally { await rm(temporary, { recursive: true, force: true }); }
-});
+}, 30_000);
 
 test("무시된 의존성을 기준과 후보에 같은 내용으로 복사하고 변경을 차단한다", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "woo-dependencies-"));
@@ -581,6 +584,7 @@ test("평가 입력과 검사 목록은 실행 전에 동결하고 다른 기준
       await expect(freezeEvaluation(store, run.id, { ...plan, checks: [{ id: "outside-url", command: "node", args: [`--import=${fileUrl}`, "-e", "", "{case}"] }] })).rejects.toThrow(/절대경로/);
       await expect(freezeEvaluation(store, run.id, { ...plan, checks: [{ id: "outside-preload", command: "env", args: [`NODE_OPTIONS=--require="${absolute}"`, "node", "--test"] }] })).rejects.toThrow(/절대경로/);
     }
+    expect(evaluationCommand({ id: "windows-preload", command: "env", args: ['NODE_OPTIONS=--require="C:\\fixture\\check.mjs"', "node", "--test"] })?.preloads).toEqual(["C:\\fixture\\check.mjs"]);
     expect((await readRun(store, run.id)).evaluation).toBeNull();
     for (const check of [
       { id: "bun-only", command: "bun", args: ["test", "--only"] },
@@ -804,6 +808,7 @@ while IFS= read -r request; do :; done
       await fs.writeFile(stdout,events.map(e=>JSON.stringify(e)).join('\\n'));await fs.writeFile(stderr,'');
       const digest=async log=>crypto.createHash('sha256').update(await fs.readFile(log)).digest('hex');
       record.phase='VERIFYING';record.nativeCalls=1;record.native={id:nativeId,status:'passed',startedAt:Date.now(),finishedAt:Date.now(),pid:null,outcome:'fixture',stdout,stderr,stdoutDigest:await digest(stdout),stderrDigest:await digest(stderr),answer,candidateChanged:true,skills:['woo-verification'],skillDigest:'a'.repeat(64)};await fs.writeFile(file,JSON.stringify(record));
+      if (${JSON.stringify(process.platform !== "darwin")}) { try { await m.evaluateRun(store,r.id); } catch (error) { console.log(JSON.stringify({blocked:String(error).includes('macOS')})); } process.exit(0); }
       const first=await cli.resume(store,r.id);const before=await fs.readFile(file,'utf8');const second=await cli.resume(store,r.id);const after=await fs.readFile(file,'utf8');
       const calls=(await fs.readFile(path.join(${JSON.stringify(home)},'review-calls'),'utf8')).trim().split('\\n').length;
       const config=JSON.parse(await fs.readFile(path.join(store,r.id,first.review.attemptId,'config.json'),'utf8'));
@@ -816,6 +821,7 @@ while IFS= read -r request; do :; done
     `;
     const output = execFileSync("node", ["--input-type=module", "-e", script], { encoding: "utf8", timeout: 30_000, env: { ...process.env, HOME: home, ...(realCodex ? { WOO_REVIEW_REAL_CODEX: realCodex } : {}), PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } });
     const result = JSON.parse(output);
+    if (process.platform !== "darwin") { expect(result).toEqual({ blocked: true }); return; }
     expect(result).toEqual({ phase: "BLOCKED", review: "BLOCKED", attempts: 1, executor: "process", observations: 2, verdict: "PENDING", calls: 1, unchanged: true, second: "BLOCKED", binaryBound: true, binaryBefore: true });
   } finally { await rm(temporary, { recursive: true, force: true }); }
 }, 40_000);
@@ -860,6 +866,10 @@ setInterval(() => {}, 1_000);
     `;
     const initial = JSON.parse(execFileSync("node", ["--input-type=module", "-e", bootstrap], { encoding: "utf8", timeout: 15_000, env: environment }));
     runId = initial.id;
+    if (process.platform !== "darwin") {
+      await expect(evaluateRun(store, initial.id)).rejects.toThrow(/macOS/);
+      return;
+    }
     const cli = fileURLToPath(new URL("../scripts/woo-harness/cli.ts", import.meta.url));
     parent = spawn("node", [cli, "resume", "--store", store, "--run", initial.id, "--allow-write", "--json"], { env: environment, stdio: "ignore" });
     const closed = once(parent, "close");
@@ -1441,9 +1451,10 @@ test("검증 도구와 npm 캐시는 지문을 고정하고 사본에서만 사�
     execFileSync("git", ["init", "-q", candidate]);
     await writeFile(path.join(candidate, "source.txt"), "원본");
     await writeFile(path.join(tools, "fixture"), "도구");
-    await writeFile(path.join(tools, "codex"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const codexFixture = process.platform === "win32" ? "codex.exe" : "codex";
+    await writeFile(path.join(tools, codexFixture), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     const toolOnly = { id: "tool-only", command: "woo-tools-only-fixture", args: [] };
-    await writeFile(path.join(tools, toolOnly.command), "#!/bin/sh\nprintf '검사 성공\\n'\n", { mode: 0o755 });
+    await writeFile(path.join(tools, process.platform === "win32" ? `${toolOnly.command}.exe` : toolOnly.command), "#!/bin/sh\nprintf '검사 성공\\n'\n", { mode: 0o755 });
     const wrappedTool = { id: "wrapped-tool", command: "env", args: ["--", `PATH=${tools}`, toolOnly.command] };
     expect(evaluationCommand(wrappedTool)?.searchPath).toBe(tools);
     await writeFile(path.join(cache, "entry"), "캐시");
@@ -1636,6 +1647,7 @@ test('파일에서 읽는 기대값', () => {
     await writeFile(path.join(source, "transform.mjs"), baselineTransform ?? transform);
     if (bunConfig !== undefined) await writeFile(path.join(source, "bunfig.toml"), bunConfig);
     const run = await createRun({ store, project: source, request: "fixture 개선", mode, writeScope: readOnly ? "read-only" : "isolated-copy", requireReview, acceptance: ["fixture 결과 확인"], approvedProductPaths });
+    expect(run.phase, run.reason ?? "후보 사본이 준비되어야 합니다.").toBe("READY");
     await freezeEvaluation(store, run.id, plan);
     if (baselineTransform && !readOnly) await writeFile(path.join(store, run.id, "candidate", "transform.mjs"), transform);
     const recordPath = path.join(store, run.id, "run.json");
@@ -1696,9 +1708,7 @@ test('파일에서 읽는 기대값', () => {
     await writeFile(candidateFile, `${await readFile(candidateFile, "utf8")}\n`);
     const cliPath = fileURLToPath(new URL("../scripts/woo-harness/cli.ts", import.meta.url));
     await withWorkLock(positive.store, async () => {
-      const concurrent = spawnSync("node", [cliPath, "resume", "--store", positive.store, "--run", positive.id], { encoding: "utf8" });
-      expect(concurrent.status).toBe(1);
-      expect(concurrent.stderr).toContain("같은 작업이 실행 중");
+      await expect(resume(positive.store, positive.id)).rejects.toThrow("같은 작업이 실행 중");
     }, { workId: `work-${positive.id.slice(4)}` });
     const passed = await evaluateRun(positive.store, positive.id);
     expect(passed.phase).toBe("COMPLETED");

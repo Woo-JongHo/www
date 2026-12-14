@@ -11,6 +11,11 @@ const gitEnvironment = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GL
 export type Entry = { path: string; kind: "file"; digest: string; mode: number }
   | { path: string; kind: "link"; target: string };
 
+/** Windows가 상대 symlink 대상을 `\\`로 돌려줘도 저장 snapshot은 OS 독립 POSIX 표기로 고정한다. */
+export function snapshotLinkTarget(target: string, platform = process.platform): string {
+  return platform === "win32" ? target.replace(/\\/g, "/") : target;
+}
+
 function within(root: string, target: string): boolean {
   const relative = path.relative(root, target);
   return relative === "" || (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${path.sep}`));
@@ -45,11 +50,11 @@ async function capture(root: string): Promise<Entry[]> {
     const parent = await fs.realpath(path.dirname(file));
     if (!within(root, parent)) throw new Error(`원본 밖으로 연결된 상위 경로: ${name}`);
     if (stat.isSymbolicLink()) {
-      const target = await fs.readlink(file);
-      if (path.isAbsolute(target) || !within(root, path.resolve(parent, target)) || !within(root, await fs.realpath(file))) {
+      const rawTarget = await fs.readlink(file);
+      if (path.isAbsolute(rawTarget) || !within(root, path.resolve(parent, rawTarget)) || !within(root, await fs.realpath(file))) {
         throw new Error(`원본 밖을 가리키는 심볼릭 링크: ${name}`);
       }
-      entries.push({ path: name, kind: "link", target });
+      entries.push({ path: name, kind: "link", target: snapshotLinkTarget(rawTarget) });
       continue;
     }
     if (!stat.isFile()) throw new Error(`일반 파일이 아닌 Git 항목: ${name}`);
@@ -83,11 +88,11 @@ export async function captureDirectorySnapshot(destination: string, options: { i
       const file = path.join(directory, name);
       const stat = await fs.lstat(file);
       if (stat.isSymbolicLink()) {
-        const target = await fs.readlink(file);
-        if (path.isAbsolute(target) || !within(root, path.resolve(directory, target)) || !within(root, await fs.realpath(file))) {
+        const rawTarget = await fs.readlink(file);
+        if (path.isAbsolute(rawTarget) || !within(root, path.resolve(directory, rawTarget)) || !within(root, await fs.realpath(file))) {
           throw new Error(`사본 밖을 가리키는 심볼릭 링크: ${relative}`);
         }
-        actual.push({ path: relative, kind: "link", target });
+        actual.push({ path: relative, kind: "link", target: snapshotLinkTarget(rawTarget) });
       }
       else if (stat.isDirectory()) await walk(file, relative);
       else if (stat.isFile()) {
@@ -153,7 +158,16 @@ export async function copyDirectorySnapshot(source: string, destination: string)
     for (const entry of before.entries) if (entry.kind === "file") bytes += (await fs.stat(path.join(root, entry.path))).size;
     const space = await fs.statfs(path.dirname(dest));
     if (space.bavail * space.bsize < bytes + 256 * 1024 * 1024) throw new Error("검증 사본에 필요한 공간과 최소 여유 256MiB가 부족합니다.");
-    await fs.cp(root, dest, { recursive: true, errorOnExist: true, force: false, verbatimSymlinks: true });
+    const links = process.platform === "win32" ? before.entries.filter(entry => entry.kind === "link") : [];
+    const linkPaths = new Set(links.map(entry => entry.path));
+    await fs.cp(root, dest, { recursive: true, errorOnExist: true, force: false, verbatimSymlinks: true,
+      ...(links.length ? { filter: file => !linkPaths.has(path.relative(root, file).split(path.sep).join("/")) } : {}),
+    });
+    for (const entry of links) {
+      // Windows에서는 파일 링크와 디렉터리 링크를 만들 때 종류를 명시해야 한다.
+      const targetType = (await fs.stat(path.join(root, entry.path))).isDirectory() ? "dir" : "file";
+      await fs.symlink(entry.target, path.join(dest, entry.path), targetType);
+    }
   };
   const sameDevice = (await fs.stat(root)).dev === (await fs.stat(path.dirname(dest))).dev;
   if (process.platform === "darwin" && sameDevice) {
@@ -197,7 +211,10 @@ export async function copyProjectSnapshot(project: string, destination: string):
   for (const entry of before.filter(item => item.kind === "link")) {
     const target = path.join(dest, entry.path);
     await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.symlink(entry.target, target);
+    const type = process.platform === "win32"
+      ? (await fs.stat(path.join(root, entry.path))).isDirectory() ? "dir" : "file"
+      : undefined;
+    await fs.symlink(entry.target, target, type);
   }
   if (await headOf(root) !== head || JSON.stringify(await capture(root)) !== JSON.stringify(before)) throw new Error("복사 중 원본의 Git HEAD·파일 목록이나 내용이 바뀌었습니다.");
   if (!await verifyProjectSnapshot(dest, before)) throw new Error("복사한 파일이 원본 지문과 일치하지 않습니다.");
