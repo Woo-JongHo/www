@@ -121,7 +121,11 @@ async function seedHistory() {
           changes: [{ path: "src/sample.ts", diff: "const checked = true;" }]
         }
       ] : []),
-      { id: "b-answer", type: "agentMessage", phase: "final_answer", text: "두 번째 저장 대화" + (workFlow ? "\n\n" + "긴 최종 답변.\n\n".repeat(60) : "") }
+      {
+        id: "b-answer", type: "agentMessage", phase: "final_answer",
+        text: "두 번째 저장 대화\n\n[웹 문서](https://example.com/www-answer-guide)\n\n[로컬 파일](file:///workspace/sample.txt)" +
+          (workFlow ? "\n\n" + "긴 최종 답변.\n\n".repeat(60) : ""),
+      }
     ] }],
     ...(workFlow ? {
       "history-c": [{ id: "saved-turn-c", status: "completed", items: [
@@ -2227,7 +2231,7 @@ try {
     const answer = Array.from(document.querySelectorAll('.chat-markdown')).find(node => node.innerText.includes('두 번째 저장 대화'));
     const webLink = answer?.querySelector('a[href="https://example.com/www-answer-guide"]');
     const fileLabel = Array.from(answer?.querySelectorAll('p') ?? []).find(node => node.innerText === '로컬 파일');
-    return webLink?.innerText === '웹 문서' && fileLabel && !fileLabel.querySelector('a');
+    return webLink?.innerText === '웹 문서' && fileLabel && !fileLabel.querySelector('a[href]');
   })()`, "웹 주소는 링크로, 열 수 없는 파일 주소는 일반 텍스트로 표시");
   await wheelFrame('.transcript', true, '짧은 대화 여백');
   await session.input("B의 보존할 초안");
@@ -2243,7 +2247,7 @@ try {
   await session.wait("document.querySelector('[data-testid=\"prompt-input\"]').value===" + JSON.stringify(draft), "대화별 인용 초안 보존");
   await session.wait("document.querySelector('.transcript').scrollTop<2", "대화별 읽기 위치 보존");
   await session.wait("!document.querySelector('.new-content')", "저장 내용 복원에는 새 내용 표시 없음", 2500);
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.innerText.includes('printf auto-transition') && card.classList.contains('item-failed') && card.dataset.expanded==='false' && card.querySelector('[data-testid=command-command-sample]'))", "재마운트 뒤 짧은 실패 미리보기 유지");
+  await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.dataset.commandId.endsWith(':auto-transition-command') && card.classList.contains('item-failed') && card.dataset.expanded==='false' && card.querySelector('[data-testid=command-command-sample]'))", "재마운트 뒤 짧은 실패 미리보기 유지");
   await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.querySelector('.command-summary')?.textContent==='printf saved' && card.classList.contains('item-failed') && card.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='false')", "재마운트 뒤 수동 접힘은 새 실패에도 유지");
   const currentSidebar = "document.querySelector('[data-testid=\"resource-sidebar\"] .na-monitor')";
   await session.wait("!document.querySelector('[data-testid=\"resource-sidebar\"]').hidden && document.querySelector('[data-testid=\"activity-panel\"]').hidden", "신규 계약은 실제 보이는 기본 사이드바에서 검사");
@@ -2295,7 +2299,7 @@ try {
   await session.toggleMonitor();
   await session.wait(panelState(false,true), "실시간 관측은 모니터링 페이지에서 확인");
   await session.wait("document.querySelector('[data-testid=\"work-flow\"]')?.innerText.match(/진행 중 · [0-4]초/) && document.querySelector('[data-testid=\"work-flow\"]')?.innerText.includes('마지막 활동')", "후속 요청 경과 시간은 현재 턴에서 시작");
-  await session.wait("Array.from(document.querySelectorAll('.command-card')).some(card=>card.innerText.includes('printf live') && card.innerText.includes('실행 중') && card.querySelector('[data-testid=command-command-sample]'))", "실행 중 명령도 미리보기와 함께 진행 상태 표시");
+  await session.wait("Array.from(document.querySelectorAll('.command-card')).some(card=>card.querySelector('.command-summary')?.textContent==='printf live' && card.querySelector('.command-state')?.textContent.includes('실행 중') && card.querySelector('[data-testid=command-command-sample]'))", "실행 중 명령도 미리보기와 함께 진행 상태 표시");
   await session.wait("document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('최근 통신 경고') && document.querySelector('[data-testid=\"activity-live-monitor\"]')?.innerText.includes('Native 연결됨') && !document.querySelector('.status')?.innerText.includes('연결 error')", "잘못된 JSON 경고와 살아 있는 연결·명령 스트리밍 구분");
   checks.push("요청 클릭→실시간 카드 관측 " + (Date.now() - started) + "ms (수신→반영 지연과 별개)");
   await session.wait("document.querySelector('.new-content') && document.querySelector('.transcript').scrollTop<2", "실시간 사건 중 과거 읽기 위치 유지");
@@ -2316,7 +2320,7 @@ try {
   await session.click('[data-testid="send-button"]');
   await session.wait("document.querySelector('[data-testid=\"work-flow\"]')?.innerText.includes('결과 확인 필요') && document.querySelector('[data-testid=\"result-summary\"][data-current-turn]')?.innerText.includes('결과 미확인')", "알 수 없는 종료의 흐름과 결과 요약");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "결과 미확인 턴 종료");
-  await session.evaluate("Array.from(document.querySelectorAll('.command-card')).find((card)=>card.innerText.includes('printf live'))?.scrollIntoView({block:'center'})");
+  await session.evaluate("Array.from(document.querySelectorAll('.command-card')).find((card)=>card.querySelector('.command-summary')?.textContent==='printf live')?.scrollIntoView({block:'center'})");
   await session.screenshot("live-command");
   for (const [prompt, command, expected] of [
     ["명령 거절 확인", "printf declined", "거절"],
