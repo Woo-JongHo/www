@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "9635e75a0df3c40b6e15335b867254fcbfdd75684e6452a2f50d9d4cae4c8753",
+  "digest"       : "17bdb476a96fe536a09a771689afcffd28115eaa7ad4da7229e82029c0cb9d75",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -785,8 +785,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1738,
-      "digest"     : "7a3dc1783ace391ff8935a8e05c663414d5acdaecdf81612fb5e09ab11e9b662",
+      "lines"      : 1767,
+      "digest"     : "efca7ff275444223b7d4fb274ca221fa9826b68a8e74362db6b545e415f36c8b",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -983,8 +983,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · work-panel-binding",
       "line"       : 1,
-      "lines"      : 86,
-      "digest"     : "cdb8d221244b818fde38e4168f0c012be6fce14da8aa1e2376f84b450a8fe1ef",
+      "lines"      : 135,
+      "digest"     : "53857f46b6d3ec3330ad934fdee2e38bf163848f5e1bb9db76bc450aac7863e6",
       "structureId": "arch.chat.work.panel"
     },
     {
@@ -3446,15 +3446,15 @@
       "id"       : "src/native-session.ts:1766",
       "from"     : "src/native-session.ts",
       "to"       : "src/work-panel-binding.ts",
-      "mode"     : "runtime",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./work-panel-binding",
       "line"     : 27,
       "endLine"  : 27,
-      "statement": "import { readWorkPanelBinding, saveWorkPanelBinding } from \"./work-panel-binding\";"
+      "statement": "import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from \"./work-panel-binding\";"
     },
     {
-      "id"       : "src/native-session.ts:1849",
+      "id"       : "src/native-session.ts:1922",
       "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
@@ -3465,7 +3465,7 @@
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:1899",
+      "id"       : "src/native-session.ts:1972",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
@@ -3476,7 +3476,7 @@
       "statement": "import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1999",
+      "id"       : "src/native-session.ts:2072",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "60f2f94cfc84d6eee6e521faadad5930386e36df31f102e8b32cdffe842ad91e",
+    "digest": "393b2b07d719d66fd366aef33bf6715566752d18bdebbee681ec534de2cd342f",
     "statecharts": {
       "models": [
         {

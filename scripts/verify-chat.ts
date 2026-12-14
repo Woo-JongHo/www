@@ -836,38 +836,49 @@ async function verifyWorkPanel() {
   await fs.rename(other.path + ".absent", other.path);
   await session.click(choose("history-a"));
   await scope(session, selected.record.id, "추가 지시 전에 대화 A의 작업 복원");
-  await session.input("작업판 전환 중단 확인");
-  await session.click('[data-testid="send-button"]');
-  await session.wait("document.querySelector('[data-testid=send-button]').textContent.includes('Steer')", "작업 전환용 활성 Native 턴");
-  const steer = async (suffix: string, event: string) => {
-    const prompt = second + "\n" + suffix;
-    await session!.input(prompt);
+  const holdTurn = async () => {
+    await session!.input("작업판 전환 중단 확인");
     await session!.click('[data-testid="send-button"]');
+    await session!.wait("document.querySelector('[data-testid=send-button]').textContent.includes('Steer')", "작업 전환용 활성 Native 턴");
+  };
+  const waitSteer = async (prompt: string, event: string) => {
     await session!.wait(`(async () => {
       const events = await window.www.events(await window.www.workspace());
       return events.some(item => item.method === ${JSON.stringify(event)} && item.params?.text === ${JSON.stringify(prompt)});
-    })()`, suffix);
+    })()`, event + " " + prompt.split("\n").at(-1));
   };
-  const savedWorkForA = async () => {
-    const folder = path.join(workspace, ".www", "work-panel");
-    for (const name of await fs.readdir(folder)) {
+  const steer = async (plan: string, suffix: string, event: string) => {
+    const prompt = plan + "\n" + suffix;
+    await session!.input(prompt);
+    await session!.click('[data-testid="send-button"]');
+    await waitSteer(prompt, event);
+    return prompt;
+  };
+  const bindings = path.join(workspace, ".www", "work-panel");
+  const savedBindingForA = async () => {
+    for (const name of await fs.readdir(bindings)) {
       if (!name.endsWith(".json")) continue;
-      const binding = object(JSON.parse(await fs.readFile(path.join(folder, name), "utf8")));
-      if (binding.threadId === "history-a") return binding.workId;
+      const binding = object(JSON.parse(await fs.readFile(path.join(bindings, name), "utf8")));
+      if (binding.threadId === "history-a") return binding;
     }
     return null;
   };
   const originalBinding = async (label: string) => {
     if (await session!.evaluate(`${panel}.dataset.workId`) !== selected.record.id
-      || (await savedWorkForA()) !== selected.record.id) throw Error(label);
+      || (await savedBindingForA())?.workId !== selected.record.id) throw Error(label);
     checks.push(label);
   };
-  await steer("작업판 전환 거절", "turn/steerFailed");
+  await holdTurn();
+  await steer(second, "작업판 전환 거절", "turn/steerFailed");
   await originalBinding("거절된 추가 지시는 작업판과 저장 연결을 보존");
-  await steer("작업판 전환 미확인", "turn/steerUncertain");
+  await steer(second, "작업판 전환 미확인", "turn/steerUncertain");
   await originalBinding("접수 미확인 추가 지시는 작업판과 저장 연결을 보존");
-  await steer("작업판 전환 접수", "turn/steerPending");
-  await originalBinding("접수 응답 대기 중 작업판과 저장 연결을 보존");
+  await steer(second, "작업판 전환 접수", "fixture/panelSteerWaiting");
+  const pending = await savedBindingForA();
+  if (pending?.state !== "pending" || pending.workId !== other.record.id || await session.evaluate(`${panel}.dataset.workId`) !== selected.record.id) {
+    throw Error("접수 대기 중에는 작업 A 화면과 재시작용 B의 미확정 기록을 유지해야 합니다.");
+  }
+  checks.push("접수 응답 대기 중 작업 A 화면과 작업 B의 미확정 파일 기록을 보존");
   await fs.writeFile(path.join(workspace, "fixture-panel-steer-release"), "release");
   await scope(session, other.record.id, "접수 응답 뒤 요청에 쓴 작업 B를 작업판에 게시");
   const switches = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n")
@@ -878,7 +889,7 @@ async function verifyWorkPanel() {
   if (switches.length !== 3 || object((accepted.input as unknown[])[0]).text !== second + "\n작업판 전환 접수"
     || acceptedContext.kind !== "untrusted" || typeof acceptedContext.value !== "string"
     || !acceptedContext.value.includes(String(acceptedDigest))
-    || (await savedWorkForA()) !== other.record.id) {
+    || (await savedBindingForA())?.workId !== other.record.id || (await savedBindingForA())?.state !== "bound") {
     throw Error("접수된 추가 지시의 원문·실제 stdio 지문·게시와 저장이 일치하지 않습니다.");
   }
   checks.push("접수한 추가 지시 원문과 Native 지문·작업판·파일 연결 일치");
@@ -887,6 +898,48 @@ async function verifyWorkPanel() {
   session = await start(3);
   await session.click(choose("history-a"));
   await scope(session, other.record.id, "재시작 후 접수된 추가 지시의 작업 B 복원");
+  await holdTurn();
+  const failedSave = await steer(first, "작업판 전환 저장 장애", "fixture/panelSteerWaiting");
+  await fs.rename(bindings, bindings + ".saved");
+  try {
+    await fs.writeFile(bindings, "검증용 파일로 디렉터리 접근 차단");
+    await fs.writeFile(path.join(workspace, "fixture-panel-save-failure-release"), "release");
+    await waitSteer(failedSave, "turn/steerAccepted");
+    await session.wait(`${panel}.dataset.state === 'failed' && ${panel}.innerText.includes('저장하지 못했습니다')`, "Native 접수 뒤 연결 저장 실패와 검증 미확인 표시");
+  } finally {
+    await fs.rm(bindings, { force: true });
+    await fs.rename(bindings + ".saved", bindings);
+  }
+  const pendingAfterFailure = await savedBindingForA();
+  if (pendingAfterFailure?.state !== "pending" || pendingAfterFailure.workId !== selected.record.id) throw Error("저장 실패 뒤 미확정 연결 기록이 사라졌습니다.");
+  await session.screenshot("work-panel-binding-failed");
+  await session.terminate();
+  session = await start(4);
+  await session.click(choose("history-a"));
+  await session.wait(`${panel}.dataset.state === 'failed' && ${panel}.innerText.includes('저장을 확인하지 못했습니다') && ${verification}.innerText.includes('미확인')`, "저장 실패 뒤 재시작에서도 이전 작업 B 복원 방지");
+  const uncertainFollowup = "미확정 작업 연결 후 일반 요청";
+  await send(session, uncertainFollowup);
+  const afterFailure = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n")
+    .map(line => object(JSON.parse(line))).filter(call => call.method === "turn/start").at(-1);
+  if (JSON.stringify(object(afterFailure?.params).additionalContext) !== "{}") throw Error("저장 미확정 작업을 다음 Native 입력에 넣었습니다.");
+  checks.push("연결 저장 미확인 뒤 다음 Native 입력의 이전 하네스 컨텍스트 제거");
+
+  await send(session, first);
+  await scope(session, selected.record.id, "명시 선택으로 미확정 연결 교체");
+  const multiple = first + " " + other.record.id;
+  await holdTurn();
+  await steer(multiple, "모호한 작업 선택 접수", "turn/steerAccepted");
+  await session.wait(`${panel}.dataset.state === 'ambiguous'`, "여러 UUID의 추가 지시는 검증 상태를 모호로 표시");
+  if ((await savedBindingForA())?.state !== "ambiguous") throw Error("모호한 연결을 저장하지 않았습니다.");
+  await session.terminate();
+  session = await start(5);
+  await session.click(choose("history-a"));
+  await session.wait(`${panel}.dataset.state === 'ambiguous' && ${verification}.innerText.includes('미확인')`, "여러 UUID가 접수된 대화의 재시작에서 이전 작업 복원 방지");
+  await send(session, first);
+  await scope(session, selected.record.id, "모호한 연결을 하나의 명시 UUID로 교체");
+  await send(session, multiple);
+  await session.wait(`${panel}.dataset.state === 'ambiguous'`, "여러 UUID의 새 요청은 검증 상태를 모호로 표시");
+  if ((await savedBindingForA())?.state !== "ambiguous") throw Error("모호한 새 요청 뒤 이전 UUID가 저장돼 있습니다.");
   await session.terminate();
   session = null;
   const summary = { ok: true, scope: "work-panel-only", evidence: directory, checks };

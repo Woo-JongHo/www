@@ -10,12 +10,30 @@ import path from "node:path";
 const DIRECTORY = ".www/work-panel";
 const LIMIT = 2_000_000;
 
-export interface WorkPanelBinding { workspace: string; threadId: string; workId: string; updatedAt: string }
+interface WorkPanelBindingBase { workspace: string; threadId: string; updatedAt: string }
+export type WorkPanelBinding =
+  | (WorkPanelBindingBase & { state: "bound"; workId: string })
+  | (WorkPanelBindingBase & { state: "pending"; workId: string | null })
+  | (WorkPanelBindingBase & { state: "ambiguous"; workId: null });
+export type WorkPanelTransition =
+  | { state: "pending"; workId: string | null }
+  | { state: "ambiguous"; workId: null };
 
-function valid(value: unknown): value is WorkPanelBinding {
+function validBase(value: unknown): value is WorkPanelBindingBase & { workId: unknown; state?: unknown } {
   return value !== null && typeof value === "object" && !Array.isArray(value)
-    && typeof (value as WorkPanelBinding).workspace === "string" && typeof (value as WorkPanelBinding).threadId === "string"
-    && typeof (value as WorkPanelBinding).workId === "string" && typeof (value as WorkPanelBinding).updatedAt === "string";
+    && typeof (value as WorkPanelBindingBase).workspace === "string" && typeof (value as WorkPanelBindingBase).threadId === "string"
+    && typeof (value as WorkPanelBindingBase).updatedAt === "string";
+}
+
+/** state가 없던 기존 JSON은 이미 확정된 bound 바인딩으로 읽는다. */
+function binding(value: unknown): WorkPanelBinding | null {
+  if (!validBase(value)) return null;
+  const base = { workspace: value.workspace, threadId: value.threadId, updatedAt: value.updatedAt };
+  if (value.state === undefined && typeof value.workId === "string") return { ...base, state: "bound", workId: value.workId };
+  if (value.state === "bound" && typeof value.workId === "string") return { ...base, state: "bound", workId: value.workId };
+  if (value.state === "pending" && (typeof value.workId === "string" || value.workId === null)) return { ...base, state: "pending", workId: value.workId };
+  if (value.state === "ambiguous" && value.workId === null) return { ...base, state: "ambiguous", workId: null };
+  return null;
 }
 
 async function makePrivateDirectory(target: string): Promise<void> {
@@ -52,8 +70,8 @@ async function readOne(workspace: string, threadId: string): Promise<WorkPanelBi
       const bytes = Buffer.alloc(opened.size + 1);
       const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
       if (bytesRead !== opened.size) throw new Error("하네스 바인딩 파일의 크기가 변경되었습니다.");
-      const value: unknown = JSON.parse(bytes.subarray(0, bytesRead).toString("utf8"));
-      if (!valid(value) || value.workspace !== workspace || value.threadId !== threadId) throw new Error("하네스 바인딩 형식이 올바르지 않습니다.");
+      const value = binding(JSON.parse(bytes.subarray(0, bytesRead).toString("utf8")));
+      if (!value || value.workspace !== workspace || value.threadId !== threadId) throw new Error("하네스 바인딩 형식이 올바르지 않습니다.");
       return value;
     } finally { await handle.close(); }
   } catch (error) {
@@ -62,11 +80,8 @@ async function readOne(workspace: string, threadId: string): Promise<WorkPanelBi
   }
 }
 
-/** UUID·실제 workspace·thread를 함께 원자적으로 보존한다. */
-export async function saveWorkPanelBinding(workspace: string, threadId: string, workId: string): Promise<WorkPanelBinding> {
-  const root = await fs.realpath(workspace);
+async function writeOne(root: string, threadId: string, binding: WorkPanelBinding): Promise<WorkPanelBinding> {
   const target = path.join(await directory(root, true), file(root, threadId));
-  const binding: WorkPanelBinding = { workspace: root, threadId, workId, updatedAt: new Date().toISOString() };
   const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
   try {
     const handle = await fs.open(temporary, "wx", 0o600);
@@ -76,6 +91,40 @@ export async function saveWorkPanelBinding(workspace: string, threadId: string, 
     return binding;
   } finally {
     await fs.rm(temporary, { force: true });
+  }
+}
+
+/** UUID·실제 workspace·thread를 함께 원자적으로 보존한다. */
+export async function saveWorkPanelBinding(workspace: string, threadId: string, workId: string): Promise<WorkPanelBinding> {
+  const root = await fs.realpath(workspace);
+  return writeOne(root, threadId, { workspace: root, threadId, state: "bound", workId, updatedAt: new Date().toISOString() });
+}
+
+/** Native 접수 전에 확정되지 않은 선택 또는 UUID 모호성을 원자적으로 기록한다. */
+export async function saveWorkPanelTransition(workspace: string, threadId: string, transition: WorkPanelTransition): Promise<WorkPanelBinding> {
+  const root = await fs.realpath(workspace);
+  const updatedAt = new Date().toISOString();
+  const value: WorkPanelBinding = transition.state === "pending"
+    ? { workspace: root, threadId, state: "pending", workId: transition.workId, updatedAt }
+    : { workspace: root, threadId, state: "ambiguous", workId: null, updatedAt };
+  return writeOne(root, threadId, value);
+}
+
+/** 접수 실패 뒤 이전 상태를 그대로 되돌리고, 이전 바인딩이 없으면 파일 하나만 원자적으로 지운다. */
+export async function restoreWorkPanelBinding(workspace: string, threadId: string, previous: WorkPanelBinding | null): Promise<void> {
+  const root = await fs.realpath(workspace);
+  if (previous) {
+    if (previous.workspace !== root || previous.threadId !== threadId) throw new Error("복원할 하네스 바인딩의 workspace 또는 thread가 다릅니다.");
+    await writeOne(root, threadId, previous);
+    return;
+  }
+  const target = path.join(await directory(root, true), file(root, threadId));
+  try {
+    const info = await fs.lstat(target);
+    if (!info.isFile() || info.isSymbolicLink()) throw new Error("하네스 바인딩 파일이 안전하지 않습니다.");
+    await fs.unlink(target);
+  } catch (error) {
+    if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) throw error;
   }
 }
 

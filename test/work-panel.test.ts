@@ -1,14 +1,15 @@
 /** @verifies RESP-HARNESS-WORK-PANEL */
 import { expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { nativeWorkPanelContext, projectWorkPanel } from "../src/work-panel";
 import { WorkPanelVerification, WorkPanelView } from "../src/work-panel-view";
 import type { AppEvent, DashboardWorkDetail } from "../src/shared";
-import { mkdtemp, symlink } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { readWorkPanelBinding, saveWorkPanelBinding } from "../src/work-panel-binding";
+import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition } from "../src/work-panel-binding";
 
 const detail: DashboardWorkDetail = {
   projectKey: "www", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f", title: "하네스 패널", sourcePath: "docs/work/Chat/143/work.json",
@@ -60,4 +61,25 @@ test("서로 다른 대화의 원자 바인딩은 병렬 저장에도 서로 잃
   const outside = await mkdtemp(join(tmpdir(), "www-work-panel-outside-"));
   await symlink(outside, join(unsafe, ".www"));
   await expect(saveWorkPanelBinding(unsafe, "thread", "work-36d312bc-a767-4e3e-a581-01898b35f75f")).rejects.toThrow("상위 .www");
+});
+
+test("이전 JSON은 bound로 읽고 pending·ambiguous 전이와 이전 상태 복원을 원자적으로 보존한다", async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "www-work-panel-transition-")));
+  const thread = "thread-transition";
+  const legacyWork = "work-36d312bc-a767-4e3e-a581-01898b35f75f";
+  const hash = createHash("sha256").update(`${root}\0${thread}`).digest("hex");
+  await mkdir(join(root, ".www", "work-panel"), { recursive: true });
+  await writeFile(join(root, ".www", "work-panel", `binding-${hash}.json`), JSON.stringify({ workspace: root, threadId: thread, workId: legacyWork, updatedAt: "2026-12-15T00:00:00.000Z" }));
+  const legacy = await readWorkPanelBinding(root, thread);
+  expect(legacy).toMatchObject({ state: "bound", workId: legacyWork });
+  const pending = await saveWorkPanelTransition(root, thread, { state: "pending", workId: legacyWork });
+  expect(await readWorkPanelBinding(root, thread)).toEqual(pending);
+  const pendingWithoutWork = await saveWorkPanelTransition(root, thread, { state: "pending", workId: null });
+  expect(pendingWithoutWork).toMatchObject({ state: "pending", workId: null });
+  const ambiguous = await saveWorkPanelTransition(root, thread, { state: "ambiguous", workId: null });
+  expect(ambiguous).toMatchObject({ state: "ambiguous", workId: null });
+  await restoreWorkPanelBinding(root, thread, legacy);
+  expect(await readWorkPanelBinding(root, thread)).toEqual(legacy);
+  await restoreWorkPanelBinding(root, thread, null);
+  expect(await readWorkPanelBinding(root, thread)).toBeNull();
 });
