@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "17bdb476a96fe536a09a771689afcffd28115eaa7ad4da7229e82029c0cb9d75",
+  "digest"       : "7e77a1e37696d3fde1c37e1a306d7d18a7093abdb15dd746927688a695f9bb1f",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -576,8 +576,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 174,
-      "digest"     : "e0d5c2e48fa2856f36983312f91d43992f3388f09e783f414c21b9f3b8867dcc",
+      "lines"      : 201,
+      "digest"     : "624202da26ca9f2cdd49adfaa9604f032a75d483748ab0d0a019ee53f4896751",
       "structureId": "arch.chat.messages.execution"
     },
     {

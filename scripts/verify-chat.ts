@@ -2338,6 +2338,38 @@ try {
     })()`, 'GJC와 같은 heredoc·한글·경로에서 앞 5개 명령 시각행과 뒤 10개 출력 시각행 확인');
     await session.wait(`document.querySelector(${JSON.stringify(gjcCard + ' [data-testid="command-output-sample"] pre')}).textContent === ${JSON.stringify(gjcOutput.trimEnd())}`, "GJC처럼 접힌 미리보기에서 출력 끝 공백과 빈 줄을 제외");
     await session.evaluate(`[...document.querySelectorAll('.command-card')].find(node => node.dataset.commandId.endsWith(':gjc-reference')).scrollIntoView({block:'center'})`);
+    await session.wait(`(() => {
+      const card = document.querySelector(${JSON.stringify(gjcCard)});
+      return ['command', 'output'].every((part, index) => {
+        const viewport = card.querySelector('[data-testid="command-' + part + '-sample"] .command-preview-window');
+        const source = viewport.querySelector('pre').firstChild;
+        const preview = viewport.querySelector('.sr-only')?.textContent;
+        if (!preview || preview.length >= source.length) return false;
+        const output = index === 1;
+        if (!(output ? source.data.endsWith(preview) : source.data.startsWith(preview))) return false;
+        const boundary = output ? source.length - preview.length : preview.length;
+        const range = document.createRange();
+        const center = (index) => {
+          range.setStart(source, index);
+          range.setEnd(source, index + 1);
+          const rect = range.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        };
+        const clip = viewport.getBoundingClientRect();
+        const edge = output ? clip.top : clip.bottom;
+        return center(boundary - 1) < edge && center(boundary) >= edge;
+      });
+    })()`, "접힌 명령과 출력의 접근성 텍스트가 화면에 보이는 시각행의 경계와 일치");
+    const tree = object(await session.command("Accessibility.getFullAXTree", {}));
+    const accessibleText = Array.isArray(tree.nodes) ? tree.nodes.flatMap(node => {
+      const item = object(node);
+      return item.ignored === false && object(item.role).value === 'StaticText' ? [String(object(item.name).value)] : [];
+    }) : [];
+    if (!accessibleText.some(value => value.includes("python3 - <<'PY'") && value.includes("한국어") && !value.includes("raise SystemExit"))
+      || !accessibleText.some(value => value.includes("출력 18") && !value.includes("출력 01"))) {
+      throw Error("실제 Electron 접근성 트리에 보이는 명령 앞부분과 출력 뒷부분이 없습니다.");
+    }
+    checks.push("Electron 접근성 트리에서 접힌 명령 앞부분과 출력 뒷부분 확인");
     await session.screenshot('gjc-card-collapsed');
     await session.evaluate(`document.querySelector(${JSON.stringify(gjcCard + " button")}).focus()`);
     const allCardsKey = { key: 'o', code: 'KeyO', modifiers: 2, windowsVirtualKeyCode: 79, nativeVirtualKeyCode: 79 };

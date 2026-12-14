@@ -53,34 +53,61 @@ function Highlight({ tokens }: { tokens: SyntaxToken[] }) {
     : <span className={`syntax-${token.kind}`} key={index}>{token.text}</span>);
 }
 
+/** 텍스트 노드에서 접힌 영역 경계 아래의 첫 문자 위치를 찾는다. */
+function previewBoundary(node: Text, boundary: number): number {
+  const range = document.createRange();
+  let start = 0;
+  let end = node.length;
+  while (start < end) {
+    const index = Math.floor((start + end) / 2);
+    range.setStart(node, index);
+    range.setEnd(node, index + 1);
+    const glyph = range.getBoundingClientRect();
+    if (glyph.top + glyph.height / 2 < boundary) start = index + 1;
+    else end = index;
+  }
+  return start;
+}
+
 function CommandPreview({ section, text }: { section: "command" | "output"; text: string }) {
   const content = useRef<HTMLPreElement>(null);
-  const [rows, setRows] = useState(0);
+  const [preview, setPreview] = useState<{ omitted: number; text: string } | null>(null);
   const output = section === "output";
   const limit = output ? 10 : 5;
 
   useLayoutEffect(() => {
     const pre = content.current;
-    if (!pre) return;
+    const viewport = pre?.parentElement;
+    if (!pre || !viewport) return;
     const measure = () => {
       const lineHeight = Number.parseFloat(getComputedStyle(pre).lineHeight);
-      setRows(Math.round(pre.getBoundingClientRect().height / lineHeight));
+      const rows = Math.round(pre.getBoundingClientRect().height / lineHeight);
+      const node = pre.firstChild;
+      if (!(node instanceof Text) || rows <= limit) {
+        setPreview(null);
+        return;
+      }
+      const clip = viewport.getBoundingClientRect();
+      const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
+      const visible = output ? text.slice(boundary) : text.slice(0, boundary);
+      const omitted = rows - limit;
+      setPreview(previous => previous?.omitted === omitted && previous.text === visible ? previous : { omitted, text: visible });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(pre);
     measure();
     return () => observer.disconnect();
-  }, [text]);
+  }, [limit, output, text]);
 
-  const omitted = rows > limit ? rows - limit : 0;
-  const note = omitted > 0 && <div className="command-preview-note">{output
-    ? `… 앞 ${omitted}행 생략 · 뒤 ${limit}행 표시`
-    : `… 명령 ${omitted}행 생략`}</div>;
+  const note = preview && <div className="command-preview-note">{output
+    ? `… 앞 ${preview.omitted}행 생략 · 뒤 ${limit}행 표시`
+    : `… 명령 ${preview.omitted}행 생략`}</div>;
   return <div className={`command-preview-section command-preview-${section}`} data-testid={`command-${section}-sample`}>
     {output && <div className="command-preview-label">출력</div>}
     {output && note}
     <div className="command-preview-window">
-      <pre ref={content} aria-hidden={omitted > 0 || undefined}>{text}</pre>
+      <pre ref={content} aria-hidden={preview ? true : undefined}>{text}</pre>
+      {preview && <span className="sr-only">{preview.text}</span>}
     </div>
     {!output && note}
   </div>;
