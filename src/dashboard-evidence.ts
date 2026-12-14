@@ -19,6 +19,11 @@ const unknown = (reason: string): DashboardApplicability => ({ status: "unassess
 const executableHashes = new Map<string, { identity: string; digest: string }>();
 interface DashboardObservations extends EvidenceObservations { missingArtifacts: Set<string> }
 
+/** Windows PATH의 bare host 명령은 확장자 없는 기록과 실제 `.exe`를 함께 대조한다. */
+export function dashboardExecutableCandidates(name: string, platform = process.platform): string[] {
+  return platform === "win32" && !path.extname(name) ? [name, `${name}.exe`] : [name];
+}
+
 /** 원장의 임의 절대 경로 대신 호스트가 설치한 알려진 실행 파일만 확인한다. 프로젝트 파일을 실행하지 않는다. */
 async function hostEnvironment(command: string, root: string, budget: { bytes: number }): Promise<ExecutionEnvironment> {
   const name = path.basename(command);
@@ -33,10 +38,13 @@ async function hostEnvironment(command: string, root: string, budget: { bytes: n
   }
   let target: string | undefined;
   for (const dir of dirs.slice(0, 128)) {
-    const candidate = path.join(dir, name);
-    const canonical = await fs.realpath(candidate).catch(() => null);
-    if (!canonical || canonical === root || canonical.startsWith(root + path.sep)) continue;
-    if (command === name || command === canonical) { target = canonical; break; }
+    for (const candidateName of dashboardExecutableCandidates(name)) {
+      const candidate = path.join(dir, candidateName);
+      const canonical = await fs.realpath(candidate).catch(() => null);
+      if (!canonical || canonical === root || canonical.startsWith(root + path.sep)) continue;
+      if (command === name || command === canonical) { target = canonical; break; }
+    }
+    if (target) break;
   }
   if (!target) throw Error("unsupported_executable");
   await fs.access(target, constants.X_OK);

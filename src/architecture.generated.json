@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "99361aa7e4b55b5d37d265d1deb466226b78298ef7466a7908ee27e150f297d3",
+  "digest"       : "610f17fe92bf5e43d52b27ec65110c9b358be1d35c5686056dd0ff95570a289a",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · build",
       "line"       : 1,
-      "lines"      : 81,
-      "digest"     : "2a70a196f601c5cdd69e337d6c653fc9f1a6378894b9287887c33198c9f1f1c7",
+      "lines"      : 84,
+      "digest"     : "045ef805a800e99c15ba0c31e92b2a9587f6b4474bb5ab7994a82112be11ab12",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 916,
-      "digest"     : "dc06114a9df273b230390732f6f7b3b0a83a9a8032443ae3139e28b6ae028991",
+      "lines"      : 930,
+      "digest"     : "81c388ede2fdb0dc3e4f9075938d90403db00b5cd383172773a78cc1962e2d23",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -609,8 +609,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard-evidence",
       "line"       : 1,
-      "lines"      : 178,
-      "digest"     : "c517eeb16bef0c5939cff53d5c7469d7e3a15be1f153a531b1bc705bddd77960",
+      "lines"      : 186,
+      "digest"     : "fd6a11f3f307c0d5a6439a44eb5a5793cba464c494936bad1b9c4bd95c25b797",
       "structureId": "arch.native.projects"
     },
     {
@@ -1053,7 +1053,7 @@
       "specifier": "./scripts/generate-architecture.ts",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import { generateArchitecture, writeArchitecture } from \"./scripts/generate-architecture.ts\";"
+      "statement": "import { architectureCanonicalTool, canonicalArchitectureJson, generateArchitecture, writeArchitecture } from \"./scripts/generate-architecture.ts\";"
     },
     {
       "id"       : "scripts/architecture-contract.ts:311",
@@ -4358,7 +4358,7 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 756,
+      "line"     : 770,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "779c25e8e17af53fab93ff6d941cc8468e614097daa135a29449a6bfee8fcba6",
+    "digest": "2070064b7a5e2a7951c3790387647c2ae514a953a6202410c60a55a3fcf688f5",
     "statecharts": {
       "models": [
         {
@@ -7829,7 +7829,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "9b9b8e1a24ea2142e7b4f1688a98516da7771c3c65eadccbcbbae0af17b034ea",
+      "sourceDigest": "2c175df79bb790345107bbdc9d5e7a65740a0b68f675e99f030ce3dc3c015dff",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7841,7 +7841,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "dc06114a9df273b230390732f6f7b3b0a83a9a8032443ae3139e28b6ae028991"
+          "digest": "81c388ede2fdb0dc3e4f9075938d90403db00b5cd383172773a78cc1962e2d23"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -8131,7 +8131,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "9b9b8e1a24ea2142e7b4f1688a98516da7771c3c65eadccbcbbae0af17b034ea",
+    "sourceDigest": "2c175df79bb790345107bbdc9d5e7a65740a0b68f675e99f030ce3dc3c015dff",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8143,7 +8143,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "dc06114a9df273b230390732f6f7b3b0a83a9a8032443ae3139e28b6ae028991"
+        "digest": "81c388ede2fdb0dc3e4f9075938d90403db00b5cd383172773a78cc1962e2d23"
       },
       {
         "file": "scripts/workflow/review.ts",

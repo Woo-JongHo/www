@@ -129,11 +129,25 @@ const OUTPUT_LIMIT = 65_536                                            ;
 function digest(value: string | Uint8Array) { return createHash("sha256").update(value).digest("hex"); }
 export async function resolveExecutionEnvironment(root: string, command: string, searchPath = process.env.PATH ?? ""): Promise<ExecutionEnvironment> {
   const windows = process.platform === "win32";
+  const provider = windows && /^(?:codex|claude)(?:\.(?:cmd|exe))?$/i.test(command)
+    ? path.win32.basename(command).replace(/\.(?:cmd|exe)$/i, "").toLowerCase()
+    : null;
   const explicit = path.isAbsolute(command) || command.includes("/") || (windows && command.includes("\\"));
   const bases = explicit
     ? [path.resolve(root, command)]
     : searchPath.split(path.delimiter).map((directory) => path.resolve(root, directory || ".", command));
-  const candidates = windows && !explicit && !path.extname(command) ? bases.map(base => base + ".exe") : bases;
+  const candidates = provider && !explicit
+    ? bases.flatMap(base => {
+      const module = path.win32.join(path.win32.dirname(base), "node_modules");
+      return [
+        `${base}.exe`,
+        path.win32.join(module, "@openai", "codex", "node_modules", "@openai", "codex-win32-x64", "vendor", "x86_64-pc-windows-msvc", "bin", "codex.exe"),
+        path.win32.join(module, "@openai", "codex", "vendor", "x86_64-pc-windows-msvc", "codex", "codex.exe"),
+        path.win32.join(module, "@anthropic-ai", "claude-code", "bin", "claude.exe"),
+        path.win32.join(module, "@anthropic-ai", "claude-code", "node_modules", "@anthropic-ai", "claude-code-win32-x64", "claude.exe"),
+      ].filter(candidate => provider === "codex" ? /codex\.exe$/i.test(candidate) : /claude\.exe$/i.test(candidate));
+    })
+    : windows && !explicit && !path.extname(command) ? bases.map(base => base + ".exe") : bases;
   let executable: ExecutionEnvironment["executable"] = null;
   for (const candidate of candidates) {
     try {
