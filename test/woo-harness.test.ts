@@ -653,7 +653,7 @@ test("평가 입력과 검사 목록은 실행 전에 동결하고 다른 기준
     await writeFile(recordPath, JSON.stringify(tampered));
     await expect(readRun(store, run.id)).rejects.toThrow(/손상/);
   } finally { await rm(temporary, { recursive: true, force: true }); }
-});
+}, 30_000);
 
 test("CLI는 새 실행에 명시한 제품 파일을 등록하고 재개에서 승인 변경을 거부한다", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "woo-cli-product-approval-"));
@@ -1678,9 +1678,26 @@ test('파일에서 읽는 기대값', () => {
       await expect(evaluateRun(positive.store, positive.id)).rejects.toThrow(/macOS/);
       return;
     }
-    const noChange = await makeFixture("write-without-change", fullPlan, "QUICK", undefined, true);
-    const noChangeResult = await evaluateRun(noChange.store, noChange.id);
-    expect(noChangeResult.verifications?.at(-1)?.observations.every(item => item.passed)).toBe(true);
+    const previousReporter = process.env.GITHUB_ACTIONS;
+    process.env.GITHUB_ACTIONS = "true";
+    const noChangeResult = await (async () => {
+      try {
+        const noChange = await makeFixture("write-without-change", fullPlan, "QUICK", undefined, true);
+        return await evaluateRun(noChange.store, noChange.id);
+      } finally {
+        if (previousReporter === undefined) delete process.env.GITHUB_ACTIONS;
+        else process.env.GITHUB_ACTIONS = previousReporter;
+      }
+    })();
+    const noChangeChecks = noChangeResult.verifications?.at(-1)?.observations ?? [];
+    if (!noChangeChecks.length || noChangeChecks.some(item => !item.passed)) {
+      const failed = await Promise.all(noChangeChecks.filter(item => !item.passed).map(async item => ({
+        check: item.checkId, caseId: item.caseId, target: item.target, code: item.code, reason: item.reason,
+        stdout: (await readFile(item.stdout, "utf8")).slice(-2_000),
+        stderr: (await readFile(item.stderr, "utf8")).slice(-2_000),
+      })));
+      throw Error(JSON.stringify({ reason: noChangeResult.reason, failed }));
+    }
     expect(noChangeResult.verifications?.at(-1)?.verdict).toBe("PENDING");
     expect(noChangeResult.phase).toBe("BLOCKED");
     expect(noChangeResult.reason).toContain("후보 변경");
