@@ -2,15 +2,19 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type {
-  AppEvent,
-  ApprovalState,
-  InterruptState,
-  RequestState,
-  RpcId,
-  TransportState,
-  TurnState,
+import {
+  isNativeAuthenticationFailure,
+  mergeRetainedEvents,
+  type AppEvent,
+  type ApprovalState,
+  type InterruptState,
+  type RequestState,
+  type RpcId,
+  type TransportState,
+  type TurnState,
 } from "./shared";
+
+import { createTestOutputReader, readTestOutput, type TestObservation } from "./test-observation";
 
 export const MAX_OUTPUT_CODE_UNITS = 32_768;
 
@@ -38,6 +42,9 @@ export type Block =
       streaming         : boolean                                          ;
       source            : "commentary" | "publicPlan" | "reasoningSummary" ;
       summaryTruncated? : boolean                                          ;
+      summaryItemId?    : string                                           ;
+      summaryText?      : string                                           ;
+      summaryFirstSeq?  : number                                           ;
     }
   | {
       kind      : "answer"      ;
@@ -46,6 +53,7 @@ export type Block =
       turnId    : string | null ;
       text      : string        ;
       streaming : boolean       ;
+      answerFirstSeq?: number;
     }
   | {
       kind            : "command"     ;
@@ -56,12 +64,15 @@ export type Block =
       cwd             : string | null ;
       output          : string        ;
       outputTruncated : boolean       ;
+      earlierOutputOmitted?: boolean;
       running         : boolean       ;
       status          : ItemStatus    ;
       exitCode        : number | null ;
       startedAt       : number | null ;
       endedAt         : number | null ;
       turnInterrupted?: boolean;
+      terminationConfirmed?: boolean;
+      testObservation?: TestObservation;
     }
   | {
       kind     : "files"       ;
@@ -99,6 +110,7 @@ export interface Projection {
   turnId           : string | null  ;
   transport        : TransportState ;
   turn             : TurnState      ;
+  authenticationFailed: boolean;
   interrupt        : InterruptState ;
   historyTruncated : boolean        ;
   protocolWarning: { at: string; message: string } | null;
@@ -167,6 +179,32 @@ function isSummary(value: unknown): value is string[] {
   return true;
 }
 
+const transcriptUpdateMethods = new Set([
+  "turn/userPrompt", "turn/startAccepted", "turn/startFailed", "turn/started", "turn/completed",
+  "turn/steerPending", "turn/steerAccepted", "turn/steerFailed", "turn/steerUncertain",
+  "item/commandExecution/outputDelta", "www/commandTerminationConfirmed",
+  "item/commandExecution/requestApproval", "item/fileChange/requestApproval",
+]);
+
+export function isTranscriptUpdate(event: AppEvent): boolean {
+  if (event.historical) return false;
+  if (transcriptUpdateMethods.has(event.method)) return true;
+
+  const params = object(event.params);
+  const item = object(params.item);
+  if (event.method === "item/started" || event.method === "item/completed") {
+    if (item.type === "reasoning") {
+      return item.phase !== "analysis" && params.phase !== "analysis"
+        && isSummary(item.summary) && item.summary.some(text => text.trim().length > 0);
+    }
+    return item.type === "userMessage" || item.type === "commandExecution" || item.type === "fileChange"
+      || publicMessageKind(event.method, item, params) !== null;
+  }
+  if (event.method === "item/reasoning/summaryTextDelta") return params.phase !== "analysis" && string(params.delta).length > 0;
+  return event.method.startsWith("item/") && event.method.endsWith("/delta")
+    && string(params.delta).length > 0 && publicMessageKind(event.method, item, params) !== null;
+}
+
 function itemStatus(item: Record<string, unknown>): ItemStatus {
   if (item.status === "declined") return "declined";
   const exitCode = item.exitCode;
@@ -177,26 +215,31 @@ function itemStatus(item: Record<string, unknown>): ItemStatus {
   return "unknown";
 }
 
-export function project(events: readonly AppEvent[]): Projection {
+export function project(events: readonly AppEvent[], retainedEvents: readonly AppEvent[] = []): Projection {
+  const ordered = mergeRetainedEvents(events, retainedEvents);
+  const testReaders = new Map<string, ReturnType<typeof createTestOutputReader>>();
   const blocks  : Block[]        = []             ;
   let threadId  : string | null  = null           ;
   let turnId    : string | null  = null           ;
   let transport : TransportState = "disconnected" ;
   let protocolWarning: Projection["protocolWarning"] = null;
   let turn      : TurnState      = "idle"         ;
+  let authenticationFailed = false;
   let interrupt : InterruptState = "idle"         ;
 
   const seen        = new Set<number>()                                                                            ;
   const terminalScopes = new Map<string, string>();
   const terminalTurns = new Map<string, TurnState>();
+  const liveTurnScopes = new Map<string, string>();
   const closedTurns = new Set<string>()                                                                            ;
-  const summaries   = new Map<string, { sections: Map<number, string>; completed: boolean; truncated: boolean }>() ;
+  const summaries   = new Map<string, { sections: Map<number, string>; completed: boolean; truncated: boolean; firstTextSeq: number | null }>() ;
   // fragment 소유권은 공개 Block 타입 대신 투영 내부에서 항목·섹션에 연결한다.
   const fragments = new Map<string, { owner: string; section: number }>();
   const messages = new Map<string, { source: "answer" | "commentary" | "publicPlan"; completed: boolean }>();
   const restoredItems = new Map<string, { scope: string; ids: Set<string>; suspended: boolean; resumed: boolean }>();
   const restoredTurnScopes = new Map<string, string>();
   const approvalScopes = new Map<string, { generation: unknown; process: unknown }>();
+  const fileApprovalPaths = new Map<string, string[]>();
   const removeFragments = (owner: string) => {
     for (let index = blocks.length - 1; index >= 0; index--) {
       const block = blocks[index]!;
@@ -216,7 +259,7 @@ export function project(events: readonly AppEvent[]): Projection {
     } else {
       const id = `fragment:${JSON.stringify([owner, seq])}`;
       blocks.push({ kind: "explanation", id, source, threadId: thread, turnId: turn, text, streaming,
-        ...(source === "reasoningSummary" ? { summaryTruncated: truncated } : {}) });
+        ...(source === "reasoningSummary" ? { summaryTruncated: truncated, summaryItemId: owner } : {}) });
       fragments.set(id, { owner, section });
     }
   };
@@ -228,7 +271,7 @@ export function project(events: readonly AppEvent[]): Projection {
     }
   };
 
-  for (const event of events) {
+  for (const event of ordered) {
     if (seen.has(event.seq)) continue;
     seen.add(event.seq);
     const params          = object(event.params)                                                      ;
@@ -239,11 +282,16 @@ export function project(events: readonly AppEvent[]): Projection {
     const blockId         = `${relatedThreadId ?? "unknown"}:${relatedTurnId ?? "unknown"}:${itemId}` ;
     const activeTurn      = relatedThreadId === threadId && relatedTurnId === turnId                  ;
     const scopeFields = object(event);
-    const scope = JSON.stringify([scopeFields.sessionId, scopeFields.workspaceKey, scopeFields.selectionEpoch, scopeFields.processEpoch, scopeFields.connectionGeneration]);
+    const identity = [scopeFields.sessionId, scopeFields.workspaceKey, scopeFields.selectionEpoch, scopeFields.processEpoch, scopeFields.connectionGeneration];
+    const scope = JSON.stringify(identity);
     const key = turnKey(relatedThreadId, relatedTurnId);
     // 복원 unknown의 소유권은 재개·종료·EOF 뒤 정산에도 유지한다.
     const restoredScope = restoredTurnScopes.get(key);
     if (restoredScope !== undefined && restoredScope !== scope) continue;
+    const liveScope = liveTurnScopes.get(key);
+    const foreignScope = liveScope !== undefined && liveScope !== scope;
+    if (foreignScope && (event.method === "turn/started" || event.method === "turn/completed"
+      || typeof params.turnId === "string" || typeof object(params.turn).id === "string")) continue;
     if (event.method === "turn/started" && !event.historical && (transport === "closed"
       || restoredItems.get(key)?.suspended && restoredItems.get(key)?.scope !== scope
       || closedTurns.has(key) && !terminalScopes.has(key) && !restoredItems.get(key)?.suspended)) continue;
@@ -327,7 +375,10 @@ export function project(events: readonly AppEvent[]): Projection {
         request.state = "failed";
         request.error = string(params.message) || "전송 결과 미확인";
       }
-      if (!turnId) turn = "failed";
+      if (!turnId) {
+        turn = "failed";
+        authenticationFailed = false;
+      }
     }
     if (event.method === "turn/started" && !activeTurn && turnId !== null) closeMessages(threadId, turnId);
     if (event.method === "turn/completed") {
@@ -355,6 +406,9 @@ export function project(events: readonly AppEvent[]): Projection {
     }
     if (event.method === "turn/started"                ) {
       terminalTurns.delete(key);
+      if (!event.historical && relatedThreadId && relatedTurnId && identity.some(value => value !== undefined && value !== null)) {
+        liveTurnScopes.set(key, scope);
+      }
       const restored = restoredItems.get(key);
       // 과거 unknown은 실행 증거가 아니다. 같은 선택의 실제 시작만 합성 종료를 해제한다.
       if (!event.historical && activeTurn && turn === "unknown" && typeof params.threadId === "string" && typeof object(params.turn).id === "string"
@@ -380,11 +434,15 @@ export function project(events: readonly AppEvent[]): Projection {
         threadId = relatedThreadId;
         turnId = relatedTurnId;
       }
-      const status = string(object(params.turn).status);
+      const completed = object(params.turn);
+      const status = string(completed.status);
       if (status === "completed") turn = "completed";
       else if (status === "interrupted") turn = "interrupted";
       else if (status === "failed") turn = "failed";
       else turn = "unknown";
+      authenticationFailed = status === "failed" && (event.historical
+        ? completed.authenticationFailed === true
+        : isNativeAuthenticationFailure(completed.error));
       if (interrupt !== "idle") {
         interrupt = status === "interrupted" ? "acknowledged" : "uncertain";
       }
@@ -422,7 +480,7 @@ export function project(events: readonly AppEvent[]): Projection {
     const summaryDelta    = event.method === "item/reasoning/summaryTextDelta"                                                  ;
     const summaryPart     = event.method === "item/reasoning/summaryPartAdded"                                                  ;
     const summarySnapshot = (event.method === "item/started" || event.method === "item/completed") && item.type === "reasoning" ;
-    if ((summaryDelta || summaryPart || summarySnapshot) && params.phase !== "analysis" && item.phase !== "analysis") {
+    if (!foreignScope && (summaryDelta || summaryPart || summarySnapshot) && params.phase !== "analysis" && item.phase !== "analysis") {
       // 공개 필드만 읽고 식별 metadata는 본문에 섞지 않는다.
       const explicitItemId = string(item.id) || string(params.itemId)                                               ;
       const explicitScope  = !!string(params.threadId) && !!string(params.turnId)                                   ;
@@ -434,7 +492,7 @@ export function project(events: readonly AppEvent[]): Projection {
       const validIndex = Number.isSafeInteger(index) && index >= 0 && index < MAX_OUTPUT_CODE_UNITS ;
       const snapshot   = isSummary(item.summary) ? item.summary : null                              ;
       if (explicitScope && explicitItemId && summarySnapshot && event.method === "item/completed" && snapshot === null) {
-        const state = prior ?? { sections: new Map<number, string>(), completed: false, truncated: false };
+        const state = prior ?? { sections: new Map<number, string>(), completed: false, truncated: false, firstTextSeq: null };
         state.completed = true;
         summaries.set(summaryId, state);
         for (const block of blocks) {
@@ -443,7 +501,7 @@ export function project(events: readonly AppEvent[]): Projection {
       }
       if (explicitScope && explicitItemId && ((summarySnapshot && snapshot !== null && (event.method === "item/completed" || (!closed && !prior?.completed))) ||
           (summaryDelta && validIndex && typeof params.delta === "string" && !closed && !prior?.completed))) {
-        const state = prior ?? { sections: new Map<number, string>(), completed: false, truncated: false };
+        const state = prior ?? { sections: new Map<number, string>(), completed: false, truncated: false, firstTextSeq: null };
         let acceptedDelta = "";
         if (summarySnapshot) {
           // 완료 snapshot은 빈 배열도 포함해 이전 공개 요약을 대체한다.
@@ -475,6 +533,7 @@ export function project(events: readonly AppEvent[]): Projection {
         if (summarySnapshot) {
           const text = [...state.sections.values()].join("\n\n");
           const owned = blocks.filter((block): block is Extract<Block, { kind: "explanation" }> => block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId);
+          if (text.trim()) state.firstTextSeq ??= event.seq;
           if (!text.trim()) removeFragments(summaryId);
           else if (!owned.length) appendFragment(summaryId, -1, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, text, !closed && !state.completed, state.truncated);
           else {
@@ -496,6 +555,7 @@ export function project(events: readonly AppEvent[]): Projection {
             }
           }
         } else {
+          if (acceptedDelta.trim()) state.firstTextSeq ??= event.seq;
           appendFragment(summaryId, index, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, acceptedDelta, true, state.truncated);
         }
         for (const block of blocks) {
@@ -508,7 +568,7 @@ export function project(events: readonly AppEvent[]): Projection {
     const isDelta = event.method.endsWith("/delta");
     const isCompleted = event.method === "item/completed";
     const isMessageStarted = event.method === "item/started" && (item.type === "agentMessage" || item.type === "publicPlan" || item.type === "plan");
-    if (messageKind && (isDelta || isCompleted || isMessageStarted)) {
+    if (!foreignScope && messageKind && (isDelta || isCompleted || isMessageStarted)) {
       const prior = messages.get(blockId);
       const closed = closedTurns.has(turnKey(relatedThreadId, relatedTurnId)) || transport === "closed" ||
         (turnId !== null && !activeTurn);
@@ -562,7 +622,7 @@ export function project(events: readonly AppEvent[]): Projection {
           const existing = block?.kind === "answer" ? block : undefined;
           const replacement: Block = { kind: "answer", id: blockId, threadId: relatedThreadId, turnId: relatedTurnId,
             text: isMessageStarted && existing ? existing.text : isDelta ? (existing?.text ?? "") + text : explicitText ? text : existing?.text ?? "",
-            streaming: !isCompleted };
+            streaming: !isCompleted, answerFirstSeq: existing?.answerFirstSeq ?? event.seq };
           if (existingIndex < 0) blocks.push(replacement);
           else blocks[existingIndex] = replacement;
         }
@@ -608,10 +668,25 @@ export function project(events: readonly AppEvent[]): Projection {
         if (command.running && event.method === "item/started") command.startedAt ??= observedTime(event);
       }
       if (event.method === "item/commandExecution/outputDelta") {
-        const limited = limitOutput(command.output + string(params.delta));
+        const delta = string(params.delta);
+        let testReader = testReaders.get(blockId);
+        if (!testReader) {
+          testReader = createTestOutputReader();
+          testReaders.set(blockId, testReader);
+        }
+        testReader.push(delta);
+        if (testReader.observation.recognized) command.testObservation = testReader.observation;
+        const limited = limitOutput(command.output + delta);
         command.output = limited.output;
         command.outputTruncated ||= limited.truncated;
       }
+    }
+    if (event.method === "www/commandTerminationConfirmed" && !event.historical && params.threadId && params.turnId && params.itemId) {
+      const command = blocks.find(
+        (block): block is Extract<Block, { kind: "command" }> =>
+          block.kind === "command" && block.id === blockId
+      );
+      if (command) command.terminationConfirmed = true;
     }
     if (event.method === "item/completed" && item.type === "commandExecution") {
       let command = blocks.find(
@@ -642,12 +717,18 @@ export function project(events: readonly AppEvent[]): Projection {
       command.running  = false                                                    ;
       command.exitCode = typeof item.exitCode === "number" ? item.exitCode : null ;
       command.status   = itemStatus(item)                                         ;
+      command.earlierOutputOmitted = event.retainedCommandOutputOmitted === true || undefined;
+      const streamedTests = testReaders.get(blockId)?.finish();
+      testReaders.delete(blockId);
       const aggregatedOutput = string(item.aggregatedOutput);
       if (typeof item.aggregatedOutput === "string") {
+        const observedTests = readTestOutput(aggregatedOutput);
+        if (observedTests.recognized) command.testObservation = observedTests;
         const limited = limitOutput(aggregatedOutput);
         command.output = limited.output;
         command.outputTruncated = limited.truncated;
       }
+      if (!command.testObservation && streamedTests?.recognized) command.testObservation = streamedTests;
     }
 
     if (event.method === "item/started" && item.type === "fileChange") {
@@ -670,7 +751,13 @@ export function project(events: readonly AppEvent[]): Projection {
         blocks.push(files);
       }
       const changes = fileChanges(item);
-      if (changes !== null) files.changes = changes;
+      if (changes !== null) {
+        files.changes = changes;
+        if (!event.historical) {
+          const fileKey = fileApprovalKey(scope, params, string(item.id));
+          if (fileKey !== null) fileApprovalPaths.set(fileKey, [...new Set(changes.map(change => change.path))]);
+        }
+      }
     }
     if (event.method === "item/completed" && item.type === "fileChange") {
       let files = blocks.find(
@@ -693,6 +780,8 @@ export function project(events: readonly AppEvent[]): Projection {
       process: "processEpoch" in event ? event.processEpoch : undefined,
     };
     if (event.kind === "request" && event.requestId !== undefined && !event.historical) {
+      const fileKey = event.method === "item/fileChange/requestApproval" ? fileApprovalKey(scope, params, string(params.itemId)) : null;
+      const targetPaths = fileKey === null ? undefined : fileApprovalPaths.get(fileKey);
       blocks.push({
         kind      : "approval"                                                                   ,
         id        : `approval-${typeof event.requestId}-${String(event.requestId)}-${event.seq}` ,
@@ -701,7 +790,7 @@ export function project(events: readonly AppEvent[]): Projection {
         threadId  : relatedThreadId                                                              ,
         turnId    : relatedTurnId                                                                ,
         method    : event.method                                                                 ,
-        summary   : approvalSummary(event.method, params)                                        ,
+        summary   : approvalSummary(event.method, params, targetPaths)                                        ,
         supported : event.supported === true                                                     ,
         state     : "open"                                                                       ,
         open      : event.supported === true && approvalToken !== null                                                     ,
@@ -733,6 +822,18 @@ export function project(events: readonly AppEvent[]): Projection {
     }
   }
 
+  // 개요는 표시 조각의 길이와 무관하게 같은 공개 요약 항목의 원래 섹션을 읽는다.
+  const latestFragments = new Map<string, Extract<Block, { kind: "explanation" }>>();
+  for (const block of blocks) {
+    if (block.kind === "explanation" && block.summaryItemId) latestFragments.set(block.summaryItemId, block);
+  }
+  for (const [id, block] of latestFragments) {
+    const summary = summaries.get(id);
+    if (summary) {
+      block.summaryText = [...summary.sections.values()].join("\n\n");
+      if (summary.firstTextSeq !== null) block.summaryFirstSeq = summary.firstTextSeq;
+    }
+  }
   const working          = turn === "starting" || turn === "running" ;
   const restored = events.find((event) => event.method === "conversation/restored" && event.historical);
   const historyTruncated = restored ? object(restored.params).complete !== true : events.length > 0 && events[0]!.seq > 1;
@@ -744,6 +845,7 @@ export function project(events: readonly AppEvent[]): Projection {
     turnId           ,
     transport        ,
     turn             ,
+    authenticationFailed: turn === "failed" && authenticationFailed,
     interrupt        ,
     historyTruncated ,
     protocolWarning,
@@ -764,9 +866,20 @@ function fileChanges(item: Record<string, unknown>): Extract<Block, { kind: "fil
   return changes;
 }
 
-function approvalSummary(method: string, params: Record<string, unknown>): string {
-  if (params.duplicateRequestId === true                ) return "중복된 승인 ID를 수신해 응답하지 않았습니다.";
+function fileApprovalKey(scope: string, params: Record<string, unknown>, itemId: string): string | null {
+  const threadId = string(params.threadId);
+  const turnId = string(params.turnId);
+  return threadId && turnId && itemId ? JSON.stringify([scope, threadId, turnId, itemId]) : null;
+}
+
+function approvalSummary(method: string, params: Record<string, unknown>, targetPaths?: string[]): string {
+  if (params.duplicateRequestId === true) return "중복된 승인 ID를 수신해 응답하지 않았습니다.";
   if (method === "item/commandExecution/requestApproval") return string(params.command) || string(params.reason) || "명령 실행 요청";
-  if (method === "item/fileChange/requestApproval"      ) return string(params.reason) || `파일 변경 요청: ${string(params.itemId)}`;
+  if (method === "item/fileChange/requestApproval") {
+    const target = targetPaths?.join(", ") || "대상 파일 미제공";
+    const reason = string(params.reason);
+    const label = `파일 변경 요청 · ${target}`;
+    return reason ? `${label}\n${reason}` : label;
+  }
   return `지원하지 않는 구조화 요청: ${method}`;
 }

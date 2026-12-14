@@ -15,7 +15,7 @@ import { assertReviewPolicy, classifyOpusFailure, loadReviewPolicy, runReview, s
 const root          = path.resolve(import.meta.dirname, "..") ;
 const sourceDigest  = "a".repeat(64)                          ;
 const criterionHash = "b".repeat(64)                          ;
-const policyInfo    = await loadReviewPolicy({ root })        ;
+const policyInfo    = await loadReviewPolicy({ root: path.join(root, "test/fixtures/workflow-review-v1") })        ;
 const policy        = policyInfo.policy                       ;
 
 function quota(code = "quota_exhausted") {
@@ -78,9 +78,12 @@ async function recordedReview(directory: string, responses: { code: number; stdo
 }
 
 test("정책 정본을 프로젝트 또는 배포 루트에서 읽고 내용 변경을 식별한다", async () => {
+  const current = await loadReviewPolicy({ root });
+  assert.deepEqual(selectReviewer({ policy: current.policy }), { provider: "openai", model: "gpt-6.1-terra", fallbackReason: null });
+  assert.equal(current.policy.fallback, null);
   assert.equal(policy.scope, "www-dev");
   assert.equal(policy.primary.model, "opus");
-  assert.equal(policy.fallback.model, "gpt-6.1-terra");
+  assert.equal(policy.fallback?.model, "gpt-6.1-terra");
   assert.match(policyInfo.hash, /^[a-f0-9]{64}$/);
   await temporary(async (directory) => {
     await fs.mkdir(path.join(directory, "agents/www"), { recursive: true });
@@ -104,7 +107,7 @@ test("정책의 모델·조건·읽기 전용·필수 규칙을 약화할 수 �
   ]) assert.throws(() => assertReviewPolicy(changed));
 });
 
-test("최초 검토는 Opus이며 명시 사용량 소진에만 Terra를 선택한다", () => {
+test("과거 정책은 Opus로 시작하며 입증된 사용량 소진에만 Terra를 선택한다", () => {
   assert.deepEqual(selectReviewer({ policy }), { provider: "anthropic", model: "opus", fallbackReason: null });
   const failure = quota();
   assert.ok(failure);
@@ -117,7 +120,7 @@ test("최초 검토는 Opus이며 명시 사용량 소진에만 Terra를 선택�
     { ...quota(), verified: false },
     { ...quota(), code: "rate_limit_error" },
     { ...quota(), receiptHash: "" },
-  ]) assert.throws(() => selectReviewer({ policy, opusFailure: failure }), /입증되지/);
+  ]) assert.throws(() => selectReviewer({ policy, opusFailure: failure }), /입증된 경우/);
 });
 
 test("인증 오류·일반 429·모델 출력의 소진 주장은 대체 근거가 아니다", () => {
@@ -132,6 +135,12 @@ test("인증 오류·일반 429·모델 출력의 소진 주장은 대체 근거
   const exhausted = classifyOpusFailure({ code: 1, stdout: JSON.stringify({ type: "result", is_error: true, result: "You've hit your Opus limit · resets 3:45pm" }) });
   assert.ok(exhausted?.kind === "quota_exhausted");
   assert.equal(exhausted.code, "claude_usage_window_exhausted");
+  const windowMessage = "You've hit your 5-hour limit · resets 12:40am (Asia/Seoul) · out of usage credits";
+  const receipt = (isError: boolean, result: string) => JSON.stringify({ type: "result", is_error: isError, result });
+  const windowFailure = classifyOpusFailure({ code: 1, stdout: receipt(true, windowMessage) });
+  assert.equal(windowFailure?.verified, true);
+  assert.equal(classifyOpusFailure({ code: 1, stdout: receipt(false, windowMessage) })?.verified, false);
+  assert.equal(classifyOpusFailure({ code: 1, stdout: receipt(true, windowMessage + " 확인 필요") })?.verified, false);
   assert.equal(classifyOpusFailure({ code: 1, stdout: JSON.stringify({ type: "result", is_error: true, result: "Server is temporarily limiting requests" }) })?.verified, false);
 });
 
@@ -484,7 +493,7 @@ test("인라인에서 생략한 공식 검증 문서가 검토 중 바뀌면 대
     await fs.writeFile(path.join(directory, "docs/work/INDEX.md"), "# 작업 목차\n");
     await fs.writeFile(path.join(directory, "src/sample.ts"), "export {};\n");
     await fs.mkdir(path.join(directory, "agents/www"), { recursive: true });
-    await fs.copyFile(path.join(root, "agents/www/review-policy.json"), path.join(directory, "agents/www/review-policy.json"));
+    await fs.copyFile(policyInfo.path, path.join(directory, "agents/www/review-policy.json"));
     const opened = await openWork({ repo: directory, role: "www-dev", direct: true, requestId: "review-document-drift",
       request: "공식 검증 문서를 읽기 전용으로 대조한다.", decision: { intent: "review", area: "Workflow", title: "검증 문서 현재성",
         criteria: [{ id: "AC-1", description: "문서 변경은 이전 검토를 만료시킨다.", required: true }] },
@@ -527,6 +536,88 @@ test("인라인에서 생략한 공식 검증 문서가 검토 중 바뀌면 대
         return { code: 0, stdout: "" };
       } });
     assert.equal(drift.execution.error, "source_changed");
+  });
+});
+
+test("기본 quota fallback은 전체 식별을 보존하고 512KiB 안의 선택 입력으로 실행한다", async () => {
+  await temporary(async (directory) => {
+    await fs.mkdir(path.join(directory, "src"));
+    await fs.writeFile(path.join(directory, "src/large.ts"), "x".repeat(512 * 1024 + 1));
+    await fs.writeFile(path.join(directory, "src/small.ts"), "export {};\n");
+    await fs.writeFile(path.join(directory, "src/asset.bin"), Buffer.from([0xff]));
+    await fs.mkdir(path.join(directory, "docs/work"), { recursive: true });
+    await fs.writeFile(path.join(directory, "docs/work/INDEX.md"), "# 작업 목차\n");
+    const work = (await openWork({ repo: directory, role: "www-dev", direct: true, requestId: "default-review-fixture",
+      request: "대체 입력이 현재 기준을 포함하는지 확인", decision: { intent: "verify", area: "Workflow", title: "기준 전달",
+        criteria: [{ id: "AC-1", description: "현재 기준 원문을 검토에 제공한다.", required: true }] }, inputs: ["src"], approval: {} })).record;
+    if (work.schemaVersion !== 2) throw new Error("현재 작업 fixture가 필요합니다.");
+    const source = await captureSource({ repo: directory, inputs: ["src"] });
+    const calls: string[] = [];
+    const inputs: Array<{
+      inputSnapshot: { inputs: string[] };
+      inputBundle: { path: string; content: string }[];
+      inputSelection: { omitted: { path: string }[]; limit: number };
+      criteriaSnapshot: { id: string; description: string }[];
+    }> = [];
+    const result = await runReview({ repo: directory, source, criteriaDigest: criteriaDigest(work), policyInfo, work,
+      run: async (invocation, { input }) => {
+        calls.push(invocation.command);
+        if (invocation.command === "claude") return { code: 1, stdout: JSON.stringify({ type: "result", is_error: true, error: { code: "quota_exhausted" } }) };
+        inputs.push(JSON.parse(input.trim().split("\n").at(-1)!));
+        return { code: 0, stdout: "" };
+      },
+    });
+    assert.deepEqual(calls, ["claude", "codex"]);
+    assert.equal(result.sourceDigest, source.digest);
+    const [selection] = inputs;
+    assert.ok(selection);
+    assert.deepEqual(selection.inputSnapshot.inputs, ["src/small.ts"]);
+    assert.deepEqual(selection.inputBundle, [{ path: "src/small.ts", content: "export {};\n" }]);
+    assert.ok(selection.inputSelection.omitted.some(file => file.path === "src/large.ts"));
+    assert.ok(selection.inputSelection.omitted.some(file => file.path === "src/asset.bin"));
+    assert.equal(selection.inputSelection.limit, 512 * 1024);
+    assert.equal(selection.criteriaSnapshot[0]?.description, "현재 기준 원문을 검토에 제공한다.");
+  });
+});
+
+test("문서 전용 권한의 기본 대체 검토에 집중 테스트와 좁은 구현 범위를 먼저 전달한다", async () => {
+  await temporary(async directory => {
+    const implementation = "scripts/workflow/artifacts.ts";
+    const focusedTest = "test/workflow-artifacts.test.ts";
+    const note = "docs/large-note.md";
+    const receipt = ".boxbox/earlier-receipt.json";
+    const files: [string, string][] = [
+      [implementation, `export const marker = true;\n${" ".repeat(16 * 1024)}`],
+      [focusedTest, `import "../scripts/workflow/artifacts.ts";\n${" ".repeat(16 * 1024)}`],
+      [note, "a".repeat(500 * 1024)],
+      [receipt, JSON.stringify({ earlier: "b".repeat(500 * 1024) })],
+      ["docs/work/INDEX.md", "# 작업 목차\n"],
+    ];
+    for (const [file, content] of files) {
+      await fs.mkdir(path.dirname(path.join(directory, file)), { recursive: true });
+      await fs.writeFile(path.join(directory, file), content);
+    }
+    const inputs = [".boxbox", note, "scripts", "scripts/workflow", "test", focusedTest];
+    const opened = await openWork({ repo: directory, role: "www-dev", direct: true, requestId: "documentation-only-review",
+      request: "기존 구현과 검사를 검토한다", decision: { intent: "verify", area: "Workflow", title: "기존 구현 대조",
+        criteria: [{ id: "AC-1", description: "기존 구현과 집중 테스트를 연결한다.", required: true }] },
+      inputs, approval: { implementation: true, writePaths: [note], mutationSurfaces: ["edit"] } });
+    const { record: work } = opened;
+    if (work.schemaVersion !== 2) throw new Error("현재 작업 fixture가 필요합니다.");
+    const source = await captureSource({ repo: directory, inputs });
+    let fallback: { inputBundle: { path: string }[]; inputSelection: { omitted: { path: string }[] } } | undefined;
+    const result = await runReview({ repo: directory, source, criteriaDigest: criteriaDigest(work), policyInfo, work,
+      run: async (invocation, { input }) => {
+        if (invocation.command === "claude") return { code: 1, stdout: JSON.stringify({ type: "result", is_error: true, error: { code: "quota_exhausted" } }) };
+        fallback = JSON.parse(input.trim().split("\n").at(-1)!);
+        return { code: 0, stdout: "" };
+      },
+    });
+    assert.equal(result.sourceDigest, source.digest);
+    assert.ok(fallback);
+    assert.deepEqual(fallback.inputBundle.map(entry => entry.path).sort(), [implementation, focusedTest]);
+    assert.ok(fallback.inputSelection.omitted.some(file => file.path === note));
+    assert.ok(fallback.inputSelection.omitted.some(file => file.path === receipt));
   });
 });
 
@@ -582,7 +673,7 @@ test("대체 실행을 끄면 검증된 Opus 소진도 Terra 호출 없이 원�
     assert.equal(JSON.parse(originalReceipt.toString("utf8")).stdout, response.stdout);
     assert.deepEqual(result.failure, classifyOpusFailure(JSON.parse(originalReceipt.toString("utf8"))));
     assert.equal(result.execution.receiptHash, createHash("sha256").update(originalReceipt).digest("hex"));
-    assert.deepEqual(await fs.readdir(path.dirname(path.join(directory, result.receiptPath))), ["opus.json", "result.json"]);
+    assert.deepEqual((await fs.readdir(path.dirname(path.join(directory, result.receiptPath)))).sort(), ["opus.json", "result.json"]);
   });
 });
 

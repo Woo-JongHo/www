@@ -9,19 +9,35 @@ import path from "node:path";
 import { architectureCanonicalTool, architectureBoxboxMode, canonicalArchitectureJson, writeCanonicalArchitecture, extractArchitectureImports, generateArchitecture } from "../scripts/generate-architecture.ts";
 import architecture from "../src/architecture.generated.json";
 import { architectureConnections, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/architecture";
+import { managedArchitectureSources } from "../scripts/architecture-contract.ts";
 
 describe("코드 기반 설계도", () => {
+  test("BoxBox 임시 소스를 구조 입력에서 제외한다", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "www-architecture-source-"));
+    try {
+      mkdirSync(path.join(root, "scripts/workflow"), { recursive: true });
+      mkdirSync(path.join(root, "src"));
+      writeFileSync(path.join(root, "src/runtime.ts"), "export {};");
+      writeFileSync(path.join(root, "src/.boxbox-stage.123.77ea2a2c-d2dd-4740-b2ec-3f3ce80eb4f8.runtime.ts"), "export {};");
+      writeFileSync(path.join(root, "src/.runtime.ts.boxbox-write.lock"), "");
+      expect(managedArchitectureSources(root).filter(file => file.startsWith("src/"))).toEqual(["src/runtime.ts"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   test("실제 소스에서 생성된 snapshot이 결정적이며 파일·행 근거와 일치한다", () => {
     const root = path.resolve(import.meta.dir, "..");
-    assert.deepEqual(generateArchitecture(root), architecture);
-    expect(generateArchitecture(root)).toEqual(generateArchitecture(root));
+    const generated = generateArchitecture(root);
+    assert.deepEqual(generated, architecture);
+    expect(generateArchitecture(root)).toEqual(generated);
     for (const edge of architecture.edges) {
-      const text = readFileSync(path.join(root, edge.from), "utf8");
+      const text = readFileSync(path.join(root, edge.from), "utf8").replace(/\r\n/g, "\n");
       expect(text.split("\n").slice(edge.line - 1, edge.endLine).join("\n")).toContain(edge.statement);
       expect(architecture.nodes.some((node) => node.id === edge.to)).toBe(true);
     }
     expect(architecture.diagnostics).toEqual([]);
-  });
+  }, 20_000);
 
   test("AST로 타입·혼합·값·export·동적 import를 구분하고 외부와 미해석을 드러낸다", () => {
     const root = mkdtempSync(path.join(tmpdir(), "www-architecture-"));

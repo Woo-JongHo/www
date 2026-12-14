@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import type { AppEvent, ResourceGap, ResourceObservationInput, TransportState } from "./shared";
+import { mergeRetainedEvents, type AppEvent, type ResourceGap, type ResourceObservationInput, type TransportState } from "./shared";
 import { identifyWwwArtifact, referencedWwwArtifacts, type WwwArtifact } from "./www-activity";
 
 export type ActivityStatus = "pending" | "running" | "completed" | "failed" | "blocked" | "interrupted" | "unknown";
@@ -171,6 +171,12 @@ function mergeLimit(limits: LimitBucket[], value: unknown, key: string): void {
   if (previous) Object.assign(previous, bucket);
   else limits.push(bucket);
 }
+export function mergeAccountLimits(limits: LimitBucket[], value: unknown): void {
+  const data = record(value);
+  mergeLimit(limits, data.rateLimits, "codex");
+  for (const [key, bucket] of Object.entries(record(data.rateLimitsByLimitId))) mergeLimit(limits, bucket, key);
+}
+
 function entry(entries: ActivityEntry[], id: string, kind: ActivityEntry["kind"], label: string, at: string): ActivityEntry {
   const previous = entries.find((item) => item.id === id);
   if (previous) return previous;
@@ -212,6 +218,18 @@ function nativeItemOutcome(item: Record<string, unknown>, complete: boolean): Ac
   }
   if (item.success === false || item.error) outcome = "failed";
   return outcome;
+}
+
+export function countFailedMcpCalls(turnEvents: readonly AppEvent[]): number {
+  const outcomes = new Map<string, ActivityStatus>();
+  for (const event of turnEvents) {
+    if (event.method !== "item/completed") continue;
+    const item = record(record(event.params).item);
+    const id = text(item.id);
+    if (item.type !== "mcpToolCall" || !id || !metadataName(item.server) || !metadataName(item.tool)) continue;
+    outcomes.set(id, nativeItemOutcome(item, true));
+  }
+  return [...outcomes.values()].filter(outcome => outcome === "failed").length;
 }
 
 function nativeDocumentReads(item: Record<string, unknown>, workspacePath?: string): { path: string; artifact: WwwArtifact | null }[] {
@@ -336,7 +354,7 @@ export function normalizeNativeResources(event: AppEvent, workspacePath: string,
 }
 
 /** 서버 사건만 투영하며 reasoning 텍스트와 도구 출력 본문은 보관하지 않는다. */
-export function projectNativeActivity(events: readonly AppEvent[], selectedThreadId?: string | null, workspacePath?: string): NativeActivityProjection {
+export function projectNativeActivity(events: readonly AppEvent[], selectedThreadId?: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = []): NativeActivityProjection {
   const sorted = [...events].sort((left, right) => left.seq - right.seq).slice(-2_000);
 
   const restored = sorted.find((event) => event.method === "conversation/restored" && event.historical);
@@ -359,10 +377,11 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
   const hookStartedAt = new Map<ActivityEntry, number | null>();
   const suspendedTurns = new Map<ActivityTurn, string>();
   const definitiveCompletions = new Map<ActivityTurn, Set<string>>();
-  const restoredScopes = new Map<string, string>();
+  const turnScopes = new Map<string, string>();
   const eventScope = (event: AppEvent): string => {
     const fields = record(event);
-    return JSON.stringify([fields.connectionGeneration ?? null, fields.processEpoch ?? null, fields.sessionId ?? null, fields.workspaceKey ?? null, fields.selectionEpoch ?? null]);
+    const identity = [fields.connectionGeneration, fields.processEpoch, fields.sessionId, fields.workspaceKey, fields.selectionEpoch];
+    return identity.some(field => field != null) ? JSON.stringify(identity) : "";
   };
   const progressScopes = new Map<ActivityEntry, string>();
 
@@ -414,7 +433,7 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     return turn;
   }
 
-  for (const event of sorted) {
+  for (const event of mergeRetainedEvents(sorted, retainedEvents)) {
     if (seen.has(event.seq)) continue;
     seen.add(event.seq);
     updatedAt = event.at;
@@ -429,14 +448,16 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     }
     if (threadId && turnId) {
       const owner = JSON.stringify([threadId, turnId]);
-      if (event.historical && !restoredScopes.has(owner)) restoredScopes.set(owner, eventScope(event));
-      const scope = restoredScopes.get(owner);
-      if (scope !== undefined && scope !== eventScope(event)) continue;
+      const scope = eventScope(event);
+      const turnScope = turnScopes.get(owner);
+      if (turnScope !== undefined && turnScope !== scope) continue;
+      if (turnScope === undefined && (event.historical || (event.method === "turn/started" && scope))) {
+        turnScopes.set(owner, scope);
+      }
     }
     if (threadId) activeThread = threadId;
     if (event.method === "account/rateLimits/updated" || event.method === "account/rateLimits/read") {
-      mergeLimit(limits, data.rateLimits, "codex");
-      for (const [key, value] of Object.entries(record(data.rateLimitsByLimitId))) mergeLimit(limits, value, key);
+      mergeAccountLimits(limits, data);
       continue;
     }
     if (event.method === "thread/configured" && threadId) {

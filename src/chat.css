@@ -1,4 +1,19 @@
 /* Ovis의 대화·입력 상태 구조를 WWW 3열 작업 공간에 맞춰 표현한다. */
+@font-face {
+  font-family:"WWW Pretendard";
+  src:url("./fonts/pretendard.woff2") format("woff2");
+  font-style:normal;
+  font-weight:45 920;
+  font-display:swap;
+}
+@font-face {
+  font-family:"WWW Noto Serif KR";
+  src:url("./fonts/noto-serif-kr.woff2") format("woff2");
+  font-style:normal;
+  font-weight:200 900;
+  font-display:swap;
+}
+:root{font-family:"WWW Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
 .sidebar,.stage,.pane,.panel,.native-activity-panel{overscroll-behavior:contain}
 .transcript,.chat-conversation-list,.pbody,.na-scroll,.chat-code pre{overscroll-behavior:contain}
@@ -30,6 +45,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .chat-markdown>:first-child{margin-top:0}
 .chat-markdown>:last-child{margin-bottom:0}
 .chat-markdown p{margin:0 0 12px;white-space:pre-wrap}
+.chat-markdown :is(p,li,blockquote){font-family:"WWW Noto Serif KR",Georgia,serif}
 .chat-markdown :is(h1,h2,h3,h4){line-height:1.45;margin:22px 0 10px;font-weight:600;color:var(--text)}
 .chat-markdown h1{font-size:22px}
 .chat-markdown h2{font-size:18px}
@@ -126,7 +142,8 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .command-heading{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:5px 10px;border:0;background:transparent;color:inherit;font:inherit;text-align:start}
 .command-caret{color:var(--muted)}
 .command-state{flex:none;white-space:nowrap}
-.command-summary{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--accent)}
+.command-summary{display:none}
+.command-duration{margin-inline-start:auto;color:var(--muted);text-align:end}
 .command-details{padding:2px 10px 10px}
 .command-state{font-family:system-ui,sans-serif;color:var(--chat-state-running)}
 .command-card.item-completed .command-state{color:var(--ok)}
@@ -189,7 +206,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 @media(max-width:999px){.session-surface .work:not([hidden])~:is(.panel,.native-activity-panel):not([hidden]){position:absolute;top:44px;bottom:28px}}
 
 /* WWW Mint 의미 토큰: Ovis 기본 대화 표면과 상태 색을 같은 체계로 맞춘다. */
-:root{--bg:#0c0e0d;--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9}
+:root{--bg:#0c0e0d;--sidebar:var(--bg);--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9}
 .chat-message .user{background:var(--raised);color:var(--text)}
 .chat-message .explanation{border-color:var(--info);color:var(--text)}
 .chat-message .prov,.chat-message .files{color:var(--chat-steel)}
@@ -307,6 +324,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 [data-chat-theme="terminal-basic"] {
   color-scheme: light;
   --bg:#f5f4f0;
+  --sidebar:var(--bg);
+  --terminal-background:var(--bg);
+  --terminal-header:var(--surface);
+  --terminal-command:var(--raised);
+  --terminal-text:var(--text);
+  --send-text:#fff;
   --surface:#fffefd;
   --raised:#e9e8e3;
   --row:#e3e2dc;
@@ -352,3 +375,302 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .turn-process-items{display:grid;gap:8px;min-width:0;margin-top:6px}
 .turn-process-preview{margin:4px 8px 0;color:var(--text);overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .turn-process details[open]+.turn-process-preview{display:none}
+[data-chat-theme="www-mint"],
+.session-surface:has(> .work[data-chat-theme="www-mint"]:not([hidden])) {
+--bg:#0c0e0d;--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9
+}
+
+/* 승인된 대화 작업 화면의 색상과 구획 */
+:root {
+  color-scheme: dark;
+  --bg: #141518;
+  --sidebar: #191a1e;
+  --surface: #1d1e22;
+  --raised: #222328;
+  --row: #2a292e;
+  --border: #303136;
+  --text: #f2eeeb;
+  --muted: #aaa5a1;
+  --accent: #ffad87;
+  --warn: #edbf8d;
+  --ok: #9bc4ae;
+  --error: #ff9e9e;
+  --workbench-left: 192px;
+  --workbench-right: clamp(280px, 24vw, 344px);
+  --terminal-background: #111215;
+  --terminal-header: #1c1e22;
+  --terminal-command: #17171d;
+  --terminal-text: #e7ded7;
+  --send-text: #291a15;
+}
+
+.workbench-mark {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  place-items: center;
+  flex: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #291a15;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.session-surface > .home-sidebar,
+.session-surface > .target-sidebar,
+.session-surface:has(> .work[data-chat-theme]:not([hidden])) > .target-sidebar {
+  background: var(--sidebar);
+}
+
+.session-surface > .target-sidebar {
+  grid-template-rows: 45px 32px min-content minmax(0, 1fr) auto auto;
+}
+
+.home-sidebar .home-list-actions {
+  order: 4;
+  margin-top: auto;
+}
+
+.home-sidebar .home-scope-note { order: 5; }
+
+.home-sidebar :is(.home-project-row .grow, .home-www) {
+  display: flex;
+  min-height: 31px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 7px;
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+}
+
+.home-sidebar :is(.home-project-row .grow, .home-www):hover {
+  background: var(--row);
+}
+
+.home-sidebar .home-project-heading strong {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.target-sidebar .sec {
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+}
+
+.target-sidebar .sec [data-testid="view-page-nav"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.workbench-project .srow {
+  min-height: 30px;
+  margin: 6px 8px 1px;
+  padding-inline: 8px;
+  color: var(--text);
+  background: transparent;
+}
+
+.workbench-project .srow svg,
+.home-sidebar :is(.home-project-row .grow, .home-www) svg {
+  color: var(--muted);
+  flex: none;
+}
+
+.target-sidebar .chat-conversations {
+  min-height: 0;
+  margin-top: 8px;
+  padding: 0 9px 0 16px;
+  gap: 6px;
+}
+
+.chat-conversations .chat-conversation-list { gap: 2px; }
+
+.chat-conversation-list > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: center;
+  min-height: 29px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.chat-conversation-list > button:hover,
+.chat-conversation-list > button.is-current {
+  background: var(--row);
+  border-color: transparent;
+}
+
+.chat-conversation-list > button.is-current::before {
+  position: absolute;
+  inset: 6px auto 6px 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  content: "";
+}
+
+.chat-conversation-list > button :is(.conversation-preview, time) {
+  display: none;
+}
+
+.target-sidebar .workspace-nav {
+  position: relative;
+  gap: 2px;
+  margin: 0 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+
+.target-sidebar .workspace-nav button {
+  min-height: 27px;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+.target-sidebar .workspace-nav .nav-hint { display: none; }
+
+.session-surface:has(> .workbench-start) {
+  grid-template-columns: var(--workbench-left) minmax(0, 1fr) 0;
+}
+
+.workbench-start {
+  min-width: 0;
+  grid-column: 2 / -1;
+  grid-row: 1;
+  background: var(--bg);
+}
+
+.workbench-start > header {
+  border-bottom: 1px solid var(--border);
+  padding: 18px 30px 16px;
+}
+
+.workbench-start > header > span,
+.workbench-chat-title > .path {
+  color: var(--muted);
+  font: 11px/1.45 var(--chat-font-mono);
+}
+
+.workbench-start h1,
+.workbench-chat-title h1 {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -.04em;
+}
+
+.workbench-start > p {
+  margin: 18px 30px;
+  color: var(--muted);
+}
+
+.work:has(.workbench-chat-heading) .pane {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.work .pane > .workbench-chat-heading {
+  min-width: 0;
+  min-height: 68px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 28px;
+  background: var(--bg);
+}
+
+.workbench-chat-title { min-width: 0; }
+.workbench-chat-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.work .transcript { padding-inline: 28px; }
+
+.work .transcript .agent {
+  background: transparent;
+  border-inline: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+.work .chat-message { font-size: 16px; line-height: 1.78; }
+
+.work .command-card {
+  background: var(--terminal-background);
+  border-color: #39383f;
+  border-radius: 7px;
+}
+
+.work .command-heading {
+  background: var(--terminal-header);
+  border-bottom: 1px solid var(--border);
+}
+
+.work .cmdline {
+  background: var(--terminal-command);
+  color: var(--terminal-text);
+}
+
+.command-preview-section {
+  margin: 0 10px 6px;
+  min-width: 0;
+  --command-preview-rows: 5;
+}
+
+.command-preview-output {
+  --command-preview-rows: 10;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+
+.command-preview-window {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  max-block-size: calc(var(--command-preview-rows) * 1lh);
+  background: var(--terminal-command, var(--bg));
+  padding-inline: 6px;
+}
+
+.command-preview-output .command-preview-window { justify-content: flex-end; }
+
+.command-card .command-preview-window pre {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.command-preview-label { color: var(--text); }
+.command-preview-note { color: var(--muted); }
+.command-retention { margin: 4px 10px 6px; }
+
+.work .compose [data-testid="send-button"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--send-text);
+  font-weight: 700;
+}
+
+@media (min-width: 1000px) {
+  .session-surface:has(> .work:not([hidden])) {
+    grid-template-columns: var(--workbench-left) minmax(0, 1fr) var(--workbench-right);
+  }
+
+  .session-surface:has(> .work:not([hidden])):not(:has(:is(.panel,.native-activity-panel):not([hidden]))) {
+    grid-template-columns: var(--workbench-left) minmax(0, 1fr) 0;
+  }
+}
+
+@media (max-width: 1099px) {
+  .work .pane > .workbench-chat-heading,
+  .work .transcript { padding-inline: 18px; }
+  .work .chat-message { font-size: 15px; }
+}

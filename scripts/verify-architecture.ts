@@ -5,6 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { writeArchitecture } from "./generate-architecture.ts";
+import { openWork, verifyWork } from "./workflow/work.ts";
+import { finishWorkReport } from "./workflow/report-lifecycle.ts";
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 
 type Data = Record<string, unknown>;
 function isObject(value: unknown): value is Data { return value !== null && typeof value === "object" && !Array.isArray(value); }
@@ -18,6 +21,33 @@ const checks : string[]            = []                                         
 const pause                        = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) ;
 let child    : ChildProcess | null = null                                                                    ;
 let socket   : WebSocket | null    = null                                                                    ;
+
+async function prepareStaleWork(workspace: string): Promise<string> {
+  await fs.mkdir(path.join(workspace, "docs/work"), { recursive: true });
+  await fs.mkdir(path.join(workspace, "agents/www"), { recursive: true });
+  await fs.copyFile(path.join(root, "agents/www/review-policy.json"), path.join(workspace, "agents/www/review-policy.json"));
+  await fs.writeFile(path.join(workspace, "docs/work/INDEX.md"), "# 작업 목차\n");
+  const input = path.join(workspace, "source.txt");
+  await fs.writeFile(input, "검증 대상 원문\n");
+  const command = process.execPath ;
+  const args    = ["--version"]    ;
+  const { record } = await openWork({
+    repo: workspace, role: "www-dev", direct: true, requestId: "architecture-stale-work",
+    request: "상태도에서 오래된 검증과 보고서를 읽는지 확인한다.",
+    decision: { intent: "verify", area: "Home", title: "상태도 오래된 검증", criteria: [{ id: "EVIDENCE", description: "현재 기술 입력을 검사한다." }] },
+    inputs: ["source.txt"], approval: { verifierCommands: [JSON.stringify([command, ...args])] },
+  });
+  const workId  = record.id                                                                                ;
+  const attempt = await verifyWork({ repo: workspace, workId, command, args, criterionIds: ["EVIDENCE"] }) ;
+  if (attempt.result !== "passed") throw Error("오래된 근거를 만들기 위한 기준 검증 실패");
+  await finishWorkReport({ repo: workspace, workId, narrative: {
+    summary: "변경 전 입력을 확인한 시험 보고서다.",
+    before: "원본 입력이다.", after: "검증을 실행했다.", changes: [], decisions: [],
+    limitations: ["상태도 동작을 확인하기 위한 시험 데이터다."], next: [],
+  } });
+  await fs.writeFile(input, "검증 뒤 교체한 원문\n");
+  return workId;
+}
 
 async function freePort(): Promise<number> {
   const server = createServer();
@@ -43,15 +73,18 @@ try {
       AND id=(SELECT snapshot_id FROM node_map_current WHERE project_id='fta-origin')`).run(localFta);
     if (changed.changes !== 1) throw Error("프로필 검증용 FTA 지도를 준비할 수 없습니다.");
   } finally { ftaProfile.close(); }
-  const port = await freePort()   ;
-  const env  = { ...process.env } ;
+  const workspace   = path.join(directory, "workspace") ;
+  const staleWorkId = await prepareStaleWork(workspace) ;
+  await seedProbeProjects(root, profile, [workspace]);
+  const port        = await freePort()                  ;
+  const env         = { ...process.env }                ;
   for (const key of ["ELECTRON_RUN_AS_NODE", "WWW_PROBE_ACTIVITY", "WWW_PROBE_REPORTS", "WWW_PROBE_NATIVE_REPORTS", "WWW_PROBE_DEVELOPMENT_WORK_ID"]) delete env[key];
   const binary = process.platform === "darwin" ? path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron") : path.join(root, "node_modules/electron/dist", process.platform === "win32" ? "electron.exe" : "electron") ;
   const output = await fs.open(path.join(directory, "electron.log"), "w")                                                                                                                                                                       ;
   try {
     child = spawn(binary, [root, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], {
       cwd: root, stdio: ["ignore", output.fd, output.fd],
-      env: { ...env, WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: root, WWW_CODEX_BIN: path.join(root, "test/fixtures/sessions-app-server.ts"), WWW_SESSION_FIXTURE_DIR: directory },
+      env: { ...env, WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: workspace, WWW_CODEX_BIN: path.join(root, "test/fixtures/sessions-app-server.ts"), WWW_SESSION_FIXTURE_DIR: directory },
     });
     let spawnError: Error | null = null;
     child.once("error", (error) => { spawnError = error; });
@@ -106,7 +139,12 @@ try {
         if (await evaluate(`Boolean(${expression})`)) { checks.push(label); return; }
         await pause(40);
       }
-      throw Error(`화면 조건 실패: ${label}`);
+      const state = await evaluate(`({
+        view: [...document.querySelectorAll(".dashboard-shell")].map(node=>({test:node.dataset.testid,hidden:node.hidden})),
+        projects:[...document.querySelectorAll(".home-project-entry")].map(node=>({name:node.textContent,test:node.dataset.testid,disabled:node.disabled})),
+        alert:document.querySelector('[role="alert"]')?.textContent
+      })`);
+      throw Error(`화면 조건 실패: ${label} / ${JSON.stringify(state)}`);
     };
     const click = async (selector: string) => {
       const point = object(await evaluate(`(() => { const node=document.querySelector(${JSON.stringify(selector)}); if(!node) throw Error('클릭 대상 없음'); node.scrollIntoView({block:'center',inline:'center'}); const r=node.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()`));
@@ -144,12 +182,16 @@ try {
       if (typeof result.data !== "string") throw Error("화면 캡처 데이터가 없습니다.");
       await fs.writeFile(path.join(directory, `${name}.png`), Buffer.from(result.data, "base64"));
     };
-    await assert("(()=>{const b=document.querySelector('[data-testid=open-current-workspace]');return document.querySelector('[data-testid=view-page]') && b && !b.disabled && b.getBoundingClientRect().width>0})()", "전체 보기와 현재 프로젝트 활성 버튼 준비");
+    await assert("document.querySelector('[data-testid=global-dashboard-nav]')", "초기 프로젝트 목록 준비");
+    await evaluate("document.querySelector('[data-testid=global-dashboard-nav]').click()");
+    await assert("(()=>{const b=document.querySelector('[data-testid=open-current-workspace]');return document.querySelector('[data-testid=view-page]:not([hidden])') && b && !b.disabled && b.getBoundingClientRect().width>0})()", "전체 보기와 현재 프로젝트 활성 버튼 준비");
     const homeEntry = await evaluate("(async()=>{const b=document.querySelector('[data-testid=open-current-workspace]');return {label:b.textContent,disabled:b.disabled,rect:b.getBoundingClientRect().toJSON(),workspace:await window.www.workspace()}})()");
     await fs.writeFile(path.join(directory, "home-entry.json"), JSON.stringify(homeEntry, null, 2));
-    await click('[data-testid="open-current-workspace"]');
-    await assert("document.querySelector('[data-testid=target-dashboard]')", "현재 프로젝트 대시보드 진입");
-    await click('[data-testid="ecosystem-nav"]');
+    await evaluate("document.querySelector('[data-testid=open-current-workspace]').click()");
+    await assert("document.querySelector('[data-testid=dashboard-nav]')?.getBoundingClientRect().width>0", "현재 프로젝트 화면 메뉴 준비");
+    await evaluate("document.querySelector('[data-testid=dashboard-nav]').click()");
+    await assert("document.querySelector('[data-testid=target-dashboard]:not([hidden])')", "현재 프로젝트 대시보드 진입");
+    await evaluate("document.querySelector('[data-testid=ecosystem-nav]').click()");
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     const rootId       = snapshot.structure.rootId                                                                                        ;
     const rootChildren = snapshot.structure.nodes.filter((entry) => entry.parent === rootId).map((entry) => entry.id).sort()              ;
@@ -356,9 +398,9 @@ try {
     await capture('statechart-completion-guards');
     await click('.workflow-counterexamples details summary');
     await assert("document.querySelector('.workflow-counterexamples details')?.open===true && document.querySelector('.workflow-counterexamples details')?.textContent.includes('거부 규칙')", '반례 사건 순서와 실제 검사 선언 펼치기');
-    await evaluate("(()=>{const n=document.querySelector('[aria-label=\"상태도의 작업 UUID\"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(n,'work-4573f7d4-62eb-4e72-9985-62994c1b30a8');n.dispatchEvent(new Event('input',{bubbles:true}));})()");
+    await evaluate(`(()=>{const n=document.querySelector('[aria-label="상태도의 작업 UUID"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(n,${JSON.stringify(staleWorkId)});n.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     await click('[data-testid="workflow-evidence-read"]');
-    await assert("['stale','unverified','failed'].includes(document.querySelector('[data-testid=workflow-evidence-status]')?.dataset.status)", '실제 선택 프로젝트 작업의 미충족·오래된 근거를 완료 허용과 구별');
+    await assert("document.querySelector('[data-testid=workflow-evidence-status]')?.dataset.status==='stale'", '선택 프로젝트 작업의 오래된 실제 검증을 완료 허용과 구별');
     await click('[data-testid="workflow-report-read"]');
     await assert("document.querySelector('[data-testid=workflow-report-frame]')?.getAttribute('sandbox')==='' && document.querySelector('[data-testid=workflow-report-status]')?.dataset.status==='stale'", '같은 UUID의 실제 보고서와 오래된 적용성을 sandbox에서 읽기');
     await capture('statechart-stale-work-evidence');

@@ -7,10 +7,13 @@ import { createServer } from "node:net";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { generateArchitecture } from "./generate-architecture.ts";
 import { openWork } from "./workflow/work.ts";
 
 const chat007 = process.argv.includes("--chat007-monitor");
 const uiOnly = process.argv.slice(2).includes("--ui-only");
+const liveSidebarJudgment = process.argv.includes("--sidebar-judgment-live");
+const sidebarJudgment = liveSidebarJudgment || process.argv.includes("--sidebar-judgment");
 const liveObservability = process.argv.includes("--observability-live");
 const livePlan = process.argv.includes("--plan-document-live");
 const planProbe = livePlan || process.argv.includes("--plan-document");
@@ -56,8 +59,23 @@ async function run(name: string, command: string, args: string[], env: NodeJS.Pr
   }
 }
 
-/** 현재 dist의 추가 관측 시나리오다. 빌드는 부모의 통합 검증이 소유한다. */
+/** 사이드바 인수 검사는 빌드부터 실행하며 나머지 관측은 부모가 준비한 dist를 사용한다. */
 async function verifyObservability(): Promise<void> {
+  const renderer = path.join(root, "dist/renderer.js");
+  const rendererDigest = async () => createHash("sha256").update(await fs.readFile(renderer)).digest("hex");
+  const verificationBuild = ["run", "build", "--", "--verification"];
+  const build = sidebarJudgment ? await (async () => {
+    const architectureDigest = generateArchitecture(root).digest;
+    await run("build", "npm", verificationBuild);
+    const bundle = await fs.readFile(renderer);
+    if (!bundle.includes(architectureDigest)) throw new Error("현재 코드 구조도가 화면 검증 번들에 없습니다.");
+    return {
+      command: ["npm", ...verificationBuild],
+      architectureDigest,
+      rendererSha256: createHash("sha256").update(bundle).digest("hex"),
+      info: JSON.parse(await fs.readFile(path.join(root, "dist/build-info.json"), "utf8")),
+    };
+  })() : null;
   const server = createServer();
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -112,7 +130,7 @@ async function verifyObservability(): Promise<void> {
   }
   const planSha = planProbe ? createHash("sha256").update(await fs.readFile(path.join(workspace, planPath))).digest("hex") : "";
   const workflowOptions = { repo: workspace, role: "www-dev", direct: true, execute: true, request, decision: { intent: "verify", workId }, verifier };
-  const usesLiveModel = liveObservability || livePlan || liveHarness;
+  const usesLiveModel = liveObservability || livePlan || liveHarness || liveSidebarJudgment;
   const env: NodeJS.ProcessEnv = { ...process.env, WWW_NATIVE_PROBE: "1", WWW_PROBE_PATH: path.join(directory, "disabled.json"), WWW_PROBE_WORKSPACE: workspace, WWW_CODEX_BIN: usesLiveModel ? process.env.WWW_CODEX_BIN || "codex" : path.join(root, "test/fixtures/activity-app-server.ts"), WWW_STAGE_PROBE: "1", WWW_CHAT007_PROBE: chat007 ? "1" : "0", WWW_STAGE_WORK_ID: workId, WWW_PROBE_NATIVE_REPORTS: "0", WWW_PLAN_PROBE_SHA256: planSha,
     ...(harnessProbe && !liveHarness ? { WWW_HARNESS_PROBE_ENTRY: workflowEntry, WWW_HARNESS_PROBE_OPTIONS: JSON.stringify(workflowOptions) } : {}),
   };
@@ -144,8 +162,13 @@ async function verifyObservability(): Promise<void> {
     const wait = async (expression: string, label: string) => { for (let attempt = 0; attempt < (usesLiveModel ? 1_800 : 300); attempt++) { if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw new Error(`${label}: ${String(await evaluate("document.body.innerText"))}`); };
     const click = async (selector: string) => { await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!(e instanceof HTMLElement)||e.closest('[hidden]')||e.disabled)throw Error('클릭 불가');e.click()})()`); };
     const screenshot = async (name: string) => { const result = await command("Page.captureScreenshot", { format: "png" }); if (!object(result) || typeof result.data !== "string") throw new Error("화면 캡처 실패"); await fs.writeFile(path.join(directory, name), Buffer.from(result.data, "base64")); };
-    await wait("(()=>{const e=document.querySelector('[data-testid=\"open-current-workspace\"]');return document.querySelector('.dashboard-captured') && e instanceof HTMLButtonElement && !e.disabled && !e.closest('[hidden]') && e.getBoundingClientRect().width>0})()", "WWW 보드 수집·프로젝트 진입 버튼 활성 준비");
-    await click('[data-testid="open-current-workspace"]');
+    if (sidebarJudgment) {
+      await wait("document.querySelector('[data-testid=\"global-dashboard-nav\"]')", "전체 대시보드 메뉴 준비");
+      await click('[data-testid="global-dashboard-nav"]');
+    }
+    const openProject = sidebarJudgment ? '[data-testid="open-current-workspace"], [data-testid="open-www"]' : '[data-testid="open-current-workspace"]';
+    await wait(`(()=>{const e=document.querySelector(${JSON.stringify(openProject)});return ${sidebarJudgment ? "true" : "document.querySelector('.dashboard-captured')"} && e instanceof HTMLButtonElement && !e.disabled && !e.closest('[hidden]') && e.getBoundingClientRect().width>0})()`, "WWW 프로젝트 진입 버튼 활성 준비");
+    await click(openProject);
     await wait("document.querySelector('[data-testid=\"chat-nav\"]')", "대화 메뉴 준비");
     await click('[data-testid="chat-nav"]');
     const first: unknown = await evaluate("window.www.listSessions().then(s=>s[0]?.id)");
@@ -161,10 +184,51 @@ async function verifyObservability(): Promise<void> {
     const prompt = liveHarness ? `현재 독립 검증 공간의 아래 읽기 전용 명령 한 번을 승인합니다. 먼저 www_development_stage에 workId ${workId}, phase verify, status running, attemptId harness-sample을 전달하세요. 응답의 실행 ID를 다음 공식 명령의 eventId 값에 넣어 정확히 한 번 실행하세요. ${JSON.stringify(nodeBinary)} ${JSON.stringify(workflowEntry)} '${JSON.stringify({...workflowOptions,eventId:"여기에-발급-ID"})}' 이어 www_observe_harness에 동일 workId와 phase verify, attemptId harness-sample을 전달한 뒤 종료하세요. 다른 파일이나 명령은 실행하지 마세요.`
       : harnessProbe ? "실제 하네스 영수증 검증 유지"
       : livePlan ? `/plan ${observabilityWorkId}\n파일 쓰기나 다른 도구 없이 www_link_plan을 한 번 호출하세요. 확인할 SHA-256은 ${planSha}입니다.`
-      : planProbe ? `/plan ${workId}\n계획 문서 연결 유지` : liveObservability ? livePrompt : "단계 관측 유지";
-    await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(surface + ' [data-testid="prompt-input"]')});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,${JSON.stringify(prompt)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
-    await wait(`!document.querySelector(${JSON.stringify(surface + ' [data-testid="send-button"]')})?.disabled`, "입력 수용");
-    await click(surface + ' [data-testid="send-button"]');
+      : planProbe ? `/plan ${workId}\n계획 문서 연결 유지` : liveObservability ? livePrompt
+      : liveSidebarJudgment ? "도구 실행이나 파일 변경 없이 답해 주세요. A는 진행 중인 거래의 데이터 손실, B는 기존 보고서의 오탈자입니다. 어느 쪽을 먼저 확인할지, 판단 근거, 다음 행동을 짧게 정리하세요. 사용자에게 공개할 판단 요약만 제공해 주세요."
+      : sidebarJudgment ? "사이드바 판단 표시 검증" : "단계 관측 유지";
+    const prior = liveSidebarJudgment ? await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(surface + ' [data-thread-id]')})).find(row=>row.textContent.includes('A는 진행 중인 거래의 데이터 손실, B는 기존 보고서의 오탈자입니다.'))?.dataset.threadId`) : null;
+    if (typeof prior === "string" && prior) {
+      await click(surface + ' [data-thread-id=' + JSON.stringify(prior) + ']');
+      checks.push("앞서 완료한 실제 대화 다시 열기");
+    } else {
+      await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(surface + ' [data-testid="prompt-input"]')});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,${JSON.stringify(prompt)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await wait(`!document.querySelector(${JSON.stringify(surface + ' [data-testid="send-button"]')})?.disabled`, "입력 수용");
+      await click(surface + ' [data-testid="send-button"]');
+    }
+    if (sidebarJudgment) {
+      const sidebar = surface + ' [data-testid="resource-sidebar"]';
+      const content = `document.querySelector(${JSON.stringify(sidebar)})`;
+      const judgment = `${content}?.querySelector('[data-testid="agent-judgment"]')`;
+      if (liveSidebarJudgment) {
+        await wait(`${judgment} && (${judgment}.dataset.source === 'answer' || ${judgment}.dataset.source === 'reasoningSummary') && ${judgment}.textContent.includes('손실')`, "실제 Native 모델의 공개 답변 또는 판단 요약을 사이드바에 표시");
+        await wait(`window.www.listSessions().then(s=>!s.find(x=>x.id===${JSON.stringify(first)})?.busy)`, "실제 사용자 요청 완료");
+      } else {
+        await wait(`${judgment}?.textContent.includes('원인을 확인해 표시 경계부터 수정합니다.')`, "오른쪽 사이드바의 공개 판단 요약 표시");
+        await wait(`${content}?.querySelector('[data-testid="agent-progress"]')?.textContent.includes('현재 수정 범위를 확인했습니다.') && ${content}?.querySelector('[data-testid="agent-next-step"]')?.textContent.includes('재시작 확인')`, "실제 개요에 현재 작업과 명시된 다음 항목 표시");
+        await wait("!document.body.innerText.includes('PRIVATE_REASONING_DO_NOT_RENDER')", "비공개 원문 미표시");
+      }
+      await evaluate(`${content}?.querySelector('[data-testid="agent-judgment"]')?.scrollIntoView({block:'end'})`);
+      await screenshot("sidebar-judgment.png");
+      const source = await evaluate(`${judgment}.dataset.source`);
+      await command("Emulation.setDeviceMetricsOverride", { width: 880, height: 860, deviceScaleFactor: 1, mobile: false });
+      await click(surface + ' [data-testid="monitoring-nav"]');
+      const narrow = surface + ' [data-testid="monitoring-overview"] [data-testid="agent-judgment"]';
+      await wait(`document.querySelector(${JSON.stringify(narrow)})?.getBoundingClientRect().width > 0`, "좁은 화면의 모니터링 개요에서 공개 판단 읽기");
+      await screenshot("sidebar-judgment-narrow.png");
+      await command("Emulation.clearDeviceMetricsOverride");
+      await click(surface + ' [data-testid="monitoring-return-chat"]');
+      await click('[aria-label="새 대화 탭 추가"]');
+      const second = await evaluate(`window.www.listSessions().then(s=>s.find(x=>x.id!==${JSON.stringify(first)})?.id)`);
+      if (typeof second !== "string") throw new Error("두 번째 대화 탭이 없습니다.");
+      const other = `[data-session-id="${second}"]`;
+      await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid="resource-sidebar"]')}) && !document.querySelector(${JSON.stringify(other + ' [data-testid="agent-judgment"]')})`, "새 탭은 이전 판단 요약을 표시하지 않음");
+      if (build?.rendererSha256 !== await rendererDigest()) throw new Error("화면 검사 중 렌더러 빌드가 변경됐습니다.");
+      const summary = { result: "passed", mode: liveSidebarJudgment ? "sidebar-judgment-live" : "sidebar-judgment", source, checks, build, evidence: path.relative(root, directory) };
+      await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+      console.log(JSON.stringify(summary));
+      return;
+    }
     const method = harnessProbe ? "www/harnessObserved" : planProbe ? "www/planLinked" : "www/developmentStage";
     await wait(`window.www.workspace(${JSON.stringify(first)}).then(s=>window.www.events(s)).then(e=>e.some(x=>x.method===${JSON.stringify(method)}))`, "실제 main 관측 사건 수신");
     await click(surface + ' [data-testid="monitoring-nav"]');
@@ -400,7 +464,7 @@ async function verifyObservability(): Promise<void> {
   }
 }
 
-if (chat007 || process.argv.includes("--observability") || liveObservability || planProbe || harnessProbe) {
+if (sidebarJudgment || chat007 || process.argv.includes("--observability") || liveObservability || planProbe || harnessProbe) {
   try { await verifyObservability(); } catch (error) { await fs.writeFile(path.join(directory, "failure.txt"), String(error)); console.error(`${String(error)}\n증거: ${directory}`); process.exitCode = 1; }
   process.exit(process.exitCode ?? 0);
 }
@@ -409,7 +473,7 @@ try {
   if (process.platform === "win32") throw new Error("이 합성 fixture의 직접 실행은 Windows 실기에서 지원·검증하지 않았습니다.");
   if (uiOnly) {
     await run("focused", "bun", ["test", "test/activity-sidebar.test.ts", "test/native-activity.test.ts", "test/projection.test.ts", "--timeout", "30000"]);
-    await run("build", "npm", ["run", "build"]);
+    await run("build", "npm", ["run", "build", "--", "--verification"]);
   } else {
     await run("repository", "npm", ["run", "check"]);
   }

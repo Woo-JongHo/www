@@ -11,6 +11,7 @@ import test from "node:test";
 import { assessRepositoryCheck, captureRepositoryState, checkRepository } from "../scripts/workflow/consistency.ts";
 import { captureSource, criteriaDigest, evaluateEvidence, renderAttempt, verify } from "../scripts/workflow/evidence.ts";
 import { openWork, readWork, verifyWork } from "../scripts/workflow/work.ts";
+import { dashboardApplicability } from "../src/dashboard-evidence.ts";
 
 const exec = promisify(execFile);
 type CriterionFixture = { id: string; description: string; required: boolean; result: string; evidence: { path: string }[]; requirementRefs?: string[] };
@@ -122,6 +123,41 @@ test("실제 Node 검증 성공과 실패를 구분하고 원문 출력을 보�
   assert.equal(output.output.stdout.retainedBytes, 65_536);
   assert.doesNotMatch(JSON.stringify(output), /a-private-value|another-private-value/);
   assert.match(renderAttempt(output), new RegExp(`id="${output.id}"`));
+});
+
+test("제한된 대시보드 관찰은 선언 환경을 순회하지 않고 확인한 source stale은 보존한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  await writeFile(path.join(repo, "declared.env"), "처음 선언 환경");
+  const declaredRecord = {
+    schemaVersion: 2,
+    ...record(),
+    workflow: {
+      inputs: ["src", "check.ts"],
+      authorization: { verifierCommands: [JSON.stringify([process.execPath, "check.ts"])] },
+      verificationScopes: [{ argv: [process.execPath, "check.ts"], criterionIds: ["AC-1"], inputs: ["src", "check.ts"], environment: { tools: [process.execPath], environmentPaths: ["declared.env"] } }],
+    },
+  };
+  const attempt = await verify({ repo, record: declaredRecord, inputs: ["src", "check.ts"], command: process.execPath, args: ["check.ts"], criterionIds: ["AC-1"] });
+  assert.equal(attempt.result, "passed");
+  const observations = {
+    environment: async () => attempt.environment,
+    source: async (inputs: string[]) => (await captureSource({ repo, inputs })).digest,
+    artifacts: async () => [],
+    observedEnvironment: async () => { throw new Error("대시보드는 선언 환경을 읽지 않습니다."); },
+  };
+  assert.equal((await evaluateEvidence({ repo, record: declaredRecord, attempt })).usable, true);
+  const limited = await evaluateEvidence({ repo, record: declaredRecord, attempt, observations });
+  assert.deepEqual(limited, { usable: false, reasons: ["declared_environment_unavailable"] });
+  const dashboardObservations = { ...observations, missingArtifacts: new Set<string>() };
+  const dashboardRecord = { ...declaredRecord, workflow: { ...declaredRecord.workflow, verifications: [attempt] } };
+  assert.deepEqual((await dashboardApplicability(repo, dashboardRecord, dashboardObservations)).get("AC-1"), {
+    status: "unassessed", reasons: ["선언 환경은 화면 읽기 범위 밖"],
+  });
+  await writeFile(path.join(repo, "src", "value.ts"), "export const value = 2;\n");
+  const stale = await evaluateEvidence({ repo, record: declaredRecord, attempt, observations });
+  assert.ok(stale.reasons.includes("declared_environment_unavailable"));
+  assert.ok(stale.reasons.includes("source_changed"));
+  assert.equal((await dashboardApplicability(repo, dashboardRecord, dashboardObservations)).get("AC-1")?.status, "stale");
 });
 
 test("같은 HEAD와 dirty 상태에서도 내용 변경을 감지하고 무관한 문서는 허용한다", async (t) => {

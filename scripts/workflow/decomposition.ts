@@ -44,7 +44,7 @@ const OWNERSHIP_ENTRY_LIMIT = 10_000;
 interface OwnershipScan { root: string; entries: number; cases: Map<string, boolean>; files: Map<string, Set<string>> }
 interface OwnershipIdentity { canonical: string; inodes: Set<string> }
 function inside(root: string, target: string): boolean { return target === root || target.startsWith(`${root}${path.sep}`); }
-function inode(stat: { dev: number; ino: number }): string { return `${stat.dev}:${stat.ino}`; }
+function inode(stat: { dev: bigint; ino: bigint }): string { return `${stat.dev}:${stat.ino}`; }
 /** 읽기 전용 조사도 무제한 디렉터리나 소유 트리를 조용히 생략하지 않는다. */
 async function directoryNames(directory: string): Promise<string[]> {
   const names: string[] = [];
@@ -61,7 +61,7 @@ async function identity(scan: OwnershipScan, file: string): Promise<OwnershipIde
   const suffix: string[] = [];
   while (true) {
     let stat;
-    try { stat = await fs.lstat(cursor); }
+    try { stat = await fs.lstat(cursor, { bigint: true }); }
     catch (error) {
       if (!object(error) || error.code !== "ENOENT") throw error;
       const parent = path.dirname(cursor);
@@ -92,8 +92,8 @@ async function caseInsensitiveDirectory(directory: string, cache: Map<string, bo
     // 두 이름이 각각 열거되면 inode가 같아도 독립된 하드링크 항목이다.
     if (entries.includes(alternate)) insensitive = false;
     else {
-      const first = await fs.lstat(path.join(directory, sample));
-      try { insensitive = inode(first) === inode(await fs.lstat(path.join(directory, alternate))); }
+      const first = await fs.lstat(path.join(directory, sample), { bigint: true });
+      try { insensitive = inode(first) === inode(await fs.lstat(path.join(directory, alternate), { bigint: true })); }
       catch (error) {
         if (!object(error) || error.code !== "ENOENT") throw error;
         insensitive = false;
@@ -101,7 +101,7 @@ async function caseInsensitiveDirectory(directory: string, cache: Map<string, bo
     }
   } else {
     const parent = path.dirname(directory);
-    const [currentStat, parentStat] = await Promise.all([fs.lstat(directory), fs.lstat(parent)]);
+    const [currentStat, parentStat] = await Promise.all([fs.lstat(directory, { bigint: true }), fs.lstat(parent, { bigint: true })]);
     if (parent === directory || currentStat.dev !== parentStat.dev) throw new Error("분업 소유 경로의 대소문자 조회 의미를 읽기만으로 확인할 수 없습니다.");
     insensitive = await caseInsensitiveDirectory(parent, cache);
   }
@@ -119,13 +119,13 @@ async function ownedFiles(scan: OwnershipScan, target: string): Promise<Set<stri
     if (current === undefined) throw new Error("분업 소유 경로 조사 상태가 유효하지 않습니다.");
     if (++scan.entries > OWNERSHIP_ENTRY_LIMIT) throw new Error("분업 소유 파일 조사 한도를 초과했습니다.");
     await validateWritePaths(scan.root, [path.relative(scan.root, current).split(path.sep).join("/")]);
-    const stat = await fs.lstat(current);
+    const stat = await fs.lstat(current, { bigint: true });
     if (stat.isSymbolicLink()) throw new Error("분업 소유 경로 심볼릭 링크는 허용되지 않습니다.");
     if (!inside(scan.root, await fs.realpath(current))) throw new Error("분업 소유 경로가 저장소 밖을 가리킵니다.");
     if (stat.isFile()) found.add(inode(stat));
     else if (stat.isDirectory()) {
       for (const name of await directoryNames(current)) pending.push(path.join(current, name));
-      const after = await fs.lstat(current);
+      const after = await fs.lstat(current, { bigint: true });
       if (!after.isDirectory() || inode(after) !== inode(stat) || after.mtimeMs !== stat.mtimeMs || after.ctimeMs !== stat.ctimeMs) throw new Error("분업 소유 디렉터리가 조사 중 변경됐습니다.");
     } else throw new Error("분업 소유 경로의 특수 파일은 지원하지 않습니다.");
   }

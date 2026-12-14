@@ -99,7 +99,7 @@ describe("실제 Markdown/GFM 메시지 렌더러", () => {
 
 
 describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
-  const selection = { workspaceKey: "repo", selectionEpoch: 2, processEpoch: "process" };
+  const selection = { sessionId: "session", workspaceKey: "repo", selectionEpoch: 2, processEpoch: "process" };
   const event = (seq: number, method: string, params: unknown = { threadId: "thread" }, generation = 2): ScopedAppEvent => ({ ...selection, seq, method, params, at: "2026-11-15", kind: "notification", connectionGeneration: generation });
   const history = () => [
     { ...event(10, "transport/status", { state: "connected", connectionGeneration: 2 }), historical: true },
@@ -257,6 +257,7 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       const sendGeneration = { current: 0 };
       const transcriptState = { current: { events: [], reconnect: null } };
       const liveConnection = { current: 1 };
+      const followTail = { current: true };
       const setEvents = () => {};
       const setActivityState = () => {};
       const setPrompt = value => { state.prompt = typeof value === "function" ? value(state.prompt) : value; };

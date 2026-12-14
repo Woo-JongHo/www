@@ -11,8 +11,8 @@ import { validateRequirementRefs, validateWorkRecord, parseWorkRecord } from "./
 import { findWorkRecord, resolveInside, validateWritePaths, workOutputColumns } from "./preflight.ts";
 import { serializeWorkRecord } from "./work-json.ts";
 import { hashRequest, normalizeApproval } from "./route.ts";
-import { captureSource, criteriaDigest, evaluateEvidence, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
-import { loadReviewPolicy, validateReview, durableJson } from "./review.ts";
+import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
+import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from "./review.ts";
 import { withWorkLock, inspectWorkLock, recoverWorkLock, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
 import type { WorkExecutionHost } from "./lock.ts";
 import { checkRepository, assessRepositoryCheck } from "./consistency.ts";
@@ -380,6 +380,7 @@ export async function continueWork(options: ContinueWorkOptions) {
     workflow.requestHash = requestHash;
     workflow.authorization = authorization;
     workflow.inputs = after.inputs;
+    delete workflow.verificationScopes;
     workflow.nextAction = "build";
     record.status = "in_progress";
     record.blockedReason = null;
@@ -392,6 +393,18 @@ export async function setDecompositionPlan({ repo = process.cwd(), workId, plan 
     const validated = await validateWorkDecomposition(repo, record, plan);
     if (JSON.stringify(validated) === JSON.stringify(record.workflow.decomposition)) return;
     record.workflow.decomposition = validated;
+    if (record.workflow.currentTaskId && !validated.units.some(unit => unit.taskId === record.workflow.currentTaskId)) record.workflow.currentTaskId = null;
+  });
+}
+
+/** 현재 단위는 계획의 첫 미완료 항목으로 추정하지 않고, 명시 action으로만 바꾼다. */
+export async function setCurrentTask({ repo = process.cwd(), workId, taskId }: WorkOptions & { taskId: unknown }) {
+  return mutateWork(repo, workId, record => {
+    if (taskId !== null && (typeof taskId !== "string" || !taskId.trim())) throw new Error("현재 작업 taskId 또는 null이 필요합니다.");
+    const units = record.workflow.decomposition?.units;
+    if (!units) throw new Error("현재 작업을 선택하려면 먼저 분업 계획이 필요합니다.");
+    if (taskId !== null && !units.some(unit => unit.taskId === taskId)) throw new Error("현재 작업은 분업 계획의 taskId여야 합니다.");
+    record.workflow.currentTaskId = taskId;
   });
 }
 
@@ -415,22 +428,33 @@ export async function advanceWork({ repo = process.cwd(), workId, intent, writes
   });
 }
 
-export async function setVerificationInputs({ repo = process.cwd(), workId, inputs }: WorkOptions & { inputs: string[] }) {
+export async function setVerificationInputs({ repo = process.cwd(), workId, inputs, verificationScopes }: WorkOptions & { inputs: string[]; verificationScopes?: unknown }) {
   if (!Array.isArray(inputs) || !inputs.length) throw new Error("검증 입력 경로가 필요합니다.");
   return mutateWork(repo, workId, async (record) => {
     const selected = verificationInputs(inputs, record.criteria);
     await captureSource({ repo, inputs: selected });
+    const previousInputs = record.workflow.inputs;
+    const activeScopes = record.workflow.verificationScopes ?? [];
+    const previousScopes = record.workflow.verificationScopes?.filter(scope =>
+      record.workflow.authorization.verifierCommands.includes(JSON.stringify(scope.argv)));
     record.workflow.inputs = selected;
-    for (const criterion of record.criteria) criterion.result = "unverified";
+    const scopes = normalizeVerificationScopes(record, verificationScopes === undefined ? previousScopes ?? [] : verificationScopes);
+    if (JSON.stringify(previousInputs) === JSON.stringify(selected) && JSON.stringify(activeScopes) === JSON.stringify(scopes)) return;
+    if (scopes.length) record.workflow.verificationScopes = scopes;
+    else delete record.workflow.verificationScopes;
+    const current = await assessVerificationCriteria(repo, record, record.criteria);
+    const usable = new Set(current.filter(item => item.usable).map(item => item.id));
+    for (const criterion of record.criteria) criterion.result = usable.has(criterion.id) ? "passed" : "unverified";
     record.status              = "verifying" ;
     record.blockedReason       = null        ;
-    record.workflow.nextAction = "verify"    ;
+    record.workflow.nextAction = await requiredEvidenceAction(repo, record,
+      current.filter(item => record.criteria.some(criterion => criterion.id === item.id && criterion.required)), "review");
   });
 }
 
 interface ReuseRecordGuard { context: string; useId: string }
 function verificationContext(record: CurrentWorkRecord) {
-  return hash(JSON.stringify({ requestHash: record.workflow.requestHash, authorization: record.workflow.authorization, inputs: record.workflow.inputs, criteria: criteriaDigest(record), verifications: record.workflow.verifications }));
+  return hash(JSON.stringify({ requestHash: record.workflow.requestHash, authorization: record.workflow.authorization, inputs: record.workflow.inputs, verificationScopes: record.workflow.verificationScopes, criteria: criteriaDigest(record), verifications: record.workflow.verifications }));
 }
 
 type VerifyOptions = WorkOptions & { command: string; args?: string[]; criterionIds: string[]; artifactPaths?: string[]; reuseSession?: VerificationSession };
@@ -446,7 +470,8 @@ async function executeVerification({ repo = process.cwd(), workId, command, args
   timingEvent({ event: "bound", workId: work.record.id, requestHash: work.record.workflow.requestHash });
   const started = performance.now();
   if (!reuseSession) timingEvent({ event: "dispatch_reason", reason: "explicit_verifier" });
-  const options = { repo, record: work.record, inputs: work.record.workflow.inputs, command, args, criterionIds, artifactPaths };
+  const inputs = verificationSourceInputs(work.record, command, args, criterionIds);
+  const options = { repo, record: work.record, inputs, command, args, criterionIds, artifactPaths };
   let execution = reuseSession ? await verifyInSession(reuseSession, options) : null;
   if (reuseSession && execution?.reuse.action === "reused" && work.record.workflow.continuations?.length &&
     !currentVerifications(work.record.workflow.verifications, work.record.workflow.continuations?.at(-1)).some(item => item.id === execution?.attempt.id)) {
@@ -464,7 +489,7 @@ async function executeVerification({ repo = process.cwd(), workId, command, args
     if (!reuseSession || !(error instanceof Error) || !error.message.startsWith('reuse_record_changed')) throw error;
     const fresh = await readWork({ repo, workId });
     if (fresh.record.schemaVersion !== 2 || !fresh.record.workflow.authorization.verifierCommands.includes(signature)) throw new Error('command_authorization_changed: 재사용 거부 후 명령 권한이 철회되었습니다.');
-    execution = await verifyInSession(reuseSession, { ...options, record: fresh.record, inputs: fresh.record.workflow.inputs }, true);
+    execution = await verifyInSession(reuseSession, { ...options, record: fresh.record, inputs: verificationSourceInputs(fresh.record, command, args, criterionIds) }, true);
     execution.reuse.reasons.push('record_changed_before_reuse');
     attempt = execution.attempt;
     timingEvent({ event: "attempt", attemptId: attempt.id });
@@ -534,12 +559,11 @@ async function appendVerification(repo: string, workId: string, attempt: Verific
   }, reuseGuard ? mutate => withVerificationReuse(reuseGuard.useId, repo, attempt, mutate) : undefined);
 }
 
-/** 완료 판정과 다음 행동이 같은 필수 기준의 최신 실제 검증을 평가한다. */
-async function assessRequiredCriteria(repo: string, record: CurrentWorkRecord) {
+async function assessVerificationCriteria(repo: string, record: CurrentWorkRecord, selected: CurrentWorkRecord["criteria"]) {
   const criteria = [];
   const evaluated = new Map<string, Awaited<ReturnType<typeof evaluateEvidence>>>();
   const verifications = currentVerifications(record.workflow.verifications, record.workflow.continuations?.at(-1));
-  for (const criterion of record.criteria.filter(item => item.required)) {
+  for (const criterion of selected) {
     const latest = latestVerificationGroup(verifications.filter(item => item.criterionIds.includes(criterion.id)));
     const evaluations = await Promise.all(latest.map(async attempt => {
       const evaluation = evaluated.get(attempt.id) ?? await evaluateEvidence({ repo, record, attempt });
@@ -550,6 +574,11 @@ async function assessRequiredCriteria(repo: string, record: CurrentWorkRecord) {
     criteria.push({ id: criterion.id, usable: reasons.length === 0, reasons });
   }
   return criteria;
+}
+
+/** 완료 판정과 다음 행동이 같은 필수 기준의 최신 실제 검증을 평가한다. */
+async function assessRequiredCriteria(repo: string, record: CurrentWorkRecord) {
+  return assessVerificationCriteria(repo, record, record.criteria.filter(item => item.required));
 }
 
 function isCurrentCommandFailure(attempt: VerificationAttempt | undefined, reasons: string[]): boolean {
@@ -609,12 +638,13 @@ async function assessRecord(repo: string, work: WorkLocation, policyRoot?: strin
     criteriaDigest : criteriaDigest(record) ,
     policyHash     : policyInfo.hash        ,
   }) : { usable: false, reasons: ["필수 독립 검토 없음"] };
+  const primaryProcess = isPrimaryProcessReview(review, policyInfo.policy);
   if (policyInfo.policy.required && !reviewState.usable) reasons.push(...reviewState.reasons);
   if (record.workflow.decomposition) reasons.push(...(await assessDecompositionCompletion(repo, record)).reasons);
   const report = await assessCompletionReport(repo, record);
   if (report && !report.usable) reasons.push(...report.reasons);
   if (record.blockedReason && reasons.length === 0) reasons.push(record.blockedReason);
-  return { ...work, record, source, criteria, documentation, review: reviewState, repositoryConsistency: await assessRepositoryCheck({ repo }), ...(report ? { report } : {}), complete: reasons.length === 0, reasons };
+  return { ...work, record, source, criteria, documentation, review: { ...reviewState, primaryProcess }, repositoryConsistency: await assessRepositoryCheck({ repo }), ...(report ? { report } : {}), complete: reasons.length === 0, reasons };
 }
 
 export async function assessWork({ repo = process.cwd(), workId, policyRoot }: WorkOptions) {
@@ -660,10 +690,17 @@ async function appendReview(repo: string, workId: string, review: unknown, expec
 }
 
 export async function resumeWork({ repo = process.cwd(), workId }: WorkOptions) {
-  const assessment = await assessWork({ repo, workId });
-  if (assessment.legacy) return assessment;
-  const work = await mutateWork(repo, workId, async (record) => {
-    for (const criterion of assessment.criteria) if (!criterion.usable) record.criteria.find((item) => item.id === criterion.id)!.result = "unverified";
+  const before = await readWork({ repo, workId });
+  if (before.record.schemaVersion === 1) return assessRecord(repo, before);
+  const observed: { assessment?: Awaited<ReturnType<typeof assessRecord>> } = {};
+  const work = await mutateWork(repo, workId, async (record, location) => {
+    const assessment = await assessRecord(repo, location);
+    if (assessment.legacy) throw new Error("현재 수용 기준을 가진 작업만 재개할 수 있습니다.");
+    observed.assessment = assessment;
+    for (const criterion of assessment.criteria) {
+      const saved = record.criteria.find(item => item.id === criterion.id);
+      if (saved) saved.result = criterion.usable ? "passed" : "unverified";
+    }
     if (!assessment.complete && record.status === "done") record.status = "verifying";
     const invalid    = assessment.criteria.filter((item) => !item.usable)                                                                                                     ;
     const notStarted = invalid.length > 0 && invalid.every((item) => item.reasons.includes("검증 시도 없음"))                                                                 ;
@@ -677,6 +714,8 @@ export async function resumeWork({ repo = process.cwd(), workId }: WorkOptions) 
     record.workflow.nextAction = nextAction;
     record.blockedReason = assessment.reasons.length ? assessment.reasons.join("; ") : null;
   });
+  const assessment = observed.assessment;
+  if (!assessment || assessment.legacy) throw new Error("현재 증거를 확인하지 못했습니다.");
   return { ...assessment, ...work, nextAction: work.record.workflow.nextAction };
 }
 
@@ -729,6 +768,7 @@ async function main() {
   const actions = {
     "add-verifier": addVerificationCommand,
     "continue-work": continueWork,
+    "set-current-task": setCurrentTask,
     "lock-status"       : inspectWorkLock       ,
     "recover-lock"      : recoverWorkLock       ,
     "check-repository"  : checkRepository       ,
@@ -804,6 +844,7 @@ async function registerPending({ repo = process.cwd(), workId, artifactPath: sup
       if (value.kind !== "verification" || !payload || typeof payload !== "object" || !("executor" in payload) || payload.executor !== "process") throw new Error("실제 검증 결과가 필요합니다.");
       assertPendingAttempt(payload);
       if (!("commandHash" in value) || typeof value.commandHash !== "string" || !/^[a-f0-9]{64}$/.test(value.commandHash)) throw new Error("회수할 검증 명령 식별 누락");
+      if (payload.commandDigest !== undefined && payload.commandDigest !== value.commandHash) throw new Error("회수할 검증 명령 지문 불일치");
       let reuseGuard: ReuseRecordGuard | undefined;
       if ('reuseGuard' in value) {
         const guard = value.reuseGuard;
@@ -832,12 +873,15 @@ function assertPendingAttempt(value: unknown): asserts value is VerificationAtte
   if (!object(value) || typeof value.id !== "string" || !/^attempt-[a-f0-9-]+$/i.test(value.id)) throw new Error("회수 검증 시도 형식 오류");
   for (const field of ["startedAt", "completedAt", "command", "requestedCommand"]) if (typeof value[field] !== "string") throw new Error("회수 검증 문자열 필드 오류");
   for (const field of ["argumentsRedacted", "sourceStable", "environmentStable"]) if (typeof value[field] !== "boolean") throw new Error("회수 검증 boolean 필드 오류");
+  if (value.commandDigest !== undefined && !hashValue(value.commandDigest)) throw new Error("회수 검증 명령 지문 오류");
+  if (value.criteriaScope !== undefined && value.criteriaScope !== "covered") throw new Error("회수 검증 기준 범위 오류");
   if (!strings(value.args) || !strings(value.criterionIds) || !value.criterionIds.length || !hashValue(value.criteriaDigest) || !["passed", "failed"].includes(String(value.result)) || value.executor !== "process" || !(value.exitCode === null || (Number.isInteger(value.exitCode))) || !nullableText(value.signal) || !nullableText(value.error)) throw new Error("회수 검증 실행 필드 오류");
   const source = value.source, environment = value.environment;
   if (!object(source) || !hashValue(source.digest) || !strings(source.inputs) || !nullableText(source.head) || !Array.isArray(source.files) || source.files.some(file => !object(file) || typeof file.path !== "string" || !["file", "directory", "missing"].includes(String(file.type)) || (file.type === "file" && (!hashValue(file.digest) || !Number.isInteger(file.mode))))) throw new Error("회수 검증 소스 형식 오류");
   if (!Array.isArray(value.criteriaSnapshot) || value.criteriaSnapshot.some(item => !object(item) || typeof item.id !== "string" || typeof item.description !== "string" || typeof item.required !== "boolean" || !strings(item.requirementRefs))) throw new Error("회수 검증 기준 형식 오류");
   if (!object(environment) || ["platform", "arch", "node"].some(field => typeof environment[field] !== "string") || !(environment.executable === null || (object(environment.executable) && typeof environment.executable.path === "string" && hashValue(environment.executable.digest)))) throw new Error("회수 검증 환경 형식 오류");
   if (value.environmentObservation !== undefined && !validEnvironmentObservation(value.environmentObservation)) throw new Error("회수 검증 확장 환경 관측 형식 오류");
+  if (value.declaredEnvironment !== undefined && !validEnvironmentObservation(value.declaredEnvironment)) throw new Error("회수 검증별 환경 관측 형식 오류");
   if (value.artifactsStable !== undefined && typeof value.artifactsStable !== "boolean") throw new Error("회수 검증 artifact 현재성 오류");
   if (value.artifacts !== undefined && (!Array.isArray(value.artifacts) || value.artifacts.some(item => !object(item) || typeof item.path !== "string" || !Number.isInteger(item.size) || !hashValue(item.digest)))) throw new Error("회수 검증 artifact 형식 오류");
   if (value.output !== undefined) {

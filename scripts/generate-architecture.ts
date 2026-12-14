@@ -42,7 +42,7 @@ function layerFor(file: string): string {
 export function extractArchitectureImports(root: string, inputFiles: string[]) {
   const files                       = [...new Set(inputFiles)].sort()                                                                                                                ;
   const options: ts.CompilerOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, allowImportingTsExtensions: true, resolveJsonModule: true } ;
-  const texts                       = new Map(files.map((file) => [file, readFileSync(architecturePath(root, file), "utf8")]))                                                       ;
+  const texts                       = new Map(files.map((file) => [file, readFileSync(architecturePath(root, file), "utf8").replace(/\r\n/g, "\n")]))                                                       ;
   const nodes = files.map((file) => {
     const text = texts.get     (file                    )! ;
     const name = path .basename(file, path.extname(file))  ;

@@ -47,12 +47,30 @@ export function AgentStageEvidence({ projection }: { projection: AgentOverviewPr
   </ul>;
 }
 
+function PublicJudgment({ judgment, activeStep }: { judgment: NonNullable<AgentOverviewProjection["judgment"]>; activeStep?: string }) {
+  const label = judgment.source === "reasoningSummary" ? "공개 판단 요약" : "공개 답변";
+  const characters = Array.from(judgment.text);
+  const preview = characters.slice(0, 480).join("");
+  const remainder = characters.slice(480).join("");
+  return <section className="ao-judgment" aria-label={label} data-testid="agent-judgment" data-source={judgment.source} aria-busy={judgment.streaming}>
+    <div className="ao-section-title"><h4>{label}</h4><span>{activeStep ? "활성 단계 중 수신" : "요청 전체"}{judgment.streaming ? " · 수신 중" : ""}</span></div>
+    {activeStep && <p className="ao-progress-context">{activeStep}</p>}
+    <p className="ao-progress-prose">{preview}{remainder && "…"}</p>
+    {remainder && <details><summary>나머지 {judgment.source === "answer" ? "답변" : "요약"}</summary><p className="ao-progress-prose">{remainder}</p></details>}
+    {judgment.truncated && <p className="ao-empty">수신한 요약의 일부가 생략됐습니다.</p>}
+  </section>;
+}
+
 export function AgentOverviewView({ projection, sending }: { projection: AgentOverviewProjection; sending: boolean }) {
   const current = sending ? null : projection.current;
   const subagents = current ? projection.subagents.filter(agent => projection.currentSubagentIds.has(agent.id)) : [];
   const plan = current ? projection.plan : [];
   const planDocument = current ? projection.planDocument : null;
   const progress = current ? projection.progress : null;
+  const judgment = current ? projection.judgment : null;
+  const active = current && projection.activePlanIndex !== null ? plan[projection.activePlanIndex] : null;
+  const stageJudgment = judgment && active && judgment.planIndex === projection.activePlanIndex ? judgment : null;
+  const next = active && projection.activePlanIndex !== null ? plan.slice(projection.activePlanIndex + 1).find(step => step.status === "pending") : null;
   const showPlan = current && (projection.planState !== "unprovided" || planDocument || projection.planAmbiguous || projection.planSteerUncertain);
   return <section className="ao-overview na-monitor" aria-label="작업 개요" data-testid="agent-overview">
       <div className="na-section-heading"><h3>현재 요청</h3>
@@ -66,7 +84,7 @@ export function AgentOverviewView({ projection, sending }: { projection: AgentOv
         <p className="ao-progress-prose">{progress.text}</p>
       </section>}
       {showPlan && <section className="ao-plan" aria-label="계획" data-testid="agent-plan">
-        <div className="ao-section-title"><h4>계획</h4>
+        <div className="ao-section-title"><h4>계획</h4>{projection.planFromDocument && <span>연결한 계획 문서</span>}
           {projection.nativePlanAt && <span>수신 <time dateTime={projection.nativePlanAt}>{projection.nativePlanAt}</time></span>}
         </div>
         {projection.planState === "empty" && <p className="ao-empty">받은 계획에 항목이 없습니다.</p>}
@@ -88,11 +106,13 @@ export function AgentOverviewView({ projection, sending }: { projection: AgentOv
           </details>}
         </div>}
       </section>}
+      {next && <p className="ao-next-step" data-testid="agent-next-step"><strong>다음 계획 항목</strong> {next.step}</p>}
+      {judgment && <PublicJudgment key={judgment.id} judgment={judgment} activeStep={stageJudgment ? active?.step : undefined}/>}
       {current && projection.historyTruncated && <p className="ao-empty">일부 이력만 보관되어 이전 계획의 제공 여부는 확인할 수 없습니다.</p>}
       {subagents.length > 0 && <section className="ao-subagents" aria-label="하위 작업"><div className="ao-section-title"><h4>하위 작업</h4><span>{subagents.length}개</span></div>
         <ul data-testid="subagent-list">{subagents.map((agent) => <li key={agent.id} data-agent-id={agent.id} data-agent-status={agent.status} className={`ao-subagent ao-agent-${agent.status}`}>
           <div className="ao-subagent-heading"><span className="ao-agent-light" aria-hidden="true">{agent.status === "completed" ? "✓" : ""}</span><strong title={agent.id}>{agent.path || agent.id}</strong><span className="ao-subagent-state">{agentStates[agent.status]}</span></div>
-          {agent.parentId && <p className="ao-agent-parent">부모 {agent.parentId === projection.threadId ? "WWW Agent" : agent.parentId}</p>}
+          {agent.parentId && <p className="ao-agent-parent">부모 {agent.parentId === projection.threadId ? "WWW Agent" : projection.subagents.find(parent => parent.id === agent.parentId)?.path ?? agent.parentId}</p>}
           {agent.historical && <p className="ao-agent-parent">복원된 이력</p>}
           {agent.model && <p className="ao-agent-model">모델 {agent.model}</p>}
           {agent.message && <p className="ao-agent-message">{agent.message}</p>}

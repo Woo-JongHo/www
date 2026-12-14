@@ -28,7 +28,19 @@
 .ao-plan-inProgress{color:var(--na-text)!important}
 .ao-plan-inProgress .ao-plan-mark,.ao-plan-completed .ao-plan-mark{color:var(--na-accent)}
 .ao-plan-document{border-top:1px solid var(--na-border);padding-top:8px;font-size:11px;overflow-wrap:anywhere}
-.ao-plan-document pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.ao-plan-document pre{max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.ao-progress-context{font-size:10px;color:var(--na-accent);margin-bottom:7px!important;overflow-wrap:anywhere}
 .ao-progress-prose{font-size:11px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ao-next-step,.ao-judgment{margin-top:12px;padding-top:10px;border-top:1px solid var(--na-border);overflow-wrap:anywhere}
+.ao-next-step,.ao-judgment summary{font-size:11px;line-height:1.6}
+.ao-next-step strong{margin-right:4px}
+.ao-judgment .ao-progress-prose{font-size:12px}
+.ao-judgment details{margin-top:6px}
+.ao-judgment summary{cursor:pointer;color:var(--na-accent)}
 .ao-empty{font-size:10px;line-height:1.7;color:var(--na-muted);padding:4px 0}
+.work-panel{border-top:1px solid var(--na-border);margin-top:16px;padding-top:14px;font-size:11px;overflow-wrap:anywhere}
+.work-panel-verification{flex:none;max-block-size:32%;overflow:auto;overscroll-behavior:contain;margin:0;padding:8px 14px;background:var(--na-surface)}
+.work-panel-plan-excerpt{white-space:pre-wrap;line-height:1.6}
+.na-scroll>.work-panel{margin:0 0 8px;padding:10px 14px;border-top:0;border-bottom:1px solid var(--na-border)}
+.work-panel h3,.work-panel h4{margin:0;font-size:11px}.work-panel-heading{display:flex;justify-content:space-between;gap:8px}.work-panel-heading span{color:var(--na-accent);font-size:10px}.work-panel-title{line-height:1.65;margin:8px 0}.work-panel dl{margin:0}.work-panel dl>div{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:4px 0}.work-panel dt{color:var(--na-muted)}.work-panel dd{margin:0}.work-panel section{margin-top:12px}.work-panel ul{list-style:none;padding:0;margin:6px 0}.work-panel li{border-top:1px solid var(--na-border);padding:6px 0;display:grid;gap:2px}.work-panel li span,.work-panel li small,.work-panel-note{color:var(--na-muted);font-size:10px}.work-panel-note{line-height:1.6}
 @media(max-width:1100px){.ao-overview{padding-left:16px;padding-right:16px}}

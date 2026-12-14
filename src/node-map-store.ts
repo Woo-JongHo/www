@@ -77,6 +77,10 @@ export function initializeMapStore(db: DatabaseSync) {
         PRIMARY KEY(snapshot_id,node_key),
         FOREIGN KEY(snapshot_id,node_key) REFERENCES node_map_nodes(snapshot_id,node_key)
       );
+      CREATE TABLE IF NOT EXISTS node_map_unit_details (
+        snapshot_id INTEGER NOT NULL, node_key TEXT NOT NULL, detail TEXT NOT NULL CHECK(json_valid(detail)),
+        PRIMARY KEY(snapshot_id,node_key), FOREIGN KEY(snapshot_id,node_key) REFERENCES node_map_nodes(snapshot_id,node_key)
+      );
       CREATE TABLE IF NOT EXISTS node_map_unit_code (
         snapshot_id INTEGER NOT NULL, node_key TEXT NOT NULL, code TEXT NOT NULL,
         PRIMARY KEY(snapshot_id,node_key), FOREIGN KEY(snapshot_id,node_key) REFERENCES node_map_nodes(snapshot_id,node_key)
@@ -93,6 +97,25 @@ export function initializeMapStore(db: DatabaseSync) {
         id INTEGER PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(project_id),
         checked_at TEXT NOT NULL, digest TEXT, error TEXT
       );
+      CREATE TABLE IF NOT EXISTS node_map_snapshot_versions (
+        snapshot_id INTEGER PRIMARY KEY REFERENCES node_map_snapshots(id), version INTEGER NOT NULL
+      );
+      CREATE TRIGGER IF NOT EXISTS node_map_keep_newer_format BEFORE INSERT ON node_map_current
+      WHEN coalesce((SELECT version FROM node_map_snapshot_versions WHERE snapshot_id=NEW.snapshot_id),0) <
+           coalesce((SELECT version FROM node_map_current c JOIN node_map_snapshot_versions v USING(snapshot_id)
+                     WHERE c.project_id=NEW.project_id),0)
+      BEGIN SELECT RAISE(IGNORE); END;
+      -- 실행 중인 구버전 Electron이 기존 포인터를 주기적으로 다시 쓰더라도 상세 지도를 유지한다.
+      CREATE TRIGGER IF NOT EXISTS node_map_keep_detailed_current BEFORE INSERT ON node_map_current
+      WHEN EXISTS (SELECT 1 FROM node_map_current c JOIN node_map_unit_details d ON d.snapshot_id=c.snapshot_id
+                   WHERE c.project_id=NEW.project_id)
+       AND NOT EXISTS (SELECT 1 FROM node_map_unit_details WHERE snapshot_id=NEW.snapshot_id)
+      BEGIN SELECT RAISE(IGNORE); END;
+      CREATE TRIGGER IF NOT EXISTS node_map_ignore_superseded_success BEFORE INSERT ON node_map_runs
+      WHEN NEW.error IS NULL AND EXISTS (
+        SELECT 1 FROM node_map_current c JOIN node_map_snapshots s ON s.id=c.snapshot_id
+        WHERE c.project_id=NEW.project_id AND s.digest<>NEW.digest)
+      BEGIN SELECT RAISE(IGNORE); END;
       CREATE INDEX IF NOT EXISTS node_map_project_runs ON node_map_runs(project_id,id);
       CREATE VIEW IF NOT EXISTS current_node_map AS
         SELECT c.project_id,n.node_key,n.kind,n.name,n.position,e.parent_key,s.path,s.symbol,s.first_line,s.last_line
@@ -133,13 +156,18 @@ export function publishMap(db: DatabaseSync, digest: string, nodes: CapturedNode
     const policy = db.prepare("INSERT INTO node_map_unit_policies VALUES(?,?,?,?,?) ON CONFLICT(snapshot_id,node_key) DO NOTHING");
     const code = db.prepare("INSERT OR IGNORE INTO node_map_unit_code VALUES(?,?,?)");
     const describe=db.prepare("INSERT OR IGNORE INTO node_map_descriptions VALUES(?,?,?,?)");
+    const details=db.prepare("INSERT OR IGNORE INTO node_map_unit_details VALUES(?,?,?)");
     for (const item of nodes) {
+      if (item.detail) details.run(snapshot,item.id,JSON.stringify(item.detail));
       if (item.description && item.descriptionLine) describe.run(snapshot,item.id,item.description,item.descriptionLine);
       if (item.code) code.run(snapshot,item.id,item.code);
       if (item.policy) {
         const { effect, abort, rerun } = item.policy;
         policy.run(snapshot,item.id,effect,abort === null ? null : Number(abort),String(rerun));
       }
+    }
+    if(nodes.some(item=>item.detail?.contract)){
+      db.prepare("INSERT OR IGNORE INTO node_map_snapshot_versions VALUES(?,4)").run(snapshot);
     }
     db.prepare("INSERT OR REPLACE INTO node_map_current VALUES(?,?)").run(FTA_ID,snapshot);
     db.prepare("INSERT INTO node_map_runs(project_id,checked_at,digest) VALUES(?,?,?)").run(FTA_ID,now,digest);
@@ -150,8 +178,11 @@ export function publishMap(db: DatabaseSync, digest: string, nodes: CapturedNode
 export function readStoredMap(db: DatabaseSync): FtaNodeMap {
   const snapshot = db.prepare("SELECT s.digest,s.captured_at FROM node_map_current c JOIN node_map_snapshots s ON s.id=c.snapshot_id WHERE c.project_id=?").get(FTA_ID);
   const run = db.prepare("SELECT error FROM node_map_runs WHERE project_id=? ORDER BY id DESC LIMIT 1").get(FTA_ID);
-  const nodes = db.prepare(`SELECT m.*, u.side_effect,u.abort_on_fail,u.rerun_safe,b.code,d.description,d.source_line, COALESCE(l.display_name,m.name) AS display_name FROM current_node_map m
+  // 읽기 전용으로 여는 이전 버전의 배포 DB도 조회할 수 있다.
+  const hasDetails=!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='node_map_unit_details'").get();
+  const nodes = db.prepare(`SELECT m.*, ${hasDetails ? "detail.detail" : "NULL"} AS details, u.side_effect,u.abort_on_fail,u.rerun_safe,b.code,d.description,d.source_line, COALESCE(l.display_name,m.name) AS display_name FROM current_node_map m
     JOIN node_map_current c ON c.project_id=m.project_id
+    ${hasDetails ? "LEFT JOIN node_map_unit_details detail ON detail.snapshot_id=c.snapshot_id AND detail.node_key=m.node_key" : ""}
     LEFT JOIN node_map_unit_policies u ON u.snapshot_id=c.snapshot_id AND u.node_key=m.node_key
     LEFT JOIN node_map_descriptions d ON d.snapshot_id=c.snapshot_id AND d.node_key=m.node_key
     LEFT JOIN node_map_unit_code b ON b.snapshot_id=c.snapshot_id AND b.node_key=m.node_key
@@ -162,7 +193,7 @@ export function readStoredMap(db: DatabaseSync): FtaNodeMap {
     const policy = effect === "read" || effect === "none" || effect === "write_external" || effect === "write_local"
       ? { id:String(row.node_key),effect,abort:row.abort_on_fail === null ? null : row.abort_on_fail === 1,
           rerun:row.rerun_safe === "unknown" ? "unknown" as const : row.rerun_safe === "true" } satisfies RpaStandardUnit : undefined;
-    return { id: String(row.node_key), kind: row.kind, policy, description:typeof row.description === "string" ? row.description : undefined,
+    return { id: String(row.node_key), kind: row.kind, policy, detail:typeof row.details==="string" ? JSON.parse(row.details) : undefined, description:typeof row.description === "string" ? row.description : undefined,
       descriptionLine:typeof row.source_line === "number" ? row.source_line : undefined, code:typeof row.code === "string" ? row.code : undefined, name: String(row.display_name), parent: row.parent_key === null ? null : String(row.parent_key),
       path: row.path === null ? null : String(row.path), symbol: row.symbol === null ? null : String(row.symbol),
       line: row.first_line === null ? null : Number(row.first_line), endLine: row.last_line === null ? null : Number(row.last_line) };

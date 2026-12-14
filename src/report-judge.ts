@@ -7,7 +7,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseReportReader, type ReportNarrative } from "../scripts/workflow/reports.ts";
-import { resolveNativeCodex } from "./native-command";
+import { nativeCodexEnvironment, resolveNativeCodex } from "./native-command";
 import { JsonRpcClient, type RpcMessage } from "./rpc";
 
 export interface NativeReportInput {
@@ -254,6 +254,7 @@ export async function judgeNativeReport(
   try {
     child = startChild ? startChild(directory) : spawn(resolveNativeCodex(options.binary), ["app-server"], {
       cwd         : directory ,
+      env         : nativeCodexEnvironment(),
       shell       : false     ,
       windowsHide : true      ,
       stdio       : ["pipe", "pipe", "pipe"]

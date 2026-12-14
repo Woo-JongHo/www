@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "id": "work-98addb7f-bf63-4eaa-aae1-f4d104c1eabd",
+  "title": "스트리밍 중 연결 상태와 추가 지시 유지",
+  "kind": "bug",
+  "areas": [
+    "ui",
+    "dev"
+  ],
+  "owner": "dev",
+  "status": "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id": "STREAM-CONNECTION",
+      "description": "스트리밍 중 연결 및 턴 시작 이벤트가 2,000개 이력에서 밀려나도 확인된 연결과 현재 턴에 추가 지시를 보낼 수 있다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "STREAM-BOUNDARY",
+      "description": "연결 종료, 대화 선택 및 연결 세대가 바뀌면 과거 이벤트나 복원 이력으로 추가 지시가 열리지 않는다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "STREAM-NATIVE",
+      "description": "실제 WWW Native 앱에서 실행 중인 같은 턴으로 추가 지시가 접수되는 것을 확인한다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role": "www-dev",
+    "requestId": "www-20261122-native-stream-connection-issue-4",
+    "requestHash": "84f641ca053a5e7361b7bb98ccf8d07398a524d55011a47a2ba74b4a4ad44e94",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src",
+        "test",
+        "scripts/verify-chat.ts",
+        "docs/specs/chat.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "mutationSurfaces": [
+        "files"
+      ],
+      "verifierCommands": [
+        "[\"bun\",\"test\",\"test/chat-state.test.ts\",\"test/native-session.test.ts\",\"test/projection.test.ts\",\"test/session-tabs.test.ts\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]",
+        "[\"bun\",\"test\",\"test/chat-state.test.ts\",\"test/native-session.test.ts\",\"test/projection.test.ts\",\"test/session-tabs.test.ts\",\"--timeout\",\"15000\"]"
+      ],
+      "commit": false,
+      "publish": false,
+      "source": "direct_user_request",
+      "requestHash": "84f641ca053a5e7361b7bb98ccf8d07398a524d55011a47a2ba74b4a4ad44e94"
+    },
+    "inputs": [
+      "docs/ARCHITECTURE.md",
+      "docs/specs/chat.md",
+      "package.json",
+      "scripts/verify-chat.ts",
+      "src",
+      "test",
+      "tsconfig.json"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}

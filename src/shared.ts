@@ -10,6 +10,17 @@ export const MAX_CHAT_IMAGES = 8;
 export const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
 export const CHAT_IMAGE_TYPES: readonly string[] = ["image/png", "image/jpeg", "image/webp"];
 
+export function isNativeAuthenticationFailure(error: unknown): boolean {
+  if (!error || typeof error !== "object" || !("codexErrorInfo" in error)) return false;
+  const info = error.codexErrorInfo;
+  if (info === "unauthorized") return true;
+  if (!info || typeof info !== "object") return false;
+  const httpErrorKinds = ["httpConnectionFailed", "responseStreamConnectionFailed", "responseStreamDisconnected", "responseTooManyFailedAttempts"];
+  const entries: [string, unknown][] = Object.entries(info);
+  return entries.some(([kind, value]) => httpErrorKinds.includes(kind)
+    && value !== null && typeof value === "object" && "httpStatusCode" in value && value.httpStatusCode === 401);
+}
+
 export type NativeTimingPhase = "request" | "connect" | "initialize" | "thread/start" | "thread/read" | "thread/resume" | "thread/turns/list" | "turn/start" | "first-native";
 export type NativeTimingStatus = "started" | "completed" | "failed" | "cancelled";
 export interface NativeTimingEvent {
@@ -22,7 +33,28 @@ export interface NativeTimingEvent {
 }
 
 export type WorkStatus = "draft" | "ready" | "in_progress" | "verifying" | "done" | "cancelled";
+export interface MapIO {
+  id:string; label:string; direction:"input"|"output"; kind:"folder"|"file"|"external"|"data";
+  guide?:{folder:string;format:string;owner:string};
+  condition?:string; pathKey?:string; relative?:string; boundary?:boolean;
+}
+export interface FunctionContract {
+  parameters:{name:string;value:string}[]; returns:string;
+}
+export interface MapLogExample {
+  kind:MapLog["kind"]; level:string; message:string; source:"observed"|"illustrative"; path:string; line:number;
+}
+export interface MapStep {
+  contract?:FunctionContract;
+  title:string; condition:string; path:string; symbol:string; line:number; endLine:number; code:string;
+}
+export interface MapLog {
+  condition:string; level:string; text:string; path:string; line:number;
+  kind:"success"|"failure"|"summary"|"progress"|"warning"|"runner";
+}
+export interface UnitMapDetail {contract?:FunctionContract;io:MapIO[];steps:MapStep[];logs:MapLog[];unresolved:string[]}
 export interface MapNode {
+  detail?:UnitMapDetail;
   id: string; kind: "process" | "task" | "unit"; name: string; parent: string | null;
   policy?: RpaStandardUnit;
   code?: string;
@@ -31,14 +63,15 @@ export interface MapNode {
   path: string | null; symbol: string | null; line: number | null; endLine: number | null;
 }
 export interface FtaNodeMap {
+  localPaths?:Record<string,string>;
   liveCheckedAt?: string;
   nodes: MapNode[]; capturedAt: string | null; fingerprint: string | null; error: string | null;
 }
 export interface RpaStandardUnit {
-  id: string;
-  effect: "none" | "read" | "write_local" | "write_external";
-  rerun: boolean | "unknown";
-  abort: boolean | null;
+  id     : string                                             ;
+  effect : "none" | "read" | "write_local" | "write_external" ;
+  rerun  : boolean | "unknown"                                ;
+  abort  : boolean | null                                     ;
 }
 
 export type RpaStandardRun =
@@ -52,12 +85,12 @@ export type RpaStandardRun =
     };
 
 export interface RpaStandardCase {
-  id: string;
-  unit: string;
-  condition: string;
-  expected: string;
-  handling: string;
-  rerun: "safe" | "unsafe" | "unknown";
+  id        : string                        ;
+  unit      : string                        ;
+  condition : string                        ;
+  expected  : string                        ;
+  handling  : string                        ;
+  rerun     : "safe" | "unsafe" | "unknown" ;
 }
 export type RpaStandardSnapshot = {
   projectId: string;
@@ -98,21 +131,36 @@ export interface DashboardWorkDetail {
   projectKey: string; workId: string; title: string; sourcePath: string; status: WorkStatus;
   owner: string; areas: string[];
   blockedReason: string | null; nextAction: string | null; legacyKind?: DashboardLegacyKind; capturedAt: string;
+  currentTaskId: string | null;
+  digest: string;
+  plan: { taskId: string; goal: string; dependencies: string[]; criterionIds: string[]; verification: string }[];
   criteria: { id: string; description: string; required: boolean; result: "unverified" | "passed" | "failed" | "blocked"; evidenceCount: number; applicability?: DashboardApplicability }[];
   documents: { kind: "spec" | "design" | "tasks" | "verification"; path: string; status: "available" | "missing" | "failed"; content: string | null; message: string | null }[];
 }
 
 export interface AppEvent {
-  seq            : number                                   ;
-  at             : string                                   ;
-  kind           : "notification" | "request" | "transport" ;
-  method         : string                                   ;
-  params         : unknown                                  ;
-  requestId?     : RpcId                                    ;
-  approvalToken? : string                                   ;
-  supported?     : boolean                                  ;
-  historical?    : boolean                                  ;
-  completedActiveTurn?: true;
+  seq                           : number                                   ;
+  at                            : string                                   ;
+  kind                          : "notification" | "request" | "transport" ;
+  method                        : string                                   ;
+  params                        : unknown                                  ;
+  requestId?                    : RpcId                                    ;
+  approvalToken?                : string                                   ;
+  supported?                    : boolean                                  ;
+  historical?                   : boolean                                  ;
+  completedActiveTurn?          : true                                     ;
+  retainedCommandOutputOmitted? : true                                     ;
+}
+
+export function mergeRetainedEvents(events: readonly AppEvent[], retainedEvents: readonly AppEvent[] = []): readonly AppEvent[] {
+  if (retainedEvents.length === 0) return events;
+  const sequences = new Set(events.map(event => event.seq));
+  const missing = retainedEvents.filter(event => {
+    if (sequences.has(event.seq)) return false;
+    sequences.add(event.seq);
+    return true;
+  });
+  return missing.length > 0 ? [...events, ...missing].sort((a, b) => a.seq - b.seq) : events;
 }
 
 /** 실제 IPC 배달과 요청의 필수 선택 경계. */
@@ -125,7 +173,7 @@ export interface SelectionRef {
 export interface ScopedAppEvent extends AppEvent, SelectionRef {
   connectionGeneration: number;
 }
-export interface WorkspaceSelection extends WorkspaceInfo, SelectionRef { hasRpaProfile?: boolean; isWww?: boolean }
+export interface WorkspaceSelection extends WorkspaceInfo, SelectionRef { hasRpaProfile?: boolean; isWww?: boolean; wwwWorkspaceKey?: string }
 export interface ProjectInfo {
   projectId    : string  ;
   groupId      : string  ;
@@ -158,11 +206,11 @@ export interface WorkspaceInfo {
 }
 
 export interface DevelopmentPolicyInfo {
-  id            : string ;
-  version       : number ;
-  hash          : string ;
-  primaryModel  : string ;
-  fallbackModel : string ;
+  id            : string        ;
+  version       : number        ;
+  hash          : string        ;
+  primaryModel  : string        ;
+  fallbackModel : string | null ;
 }
 
 export interface DevelopmentWorkStatus {
@@ -269,24 +317,35 @@ export type NativeCompaction =
   | { state: "idle" | "pending" | "running" | "completed" }
   | { state: "failed"; message: string };
 
+export const ACTIVE_SUBAGENT_CLOSE_REASON = "하위 작업이 진행 중입니다. 종료된 뒤 탭을 닫아 주세요.";
+
 export interface NativeSessionSummary {
-  id            : string             ;
-  title         : string             ;
-  workspace     : WorkspaceSelection ;
-  threadId      : string | null      ;
-  busy          : boolean            ;
-  approvalCount : number             ;
-  failed        : boolean            ;
-  compaction    : NativeCompaction   ;
-  connectionGeneration: number;
-  transport: TransportState;
-  activeTurnId: string | null;
-  turnStarting: boolean;
-  interrupting: boolean;
-  pendingApprovalEvents?: ScopedAppEvent[];
+  id                     : string                                                        ;
+  title                  : string                                                        ;
+  workspace              : WorkspaceSelection                                            ;
+  threadId               : string | null                                                 ;
+  busy                   : boolean                                                       ;
+  activeSubagentCount?   : number                                                        ;
+  approvalCount          : number                                                        ;
+  pendingApprovalEvents? : ScopedAppEvent[]                                              ;
+  failed                 : boolean                                                       ;
+  connectionGeneration   : number                                                        ;
+  transport              : TransportState                                                ;
+  activeTurnId           : string | null                                                 ;
+  configuredModel?       : { name: string; provider: string | null }                     ;
+  latestTurnTiming?      : { turnId: string; startedAt: string; endedAt: string | null } ;
+  latestTurnEvents?      : ScopedAppEvent[]                                              ;
+  turnStarting           : boolean                                                       ;
+  interrupting           : boolean                                                       ;
+  compaction             : NativeCompaction                                              ;
 }
 
-export type ChatTheme = "terminal-basic" | "www-mint";
+export type ChatTheme = "www-workbench" | "terminal-basic" | "www-mint";
+export const DEFAULT_CHAT_THEME: ChatTheme = "www-workbench";
+
+export function isChatTheme(value: unknown): value is ChatTheme {
+  return value === "www-workbench" || value === "terminal-basic" || value === "www-mint";
+}
 
 export interface WwwApi {
   chatTheme(): Promise<ChatTheme>;
@@ -304,6 +363,7 @@ export interface WwwApi {
   listProjects(selection: SelectionRef): Promise<readonly ProjectInfo[]>;
   dashboard(selection: SelectionRef): Promise<DashboardSnapshot>;
   wwwNodeMap(): Promise<WwwMapSnapshot>;
+  operations(selection:SelectionRef, command:OperationsCommand):Promise<OperationsSnapshot>;
   ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;
   dashboardWork(selection: SelectionRef, projectKey: string, workId: string): Promise<DashboardWorkDetail>;
@@ -378,4 +438,39 @@ export interface ResourceSnapshot {
   observations    : ResourceObservation[]                                                ;
   coverage        : ResourceCoverage                                                     ;
   storage         : "saved" | "saving" | "volatile" | "full" | "corrupt" | "unavailable" ;
+}
+
+export interface FtaRun { runId: string; startedAt: string; endedAt: string | null; status: string; notes: string }
+export interface FtaCase { runId: string; caseKey: string; save: string; archive: string }
+export interface FtaAction {
+  id: string; runId: string; caseKey: string; title: string; reason: string;
+  at: string; resolvedAt: string | null; unit: string;
+}
+export interface FtaMonitoring {
+  runs: FtaRun[]; cases: FtaCase[]; actions: FtaAction[]; lastChecked: string | null; error: string | null;
+}
+
+
+export interface TodoItem {
+  id: string; projectId: string; projectName: string; sourceId: string; title: string; reason: string; at: string;
+  kind: "fta" | "github" | "work"; workId: string | null; url: string | null; pinned: boolean; attention: boolean;
+  localProjectKey: string | null;
+}
+export interface ItemSource {
+  projectId: string; projectName: string; source: "work" | "github"; checkedAt: string; error: string | null;
+}
+
+export type OperationsCommand =
+  | { action:"read"|"collect"|"choose"|"pull"|"publish" }
+  | { action:"resolve"; id:string }
+  | { action:"pin"; id:string; pinned:boolean };
+
+
+export interface OperationsSnapshot {
+  items: TodoItem[];
+  sources: ItemSource[];
+  fta: FtaMonitoring;
+  hasDirectory:boolean;
+  syncedAt:string|null;
+  message:string|null;
 }

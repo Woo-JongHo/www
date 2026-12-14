@@ -108,12 +108,8 @@ function finalDraft(value: unknown, allowed: string[]) {
   return { documents, narrative: value.narrative };
 }
 
-function primaryAudit(review: RecordedReview | undefined) {
-  return object(review) && review.provider === "anthropic" && review.model === "opus" && review.executor === "process";
-}
-
 function auditRequestsChanges(assessment: CurrentWorkAssessment, review: RecordedReview | undefined) {
-  return primaryAudit(review) && review?.verdict === "fail"
+  return assessment.review.primaryProcess && review?.verdict === "fail"
     && review.recordingRejection?.length === 1 && review.recordingRejection[0] === "review_not_passed"
     && assessment.review.reasons.length === 2 && assessment.review.reasons.includes("recording_context_invalid")
     && assessment.review.reasons.includes("review_not_passed");
@@ -273,9 +269,9 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
 
         if (!assessment || assessment.legacy) throw new Error("현재 작업 원장이 필요합니다.");
         const currentAudit = assessment.record.workflow.reviews.at(-1);
-        const auditUsable = assessment.review.usable && primaryAudit(currentAudit);
+        const auditUsable = assessment.review.usable && assessment.review.primaryProcess;
         if (state.phase === "done") return assessment.record.status === "done" && assessment.complete && auditUsable
-          ? done() : blocked("현재 후보의 독립 Opus 완료 판정을 확인하지 못했습니다.");
+          ? done() : blocked("현재 후보의 독립 완료 판정을 확인하지 못했습니다.");
 
         if (state.phase === "review") {
           if (assessment.criteria.some(criterion => !criterion.usable)) return blocked("현재 기준에 적용되는 검증 통과가 필요합니다.");
@@ -288,13 +284,13 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
             const audited = await assessWork(subject);
             if (audited.legacy) throw new Error("현재 감사 원장이 필요합니다.");
             const stored = audited.record.workflow.reviews.at(-1);
-            if (!(audited.review.usable && primaryAudit(stored))) {
+            if (!(audited.review.usable && audited.review.primaryProcess)) {
               const review = object(result.review) ? result.review : {};
               if (stored?.id === review.id && auditRequestsChanges(audited, stored)) {
                 await save("build");
                 continue;
               }
-              return blocked(audited.review.reasons.join("; ") || "독립 Opus 감사의 적용 가능한 결과가 필요합니다.");
+              return blocked(audited.review.reasons.join("; ") || "독립 감사의 적용 가능한 결과가 필요합니다.");
             }
           }
           await save("report");
@@ -302,7 +298,7 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
         }
 
         if (state.phase === "report") {
-          if (!auditUsable || assessment.criteria.some(criterion => !criterion.usable)) return blocked(assessment.reasons.join("; ") || "독립 Opus 감사의 적용 가능한 결과가 필요합니다.");
+          if (!auditUsable || assessment.criteria.some(criterion => !criterion.usable)) return blocked(assessment.reasons.join("; ") || "독립 감사의 적용 가능한 결과가 필요합니다.");
           if (!assessment.report?.usable || !assessment.documentation.usable) {
             const allowed = assessment.source.inputs.filter(file => file.endsWith(".md") && !file.startsWith("docs/work/"));
             const { documents, narrative } = finalDraft(await author({
@@ -322,7 +318,7 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
           continue;
         }
 
-        if (!assessment.complete || !auditUsable) return blocked(assessment.reasons.join("; ") || "독립 Opus 감사의 적용 가능한 결과가 필요합니다.");
+        if (!assessment.complete || !auditUsable) return blocked(assessment.reasons.join("; ") || "독립 감사의 적용 가능한 결과가 필요합니다.");
         const result = await runStage({ ...subject, action: "report-complete" });
         if (!object(result.reportHook) || result.reportHook.status !== "written") return blocked("완료 후 보고서 갱신을 확인하지 못했습니다.");
         const completed = await assessWork(subject);

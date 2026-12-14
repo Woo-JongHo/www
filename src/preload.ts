@@ -25,6 +25,7 @@ const api: WwwApi = {
   listProjects: (selection) => ipcRenderer.invoke("projects:list", selection),
   dashboard: (selection) => ipcRenderer.invoke("dashboard:get", selection),
   wwwNodeMap: () => ipcRenderer.invoke("www:node-map"),
+  operations: (selection, command) => ipcRenderer.invoke("operations:run",selection,command),
   ftaNodeMap: (selection) => ipcRenderer.invoke("rpa:node-map", selection),
   rpaStandard: (selection) => ipcRenderer.invoke("rpa:standard", selection),
   dashboardWork: (selection, projectKey, workId) => ipcRenderer.invoke("dashboard:get", selection, { projectKey, workId }),

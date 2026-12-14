@@ -525,7 +525,8 @@
         "arch.reports.queue",
         "arch.reports.service",
         "arch.native.build-info",
-        "arch.chat.activity.artifacts"
+        "arch.chat.activity.artifacts",
+        "arch.chat.work.panel"
       ]
     },
     {
@@ -537,6 +538,7 @@
         "arch.chat.activity.artifacts",
         "arch.chat.activity.catalog",
         "arch.chat.activity.projection",
+        "arch.chat.work.panel",
         "arch.native.protocol"
       ]
     },
@@ -547,6 +549,15 @@
       "description": "Native 공개 사건을 계획·호출·리소스·진단 상태로 투영하고 턴과 관측 출처를 구분한다.",
       "allowedDependencies": [
         "arch.chat.activity.artifacts",
+        "arch.native.protocol"
+      ]
+    },
+    {
+      "id"         : "arch.chat.work.panel",
+      "parent"     : "arch.chat.activity",
+      "title"      : "하네스 작업 패널",
+      "description": "main이 확인한 작업 원장 스냅샷을 오른쪽 고정 영역과 Native 다음 입력에 같은 상태로 연결한다.",
+      "allowedDependencies": [
         "arch.native.protocol"
       ]
     },

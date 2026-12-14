@@ -662,7 +662,7 @@ describe("Skills와 Hook 목록 응답 검증", () => {
     });
     expect(parseHooksListResponse({ data: [{ cwd: "/repo", errors: [], warnings: [], hooks: [validHook] }] }, "/repo")).toEqual({
       complete: true,
-      hooks: [{ key: "pre-tool", eventName: "preToolUse", sourcePath: "/hooks.json", displayOrder: 1, handlerType: "command", enabled: true, source: "project" }],
+      hooks: [{ key: "pre-tool", eventName: "preToolUse", sourcePath: "/hooks.json", displayOrder: 1, handlerType: "command", enabled: true, source: "project", trustStatus: "trusted" }],
     });
   });
 
@@ -670,8 +670,29 @@ describe("Skills와 Hook 목록 응답 검증", () => {
     expect(parseSkillsListResponse({ data: [{ cwd: "/other", errors: [], skills: [validSkill] }] }, "/repo")).toEqual({ complete: false, skills: [] });
     expect(parseSkillsListResponse({ data: [{ cwd: "/repo", errors: [] }] }, "/repo")).toEqual({ complete: false, skills: [] });
     expect(parseHooksListResponse({ data: [{ cwd: "/repo", hooks: [validHook] }] }, "/repo")).toEqual({ complete: false, hooks: [
-      { key: "pre-tool", eventName: "preToolUse", sourcePath: "/hooks.json", displayOrder: 1, handlerType: "command", enabled: true, source: "project" },
+      { key: "pre-tool", eventName: "preToolUse", sourcePath: "/hooks.json", displayOrder: 1, handlerType: "command", enabled: true, source: "project", trustStatus: "trusted" },
     ] });
+  });
+
+  test("Native Hook의 설정 활성화와 현재 신뢰 상태를 각각 화면 행에 전달한다", () => {
+    const trustStates = ["untrusted", "modified", "trusted", "managed"];
+    const hooks = trustStates.map((trustStatus, index) => ({
+      ...validHook,
+      key: `hook-${index}`,
+      displayOrder: index,
+      enabled: index !== 1,
+      isManaged: trustStatus === "managed",
+      trustStatus
+    }));
+    const catalog   = parseHooksListResponse({ data: [{ cwd: "/repo", errors: [], warnings: [], hooks }] }, "/repo") ;
+    const projected = projectActivitySidebar([event(1, "activity/hooksListed", catalog)], null                     ) ;
+    expect(projected.hooksComplete).toBe(true);
+    expect(projected.hooks.map(row => [row.enabled, row.trustStatus, row.lastActivitySeq])).toEqual([
+      [true, "untrusted", null],
+      [false, "modified", null],
+      [true, "trusted", null],
+      [true, "managed", null]
+    ]);
   });
 });
 

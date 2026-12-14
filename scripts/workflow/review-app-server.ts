@@ -5,7 +5,7 @@
 import { observeTimedChild } from "./timing.ts";
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { providerExecution } from './adapters/windows-command.ts';
 
@@ -24,6 +24,25 @@ export interface AppServerReceipt {
 }
 const object = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const digest = (v: Uint8Array) => createHash('sha256').update(v).digest('hex');
+/** Windows의 같은 로컬 경로는 실제 디렉터리 식별로 확인한다. */
+function sameCwd(actual: unknown, expected: string): boolean {
+  if (typeof actual !== 'string') return false;
+  if (actual === expected) return true;
+  if (process.platform !== 'win32' || !path.win32.isAbsolute(actual)) return false;
+  const normalize = (value: string) => path.win32.normalize(value)
+    .replace(/^\\\\\?\\(?=[a-z]:\\)/i, '').replace(/^[a-z]:/i, drive => drive.toUpperCase());
+  const left = normalize(actual);
+  const right = normalize(expected);
+  if (left === right) return true;
+  if (!/^[A-Z]:\\/.test(right) || left.slice(0, 3) !== right.slice(0, 3)) return false;
+  try {
+    if (realpathSync.native(left) === realpathSync.native(right)) return true;
+    const reported = statSync(left, { bigint: true });
+    const selected = statSync(right, { bigint: true });
+    return reported.isDirectory() && selected.isDirectory() && selected.ino !== 0n
+      && selected.ino === reported.ino && selected.dev === reported.dev;
+  } catch { return false; }
+}
 export function actualAppServerCommand() {
   const execution = providerExecution(appServerInvocation);
   const candidates = path.isAbsolute(execution.command) ? [execution.command] : (process.env.PATH ?? '').split(path.delimiter).map(p => path.join(p, execution.command));
@@ -95,7 +114,7 @@ function completedReadResult(item: Record<string, unknown>, words: string[]): bo
 
 // 저장된 RPC 전체를 다시 대조한다. 모델의 자기보고나 JSONL model 필드는 사용하지 않는다.
 export function inspectAppServer(value: unknown, cwd: string) {
-  if (!object(value) || !Array.isArray(value.frames) || value.cwd !== cwd || value.selectedModelMeaning !== 'server-selected') throw new Error('RPC receipt 맥락 불일치');
+  if (!object(value) || !Array.isArray(value.frames) || !sameCwd(value.cwd, cwd) || value.selectedModelMeaning !== 'server-selected') throw new Error('RPC receipt 맥락 불일치');
   const pending = new Map<unknown, { method: string; params: Record<string, unknown> }>();
   let threadRequested = false, initialized = false, notified = false, threadId = '', turnId = '', completed = false, turnRequested = false;
   const itemTurns = new Set<string>();
@@ -112,7 +131,7 @@ export function inspectAppServer(value: unknown, cwd: string) {
       if (message.method === 'initialized' && initialized && !notified) { notified = true; continue; }
       if (typeof message.method !== 'string' || !['initialize', 'thread/start', 'turn/start'].includes(message.method) || pending.has(message.id)) throw new Error('RPC 요청 오류');
       if (message.method === 'initialize' && (initialized || pending.size)) throw new Error('initialize 순서 오류');
-      if (message.method === 'thread/start' && (threadRequested || threadId || !notified || params.model !== 'gpt-6.1-terra' || params.modelProvider !== 'openai' || params.cwd !== cwd || params.sandbox !== 'read-only' || params.approvalPolicy !== 'never' || params.ephemeral !== true)) throw new Error('thread 요청 정책 불일치');
+      if (message.method === 'thread/start' && (threadRequested || threadId || !notified || params.model !== 'gpt-6.1-terra' || params.modelProvider !== 'openai' || !sameCwd(params.cwd, cwd) || params.sandbox !== 'read-only' || params.approvalPolicy !== 'never' || params.ephemeral !== true)) throw new Error('thread 요청 정책 불일치');
       if (message.method === 'thread/start') threadRequested = true;
       if (message.method === 'turn/start' && Object.keys(params).some(key => !['threadId', 'input'].includes(key))) throw new Error('turn 정책 override 금지');
       if (message.method === 'turn/start' && (turnRequested || !threadId || params.threadId !== threadId)) throw new Error('turn 요청 불일치');
@@ -131,7 +150,7 @@ export function inspectAppServer(value: unknown, cwd: string) {
       const result = message.result;
       if (request.method === 'initialize') initialized = true;
       if (request.method === 'thread/start') {
-        if (result.approvalPolicy !== 'never' || result.model !== 'gpt-6.1-terra' || result.modelProvider !== 'openai' || result.cwd !== cwd || !object(result.sandbox) || result.sandbox.type !== 'readOnly' || result.sandbox.networkAccess !== false || !object(result.thread) || typeof result.thread.id !== 'string') throw new Error('server-selected model/provider/sandbox/cwd 불일치');
+        if (result.approvalPolicy !== 'never' || result.model !== 'gpt-6.1-terra' || result.modelProvider !== 'openai' || !sameCwd(result.cwd, cwd) || !object(result.sandbox) || result.sandbox.type !== 'readOnly' || result.sandbox.networkAccess !== false || !object(result.thread) || typeof result.thread.id !== 'string') throw new Error('server-selected model/provider/sandbox/cwd 불일치');
         threadId = result.thread.id; selectedModel = result.model;
       }
       if (request.method === 'turn/start') {
@@ -232,7 +251,7 @@ export async function executeAppServer({ cwd, input, timeoutMs = 180_000 }: { cw
     if (!object(thread) || !object(thread.thread) || typeof thread.thread.id !== 'string') throw new Error('thread id 누락');
     receipt.threadId = thread.thread.id;
     // 잘못된 sandbox로 turn을 시작하지 않는다.
-    if (thread.approvalPolicy !== 'never' || thread.model !== 'gpt-6.1-terra' || thread.modelProvider !== 'openai' || thread.cwd !== cwd || !object(thread.sandbox) || thread.sandbox.type !== 'readOnly' || thread.sandbox.networkAccess !== false) throw new Error('thread 정책 불일치');
+    if (thread.approvalPolicy !== 'never' || thread.model !== 'gpt-6.1-terra' || thread.modelProvider !== 'openai' || !sameCwd(thread.cwd, cwd) || !object(thread.sandbox) || thread.sandbox.type !== 'readOnly' || thread.sandbox.networkAccess !== false) throw new Error('thread 정책 불일치');
     const turn = await request('turn/start', { threadId: receipt.threadId, input: [{ type: 'text', text: input }] });
     if (!object(turn) || !object(turn.turn) || typeof turn.turn.id !== 'string') throw new Error('turn id 누락');
     if (receipt.turnId && receipt.turnId !== turn.turn.id) throw new Error('turn id 불일치');

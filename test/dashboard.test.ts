@@ -12,9 +12,16 @@ import * as fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { DASHBOARD_LIMITS, readDashboard, readDashboardPlan, readDashboardWork } from "../src/dashboard";
+import { dashboardExecutableCandidates } from "../src/dashboard-evidence.ts";
 import { DashboardView, WorkDetailContent } from "../src/dashboard-view";
 import { githubIssueRows } from "../src/dashboard-github.mts";
 import type { DashboardProject, DashboardSnapshot, WorkStatus } from "../src/shared";
+
+test("Windows bare host 명령은 실제 exe 후보도 확인한다", () => {
+  expect(dashboardExecutableCandidates("node", "win32")).toEqual(["node", "node.exe"]);
+  expect(dashboardExecutableCandidates("node.exe", "win32")).toEqual(["node.exe"]);
+  expect(dashboardExecutableCandidates("node", "darwin")).toEqual(["node"]);
+});
 
 function record(status: WorkStatus = "in_progress", extra: Record<string, unknown> = {}) {
   return { schemaVersion: 2, id: `work-${randomUUID()}`, title: "실제 기록 <script>확인</script>",

@@ -2,6 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { restoreConversationEvents } from "../src/conversations";
 import { projectAgentOverview } from "../src/agent-overview";
+import { project } from "../src/projection";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NativeActivityView, ResourceActivitySidebar } from "../src/native-activity-view";
@@ -23,6 +24,120 @@ function call(seq: number, overrides: object = {}, method = "item/started", hist
   return item(seq, { id: `call-${seq}`, type: "collabAgentToolCall", tool: "spawnAgent", senderThreadId: "t", receiverThreadIds: ["child"], agentsStates: {}, ...overrides }, method, "a", historical);
 }
 
+test("종료 뒤 처음 관측한 답변은 사이드바에서 제외하고 기존 답변의 정산을 유지한다", () => {
+  const end = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const late = item(5, { id: "late", type: "agentMessage", phase: "final_answer", text: "종료 뒤 나타난 답변" }, "item/completed");
+  const judgment = (rows: AppEvent[]) => projectAgentOverview(rows, "t", undefined, [], project(rows).blocks).judgment;
+  const closed = [start(), end, late];
+  expect(project(closed).blocks.some(block => block.kind === "answer" && block.text === "종료 뒤 나타난 답변")).toBe(true);
+  expect(judgment(closed)).toBeNull();
+  for (const observed of [
+    item(2, { id: "known", type: "agentMessage", phase: "final_answer" }),
+    event(2, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "known", phase: "final_answer", delta: "답변 초안" }),
+  ]) {
+    const settled = item(4, { id: "known", type: "agentMessage", phase: "final_answer", text: "기존 답변 정산" }, "item/completed");
+    expect(judgment([start(), observed, end, settled, late])).toMatchObject({ source: "answer", text: "기존 답변 정산" });
+  }
+});
+
+test("부모 답변이 끝나도 확인한 하위 첫 턴 실패를 실시간과 복원에서 표시한다", () => {
+  for (const historical of [false, true]) {
+    const birth = item(2, { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/worker" }, "item/completed", "a", historical);
+    const terminal = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } }, historical);
+    const failure = { threadId: "t", turnId: "a", activityId: "spawn", agentThreadId: "child", agentTurnId: "child-a", status: "failed" };
+    const rows = [start(1, "a", historical), birth, terminal];
+    const result = projectAgentOverview([...rows, event(4, "www/subagentTurnOutcome", failure, historical)], "t");
+    expect(result.subagents[0]).toMatchObject({ id: "child", status: "failed", historical });
+    expect(result.subagentResultIssue).toContain("실패 1개");
+    const unrelated = projectAgentOverview([...rows, event(4, "www/subagentTurnOutcome", { ...failure, activityId: "other" }, historical)], "t");
+    expect(unrelated.subagents[0]?.status).toBe(historical ? "unknown" : "running");
+  }
+});
+
+test("하위 첫 턴의 늦은 실패가 같은 대상의 후속 호출을 정산하지 않는다", () => {
+  const birth = item(2, { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/worker" });
+  const followup = call(3, { tool: "followupTask", agentsStates: { child: { status: "running" } } });
+  const failure = event(4, "www/subagentTurnOutcome", { threadId: "t", turnId: "a", activityId: "spawn", agentThreadId: "child", agentTurnId: "child-a", status: "failed" });
+  expect(projectAgentOverview([start(), birth, followup, failure], "t").subagents[0]?.status).toBe("running");
+});
+
+test("같은 하위의 후속 턴은 앞선 완료를 새 진행과 실패로 갱신한다", () => {
+  const child = { type: "subAgentActivity", agentThreadId: "child", agentPath: "/root/worker" };
+  const birth = item(2, { ...child, id: "spawn", kind: "started" });
+  const finished = item(3, { ...child, id: "finish-first", kind: "completed" });
+  const interacted = item(5, { ...child, id: "interact", kind: "interacted" }, "item/completed", "b");
+  const rows = [start(), birth, finished, start(4, "b"), interacted];
+  const ids = { threadId: "t", turnId: "b", agentThreadId: "child", agentTurnId: "child-b", activityId: "spawn", followup: true };
+  const begin = event(6, "www/subagentTurnOutcome", { ...ids, status: "running" });
+  const lateFirst = item(7, { ...child, id: "late-first", kind: "completed" }, "item/completed", "a");
+  const terminal = event(8, "turn/completed", { threadId: "t", turn: { id: "b", status: "completed" } });
+  const failure = event(9, "www/subagentTurnOutcome", { ...ids, status: "failed" });
+  expect(projectAgentOverview(rows, "t").subagents[0]?.status).toBe("completed");
+  expect(projectAgentOverview([...rows, begin, lateFirst, terminal], "t").subagents[0]?.status).toBe("running");
+  const result = projectAgentOverview([...rows, begin, lateFirst, terminal, failure], "t");
+  expect(result.subagents[0]?.status).toBe("failed");
+  expect(result.subagentResultIssue).toContain("실패 1개");
+  const historical = [...rows, terminal, failure].map(row => ({ ...row, historical: true }));
+  expect(projectAgentOverview(historical, "t").subagents[0]?.status).toBe("failed");
+  expect(projectAgentOverview([...rows, begin, { ...failure, params: { ...ids, status: "failed", agentTurnId: "child-a" } }], "t").subagents[0]?.status).toBe("running");
+});
+
+test("중첩 하위의 실제 부모와 실패를 같은 요청의 결과로 표시한다", () => {
+  const outer = item(2, { id: "outer-birth", type: "subAgentActivity", kind: "started", agentThreadId: "outer", agentPath: "/root/outer" });
+  const leaf = { id: "leaf-birth", type: "subAgentActivity", kind: "started", agentThreadId: "leaf", agentPath: "/root/outer/leaf" };
+  const observed = { threadId: "t", turnId: "a", parentThreadId: "outer", parentTurnId: "outer-turn", item: leaf };
+  const outcome = { threadId: "t", turnId: "a", activityId: leaf.id, agentThreadId: "leaf", agentTurnId: "leaf-turn", status: "failed" };
+  const parentDone = event(5, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const rows = [start(), outer, event(3, "www/subagentObserved", observed), event(4, "www/subagentTurnOutcome", outcome), parentDone];
+  for (const historical of [false, true]) {
+    const view = projectAgentOverview(rows.map(row => ({ ...row, historical })), "t");
+    expect(view.subagents.find(row => row.id === "leaf")).toMatchObject({ parentId: "outer", status: "failed", historical });
+    expect(view.subagentResultIssue).toContain("실패 1개");
+  }
+  const unrelated = projectAgentOverview([start(), outer, event(3, "www/subagentObserved", { ...observed, parentThreadId: "unknown" }), event(4, "www/subagentTurnOutcome", outcome), parentDone], "t");
+  expect(unrelated.subagents.map(row => row.id)).toEqual(["outer"]);
+});
+
+test("실제 호출 뒤 후속 턴 결과를 반영하고 이전 턴 재전송을 무시한다", () => {
+  const spawn = call(2, { id: "A", agentsStates: { child: { status: "running" } } });
+  const birth = item(3, { id: "birth", type: "subAgentActivity", kind: "started", agentThreadId: "child" });
+  const followup = (seq: number, id: string) => call(seq, { id, tool: "followupTask", agentsStates: { child: { status: "running" } } });
+  const outcome = (seq: number, agentTurnId: string, status: string) => event(seq, "www/subagentTurnOutcome", {
+    threadId: "t", turnId: "a", activityId: "birth", agentThreadId: "child", agentTurnId, status, followup: true,
+  });
+  const first = [start(), spawn, birth, followup(4, "B"), outcome(5, "child-b", "running"), outcome(6, "child-b", "completed")];
+  expect(projectAgentOverview(first, "t").subagents[0]?.status).toBe("completed");
+  const second = [...first, followup(7, "C"), outcome(8, "child-c", "running"), outcome(9, "child-b", "failed")];
+  expect(projectAgentOverview(second, "t").subagents[0]?.status).toBe("running");
+  const late = [...second, outcome(10, "child-c", "completed"), outcome(11, "child-b", "running")];
+  expect(projectAgentOverview(late, "t").subagents[0]?.status).toBe("completed");
+  const closed = [...first, followup(7, "C"), event(8, "transport/closed", {}), outcome(9, "child-c", "running")];
+  expect(projectAgentOverview(closed, "t").subagents[0]?.status).toBe("unknown");
+  const overlapping = [...first, followup(7, "C"), followup(8, "D"), outcome(9, "late-child-c", "running"), outcome(10, "late-child-c", "completed")];
+  expect(projectAgentOverview(overlapping, "t").subagents[0]?.status).toBe("running");
+  const confirmed = call(11, { id: "D", tool: "followupTask", agentsStates: { child: { status: "completed" } } }, "item/completed");
+  expect(projectAgentOverview([...overlapping, confirmed], "t").subagents[0]?.status).toBe("completed");
+  const settled = [...overlapping, confirmed, outcome(12, "child-d", "running"), outcome(13, "child-d", "failed")];
+  expect(projectAgentOverview(settled, "t").subagents[0]?.status).toBe("completed");
+  const next = [...settled, followup(14, "E"), outcome(15, "child-e", "running"), outcome(16, "child-d", "running"), outcome(17, "late-child-c", "running")];
+  expect(projectAgentOverview(next, "t").subagents[0]?.status).toBe("running");
+  expect(projectAgentOverview([...next, outcome(18, "child-e", "completed")], "t").subagents[0]?.status).toBe("completed");
+});
+
+test("재개의 첫 역할 선언은 새 요청을 확인하고 복원 이력은 현재 근거로 사용하지 않는다", () => {
+  const workId = "work-36d312bc-a767-4e3e-a581-01898b35f75f";
+  const configuration = event(1, "thread/configured", { threadId: "t", developmentStage: "resume_unconfirmed" }, true);
+  const declaration = { threadId: "t", workId, phase: "verify", status: "running", source: "role_declaration" };
+  const legacy = event(3, "www/developmentStage", { ...declaration, turnId: "older", attemptId: "before-restart" }, true);
+  const rows = [configuration, start(2, "older", true), legacy, start(4, "a")];
+  const unconfirmed = projectAgentOverview(rows, "t");
+  expect(unconfirmed.stageConnection).toContain("복원 대화의 단계 도구 미확인");
+  expect(unconfirmed.skills.find(skill => skill.id === "www-verify")?.declaration).toBeFalsy();
+  const verified = projectAgentOverview([...rows, event(5, "www/developmentStage", { ...declaration, turnId: "a", attemptId: "after-restart" })], "t");
+  expect(verified.stageConnection).toContain("복원 대화에서 현재 턴의 역할 선언 수신");
+  expect(verified.skills.find(skill => skill.id === "www-verify")?.declaration).toMatchObject({ workId, attemptId: "after-restart", status: "running" });
+});
+
 describe("WWW Agent 개요", () => {
   test("이전 턴 Subagent 상태를 보존하되 현재 개요에는 현재 턴에서 관측한 항목만 표시한다", () => {
     const first = item(2, { id: "first", type: "subAgentActivity", agentThreadId: "old", kind: "completed" }, "item/completed");
@@ -30,6 +145,26 @@ describe("WWW Agent 개요", () => {
     const projection = projectAgentOverview([start(), first, start(3, "b"), second], "t");
     expect(projection.subagents.map(agent => agent.id)).toEqual(["old", "new"]);
     expect([...projection.currentSubagentIds]).toEqual(["new"]);
+  });
+
+  test("재개한 턴의 공식 영수증을 개요와 단계 행에 표시하고 새 턴에서 초기화한다", () => {
+    const workId = "work-36d312bc-a767-4e3e-a581-01898b35f75f";
+    const configuration = event(1, "thread/configured", { threadId: "t", developmentStage: "resume_unconfirmed" }, true);
+    const stage = { threadId: "t", turnId: "a", workId, phase: "verify", attemptId: "after-restart" };
+    const declaration = event(3, "www/developmentStage", { ...stage, source: "role_declaration", status: "running" });
+    const rows = [configuration, start(2), declaration];
+    expect(projectAgentOverview(rows, "t").stageConnection).toContain("하네스 실행 미연결");
+
+    for (const [outcome, label] of [["passed", "성공"], ["failed", "실패"]]) {
+      const receipt = event(4, "www/harnessObserved", { ...stage, source: "workflow_receipt", outcome, completedAt: "2026-12-12T02:00:00.000Z" });
+      const resumed = projectAgentOverview([...rows, receipt], "t");
+      expect(resumed.stageConnection).toBe("같은 턴의 공식 하네스 영수증 확인 · 업무 수용 미확인");
+      expect(resumed.skills.find(skill => skill.id === "www-verify")?.basis).toContain(`하네스 실행 확인 · ${label}`);
+
+      const next = projectAgentOverview([...rows, receipt, start(5, "next")], "t");
+      expect(next.stageConnection).toBe("복원 대화의 단계 도구 미확인");
+      expect(next.skills.find(skill => skill.id === "www-verify")?.basis ?? "").not.toContain("하네스 실행 확인");
+    }
   });
 
   test("공식 실행 영수증을 같은 턴의 최신 단계 시도와만 결속한다", () => {
@@ -56,6 +191,24 @@ describe("WWW Agent 개요", () => {
     expect(projectAgentOverview([start(), previous, empty], "t").progress).toMatchObject({ text: "파일 근거를 확인했습니다.", planIndex: null });
   });
 
+  test("본문 없는 새 설명은 화면에 남은 이전 설명의 스트림과 완료를 막지 않는다", () => {
+    const delta = event(3, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "A", phase: "commentary", delta: "초안" });
+    const emptyStart = item(4, { id: "B", type: "agentMessage", phase: "commentary" });
+    const emptyDone = item(5, { id: "B", type: "agentMessage", phase: "commentary", text: "" }, "item/completed");
+    const before = [start(), plan(2, [{ step: "확인", status: "inProgress" }]), delta, emptyStart, emptyDone];
+    const ended = event(6, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+    expect(projectAgentOverview(before, "t").progress?.text).toBe("초안");
+    const continued = event(6, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "A", phase: "commentary", delta: " 이어짐" });
+    expect(projectAgentOverview([...before, continued], "t").progress?.text).toBe("초안 이어짐");
+    const nextBody = item(5, { id: "B", type: "agentMessage", phase: "commentary", text: "새 설명" }, "item/completed");
+    expect(projectAgentOverview([...before.slice(0, -1), nextBody, continued], "t").progress?.text).toBe("새 설명");
+    for (const events of [before, [...before, ended]]) {
+      const complete = (text: string) => item(7, { id: "A", type: "agentMessage", phase: "commentary", text }, "item/completed");
+      expect(projectAgentOverview([...events, complete("")], "t").progress).toBeNull();
+      expect(projectAgentOverview([...events, complete("정정본")], "t").progress?.text).toBe("정정본");
+    }
+  });
+
   test("명시 계획 문서와 Native 계획을 분리하고 이전 턴·복원 자료를 연결하지 않는다", () => {
     const document = {
       threadId: "t", turnId: "a", source: "work_document", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f",
@@ -73,6 +226,10 @@ describe("WWW Agent 개요", () => {
     expect(both.planDocument).toMatchObject({ content: document.content });
     expect(both.plan).toEqual([{ step: "Native 항목", status: "inProgress" }]);
     expect(both.nativePlanAt).toBe("time-5");
+    for (const [steps, state] of [[[], "empty"], [[{ step: "잘못된 상태", status: "unknown" }], "invalid"]] as const) {
+      const cleared = projectAgentOverview([start(), linked, native, plan(6, [...steps])], "t");
+      expect(cleared).toMatchObject({ plan: [], planState: state, planFromDocument: false, planDocument: { content: document.content } });
+    }
     const failed = event(6, "www/planLinked", { ...document, path: null, status: "failed", content: null });
     expect(projectAgentOverview([start(), failed], "t").planDocument).toMatchObject({ path: null, status: "failed", content: null });
     const other = event(6, "www/planLinked", { ...document, workId: "work-efeaecc7-814e-412f-bb53-0cbf1c56303d" });
@@ -108,6 +265,16 @@ describe("WWW Agent 개요", () => {
     expect(projectAgentOverview([start(), call(2), done, followup], "t").subagents[0]).toMatchObject({ id: "child", parentId: "t", path: "worker", status: "running" });
     expect(projectAgentOverview([start(), call(2), done, call(5, { tool: "followupTask" })], "t").subagents[0]?.status).toBe("pending");
     expect(projectAgentOverview([start(), call(2), done, call(5, { id: "followup", tool: "followupTask" }), call(6, { id: "followup", tool: "followupTask", status: "failed" }, "item/completed")], "t").subagents[0]?.status).toBe("unknown");
+  });
+  test("최초 spawn에 연결된 시작과 완료를 확인하면 완료로 표시한다", () => {
+    const child = { type: "subAgentActivity", agentThreadId: "child", agentPath: "worker" };
+    const birth = item(3, { ...child, id: "birth", kind: "started" });
+    const terminal = item(4, { ...child, id: "first-completion", kind: "completed" }, "item/completed");
+    const before = [start(), call(2), birth];
+    expect(projectAgentOverview(before, "t").subagents[0]?.status).toBe("running");
+    expect(projectAgentOverview([...before, terminal], "t").subagents[0]?.status).toBe("completed");
+    const followup = call(5, { tool: "followupTask", agentsStates: { child: { status: "running" } } });
+    expect(projectAgentOverview([...before, terminal, followup, { ...terminal, seq: 6 }], "t").subagents[0]?.status).toBe("running");
   });
   test("상태 근거, 외부 sender, 전송 종료와 복원 이력을 구분한다", () => {
     const failed = call(2, { agentsStates: { child: { status: "errored", message: "실패" } } }, "item/completed");
@@ -309,10 +476,49 @@ describe("WWW Agent 개요", () => {
     expect(projection.selectedSkillId).toBeNull();
     expect(projection.skills.find((skill) => skill.id === "www-build")).toMatchObject({ observed: true, selected: false, basis: "구조화된 문서 읽기 관측 · 적용 미확인" });
   });
-  test("Subagent 요청 모델과 부모 미제공을 실제 관측으로 승격하지 않는다", () => {
+  test("Subagent 요청 모델과 시작 근거 없이 끝난 작업의 부모를 단정하지 않는다", () => {
     expect(projectAgentOverview([start(), call(2, { model: "requested-model" })], "t").subagents[0]?.model).toBeNull();
-    const activity = item(2, { id: "sub", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/work", model: "resolved-model" });
-    expect(projectAgentOverview([start(), activity], "t").subagents[0]).toMatchObject({ parentId: null, model: "resolved-model", status: "running" });
+    const activity = item(2, { id: "sub", type: "subAgentActivity", kind: "completed", agentThreadId: "child", agentPath: "/root/work", model: "resolved-model" });
+    expect(projectAgentOverview([start(), activity], "t").subagents[0]).toMatchObject({ parentId: null, model: "resolved-model", status: "completed" });
+  });
+  test("Native가 대화에 제공한 하위 작업 시작은 실시간과 복원에서 부모의 근거가 된다", () => {
+    const started = { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/reader" };
+    const completed = { ...started, id: "child-done", kind: "completed" };
+    const wait = { id: "wait", type: "collabAgentToolCall", tool: "wait", senderThreadId: "t", receiverThreadIds: [], agentsStates: {}, status: "completed" };
+    const running = [start(), item(2, started), item(3, started, "item/completed")];
+    const other = event(8, "item/started", { threadId: "other", turnId: "other-turn", item: { ...started, agentThreadId: "other-child" } });
+
+    expect(projectAgentOverview([...running, other], "t").subagents).toMatchObject([{ id: "child", parentId: "t", status: "running" }]);
+    expect(projectAgentOverview([...running, item(4, completed), item(5, wait, "item/completed")], "t").subagents[0])
+      .toMatchObject({ id: "child", parentId: "t", status: "completed" });
+    const restored = restoreConversationEvents("t", [{ id: "a", status: "completed", items: [started, completed, wait] }], true)
+      .map((row, index) => ({ ...row, seq: index + 1, at: `time-${index}` }));
+    expect(projectAgentOverview(restored, "t").subagents[0])
+      .toMatchObject({ id: "child", parentId: "t", status: "completed", historical: true });
+  });
+  test("부모 턴 중단 뒤에도 진행 중인 하위 작업을 결과에 남기고 실제 완료로 정산한다", () => {
+    const child = { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/reader" };
+    const stopped = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "interrupted" } });
+    const active = [start(), item(2, child), stopped];
+    const completed = item(4, { ...child, id: "child-done", kind: "completed" }, "item/completed");
+    expect(projectAgentOverview(active, "t").subagentResultIssue).toBe("하위 작업 진행 중 1개");
+    expect(projectAgentOverview([...active, completed], "t").subagentResultIssue).toBeNull();
+    expect(projectAgentOverview([...active, start(5, "b")], "t").subagentResultIssue).toBeNull();
+
+    const history = restoreConversationEvents("t", [{ id: "a", status: "interrupted", items: [child] }], true)
+      .map((row, index) => ({ ...row, seq: index + 1, at: `time-${index}` }));
+    expect(projectAgentOverview(history, "t").subagentResultIssue).toBe("하위 작업 결과 미확인 1개");
+  });
+  test("부모 답변이 성공해도 같은 턴의 하위 작업 중단을 요약하고 복원한다", () => {
+    const child = { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/reader" };
+    const interrupted = { ...child, id: "child-stopped", kind: "interrupted" };
+    const terminal = event(4, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+    expect(projectAgentOverview([start(), item(2, child), item(3, interrupted, "item/completed"), terminal], "t").subagentResultIssue)
+      .toBe("하위 작업 중단 1개");
+
+    const history = restoreConversationEvents("t", [{ id: "a", status: "completed", items: [child, interrupted] }], true)
+      .map((row, index) => ({ ...row, seq: index + 1, at: `time-${index}` }));
+    expect(projectAgentOverview(history, "t").subagentResultIssue).toBe("하위 작업 중단 1개");
   });
   test("계획 전 메시지와 활성 항목이 되돌아온 이전 메시지를 재귀속하지 않는다", () => {
     const a = [{ step: "A", status: "inProgress" }];
@@ -393,7 +599,7 @@ describe("WWW Agent 개요", () => {
 
 describe("기본 오른쪽 바", () => {
   function markup(events: AppEvent[], sending = false) {
-    return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, threadId: "t", workspacePath: "/repo", sending, hidden: false, onOpenMonitor: () => {} }));
+    return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection: projectAgentOverview(events, "t", "/repo"), sending, hidden: false, onOpenMonitor: () => {} }));
   }
   test("현재 요청을 먼저 표시하고 관측 자료가 없는 섹션은 숨긴다", () => {
     const html = markup([
@@ -435,12 +641,12 @@ test("계획 없는 공개 진행 설명은 미연결로 표시하고 빈 Native
   expect(projection.progress).toMatchObject({ text: "계획 없이 확인 중입니다.", planIndex: null });
   expect(projection.planState).toBe("unprovided");
   expect(projectAgentOverview([start(), plan(2, [])], "t").planState).toBe("empty");
-  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), prose], resources: null, threadId: "t", sending: false, hidden: false, onOpenMonitor() {} }));
+  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), prose], resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
   expect(html).toContain("최근 진행");
   expect(html).toContain("계획 미연결");
   expect(html).not.toContain('data-testid="agent-plan"');
   const emptyPlan = { ...plan(2, []), at: "2026-12-01T18:00:00.000Z" };
-  const empty = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), emptyPlan], resources: null, threadId: "t", sending: false, hidden: false, onOpenMonitor() {} }));
+  const empty = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), emptyPlan], resources: null, projection: projectAgentOverview([start(), emptyPlan], "t"), sending: false, hidden: false, onOpenMonitor() {} }));
   expect(empty).toContain("받은 계획에 항목이 없습니다.");
   expect(empty).toContain('<time dateTime="2026-12-01T18:00:00.000Z">2026-12-01T18:00:00.000Z</time>');
   expect(empty).not.toContain('data-testid="agent-progress"');
@@ -501,7 +707,7 @@ test("혼합 손상 계획의 공개 산문은 미연결이며 같은 항목의 
   expect(invalid.plan).toEqual([]);
   expect(invalid.activePlanIndex).toBeNull();
   expect(invalid.progress).toMatchObject({ text: "손상 시점 설명", planIndex: null });
-  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: mixed, resources: null, threadId: "t", sending: false, hidden: false, onOpenMonitor() {} }));
+  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: mixed, resources: null, projection: projectAgentOverview(mixed, "t"), sending: false, hidden: false, onOpenMonitor() {} }));
   expect(html).toContain("계획 자료 해석 실패");
   expect(html).toContain("최근 진행");
   expect(html).not.toContain('data-plan-index="0"');
@@ -540,7 +746,7 @@ test("이전 Subagent 호출의 중복 완료는 현재 후속 작업을 종료�
 });
 test("선택이 verify로 바뀌면 build 진행 선언의 현재성은 미확인이다", () => {
   const rows = [start(), ...(["build", "verify"] as const).map((phase, index) => event(index + 2, "www/developmentStage", { threadId: "t", turnId: "a", source: "role_declaration", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f", phase, status: "running", attemptId: `attempt-${phase}` }))];
-  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: rows, resources: null, threadId: "t", sending: false, hidden: false, onOpenMonitor() {} }));
+  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: rows, resources: null, projection: projectAgentOverview(rows, "t"), sending: false, hidden: false, onOpenMonitor() {} }));
   expect(html).not.toContain("data-skill-id=");
   expect(html).not.toContain("attempt-build");
   const detail = renderToStaticMarkup(createElement(NativeActivityView, { events: rows, threadId: "t", workspacePath: "/repo" }));
@@ -590,6 +796,35 @@ test("활성 계획 항목이 없어도 Native의 공개 설명을 Progress에 �
     expect(projected.progress).toMatchObject({ text: "검증 대상을 확인하고 있습니다.", planIndex: null, source: "plan-explanation" });
   }
 });
+
+test("다른 연결의 늦은 후속 호출은 완료된 Subagent를 다시 열지 않는다", () => {
+  const scoped = (event: AppEvent, connectionGeneration = 7) => ({ ...event, connectionGeneration });
+  const original = scoped(call(2, { id: "A", agentsStates: { child: { status: "running" } } }));
+  const finished = scoped(call(3, { id: "A", agentsStates: { child: { status: "completed", message: "완료 결과" } } }, "item/completed"));
+  const stale = scoped(call(4, { id: "B", tool: "followupTask", agentsStates: { child: { status: "running" } } }), 8);
+  const current = scoped(call(5, { id: "C", tool: "followupTask", agentsStates: { child: { status: "running" } } }));
+  const events = [scoped(start()), original, finished, stale];
+  expect(projectAgentOverview(events, "t").subagents[0]).toMatchObject({ status: "completed", message: "완료 결과" });
+  const afterNextTurn = [scoped(start()), original, finished, scoped(start(4, "b")), { ...stale, seq: 5 }];
+  expect(projectAgentOverview(afterNextTurn, "t").subagents[0]).toMatchObject({ status: "completed", message: "완료 결과" });
+  expect(projectAgentOverview([...events, current], "t").subagents[0]?.status).toBe("running");
+});
+
+test("wait 완료에서 늦게 나온 대상은 wait 시작 당시의 작업만 완료시킨다", () => {
+  const active = call(2, { id: "A", agentsStates: { child: { status: "running" } } });
+  const waiting = call(3, { id: "wait", tool: "wait", receiverThreadIds: [] });
+  const completed = call(5, { id: "wait", tool: "wait", agentsStates: { child: { status: "completed" } } }, "item/completed");
+  expect(projectAgentOverview([start(), active, waiting, completed], "t").subagents[0]?.status).toBe("completed");
+  const newer = call(4, { id: "B", tool: "followupTask", agentsStates: { child: { status: "running" } } });
+  expect(projectAgentOverview([start(), active, waiting, newer, completed], "t").subagents[0]?.status).toBe("running");
+});
+
+test("이력이 없는 하위의 후속 시작은 이전 완료 상태를 가져오지 않는다", () => {
+  const previous = call(2, { id: "followup", tool: "followupTask", agentsStates: { child: { status: "completed" } } });
+  const running = call(3, { id: "followup", tool: "followupTask", agentsStates: { child: { status: "running" } } });
+  expect(projectAgentOverview([start(), previous], "t").subagents[0]?.status).toBe("pending");
+  expect(projectAgentOverview([start(), previous, running], "t").subagents[0]?.status).toBe("running");
+});
 test("이전 Subagent activity 완료 재전송은 후속 작업을 정산하지 않는다", () => {
   const a = item(2, { id: "activity-A", type: "subAgentActivity", agentThreadId: "child", agentPath: "worker", kind: "completed" }, "item/completed");
   const b = call(3, { id: "operation-B", tool: "sendInput", agentsStates: { child: { status: "running", message: "B" } } });
@@ -620,6 +855,17 @@ test("식별자가 없는 완료 activity와 늦은 역사 호출은 현재 Suba
   const invalid = item(3, { type: "subAgentActivity", agentThreadId: "child", agentPath: "worker", kind: "completed" }, "item/completed");
   const old = call(4, { id: "old", tool: "sendInput", agentsStates: { child: { status: "errored" } } }, "item/completed", true);
   expect(projectAgentOverview([start(), b, invalid, old], "t").subagents[0]?.status).toBe("running");
+});
+
+test("이전 시작에 대상이 늦게 추가돼도 최신 Subagent 완료를 유지한다", () => {
+  const before = call(2, { id: "A", tool: "sendInput", receiverThreadIds: [] });
+  const newer = call(3, { id: "B", tool: "sendInput", agentsStates: { child: { status: "running" } } });
+  const completed = call(4, { id: "B", tool: "sendInput", agentsStates: { child: { status: "completed" } } }, "item/completed");
+  const oldTarget = call(5, { id: "A", tool: "sendInput", agentsStates: { child: { status: "running" } } });
+  const rows = [start(), before, newer, completed, oldTarget];
+  expect(projectAgentOverview(rows, "t").subagents[0]?.status).toBe("completed");
+  const newTarget = call(6, { id: "C", tool: "sendInput", agentsStates: { child: { status: "running" } } });
+  expect(projectAgentOverview([...rows, newTarget], "t").subagents[0]?.status).toBe("running");
 });
 
  test("첫 늦은 terminal activity는 현재 Subagent 작업 완료의 근거가 아니다", () => {
@@ -749,7 +995,16 @@ for (const definite of [false, true]) for (const actualBeforeResume of [false, t
   const saved = restoreConversationEvents("t", [{ id: "a", status: boundary === "terminal" ? "completed" : "inProgress", items: [{ id: "A", type: "agentMessage", phase: "commentary", text: "A 기존", ...(definite ? { completedAtMs: 100 } : {}) }] }], true).map((row, index) => ({ ...row, ...scope, seq: index + 1, at: `saved-${index}` }));
   const completed = { ...item(10, { id: "A", type: "agentMessage", phase: "commentary", text: "실제 완료" }, "item/completed"), ...scope };
   const rows = [...saved, ...(actualBeforeResume ? [completed] : []), ...(boundary === "EOF" ? [{ ...event(11, "transport/closed", {}), ...scope }] : []), { ...start(20), ...scope, ...(boundary === "scope" ? { connectionGeneration: 8 } : {}) }, { ...event(21, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "A", phase: "commentary", delta: " 추가" }), ...scope }];
-  expect(projectAgentOverview(rows, "t").progress?.text).toBe(!definite && !actualBeforeResume && boundary === "valid" ? "A 기존 추가" : "A 기존");
+  const expected = !definite && actualBeforeResume && boundary !== "terminal" ? "실제 완료"
+    : !definite && !actualBeforeResume && boundary === "valid" ? "A 기존 추가" : "A 기존";
+  expect(projectAgentOverview(rows, "t").progress?.text).toBe(expected);
+});
+
+test("재개를 기다리는 복원 설명의 실제 빈 완료는 표시 본문을 제거한다", () => {
+  const saved = restoreConversationEvents("t", [{ id: "a", status: "inProgress", items: [{ id: "A", type: "agentMessage", phase: "commentary", text: "복원 초안" }] }], true).map((row, index) => ({ ...row, seq: index + 1, at: `saved-${index}` }));
+  const completed = item(10, { id: "A", type: "agentMessage", phase: "commentary", text: "" }, "item/completed");
+  expect(projectAgentOverview(saved, "t").progress?.text).toBe("복원 초안");
+  expect(projectAgentOverview([...saved, completed, start(20)], "t").progress).toBeNull();
 });
 
 test("별개의 본문 없는 설명으로 완료돼도 기존 진행 설명을 보존한다", () => {
@@ -759,6 +1014,15 @@ test("별개의 본문 없는 설명으로 완료돼도 기존 진행 설명을 
     expect(projectAgentOverview(rows, "t").progress?.text ?? null).toBe(explanation ?? "A 설명");
   }
 });
+test("보관하지 않은 이전 턴의 보조 Subagent 관측은 현재 계획을 바꾸지 않는다", () => {
+  const currentPlan = event(2, "turn/plan/updated", { threadId: "t", turnId: "b", plan: [{ step: "현재 요청", status: "inProgress" }], explanation: "현재 설명" });
+  const oldOutcome = event(3, "www/subagentTurnOutcome", { threadId: "t", turnId: "a", agentThreadId: "child", activityId: "birth", agentTurnId: "child-a", status: "completed" });
+  const oldBirth = event(4, "www/subagentObserved", { threadId: "t", turnId: "a", parentThreadId: "other", parentTurnId: "other-a", item: { id: "birth", type: "subAgentActivity", kind: "started", agentThreadId: "child" } });
+  const view = projectAgentOverview([start(1, "b"), currentPlan, oldOutcome, oldBirth], "t");
+  expect(view.plan.map(step => step.step)).toEqual(["현재 요청"]);
+  expect(view.progress?.text).toBe("현재 설명");
+});
+
 test("같은 thread와 turn의 다른 연결에서 온 계획은 현재 설명과 연결하지 않는다", () => {
   const current = { connectionGeneration: 3, processEpoch: "p", sessionId: "s", workspaceKey: "w", selectionEpoch: 1 };
   const other = { ...current, connectionGeneration: 4 };
@@ -767,6 +1031,24 @@ test("같은 thread와 turn의 다른 연결에서 온 계획은 현재 설명�
   const view = projectAgentOverview([{ ...start(), ...current }, first, stale], "t");
   expect(view.plan.map(step => step.step)).toEqual(["현재 계획"]);
   expect(view.progress).toMatchObject({ text: "현재 설명", planIndex: 0 });
+  const earlyStage = { ...event(1, "www/developmentStage", { threadId: "t", turnId: "a", source: "role_declaration",
+    workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f", phase: "build", status: "running", attemptId: "old" }), ...other };
+  const outOfOrder = projectAgentOverview([earlyStage, { ...start(2), ...current }, { ...first, seq: 3 }], "t");
+  expect(outOfOrder.selectedSkillId).toBeNull();
+  expect(outOfOrder.progress).toMatchObject({ text: "현재 설명", planIndex: 0 });
+});
+
+test("다른 연결의 전송 종료는 현재 Progress와 Subagent를 종료하지 않는다", () => {
+  const own = { connectionGeneration: 7, processEpoch: "p", sessionId: "s", workspaceKey: "w", selectionEpoch: 1 };
+  const foreign = { ...own, connectionGeneration: 8 };
+  const delta = (seq: number, value: string) => ({ ...event(seq, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "a-msg", phase: "commentary", delta: value }), ...own });
+  const rows = [{ ...start(), ...own }, { ...call(2, { agentsStates: { child: { status: "running" } } }), ...own },
+    delta(3, "현재"), { ...event(4, "transport/closed", {}), ...foreign }, delta(5, " 진행")];
+  expect(projectAgentOverview(rows, "t").progress?.text).toBe("현재 진행");
+  expect(projectAgentOverview(rows, "t").subagents[0]?.status).toBe("running");
+  const closed = [...rows, { ...event(6, "transport/closed", {}), ...own }, delta(7, " 이후")];
+  expect(projectAgentOverview(closed, "t").progress?.text).toBe("현재 진행");
+  expect(projectAgentOverview(closed, "t").subagents[0]?.status).toBe("unknown");
 });
 
 test("v6 실제 terminal과 EOF는 후행 unknown 이력으로 재개되지 않는다", () => {

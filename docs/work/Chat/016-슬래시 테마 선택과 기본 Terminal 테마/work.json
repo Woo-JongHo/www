@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 2,
+  "id": "work-efeaecc7-814e-412f-bb53-0cbf1c56303d",
+  "title": "슬래시 테마 선택과 기본 Terminal 테마",
+  "kind": "feature",
+  "areas": [
+    "ui",
+    "dev"
+  ],
+  "owner": "ui",
+  "status": "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id": "THEME-COMMAND",
+      "description": "WWW 대화에서 /theme를 단독 제출하면 현재 선택을 표시하는 테마 선택기가 열리고 Codex에 일반 메시지나 추가 지시로 전달되지 않는다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "THEME-DEFAULT",
+      "description": "저장된 테마가 없는 경우 macOS Terminal 내장 Basic 프로파일을 참고한 WWW 테마가 기본으로 적용된다. 기존 WWW Mint 테마도 목록에서 선택할 수 있다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "THEME-APPLY",
+      "description": "테마를 선택하면 열린 WWW 탭의 채팅 화면과 명령 카드에 즉시 적용된다. 선택을 취소하면 기존 테마가 유지되고 키보드로 선택과 취소가 가능하다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "THEME-PERSIST",
+      "description": "선택한 테마는 앱 로컬 사용자 설정에 저장되며 새 탭과 앱 재시작 후에도 복원된다. 저장 값이 없거나 지원되지 않으면 기본값을 적용하고, 저장 실패를 화면에 알린다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role": "www-dev",
+    "requestId": "www-20261122-theme-issue5-implementation",
+    "requestHash": "d978d66ddf8cefc06f86e3d811f4af9dcae9ba29b9fc50d709c1ae73ad84ae30",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/main.ts",
+        "src/preload.ts",
+        "src/shared.ts",
+        "src/chat-state.ts",
+        "src/renderer.tsx",
+        "src/chat.css",
+        "src/architecture.generated.json",
+        "test/chat-state.test.ts",
+        "scripts/verify-chat.ts",
+        "docs/specs/chat.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "mutationSurfaces": [
+        "files"
+      ],
+      "verifierCommands": [
+        "[\"bun\",\"test\",\"test/chat-state.test.ts\",\"test/native-session.test.ts\"]"
+      ],
+      "commit": false,
+      "publish": false,
+      "source": "direct_user_request",
+      "requestHash": "d978d66ddf8cefc06f86e3d811f4af9dcae9ba29b9fc50d709c1ae73ad84ae30"
+    },
+    "inputs": [
+      "docs/ARCHITECTURE.md",
+      "docs/specs/chat.md",
+      "package.json",
+      "scripts/verify-chat.ts",
+      "src/chat-state.ts",
+      "src/chat.css",
+      "src/main.ts",
+      "src/preload.ts",
+      "src/renderer.tsx",
+      "src/shared.ts",
+      "test/chat-state.test.ts",
+      "tsconfig.json"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}

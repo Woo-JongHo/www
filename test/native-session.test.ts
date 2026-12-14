@@ -6,6 +6,8 @@ import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
+import { projectAgentOverview } from "../src/agent-overview";
+import { nativeCodexEnvironment } from "../src/native-command";
 import { reduceConversationEvents, liveChatInput } from "../src/chat-state";
 import { chatStatus } from "../src/chat-status";
 import { project } from "../src/projection";
@@ -55,46 +57,6 @@ test("목표가 활성인 대화에서도 실행 및 승인 경계를 유지한�
   } finally {
     await fixture.close();
   }
-});
-
-test("이력 절단 뒤 현재 Native 턴에 추가 지시를 보내며 닫힌 연결이나 다른 선택은 사용할 수 없다", async () => {
-  const fixture = await setup();
-  try {
-    const session = fixture.add("streaming", fixture.first);
-    const other = fixture.add("other", fixture.first);
-    const threadId = await start(session);
-    const selection = selected(session);
-    const { turnId } = await session.invoke("turn:start", [selection, threadId, "스트리밍 이력 절단 중단 확인"]) as { turnId: string };
-    const turnLifecycle = fixture.events.filter(event => ["turn/started", "turn/startAccepted"].includes(event.method));
-    expect(turnLifecycle.map(event => event.method)).toEqual(["turn/started", "turn/startAccepted"]);
-    expect(fixture.latestSummaries().find(snapshot => snapshot.id === session.id)).toMatchObject({ activeTurnId: turnId, turnStarting: false });
-    await until(() => fixture.events.filter(event => event.method === "fixture/stream").length === 2_050);
-    const events = await session.invoke("events:get", [selection]) as ScopedAppEvent[];
-    expect(events).toHaveLength(2_000);
-    expect(events.some(event => ["transport/connected", "turn/started", "turn/startAccepted"].includes(event.method))).toBe(false);
-    const history = project(events);
-    const connected = session.summary();
-    const status = (snapshot: typeof connected, scope = selection, thread: string | null = threadId, generation = connected.connectionGeneration) =>
-      chatStatus({ ...liveChatInput(snapshot, scope, thread, generation, history), sending: false, switching: false });
-    expect(status(connected).steer).toBe(true);
-    expect(status(connected, selected(other)).steer).toBe(false);
-    expect(status(connected, selection, "restored-thread").steer).toBe(false);
-    expect(status(connected, selection, threadId, connected.connectionGeneration + 1).steer).toBe(false);
-    expect(status({ ...connected, approvalCount: 1 }).steer).toBe(false);
-    expect(status({ ...connected, interrupting: true }).steer).toBe(false);
-    await expect(session.invoke("turn:steer", [selection, threadId, turnId, "같은 턴", "stream-steer"])).resolves.toEqual({ turnId });
-    const interrupt = session.invoke("turn:interrupt", [selection, threadId, turnId]);
-    const interrupted = fixture.interruptSnapshots.find(snapshot => snapshot.id === session.id);
-    expect(interrupted?.interrupting).toBe(true);
-    if (!interrupted) throw new Error("중단 요청 전에 세션 상태를 받지 못했습니다.");
-    expect(status(interrupted).steer).toBe(false);
-    await interrupt;
-
-    fixture.children[0]?.kill();
-    await until(() => session.summary().transport === "closed");
-    expect(status(session.summary()).steer).toBe(false);
-    await expect(session.invoke("turn:steer", [selection, threadId, turnId, "이전 턴", "stale-steer"])).rejects.toThrow("현재 실행 중인 턴");
-  } finally { await fixture.close(); }
 });
 
 test("모델 적용과 압축의 요청·성공·실패는 한 Native 대화와 탭에만 귀속된다", async () => {
@@ -182,6 +144,93 @@ for (const missing of ["response", "start", "completion"] as const) {
     } finally { await fixture.close(); }
   });
 }
+
+test("macOS Native 실행은 기존 PATH 순서 뒤에 설치 경로를 보완한다", () => {
+  const env = { PATH: "/custom/bin:/opt/homebrew/bin:/usr/bin", WWW_CODEX_BIN: "/chosen/codex" };
+  const launch = nativeCodexEnvironment(env, { platform: "darwin", home: "/Users/시험 사용자" });
+  expect(launch).toEqual({
+    PATH: "/custom/bin:/opt/homebrew/bin:/usr/bin:/Users/시험 사용자/.local/bin:/usr/local/bin",
+    WWW_CODEX_BIN: "/chosen/codex",
+  });
+  expect(env.PATH).toBe("/custom/bin:/opt/homebrew/bin:/usr/bin");
+  expect(nativeCodexEnvironment({}, { platform: "darwin", home: "/Users/local" }).PATH)
+    .toBe("/usr/bin:/bin:/usr/sbin:/sbin:/Users/local/.local/bin:/opt/homebrew/bin:/usr/local/bin");
+  expect(nativeCodexEnvironment(env, { platform: "linux" })).toBe(env);
+});
+
+test("이력 절단 뒤 현재 Native 턴에 추가 지시를 보내며 닫힌 연결이나 다른 선택은 사용할 수 없다", async () => {
+  const fixture = await setup();
+  try {
+    const session = fixture.add("streaming", fixture.first);
+    const other = fixture.add("other", fixture.first);
+    const threadId = await start(session);
+    const selection = selected(session);
+    const prompt = "스트리밍 앞선 명령 종료 확인";
+    const { turnId } = await session.invoke("turn:start", [selection, threadId, prompt]) as { turnId: string };
+    const turnLifecycle = fixture.events.filter(event => ["turn/started", "turn/startAccepted"].includes(event.method));
+    expect(turnLifecycle.map(event => event.method)).toEqual(["turn/started", "turn/startAccepted"]);
+    expect(fixture.latestSummaries().find(snapshot => snapshot.id === session.id)).toMatchObject({ activeTurnId: turnId, turnStarting: false });
+    await until(() => fixture.events.filter(event => event.method === "fixture/stream").length === 2_050);
+    const events = await session.invoke("events:get", [selection]) as ScopedAppEvent[];
+    expect(events).toHaveLength(2_000);
+    expect(events.some(event => ["transport/connected", "turn/started", "turn/startAccepted", "turn/plan/updated", "item/completed"].includes(event.method))).toBe(false);
+    const history = project(events);
+    const connected = session.summary();
+    expect(connected.latestTurnEvents?.map(event => event.method)).toEqual([
+      "turn/userPrompt", "turn/started", "turn/startAccepted", "item/started", "item/completed", "item/started", "item/completed",
+      "turn/plan/updated", "item/completed", "item/started",
+    ]);
+    const overview = projectAgentOverview(events, threadId, undefined, connected.latestTurnEvents);
+    expect(overview.plan).toEqual([{ step: "시험 단계", status: "inProgress" }]);
+    expect(overview.progress).toMatchObject({ text: "실행 중 공개 설명", source: "commentary", planIndex: 0 });
+    const activity = projectNativeActivity(events, threadId, undefined, connected.latestTurnEvents);
+    expect(activity.historyTruncated).toBe(true);
+    expect(activity.turns.at(-1)?.plan).toEqual(overview.plan);
+    expect(activity.turns.at(-1)?.entries).toContainEqual(expect.objectContaining({ label: "bun test first.test.ts", status: "failed" }));
+    const reading = project(events, connected.latestTurnEvents);
+    expect(reading.historyTruncated).toBe(true);
+    expect(reading.blocks).toContainEqual(expect.objectContaining({ kind: "user", text: prompt }));
+    expect(reading.blocks).toContainEqual(expect.objectContaining({
+      kind: "command", command: "printf retained-command", status: "running", output: "최근 명령 출력\n",
+    }));
+    expect(reading.blocks).toContainEqual(expect.objectContaining({
+      kind: "command", command: "bun test first.test.ts", status: "failed", running: false, exitCode: 1,
+      testObservation: expect.objectContaining({ cases: [expect.objectContaining({ name: "첫 테스트 실패", status: "failed" })] }),
+    }));
+    expect(reading.blocks).toContainEqual(expect.objectContaining({
+      kind: "command", command: "printf large-command", status: "completed", running: false, exitCode: 0, output: "", earlierOutputOmitted: true,
+    }));
+    expect(other.summary().latestTurnEvents).toBeUndefined();
+    expect(connected.configuredModel).toMatchObject({ name: "fixture" });
+    expect(connected.latestTurnTiming).toEqual({
+      turnId, startedAt: turnLifecycle[0]!.at, endedAt: null,
+    });
+    expect(other.summary().configuredModel).toBeUndefined();
+    expect(other.summary().latestTurnTiming).toBeUndefined();
+    const status = (snapshot: typeof connected, scope = selection, thread: string | null = threadId, generation = connected.connectionGeneration) =>
+      chatStatus({ ...liveChatInput(snapshot, scope, thread, generation, history), sending: false, switching: false });
+    expect(status(connected).steer).toBe(true);
+    expect(status(connected, selected(other)).steer).toBe(false);
+    expect(status(connected, selection, "restored-thread").steer).toBe(false);
+    expect(status(connected, selection, threadId, connected.connectionGeneration + 1).steer).toBe(false);
+    expect(status({ ...connected, approvalCount: 1 }).steer).toBe(false);
+    expect(status({ ...connected, interrupting: true }).steer).toBe(false);
+    await expect(session.invoke("turn:steer", [selection, threadId, turnId, "같은 턴", "stream-steer"])).resolves.toEqual({ turnId });
+    const interrupt = session.invoke("turn:interrupt", [selection, threadId, turnId]);
+    const interrupted = fixture.interruptSnapshots.find(snapshot => snapshot.id === session.id);
+    expect(interrupted?.interrupting).toBe(true);
+    if (!interrupted) throw new Error("중단 요청 전에 세션 상태를 받지 못했습니다.");
+    expect(status(interrupted).steer).toBe(false);
+    await interrupt;
+
+    fixture.children[0]?.kill();
+    await until(() => session.summary().transport === "closed");
+    expect(status(session.summary()).steer).toBe(false);
+    await expect(session.invoke("turn:steer", [selection, threadId, turnId, "이전 턴", "stale-steer"])).rejects.toThrow("현재 실행 중인 턴");
+    await session.invoke("conversations:new", [selection]);
+    expect(session.summary().latestTurnEvents).toBeUndefined();
+  } finally { await fixture.close(); }
+});
 
 test("두 실제 Native child는 동시에 실행하며 승인 ID·token·이벤트·중단·원장을 격리한다", async () => {
   const s = await setup();
@@ -288,6 +337,70 @@ test("다른 탭의 실행은 유휴 탭 프로젝트 전환을 막지 않고 �
     await closed;
     expect(s.children.every(child => child.exitCode !== null || child.signalCode !== null)).toBe(true);
   } finally { await s.close(); }
+});
+
+test("부모 턴 중단 뒤 실행 중인 하위 작업은 같은 탭의 작업 폴더만 보호한다", async () => {
+  const s = await setup();
+  try {
+    const a = s.add("tab-a", s.second);
+    const b = s.add("tab-b", s.second);
+    const threadId = await start(a);
+    const child = s.children[0]!;
+    const parentTurn = { id: "parent-turn" };
+    inject(child, "turn/started", { threadId, turn: parentTurn });
+    inject(child, "item/started", { threadId, turnId: parentTurn.id, item: { id: "spawn-A", type: "subAgentActivity", kind: "started", agentThreadId: "agent-A" } });
+    inject(child, "turn/started", { threadId: "agent-A", turn: { id: "agent-turn" } });
+    inject(child, "turn/completed", { threadId, turn: { ...parentTurn, status: "interrupted" } });
+    expect(a.summary()).toMatchObject({ busy: false, activeSubagentCount: 1 });
+    const before = a.workspaceInfo();
+    const projects = await a.invoke("projects:list", [before]) as { path: string; projectId: string }[];
+    const target = projects.find(project => project.path === s.first)!;
+    s.choose(s.first);
+    await expect(a.invoke("projects:www", [before])).rejects.toThrow("하위 작업이 진행 중입니다");
+    await expect(a.invoke("projects:switch", [before, target.projectId])).rejects.toThrow("하위 작업이 진행 중입니다");
+    await expect(a.invoke("projects:connect", [before, "unconnected"])).rejects.toThrow("하위 작업이 진행 중입니다");
+    expect(a.workspaceInfo()).toEqual(before);
+    expect(a.summary().threadId).toBe(threadId);
+    expect(child.exitCode).toBeNull();
+
+    const other = await b.invoke("projects:www", [selected(b)]) as ConversationSelection;
+    expect(other.workspace.path).toBe(s.first);
+    expect(a.summary().activeSubagentCount).toBe(1);
+    inject(child, "turn/completed", { threadId: "agent-A", turn: { id: "agent-turn", status: "completed" } });
+    const switched = await a.invoke("projects:www", [before]) as ConversationSelection;
+    expect(switched.workspace.path).toBe(s.first);
+    expect(switched.workspace.selectionEpoch).toBe(before.selectionEpoch + 1);
+  } finally { await s.close(); }
+});
+
+test("프로젝트 전환을 준비하는 동안 도착한 하위 작업 시작도 연결 교체를 막는다", async () => {
+  const held = deferred();
+  const release = deferred();
+  let shouldHold = false;
+  const s = await setup({ projectIO: { async beforeRename() {
+    if (!shouldHold) return;
+    held.resolve();
+    await release.promise;
+  } } });
+  try {
+    const a = s.add("tab", s.first);
+    const threadId = await start(a);
+    const child = s.children[0]!;
+    const before = a.workspaceInfo();
+    const target = join(s.root, "late-folder");
+    await mkdir(target);
+    s.choose(target);
+    shouldHold = true;
+    const outcome = a.invoke("projects:connect", [before, "unconnected"]).then(result => ({ result, error: null }), (error: unknown) => ({ result: null, error }));
+    await held.promise;
+    inject(child, "item/started", { threadId, turnId: "parent-turn", item: { id: "late-spawn", type: "subAgentActivity", kind: "started", agentThreadId: "late-agent" } });
+    expect(a.summary().activeSubagentCount).toBe(1);
+    release.resolve();
+    expect((await outcome).error).toMatchObject({ message: expect.stringContaining("하위 작업이 진행 중입니다") });
+    expect(a.workspaceInfo()).toEqual(before);
+    expect(a.summary()).toMatchObject({ threadId, busy: false, activeSubagentCount: 1 });
+    expect(child.signalCode).toBeNull();
+  } finally { release.resolve(); await s.close(); }
 });
 
 test("실패 표시는 실제 전송 실패를 관측한 탭에만 남고 새 대화에서 초기화한다", () => runNodeFixture("native-session-node.ts", ["failure-isolation", join(import.meta.dir, "fixtures")], 4_750), 5_000);
@@ -603,6 +716,46 @@ test("main의 동시 닫기는 마지막 탭을 보존하고 닫기 예약 직�
   } finally { await s.close(); }
 });
 
+test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 하위 실행을 유지한다", async () => {
+  const main = await readFile(join(import.meta.dir, "../src/main.ts"), "utf8");
+  const beforeQuit = main.slice(main.indexOf("let quitFinished = false;"));
+  const callbacks: ((response: { response: number }) => void)[] = [];
+  const options: unknown[] = [];
+  let stops = 0;
+  let closes = 0;
+  let confirm!: (event: { preventDefault(): void }) => void;
+  const closeEvent = () => {
+    let prevented = false;
+    confirm({ preventDefault() { prevented = true; } });
+    return prevented;
+  };
+  runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(beforeQuit), {
+    stopping: false, ownsInstance: true, window: null, console, setTimeout, clearTimeout, clearInterval, mapTimer: undefined,
+    app: { on(name: string, listener: typeof confirm) { if (name === "before-quit") confirm = listener; }, quit: closeEvent },
+    dialog: { showMessageBox(input: unknown) {
+      options.push(input);
+      return new Promise<{ response: number }>(resolve => callbacks.push(resolve));
+    } },
+    sessions: { list: () => [{ summary: () => ({ busy: false, approvalCount: 0, activeSubagentCount: 1 }), async stop() { stops++; } }] },
+    reportAbort: new AbortController(),
+    ledger: { async close() { closes++; return { clean: true }; } },
+  });
+  expect(closeEvent()).toBe(true);
+  expect(closeEvent()).toBe(true);
+  expect(options).toHaveLength(1);
+  expect(options[0]).toMatchObject({ buttons: ["계속 실행", "종료"], defaultId: 0, cancelId: 0 });
+  expect(stops).toBe(0);
+  callbacks[0]!({ response: 0 });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(stops).toBe(0);
+  expect(closeEvent()).toBe(true);
+  expect(options).toHaveLength(2);
+  callbacks[1]!({ response: 1 });
+  await until(() => closes === 1);
+  expect(stops).toBe(1);
+  expect(options).toHaveLength(2);
+});
+
 
 describe("카탈로그 프로젝트의 로컬 폴더 연결과 전환", () => {
   test("예전 로컬 목록에 남은 폴더는 표시되지 않고 경로·키·기존 추가 요청으로도 열 수 없다", async () => {
@@ -686,7 +839,7 @@ describe("카탈로그 프로젝트의 로컬 폴더 연결과 전환", () => {
     } finally { await s.close(); }
   });
 
-  test("폴더 선택 취소 null은 기존 대화·선택·등록 원장을 보존한다", async () => {
+  for (const choice of ["취소", "같은 폴더의 별칭"] as const) test(`폴더 선택 ${choice}는 기존 대화·선택·등록 원장을 보존한다`, async () => {
     let renames = 0;
     const s = await setup({ projectIO: { beforeRename: async () => { renames++; } } });
     try {
@@ -864,7 +1017,7 @@ test("실제 stdio 단계 도구의 역할 선언만 수용하며 문서·UUID·
   } finally { await s.close(); }
 });
 
-test("다른 프로젝트·중복 UUID·복원 대화는 단계 생산자로 연결하지 않는다", async () => {
+test("복원한 WWW 대화의 새 단계 선언을 연결하고 다른 프로젝트와 중복 UUID는 거부한다", async () => {
   const s = await setup({ stageProbe: true });
   try {
     await Promise.all([writeStageWork(s.first), writeStageWork(s.first, "duplicate"), writeStageWork(s.second)]);
@@ -879,10 +1032,13 @@ test("다른 프로젝트·중복 UUID·복원 대화는 단계 생산자로 연
     await rm(join(s.first, "docs/work/Chat/duplicate"), { recursive: true });
     await a.invoke("conversations:open", [selected(a), ta]);
     const reopened = await a.invoke("events:get", [selected(a)]) as ScopedAppEvent[];
-    expect((reopened.find(event => event.method === "thread/configured")?.params as { developmentStage: string }).developmentStage).toBe("resume_unavailable");
+    expect((reopened.find(event => event.method === "thread/configured")?.params as { developmentStage: string }).developmentStage).toBe("resume_unconfirmed");
+    expect(reopened.some(event => event.method === "www/developmentStage")).toBe(false);
     await a.invoke("turn:start", [selected(a), ta, "단계 관측 정상"]);
     await until(() => s.events.filter(event => event.method === "fixture/stageResponse").length === 30);
-    expect(s.events.filter(event => event.method === "www/developmentStage")).toHaveLength(0);
+    const resumed = s.events.filter(event => event.method === "www/developmentStage");
+    expect(resumed.map(event => (event.params as { status: string }).status)).toEqual(["selected", "running", "completed"]);
+    expect(resumed.every(event => event.sessionId === a.id && !event.historical)).toBe(true);
   } finally { await s.close(); }
 });
 
@@ -1229,6 +1385,40 @@ for (const transition of ["clear", "project", "project-failure"] as const) {
     } finally { hold = false; gate.resolve(); await s.close(); }
   });
 }
+
+for (const timing of ["이전", "이후"] as const) test(`저장 대화 전환 ${timing}에 도착한 계정 한도를 같은 연결에서 읽는다`, async () => {
+  const s = await setup();
+  try {
+    await writeFile(join(s.first, "fixture-hold-rate-limits"), "");
+    const session = s.add("quota", s.first);
+    const account = async () => {
+      const current = selected(session);
+      const events = await session.invoke("events:get", [current]) as ScopedAppEvent[];
+      return projectNativeActivity(events).limits.find(limit => limit.id === "fixture-account");
+    };
+    const releaseQuotas = async () => {
+      await writeFile(join(s.first, "fixture-release-rate-limits"), "");
+      await until(() => s.events.some(event => event.method === "fixture/rateLimitsAnswered"));
+    };
+    if (timing === "이전") {
+      await start(session);
+      await releaseQuotas();
+      expect((await account())?.primary?.usedPercent).toBe(28);
+      inject(s.children[0]!, "account/rateLimits/updated", {
+        rateLimits: { limitId: "fixture-account", primary: { usedPercent: 31 } },
+      });
+    }
+    await session.invoke("conversations:open", [selected(session), "history-a"]);
+    if (timing === "이후") await releaseQuotas();
+    const expected = { usedPercent: timing === "이전" ? 31 : 28, windowDurationMins: 300, resetsAt: 100 };
+    expect((await account())?.primary).toEqual(expected);
+    await session.invoke("conversations:new", [selected(session)]);
+    expect((await account())?.primary).toEqual(expected);
+    await session.invoke("projects:switch", [selected(session), "second"]);
+    await session.invoke("conversations:open", [selected(session), "history-a"]);
+    expect(await account()).toBeUndefined();
+  } finally { await s.close(); }
+});
 
 for (const shape of ["rateLimits", "rateLimitsByLimitId"] as const) test(`main→활동 ${shape}는 창 생략·명시 null·잘못된 갱신을 구별한다`, async () => {
   const s = await setup();

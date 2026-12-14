@@ -395,6 +395,14 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
     applicability: states.get(criterion.id as string),
     evidenceCount: Array.isArray(criterion.evidence) ? criterion.evidence.length : 0,
   }));
+  const workflow = object(value.workflow) ? value.workflow : null;
+  const units = workflow && object(workflow.decomposition) && Array.isArray(workflow.decomposition.units) ? workflow.decomposition.units : [];
+  const plan: DashboardWorkDetail["plan"] = units.flatMap((unit): DashboardWorkDetail["plan"] => {
+    if (!object(unit) || !text(unit.taskId, 200) || !text(unit.goal, 8_000) || !Array.isArray(unit.dependencies) || !Array.isArray(unit.criterionIds) || !object(unit.verification) || !text(unit.verification.command, 8_000) || !Array.isArray(unit.verification.args)
+      || !unit.dependencies.every(item => typeof item === "string") || !unit.criterionIds.every(item => typeof item === "string") || !unit.verification.args.every(item => typeof item === "string")) return [];
+    return [{ taskId: unit.taskId, goal: unit.goal, dependencies: [...unit.dependencies], criterionIds: [...unit.criterionIds], verification: [unit.verification.command, ...unit.verification.args].join(" ") }];
+  });
+  const currentTaskId = workflow && typeof workflow.currentTaskId === "string" && plan.some(unit => unit.taskId === workflow.currentTaskId) ? workflow.currentTaskId : null;
   const budget = { bytes: 1024 * 1024 };
   const documents: DashboardWorkDetail["documents"] = [];
   for (const kind of ["spec", "design", "tasks", "verification"] as const) {
@@ -412,8 +420,14 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   }
   const finalBytes = await readBytes(project.path, file, { bytes: DASHBOARD_LIMITS.fileBytes }, DASHBOARD_LIMITS.fileBytes);
   if (!finalBytes.equals(bytes)) throw new Error("작업 기록이 수집 중 변경되었습니다.");
+  const tasks = documents.find(document => document.kind === "tasks");
+  const digest = createHash("sha256").update(JSON.stringify({
+    value,
+    planDocument: [tasks?.status, tasks?.content],
+    criteria: criteria.map(item => [item.id, item.applicability?.status, item.applicability?.reasons]),
+  })).digest("hex");
   return { projectKey: project.key, workId: current.id, title: current.title, sourcePath: current.sourcePath, status: current.status,
     owner: current.owner, areas: current.areas,
     blockedReason: current.blockedReason, nextAction: current.nextAction ?? null, legacyKind: current.legacyKind,
-    capturedAt: new Date().toISOString(), criteria, documents };
+    currentTaskId, plan, digest, capturedAt: new Date().toISOString(), criteria, documents };
 }

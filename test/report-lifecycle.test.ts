@@ -36,6 +36,47 @@ async function fixture(t: TestContext) {
   return { repo, workId, verify };
 }
 
+async function installReviewFixture(repo: string, t: TestContext) {
+  const directory = path.join(repo, ".www", "bin");
+  await fs.mkdir(directory, { recursive: true });
+  const fixture = String.raw`#!/usr/bin/env node
+const readline = require('node:readline');
+const send = value => process.stdout.write(JSON.stringify(value) + '\n');
+const threadId = 'report-review-thread';
+const turnId = 'report-review-turn';
+readline.createInterface({ input: process.stdin }).on('line', line => {
+  const request = JSON.parse(line);
+  if (request.method === 'initialize') return send({ id: request.id, result: {} });
+  if (request.method === 'thread/start') return send({ id: request.id, result: {
+    approvalPolicy: 'never', model: 'gpt-6.1-terra', modelProvider: 'openai', cwd: process.cwd(),
+    sandbox: { type: 'readOnly', networkAccess: false }, thread: { id: threadId },
+  } });
+  if (request.method !== 'turn/start') return;
+  const item = value => send({ method: 'item/completed', params: { threadId, turnId, item: value } });
+  send({ id: request.id, result: { turn: { id: turnId } } });
+  item({ type: 'userMessage', id: 'input', content: request.params.input });
+  item({ type: 'agentMessage', id: 'answer', phase: 'final_answer', text: JSON.stringify({ verdict: 'pass', findings: [] }) });
+  send({ method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'completed' } } });
+});
+`;
+  if (process.platform === "win32") {
+    const entry = path.join(directory, "review-fixture.ts");
+    await fs.writeFile(entry, fixture);
+    const { stdout } = await exec("bun", ["--print", "process.execPath"], { timeout: 5_000 });
+    const bun = stdout.trim();
+    await exec(bun, ["build", "--compile", "--compile-executable-path", bun, entry, "--outfile", path.join(directory, "codex.exe")],
+      { cwd: directory, timeout: 120_000 });
+  } else {
+    await fs.writeFile(path.join(directory, "codex"), fixture, { mode: 0o700 });
+  }
+  const previous = process.env.PATH;
+  process.env.PATH = [directory, previous].filter(Boolean).join(path.delimiter);
+  t.after(() => {
+    if (previous === undefined) delete process.env.PATH;
+    else process.env.PATH = previous;
+  });
+}
+
 const narrative = { summary: "실제 검사 결과를 보고서에 연결합니다.", before: "검사 결과가 작업 기록에만 있었습니다.", after: "앱에서 보고서로 읽습니다.", changes: ["보고서 수명주기 연결"], decisions: ["기존 core를 보존했습니다."], limitations: ["실제 모델 감사는 수행하지 않는 테스트입니다."], next: [], reader: {
   story        : "합성 작업에서 실행 결과를 읽기 쉽게 연결했습니다. 실제 업무나 모델 검토의 통과를 뜻하지 않습니다."                                                                                    ,
   requirements : [{ requirement: "보고서 보존", result: "상세 서술을 같은 작업에 저장합니다.", evidence: "실제 임시 저장소의 보고서 JSON을 읽습니다.", limitations: "합성 업무 자료입니다." }]          ,
@@ -82,16 +123,23 @@ test("실패한 호스트는 완료로 꾸미지 않고 preview는 보고서를 
   assert.equal(reports.reports[0]?.kind, "snapshot");
 });
 
-test("완료 조건은 저작을 요구하고 기존 서술에 실제 완료 상태를 새 이력으로 붙인다", async (t) => {
+test("완료 조건은 저작을 요구하고 기존 서술에 실제 완료 상태를 새 이력으로 붙인다", { timeout: 150_000 }, async (t) => {
   const { repo, workId, verify } = await fixture(t);
   await runReportedStage({ repo, role: "www-dev", execute: true, workId, intent: "verify" }, verify);
   await recordDocumentReview({ repo, workId, documents: ["docs/PRODUCT.md", "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "docs/skills/WORKFLOW.md"].map((file) => ({ path: file, decision: "not_applicable", reason: "임시 fixture에 현행 정본이 없음" })) });
   const current = await assessWork({ repo, workId });
   assert.ok(!current.legacy);
   assert.ok(current.source);
-  // 실제 Opus를 호출하지 않는 완료 predicate 단위 fixture다. 실제 감사 증거로 사용하지 않는다.
-  const review = await runReview({ repo, source: current.source, criteriaDigest: criteriaDigest(current.record), policyInfo: await loadReviewPolicy({ root: repo }), run: async () => ({ code: 0, signal: null, error: null, stdout: JSON.stringify({ type: "result", is_error: false, structured_output: { verdict: "pass", findings: ["명시적인 단위 fixture"] }, modelUsage: { "claude-opus-unit-fixture": {} } }), stderr: "실제 모델 실행 아님" }) });
-  await recordReview({ repo, workId, review: { ...review, executor: "process" } });
+  // 별도 JSON-RPC 테스트 프로세스의 영수증을 현재 정책으로 검증한다.
+  await installReviewFixture(repo, t);
+  const review = await runReview({
+    repo, work: current.record, workPath: current.path, source: current.source,
+    criteriaDigest: criteriaDigest(current.record), policyInfo: await loadReviewPolicy({ root: repo }),
+  });
+  assert.equal(review.verdict, "pass", review.execution.error ?? undefined);
+  await recordReview({ repo, workId, review, requestId: current.record.workflow.requestId });
+  const reviewed = await assessWork({ repo, workId });
+  assert.ok(!reviewed.legacy && reviewed.review.usable, reviewed.legacy ? "legacy 작업은 완료 검토를 수용할 수 없습니다." : JSON.stringify(reviewed.review));
   await assert.rejects(completeReportedWork({ repo, workId }), /저작 작업 보고서/);
   const authored  = await finishWorkReport({ repo, workId, narrative }) ;
   const completed = await completeReportedWork({ repo, workId })        ;

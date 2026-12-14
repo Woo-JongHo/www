@@ -21,23 +21,18 @@ import { providerExecution, providerExecutionMatches } from "./adapters/windows-
 import type { CapturedSource, CriterionDefinition } from './evidence.ts';
 export type ReviewSource = Pick<CapturedSource, 'digest'> & Partial<CapturedSource>;
 import type { ActualProviderInvocation } from './adapters/windows-command.ts';
-export interface ReviewPolicy {
+interface ReviewPolicyBase {
   schemaVersion : 1                ;
   id            : 'www-dev-review' ;
   version       : number           ;
   scope         : 'www-dev'        ;
-  primary : {
-    provider : 'anthropic' ;
-    model    : 'opus'      ;
-  };
-  fallback : {
-    provider : 'openai'                  ;
-    model    : 'gpt-6.1-terra'           ;
-    when     : 'primary_quota_exhausted' ;
-  };
   readOnly : true ;
   required : true ;
 }
+export type ReviewPolicy = ReviewPolicyBase & (
+  | { primary: { provider: 'openai'; model: 'gpt-6.1-terra' }; fallback: null }
+  | { primary: { provider: 'anthropic'; model: 'opus' }; fallback: { provider: 'openai'; model: 'gpt-6.1-terra'; when: 'primary_quota_exhausted' } }
+);
 export interface ReviewPolicyInfo {
   policy : ReviewPolicy ;
   hash   : string       ;
@@ -183,9 +178,12 @@ function receiptSource(result: ReviewExecutionResult) {
 
 function validatePolicy(policy: unknown): asserts policy is ReviewPolicy {
   if (!object(policy) || policy.schemaVersion !== 1 || policy.id !== "www-dev-review" || typeof policy.version !== "number" || !Number.isInteger(policy.version) || policy.version < 1 || policy.scope !== "www-dev") throw new Error("WWW 개발 검토 정책의 식별자와 버전이 올바르지 않습니다.");
-  if (!object(policy.primary) || policy.primary.provider !== "anthropic" || policy.primary?.model !== "opus") throw new Error("기본 검토자는 Opus여야 합니다.");
-  if (!object(policy.fallback) || policy.fallback.provider !== "openai" || policy.fallback?.model !== "gpt-6.1-terra" || policy.fallback?.when !== "primary_quota_exhausted") throw new Error("대체 검토자는 Opus 사용량 소진 시의 Terra여야 합니다.");
   if (policy.readOnly !== true || policy.required !== true) throw new Error("WWW 개발 검토는 필수 읽기 전용이어야 합니다.");
+  if (!object(policy.primary)) throw new Error("기본 검토자 설정이 필요합니다.");
+  if (policy.primary.provider === "openai" && policy.primary.model === "gpt-6.1-terra" && policy.fallback === null) return;
+  if (policy.primary.provider === "anthropic" && policy.primary.model === "opus" && object(policy.fallback)
+    && policy.fallback.provider === "openai" && policy.fallback.model === "gpt-6.1-terra" && policy.fallback.when === "primary_quota_exhausted") return;
+  throw new Error("지원되는 필수 검토 정책이 아닙니다.");
 }
 
 export function assertReviewPolicy(policy: unknown): ReviewPolicy { validatePolicy(policy); return policy; }
@@ -213,7 +211,7 @@ function verifiedQuota(failure: unknown): failure is QuotaFailure {
 export function selectReviewer({ policy, opusFailure }: { policy?: unknown; opusFailure?: unknown } = {}): SelectedReviewer {
   const checkedPolicy = assertReviewPolicy(policy);
   if (opusFailure === undefined || opusFailure === null) return { ...checkedPolicy.primary, fallbackReason: null };
-  if (!verifiedQuota(opusFailure)) throw new Error("Opus의 사용량 소진이 입증되지 않아 대체 검토자를 선택할 수 없습니다.");
+  if (!checkedPolicy.fallback || !verifiedQuota(opusFailure)) throw new Error("정책에서 허용하고 사용량 소진이 입증된 경우에만 대체 검토자를 선택할 수 있습니다.");
   return { provider: checkedPolicy.fallback.provider, model: checkedPolicy.fallback.model, fallbackReason: { ...opusFailure } };
 }
 
@@ -254,7 +252,8 @@ export function classifyOpusFailure(result: ReviewExecutionResult = {}): ReviewF
       || (value !== "rate_limit_error" && !QUOTA_CODES.has(value))));
     if (conflictingStatus || conflictingCode) return { kind: "unknown", verified: false, receiptHash };
     const usageMessage = legacyErrors.length === 0
-      && /^You've hit your (?:session|weekly|Opus) limit(?:\s*·\s*resets\s+[^\r\n]+)?$/.test(message);
+      && (/^You've hit your (?:session|weekly|Opus) limit(?:\s*·\s*resets\s+[^\r\n]+)?$/.test(message)
+        || /^You've hit your 5-hour limit[ \t]*·[ \t]*resets[ \t]+[^·\r\n]+[ \t]*·[ \t]*out of usage credits$/.test(message));
     quotaCode = legacyCodes.find((value): value is string => typeof value === "string" && QUOTA_CODES.has(value))
       ?? (usageMessage ? "claude_usage_window_exhausted" : null);
   }
@@ -277,6 +276,23 @@ function readReceipt(repo: string | undefined, relative: unknown) {
   if (!stat.isFile() || stat.size > OUTPUT_LIMIT * 16) throw new Error("검토 원문 파일의 종류나 크기가 올바르지 않습니다.");
   const source = readFileSync(target);
   return { path: target, hash: hash(source), body: parseReceiptBody(JSON.parse(source.toString("utf8")) as unknown) };
+}
+
+export function isPrimaryProcessReview(review: unknown, policy: ReviewPolicy): boolean {
+  const { provider, model } = policy.primary;
+  return object(review) && review.provider === provider && review.model === model
+    && review.executor === "process" && review.fallbackReason == null && review.authority == null;
+}
+
+export function reviewInputSelectionMatches(repo: string, review: unknown, inputPaths: string[]): boolean {
+  if (!object(review) || !object(review.execution)) return false;
+  try {
+    const receipt = readReceipt(repo, review.receiptPath);
+    return receipt.hash === review.execution.receiptHash && Array.isArray(receipt.body.inputPaths)
+      && JSON.stringify(receipt.body.inputPaths) === JSON.stringify(inputPaths);
+  } catch {
+    return false;
+  }
 }
 
 function invocationReadOnly(value: ReviewInvocation | undefined, provider: unknown, model: unknown) {
@@ -318,10 +334,11 @@ export function validateReview({ repo, policy, review, sourceDigest, criteriaDig
       override = review.provider === "openai" && review.model === "gpt-6.1-terra" && review.fallbackReason == null;
     } catch { reasons.push("override_authority_invalid"); }
   }
-  const fallback = review.provider === checkedPolicy.fallback.provider && review.model === checkedPolicy.fallback.model && quota !== null              ;
+  const fallback = checkedPolicy.fallback !== null && review.provider === checkedPolicy.fallback.provider && review.model === checkedPolicy.fallback.model && quota !== null;
+  const terraPrimary = primary && checkedPolicy.primary.provider === "openai";
   if (!primary && !fallback && !override) reasons.push("reviewer_not_allowed");
   if (typeof review.observedModel !== "string" || !review.observedModel.trim()) reasons.push("observed_model_missing");
-  if (review.observedModel != null && (typeof review.observedModel !== "string" || (primary && !/(?:^|[-/])opus(?:$|[-/])/.test(review.observedModel)) || ((fallback || override) && review.observedModel !== checkedPolicy.fallback.model))) reasons.push("observed_model_mismatch");
+  if (typeof review.observedModel === "string" && (review.provider === "anthropic" ? !/(?:^|[-/])opus(?:$|[-/])/.test(review.observedModel) : review.observedModel !== "gpt-6.1-terra")) reasons.push("observed_model_mismatch");
   if (!Array.isArray(review.findings) || review.findings.some((finding) => typeof finding !== "string")) reasons.push("invalid_findings");
   try {
     const receipt = readReceipt(repo, review.receiptPath);
@@ -339,6 +356,7 @@ export function validateReview({ repo, policy, review, sourceDigest, criteriaDig
     if (!invocationReadOnly(body.invocation, review.provider, review.model)) reasons.push("receipt_not_read_only");
     if (!body.invocation || !(body.appServer ? appExecutionMatches(body) : providerExecutionMatches(body.invocation, body.actualInvocation, body.executionPlatform))) reasons.push("receipt_execution_mismatch");
     const response = review.provider === "anthropic" ? claudeResponse(body.stdout) : body.appServer ? inspectAppServer(body.appServer, realpathSync(repo!)) : terraResponse(body.stdout);
+    if (terraPrimary && (!body.appServer || (!override && body.authority != null))) reasons.push("primary_terra_receipt_invalid");
     if (override && (!body.appServer || JSON.stringify(body.authority) !== JSON.stringify(review.authority))) reasons.push("receipt_authority_mismatch");
     if (!boundWorkDocumentsMatch(body.context?.workDocuments, repo, work) || (body.appServer && (!Array.isArray(body.inputPaths) || hash(JSON.stringify({ inputPaths: body.inputPaths, inputSnapshot: body.inputSnapshot ?? null, inputBundle: body.inputBundle, ...(body.inputSelection ? { inputSelection: body.inputSelection } : {}) })) !== body.inputPathsHash || !appPromptMatches(body, work, repo) || body.inputPathsHash !== review.inputPathsHash || review.observedModelMeaning !== "server-selected" || !HASH.test(body.inputPathsHash ?? "")))) reasons.push("receipt_inputs_mismatch");
     if (body.code !== 0 || body.signal || body.error || body.outputTruncated || !response || response.verdict !== review.verdict || JSON.stringify(response.findings) !== JSON.stringify(review.findings) || response.observedModel !== review.observedModel) reasons.push("receipt_result_mismatch");
@@ -497,9 +515,10 @@ async function executeReview({ repo, source, criteriaDigest, policyInfo, inputPa
     const selectedPaths = inputPaths ?? await fitInlineInputs(root, defaultPaths);
     return { selectedPaths, ...await prepareInputs(root, source, selectedPaths, workPath, work) };
   };
-  // 직접 Terra는 선행 준비하고, 기본 Opus는 실제 quota fallback 시에만 선택을 준비한다.
-  const bounded = authority && source.files ? await prepareSelection() : null;
-  if (authority && !bounded) throw new Error("실제 검토 실행에는 full source manifest와 파일 선택이 필요합니다.");
+  // Terra를 바로 실행할 때는 검토할 파일을 호출 전에 고정한다.
+  const directTerra = authority !== undefined || policyInfo.policy.primary.provider === "openai";
+  const bounded = directTerra && source.files ? await prepareSelection() : null;
+  if (directTerra && !bounded) throw new Error("실제 검토 실행에는 full source manifest와 파일 선택이 필요합니다.");
   const startedAt = new Date().toISOString()                          ;
   const criteriaSnapshot = work ? criterionDefinitions(work) : undefined;
   const workDocuments = workPath ? fingerprintWorkDocuments(root, path.relative(root, path.resolve(root, workPath)).split(path.sep).join("/")) : undefined;
@@ -560,8 +579,8 @@ async function executeReview({ repo, source, criteriaDigest, policyInfo, inputPa
     const receipt = await saveReceipt(root, directory, "terra", result);
     return persist(resultFor({ id, selected: reviewer, result, response, source, criteriaDigest, policyInfo, startedAt, injected: Boolean(run), failure, receipt }));
   };
-  if (authority) {
-    timingEvent({ event: "dispatch_reason", reason: "direct_review_authority" });
+  if (selected.provider === "openai") {
+    timingEvent({ event: "dispatch_reason", reason: authority ? "direct_review_authority" : "policy_primary" });
     return terra(selected, null);
   }
   const invoke = async (invocation: ReviewInvocation): Promise<ReviewExecutionResult> => {
@@ -583,7 +602,7 @@ async function executeReview({ repo, source, criteriaDigest, policyInfo, inputPa
   const primaryReceipt = await saveReceipt(root, directory, "opus", primary) ;
   const failure        = classifyOpusFailure(primary)                        ;
   if (failure) timingEvent({ event: "provider_failure", reason: failure.kind });
-  if (!verifiedQuota(failure) || !allowFallback) return persist(resultFor({ id, selected, result: primary, response: claudeResponse(primary.stdout), source, criteriaDigest, policyInfo, startedAt, injected: Boolean(run), failure, receipt: primaryReceipt }));
+  if (!verifiedQuota(failure) || !allowFallback || !policyInfo.policy.fallback) return persist(resultFor({ id, selected, result: primary, response: claudeResponse(primary.stdout), source, criteriaDigest, policyInfo, startedAt, injected: Boolean(run), failure, receipt: primaryReceipt }));
   const fallback  = selectReviewer({ policy: policyInfo.policy, opusFailure: failure }) ;
   timingEvent({ event: "dispatch_reason", reason: "verified_quota_fallback" });
   return terra(fallback, failure);
