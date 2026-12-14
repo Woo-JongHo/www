@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "id": "work-c364b745-2a07-43c6-96c3-418ec506a931",
+  "title": "기존 작업에 후속 구현 요청 연결",
+  "kind": "bug",
+  "areas": [
+    "dev"
+  ],
+  "owner": "dev",
+  "status": "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id": "CONTINUE-AUTH",
+      "description": "직접 요청을 기존 schemaVersion 2 작업에 같은 UUID로 연결하고 제한된 구현 범위로 공식 build 전환을 허용한다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "CONTINUE-HISTORY",
+      "description": "기존 요청·권한·검증 이력 및 기준 정의를 보존하며 동일 재시도와 경합·오래된 입력·권한 확대 거부를 확인한다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role": "www-dev",
+    "requestId": "workflow025-execution-proof-followup-20261123",
+    "requestHash": "59c6c88b070fd180bb51ddbb2b053b37c3438081e4e70a35a0559fa152a3f4eb",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "scripts/workflow.ts",
+        "scripts/workflow/work.ts",
+        "scripts/workflow/types.ts",
+        "scripts/workflow/schema.ts",
+        "test/workflow-work.test.ts",
+        "src/architecture.generated.json",
+        "docs/DEVELOPMENT.md",
+        "docs/skills/WORKFLOW.md",
+        "scripts/workflow/run.ts",
+        "scripts/workflow/lock.ts",
+        "scripts/workflow/review.ts"
+      ],
+      "mutationSurfaces": [
+        "files"
+      ],
+      "verifierCommands": [],
+      "commit": false,
+      "publish": false,
+      "source": "direct_user_request",
+      "requestHash": "59c6c88b070fd180bb51ddbb2b053b37c3438081e4e70a35a0559fa152a3f4eb"
+    },
+    "inputs": [
+      "docs/DEVELOPMENT.md",
+      "docs/skills/WORKFLOW.md",
+      "scripts/workflow.ts",
+      "scripts/workflow/adapters/codex.ts",
+      "scripts/workflow/adapters/gjc.ts",
+      "scripts/workflow/lock.ts",
+      "scripts/workflow/review.ts",
+      "scripts/workflow/run.ts",
+      "scripts/workflow/schema.ts",
+      "scripts/workflow/types.ts",
+      "scripts/workflow/work.ts",
+      "test/workflow-work.test.ts"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}

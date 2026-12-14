@@ -3,7 +3,7 @@
  * @implements RESP-DEVELOPMENT-PROVIDERS-GJC
  */
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { closeSync, openSync, writeSync } from "node:fs";
 import path from "node:path";
 
@@ -33,7 +33,7 @@ export interface ProcessResult {
   stderr?          : string        ;
   outputTruncated? : boolean       ;
   threadId?        : string | null ;
-  outputFiles?: Record<"stdout" | "stderr", { path: string; bytes: number }>;
+  outputFiles?: Record<"stdout" | "stderr", { path: string; bytes: number; digest: string }>;
   rawOutputTruncated?: boolean;
   summaryTruncated?: boolean;
   usage?: Record<string, unknown> | null;
@@ -127,6 +127,7 @@ export function createOutputSpool(directory?: string) {
     stdout: { path: "", bytes: 0 },
     stderr: { path: "", bytes: 0 },
   };
+  const hashes = { stdout: createHash("sha256"), stderr: createHash("sha256") };
   const descriptors: Partial<Record<"stdout" | "stderr", number>> = {};
   let error: string | null = null;
   if (directory !== undefined) {
@@ -153,6 +154,7 @@ export function createOutputSpool(directory?: string) {
           offset += written;
           files[name].bytes += written;
         }
+        hashes[name].update(chunk);
       } catch (cause) { error = `원문 보존 실패: ${String(cause)}`; }
     },
     close(): void {
@@ -161,7 +163,10 @@ export function createOutputSpool(directory?: string) {
       }
     },
     result(): Pick<ProcessResult, "outputFiles" | "rawOutputTruncated"> {
-      return directory === undefined ? {} : { outputFiles: files, rawOutputTruncated: error !== null };
+      return directory === undefined ? {} : { outputFiles: {
+        stdout: { ...files.stdout, digest: hashes.stdout.copy().digest("hex") },
+        stderr: { ...files.stderr, digest: hashes.stderr.copy().digest("hex") },
+      }, rawOutputTruncated: error !== null };
     },
   };
 }

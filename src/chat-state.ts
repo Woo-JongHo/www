@@ -84,6 +84,20 @@ export function currentTurnEvents(events: readonly AppEvent[], turnId: string | 
   );
 }
 
+export function isSubagentStateEvent(event: AppEvent): boolean {
+  if (event.kind !== "notification" || (event.method !== "item/started" && event.method !== "item/completed")) return false;
+  const params = event.params;
+  if (!params || typeof params !== "object" || !("item" in params)) return false;
+  const item = params.item;
+  if (!item || typeof item !== "object" || !("type" in item) || !("id" in item) || typeof item.id !== "string" || !item.id.trim()) return false;
+  if (item.type === "subAgentActivity") {
+    return "agentThreadId" in item && typeof item.agentThreadId === "string" && !!item.agentThreadId.trim()
+      && "kind" in item && typeof item.kind === "string" && ["started", "interacted", "completed", "interrupted"].includes(item.kind);
+  }
+  return item.type === "collabAgentToolCall" && "receiverThreadIds" in item && Array.isArray(item.receiverThreadIds)
+    && item.receiverThreadIds.some(id => typeof id === "string" && !!id.trim());
+}
+
 export interface ChatAttachment {
   id: string;
   file: File;
@@ -95,10 +109,11 @@ export interface ConversationReadingState {
   image?    : readonly ChatAttachment[];
   scrollTop : number  ;
   followTail: boolean ;
+  newContent: boolean ;
 }
 
 export function blankReadingState(): ConversationReadingState {
-  return { draft: "", scrollTop: 0, followTail: true };
+  return { draft: "", scrollTop: 0, followTail: true, newContent: false };
 }
 
 export function externalChatUrl(value: string | undefined): string | null {

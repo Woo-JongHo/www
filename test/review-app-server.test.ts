@@ -339,8 +339,30 @@ test('별도 직접 요청 원문·hash·work·단계 권한과 실행 중 소�
   assert.equal(review.execution.error, 'source_changed');
 });
 
-test('실제 quota 원문 뒤에만 새 app-server fallback을 실행한다', async t => {
+test('현재 정책은 권한 예외 없이 Terra를 선택하고 Claude를 실행하지 않는다', async t => {
   const repo = await setup(t), opts = await options(repo);
+  const claudeMarker = path.join(repo, 'claude-called');
+  if (process.platform === 'win32') {
+    assert.ok(fixtureDirectory);
+    const executable = await compileWindowsFixture(fixtureDirectory, 'claude-marker',
+      `require('node:fs').writeFileSync('claude-called', 'called'); process.exitCode = 1;`);
+    await fs.link(executable, path.join(repo, 'claude.exe'));
+  } else {
+    await fs.writeFile(path.join(repo, 'claude'), '#!/bin/sh\ntouch claude-called\nexit 1\n', { mode: 0o700 });
+  }
+  const review = await runReview({ ...opts, authority: undefined, directRequest: undefined });
+  assert.equal(review.verdict, 'pass', review.execution.error ?? undefined);
+  assert.equal(review.provider, 'openai');
+  assert.equal(review.observedModel, 'gpt-6.1-terra');
+  assert.equal(review.fallbackReason, null);
+  assert.equal(review.authority, undefined);
+  await assert.rejects(fs.access(claudeMarker), { code: 'ENOENT' });
+  assert.equal(validateReview({ repo, work: opts.work, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash, review, sourceDigest: opts.source.digest, criteriaDigest: opts.criteriaDigest }).usable, true);
+});
+
+test('과거 Opus 정책에서만 실제 quota 원문 뒤 Terra 대체 검토를 실행한다', async t => {
+  const repo = await setup(t), opts = await options(repo);
+  opts.policyInfo = await loadReviewPolicy({ root: path.join(root, 'test/fixtures/workflow-review-v1') });
   const claudeFixture = String.raw`#!/usr/bin/env node
 const error = process.env.WWW_REVIEW_FIXTURE_MODE === 'claude-unstructured'
   ? { result: 'quota_exhausted but no structured code' }
@@ -384,6 +406,9 @@ test('실제 현재 work의 별도 Terra authority가 record/status/complete cor
   await fs.copyFile(path.join(root, 'agents/www/review-policy.json'), path.join(repo, 'agents/www/review-policy.json'));
   const opened = await openWork({ repo, role: 'www-dev', direct: true, requestId: 'initial', request: '기존 구현 요청', decision: { intent: 'build', area: 'Workflow', title: '검토 fixture', criteria: [{ id: 'AC-1', description: '읽기 전용' }] }, approval: { implementation: true, writePaths: ['input.ts'], mutationSurfaces: ['edit'], verifierCommands: [JSON.stringify([process.execPath, '-e', 'process.exit(0)'])], commit: false, publish: false }, inputs: ['input.ts'] });
   const workId = opened.record.id;
+  const reviewOptions = { repo, role: 'www-dev', direct: true, execute: true, eventId: 'standard-review', request: '현재 작업 검토', decision: { intent: 'review', workId }, reviewInputPaths: ['input.ts'] };
+  await assert.rejects(runTypedWorkflow(reviewOptions), /필수 검증의 현재 증거가 필요합니다 \(AC-1\)/);
+  await assert.rejects(fs.readFile(path.join(repo, '.www/process-starts'), 'utf8'), { code: 'ENOENT' });
   await verifyWork({ repo, workId, command: process.execPath, args: ['-e', 'process.exit(0)'], criterionIds: ['AC-1'] });
   await recordDocumentReview({ repo, workId, documents: ['docs/PRODUCT.md', 'docs/ARCHITECTURE.md', 'docs/DEVELOPMENT.md', 'docs/skills/WORKFLOW.md'].map(path => ({ path, decision: 'not_applicable', reason: '격리 fixture에 정본 문서 없음' })) });
   const before = await readWork({ repo, workId }), assessment = await assessWork({ repo, workId });
@@ -408,6 +433,9 @@ test('실제 현재 work의 별도 Terra authority가 record/status/complete cor
   assert.ok(!after.legacy);
   assert.equal(after.review.usable, true);
   assert.equal(after.complete, true);
+  assert.deepEqual(await runTypedWorkflow(reviewOptions), { executed: false, workId, reviewReused: after.record.workflow.reviews.at(-1)?.id });
+  await assert.rejects(runTypedWorkflow({ ...reviewOptions, reviewInputPaths: ['input.ts', '../other.ts'] }), /검토 입력은 프로젝트 내부 상대 경로/);
+  assert.equal(await fs.readFile(path.join(repo, '.www/process-starts'), 'utf8'), 'started\n');
   const authored = await finishWorkReport({ repo, workId, narrative: { summary: '격리 RPC fixture 검토', before: '직접 Terra 선택 불가', after: '원장에 검토 기록 수용', changes: ['읽기 전용 결과를 수용했다.'], decisions: [], limitations: ['유료 모델 실행이 아니다.'], next: [] } });
   const reportAssessment = await assessReportedWork({ repo, workId });
   assert.equal(reportAssessment.complete, true);

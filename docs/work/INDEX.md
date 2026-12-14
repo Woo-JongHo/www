@@ -36,11 +36,6 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/005-Skills%EC%99%80%20Hook%20%ED%99%9C%EB%8F%99%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94/spec.md)
 - [작업 레코드](Chat/005-Skills%EC%99%80%20Hook%20%ED%99%9C%EB%8F%99%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94/work.json)
 
-### 008 — 오픈소스 채팅 뼈대 도입 비교
-
-- [명세](Chat/008-%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EC%B1%84%ED%8C%85%20%EB%BC%88%EB%8C%80%20%EB%8F%84%EC%9E%85%20%EB%B9%84%EA%B5%90/spec.md)
-- [작업 레코드](Chat/008-%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EC%B1%84%ED%8C%85%20%EB%BC%88%EB%8C%80%20%EB%8F%84%EC%9E%85%20%EB%B9%84%EA%B5%90/work.json)
-
 ### 006 — 오픈소스 채팅 뼈대와 Native 대화 재개 통합
 
 - [명세](Chat/006-%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EC%B1%84%ED%8C%85%20%EB%BC%88%EB%8C%80%EC%99%80%20Native%20%EB%8C%80%ED%99%94%20%EC%9E%AC%EA%B0%9C%20%ED%86%B5%ED%95%A9/spec.md)
@@ -52,6 +47,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [작업 레코드](Chat/007-%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%84%B8%EC%85%98%20%EB%AA%A8%EB%8B%88%ED%84%B0%EC%99%80%20%EC%B1%84%ED%8C%85%20%EA%B0%80%EB%8F%85%EC%84%B1/work.json)
 - [설계](Chat/007-%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%84%B8%EC%85%98%20%EB%AA%A8%EB%8B%88%ED%84%B0%EC%99%80%20%EC%B1%84%ED%8C%85%20%EA%B0%80%EB%8F%85%EC%84%B1/design.md)
 - [구현 작업](Chat/007-%EC%8B%A4%EC%8B%9C%EA%B0%84%20%EC%84%B8%EC%85%98%20%EB%AA%A8%EB%8B%88%ED%84%B0%EC%99%80%20%EC%B1%84%ED%8C%85%20%EA%B0%80%EB%8F%85%EC%84%B1/tasks.md)
+
+### 008 — 오픈소스 채팅 뼈대 도입 비교
+
+- [명세](Chat/008-%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EC%B1%84%ED%8C%85%20%EB%BC%88%EB%8C%80%20%EB%8F%84%EC%9E%85%20%EB%B9%84%EA%B5%90/spec.md)
+- [작업 레코드](Chat/008-%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EC%B1%84%ED%8C%85%20%EB%BC%88%EB%8C%80%20%EB%8F%84%EC%9E%85%20%EB%B9%84%EA%B5%90/work.json)
 
 ### 009 — 채팅과 실시간 사이드바 및 프로젝트 Node Map 개편
 
@@ -91,6 +91,21 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [작업 레코드](Chat/015-WWW%20%EC%8A%A4%ED%82%AC%20%EB%8B%A8%EA%B3%84%EC%99%80%20Plan%20%EB%B0%8F%20Progress%20%EA%B4%80%EC%B8%A1%20%EB%88%84%EB%9D%BD/work.json)
 - [진단](Chat/015-WWW%20%EC%8A%A4%ED%82%AC%20%EB%8B%A8%EA%B3%84%EC%99%80%20Plan%20%EB%B0%8F%20Progress%20%EA%B4%80%EC%B8%A1%20%EB%88%84%EB%9D%BD/diagnosis.md)
 - [수정 및 검증 계획](Chat/015-WWW%20%EC%8A%A4%ED%82%AC%20%EB%8B%A8%EA%B3%84%EC%99%80%20Plan%20%EB%B0%8F%20Progress%20%EA%B4%80%EC%B8%A1%20%EB%88%84%EB%9D%BD/tasks.md)
+
+### 016 — 슬래시 테마 선택과 기본 Terminal 테마
+
+- [명세](Chat/016-%EC%8A%AC%EB%9E%98%EC%8B%9C%20%ED%85%8C%EB%A7%88%20%EC%84%A0%ED%83%9D%EA%B3%BC%20%EA%B8%B0%EB%B3%B8%20Terminal%20%ED%85%8C%EB%A7%88/spec.md)
+- [작업 레코드](Chat/016-%EC%8A%AC%EB%9E%98%EC%8B%9C%20%ED%85%8C%EB%A7%88%20%EC%84%A0%ED%83%9D%EA%B3%BC%20%EA%B8%B0%EB%B3%B8%20Terminal%20%ED%85%8C%EB%A7%88/work.json)
+
+### 017 — 스트리밍 중 연결 상태와 추가 지시 유지
+
+- [명세](Chat/017-%EC%8A%A4%ED%8A%B8%EB%A6%AC%EB%B0%8D%20%EC%A4%91%20%EC%97%B0%EA%B2%B0%20%EC%83%81%ED%83%9C%EC%99%80%20%EC%B6%94%EA%B0%80%20%EC%A7%80%EC%8B%9C%20%EC%9C%A0%EC%A7%80/spec.md)
+- [작업 레코드](Chat/017-%EC%8A%A4%ED%8A%B8%EB%A6%AC%EB%B0%8D%20%EC%A4%91%20%EC%97%B0%EA%B2%B0%20%EC%83%81%ED%83%9C%EC%99%80%20%EC%B6%94%EA%B0%80%20%EC%A7%80%EC%8B%9C%20%EC%9C%A0%EC%A7%80/work.json)
+
+### 018 — 모델 선택과 대화 압축 슬래시 명령
+
+- [명세](Chat/018-%EB%AA%A8%EB%8D%B8%20%EC%84%A0%ED%83%9D%EA%B3%BC%20%EB%8C%80%ED%99%94%20%EC%95%95%EC%B6%95%20%EC%8A%AC%EB%9E%98%EC%8B%9C%20%EB%AA%85%EB%A0%B9/spec.md)
+- [작업 레코드](Chat/018-%EB%AA%A8%EB%8D%B8%20%EC%84%A0%ED%83%9D%EA%B3%BC%20%EB%8C%80%ED%99%94%20%EC%95%95%EC%B6%95%20%EC%8A%AC%EB%9E%98%EC%8B%9C%20%EB%AA%85%EB%A0%B9/work.json)
 
 ### 024 — Sites 시안의 대화 디자인 적용
 
@@ -282,6 +297,23 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Workflow/025-%EA%B2%80%EC%A6%9D%20%EC%95%B1%20%EC%BA%90%EC%8B%9C%20%EC%A0%95%EB%A6%AC%EC%99%80%20Google%20Drive%20%EC%A6%9D%EA%B1%B0%20%EC%95%84%EC%B9%B4%EC%9D%B4%EB%B8%8C/spec.md)
 - [작업 레코드](Workflow/025-%EA%B2%80%EC%A6%9D%20%EC%95%B1%20%EC%BA%90%EC%8B%9C%20%EC%A0%95%EB%A6%AC%EC%99%80%20Google%20Drive%20%EC%A6%9D%EA%B1%B0%20%EC%95%84%EC%B9%B4%EC%9D%B4%EB%B8%8C/work.json)
 
+### 026 — WOO 개인 하네스 첫 버전
+
+- [명세](Workflow/026-WOO%20%EA%B0%9C%EC%9D%B8%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EC%B2%AB%20%EB%B2%84%EC%A0%84/spec.md)
+- [설계](Workflow/026-WOO%20%EA%B0%9C%EC%9D%B8%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EC%B2%AB%20%EB%B2%84%EC%A0%84/design.md)
+- [실행 계획](Workflow/026-WOO%20%EA%B0%9C%EC%9D%B8%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EC%B2%AB%20%EB%B2%84%EC%A0%84/tasks.md)
+- [작업 레코드](Workflow/026-WOO%20%EA%B0%9C%EC%9D%B8%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EC%B2%AB%20%EB%B2%84%EC%A0%84/work.json)
+
+### 027 — 검증 입력 분리와 읽기 전용 빌드
+
+- [명세](Workflow/027-%EA%B2%80%EC%A6%9D%20%EC%9E%85%EB%A0%A5%20%EB%B6%84%EB%A6%AC%EC%99%80%20%EC%9D%BD%EA%B8%B0%20%EC%A0%84%EC%9A%A9%20%EB%B9%8C%EB%93%9C/spec.md)
+- [작업 레코드](Workflow/027-%EA%B2%80%EC%A6%9D%20%EC%9E%85%EB%A0%A5%20%EB%B6%84%EB%A6%AC%EC%99%80%20%EC%9D%BD%EA%B8%B0%20%EC%A0%84%EC%9A%A9%20%EB%B9%8C%EB%93%9C/work.json)
+
+### 028 — 기존 작업에 후속 구현 요청 연결
+
+- [명세](Workflow/028-%EA%B8%B0%EC%A1%B4%20%EC%9E%91%EC%97%85%EC%97%90%20%ED%9B%84%EC%86%8D%20%EA%B5%AC%ED%98%84%20%EC%9A%94%EC%B2%AD%20%EC%97%B0%EA%B2%B0/spec.md)
+- [작업 레코드](Workflow/028-%EA%B8%B0%EC%A1%B4%20%EC%9E%91%EC%97%85%EC%97%90%20%ED%9B%84%EC%86%8D%20%EA%B5%AC%ED%98%84%20%EC%9A%94%EC%B2%AD%20%EC%97%B0%EA%B2%B0/work.json)
+
 ## Development
 
 ### 001 — Mac과 Windows 실사용 및 검증 신뢰성 완성
@@ -289,11 +321,15 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Development/001-Mac%EA%B3%BC%20Windows%20%EC%8B%A4%EC%82%AC%EC%9A%A9%20%EB%B0%8F%20%EA%B2%80%EC%A6%9D%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%99%84%EC%84%B1/spec.md)
 - [작업 레코드](Development/001-Mac%EA%B3%BC%20Windows%20%EC%8B%A4%EC%82%AC%EC%9A%A9%20%EB%B0%8F%20%EA%B2%80%EC%A6%9D%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%99%84%EC%84%B1/work.json)
 
+### 002 — 데스크톱 사용자 기능 실동작 검증
 
-### 002 — 개인 데이터 SQLite 전환 설계
+- [명세](Development/002-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EA%B8%B0%EB%8A%A5%20%EC%8B%A4%EB%8F%99%EC%9E%91%20%EA%B2%80%EC%A6%9D/spec.md)
+- [작업 레코드](Development/002-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EA%B8%B0%EB%8A%A5%20%EC%8B%A4%EB%8F%99%EC%9E%91%20%EA%B2%80%EC%A6%9D/work.json)
 
-- [명세](Development/002-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/spec.md)
-- [작업 레코드](Development/002-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/work.json)
+### 003 — 개인 데이터 SQLite 전환 설계
+
+- [명세](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/spec.md)
+- [작업 레코드](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/work.json)
 
 ## Ecosystem
 
@@ -506,3 +542,39 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 
 - [명세](Native/021-53%EA%B0%9C%20%ED%8C%8C%EC%9D%BC%EC%9D%98%20%EC%BB%A4%EB%B0%8B%20%EB%B6%84%EB%A6%AC%EC%99%80%20%EC%9B%90%EA%B2%A9%20%ED%91%B8%EC%8B%9C/spec.md)
 - [작업 레코드](Native/021-53%EA%B0%9C%20%ED%8C%8C%EC%9D%BC%EC%9D%98%20%EC%BB%A4%EB%B0%8B%20%EB%B6%84%EB%A6%AC%EC%99%80%20%EC%9B%90%EA%B2%A9%20%ED%91%B8%EC%8B%9C/work.json)
+
+### 022 — 남은 21개 파일 커밋·푸시
+
+- [명세](Native/022-%EB%82%A8%EC%9D%80%2021%EA%B0%9C%20%ED%8C%8C%EC%9D%BC%20%EC%BB%A4%EB%B0%8B%C2%B7%ED%91%B8%EC%8B%9C/spec.md)
+- [작업 레코드](Native/022-%EB%82%A8%EC%9D%80%2021%EA%B0%9C%20%ED%8C%8C%EC%9D%BC%20%EC%BB%A4%EB%B0%8B%C2%B7%ED%91%B8%EC%8B%9C/work.json)
+
+### 023 — theme 요구사항 등록과 대시보드 확인
+
+- [명세](Native/023-theme%20%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%20%EB%93%B1%EB%A1%9D%EA%B3%BC%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%ED%99%95%EC%9D%B8/spec.md)
+- [작업 레코드](Native/023-theme%20%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%20%EB%93%B1%EB%A1%9D%EA%B3%BC%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%ED%99%95%EC%9D%B8/work.json)
+
+### 024 — WWW Native ` theme` 이슈 등록
+
+- [명세](Native/024-WWW%20Native%20%60%20theme%60%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/spec.md)
+- [작업 레코드](Native/024-WWW%20Native%20%60%20theme%60%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/work.json)
+
+### 025 — WWW 대시보드와 GitHub 이슈 연결 점검
+
+- [명세](Native/025-WWW%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%99%80%20GitHub%20%EC%9D%B4%EC%8A%88%20%EC%97%B0%EA%B2%B0%20%EC%A0%90%EA%B2%80/spec.md)
+- [작업 레코드](Native/025-WWW%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%99%80%20GitHub%20%EC%9D%B4%EC%8A%88%20%EC%97%B0%EA%B2%B0%20%EC%A0%90%EA%B2%80/work.json)
+
+### 026 — 커밋·푸시 전 원격 이력 확인
+
+- [명세](Native/026-%EC%BB%A4%EB%B0%8B%C2%B7%ED%91%B8%EC%8B%9C%20%EC%A0%84%20%EC%9B%90%EA%B2%A9%20%EC%9D%B4%EB%A0%A5%20%ED%99%95%EC%9D%B8/spec.md)
+- [작업 레코드](Native/026-%EC%BB%A4%EB%B0%8B%C2%B7%ED%91%B8%EC%8B%9C%20%EC%A0%84%20%EC%9B%90%EA%B2%A9%20%EC%9D%B4%EB%A0%A5%20%ED%99%95%EC%9D%B8/work.json)
+
+### 027 — 최신 main 통합 준비와 PR 보류
+
+- [명세](Native/027-%EC%B5%9C%EC%8B%A0%20main%20%ED%86%B5%ED%95%A9%20%EC%A4%80%EB%B9%84%EC%99%80%20PR%20%EB%B3%B4%EB%A5%98/spec.md)
+- [작업 레코드](Native/027-%EC%B5%9C%EC%8B%A0%20main%20%ED%86%B5%ED%95%A9%20%EC%A4%80%EB%B9%84%EC%99%80%20PR%20%EB%B3%B4%EB%A5%98/work.json)
+- [통합과 커밋 기록](Native/027-%EC%B5%9C%EC%8B%A0%20main%20%ED%86%B5%ED%95%A9%20%EC%A4%80%EB%B9%84%EC%99%80%20PR%20%EB%B3%B4%EB%A5%98/commit.md)
+
+### 028 — 변경사항 대조와 이슈 등록
+
+- [명세](Native/028-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD%20%EB%8C%80%EC%A1%B0%EC%99%80%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/spec.md)
+- [작업 레코드](Native/028-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD%20%EB%8C%80%EC%A1%B0%EC%99%80%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/work.json)

@@ -91,8 +91,8 @@ export const ecosystemNodes: EcosystemNode[] = [
     sources: ["docs/PRODUCT.md", "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "scripts/workflow/documentation.ts"],
   },
   {
-    id: "review", title: "독립 검토", subtitle: "읽기 전용 Opus · 정책 적용", group: "records", x: 910, y: 620,
-    description: "저작과 별도 패스로 실행한 검토를 완료 판정에 연결합니다. 기본 검토자는 Opus이며 사용량 소진이 입증된 경우에만 정책의 Terra 대체가 허용됩니다. 실행하지 않은 검토는 통과가 아닙니다.",
+    id: "review", title: "독립 검토", subtitle: "읽기 전용 Codex Terra", group: "records", x: 910, y: 620,
+    description: "저작과 별도 패스로 실행한 검토를 완료 판정에 연결합니다. 정책에 설정된 Codex Terra가 현재 후보와 검증 근거를 읽고 판정합니다.",
     sources: ["agents/www/review-policy.json", "scripts/workflow/review.ts", "docs/skills/WORKFLOW.md"],
   },
   {

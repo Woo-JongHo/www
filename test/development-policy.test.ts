@@ -93,7 +93,7 @@ test("빌드가 배포한 정책은 저장소 정본과 바이트·식별이 같
   const info = await loadReviewPolicy({ root: distribution });
   expect(info.hash).toBe(createHash("sha256").update(source).digest("hex"));
   const service = createDevelopmentService({ policyRoot: distribution, workspace: () => root });
-  expect(await service.policy()).toEqual({ id: info.policy.id, version: info.policy.version, hash: info.hash, primaryModel: "opus", fallbackModel: "gpt-6.1-terra" });
+  expect(await service.policy()).toEqual({ id: info.policy.id, version: info.policy.version, hash: info.hash, primaryModel: "gpt-6.1-terra", fallbackModel: null });
 });
 
 test("개발 상태와 완료는 배포 정책을 사용하는 공유 판정에 연결된다", async () => {
@@ -133,7 +133,7 @@ test("잘못된 배포 정책과 legacy 작업을 개발 완료 경로에서 거
     policy.primary.model = "sonnet";
     await writeFile(join(invalidDistribution, policyRelative), `${JSON.stringify(policy, null, 2)}\n`);
     const invalidService = createDevelopmentService({ policyRoot: invalidDistribution, workspace: () => repo });
-    await expect(invalidService.policy()).rejects.toThrow("Opus");
+    await expect(invalidService.policy()).rejects.toThrow("지원되는 필수 검토 정책");
     const service = createDevelopmentService({ policyRoot: distribution, workspace: () => repo });
     await expect(service.status(workId)).rejects.toThrow("schemaVersion 2");
     await expect(service.complete(workId)).rejects.toThrow("schemaVersion 2");

@@ -1,5 +1,7 @@
 # Home004 기술 v5 실제 검증 근거
 
+이 문서는 v5 시점의 관측을 보존한다. 2026-11-22 이후의 현재 판정은 tasks.md의 최신 인계와 같은 UUID의 work.json·verification.md를 따른다.
+
 작업 UUID: work-84cda38b-7265-40d7-bf47-5a22ece1b3a2
 
 이 문서는 고유 actual GUI·IPC 관측을 보존한다. 파일 SHA 검사는 원문 무변경 대조이며 사용자 시나리오 실행을 대신하지 않는다. 아래 assertion은 Root의 실제 ordinary host 실행 결과다. 단위 검사·정적 의미 검토·실제 Electron은 서로 다른 근거다.
@@ -15,7 +17,7 @@
   "args": [
     "scripts/verify-dashboard-race.ts"
   ],
-  "cwd": "/Users/woojongho/woo/00_project/www-handoff-20261116/source",
+  "cwd": "[로컬 경로]",
   "startedAt": "2026-11-16T23:20:02.462Z",
   "completedAt": "2026-11-16T23:20:07.802Z",
   "exitCode": 0,
@@ -113,7 +115,7 @@
   "args": [
     "scripts/verify-home.ts"
   ],
-  "cwd": "/Users/woojongho/woo/00_project/www-handoff-20261116/source",
+  "cwd": "[로컬 경로]",
   "startedAt": "2026-11-16T23:26:39.520Z",
   "completedAt": "2026-11-16T23:26:50.566Z",
   "exitCode": 0,

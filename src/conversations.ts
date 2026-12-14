@@ -4,9 +4,27 @@
  */
 import { isAbsolute, resolve } from "node:path";
 import { NATIVE_PERMISSIONS } from "./native-chat";
-import type { AppEvent, ConversationCatalog, ConversationSummary } from "./shared";
+import { isNativeAuthenticationFailure, type AppEvent, type ConversationCatalog, type ConversationSummary } from "./shared";
 
 export type ConversationEvent = Omit<AppEvent, "seq" | "at">;
+
+export interface SubagentObservation {
+  threadId: string;
+  turnId: string;
+  parentThreadId: string;
+  parentTurnId: string;
+  item: { id: string; type: "subAgentActivity"; kind: "started"; agentThreadId: string; agentPath: string; model?: string };
+}
+
+export interface SubagentTurnOutcome {
+  threadId: string;
+  turnId: string;
+  activityId: string;
+  agentThreadId: string;
+  agentTurnId: string;
+  status: "running" | "completed" | "interrupted" | "failed" | "unknown";
+  followup?: true;
+}
 
 interface NativeRequester {
   request(method: string, params: unknown): Promise<unknown>;
@@ -16,6 +34,7 @@ interface SavedTurn {
   id     : string    ;
   status : string    ;
   items  : unknown[] ;
+  authenticationFailed?: boolean;
 }
 
 export interface RestoredConversation {
@@ -27,7 +46,9 @@ export interface RestoredConversation {
   events   : ConversationEvent[] ;
 }
 
-const MAX_RESTORED_EVENTS = 1_990;
+const MAX_RESTORED_SUBAGENTS = 8;
+// 복원 표식, 연결 상태, 설정과 하위별 관계·결과가 들어갈 자리를 남긴다.
+const MAX_RESTORED_EVENTS = 2_000 - 3 - 2 * MAX_RESTORED_SUBAGENTS;
 const MAX_PUBLIC_TEXT = 100_000;
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -87,6 +108,14 @@ const ACTIVITY_KINDS = new Set(["started", "interacted", "interrupted", "complet
 const MAX_PUBLIC_AGENTS = 128;
 const publicIdentity = (value: unknown): value is string => typeof value === "string" && !!value.trim() && value.length <= 512 && !/[\u0000-\u001f]/u.test(value);
 
+export function subagentObservation(scope: Omit<SubagentObservation, "item">, value: unknown): SubagentObservation | null {
+  if (!object(value) || value.type !== "subAgentActivity" || value.kind !== "started" || !publicIdentity(value.id)
+    || !publicIdentity(value.agentThreadId) || !publicIdentity(value.agentPath)
+    || value.agentThreadId === scope.threadId || value.agentThreadId === scope.parentThreadId) return null;
+  const model = typeof value.model === "string" ? { model: value.model.slice(0, 512) } : {};
+  return { ...scope, item: { id: value.id, type: "subAgentActivity", kind: "started", agentThreadId: value.agentThreadId, agentPath: value.agentPath, ...model } };
+}
+
 /** 설치 Native 저장 스키마의 공개 식별·상태만 받으며 내부 prompt와 tool 인자는 반입하지 않는다. */
 function publicAgentItem(value: Record<string, unknown>): Record<string, unknown> | null {
   if (!publicIdentity(value.id)) return null;
@@ -115,6 +144,12 @@ function publicItem(value: unknown): Record<string, unknown> | null {
   if (value.type === "collabAgentToolCall" || value.type === "subAgentActivity") return publicAgentItem(value);
   const completion = typeof value.completedAtMs === "number" && Number.isSafeInteger(value.completedAtMs)
     ? { completedAtMs: value.completedAtMs } : {};
+  if (value.type === "mcpToolCall") {
+    if (!publicIdentity(value.id) || !publicIdentity(value.server) || !publicIdentity(value.tool)) return null;
+    const status = value.success === false || value.error ? "failed"
+      : value.status === "completed" || value.status === "failed" || value.status === "interrupted" ? value.status : "unknown";
+    return { ...completion, id, type: value.type, server: value.server, tool: value.tool, status };
+  }
   if (value.type === "agentMessage" || value.type === "plan") {
     if (typeof value.text !== "string" || value.phase === "analysis" || value.phase === "reasoning") return null;
     return { ...completion, id, type: value.type, text: value.text, phase: value.phase === "commentary" ? "commentary" : null };
@@ -148,7 +183,7 @@ function userText(value: Record<string, unknown>): string {
 function savedTurn(value: unknown): SavedTurn {
   const turn = record(value);
   if (!Array.isArray(turn.items)) throw new Error("저장된 대화 항목이 제공되지 않았습니다.");
-  return { id: identifier(turn.id), status: text(turn.status), items: turn.items };
+  return { id: identifier(turn.id), status: text(turn.status), items: turn.items, authenticationFailed: isNativeAuthenticationFailure(turn.error) };
 }
 
 export function restoreConversationEvents(threadId: string, turns: readonly SavedTurn[], complete: boolean): ConversationEvent[] {
@@ -167,11 +202,89 @@ export function restoreConversationEvents(threadId: string, turns: readonly Save
       }
     }
     const status = ["completed", "interrupted", "failed"].includes(turn.status) ? turn.status : "unknown";
-    append("turn/completed", { threadId, turn: { id: turn.id, status } });
+    append("turn/completed", { threadId, turn: { id: turn.id, status, ...(status === "failed" && turn.authenticationFailed ? { authenticationFailed: true } : {}) } });
   }
   const retained = events.slice(-MAX_RESTORED_EVENTS);
   const isComplete = complete && retained.length === events.length;
   return [{ kind: "notification", method: "conversation/restored", params: { threadId, complete: isComplete }, historical: true }, ...retained];
+}
+
+/** 선택된 대화 기록에서 발견한 하위의 소속과 해당 턴을 제한된 범위에서 읽는다. */
+async function restoreSubagentOutcomes(client: NativeRequester, cwd: string, threadId: string, events: ConversationEvent[]): Promise<ConversationEvent[]> {
+  const starts = new Map<string, SubagentObservation>();
+  const interactions = new Map<string, Set<string>>();
+  const evidence = new Map<string, ConversationEvent[]>();
+  const append = (method: string, params: SubagentObservation | SubagentTurnOutcome) => {
+    const rows = evidence.get(params.turnId) ?? [];
+    rows.push({ kind: "notification", method, params, historical: true });
+    evidence.set(params.turnId, rows);
+  };
+  const collect = (scope: Omit<SubagentObservation, "item">, item: unknown) => {
+    if (!object(item) || item.type !== "subAgentActivity" || !publicIdentity(item.id) || !publicIdentity(item.agentThreadId)
+      || item.agentThreadId === threadId || item.agentThreadId === scope.parentThreadId) return;
+    if (item.kind === "interacted") {
+      const turns = interactions.get(item.agentThreadId) ?? new Set<string>();
+      turns.add(scope.turnId);
+      interactions.set(item.agentThreadId, turns);
+    }
+    if (starts.size >= MAX_RESTORED_SUBAGENTS || starts.has(item.agentThreadId)) return;
+    const birth = subagentObservation(scope, item);
+    if (birth) starts.set(item.agentThreadId, birth);
+  };
+  for (const event of events.slice().reverse()) {
+    if (event.method !== "item/completed" || !object(event.params) || !publicIdentity(event.params.turnId)) continue;
+    const turnId = event.params.turnId;
+    collect({ threadId, turnId, parentThreadId: threadId, parentTurnId: turnId }, event.params.item);
+  }
+
+  async function readSubagent(start: SubagentObservation) {
+    const agentThreadId = start.item.agentThreadId;
+    try {
+      const child = threadRecord(await client.request("thread/read", { threadId: agentThreadId, includeTurns: false }), cwd, agentThreadId);
+      const source = child.source;
+      if (!object(source) || !object(source.subAgent) || !object(source.subAgent.thread_spawn)
+        || source.subAgent.thread_spawn.parent_thread_id !== start.parentThreadId) return null;
+      const related = interactions.get(agentThreadId);
+      const result = record(await client.request("thread/turns/list", { threadId: agentThreadId, limit: related ? 2 : 1, sortDirection: related ? "desc" : "asc", itemsView: "full" }));
+      return { start, agentThreadId, related, turns: list(result.data) };
+    } catch {
+      // 지원하지 않거나 삭제된 하위 기록은 이미 읽은 부모 대화의 복원을 방해하지 않는다.
+      return null;
+    }
+  }
+
+  for (let cursor = 0; cursor < starts.size;) {
+    const batch = [...starts.values()].slice(cursor);
+    cursor += batch.length;
+    for (const saved of await Promise.all(batch.map(readSubagent))) {
+      if (!saved) continue;
+      const { start, agentThreadId, related, turns } = saved;
+      const nested = start.parentThreadId !== threadId;
+      if (nested) append("www/subagentObserved", start);
+      for (const turn of turns) {
+        if (!object(turn) || turn.itemsView !== "full" || !publicIdentity(turn.id) || !publicIdentity(turn.rootTurnId)
+          || (turn.rootTurnId !== start.turnId && !related?.has(turn.rootTurnId))) continue;
+        const scope = { threadId, turnId: turn.rootTurnId, parentThreadId: agentThreadId, parentTurnId: turn.id };
+        for (const item of list(turn.items)) collect(scope, item);
+      }
+      const [turn, previous] = turns;
+      if (!object(turn) || (turn.itemsView !== "full" && turn.itemsView !== "notLoaded") || !publicIdentity(turn.rootTurnId) || !publicIdentity(turn.id)) continue;
+      const parentTurn = turn.rootTurnId;
+      const followup = related?.has(parentTurn) && (parentTurn !== start.turnId || (object(previous) && publicIdentity(previous.id) && previous.id !== turn.id));
+      const outcome = { threadId, turnId: parentTurn, agentThreadId, agentTurnId: turn.id, activityId: start.item.id };
+      const status = turn.status;
+      const terminal = status === "completed" || status === "interrupted" || status === "failed";
+      if (followup) append("www/subagentTurnOutcome", { ...outcome, status: terminal ? status : "unknown", followup: true });
+      else if (parentTurn === start.turnId && (status === "failed" || (nested && terminal))) {
+        append("www/subagentTurnOutcome", { ...outcome, status });
+      }
+    }
+  }
+  if (!evidence.size) return events;
+  return events.flatMap(event => {
+    if (event.method !== "turn/completed" || !object(event.params) || !object(event.params.turn) || !publicIdentity(event.params.turn.id)) return [event];
+    return [...(evidence.get(event.params.turn.id) ?? []), event];
+  });
 }
 
 /** Native 원장을 저장 원본으로 사용한다. 별도 메시지 DB나 자동 재전송을 만들지 않는다. */
@@ -224,7 +337,7 @@ export function createConversationService(client: NativeRequester, cwd: string) 
         provider : text(resumed.modelProvider) || null ,
         approvalPolicy: text(resumed.approvalPolicy) || null,
         sandbox: object(resumed.sandbox) ? text(resumed.sandbox.type) || null : null,
-        events   : restoreConversationEvents(threadId, turns.reverse(), complete)
+        events   : await restoreSubagentOutcomes(client, cwd, threadId, restoreConversationEvents(threadId, turns.reverse(), complete))
       };
     }
   };

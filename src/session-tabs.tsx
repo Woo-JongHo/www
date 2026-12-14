@@ -3,7 +3,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { KeyboardEvent } from "react";
-import type { NativeSessionSummary, ProjectInfo } from "./shared";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, type NativeSessionSummary, type ProjectInfo } from "./shared";
 
 interface ClosePermission { allowed: boolean; reason?: string }
 export interface SessionTabsProps {
@@ -57,11 +57,13 @@ export function SessionTabs({ tabs, activeId, onSelect, onCreate, onClose, creat
   }
   function renderTab(tab: NativeSessionSummary) {
     const permission = canClose?.(tab.id);
-    const reason = tabs.length === 1 ? "마지막 탭은 닫을 수 없습니다." : tab.approvalCount > 0 ? "승인 요청을 처리한 뒤 닫을 수 있습니다." : tab.busy ? "실행이 끝난 뒤 닫을 수 있습니다." : permission && !permission.allowed ? permission.reason || "이 탭은 지금 닫을 수 없습니다." : "";
+    const subagentRunning = (tab.activeSubagentCount ?? 0) > 0;
+    const reason = tabs.length === 1 ? "마지막 탭은 닫을 수 없습니다." : tab.approvalCount > 0 ? "승인 요청을 처리한 뒤 닫을 수 있습니다." : subagentRunning ? ACTIVE_SUBAGENT_CLOSE_REASON : tab.busy ? "실행이 끝난 뒤 닫을 수 있습니다." : permission && !permission.allowed ? permission.reason || "이 탭은 지금 닫을 수 없습니다." : "";
     return <div className={`session-tab-item${tab.id === activeId ? " is-active" : ""}`} key={tab.id}>
       <button type="button" role="tab" id={`session-tab-${tab.id}`} aria-controls={`session-panel-${tab.id}`} aria-describedby={reason ? `session-close-reason-${tab.id}` : undefined} aria-selected={tab.id === activeId} tabIndex={tab.id === activeId ? 0 : -1} onClick={() => onSelect(tab.id)} onKeyDown={(event) => navigate(event, orderedTabs.indexOf(tab))}>
-        <span className="session-tab-title" title={tab.title}>{tab.title}</span>
+        <span className="session-tab-title" title={tab.title}>{tab.title}</span><span className="session-tab-project" title={tab.workspace.path}>{tab.workspace.name}</span>
         {tab.busy && <span className="session-tab-state running">실행 중</span>}
+        {!tab.busy && subagentRunning && <span className="session-tab-state running">하위 작업 중</span>}
         {tab.approvalCount > 0 && <span className="session-tab-state approval">승인 {tab.approvalCount}</span>}
         {tab.failed && <span className="session-tab-state failed">실패</span>}
       </button>

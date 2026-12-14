@@ -10,10 +10,8 @@ import test from "node:test";
 import type { TestContext } from "node:test";
 import { promisify } from "node:util";
 import { runTypedWorkflow } from "../scripts/workflow.ts";
-import { criteriaDigest } from "../scripts/workflow/evidence.ts";
 import { runIssueLoop } from "../scripts/workflow/issue-loop.ts";
-import { loadReviewPolicy, runReview } from "../scripts/workflow/review.ts";
-import { assessWork, readWork, recordReview, verifyWork } from "../scripts/workflow/work.ts";
+import { assessWork, readWork, verifyWork } from "../scripts/workflow/work.ts";
 
 const source = "src/value.ts";
 
@@ -198,55 +196,58 @@ test("격리 모드의 두 이슈가 한 저장소에서 동시에 쓰고 검증
   assert.deepEqual(repeated, results[0]);
 });
 
-async function reviewWithFixture(repo: string, workId: string, options: Record<string, unknown>, verdict: "pass" | "fail") {
-  const findings = verdict === "pass" ? [] : ["src/value.ts의 변경 의도를 주석에 남기세요."];
-
-  const reviewOutput = JSON.stringify({
-    type: "result", is_error: false,
-    structured_output: { verdict, findings },
-    modelUsage: { "claude-opus-fixture": {} },
-  });
-
-  if (process.platform === "win32") {
-    const assessment = await assessWork({ repo, workId });
-    assert.ok(!assessment.legacy);
-    const { record } = assessment;
-    const policyInfo = await loadReviewPolicy({ root: repo });
-    const review = await runReview({
-      repo, work: record, source: assessment.source, criteriaDigest: criteriaDigest(record), policyInfo,
-      run: async invocation => {
-        const { stdout } = await exec(process.execPath, ["-e", `console.log(${JSON.stringify(reviewOutput)})`]);
-        const actualInvocation = {
-          platform: "win32" as const,
-          executableDigest: "a".repeat(64),
-          command: join(repo, "claude.exe"), args: invocation.args,
-        };
-        return { code: 0, stdout, executionPlatform: "win32", actualInvocation };
-      },
-    });
-    // Windows 실행 메타데이터는 이 테스트에서 receipt 수용 경계를 검증하는 고정 fixture다.
-    const processReview = { ...review, executor: "process" as const };
-    return { executed: true, review: processReview, recording: await recordReview({ repo, workId, review: processReview }) };
-  }
-
+async function installReviewFixture(repo: string, t: TestContext) {
   const directory = join(repo, ".www", "bin");
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, "claude"), `#!/usr/bin/env node\nconsole.log(${JSON.stringify(reviewOutput)});\n`, { mode: 0o700 });
+  const fixture = String.raw`#!/usr/bin/env node
+const { readFileSync } = require('node:fs');
+const readline = require('node:readline');
+const send = value => process.stdout.write(JSON.stringify(value) + '\n');
+const threadId = 'issue-review-thread';
+const turnId = 'issue-review-turn';
+readline.createInterface({ input: process.stdin }).on('line', line => {
+  const request = JSON.parse(line);
+  if (request.method === 'initialize') return send({ id: request.id, result: {} });
+  if (request.method === 'thread/start') return send({ id: request.id, result: {
+    approvalPolicy: 'never', model: 'gpt-6.1-terra', modelProvider: 'openai', cwd: process.cwd(),
+    sandbox: { type: 'readOnly', networkAccess: false }, thread: { id: threadId },
+  } });
+  if (request.method !== 'turn/start') return;
+  const passed = readFileSync('src/value.ts', 'utf8').startsWith('//');
+  const response = { verdict: passed ? 'pass' : 'fail',
+    findings: passed ? [] : ['src/value.ts의 변경 의도를 주석에 남기세요.'] };
+  const item = value => send({ method: 'item/completed', params: { threadId, turnId, item: value } });
+  send({ id: request.id, result: { turn: { id: turnId } } });
+  item({ type: 'userMessage', id: 'input', content: request.params.input });
+  item({ type: 'agentMessage', id: 'answer', phase: 'final_answer', text: JSON.stringify(response) });
+  send({ method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'completed' } } });
+});
+`;
+  if (process.platform === "win32") {
+    const entry = join(directory, "review-fixture.ts");
+    await writeFile(entry, fixture);
+    const { stdout } = await exec("bun", ["--print", "process.execPath"], { timeout: 5_000 });
+    const bun = stdout.trim();
+    await exec(bun, ["build", "--compile", "--compile-executable-path", bun, entry, "--outfile", join(directory, "codex.exe")],
+      { cwd: directory, timeout: 120_000 });
+  } else {
+    await writeFile(join(directory, "codex"), fixture, { mode: 0o700 });
+  }
   const previous = process.env.PATH;
   process.env.PATH = [directory, previous].filter(Boolean).join(delimiter);
-  try { return await runTypedWorkflow(options); }
-  finally {
+  t.after(() => {
     if (previous === undefined) delete process.env.PATH;
     else process.env.PATH = previous;
-  }
+  });
 }
 
-test("재개 시 감사 실패를 수정에 전달하고 같은 통과 후보의 문서 판단과 보고서를 한 번에 받는다", { timeout: 30_000 }, async t => {
+test("재개 시 Terra 감사 실패를 수정에 전달하고 통과 후보의 문서 판단과 보고서를 한 번에 받는다", { timeout: 150_000 }, async t => {
   const calls: string[] = [];
 
   let builds = 0;
 
   const repo = await repository(t);
+  await installReviewFixture(repo, t);
   async function runStage(options: Record<string, unknown>) {
     if (typeof options.action === "string") {
       calls.push(options.action);
@@ -259,7 +260,7 @@ test("재개 시 감사 실패를 수정에 전달하고 같은 통과 후보의
     calls.push(intent);
     if (intent === "review") {
       assert.equal(options.allowReviewFallback, false);
-      const review = await reviewWithFixture(repo, workId, options, builds === 1 ? "fail" : "pass");
+      const review = await runTypedWorkflow(options);
       if (builds === 1) throw new Error("검토 기록 이후 실행 중단");
       return review;
     }
@@ -302,6 +303,7 @@ test("재개 시 감사 실패를 수정에 전달하고 같은 통과 후보의
   const failedAudit = await assessWork({ repo, workId: interrupted.workId });
   assert.ok(!failedAudit.legacy);
   assert.equal(failedAudit.record.workflow.reviews.at(-1)?.verdict, "fail");
+  assert.equal((failedAudit.record.workflow.reviews.at(-1) as { model?: string })?.model, "gpt-6.1-terra");
 
   calls.length = 0;
   const outside = await runIssueLoop(options, runStage, author);

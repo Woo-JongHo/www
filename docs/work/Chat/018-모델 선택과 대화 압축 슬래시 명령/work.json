@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "id": "work-10efb2dd-ae63-4453-a6ad-0c75634dac7e",
+  "title": "모델 선택과 대화 압축 슬래시 명령",
+  "kind": "bug",
+  "areas": [
+    "ui",
+    "dev"
+  ],
+  "owner": "dev",
+  "status": "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id": "SLASH-MODEL",
+      "description": "현재 탭에서 /model로 모델을 고르고 이후 일반 요청에 적용한다. 취소하면 기존 선택을 유지한다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "SLASH-COMPACT",
+      "description": "현재 대화에 /compact를 실행하고 요청과 압축 결과를 표시한다. 실행 중·이력 없음·연결 종료는 이유를 알린다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "SLASH-ISOLATION",
+      "description": "단독 슬래시 명령은 일반 메시지나 추가 지시로 전송하지 않는다. 일반 입력과 다른 탭에는 영향을 주지 않는다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role": "www-dev",
+    "requestId": "www-20261122-native-slash-issue-3",
+    "requestHash": "84f641ca053a5e7361b7bb98ccf8d07398a524d55011a47a2ba74b4a4ad44e94",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src",
+        "test",
+        "scripts/verify-chat.ts",
+        "docs/specs/chat.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "mutationSurfaces": [
+        "files"
+      ],
+      "verifierCommands": [
+        "[\"bun\",\"test\",\"test/native-session.test.ts\",\"test/chat-state.test.ts\",\"test/native-chat.test.ts\"]",
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]",
+        "[\"bun\",\"test\",\"test/native-session.test.ts\",\"test/chat-state.test.ts\",\"test/native-chat.test.ts\",\"--timeout\",\"15000\"]"
+      ],
+      "commit": false,
+      "publish": false,
+      "source": "direct_user_request",
+      "requestHash": "84f641ca053a5e7361b7bb98ccf8d07398a524d55011a47a2ba74b4a4ad44e94"
+    },
+    "inputs": [
+      "docs/ARCHITECTURE.md",
+      "docs/specs/chat.md",
+      "package.json",
+      "scripts/verify-chat.ts",
+      "src",
+      "test",
+      "tsconfig.json"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}

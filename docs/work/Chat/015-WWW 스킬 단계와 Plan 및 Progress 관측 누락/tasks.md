@@ -1,10 +1,10 @@
-# WWW 스킬 단계와 Plan 및 Progress 관측 누락 — 현재 인계와 이전 계획
+# WWW 스킬 단계와 Plan 및 Progress 관측 누락
 
-UUID `work-36d312bc-a767-4e3e-a581-01898b35f75f`. 현재 단계·기준 결과·권한·남은 조건은 work.json과 verification.md의 최신 공식 read/status가 소유한다. 아래 이전 계획의 현재/GO 대기/검사 수는 당시 상태이며 최신 판정으로 읽지 않는다.
+작업 UUID는 `work-36d312bc-a767-4e3e-a581-01898b35f75f`다. 현재 구현 범위와 증거는 같은 UUID의 원장·명세·설계가 소유한다.
 
-새 반례·문서 정합 교정 뒤 소스를 동결하고 같은 UUID의 기존 허용 exact 검증→문서 영향 검토→고유 읽기 전용 독립 감사→저작 보고서·앱 읽기→공식 완료/read/status를 회수한다. GUI·build·actual Native 읽기 표본과 제품 소스 교정은 Root가 소유한다. 다른 UUID의 PASS·영수증을 복사하거나 구현 계획을 성공으로 표시하지 않는다.
-
-새 반례 이후 구현/검사/감사 성공은 이 계획에서 미리 주장하지 않는다. status가 done이면 추가 구현 지시를 만들지 않는다. 기준 ID·정의·필수 여부·권한·일반 검토 정책은 변경하지 않으며 commit/push/배포는 별도 실행 요청 전 수행하지 않는다.
+1. `PLAN-SOURCE`는 명시 연결 도구 → 현재 작업의 안전한 읽기 → 활성 턴 사건 → Native와 구분된 Plan 표시를 함께 구현한다. 정상 문서·버전 변경·수집 실패·범위 격리를 집중 및 Electron 시나리오로 확인한다.
+2. `OBS-EVIDENCE`는 활성 턴의 단계 식별과 실제 WWW 실행 호스트의 영수증을 연결하고 다른 턴의 영수증·주입 실행·역전 사건을 시험한다.
+3. `OBS-LIFECYCLE`, `OBS-UNKNOWN`, `PROGRESS-FALLBACK`, `AGENT-TRUTH`, `OBS-REGRESSION`, `ISSUE-TRACE`는 해당 빌드의 기존 집중 검사·합성 GUI·실제 Codex 실행·이슈 대조를 최신 소스에 연결한다. 문서 영향 기록과 독립 검토가 끝난 뒤 완료를 판정한다.
 
 ## 이전 계획 전문 — 당시 단계와 다음 행동
 

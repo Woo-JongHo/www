@@ -2,7 +2,7 @@
  * @architecture arch.development.records.protocol
  * @implements RESP-DEVELOPMENT-RECORDS-PROTOCOL
  */
-import type { CapturedSource, VerificationAttempt } from './evidence.ts';
+import type { CapturedSource, VerificationAttempt, VerificationScope } from './evidence.ts';
 import type { DocumentationAssessment, DocumentationReview } from './documentation.ts';
 import type { RepositoryCheckStatus } from './consistency.ts';
 import type { ArtifactReview } from './artifacts.ts';
@@ -102,6 +102,8 @@ export interface WorkWorkflow {
   continuations?          : WorkContinuation[]      ;
   verifierAuthorizations? : VerifierAuthorization[] ;
   decomposition?          : DecompositionPlan       ;
+  /** 계획에서 사람이 명시적으로 선택한 현재 단위다. 자동 추정하지 않는다. */
+  currentTaskId?          : string | null          ;
   role                    : string                  ;
   requestId               : string                  ;
   requestHash             : string                  ;
@@ -109,6 +111,7 @@ export interface WorkWorkflow {
   inputs                  : string[]                ;
   nextAction              : string                  ;
   reportingRequired?      : boolean                 ;
+  verificationScopes?     : VerificationScope[]     ;
   verifications           : VerificationAttempt[]   ;
   reviews                 : RecordedReview[]        ;
   documentationReviews?   : DocumentationReview[]   ;
@@ -179,7 +182,7 @@ export interface CurrentWorkAssessment extends CurrentWorkLocation {
   source                : CapturedSource                         ;
   criteria              : CriterionAssessment[]                  ;
   documentation         : DocumentationAssessment                ;
-  review                : { usable: boolean; reasons: string[] } ;
+  review                : { usable: boolean; reasons: string[]; primaryProcess: boolean } ;
   repositoryConsistency : RepositoryCheckStatus                  ;
   report?               : ReportAssessment                       ;
   nextAction?           : string                                 ;
