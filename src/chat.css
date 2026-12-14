@@ -269,7 +269,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:268px minmax(0,1fr) 0}
 .session-surface:has(.reports-screen:not([hidden])){grid-template-columns:220px minmax(0,1fr) 0}
 @media(max-width:1100px){.session-surface:has(.work:not([hidden])){grid-template-columns:180px minmax(0,1fr) 300px}}
-@media(max-width:999px){.session-surface:has(.work:not([hidden])),.session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:160px minmax(0,1fr) 0}}
+@media(max-width:1040px){.session-surface:has(.work:not([hidden])),.session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:160px minmax(0,1fr) 0}}
 /* 프레임의 기존 고정 강조색도 공통 의미 토큰을 따른다. */
 .primary,.avatar{background:var(--accent);color:var(--bg)}
 .pane{border-color:var(--accent)}
@@ -305,7 +305,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 }
 
 /* 작은 창의 Agent 개요는 모니터링 메뉴에서 조회한다. 입력과 개입 버튼을 가리지 않는다. */
-@media(max-width:999px){.session-surface>.agent-sidebar{display:none!important}}
+@media(max-width:1040px){.session-surface>.agent-sidebar{display:none!important}}
 
 .chat-model-picker{width:min(420px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
 .chat-model-picker::backdrop{background:#0008}
@@ -659,7 +659,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   font-weight: 700;
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1041px) {
   .session-surface:has(> .work:not([hidden])) {
     grid-template-columns: var(--workbench-left) minmax(0, 1fr) var(--workbench-right);
   }

@@ -1588,7 +1588,7 @@ try {
       await session!.click('[data-testid="send-button"]');
       await session!.wait("document.querySelector('dialog[open] h2')?.textContent==='채팅 테마 선택'", "테마 선택기 열기");
     };
-    const verifyReadingColors = async (themeLabel: string) => {
+    const verifyReadingColors = async (theme: string, themeLabel: string) => {
       await session!.click('[data-thread-id="history-a"]');
       await session!.wait("document.querySelector('.chat-markdown h2')?.textContent==='저장된 답변'", themeLabel + " 저장 답변 복원");
       await session!.input("입력창 색상 확인");
@@ -1675,7 +1675,7 @@ try {
           })()
         };
       })()`));
-      if (reading.theme !== (themeLabel === "Terminal Basic" ? "terminal-basic" : "www-mint") ||
+      if (reading.theme !== theme ||
           !Array.isArray(reading.roles) || reading.roles.join("|") !== "내 질문|Codex 답변" ||
           reading.questionBorder !== "0px" || reading.questionRadius !== "0px" ||
           reading.questionBackground === reading.answerBackground ||
@@ -1739,12 +1739,38 @@ try {
       await session!.click('[data-testid="interrupt-button"]');
       await session!.wait("!document.querySelector('.agent.streaming') && !document.querySelector('[data-testid=interrupt-button]')", themeLabel + " 스트리밍 중단 정산");
     };
-    await verifyReadingColors("Terminal Basic");
+    const chooseTheme = async (theme: string, label: string) => {
+      await openThemePicker();
+      await session!.evaluate(`(() => {
+        const button = [...document.querySelectorAll('dialog[open] .chat-model-options button')]
+          .find(option => option.textContent === ${JSON.stringify(label)});
+        if (!button) throw Error("테마 선택 버튼이 없습니다.");
+        button.click();
+      })()`);
+      await session!.wait(`document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme === ${JSON.stringify(theme)}`, label + " 전환");
+    };
+    const readingViewport = (width: number, height: number) => session!.command("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await readingViewport(1440, 900);
+    await verifyReadingColors("www-workbench", "WWW 기본");
+    await session.wait("document.querySelector('.session-surface>.agent-sidebar').getBoundingClientRect().width > 0", "1440px에서 Agent와 대화가 함께 표시");
+    await readingViewport(1040, 680);
+    await session.wait(`document.querySelector('.session-surface>.agent-sidebar').getBoundingClientRect().width === 0
+      && document.querySelector('main.work .compose').getBoundingClientRect().bottom <= innerHeight
+      && document.querySelector('.transcript').clientWidth > 700`, "1040px에서 접힌 Agent와 입력 접근");
+    await session.screenshot("workbench-1040x680");
+    await session.evaluate("document.querySelector('[data-testid=monitoring-nav]').focus()");
+    await session.wait("document.activeElement?.dataset.testid==='monitoring-nav'", "1040px 모니터 버튼 초점");
+    await session.command("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+    await session.command("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    await session.wait("document.querySelector('[data-testid=session-monitoring]:not([hidden])')", "1040px에서 키보드로 Agent 모니터 열기");
+    await session.click('[data-testid=activity-panel] button[aria-label="상세 모니터 닫기"]');
+    await session.wait("document.activeElement?.dataset.testid==='monitoring-nav' && document.querySelector('main.work:not([hidden])')", "Agent 닫기 뒤 열기 버튼 초점 복귀");
+    await readingViewport(1440, 900);
+    await chooseTheme("terminal-basic", "Terminal Basic");
+    await verifyReadingColors("terminal-basic", "Terminal Basic");
     await verifyStreamingColors("Terminal Basic");
-    await openThemePicker();
-    await session.click('dialog[open] .chat-model-options button:nth-child(2)');
-    await session.wait("document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'", "WWW Mint 전환");
-    await verifyReadingColors("WWW Mint");
+    await chooseTheme("www-mint", "WWW Mint");
+    await verifyReadingColors("www-mint", "WWW Mint");
     await session.wait(`(() => {
       const sidebar = document.querySelector('[data-testid=resource-sidebar]:not([hidden])');
       const heading = sidebar?.querySelector('.na-header');
@@ -1758,7 +1784,7 @@ try {
     const diagnostics = '[data-testid=activity-panel]:not([hidden]) [data-testid=agent-stage-diagnostics]';
     await session.wait(`document.querySelector('${diagnostics}')?.open === false`, "상세 모니터에서 접힌 단계 관측 진단");
     await session.click(diagnostics + " summary");
-    await session.wait(`document.querySelector('${diagnostics}[open]')?.innerText.includes('복원 대화')`, "상세에서 실제 복원 연결 상태 확인");
+    await session.wait(`document.querySelector('${diagnostics}[open]')?.innerText.includes('다른 프로젝트의 단계 관측 미연결')`, "별도 작업 폴더에 저장된 대화의 관측 연결 상태 확인");
     await session.click('[data-testid=activity-panel] button[aria-label="상세 모니터 닫기"]');
     await session.wait("document.querySelector('main.work:not([hidden]) .compose')", "상세 모니터 닫고 채팅으로 복귀");
     await session.wait(
