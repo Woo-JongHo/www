@@ -16,7 +16,9 @@ const directory = await fs.mkdtemp(path.join(root, ".www/evidence/chat-ui-"))   
 const workspace = path.join(directory, "workspace")                                                                          ;
 const nativeSlash = process.argv.includes("--native-slash");
 const nativeSteer = process.argv.includes("--native-steer");
-const nativeProbe = nativeSlash || nativeSteer;
+const nativeTurnSummary = process.argv.includes("--native-turn-summary");
+const fixtureTurnSummary = process.argv.includes("--fixture-turn-summary");
+const nativeProbe = nativeSlash || nativeSteer || nativeTurnSummary;
 const workPanelProbe = process.argv.includes("--work-panel-only");
 await fs.mkdir(workspace);
 const checks  : string[] = []                                                                      ;
@@ -972,6 +974,61 @@ try {
   const catalogProbe = process.argv.includes("--catalog-pages-only");
   if (catalogProbe) await fs.writeFile(path.join(workspace, "fixture-paged-catalog"), "enabled\n");
   session = await start(1);
+  if (nativeTurnSummary || fixtureTurnSummary) {
+    const evidence = `(async()=>{
+      const events=await window.www.events(await window.www.workspace());
+      const ended=events.filter(event=>event.method==="turn/completed" && event.params?.turn?.status==="completed");
+      const summaries=Array.from(document.querySelectorAll('.transcript [data-testid="result-summary"]'));
+      const turns=ended.map(({params})=>({
+        threadId:params.threadId, id:params.turn.id,
+        items:events.filter(event=>event.params?.turnId===params.turn.id && event.method==="item/completed")
+          .map(({params})=>({type:params.item?.type,phase:params.item?.phase,text:params.item?.type==="agentMessage"?params.item.text:undefined})),
+        plan:events.some(event=>event.method==="turn/plan/updated" && event.params?.turnId===params.turn.id),
+      }));
+      return {turns, summaries:summaries.map(node=>({text:node.textContent,current:node.hasAttribute("data-current-turn")})),
+        transcript:document.querySelector(".transcript").innerText,
+        nativeEvents:events.filter(event=>["turn/plan/updated","item/completed","turn/completed"].includes(event.method))};
+    })()`;
+    const prompts = fixtureTurnSummary ? [
+      { request: "요약 검증 첫째", expected: "첫째 결과 확인" },
+      { request: "요약 검증 둘째", expected: "둘째 결과 확인" },
+    ] : [
+      { request: "계획 도구가 있으면 확인할 두 단계를 먼저 등록하세요. 공개 진행 한 문장을 남기고 읽기 전용 명령 printf summary-first를 한 번 실행하세요. 최종 답변에 첫 번째의 결과와 확인한 일을 쓰고 ‘첫째 결과 확인’을 포함하세요.", expected: "첫째 결과 확인" },
+      { request: "이번에는 도구 없이 짧게 답하세요. 이전 요청의 문구를 반복하지 말고 이번 답변에 ‘둘째 결과 확인’을 포함하세요.", expected: "둘째 결과 확인" },
+    ];
+    for (const [index, { request, expected }] of prompts.entries()) {
+      await session.input(request);
+      await session.click('[data-testid="send-button"]');
+      await session.wait(`${evidence}.then(state=>state.turns.length===${index + 1}
+        && state.turns[${index}].items.some(item=>item.type==="agentMessage" && (${fixtureTurnSummary} || item.phase==="final_answer") && item.text?.includes(${JSON.stringify(expected)}))
+        && state.transcript.includes(${JSON.stringify(expected)}) && state.summaries.length===${index + 1}
+        && state.summaries.filter(item=>item.current).length===1)`, `실제 Native ${index + 1}번째 종료와 같은 턴의 최종 답변·요약`, 60_000);
+    }
+    const live = object(await session.evaluate(evidence));
+    const turns = Array.isArray(live.turns) ? live.turns.map(object) : [];
+    const threadId = turns[0]?.threadId;
+    if (typeof threadId !== "string" || turns[1]?.threadId !== threadId || turns[0].id === turns[1].id) throw Error("두 Native 턴의 대화 식별이 일치하지 않습니다.");
+    const previousFailure = `${evidence}.then(({summaries})=>summaries[0]?.text.includes("도구 실패 1개")
+      && summaries[0]?.text.includes("하위 작업 실패 1개") && !summaries[1]?.text.includes("도구 실패")
+      && !summaries[1]?.text.includes("하위 작업 실패"))`;
+    if (fixtureTurnSummary) await session.wait(previousFailure, "첫째 실패가 두 번째 턴으로 이동하지 않음");
+    await fs.writeFile(path.join(directory, "live-turns.json"), JSON.stringify(live, null, 2));
+    await session.terminate();
+    session = await start(2);
+    const conversation = `[data-testid="conversation-item"][data-thread-id=${JSON.stringify(threadId)}]`;
+    await session.wait(`document.querySelector(${JSON.stringify(conversation)})`, "실제 Native의 같은 저장 대화를 다시 찾음");
+    await session.click(conversation);
+    await session.wait(`document.querySelector(".transcript").innerText.includes("둘째 결과 확인")`, "저장 대화의 선택과 복원 완료 뒤 Native 원문 조회");
+    await session.wait(`${evidence}.then(state=>state.turns.length===2
+      && state.summaries.length===2 && state.transcript.includes("첫째 결과 확인") && state.transcript.includes("둘째 결과 확인"))`,
+    "실제 Electron 재시작 뒤 두 턴의 종료·최종 답변·요약 복원", 40_000);
+    if (fixtureTurnSummary) await session.wait(previousFailure, "저장 대화 재열기 뒤 첫째 실패가 같은 요약에 남음");
+    await fs.writeFile(path.join(directory, "reopened-turns.json"), JSON.stringify(await session.evaluate(evidence), null, 2));
+    await session.terminate();
+    session = null;
+    console.log(JSON.stringify({ evidence: directory, nativeExecutable, checks }));
+    return;
+  }
   if (process.argv.includes("--named-tests-only")) {
     const historyA = '[data-testid="conversation-item"][data-thread-id="history-a"]';
     const historyB = '[data-testid="conversation-item"][data-thread-id="history-b"]';

@@ -6,7 +6,7 @@ import { toString as markdownText } from "mdast-util-to-string";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { projectNativeActivity, type ActivityTurn, type PlanStep } from "./native-activity";
+import { countFailedMcpCalls, projectNativeActivity, type ActivityTurn, type PlanStep } from "./native-activity";
 import { mergeRetainedEvents, type AppEvent } from "./shared";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanSnapshot, type WwwDevelopmentStage, type WwwPlanSnapshot } from "./www-activity";
 
@@ -21,6 +21,10 @@ export const WWW_AGENT_SKILLS = [
 type SkillId = typeof WWW_AGENT_SKILLS[number]["id"];
 type AgentStatus = "pending" | "running" | "completed" | "failed" | "interrupted" | "unknown";
 type AgentBoundary = "open" | "uncertain" | "settled";
+interface TurnResultIssues {
+  subagentIssue: string | null;
+  mcpToolFailures: number;
+}
 interface PublicChatBlock {
   id: string;
   kind: string;
@@ -54,6 +58,7 @@ export interface AgentOverviewProjection {
   subagents: Subagent[];
   currentSubagentIds: ReadonlySet<string>;
   subagentResultIssue: string | null;
+  turnResultIssues: ReadonlyMap<string, TurnResultIssues>;
   plan: PlanStep[];
   planFromDocument: boolean;
   activePlanIndex: number | null;
@@ -89,6 +94,21 @@ function agentStatus(value: unknown): AgentStatus {
 function activeIndex(plan: PlanStep[]): number | null {
   const indexes = plan.flatMap((step, index) => step.status === "inProgress" ? [index] : []);
   return indexes.length === 1 ? indexes[0] ?? null : null;
+}
+
+function summarizeSubagentIssues(statuses: Iterable<AgentStatus>): string | null {
+  const counts = { pending: 0, running: 0, failed: 0, interrupted: 0, unknown: 0 };
+  for (const status of statuses) {
+    if (status !== "completed") counts[status]++;
+  }
+  const descriptions = [
+    counts.running > 0 ? `진행 중 ${counts.running}개` : "",
+    counts.pending > 0 ? `시작 대기 ${counts.pending}개` : "",
+    counts.interrupted > 0 ? `중단 ${counts.interrupted}개` : "",
+    counts.failed > 0 ? `실패 ${counts.failed}개` : "",
+    counts.unknown > 0 ? `결과 미확인 ${counts.unknown}개` : "",
+  ].filter(Boolean);
+  return descriptions.length > 0 ? `하위 작업 ${descriptions.join(" · ")}` : null;
 }
 
 const checklistParser = unified().use(remarkParse).use(remarkGfm);
@@ -191,6 +211,32 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   const agents = new Map<string, Subagent>();
   const currentSubagentIds = new Set<string>();
   const currentAgentIds = new Set<string>();
+  const agentStatusesByTurn = new Map<string, Map<string, AgentStatus>>();
+  const observedTurnsByAgent = new Map<string, Set<string>>();
+  const mcpCompletionsByTurn = new Map<string, AppEvent[]>();
+  const settleRecordedAgent = (agentId: string, status: AgentStatus) => {
+    for (const turnId of observedTurnsByAgent.get(agentId) ?? []) {
+      agentStatusesByTurn.get(turnId)?.set(agentId, status);
+    }
+  };
+  const rememberAgentStatus = (turnId: string | null, agent: Subagent, newOperation = false) => {
+    if (!turnId) return;
+    const statuses = agentStatusesByTurn.get(turnId) ?? new Map<string, AgentStatus>();
+    agentStatusesByTurn.set(turnId, statuses);
+    const prior = observedTurnsByAgent.get(agent.id);
+    if (newOperation && prior) {
+      for (const earlierTurn of prior) {
+        const earlier = agentStatusesByTurn.get(earlierTurn);
+        const status = earlier?.get(agent.id);
+        if (status === "running" || status === "pending") earlier?.set(agent.id, "unknown");
+      }
+    }
+    const related = newOperation || !prior ? new Set<string>() : prior;
+    related.add(turnId);
+    observedTurnsByAgent.set(agent.id, related);
+    settleRecordedAgent(agent.id, agent.status);
+    if (turnId === current?.turnId) currentAgentIds.add(agent.id);
+  };
   const boundaries = new Map<string, AgentBoundary>();
   const operations = new Set<string>();
   const operationStarts = new Map<string, number>();
@@ -254,6 +300,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
           agent.status = "unknown";
           agent.message = null;
           boundaries.set(agent.id, "uncertain");
+          settleRecordedAgent(agent.id, agent.status);
         }
       }
       continue;
@@ -290,6 +337,11 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
         : data.developmentStage === "other_workspace" ? "다른 프로젝트의 단계 관측 미연결" : stageConnection;
     }
     const item = record(data.item);
+    if (eventTurnId && event.method === "item/completed" && item.type === "mcpToolCall") {
+      const completions = mcpCompletionsByTurn.get(eventTurnId) ?? [];
+      completions.push(event);
+      mcpCompletionsByTurn.set(eventTurnId, completions);
+    }
     if ((event.method === "item/started" || event.method === "item/completed") && item.type === "collabAgentToolCall" && text(item.senderThreadId) === threadId) {
       const states = record(item.agentsStates);
       const receivers = Array.isArray(item.receiverThreadIds) ? item.receiverThreadIds.filter((id): id is string => typeof id === "string" && !!id) : [];
@@ -351,7 +403,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
           }
           agent.parentId = threadId;
           if (!priorResult) agent.message = text(state.message) || agent.message;
-          if (eventTurnId === current?.turnId && (workOperation || explicit)) currentAgentIds.add(id);
+          if (workOperation || explicit) rememberAgentStatus(eventTurnId, agent, newOperation);
         }
         agents.set(id, agent);
         if (eventTurnId && eventTurnId === current?.turnId) currentSubagentIds.add(id);
@@ -384,7 +436,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
         if (currentActivity && !agentFollowups.has(id) && (operation === null || terminal || startingFirstSpawn) && observeAgent(agent, status, conclusive, event.historical === true)) {
           agent.path = text(item.agentPath) || agent.path;
           agent.model = text(item.model) || agent.model;
-          if (eventTurnId === current?.turnId) currentAgentIds.add(id);
+          rememberAgentStatus(eventTurnId, agent);
         }
         // 결과 경계가 닫혀도 처음 제공된 실제 식별 정보는 보존한다.
         if (kind === "started" && currentActivity && eventTurnId && text(data.threadId) === threadId) {
@@ -423,12 +475,11 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
         observedFollowups.add(attempt);
         agentFollowups.set(id, { attempt, operation });
         const finished = status === "completed" || status === "interrupted" || status === "failed";
-        if (observeAgent(agent, status, finished, event.historical === true, !isCurrent) && eventTurnId === current?.turnId) currentAgentIds.add(id);
+        if (observeAgent(agent, status, finished, event.historical === true, !isCurrent)) rememberAgentStatus(eventTurnId, agent, !isCurrent);
       } else if (data.followup !== true && !agentFollowups.has(id) && start.operation === operation
         && start.scope === operationScope(event, eventTurnId)
         && (data.status === "failed" || (agent.parentId && agent.parentId !== threadId && (data.status === "completed" || data.status === "interrupted")))
-        && observeAgent(agent, data.status, true, event.historical === true)
-        && eventTurnId === current?.turnId) currentAgentIds.add(id);
+        && observeAgent(agent, data.status, true, event.historical === true)) rememberAgentStatus(eventTurnId, agent);
       continue;
     }
     if (!current?.turnId || eventTurnId !== current.turnId) continue;
@@ -619,18 +670,16 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     const basis = declared ? [declared, reading].filter(Boolean).join(" · ") : skill.id === selectedSkillId ? selectionBasis : reading;
     return { ...skill, observed: observations.length > 0, selected: skill.id === selectedSkillId, basis, declaration };
   });
-  const subagentCounts = { pending: 0, running: 0, failed: 0, interrupted: 0, unknown: 0 };
-  for (const id of currentAgentIds) {
-    const status = agents.get(id)?.status;
-    if (status && status !== "completed") subagentCounts[status]++;
+  const subagentResultIssue = summarizeSubagentIssues([...currentAgentIds].flatMap(id => {
+    const agent = agents.get(id);
+    return agent ? [agent.status] : [];
+  }));
+  const turnResultIssues = new Map<string, TurnResultIssues>();
+  for (const id of new Set([...agentStatusesByTurn.keys(), ...mcpCompletionsByTurn.keys()])) {
+    turnResultIssues.set(id, {
+      subagentIssue: id === current?.turnId ? subagentResultIssue : summarizeSubagentIssues(agentStatusesByTurn.get(id)?.values() ?? []),
+      mcpToolFailures: countFailedMcpCalls(mcpCompletionsByTurn.get(id) ?? []),
+    });
   }
-  const subagentIssues = [
-    subagentCounts.running > 0 ? `진행 중 ${subagentCounts.running}개` : "",
-    subagentCounts.pending > 0 ? `시작 대기 ${subagentCounts.pending}개` : "",
-    subagentCounts.interrupted > 0 ? `중단 ${subagentCounts.interrupted}개` : "",
-    subagentCounts.failed > 0 ? `실패 ${subagentCounts.failed}개` : "",
-    subagentCounts.unknown > 0 ? `결과 미확인 ${subagentCounts.unknown}개` : "",
-  ].filter(Boolean);
-  const subagentResultIssue = subagentIssues.length > 0 ? `하위 작업 ${subagentIssues.join(" · ")}` : null;
-  return { threadId, current, selectedSkillId, selectionBasis, stageConnection, skills, subagents: [...agents.values()], currentSubagentIds, subagentResultIssue, plan: finalPlan, planFromDocument: documentPlan.length > 0, activePlanIndex, planState, nativePlanAt, planDocument: connectedPlan, planAmbiguous, planSteerUncertain, historyTruncated: native.historyTruncated, progress, judgment };
+  return { threadId, current, selectedSkillId, selectionBasis, stageConnection, skills, subagents: [...agents.values()], currentSubagentIds, subagentResultIssue, turnResultIssues, plan: finalPlan, planFromDocument: documentPlan.length > 0, activePlanIndex, planState, nativePlanAt, planDocument: connectedPlan, planAmbiguous, planSteerUncertain, historyTruncated: native.historyTruncated, progress, judgment };
 }
