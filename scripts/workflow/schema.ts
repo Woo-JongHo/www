@@ -197,6 +197,15 @@ export function validateWorkRecord(value: unknown, options: ValidationOptions = 
     add(errors, Array.isArray(authorization.writePaths) && authorization.writePaths.every((item) => typeof item === "string" && !/[\\\x00]/.test(item) && !item.split("/").includes("..") && !/^(?:[\\/]|[A-Za-z]:)/.test(item)), "workflow.authorization.writePaths는 저장소 내부 상대 경로여야 합니다.");
     for (const field of ["implementation", "commit", "publish"]) add(errors, typeof authorization[field] === "boolean", `workflow.authorization.${field}은 boolean이어야 합니다.`);
     add(errors, Array.isArray(workflow?.inputs) && workflow.inputs.length > 0 && workflow.inputs.every((item) => typeof item === "string" && item.trim() && !/[\\\x00]/.test(item) && !item.split("/").includes("..") && !/^(?:[\\/]|[A-Za-z]:)/.test(item)), "workflow.inputs는 저장소 내부 상대 경로 배열이어야 합니다.");
+    if (workflow.verificationScopes !== undefined) {
+      add(errors, Array.isArray(workflow.verificationScopes) && workflow.verificationScopes.every(value => {
+        const scope = object(value);
+        return ["argv", "criterionIds", "inputs"].every(field => {
+          const items = scope[field];
+          return Array.isArray(items) && items.length > 0 && items.every(item => typeof item === "string" && !item.includes("\0"));
+        });
+      }), "workflow.verificationScopes에는 정확 argv·기준 ID·입력 경로 배열이 필요합니다.");
+    }
     add(errors, ["spec", "design", "build", "diagnose", "verify", "review", "complete"].some(action => action === workflow.nextAction), "workflow.nextAction이 허용된 값이 아닙니다.");
     add(errors, Array.isArray(workflow?.verifications), "workflow.verifications 배열이 필요합니다.");
     add(errors, Array.isArray(workflow?.reviews), "workflow.reviews 배열이 필요합니다.");

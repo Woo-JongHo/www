@@ -623,7 +623,10 @@ test("C02 실제 fixture 프로세스의 독립 산출물과 현재 검증을 �
   const inverted = structuredClone(independentlyVerified);
   const early = inverted.workflow.verifications.filter(v => v.artifacts?.some(a => a.path === "src/item.ts")).at(-1);
   assert.ok(early);
-  const later = { ...early, id: "attempt-22024943-2a31-4414-84dc-8382820358c6", criterionIds: ["AC-1"], result: "failed" as const, exitCode: 1, startedAt: new Date(Date.parse(early.startedAt) + 1).toISOString() };
+  const { verify } = await import("../scripts/workflow/evidence.ts");
+  const singleCriterion = await verify({ repo, record: independentlyVerified, inputs: independentlyVerified.workflow.inputs,
+    command: process.execPath, args: ["checks/verify.ts"], criterionIds: ["AC-1"], artifactPaths: ["src/item.ts"] });
+  const later = { ...singleCriterion, result: "failed" as const, exitCode: 1, startedAt: new Date(Date.parse(early.startedAt) + 1).toISOString() };
   inverted.workflow.verifications = [...inverted.workflow.verifications.filter(v => v.id !== early.id), later, early];
   assert.match((await assessDecompositionCompletion(repo, inverted)).reasons.join(","), /fixture-task: verification_failed/);
   later.startedAt = early.startedAt;
@@ -651,7 +654,7 @@ test("C02 실제 fixture 프로세스의 독립 산출물과 현재 검증을 �
     await writeFile(current.path, current.rawSource ?? JSON.stringify(independentlyVerified));
   }
   const oneCriterionPassed = structuredClone(independentlyVerified);
-  oneCriterionPassed.workflow.verifications.push({ ...later, result: "passed", exitCode: 0, startedAt: new Date(Date.parse(early.startedAt) + 1).toISOString() });
+  oneCriterionPassed.workflow.verifications.push(singleCriterion);
   assert.equal((await assessDecompositionCompletion(repo, oneCriterionPassed)).usable, true);
   const sameAsHost = structuredClone(independentlyVerified);
   const host = (await readRuntime(runtimePaths(repo, second.workId))).events.find(event => event.type === "host_result" && event.taskId === "fixture-task");

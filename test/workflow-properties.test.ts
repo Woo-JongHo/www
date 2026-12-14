@@ -262,7 +262,7 @@ async function completionFixture(node: string, trial: number) {
     await writeFile(path.join(repo, "docs/work/INDEX.md"), "# 속성 검사 격리 작업\n");
     await writeFile(path.join(repo, "src/item.ts"), "export const revision = 0;\n");
     const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-    await copyFile(path.join(root, "agents/www/review-policy.json"), path.join(repo, "agents/www/review-policy.json"));
+    await copyFile(path.join(root, "test/fixtures/workflow-review-v1/agents/www/review-policy.json"), path.join(repo, "agents/www/review-policy.json"));
     const work = await openWork({ repo, role: "www-dev", direct: true, requestId: `completion-property-${seed}-${trial}`, request: "공통 완료 판정의 사건 순서와 현재성을 검사한다", inputs: ["src"], approval: { implementation: true, writePaths: ["src"], mutationSurfaces: ["files"], verifierCommands: [0, 7].map(code => JSON.stringify([node, "-e", `process.exit(${code})`])), commit: false, publish: false }, decision: { intent: "build", area: "Workflow", title: "완료 속성 fixture", criteria: [{ id: "AC-1", description: "현재 기준 0" }] } });
     const workId = work.record.id;
     await runReportedStage({ repo, role: "www-dev", execute: true, workId, intent: "verify" }, async () => ({ executed: true, workId }));

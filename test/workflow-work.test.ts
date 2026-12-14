@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { runTypedWorkflow } from "../scripts/workflow.ts";
 import { runDevelopmentWorkflow, runWorkflow } from "../scripts/workflow/run.ts";
 import { readRuntime, runtimePaths } from "../scripts/workflow/record.ts";
-import { captureSource } from "../scripts/workflow/evidence.ts";
+import { captureSource, criteriaDigest } from "../scripts/workflow/evidence.ts";
 import { validateWorkRecord } from "../scripts/workflow/schema.ts";
 import      { execFile, spawn                                } from "node:child_process"              ;
 import      {
@@ -79,10 +79,10 @@ function documentationOf(work: Awaited<ReturnType<typeof readAnyWork>>) {
   return reviews;
 }
 
-const exec         = promisify(execFile                                   ) ;
-const root         = dirname  (dirname(fileURLToPath(import.meta.url))    ) ;
-const workCommand  = join     (root, "scripts", "workflow", "work.ts"     ) ;
-const reviewPolicy = join     (root, "agents", "www", "review-policy.json") ;
+const exec         = promisify(execFile                                                              ) ;
+const root         = dirname  (dirname(fileURLToPath(import.meta.url))                               ) ;
+const workCommand  = join     (root, "scripts", "workflow", "work.ts"                                ) ;
+const reviewPolicy = join     (root, "test/fixtures/workflow-review-v1/agents/www/review-policy.json") ;
 
 for (const recording of ['immediate', 'pending', 'reused'] as const) {
   for (const drift of ['dependency', 'environment', 'configuration'] as const) {
@@ -462,7 +462,7 @@ test("명시적 모의 CLI 검토 영수증으로 완료 상태 전환과 변경
   const policyInfo = await loadReviewPolicy({ root: repo }) ;
   // 실제 모델을 호출하지 않는 명시적 단위 fixture다. 공유 core로 모의 CLI 원문·호출·대상 영수증을 만든다.
   const fixtureReview = await runReview({
-    repo, source: assessment.source, criteriaDigest: attempt.criteriaDigest, policyInfo, inputPaths: ["src/item.ts"],
+    repo, source: assessment.source, criteriaDigest: criteriaDigest(assessment.record), policyInfo, inputPaths: ["src/item.ts"],
     run: async () => ({
       code: 0, signal: null, error: null,
       stdout: JSON.stringify({ type: "result", is_error: false, structured_output: { verdict: "pass", findings: ["단위 fixture이며 실제 Opus 검토는 수행하지 않았다."] }, modelUsage: { "claude-opus-unit-fixture": {} } }),
@@ -564,6 +564,130 @@ test("legacy 채택은 같은 UUID와 과거 전체 레코드·명세·검증 �
   assert.deepEqual(current.record.workflow.legacyRecord, legacy.record);
   assert.equal(await readFile(join(legacy.directory, "spec.md"), "utf8"), legacy.spec);
   assert.ok((await readFile(join(legacy.directory, "verification.md"), "utf8")).startsWith(legacy.verification.trimEnd()));
+});
+
+test("승인한 검사별 입력 밖에서 바뀐 파일은 해당 통과만 유지한다", async (t) => {
+  const repo = await repository(t);
+  await writeFile(join(repo, "checks", "second.ts"), "console.log('다른 기준');\n");
+  await mkdir(join(repo, "node_modules"));
+  await writeFile(join(repo, "node_modules", "scoped-runtime"), "기존 설치");
+  const base = request(repo);
+  const primary = [process.execPath, "checks/pass.ts"];
+  const secondary = [process.execPath, "checks/second.ts"];
+  const redacted = [...primary, "token=fixture-value"];
+  const pathLookup = ["node", "checks/pass.ts"];
+  const work = await openWork({
+    ...base,
+    decision: { ...base.decision, criteria: [...base.decision.criteria,
+      { id: "AC-2", description: "다른 기준을 실행한다", required: true, requirementRefs: [] },
+      { id: "AC-OPT", description: "같은 명령이 선택 기준도 확인한다", required: false, requirementRefs: [] }] },
+    approval: { ...base.approval, verifierCommands: [...base.approval.verifierCommands, JSON.stringify(secondary), JSON.stringify(redacted), JSON.stringify(pathLookup)] },
+  });
+  const workId = work.record.id;
+  const scopes = [
+    { argv: primary, criterionIds: ["AC-1"], inputs: ["checks/pass.ts", "src/item.ts"] },
+    { argv: secondary, criterionIds: ["AC-2", "AC-OPT"], inputs: ["checks/second.ts"],
+      environment: { tools: [process.execPath], environmentPaths: ["node_modules/scoped-runtime"], gitHistory: true } },
+    { argv: redacted, criterionIds: ["AC-1"], inputs: ["checks/pass.ts", "src/item.ts"] },
+  ];
+  const old = await verifyPass(repo, workId);
+  const unchanged = await setVerificationInputs({ repo, workId, inputs: base.inputs });
+  assert.equal(unchanged.record.criteria[0].result, "passed");
+  const revoked = structuredClone(work.record);
+  revoked.workflow.authorization.verifierCommands = revoked.workflow.authorization.verifierCommands.filter(entry => entry !== JSON.stringify(primary));
+  const oldAfterRevocation = await evaluateEvidence({ repo, record: revoked, attempt: old });
+  assert.deepEqual(oldAfterRevocation.reasons, ["command_authorization_changed"]);
+  await assert.rejects(setVerificationInputs({ repo, workId, inputs: base.inputs, verificationScopes: [{ ...scopes[0], argv: ["node", "unapproved.ts"] }] }), /허용한 정확한 검증 명령/);
+  await assert.rejects(setVerificationInputs({ repo, workId, inputs: base.inputs, verificationScopes: [{ ...scopes[0], inputs: ["."] }] }), /전체 검토 범위/);
+  const configured = await runTypedWorkflow({ action: "inputs", repo, workId, inputs: base.inputs, verificationScopes: scopes });
+  assert.equal(configured.record && typeof configured.record === "object" && "id" in configured.record && configured.record.id, workId);
+  const scopedRecord = await readWork({ repo, workId });
+  assert.ok((await evaluateEvidence({ repo, record: scopedRecord.record, attempt: old })).reasons.includes("scope_changed"));
+  const first = await verifyPass(repo, workId);
+  assert.equal(first.result, "passed");
+  assert.deepEqual(first.source.inputs, ["checks/pass.ts", "docs/specs/chat.md", "src/item.ts"]);
+  assert.deepEqual(first.criteriaSnapshot.map(item => item.id), ["AC-1"]);
+  await writeFile(join(repo, "checks", "second.ts"), 'if (process.env.CODEX_TOOL_CALL_ID !== undefined) process.exit(1);\n');
+  const previousCallId = process.env.CODEX_TOOL_CALL_ID;
+  const nodeOptions = process.env.NODE_OPTIONS;
+  let second;
+  try {
+    process.env.CODEX_TOOL_CALL_ID = "fixture-first-call";
+    second = await verifyWork({ repo, workId, command: secondary[0], args: secondary.slice(1), criterionIds: ["AC-2", "AC-OPT"] });
+    assert.equal(second.result, "passed");
+    assert.deepEqual(second.source.inputs, ["checks/second.ts"]);
+    process.env.CODEX_TOOL_CALL_ID = "fixture-next-call";
+    assert.equal((await assessWork({ repo, workId })).criteria.find(row => row.id === "AC-2")?.usable, true);
+    process.env.NODE_OPTIONS = [nodeOptions, "--no-warnings"].filter(Boolean).join(" ");
+    const environmentDrift = await assessWork({ repo, workId });
+    assert.equal(environmentDrift.criteria.find(row => row.id === "AC-1")?.usable, true);
+    assert.ok(environmentDrift.criteria.find(row => row.id === "AC-2")?.reasons.includes("declared_environment_changed"));
+  } finally {
+    if (previousCallId === undefined) delete process.env.CODEX_TOOL_CALL_ID;
+    else process.env.CODEX_TOOL_CALL_ID = previousCallId;
+    if (nodeOptions === undefined) delete process.env.NODE_OPTIONS;
+    else process.env.NODE_OPTIONS = nodeOptions;
+  }
+  const revisedCriteria = structuredClone((await readWork({ repo, workId })).record);
+  const revised = revisedCriteria.criteria.find(criterion => criterion.id === "AC-2")!;
+  revised.description = "다른 기준의 문구가 바뀌었다.";
+  assert.equal((await evaluateEvidence({ repo, record: revisedCriteria, attempt: first })).usable, true);
+  assert.ok((await evaluateEvidence({ repo, record: revisedCriteria, attempt: second })).reasons.includes("criteria_changed"));
+  const installedFile = join(repo, "node_modules", "scoped-runtime");
+  await writeFile(installedFile, "다른 설치");
+  const runtimeDrift = await assessWork({ repo, workId });
+  assert.deepEqual(runtimeDrift.criteria.map(({ id, usable }) => [id, usable]), [["AC-1", true], ["AC-2", false]]);
+  assert.ok(runtimeDrift.criteria.find(row => row.id === "AC-2")?.reasons.includes("declared_environment_changed"));
+  await writeFile(installedFile, "기존 설치");
+  assert.equal(second.declaredEnvironment?.gitHistory, true);
+  assert.ok(second.declaredEnvironment?.tools.includes("git"));
+  const scopedRevocation = structuredClone((await readWork({ repo, workId })).record);
+  scopedRevocation.workflow.authorization.verifierCommands = scopedRevocation.workflow.authorization.verifierCommands.filter(entry => entry !== JSON.stringify(primary));
+  assert.equal((await evaluateEvidence({ repo, record: scopedRevocation, attempt: second })).usable, true);
+  const hidden = await verifyWork({ repo, workId, command: redacted[0], args: redacted.slice(1), criterionIds: ["AC-1"] });
+  assert.equal(hidden.argumentsRedacted, true);
+  assert.ok(!hidden.args.join(" ").includes("fixture-value"));
+  assert.equal((await assessWork({ repo, workId })).criteria.find(row => row.id === "AC-1")?.usable, true);
+  const optional = await setVerificationInputs({ repo, workId, inputs: base.inputs,
+    verificationScopes: [{ ...scopes[0], inputs: [...scopes[0].inputs, "checks/fail.ts"] }, scopes[1], scopes[2]] });
+  assert.equal(optional.record.criteria.find(criterion => criterion.id === "AC-OPT")?.result, "passed");
+  const full = await captureSource({ repo, inputs: work.record.workflow.inputs });
+  await writeFile(join(repo, "checks", "second.ts"), "console.log('변경된 다른 기준');\n");
+  assert.notEqual((await captureSource({ repo, inputs: work.record.workflow.inputs })).digest, full.digest);
+  const changed = await assessWork({ repo, workId });
+  assert.deepEqual(changed.criteria.map(({ id, usable }) => [id, usable]), [["AC-1", true], ["AC-2", false]]);
+  assert.ok(changed.criteria.find(row => row.id === "AC-2")?.reasons.includes("source_changed"));
+  const updated = await setVerificationInputs({ repo, workId, inputs: base.inputs,
+    verificationScopes: [scopes[0], { ...scopes[1], inputs: ["checks/second.ts", "src/item.ts"] }, scopes[2]] });
+  assert.deepEqual(updated.record.criteria.map(({ id, result }) => [id, result]), [["AC-1", "passed"], ["AC-2", "unverified"], ["AC-OPT", "unverified"]]);
+  const otherCoverage = await verifyWork({ repo, workId, command: primary[0], args: primary.slice(1), criterionIds: ["AC-2"] });
+  assert.deepEqual(otherCoverage.source.inputs, full.inputs);
+  await writeFile(join(repo, "src", "item.ts"), "export const value = 2;\n");
+  assert.equal((await assessWork({ repo, workId })).criteria.find(row => row.id === "AC-1")?.usable, false);
+  assert.equal((await resumeWork({ repo, workId })).record.criteria[0].result, "unverified");
+  await writeFile(join(repo, "src", "item.ts"), "export const value = 1;\n");
+  assert.equal((await resumeWork({ repo, workId })).record.criteria[0].result, "passed");
+  const named = await verifyWork({ repo, workId, command: pathLookup[0], args: pathLookup.slice(1), criterionIds: ["AC-1"] });
+  assert.equal(named.result, "passed");
+  const saved = (await readWork({ repo, workId })).record;
+  const pathBefore = process.env.PATH;
+  try {
+    process.env.PATH = join(repo, "missing-path");
+    const changedPath = await evaluateEvidence({ repo, record: saved, attempt: named });
+    assert.ok(changedPath.reasons.includes("environment_changed"));
+  } finally {
+    if (pathBefore === undefined) delete process.env.PATH;
+    else process.env.PATH = pathBefore;
+  }
+  const historyDependent = await verifyWork({ repo, workId, command: secondary[0], args: secondary.slice(1), criterionIds: ["AC-2", "AC-OPT"] });
+  assert.equal(historyDependent.result, "passed");
+  assert.equal((await assessWork({ repo, workId })).criteria.find(row => row.id === "AC-2")?.usable, true);
+  await exec("git", ["commit", "--allow-empty", "-qm", "파일 변경 없는 검증 입력 변경"], { cwd: repo });
+  const historyDrift = await assessWork({ repo, workId });
+  assert.equal(historyDrift.criteria.find(row => row.id === "AC-1")?.usable, true);
+  const historyEvidence = await evaluateEvidence({ repo, record: historyDrift.record, attempt: historyDependent });
+  assert.ok(historyEvidence.reasons.includes("declared_environment_changed"));
+  assert.ok(!historyEvidence.reasons.includes("source_changed"));
 });
 
 test("검증 입력 범위를 넓히면 old PASS는 scope_changed이며 새 실제 검사 뒤 회복한다", async (t) => {
@@ -1010,7 +1134,7 @@ async function passingNextActionReviewFixture(repo: string, workId: string) {
   const latest = assessment.record.workflow.verifications.at(-1);
   assert.ok(latest);
   // 실제 provider 감사가 아니다. 기존 완료 predicate와 다음 행동 분기를 격리 검사하는 명시적 fixture다.
-  const fixture = await runReview({ repo, source: assessment.source, criteriaDigest: latest.criteriaDigest, policyInfo: await loadReviewPolicy({ root: repo }), inputPaths: ["src/item.ts"],
+  const fixture = await runReview({ repo, source: assessment.source, criteriaDigest: criteriaDigest(assessment.record), policyInfo: await loadReviewPolicy({ root: repo }), inputPaths: ["src/item.ts"],
     run: async () => ({ code: 0, signal: null, error: null,
       stdout: JSON.stringify({ type: "result", is_error: false, structured_output: { verdict: "pass", findings: ["다음 행동 predicate fixture: 실제 모델 감사 아님"] }, modelUsage: { "claude-opus-unit-fixture": {} } }),
       stderr: "주입 fixture이며 실제 모델 감사 미실행" }) });

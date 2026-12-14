@@ -2,7 +2,7 @@
  * @architecture arch.development.authoring
  * @implements RESP-DEVELOPMENT-AUTHORING
  */
-import { addVerificationCommand, continueWork, appendPending, readWork, recordArtifactReview } from "./workflow/work.ts";
+import { addVerificationCommand, continueWork, appendPending, readWork, recordArtifactReview, setVerificationInputs } from "./workflow/work.ts";
 import { artifactContext, artifactStatus, developmentTools } from "./workflow/artifacts.ts";
 import { runReportedStage } from "./workflow/report-lifecycle.ts";
 import { runIssueLoop } from "./workflow/issue-loop.ts";
@@ -373,6 +373,12 @@ async function runTypedWorkflowCore(options: JsonObject, dependencies: HarnessDe
 }
 
 export async function runTypedWorkflow(options: JsonObject, dependencies: HarnessDependencies = {}): Promise<JsonObject> {
+  if (options.action === "inputs") {
+    if (options.repo !== undefined && typeof options.repo !== "string") throw new Error("저장소 경로는 문자열이어야 합니다.");
+    if (typeof options.workId !== "string") throw new Error("작업 UUID가 필요합니다.");
+    return { ...await setVerificationInputs({ repo: options.repo, workId: options.workId,
+      inputs: strings(options.inputs, "inputs"), verificationScopes: options.verificationScopes }) };
+  }
   if (options.action === "issue-loop") return runIssueLoop(options, stage => runTypedWorkflow(stage, dependencies));
   if (options.action === "continue-work") {
     if (options.repo !== undefined && typeof options.repo !== "string") throw new Error("저장소 경로는 문자열이어야 합니다.");
@@ -431,6 +437,7 @@ export async function runTypedWorkflow(options: JsonObject, dependencies: Harnes
   const decision = object(options.decision) ? options.decision : {};
   if (options.role === "www-dev" && ["review", "verify"].includes(String(decision.intent)) && options.execute === true && options.preview !== true) {
     const result    = await runTypedWorkflowCore(options, dependencies)                                                    ;
+    if (typeof result.reviewReused === "string") return result;
     const recording = object(result.recording) ? result.recording : object(result.verification) ? result.verification : {} ;
     if (recording.recorded === false) return { ...result, reportHook: { status: "deferred", reason: "원장 잠금 해소 후 recover-result로 기록하세요." } };
     // 보고서 기록 실패가 이미 끝난 모델·검증을 다시 실행시키지 않도록 결과를 보존한다.
