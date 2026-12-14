@@ -95,6 +95,7 @@ function read(root: string, file: string): string {
 function sources(root: string, directory: string): string[] {
   observeBuildData(directory + "/");
   return readdirSync(architecturePath(root, directory), { withFileTypes: true }).flatMap((entry) => {
+    if (/^\.(?:boxbox-stage\.\d+\.[0-9a-f-]{36}\..+|.+\.boxbox-write\.lock)$/i.test(entry.name)) return [];
     const file = `${directory}/${entry.name}`;
     architecturePath(root, file);
     if (entry.isDirectory()) return sources(root, file);

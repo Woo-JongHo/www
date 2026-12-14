@@ -9,7 +9,8 @@ import { runInNewContext } from "node:vm";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
-import { verify, assertBuiltSource, releaseArtifacts, releaseCheck, assertRelease, buildInfo } from "../scripts/release.ts";
+import { createPackage } from "@electron/asar";
+import { verify, assertBuiltSource, assertPackagedBuild, ovisNoticePath, releaseArtifacts, releaseCheck, assertRelease, buildInfo } from "../scripts/release.ts";
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "www-version-test-"));
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -31,6 +32,31 @@ test("동일 커밋 식별과 dirty digest, 태그 검증", () => {
     expect(() => assertRelease(dirty)).toThrow("dirty");
     writeFileSync(join(f.root, "new.ts"), "export const n = 2;"); expect(buildInfo(f.root).sourceDigest).not.toBe(dirty.sourceDigest);
     f.git("add", "."); f.git("commit", "-m", "next"); expect(buildInfo(f.root).version).toBe("0.1.2");
+  } finally { f.dispose(); }
+});
+test("검증 빌드의 식별은 작업 기록 밖의 실제 빌드 입력만 읽는다", () => {
+  const f = fixture();
+  try {
+    const release = buildInfo(f.root);
+    const options = { verificationArchitectureDigest: "a".repeat(64) };
+    const verification = buildInfo(f.root, options);
+    expect(verification.label).toContain("-verification");
+    expect(() => assertRelease(verification)).toThrow("dirty");
+    expect(buildInfo(f.root, { verificationArchitectureDigest: "b".repeat(64) }).sourceDigest).not.toBe(verification.sourceDigest);
+    writeFileSync(join(f.root, "seed"), "다른 작업에 대한 기록");
+    expect(buildInfo(f.root, options)).toEqual(verification);
+    expect(buildInfo(f.root).sourceDigest).not.toBe(release.sourceDigest);
+    writeFileSync(join(f.root, "build.ts"), "export const buildInput = 1;");
+    const changedBuild = buildInfo(f.root, options);
+    expect(changedBuild.sourceDigest).not.toBe(verification.sourceDigest);
+    writeFileSync(join(f.root, ".gitignore"), "tsconfig.tools.json\n");
+    writeFileSync(join(f.root, "tsconfig.tools.json"), "{}\n");
+    const ignoredInput = buildInfo(f.root, options);
+    expect(ignoredInput.sourceDigest).not.toBe(changedBuild.sourceDigest);
+    writeFileSync(join(f.root, ".gitignore"), "\n");
+    expect(buildInfo(f.root, options)).toEqual(ignoredInput);
+    writeFileSync(join(f.root, "tsconfig.tools.json"), "{\"strict\":true}\n");
+    expect(buildInfo(f.root, options).sourceDigest).not.toBe(ignoredInput.sourceDigest);
   } finally { f.dispose(); }
 });
 test("merge의 옆가지 커밋은 버전 거리에 포함하지 않는다", () => {
@@ -97,6 +123,30 @@ test("빌드 뒤 dirty 변경과 새 커밋, 다른 번들 식별을 거부한�
     f.git("add", "."); f.git("commit", "-m", "changed");
     expect(() => assertBuiltSource(info, buildInfo(f.root), info)).toThrow("식별");
   } finally { f.dispose(); }
+});
+
+test("macOS 배포 앱의 실제 ASAR에 담긴 빌드 식별과 Ovis 고지를 비교한다", async () => {
+  const f = fixture();
+  const stage = mkdtempSync(join(tmpdir(), "www-release-asar-test-"));
+  try {
+    const info = buildInfo(f.root);
+    const payload = join(stage, "payload");
+    const appBundle = join(stage, "WWW.app");
+    const resources = join(appBundle, "Contents", "Resources");
+    const notice = Buffer.from("Ovis 원문 고지");
+    const noticePath = join(payload, "dist", ovisNoticePath);
+    mkdirSync(join(payload, "dist", "third-party"), { recursive: true });
+    mkdirSync(resources, { recursive: true });
+    writeFileSync(noticePath, notice);
+    writeFileSync(join(payload, "dist", "build-info.json"), JSON.stringify(info));
+    await createPackage(payload, join(resources, "app.asar"));
+    expect(() => assertPackagedBuild(appBundle, info, notice)).not.toThrow();
+    expect(() => assertPackagedBuild(appBundle, { ...info, sourceDigest: "0".repeat(64) }, notice)).toThrow("패키지 빌드 식별이 다릅니다.");
+    expect(() => assertPackagedBuild(appBundle, info, Buffer.from("다른 고지"))).toThrow("Ovis 사용 고지가 원문과 다릅니다.");
+  } finally {
+    f.dispose();
+    rmSync(stage, { recursive: true, force: true });
+  }
 });
 
 test("실제 ZIP의 manifest·SHA256SUMS와 실행별 출력 격리", () => {

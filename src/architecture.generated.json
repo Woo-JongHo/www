@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest": "89a5070cbdb245a2fe4ee494bcc24ce76bab6795bdff5c6d9f8064929d8606a5",
+  "digest": "3367d1ba663ed4aaf0ff9e47b645f86458e4a19ec2ed956bb87318673459b8eb",
   "scope": "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer": "tooling",
       "role": "앱 모듈 · build",
       "line": 1,
-      "lines": 56,
-      "digest": "32307952947e79f5b187c53844f1c19f12b844d06164e8d684a1583296b8603c",
+      "lines": 81,
+      "digest": "2a70a196f601c5cdd69e337d6c653fc9f1a6378894b9287887c33198c9f1f1c7",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -59,8 +59,8 @@
       "layer": "tooling",
       "role": "구조 ID·요구 선언과 허용 의존 계약 검사",
       "line": 1,
-      "lines": 355,
-      "digest": "3f6a433957b949dab12fa1a7ea3b251703f26b645ec36d3e872184da14bd8a0f",
+      "lines": 356,
+      "digest": "37e68d1f3261a6a66501639167c8a651059797240aebc244e5b41287b876ab3a",
       "structureId": "arch.tooling.structure-contract"
     },
     {
@@ -1001,7 +1001,7 @@
   ],
   "edges": [
     {
-      "id": "build.ts:197",
+      "id": "build.ts:214",
       "from": "build.ts",
       "to": "scripts/generate-architecture.ts",
       "mode": "runtime",
@@ -1009,7 +1009,7 @@
       "specifier": "./scripts/generate-architecture.ts",
       "line": 7,
       "endLine": 7,
-      "statement": "import { writeArchitecture } from \"./scripts/generate-architecture.ts\";"
+      "statement": "import { generateArchitecture, writeArchitecture } from \"./scripts/generate-architecture.ts\";"
     },
     {
       "id": "scripts/architecture-contract.ts:311",
@@ -3844,13 +3844,13 @@
     {
       "file": "build.ts",
       "line": 8,
-      "specifier": "./scripts/verification/chat007-inputs.ts",
+      "specifier": "./scripts/release.ts",
       "reason": "outside-scope"
     },
     {
       "file": "build.ts",
       "line": 9,
-      "specifier": "./scripts/release.ts",
+      "specifier": "./scripts/verification/chat007-inputs.ts",
       "reason": "outside-scope"
     },
     {
@@ -7316,7 +7316,7 @@
         "line": 2
       }
     ],
-    "digest": "970776db7f7ba4a38f12df0fdcbe0f80a916b34926025d1850d676b996045f6a",
+    "digest": "a72c968cc5a12a71f1c0ecc9805b4d5deb2a74e504fa920e07641007b308432d",
     "statecharts": {
       "models": [
         {
