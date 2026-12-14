@@ -67,6 +67,7 @@ export interface VerificationEnvironmentObservation {
   version: 1;
   tools: string[];
   environmentPaths: string[];
+  gitHistory?: true;
   digest: string | null;
 }
 export interface VerificationAttempt {
@@ -76,8 +77,10 @@ export interface VerificationAttempt {
   source            : CapturedSource          ;
   criteriaDigest    : string                  ;
   criteriaSnapshot  : CriterionDefinition[]   ;
+  criteriaScope?    : "covered"              ;
   command           : string                  ;
   requestedCommand  : string                  ;
+  commandDigest?    : string                  ;
   args              : string[]                ;
   argumentsRedacted : boolean                 ;
   exitCode          : number | null           ;
@@ -92,6 +95,7 @@ export interface VerificationAttempt {
   environmentStable : boolean                 ;
   monitorObservation?: ({ version: 1 } | { version: 2; scripts: MonitorTrace }) & { declaredScopeDigest: string; values: typeof monitorContract.observations };
   environmentObservation?: VerificationEnvironmentObservation;
+  declaredEnvironment?: VerificationEnvironmentObservation;
   executor          : 'injected' | 'process'  ;
   output?           : CommandResult['output'] ;
 }
@@ -99,28 +103,51 @@ export interface EvidenceEvaluation {
   usable  : boolean  ;
   reasons : string[] ;
 }
+
+export interface VerificationScope {
+  argv: string[];
+  criterionIds: string[];
+  inputs: string[];
+  environment?: Pick<VerificationEnvironmentObservation, "tools" | "environmentPaths" | "gitHistory">;
+}
 function object(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function errorCode(error: unknown): unknown { return object(error) ? error.code : undefined; }
 
 export function validEnvironmentObservation(value: unknown): value is VerificationEnvironmentObservation {
   const strings = (items: unknown): items is string[] => Array.isArray(items) && items.every(item => typeof item === 'string' && item.trim().length > 0 && !item.includes('\0'));
   return object(value) && value.version === 1 && strings(value.tools) && value.tools.length > 0
+    && (value.gitHistory === undefined || value.gitHistory === true)
     && strings(value.environmentPaths) && (value.digest === null || typeof value.digest === 'string' && /^[a-f0-9]{64}$/.test(value.digest));
 }
 
 const exec         = promisify(execFile)                               ;
 const EXCLUDED     = new Set([".git", ".www", "node_modules", "dist"]) ;
+const BOXBOX_TEMPORARY = /^\.(?:boxbox-stage\.\d+\.[0-9a-f-]{36}\..+|.+\.boxbox-write\.lock)$/i;
 const HASH         = /^[a-f0-9]{64}$/                                  ;
 const OUTPUT_LIMIT = 65_536                                            ;
 
 function digest(value: string | Uint8Array) { return createHash("sha256").update(value).digest("hex"); }
-export async function resolveExecutionEnvironment(root: string, command: string): Promise<ExecutionEnvironment> {
+export async function resolveExecutionEnvironment(root: string, command: string, searchPath = process.env.PATH ?? ""): Promise<ExecutionEnvironment> {
   const windows = process.platform === "win32";
+  const provider = windows && /^(?:codex|claude)(?:\.(?:cmd|exe))?$/i.test(command)
+    ? path.win32.basename(command).replace(/\.(?:cmd|exe)$/i, "").toLowerCase()
+    : null;
   const explicit = path.isAbsolute(command) || command.includes("/") || (windows && command.includes("\\"));
   const bases = explicit
     ? [path.resolve(root, command)]
-    : (process.env.PATH ?? "").split(path.delimiter).map((directory) => path.resolve(root, directory || ".", command));
-  const candidates = windows && !explicit && !path.extname(command) ? bases.map(base => base + ".exe") : bases;
+    : searchPath.split(path.delimiter).map((directory) => path.resolve(root, directory || ".", command));
+  const candidates = provider && !explicit
+    ? bases.flatMap(base => {
+      const module = path.win32.join(path.win32.dirname(base), "node_modules");
+      return [
+        `${base}.exe`,
+        path.win32.join(module, "@openai", "codex", "node_modules", "@openai", "codex-win32-x64", "vendor", "x86_64-pc-windows-msvc", "bin", "codex.exe"),
+        path.win32.join(module, "@openai", "codex", "vendor", "x86_64-pc-windows-msvc", "codex", "codex.exe"),
+        path.win32.join(module, "@anthropic-ai", "claude-code", "bin", "claude.exe"),
+        path.win32.join(module, "@anthropic-ai", "claude-code", "node_modules", "@anthropic-ai", "claude-code-win32-x64", "claude.exe"),
+      ].filter(candidate => provider === "codex" ? /codex\.exe$/i.test(candidate) : /claude\.exe$/i.test(candidate));
+    })
+    : windows && !explicit && !path.extname(command) ? bases.map(base => base + ".exe") : bases;
   let executable: ExecutionEnvironment["executable"] = null;
   for (const candidate of candidates) {
     try {
@@ -224,7 +251,7 @@ export async function captureSource({ repo, inputs, reader, scope }: { repo?: st
     if (stat.isDirectory()) {
       captured.set(relative, { path: relative, type: "directory" });
       for (const name of (await (reader ? reader.entries(target) : fs.readdir(target))).sort()) {
-        if (!EXCLUDED.has(name)) await visit(relative === "." ? name : `${relative}/${name}`);
+        if (!EXCLUDED.has(name) && !BOXBOX_TEMPORARY.test(name)) await visit(relative === "." ? name : `${relative}/${name}`);
       }
       return;
     }
@@ -266,6 +293,92 @@ function coverage(record: unknown, criterionIds: unknown): string[] {
   return [...criterionIds].sort();
 }
 
+function coveredCriterionDefinitions(record: unknown, ids: readonly string[]): CriterionDefinition[] {
+  return criterionDefinitions(record).filter(criterion => ids.includes(criterion.id));
+}
+
+function scopeKey(argv: readonly string[], criterionIds: readonly string[]) {
+  return JSON.stringify([argv, criterionIds]);
+}
+
+export function normalizeVerificationScopes(record: unknown, scopes: unknown): VerificationScope[] {
+  if (!Array.isArray(scopes) || !object(record) || !object(record.workflow)) throw new Error("검증별 입력 범위가 올바르지 않습니다.");
+  const workflow = record.workflow;
+  const full = inputPaths(workflow.inputs);
+  const approved = object(workflow.authorization) ? workflow.authorization.verifierCommands : undefined;
+  const definitions = criterionDefinitions(record);
+  const byKey = new Map<string, VerificationScope>();
+  for (const scope of scopes) {
+    if (!object(scope) || !Array.isArray(scope.argv) || !scope.argv.length
+      || typeof scope.argv[0] !== "string" || !scope.argv[0].trim()
+      || scope.argv.some(arg => typeof arg !== "string" || arg.includes("\0"))
+      || !Array.isArray(approved) || !approved.includes(JSON.stringify(scope.argv))) {
+      throw new Error("검증별 입력은 현재 허용한 정확한 검증 명령에만 연결할 수 있습니다.");
+    }
+    const argv: string[] = [...scope.argv];
+    const criterionIds = coverage(record, scope.criterionIds);
+    const requirements = definitions.filter(criterion => criterionIds.includes(criterion.id))
+      .flatMap(criterion => criterion.requirementRefs.filter(ref => ref.includes("#")).map(ref => decodeURIComponent(ref.split("#")[0])));
+    const inputs = inputPaths([...inputPaths(scope.inputs), ...requirements]);
+    if (inputs.some(input => !full.some(parent => parent === "." || input === parent || input.startsWith(parent + "/")))) {
+      throw new Error("검증별 입력은 작업의 전체 검토 범위 안에 있어야 합니다.");
+    }
+    const key = scopeKey(argv, criterionIds);
+    if (byKey.has(key)) throw new Error("같은 명령과 수용 기준의 검증 입력이 중복되었습니다.");
+    const requestedEnvironment = scope.environment;
+    const environment = requestedEnvironment === undefined ? undefined : normalizeDeclaredEnvironment(requestedEnvironment);
+    byKey.set(key, { argv, criterionIds, inputs, ...(environment ? { environment } : {}) });
+  }
+  return [...byKey].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0).map(([, scope]) => scope);
+}
+
+function normalizeDeclaredEnvironment(value: unknown): NonNullable<VerificationScope["environment"]> {
+  const observation = object(value) ? { version: 1, tools: value.tools, environmentPaths: value.environmentPaths, gitHistory: value.gitHistory, digest: null } : undefined;
+  if (!validEnvironmentObservation(observation) || observation.environmentPaths.some(file =>
+    path.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.includes("\\") || file.split("/").includes(".."))) {
+    throw new Error("검증별 환경에는 도구와 저장소 내부의 환경 파일 경로를 지정해야 합니다.");
+  }
+  return {
+    tools: [...new Set([...observation.tools, ...(observation.gitHistory ? ["git"] : [])])].sort(),
+    environmentPaths: [...new Set(observation.environmentPaths.map(file => path.posix.normalize(file)))].sort(),
+    ...(observation.gitHistory ? { gitHistory: true as const } : {}),
+  };
+}
+
+function verificationScope(record: unknown, command: string, args: string[], criterionIds: string[]): VerificationScope | undefined {
+  if (!object(record) || !object(record.workflow)) return undefined;
+  const workflow = record.workflow;
+  if (workflow.verificationScopes !== undefined) {
+    if (!Array.isArray(workflow.verificationScopes)) throw new Error("검증별 입력 범위가 올바르지 않습니다.");
+    const key = scopeKey([command, ...args], coverage(record, criterionIds));
+    const matches = workflow.verificationScopes.filter(candidate => object(candidate) && Array.isArray(candidate.argv)
+      && Array.isArray(candidate.criterionIds) && scopeKey(candidate.argv, [...candidate.criterionIds].sort()) === key);
+    const [scope] = normalizeVerificationScopes(record, matches);
+    return scope;
+  }
+}
+
+export function verificationSourceInputs(record: unknown, command: string, args: string[], criterionIds: string[]): string[] {
+  if (!object(record) || !object(record.workflow)) throw new Error("검증 입력을 소유한 작업이 필요합니다.");
+  return verificationScope(record, command, args, criterionIds)?.inputs ?? inputPaths(record.workflow.inputs);
+}
+
+function authorizedAttemptArgv(workflow: Record<string, unknown>, attempt: VerificationAttempt): string[] | null {
+  const reported = [attempt.requestedCommand ?? attempt.command, ...attempt.args];
+  if (workflow.authorization === undefined) return reported;
+  if (!object(workflow.authorization) || !Array.isArray(workflow.authorization.verifierCommands)) return null;
+  const reportedDigest = digest(JSON.stringify(reported));
+  if (!attempt.argumentsRedacted && attempt.commandDigest !== undefined && attempt.commandDigest !== reportedDigest) {
+    throw new Error("검증 시도의 명령 지문이 기록된 인자와 다릅니다.");
+  }
+  const expected = attempt.argumentsRedacted ? attempt.commandDigest : reportedDigest;
+  const signature = expected && workflow.authorization.verifierCommands.find((value): value is string => typeof value === "string" && digest(value) === expected);
+  if (!signature) return null;
+  const argv: unknown = JSON.parse(signature);
+  if (!Array.isArray(argv) || !argv.length || argv.some(arg => typeof arg !== "string" || arg.includes("\0"))) return null;
+  return argv;
+}
+
 function outputSummary(value: unknown = "", truncated = false): OutputSummary {
   const bytes  = Buffer.from    (String(value)  ) ;
   const sample = bytes .subarray(0, OUTPUT_LIMIT) ;
@@ -274,7 +387,13 @@ function outputSummary(value: unknown = "", truncated = false): OutputSummary {
 
 function streamSummary(value: { bytes: number; captured: number; hash: ReturnType<typeof createHash> }): OutputSummary { return { bytes: value.bytes, digest: value.hash.digest("hex"), truncated: value.bytes > OUTPUT_LIMIT, retainedBytes: value.captured, contentRetained: false }; }
 
-export async function runVerificationCommand(invocation: CommandInvocation, { cwd, captureMonitor = false }: { cwd: string; captureMonitor?: boolean }): Promise<CommandResult> {
+function declaredProcessEnvironment(root: string): NodeJS.ProcessEnv {
+  const environment: NodeJS.ProcessEnv = { ...process.env, PWD: root };
+  for (const name of ["_", "OLDPWD", "SHLVL", "CODEX_TOOL_CALL_ID", "CODEX_SESSION_ID", "CODEX_THREAD_ID"]) delete environment[name];
+  return environment;
+}
+
+export async function runVerificationCommand(invocation: CommandInvocation, { cwd, env, captureMonitor = false }: { cwd: string; env?: NodeJS.ProcessEnv; captureMonitor?: boolean }): Promise<CommandResult> {
   return new Promise((resolve) => {
     const streams = Object.fromEntries(["stdout", "stderr"].map((name) => [
       name,
@@ -288,6 +407,7 @@ export async function runVerificationCommand(invocation: CommandInvocation, { cw
     let spawnError: string | null = null;
     const child = spawn(invocation.command, invocation.args, {
       cwd,
+      env,
       shell       : false ,
       windowsHide : true  ,
       stdio       : ["ignore", "pipe", "pipe"]
@@ -356,15 +476,18 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
   const sourceInputs = scoped ? monitorInputs : inputs;
   let source                 = await captureSource({ repo: root, inputs: sourceInputs, scope: scoped ? "chat007-monitor" : undefined })      ;
   const artifacts            = await captureArtifacts(root, artifactPaths)      ;
-  const criteria             = criteriaDigest(record)                           ;
+  const criteriaSnapshot     = coveredCriterionDefinitions(record, covered)     ;
+  const criteria             = digest(JSON.stringify(criteriaSnapshot))         ;
   const executionEnvironment = await resolveExecutionEnvironment(root, command) ;
+  const declared                = verificationScope(record, command, argv, covered)?.environment;
+  const beforeDeclared          = declared && await captureDeclaredEnvironment(root, declared);
   const startedAt            = new Date().toISOString()                         ;
   let result: CommandResult                                                     ;
   const executableCommand    = executionEnvironment.executable?.path ?? command ;
   const invocation = { command: executableCommand, args: argv };
   try {
     result = run ? await timedPhase("injected_runner", () => run(invocation, { cwd: root, captureOutput: true }))
-      : await runVerificationCommand(invocation, { cwd: root, captureMonitor: !!scoped });
+      : await runVerificationCommand(invocation, { cwd: root, env: declared ? declaredProcessEnvironment(root) : undefined, captureMonitor: !!scoped });
   }
   catch (error) { result = { code: null, signal: null, error: String(errorCode(error) ?? "runner_error") }; }
   const scripts = scoped ? monitorExecutionTrace(result) : undefined;
@@ -377,7 +500,9 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
   try { artifactsAfter = await captureArtifacts(root, artifacts.map((artifact) => artifact.path)); }
   catch { /* 원문 삭제·링크 전환도 실패 시도로 보존한다. */ }
   const artifactsStable   = artifactsAfter !== null && artifactIdentity(artifacts) === artifactIdentity(artifactsAfter) ;
-  const environmentStable = sameEnvironment(executionEnvironment, await resolveExecutionEnvironment(root, command))     ;
+  const afterDeclared = declared && await captureDeclaredEnvironment(root, declared);
+  const environmentStable = sameEnvironment(executionEnvironment, await resolveExecutionEnvironment(root, command))
+    && (!declared || (beforeDeclared?.digest != null && beforeDeclared.digest === afterDeclared?.digest));
   const argumentsForRecord = argv.map((value, index) =>
     index > 0 && /^--?(?:password|secret|token|api[-_]?key)$/i.test(argv[index - 1])
       ? "[REDACTED]"
@@ -390,9 +515,11 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
     source                                   ,
     ...(scripts ? { monitorObservation: { version: 2 as const, scripts, declaredScopeDigest: digest(JSON.stringify(inputPaths(inputs))), values: structuredClone(monitorContract.observations) } } : {}),
     criteriaDigest    : criteria                                                                                                ,
-    criteriaSnapshot  : criterionDefinitions(record)                                                                                     ,
+    criteriaSnapshot                                                                                     ,
+    criteriaScope     : "covered",
     command           : redactArgument(executableCommand)                                                                       ,
     requestedCommand  : redactArgument(command)                                                                                 ,
+    commandDigest     : digest(JSON.stringify([command, ...argv])),
     args              : argumentsForRecord                                                                                      ,
     argumentsRedacted : command !== redactArgument(command) || argv.some((value, index) => value !== argumentsForRecord[index]) ,
     exitCode          : Number.isInteger(result?.code) ? result.code ?? null : null                                             ,
@@ -411,6 +538,7 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
     sourceStable                             ,
     ...(artifacts.length ? { artifacts, artifactsStable } : {}),
     environment : executionEnvironment         ,
+    ...(beforeDeclared ? { declaredEnvironment: beforeDeclared } : {}),
     environmentStable                          ,
     executor    : run ? "injected" : "process" ,
     output      : run ? {
@@ -454,34 +582,67 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
   if (!attempt || typeof attempt.id !== "string" || !/^attempt-[a-f0-9-]+$/i.test(attempt.id) || !HASH.test(attempt.source?.digest ?? "") || !HASH.test(attempt.criteriaDigest ?? "") || typeof attempt.command !== "string" || !attempt.command.trim() || attempt.command.includes("\0")) return { usable: false, reasons: ["invalid_attempt"] };
   if (attempt.executor !== "process") reasons.push("untrusted_executor");
   if (attempt.result !== "passed" || attempt.exitCode !== 0 || attempt.signal || attempt.error || attempt.sourceStable !== true || attempt.environmentStable !== true) reasons.push("verification_failed");
+  if (!Array.isArray(attempt.args) || attempt.args.some(arg => typeof arg !== "string" || arg.includes("\0"))) {
+    return { usable: false, reasons: [...reasons, "invalid_attempt"] };
+  }
   try { coverage(record, attempt.criterionIds); }
-  catch { reasons.push("invalid_coverage"); }
-  if (attempt.criteriaDigest !== criteriaDigest(record)) reasons.push("criteria_changed");
+  catch { return { usable: false, reasons: [...reasons, "invalid_coverage"] }; }
+  const currentCriteria = attempt.criteriaScope === "covered"
+    ? digest(JSON.stringify(coveredCriterionDefinitions(record, attempt.criterionIds))) : criteriaDigest(record);
+  if (attempt.criteriaDigest !== currentCriteria) reasons.push("criteria_changed");
+  let currentArgv = [attempt.requestedCommand ?? attempt.command, ...attempt.args];
+  let declared: VerificationScope["environment"];
   try {
+    let expectedDeclaredInputs: string[] | undefined;
+    if (object(record) && object(record.workflow) && record.workflow.inputs) {
+      const authorized = authorizedAttemptArgv(record.workflow, attempt);
+      if (!authorized) reasons.push("command_authorization_changed");
+      else {
+        currentArgv = authorized;
+        declared = verificationScope(record, authorized[0], authorized.slice(1), attempt.criterionIds)?.environment;
+        expectedDeclaredInputs = verificationSourceInputs(record, authorized[0], authorized.slice(1), attempt.criterionIds);
+      }
+    }
     if (attempt.monitorObservation !== undefined) {
       const receipt = attempt.monitorObservation;
       const scripts = receipt?.version === 2 && validMonitorTrace(receipt.scripts) ? receipt.scripts : undefined;
-      const expectedInputs = scripts ? monitorSourceInputs(scripts) : monitorInputs;
+      const expectedObservedInputs = scripts ? monitorSourceInputs(scripts) : monitorInputs;
       const current = monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds);
       const previous = monitorInvocation(record, attempt.requestedCommand, attempt.args, attempt.criterionIds, previousMonitorCriterion);
       const values = previous ? { ...monitorContract.observations, agent: "WWW Agent" } : monitorContract.observations;
       if (!receipt || (receipt.version !== 1 && !scripts) || attempt.command !== attempt.environment?.executable?.path || !(current || previous)
-        || JSON.stringify(attempt.source.inputs) !== JSON.stringify(expectedInputs) || !observedMonitorOutput(attempt.output?.stdout, scripts, values)
+        || JSON.stringify(attempt.source.inputs) !== JSON.stringify(expectedObservedInputs) || !observedMonitorOutput(attempt.output?.stdout, scripts, values)
         || JSON.stringify(receipt.values) !== JSON.stringify(values)) reasons.push("monitor_observation_mismatch");
-      if (!object(record) || !object(record.workflow) || receipt?.declaredScopeDigest !== digest(JSON.stringify(inputPaths(record.workflow.inputs)))) reasons.push("scope_changed");
+      if (!expectedDeclaredInputs || receipt?.declaredScopeDigest !== digest(JSON.stringify(expectedDeclaredInputs))) reasons.push("scope_changed");
     } else {
       if (object(record) && record.id === monitorContract.workId && JSON.stringify(attempt.criterionIds) === '["AC-11"]') reasons.push("monitor_observation_mismatch");
-      if (object(record) && object(record.workflow) && record.workflow.inputs && JSON.stringify(inputPaths(record.workflow.inputs)) !== JSON.stringify(inputPaths(attempt.source.inputs))) reasons.push("scope_changed");
+      if (expectedDeclaredInputs && JSON.stringify(expectedDeclaredInputs) !== JSON.stringify(inputPaths(attempt.source.inputs))) reasons.push("scope_changed");
     }
   } catch { reasons.push("invalid_attempt"); }
   const root = await fs.realpath(repo ?? process.cwd());
-  const command = attempt.environment?.executable?.path ?? attempt.command;
+  const command = attempt.argumentsRedacted && !attempt.commandDigest
+    ? attempt.environment?.executable?.path ?? attempt.command : currentArgv[0];
   try {
     const environment = observations ? await observations.environment(command) : await resolveExecutionEnvironment(root, command);
     if (!sameEnvironment(attempt.environment, environment)) reasons.push("environment_changed");
   } catch (error) {
     if (!observations) throw error;
     reasons.push("environment_unavailable");
+  }
+  const priorDeclared = attempt.declaredEnvironment;
+  if (declared || priorDeclared) {
+    if (!declared || !validEnvironmentObservation(priorDeclared)
+      || declared.gitHistory !== priorDeclared.gitHistory
+      || JSON.stringify(declared.tools) !== JSON.stringify(priorDeclared.tools)
+      || JSON.stringify(declared.environmentPaths) !== JSON.stringify(priorDeclared.environmentPaths)) reasons.push("environment_scope_changed");
+    // 대시보드의 제한 관찰은 선언한 환경 경로·Git 이력을 순회할 권한이 없다.
+    // 이미 읽은 source/artifact 결과는 계속 판정해 알려진 stale을 숨기지 않는다.
+    else if (observations) reasons.push("declared_environment_unavailable");
+    else {
+      const current = await captureDeclaredEnvironment(root, declared);
+      if (current.digest === null || priorDeclared.digest === null) reasons.push("declared_environment_unavailable");
+      else if (current.digest !== priorDeclared.digest) reasons.push("declared_environment_changed");
+    }
   }
   if (attempt.environmentObservation !== undefined) {
     const observation = attempt.environmentObservation;
@@ -603,9 +764,15 @@ export function createVerificationSession(options: VerificationSessionOptions): 
 }
 
 // 환경변수 값은 저장하지 않는다. 의존 트리와 명시한 외부 설정·도구는 읽기만 한다.
-async function observeVerificationEnvironment(root: string, options: Pick<VerificationSessionOptions, 'tools' | 'environmentPaths'>): Promise<string> {
+async function captureDeclaredEnvironment(root: string, options: NonNullable<VerificationScope["environment"]>): Promise<VerificationEnvironmentObservation> {
+  try { return { version: 1, ...options, digest: await observeVerificationEnvironment(root, options, false) }; }
+  catch { return { version: 1, ...options, digest: null }; }
+}
+
+async function observeVerificationEnvironment(root: string, options: NonNullable<VerificationScope['environment']>, sessionWide = true): Promise<string> {
   const os = await import('node:os');
   const entries: unknown[] = [];
+  const fileDigests = new Map<string, string>();
   async function visit(file: string, ancestors: Set<string>): Promise<void> {
     let stat;
     try { stat = await fs.lstat(file); }
@@ -620,18 +787,33 @@ async function observeVerificationEnvironment(root: string, options: Pick<Verifi
       entries.push([file, 'directory', stat.mode & 0o777]);
       const next = new Set([...ancestors, resolved]);
       for (const name of (await fs.readdir(file)).sort()) await visit(path.join(file, name), next);
-    } else if (stat.isFile()) entries.push([file, 'file', stat.mode & 0o777, digest(await fs.readFile(file))]);
+    } else if (stat.isFile()) {
+      let content = fileDigests.get(resolved);
+      if (content === undefined) {
+        content = digest(await fs.readFile(file));
+        fileDigests.set(resolved, content);
+      }
+      entries.push([file, 'file', stat.mode & 0o777, content]);
+    }
     else throw new Error('environment_special_file');
   }
-  for (const file of [...new Set(['node_modules', ...options.environmentPaths])].sort()) await visit(path.resolve(root, file), new Set());
+  const paths = sessionWide ? ["node_modules", ...options.environmentPaths] : options.environmentPaths;
+  for (const file of [...new Set(paths)].sort()) await visit(path.resolve(root, file), new Set());
   const tools = [];
-  for (const tool of [...new Set([process.execPath, ...options.tools])].sort()) {
+  for (const tool of [...new Set(sessionWide ? [process.execPath, ...options.tools] : options.tools)].sort()) {
     const observed = await resolveExecutionEnvironment(root, tool);
     if (!observed.executable) throw new Error('environment_tool_unavailable');
     tools.push([tool, observed]);
   }
-  return digest(JSON.stringify({ root, host: os.hostname(), release: os.release(), node: process.version,
-    env: Object.entries(process.env).sort(([a], [b]) => a.localeCompare(b)), tools, entries }));
+  const env = sessionWide ? process.env : declaredProcessEnvironment(root);
+  if (options.gitHistory) {
+    const commands = [["rev-parse", "--is-shallow-repository", "HEAD"], ["rev-list", "--first-parent", "HEAD"]];
+    const history = await Promise.all(commands.map(args => exec("git", args, { cwd: root, env, maxBuffer: 32 * 1024 * 1024 })));
+    entries.push(["git-history", ...history.map(result => digest(result.stdout))]);
+  }
+  return digest(JSON.stringify({ root, host: os.hostname(), release: os.release(),
+    ...(sessionWide ? { node: process.version } : {}),
+    env: Object.entries(env).sort(([a], [b]) => a.localeCompare(b)), tools, entries }));
 }
 
 /** 기존 core 판정을 추가 조건으로만 좁힌다. 주입 실행은 후보가 되어도 재사용할 수 없다. */

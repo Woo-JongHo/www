@@ -26,7 +26,7 @@ export function chatStatus(input: ChatStatusInput) {
   if (input.turn === 'failed') return { label: '실행 실패', tone: 'failed', steer: false, reason: '' };
   if (input.turn === 'unknown' || input.transport === 'closed' || input.transport === 'error') return { label: '연결 미확인 · 결과 확인 필요', tone: 'waiting', steer: false, reason: '' };
   if (input.turn === 'completed') return { label: '응답 종료 · 업무 완료와 별개', tone: 'idle', steer: false, reason: '' };
-  if (input.turn === 'interrupted') return { label: '중단됨', tone: 'idle', steer: false, reason: '' };
+  if (input.turn === 'interrupted') return { label: '턴 중단됨', tone: 'idle', steer: false, reason: '' };
   return { label: '요청 대기', tone: 'idle', steer: false, reason: '' };
 }
 

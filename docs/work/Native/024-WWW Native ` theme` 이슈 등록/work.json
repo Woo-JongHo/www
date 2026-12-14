@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "work-48e1e687-48d8-40d2-beb3-803101878df9",
+  "title": "WWW Native ` theme` 이슈 등록",
+  "kind": "maintenance",
+  "areas": [
+    "dev"
+  ],
+  "owner": "dev",
+  "status": "verifying",
+  "blockedReason": "Native 실행 요약이며 업무 수용·독립 검토는 별도입니다.",
+  "relations": [],
+  "criteria": [
+    {
+      "id": "AC-NATIVE",
+      "description": "보고서 생성과 업무 수용을 구분한다",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ]
+}

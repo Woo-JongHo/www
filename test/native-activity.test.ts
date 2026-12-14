@@ -8,8 +8,22 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NativeActivityView } from "../src/native-activity-view";
 import { restoreConversationEvents } from "../src/conversations";
-import { normalizeNativeResources, projectNativeActivity } from "../src/native-activity";
+import { countFailedMcpCalls, normalizeNativeResources, projectNativeActivity } from "../src/native-activity";
 import type { AppEvent } from "../src/shared";
+
+test("현재 턴의 완료된 MCP 실패는 호출별로 한 번만 집계한다", () => {
+  const call   = { type: "mcpToolCall", server: "fixture", tool: "read", status: "failed" } ;
+  const failed = item(3, "item/completed", { ...call, id: "one" })                          ;
+  expect(countFailedMcpCalls([
+    item(2, "item/started", { ...call, id: "started-only" }),
+    failed,
+    { ...failed, seq: 4, historical: true },
+    item(5, "item/completed", { ...call, id: "ok", status: "completed" }),
+    item(6, "item/completed", { ...call, id: "unknown", status: "unknown" }),
+    item(7, "item/completed", { ...call, id: "malformed", tool: "" }),
+    item(8, "item/completed", { ...call, id: "command", type: "commandExecution" }),
+  ])).toBe(1);
+});
 
 describe("v4 명시 null 한도와 종료 뒤 시작 경계", () => {
   const limit    = (seq: number, data: unknown) => event(seq, "account/rateLimits/updated", { rateLimits: data }) ;
@@ -931,6 +945,23 @@ describe("실시간 Native 활동 투영", () => {
     const html = renderToStaticMarkup(createElement(NativeActivityView, { events: [configured, { ...started(2), historical: true }], threadId: "t" }));
     expect(html).toContain("복원된 이력");
     expect(html).not.toContain('na-live-state na-live');
+  });
+
+  test("이력 절단 뒤에도 모니터가 현재 연결·설정 모델과 처음 잰 경과 시간을 표시한다", () => {
+    const events = [
+      item(42, "item/completed", { id: "command", type: "commandExecution", status: "completed" }),
+      event(49, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } }),
+    ];
+    const session = {
+      transport: "connected" as const,
+      configuredModel: { name: "gpt-observed", provider: "openai" },
+      latestTurnTiming: { turnId: "a", startedAt: "2026-11-12T00:00:02Z", endedAt: "2026-11-12T00:00:49Z" },
+    };
+    const html = renderToStaticMarkup(createElement(NativeActivityView, { events, threadId: "t", session }));
+    expect(html).toContain("Native 연결됨"                                     ) ;
+    expect(html).toContain("gpt-observed"                                      ) ;
+    expect(html).toContain('<time aria-label="현재 작업 경과 시간">47초</time>') ;
+    expect(html).toContain("이전 이력이 잘렸습니다"                            ) ;
   });
 
   test("완전 복원 표식은 전역 seq 간격을 절단으로 오인하지 않고 불완전 복원은 알린다", () => {

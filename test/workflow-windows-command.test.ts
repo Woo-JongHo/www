@@ -80,7 +80,7 @@ test("현재 OS 실제 실행은 argv를 보존하고 Windows에서는 exe 바�
 test("검토 영수증은 readonly 논리 호출을 유지해도 실제 exe에 추가한 쓰기 인자를 거부한다", async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "www-review-execution-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const policyInfo = await loadReviewPolicy({ root: path.resolve(import.meta.dirname, "..") });
+  const policyInfo = await loadReviewPolicy({ root: path.join(import.meta.dirname, "fixtures/workflow-review-v1") });
   const sourceDigest = "a".repeat(64), criteriaDigest = "b".repeat(64);
   const result = await runReview({ repo: directory, source: { digest: sourceDigest }, criteriaDigest, policyInfo,
     run: async (logical) => ({ code: 0, signal: null, error: null, stdout: JSON.stringify({ type: "result", is_error: false, structured_output: { verdict: "pass", findings: [] }, modelUsage: { "claude-opus-fixture": {} } }), stderr: "", executionPlatform: "win32", actualInvocation: { platform: "win32", command: claude, args: [...logical.args], executableDigest: "c".repeat(64) } }),
@@ -115,7 +115,7 @@ test("실제 실행 플랫폼과 파일 검사는 주입하지 못하며 순수 
 test("실제 실행 파일을 못 찾은 시도도 주입 없이 현재 OS를 영수증에 보존한다", async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "www-provider-missing-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const policyInfo = await loadReviewPolicy({ root: path.resolve(import.meta.dirname, "..") }) ;
+  const policyInfo = await loadReviewPolicy({ root: path.join(import.meta.dirname, "fixtures/workflow-review-v1") }) ;
   const original   = process.env.PATH                                                          ;
   try {
     process.env.PATH = "";

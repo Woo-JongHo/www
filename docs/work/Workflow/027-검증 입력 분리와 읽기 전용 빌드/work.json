@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 2,
+  "id": "work-8d61ed3f-2d45-432a-a400-d533bc2103a5",
+  "title": "검증 입력 분리와 읽기 전용 빌드",
+  "kind": "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner": "dev",
+  "status": "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id": "SCOPE-REUSE",
+      "description": "승인한 검증 명령과 수용 기준에 해당하는 입력이 그대로면 다른 작업 파일의 변경으로 검사 증거를 폐기하지 않는다. 의존 입력, 승인 범위와 전체 독립 판정의 현재성은 검증한다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "BUILD-STABLE",
+      "description": "Electron 사이드바 검증은 최신 구조도로 실제 앱을 빌드하고 추적된 구조도 원본을 변경하지 않는다.",
+      "required": true,
+      "result": "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role": "www-dev",
+    "requestId": "work-027-verification-build-identity-20261214",
+    "requestHash": "ad57cdbeb6e5be287cfb94025f6480ea5e7cbf35853015190696c0cd86c18424",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "build.ts",
+        "src/architecture.generated.json",
+        "scripts/verify-native-activity.ts",
+        "scripts/workflow/evidence.ts",
+        "scripts/workflow/types.ts",
+        "scripts/workflow/work.ts",
+        "scripts/workflow/schema.ts",
+        "test/workflow-work.test.ts",
+        "docs/DEVELOPMENT.md",
+        "docs/skills/WORKFLOW.md",
+        "docs/skills/EXECUTION_EFFICIENCY.md",
+        "scripts/workflow.ts",
+        "scripts/release.ts",
+        "test/release.test.ts"
+      ],
+      "mutationSurfaces": [
+        "local-worktree"
+      ],
+      "verifierCommands": [
+        "[\"node\",\"--test\",\"test/workflow-work.test.ts\",\"test/workflow-evidence.test.ts\"]",
+        "[\"node\",\"scripts/verify-native-activity.ts\",\"--sidebar-judgment\"]",
+        "[\"node\",\"--test\",\"--test-name-pattern\",\"승인한 검사별 입력|검증 입력 범위를 넓히면\",\"test/workflow-work.test.ts\"]"
+      ],
+      "commit": false,
+      "publish": false,
+      "source": "direct_user_request",
+      "requestHash": "ad57cdbeb6e5be287cfb94025f6480ea5e7cbf35853015190696c0cd86c18424"
+    },
+    "inputs": [
+      "AGENTS.md",
+      "agents/www",
+      "build.ts",
+      "docs/DEVELOPMENT.md",
+      "docs/architecture",
+      "docs/skills/EXECUTION_EFFICIENCY.md",
+      "docs/skills/WORKFLOW.md",
+      "docs/specs",
+      "package-lock.json",
+      "package.json",
+      "scripts",
+      "skills/www",
+      "src",
+      "test",
+      "tsconfig.json",
+      "tsconfig.tools.json"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true,
+    "verificationScopes": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "--test-name-pattern",
+          "승인한 검사별 입력|검증 입력 범위를 넓히면",
+          "test/workflow-work.test.ts"
+        ],
+        "criterionIds": [
+          "SCOPE-REUSE"
+        ],
+        "inputs": [
+          "package-lock.json",
+          "package.json",
+          "scripts",
+          "test/fixtures/workflow-review-v1",
+          "test/package.json",
+          "test/workflow-work.test.ts",
+          "tsconfig.json",
+          "tsconfig.tools.json"
+        ],
+        "environment": {
+          "tools": [
+            "git",
+            "node"
+          ],
+          "environmentPaths": [
+            "node_modules"
+          ]
+        }
+      },
+      {
+        "argv": [
+          "node",
+          "--test",
+          "test/workflow-work.test.ts",
+          "test/workflow-evidence.test.ts"
+        ],
+        "criterionIds": [
+          "SCOPE-REUSE"
+        ],
+        "inputs": [
+          "AGENTS.md",
+          "agents/www",
+          "build.ts",
+          "docs/DEVELOPMENT.md",
+          "docs/architecture",
+          "docs/skills/EXECUTION_EFFICIENCY.md",
+          "docs/skills/WORKFLOW.md",
+          "docs/specs",
+          "package-lock.json",
+          "package.json",
+          "scripts",
+          "skills/www",
+          "src",
+          "test",
+          "tsconfig.json",
+          "tsconfig.tools.json"
+        ],
+        "environment": {
+          "tools": [
+            "git",
+            "node"
+          ],
+          "environmentPaths": [
+            "node_modules"
+          ]
+        }
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/verify-native-activity.ts",
+          "--sidebar-judgment"
+        ],
+        "criterionIds": [
+          "BUILD-STABLE"
+        ],
+        "inputs": [
+          "AGENTS.md",
+          "agents/www",
+          "build.ts",
+          "docs/DEVELOPMENT.md",
+          "docs/architecture",
+          "docs/skills/EXECUTION_EFFICIENCY.md",
+          "docs/skills/WORKFLOW.md",
+          "docs/specs",
+          "package-lock.json",
+          "package.json",
+          "scripts",
+          "skills/www",
+          "src",
+          "test",
+          "tsconfig.json",
+          "tsconfig.tools.json"
+        ],
+        "environment": {
+          "tools": [
+            "bun",
+            "git",
+            "npm"
+          ],
+          "environmentPaths": [
+            "node_modules"
+          ],
+          "gitHistory": true
+        }
+      }
+    ]
+  }
+}

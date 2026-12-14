@@ -3,7 +3,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import { appBuildInfo } from "./build-info";
-import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -13,11 +13,12 @@ import { createActivityLedger, type ActivityLedger } from "./activity-ledger";
 import { createProjectRegistry } from "./projects";
 import { createNativeReportHarness } from "./native-reports";
 import { judgeNativeReport } from "./report-judge";
-import type { ChatTheme } from "./shared";
+import { DEFAULT_CHAT_THEME, isChatTheme } from "./shared";
 import { reportFileStem } from "../scripts/workflow/report-names.ts";
 
-const DIST = join(app.getAppPath(), "dist");
-const WWW_ROOT = realpathSync(app.getAppPath());
+const APP_PATH = app.getAppPath();
+const DIST = join(APP_PATH, "dist");
+const ARCHIVED_APP = APP_PATH.endsWith(".asar");
 const PROBE_PATH = process.env.WWW_PROBE_PATH;
 if (PROBE_PATH) {
   const profile = process.argv.find(arg => arg.startsWith("--user-data-dir="))?.slice("--user-data-dir=".length);
@@ -26,6 +27,9 @@ if (PROBE_PATH) {
 }
 const ownsInstance = app.requestSingleInstanceLock();
 if (!ownsInstance) app.exit(0);
+const workspacePath = ARCHIVED_APP ? join(app.getPath("userData"), "workspace") : APP_PATH;
+if (ownsInstance && ARCHIVED_APP) mkdirSync(workspacePath, { recursive: true, mode: 0o700 });
+const WWW_ROOT = ownsInstance ? realpathSync(workspacePath) : workspacePath;
 const processEpoch = randomUUID();
 const nativeEntry = process.hrtime.bigint();
 let stopping = false;
@@ -61,7 +65,7 @@ function publishSessions(): void {
 function addSession(workspace: string, registrationError: string | null = null) {
   const session = createNativeSession({
     id: randomUUID(), workspace, processEpoch, appVersion: appBuildInfo.version, ledger, projects, wwwRoot: WWW_ROOT, dist: DIST, reports, reportHarness, ownership: sessions,
-    registrationError,
+    registrationError, allowDevelopmentTools: !ARCHIVED_APP,
     onEvent: event => window?.webContents.send("app:event", event),
     onResources: snapshot => window?.webContents.send("activity:resources", snapshot),
     onChanged: publishSessions,
@@ -98,14 +102,14 @@ function selectedSession(value: unknown) {
 }
 function registerChatTheme(): void {
   const file = join(app.getPath("userData"), "chat-theme.json");
-  let theme: ChatTheme = "terminal-basic";
+  let theme = DEFAULT_CHAT_THEME;
   try {
     const saved: unknown = JSON.parse(readFileSync(file, "utf8"));
-    if (saved === "www-mint") theme = saved;
+    if (isChatTheme(saved)) theme = saved;
   } catch { /* 저장값이 없거나 읽을 수 없으면 기본 테마를 사용한다. */ }
   ipcMain.handle("chat-theme:get", () => theme);
   ipcMain.handle("chat-theme:set", (_event, value: unknown) => {
-    if (value !== "terminal-basic" && value !== "www-mint") throw new Error("지원하지 않는 채팅 테마입니다.");
+    if (!isChatTheme(value)) throw new Error("지원하지 않는 채팅 테마입니다.");
     const temporary = `${file}.${randomUUID()}.tmp`;
     try {
       writeFileSync(temporary, JSON.stringify(value) + "\n", { flag: "wx", mode: 0o600 });
@@ -299,6 +303,7 @@ function registerIpc(): void {
 
 function createWindow(): void {
   window = new BrowserWindow({ show: !(PROBE_PATH && process.env.WWW_NATIVE_PROBE === "1") || process.env.WWW_PROBE_SHOW_WINDOW === "1", width: 1440, height: 900, minWidth: 1040, minHeight: 680, backgroundColor: "#0b0b0c", webPreferences: { preload: join(DIST, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  window.on("close", confirmActiveQuit);
   if (PROBE_PATH && process.env.WWW_PROBE_REPORTS === "1") window.webContents.on("console-message", (_event, ...details) => console.log("report-probe-console", ...details));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -320,8 +325,48 @@ if (ownsInstance) void app.whenReady().then(async () => {
 }).catch((error: unknown) => { console.error("WWW 초기화 실패", error); app.quit(); });
 app.on("window-all-closed", () => app.quit());
 let quitFinished = false;
+let quitConfirmed = false;
+let confirmingQuit = false;
+
+function confirmActiveQuit(event: { preventDefault(): void }): boolean {
+  if (stopping || quitConfirmed) return false;
+  const needsConfirmation = confirmingQuit || sessions.list().some(session => {
+    const state = session.summary();
+    return state.busy || state.approvalCount > 0 || (state.activeSubagentCount ?? 0) > 0;
+  });
+  if (!needsConfirmation) return false;
+  event.preventDefault();
+  if (confirmingQuit) return true;
+
+  const options: MessageBoxOptions = {
+    type: "warning",
+    title: "WWW 종료",
+    message: "아직 진행 중인 작업이 있습니다.",
+    detail: "앱을 종료하면 실행 중인 요청과 하위 작업, 대기 중인 승인 요청이 중단될 수 있습니다.",
+    buttons: ["계속 실행", "종료"],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+  };
+  confirmingQuit = true;
+  const owner = window && !window.isDestroyed() ? window : null;
+  const choice = owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options);
+  void choice.then(({ response }) => {
+    confirmingQuit = false;
+    if (response === 1) {
+      quitConfirmed = true;
+      app.quit();
+    }
+  }).catch((error: unknown) => {
+    confirmingQuit = false;
+    console.warn("앱 종료 확인을 표시할 수 없습니다.", error);
+  });
+  return true;
+}
+
 app.on("before-quit", event => {
   if (!ownsInstance || quitFinished) return;
+  if (confirmActiveQuit(event)) return;
   event.preventDefault();
   if (stopping) return;
   stopping = true;

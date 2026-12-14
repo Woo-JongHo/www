@@ -26,7 +26,7 @@ async function fixture(t: TestContext) {
   await Promise.all(["docs/work", "src", "agents/www", "extra"].map(directory => fs.mkdir(path.join(repo, directory), { recursive: true })));
   await fs.writeFile(path.join(repo, "docs/work/INDEX.md"), "# 작업 목차\n");
   await fs.writeFile(path.join(repo, "src/item.ts"), "export const value = 1;\n");
-  await fs.copyFile(path.join(root, "agents/www/review-policy.json"), path.join(repo, "agents/www/review-policy.json"));
+  await fs.copyFile(path.join(root, "test/fixtures/workflow-review-v1/agents/www/review-policy.json"), path.join(repo, "agents/www/review-policy.json"));
   const command = process.execPath;
   const work = await openWork({ repo, role: "www-dev", direct: true, requestId: "completion-fault", request: "격리 완료 판정을 검사한다", inputs: ["src"], approval: { implementation: true, writePaths: ["src"], mutationSurfaces: ["files"], verifierCommands: [0, 7].map(code => JSON.stringify([command, "-e", `process.exit(${code})`])), commit: false, publish: false }, decision: { intent: "build", area: "Workflow", title: "완료 결함 주입", criteria: [{ id: "AC-1", description: "현재 근거로만 완료한다" }] } });
   const workId = work.record.id;

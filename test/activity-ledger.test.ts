@@ -136,6 +136,21 @@ test("안정 ID는 고정 tuple이고 시작·완료·중복·역순 및 optiona
   });
 });
 
+test("같은 scope의 재생 묶음은 순서와 완료 상태를 유지한다", async () => {
+  await fixture(async ({ store, scope }) => {
+    const combined = await store.upsertMany(scope, [
+      item("first", "running"),
+      item("second", "running"),
+      item("first", "completed"),
+      item("first", "running"),
+    ]);
+    expect(combined.observations.map(row => [row.source.kind === "item" ? row.source.itemId : null, row.status]))
+      .toEqual([["first", "completed"], ["second", "running"]]);
+    expect(await store.flush()).toEqual({ clean: true, failedScopes: [] });
+    expect(store.snapshot(scope).durableRevision).toBe(combined.revision);
+  });
+});
+
 test("Hook의 선택 turn은 키에서 제외하고 뒤늦은 귀속·상충 귀속과 terminal 충돌은 지속된다", async () => {
   await fixture(async ({ store, scope, open }) => {
     const first = await store.upsert(scope, hook(null));

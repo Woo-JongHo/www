@@ -3,12 +3,14 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { appBuildInfo } from "./build-info";
-import { projectNativeActivity } from "./native-activity";
-import { CommandView } from "./command-card";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, DEFAULT_CHAT_THEME } from "./shared";
+import { projectAgentOverview } from "./agent-overview";
+import { countFailedMcpCalls, projectNativeActivity } from "./native-activity";
+import { CommandView, ObservedTests } from "./command-card";
 import { NativeActivityView, ResourceActivitySidebar } from "./native-activity-view";
 import { ChatMessage } from "./chat-message";
-import { ChatDetails, ChatRowMemoryContext, type ChatRowMemory } from "./chat-row-state";
-import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
+import { ChatDetails, ChatRowMemoryContext, CommandExpansion, type ChatRowMemory } from "./chat-row-state";
+import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
 import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from "./activity-sidebar";
 import { ReportsView } from "./reports-view";
 import { EcosystemView } from "./ecosystem-view";
@@ -21,7 +23,7 @@ import type { ChatAttachment } from "./chat-state";
 import { chatStatus, isVerificationCommand } from "./chat-status";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from "./projection";
+import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from "./projection";
 import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from "./shared";
 import type { NativeTimingEvent, ChatTheme, DashboardSnapshot, DashboardWork, NativeGoalStatus, NativeModelOption, NativeSessionSummary, SideQuestionContext } from "./shared";
 
@@ -221,7 +223,11 @@ function WorkFlow({ turn, blocks, events, transport, interrupt, compact = false,
   if (turn === "idle" && blocks.length === 0) return null;
   let label = "작업 상태를 확인하는 중";
   if (turn === "starting"   ) label = "작업 시작을 기다리는 중";
-  if (turn === "running"    ) label = explanations.length > 0 ? "설명과 실행이 이어지고 있습니다" : "첫 작업 소식을 기다리는 중";
+  if (turn === "running") {
+    if (explanations.length > 0) label = "설명과 실행이 이어지고 있습니다";
+    else if (observed.some(isSubagentStateEvent)) label = "하위 작업 상태를 받았습니다";
+    else label = "첫 작업 소식을 기다리는 중";
+  }
   if (turn === "completed"  ) label = "응답이 끝났습니다";
   if (turn === "interrupted") label = "중단 결과를 확인했습니다";
   if (turn === "failed"     ) label = "작업이 실패했습니다";
@@ -245,18 +251,21 @@ function WorkFlow({ turn, blocks, events, transport, interrupt, compact = false,
   </section>;
 }
 
-function ResultSummary({ blocks, turn, compact, current }: { blocks: readonly Block[]; turn: TurnState; compact: boolean; current: boolean }) {
+function ResultSummary({ blocks, turn, compact, current, authenticationFailed = false, testSummary, subagentIssue, mcpToolFailures = 0 }: { blocks: readonly Block[]; turn: TurnState; compact: boolean; current: boolean; authenticationFailed?: boolean; testSummary?: string; subagentIssue?: string | null; mcpToolFailures?: number }) {
   if (!["completed", "interrupted", "failed", "unknown"].includes(turn)) return null;
   const commands = blocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command");
   const answers = blocks.filter((block): block is Extract<Block, { kind: "answer" }> => block.kind === "answer");
   const counts = executionResultCounts(blocks);
   const verification = commands.filter((block) => isVerificationCommand(block.command));
   const verificationPassed = verification.filter((block) => block.status === "completed" && block.exitCode === 0).length;
-  const verificationLabel = verification.length > 0 ? `${verificationPassed}/${verification.length}개 성공` : "식별된 검사 없음";
+  const verificationLabel = testSummary ?? (verification.length > 0 ? `${verificationPassed}/${verification.length}개 성공` : "식별된 검사 없음");
   const executionFollowUp = counts.failed > 0 || counts.unresolved > 0 || counts.declined > 0
     ? `실패 ${counts.failed}개 · 거절 ${counts.declined}개 · 결과 미확인 ${counts.unresolved}개`
     : "관측된 실행 차단 없음";
-  const followUp = hasUnresolvedApproval(blocks) ? "승인 상태 확인 필요" + (executionFollowUp === "관측된 실행 차단 없음" ? "" : ` · ${executionFollowUp}`) : executionFollowUp;
+  const followUp = [hasUnresolvedApproval(blocks) ? "승인 상태 확인 필요" : "",
+    executionFollowUp === "관측된 실행 차단 없음" ? "" : executionFollowUp,
+    turn === "failed" ? (authenticationFailed ? "Native 인증 실패" : "요청 실패") : "",
+    mcpToolFailures > 0 ? `도구 실패 ${mcpToolFailures}개` : "", subagentIssue].filter(Boolean).join(" · ") || "관측된 실행 차단 없음";
   const details = <>
     <dl>
       <div><dt>최종 답변</dt><dd>{answers.some((answer) => answer.text.trim()) ? "수신됨" : "미제공"}</dd></div>
@@ -456,6 +465,7 @@ const goalStatusLabels: Record<NativeGoalStatus, string> = {
 };
 
 const chatThemes = [
+  { value: "www-workbench", label: "WWW 기본" },
   { value: "terminal-basic", label: "Terminal Basic" },
   { value: "www-mint", label: "WWW Mint" },
 ] as const;
@@ -551,7 +561,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     });
   };
   useEffect(() => { if (projectListOpen) listPanel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus(); }, [projectListOpen]);
-  const [view, setView] = useState<"home" | "dashboard" | "chat" | "ecosystem" | "reports" | "monitoring" | "rpa-standard">(initial ? "home" : "chat");
+  const [view, setView] = useState<"start" | "home" | "dashboard" | "chat" | "ecosystem" | "reports" | "monitoring" | "rpa-standard">(initial ? "start" : "chat");
   const [mapNavigationOpen, setMapNavigationOpen] = useState(false);
   const [reportsOpened, setReportsOpened] = useState(false);
   useEffect(() => { if (view === "reports") setReportsOpened(true); }, [view]);
@@ -577,6 +587,20 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const resourceQueue = useRef<ResourceSnapshot[]>([]);
 
   const monitorButton = useRef<HTMLButtonElement>(null);
+  const closeMonitor = useCallback(() => {
+    setView("chat");
+    requestAnimationFrame(() => monitorButton.current?.focus());
+  }, []);
+  useEffect(() => {
+    if (!active || view !== "monitoring" || projectListOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      closeMonitor();
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [active, view, projectListOpen, closeMonitor]);
   const requireSelection = (): WorkspaceSelection => {
     if (!selectionRef.current) throw new Error("프로젝트 선택을 기다려 주세요.");
     return selectionRef.current;
@@ -600,13 +624,18 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     setHasDraft(text.length > 0 || imageRef.current.length > 0);
     setPromptSnapshot((current) => ({ text, revision: current.revision + 1 }));
   }, []);
-  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-  const [listCursor, setListCursor] = useState<string | null>(null);
+  const [conversationCatalog, setConversationCatalog] = useState<{
+    threads: ConversationSummary[];
+    nextCursor: string | null;
+    loadedEarlierPages: boolean;
+  }>({ threads: [], nextCursor: null, loadedEarlierPages: false });
+  const { threads: conversations, nextCursor: listCursor } = conversationCatalog;
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState("");
   const [conversationSearch, setConversationSearch] = useState("");
   const [switching, setSwitching] = useState(false);
   const [inputNotice, setInputNotice] = useState("");
+
   const threadRef = useRef<string | null>(null);
   const promptRef = useRef("");
   const switchingRef = useRef(false);
@@ -617,14 +646,23 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const consumeEvents = (snapshot: readonly ScopedAppEvent[], live: readonly ScopedAppEvent[], reset = false, resetActivity = false) => {
     const selected = selectionRef.current;
     if (!selected) return;
-    const batch = reduceConversationEvents(reset ? { events: [], reconnect: null } : transcriptState.current, snapshot, live, selected, threadRef.current);
+    const previous = reset ? { events: [], reconnect: null } : transcriptState.current;
+
+    const batch = reduceConversationEvents(previous, snapshot, live, selected, threadRef.current);
     transcriptState.current = batch;
+    if (!followTail.current && batch.live.some(event =>
+      (isTranscriptUpdate(event) || (!event.historical && isSubagentStateEvent(event))) && !previous.events.some(known =>
+        known.seq === event.seq && known.connectionGeneration === event.connectionGeneration
+        && known.selectionEpoch === event.selectionEpoch && known.processEpoch === event.processEpoch))) {
+      setNewContent(true);
+    }
     // 같은 선택의 재연결은 진행 중 전송의 성공·실패 처리를 취소하지 않는다.
     liveConnection.current = Math.max(0, batch.reconnect?.connectionGeneration ?? 0, ...batch.events.map((event) => event.connectionGeneration));
     setEvents(batch.events);
     setActivityState((current) => updateActivitySidebarSnapshot(resetActivity || batch.replaced ? createActivitySidebarState() : current, batch));
   };
   const listGeneration = useRef(0);
+  const earlierPageRequest = useRef<{ refreshPending: boolean } | null>(null);
   const readingStates = useRef(new Map<string, ConversationReadingState>());
   const rowMemories = useRef(new Map<string, ChatRowMemory>());
   const promptInput = useRef<HTMLTextAreaElement>(null);
@@ -637,8 +675,12 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
 
   const [error, setError] = useState("");
   const [panel, setPanel] = useState<"activity" | "overview" | "events">("activity");
-  const [monitorVisible] = useState(() => window.innerWidth >= 1000);
-  const [newContent, setNewContent] = useState(false);
+  const [newContent, setNewContentVisible] = useState(false);
+  const newContentRef = useRef(false);
+  const setNewContent = useCallback((value: boolean) => {
+    newContentRef.current = value;
+    setNewContentVisible(value);
+  }, []);
   const [sending, setSending] = useState(false);
   const [modelPicker, setModelPicker] = useState<{ models: NativeModelOption[]; current: ModelChoice | null } | null>(null);
   const modelChoice = useRef<ModelChoice | undefined>(undefined);
@@ -667,20 +709,19 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const transcriptRef       = useRef<HTMLDivElement>(null)             ;
   const transcriptScrollTop = useRef(0)                                ;
   const followTail          = useRef(true)                             ;
+  const automaticScrollTop = useRef<number | null>(null);
+
   const sendGeneration = useRef(0);
   const sendingRef          = useRef(false)                            ;
-  const retainedApprovals = matchesSelection(session.workspace, workspace) && session.threadId === threadId
-    && session.connectionGeneration >= liveConnection.current ? session.pendingApprovalEvents : undefined;
-  const projection = useMemo(() => {
-    if (!retainedApprovals?.length) return project(events);
-    const history = new Map(events.map(event => [event.seq, event]));
-    for (const event of retainedApprovals) {
-      if (!history.has(event.seq)) history.set(event.seq, event);
-    }
-    return project([...history.values()].sort((left, right) => left.seq - right.seq));
-  }, [events, retainedApprovals]);
+  const sameSession = matchesSelection(session.workspace, workspace) && session.threadId === threadId
+    && session.connectionGeneration >= liveConnection.current;
+  const retainedApprovals = sameSession ? session.pendingApprovalEvents : undefined;
+  const retainedTurnEvents = sameSession ? session.latestTurnEvents : undefined;
+  const projection = useMemo(() => project(events, [...(retainedApprovals ?? []), ...(retainedTurnEvents ?? [])]),
+    [events, retainedApprovals, retainedTurnEvents]);
+  const agentOverview = useMemo(() => projectAgentOverview(events, threadId, workspace?.path, retainedTurnEvents, projection.blocks),
+    [events, threadId, workspace?.path, retainedTurnEvents, projection.blocks]);
   const chatInput = liveChatInput(session, workspace, threadId, liveConnection.current, projection);
-
   const compaction = matchesSelection(session.workspace, workspace) && session.threadId === threadId ? session.compaction : null;
   const compacting = compaction?.state === "pending" || compaction?.state === "running";
   const compactionNotice = compaction?.state === "failed" ? compaction.message
@@ -700,30 +741,54 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     onCloseState(sessionId, { allowed: reason === undefined, ...(reason ? { reason } : {}) });
   }, [sessionId, currentKey, sending, switching, compacting, chatInput.working, chatInput.approvals, failedDraft, hasDraft, onCloseState]);
 
-  const refreshConversations = async (cursor?: string) => {
+  const refreshConversations = async (mode: "background" | "reset" | "more" = "background") => {
+    if (mode === "background" && earlierPageRequest.current) {
+      earlierPageRequest.current.refreshPending = true;
+      return;
+    }
+    const cursor = mode === "more" ? listCursor ?? undefined : undefined;
+    if (mode === "more" && cursor === undefined) return;
+
     const selected = requireSelection();
     const generation = ++listGeneration.current;
+    const pageRequest = cursor === undefined ? null : { refreshPending: false };
+    earlierPageRequest.current = pageRequest;
     setListLoading(true);
     setListError("");
     try {
-      const result = await api.listConversations(requireSelection(), cursor);
+      const result = await api.listConversations(selected, cursor);
       if (generation !== listGeneration.current || !matchesSelection(selected)) return;
-      setConversations((current) => cursor
-        ? [...new Map([...current, ...result.threads].map((item) => [item.id, item])).values()]
-        : result.threads);
-      setListCursor(result.nextCursor);
+      setConversationCatalog((current) => {
+        if (mode === "more") {
+          const threads = new Map([...current.threads, ...result.threads].map((item) => [item.id, item]));
+          return { threads: [...threads.values()], nextCursor: result.nextCursor, loadedEarlierPages: true };
+        }
+        if (mode === "background" && current.loadedEarlierPages) {
+          const refreshed = new Set(result.threads.map((item) => item.id));
+          return { ...current, threads: [...result.threads, ...current.threads.filter((item) => !refreshed.has(item.id))] };
+        }
+        return { ...result, loadedEarlierPages: false };
+      });
     } catch (failure) {
-      if (generation === listGeneration.current && matchesSelection(selected)) setListError(String(failure));
+      if (generation === listGeneration.current && matchesSelection(selected)) {
+        if (pageRequest) pageRequest.refreshPending = false;
+        setListError(String(failure));
+      }
     } finally {
-      if (generation === listGeneration.current && matchesSelection(selected)) setListLoading(false);
+      if (generation === listGeneration.current && matchesSelection(selected)) {
+        earlierPageRequest.current = null;
+        setListLoading(false);
+        if (pageRequest?.refreshPending) void refreshConversations();
+      }
     }
   };
 
   useEffect(() => {
-    setConversations([]);
-    setListCursor(null);
     if (workspace && (view === "chat" || (view === "ecosystem" && mapNavigationOpen))) void refreshConversations();
-    return () => { listGeneration.current += 1; };
+    return () => {
+      listGeneration.current += 1;
+      earlierPageRequest.current = null;
+    };
   }, [workspace?.path, workspace?.selectionEpoch, view === "chat", view === "ecosystem" && mapNavigationOpen]);
 
   useEffect(() => {
@@ -736,7 +801,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       draft: promptRef.current,
       image: imageRef.current,
       scrollTop: transcriptScrollTop.current,
-      followTail: followTail.current
+      followTail: followTail.current,
+      newContent: newContentRef.current
     });
   }, [currentKey, promptSnapshot]);
 
@@ -745,18 +811,20 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       draft: promptRef.current,
       image: imageRef.current,
       scrollTop: transcriptRef.current?.scrollTop ?? transcriptScrollTop.current,
-      followTail: followTail.current
+      followTail: followTail.current,
+      newContent: newContentRef.current
     });
   };
 
   const restoreReading = (id: string | null, path = workspace?.path ?? "") => {
     const remembered = readingStates.current.get(conversationKey(path, id)) ?? blankReadingState();
+    automaticScrollTop.current = null;
     transcriptScrollTop.current = remembered.scrollTop;
     followTail.current = remembered.followTail;
     promptRef.current = remembered.draft;
     setImage(remembered.image);
     setPrompt(remembered.draft);
-    setNewContent(false);
+    setNewContent(remembered.newContent);
     setInputNotice("");
   };
 
@@ -954,12 +1022,13 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     return () => { window.clearInterval(timer); dashboardGeneration.current++; };
   }, [workspace?.workspaceKey, workspace?.selectionEpoch, view === "home", view === "dashboard"]);
   useEffect(() => { if (workspace) void refreshProjects(); }, [workspace?.workspaceKey, workspace?.selectionEpoch]);
-  const changeProject = async (key?: string) => {
+  const changeProject = async (key?: string, destination: "chat" | "dashboard" = "chat") => {
     if (!selectionRef.current || selectionBlocked || switchingRef.current || key === selectionRef.current.workspaceKey) return;
     rememberReading();
     const selected = requireSelection();
     switchingRef.current = true;
     setSwitching(true);
+    setProjectError("");
     queuedEvents.current = [];
     try {
       const result: ConversationSelection | null = key
@@ -972,8 +1041,11 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       setWorkspace(result.workspace);
       threadRef.current = null;
       setThreadId(null);
-      setConversations([]);
-      setListCursor(null);
+      listGeneration.current += 1;
+      earlierPageRequest.current = null;
+      setConversationCatalog({ threads: [], nextCursor: null, loadedEarlierPages: false });
+      setListLoading(false);
+      setListError("");
       setConversationSearch("");
       setAutoReportHint("");
       setReportsOpened(false);
@@ -983,10 +1055,14 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       const arrived = queuedEvents.current.filter((event) => matchesSelection(event) && belongsToConversation(event, null));
       consumeEvents(result.events, arrived, true, true);
       setError("");
-      setTargetKey(key === "www" || result.workspace.path === dashboard?.projects.find(item => item.project.kind === "www")?.project.path ? "www" : result.workspace.workspaceKey);
-      setView("dashboard");
+      setTargetKey(result.workspace.isWww ? "www" : result.workspace.workspaceKey);
+      setView(destination);
       setProjectListOpen(false);
-    } catch (failure) { setError(String(failure)); }
+    } catch (failure) {
+      const message = failure instanceof Error ? failure.message : String(failure);
+      if (listPanel.current) setProjectError(message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ""));
+      else setError(message);
+    }
     finally {
       switchingRef.current = false;
       setSwitching(false);
@@ -997,14 +1073,14 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       resourceQueue.current = [];
     }
   };
-  const openDashboardProject = (key: string) => {
+  const openDashboardProject = (key: string, destination: "chat" | "dashboard" = "dashboard") => {
     if (!workspace || !selectionRef.current) return;
     const project = dashboard?.projects.find(item => item.project.key === key)?.project;
-    if (key === workspace.workspaceKey || (project !== undefined && project.path === workspace.path)) {
-      setTargetKey(key);
-      if (view === "home") setView("dashboard");
+    if (key === workspace.workspaceKey || (key === "www" && workspace.isWww) || (project !== undefined && project.path === workspace.path)) {
+      setTargetKey(workspace.isWww ? "www" : key);
+      setView(destination);
       closeProjectList();
-    } else { void changeProject(key); }
+    } else { void changeProject(key, destination); }
   };
   const toggleFavorite = async (item: ProjectInfo) => {
     if (favoritePending) return;
@@ -1018,15 +1094,35 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     finally { setFavoritePending(false); }
   };
 
+  const scrollToTranscriptTail = (element: HTMLDivElement) => {
+    element.scrollTop = element.scrollHeight;
+    automaticScrollTop.current = element.scrollTop;
+  };
+
+  const handleTranscriptScroll = (element: HTMLDivElement) => {
+    if (switchingRef.current) return;
+    transcriptScrollTop.current = element.scrollTop;
+    // 요청 카드가 교체될 때 브라우저가 앞서 지정한 위치를 뒤늦게 알릴 수 있다.
+    if (followTail.current && automaticScrollTop.current === element.scrollTop) return;
+    automaticScrollTop.current = null;
+    followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+    if (followTail.current) setNewContent(false);
+    readingStates.current.set(currentKey, {
+      draft: promptRef.current,
+      scrollTop: element.scrollTop,
+      followTail: followTail.current,
+      newContent: newContentRef.current
+    });
+  };
+
   useEffect(() => {
     const element = transcriptRef.current;
     if (!element || !active || view !== "chat") return;
     if (followTail.current) {
-      element.scrollTop = element.scrollHeight;
+      scrollToTranscriptTail(element);
       setNewContent(false);
     } else {
       element.scrollTop = transcriptScrollTop.current;
-      setNewContent(true);
     }
   }, [events, view, active]);
 
@@ -1034,12 +1130,12 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     const element = transcriptRef.current;
     if (!element || !active || view !== "chat") return;
     const resize = new ResizeObserver(() => {
-      if (followTail.current) element.scrollTop = element.scrollHeight;
+      if (followTail.current) scrollToTranscriptTail(element);
     });
     resize.observe(element);
     for (const child of element.children) resize.observe(child);
     return () => resize.disconnect();
-  }, [view, monitorVisible, active]);
+  }, [view, active]);
 
   const closeModelPicker = () => {
     returnPromptFocus.current = true;
@@ -1067,7 +1163,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     const id = (await api.startThread(selected)).threadId;
     if (!currentRequest()) return null;
     threadRef.current = id;
-    readingStates.current.set(conversationKey(workspace?.path ?? "", id), { draft: "", scrollTop: 0, followTail: true });
+    readingStates.current.set(conversationKey(workspace?.path ?? "", id), blankReadingState());
     readingStates.current.delete(conversationKey(workspace?.path ?? "", null));
     setThreadId(id);
     const version = resourceVersion.current;
@@ -1128,7 +1224,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       setThemePickerOpen(true);
       return;
     }
-    if (session.busy || session.approvalCount > 0) {
+    if (chatInput.working || chatInput.approvals > 0 || compacting) {
       setInputNotice("현재 실행이 끝난 뒤 명령을 실행해 주세요.");
       return;
     }
@@ -1241,7 +1337,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         id = (await api.startThread(selected)).threadId;
         if (!currentRequest()) return;
         threadRef.current = id;
-        readingStates.current.set(conversationKey(workspace?.path ?? "", id), { draft: "", scrollTop: 0, followTail: true });
+        readingStates.current.set(conversationKey(workspace?.path ?? "", id), blankReadingState());
         readingStates.current.delete(conversationKey(workspace?.path ?? "", null));
         setThreadId(id);
         const version = resourceVersion.current;
@@ -1338,7 +1434,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       chatEntry.click();
       await afterTwoFrames();
       const developmentPolicy = ready.developmentPolicyAvailable ? await api.developmentPolicy() : null;
-      if (ready.developmentPolicyAvailable && (!developmentPolicy || developmentPolicy.id !== "www-dev-review" || developmentPolicy.primaryModel !== "opus" || !/^[a-f0-9]{64}$/.test(developmentPolicy.hash))) throw new Error("Probe did not receive the bundled development policy");
+      if (ready.developmentPolicyAvailable && (!developmentPolicy || developmentPolicy.id !== "www-dev-review" || developmentPolicy.primaryModel !== "gpt-6.1-terra" || developmentPolicy.fallbackModel !== null || !/^[a-f0-9]{64}$/.test(developmentPolicy.hash))) throw new Error("Probe did not receive the bundled development policy");
       if (ready.expectDevelopmentComplete && !ready.developmentWorkId) throw new Error("Probe completion verification requires a development work UUID");
       const developmentStatus = ready.developmentWorkId ? await api.developmentStatus(ready.developmentWorkId) : null;
       let developmentCompletion: {
@@ -1578,18 +1674,35 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   }, []);
 
   const visibleTurnId = chatInput.turnId ?? projection.turnId;
+  const subagentIssue = visibleTurnId !== null && agentOverview.current?.turnId === visibleTurnId ? agentOverview.subagentResultIssue : null;
   const activeBlocks = useMemo(() => projection.blocks.filter((block) => {
     if (block.kind === "user") return block.turnId === visibleTurnId || block.state !== "accepted";
     return block.turnId === visibleTurnId;
   }), [projection.blocks, visibleTurnId]);
+  const testCommands = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command").filter(({ testObservation }) => testObservation && (testObservation.cases.length > 0 || testObservation.omitted > 0));
+  const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
+  for (const { testObservation } of testCommands) {
+    if (!testObservation) continue;
+    for (const { status } of testObservation.cases) testCounts[status] += 1;
+    testCounts.omitted += testObservation.omitted;
+  }
+  const testSummary = testCommands.length > 0 ? [
+    `테스트 결과 통과 ${testCounts.passed}개`,
+    `실패 ${testCounts.failed}개`,
+    testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
+    testCounts.todo > 0 ? `TODO ${testCounts.todo}개` : "",
+    testCounts.omitted > 0 ? `표시 한도 초과 ${testCounts.omitted}개` : ""
+  ].filter(Boolean).join(" · ") : undefined;
   const answerId = useId();
   const finalAnswer = visibleTurnId === null ? undefined : activeBlocks.filter((block) => block.kind === "answer" && !block.streaming && block.text.trim()).at(-1);
   const answerTarget = finalAnswer ? answerId : null;
+  const visibleTurnEvents = currentTurnEvents(events, visibleTurnId);
+  const mcpToolFailures = visibleTurnId === null ? 0 : countFailedMcpCalls(visibleTurnEvents);
   const observedResults = executionResultCounts(activeBlocks);
   const compactFlow = chatInput.turn === "completed" && answerTarget !== null
     && chatInput.transport !== "disconnected" && chatInput.transport !== "closed" && chatInput.transport !== "error"
     && chatInput.interrupt === "idle" && chatInput.approvals === 0
-    && !hasUnresolvedApproval(activeBlocks)
+    && !hasUnresolvedApproval(activeBlocks) && !subagentIssue && mcpToolFailures === 0
     && observedResults.failed === 0 && observedResults.declined === 0 && observedResults.unresolved === 0;
   const resultAnchors = useMemo(() => {
     const turns = new Map<string, { blocks: Block[]; turn: TurnState; answer?: Block }>();
@@ -1650,15 +1763,34 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         const counts = executionResultCounts(result.blocks);
         const compact = current ? compactFlow : result.turn === "completed" && Boolean(result.answer) && !hasUnresolvedApproval(result.blocks)
           && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0;
-        return <ResultSummary blocks={result.blocks} turn={result.turn} compact={compact} current={current}/>;
+        return <ResultSummary blocks={result.blocks} turn={result.turn} compact={compact} current={current}
+          authenticationFailed={current && projection.authenticationFailed} testSummary={current ? testSummary : undefined}
+          subagentIssue={current ? subagentIssue : undefined} mcpToolFailures={current ? mcpToolFailures : undefined}/>;
       })()}
     </div>;
     });
-  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors]);
+  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors, projection.authenticationFailed, testSummary, subagentIssue, mcpToolFailures]);
   const approvals    = activeBlocks.filter((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open) ;
   const commands     = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command"                ) ;
   const files        = activeBlocks.filter((block): block is Extract<Block, { kind: "files" }> => block.kind === "files"                    ) ;
   const explanations = activeBlocks.filter((block): block is Extract<Block, { kind: "explanation" }> => block.kind === "explanation"        ) ;
+
+  const openTestOutput = (id: string) => {
+    setView("chat");
+    const cardSelector = `[data-command-id="${CSS.escape(id)}"]`;
+    requestAnimationFrame(() => {
+      const card = transcriptRef.current?.querySelector<HTMLElement>(cardSelector);
+      const process = card?.closest("details");
+      if (process instanceof HTMLDetailsElement) process.open = true;
+      card?.querySelector<HTMLButtonElement>('.command-heading[aria-expanded="false"]')?.click();
+      requestAnimationFrame(() => {
+        const output = card?.querySelector<HTMLElement>('[data-testid="command-preview"]');
+        output?.scrollIntoView({ block: "nearest" });
+        output?.focus({ preventScroll: true });
+      });
+    });
+  };
+  const testResults = <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>;
 
   const verificationCommands = commands.filter((block) => isVerificationCommand(block.command)       ) ;
 
@@ -1667,14 +1799,14 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     ? `${configuredPolicy.sandbox} · ${configuredPolicy.approvalPolicy}`
     : "기본 정책: Bypass · danger-full-access · never";
 
-  const liveTurnEvents = currentTurnEvents(events, visibleTurnId).filter((event) => !event.historical && Number.isFinite(Date.parse(event.at)));
+  const liveTurnEvents = visibleTurnEvents.filter((event) => !event.historical && Number.isFinite(Date.parse(event.at)));
   const startedEvent = liveTurnEvents.find((event) => event.method === 'turn/started');
   const hasPendingApproval = chatInput.approvals > 0 || approvals.length > 0;
   const statusTone = hasPendingApproval ? "blocked" : chatInput.turn === "failed" || chatInput.transport === "error" ? "failed" : chatInput.working ? "working" : "idle";
   const statusText = hasPendingApproval ? "사용자 결정 대기" : turnLabel(chatInput.turn);
-  const verificationText = verificationCommands.length
+  const verificationText = testSummary ?? (verificationCommands.length
     ? `실제 검사 ${verificationCommands.length}개 · 성공 ${verificationCommands.filter((block) => block.status === "completed").length} · 실패 ${verificationCommands.filter((block) => block.status === "failed").length} · 미확인 ${verificationCommands.filter((block) => block.status === "unknown" || block.running).length}`
-    : "검사로 식별할 실행 근거 없음 · 미검증";
+    : "검사로 식별할 실행 근거 없음 · 미검증");
 
   const wwwProject = dashboard?.projects.find(entry => entry.project.kind === "www")?.project;
   const wwwSelected = Boolean(wwwProject && wwwProject.path === workspace?.path);
@@ -1713,16 +1845,20 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       {projectError && <p role="alert">{projectError}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
     </aside>}
-    <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button><button className="icon" aria-label="프로젝트 폴더 선택" onClick={choose} disabled={selectionBlocked || !workspace}><LineIcon kind="folder"/></button></div>{!projectListOpen && sessionSwitcher}<div><div className="srow active"><span className="avatar">W</span><span className="name">{workspace?.name ?? "선택 중"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && <span className="nav-hint">실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations(); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations(listCursor); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span></div></aside>
+    <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button><button className="icon" aria-label="프로젝트 폴더 선택" onClick={choose} disabled={selectionBlocked || !workspace}><LineIcon kind="folder"/></button></div>{!projectListOpen && sessionSwitcher}<div><div className="srow active"><span className="avatar">W</span><span className="name">{workspace?.name ?? "선택 중"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && <span className="nav-hint">실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations("reset"); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations("more"); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span></div></aside>
+    {view === "start" && <main className="workbench-start" aria-label="대화 시작" data-testid="workbench-start">
+      <header><span>Codex Native</span><h1>새 대화</h1></header>
+      <p>왼쪽에서 작업할 프로젝트를 선택하세요.</p>
+    </main>}
     <section className="dashboard-shell" hidden={view !== "home" && view !== "dashboard"} data-testid={view === "home" ? "view-page" : "target-dashboard"}><DashboardView key={`${workspace?.workspaceKey}:${workspace?.selectionEpoch}`} snapshot={dashboard} loading={dashboardLoading} error={dashboardError || null} projectKey={view === "dashboard" ? targetKey ?? dashboard?.projects.find(item => item.project.path === workspace?.path)?.project.key ?? workspace?.workspaceKey : undefined} onRefresh={() => { void refreshDashboard(); }} onLoadWork={loadDashboardWork}/>{view === "dashboard" && targetKey !== "www" && <p className="dashboard-scope-note">생태계는 현재 WWW 빌드의 구조를 표시합니다. 선택 프로젝트의 자동 분석은 제공하지 않습니다.</p>}</section>
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs}/>}
-      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span></div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} onScroll={(event) => { if (view !== "chat") return; const element = event.currentTarget; transcriptScrollTop.current = element.scrollTop; followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48; readingStates.current.set(currentKey, { draft: promptRef.current, image: imageRef.current, scrollTop: element.scrollTop, followTail: followTail.current }); if (followTail.current) setNewContent(false); }}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div><WorkFlow turn="starting" blocks={[]} events={[]} transport={chatInput.transport} interrupt={chatInput.interrupt} /></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current/>}</ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={() => { followTail.current = true; transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" }); setNewContent(false); }}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
-    <ResourceActivitySidebar events={events} resources={resources} threadId={threadId} workspacePath={workspace?.path} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat" || !monitorVisible} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
+      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span></div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} onScroll={(event) => { if (view !== "chat") return; const element = event.currentTarget; transcriptScrollTop.current = element.scrollTop; followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48; readingStates.current.set(currentKey, { draft: promptRef.current, image: imageRef.current, scrollTop: element.scrollTop, followTail: followTail.current, newContent: newContentRef.current }); if (followTail.current) setNewContent(false); }}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div><WorkFlow turn="starting" blocks={[]} events={[]} transport={chatInput.transport} interrupt={chatInput.interrupt} /></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current authenticationFailed={projection.authenticationFailed} testSummary={testSummary} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={() => { followTail.current = true; transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" }); setNewContent(false); }}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
+    <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} testResults={testResults} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat"} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
       <header className="monitoring-identity"><h1>세션 모니터링</h1><p>{workspace?.name ?? '프로젝트 준비 중'} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? '새 대화 · 아직 생성하지 않음'}</code></p><p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p><button className="secondary" data-testid="monitoring-return-chat" onClick={() => { setView('chat'); requestAnimationFrame(() => promptInput.current?.focus()); }}>대화로 돌아가기{approvals.length ? ` · 승인 ${approvals.length}건 처리` : ''}</button></header>
-      <ResourceActivitySidebar events={events} resources={resources} threadId={threadId} workspacePath={workspace?.path} sending={sending} hidden={!active || view !== 'monitoring'} testId="monitoring-overview" onOpenMonitor={() => setPanel('activity')}/>
-    <NativeActivityView key={workspace?.workspaceKey ?? "initial"} activityState={activityState} events={events} threadId={threadId} workspacePath={workspace?.path} hidden={!active || view !== "monitoring" || panel !== "activity"} onClose={() => { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); }} onShowOverview={() => setPanel("overview")} onShowEvents={() => setPanel("events")}/>
+      <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} testResults={testResults} sending={sending} hidden={!active || view !== 'monitoring'} testId="monitoring-overview" onOpenMonitor={() => setPanel('activity')}/>
+    <NativeActivityView key={workspace?.workspaceKey ?? "initial"} activityState={activityState} events={events} threadId={threadId} session={sameSession ? session : undefined} workspacePath={workspace?.path} hidden={!active || view !== "monitoring" || panel !== "activity"} onClose={() => { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); }} onShowOverview={() => setPanel("overview")} onShowEvents={() => setPanel("events")}/>
     <aside className="panel" data-chat-theme={theme} onKeyDown={(event) => { if (event.key === "Escape") { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); } }} hidden={!detailMonitorVisible}><div className="phead"><span className="logo"/><span className="title">Codex</span><span className="pill">{threadId ?? "새 스레드"}</span></div><div className="ptabs"><button aria-label="상세 모니터 닫기" onClick={() => { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); }}>닫기</button><button className="ptab" onClick={() => setPanel("activity")}>흐름</button><button className={`ptab ${panel === "overview" ? "active" : ""}`} onClick={() => setPanel("overview")}>개요</button><button className={`ptab ${panel === "events" ? "active" : ""}`} onClick={() => setPanel("events")}>이벤트</button><span className="aside">{events.length}{projection.historyTruncated ? "+" : ""}</span></div><div className="pbody">{!detailMonitorVisible ? null : panel === "overview" ? <><div className={`headline t-${statusTone}`}><span className="glyph">{approvals.length ? "!" : projection.working ? "·" : projection.turn === "failed" ? "×" : "○"}</span><div><div className="h">{statusText}</div><div className="sub">연결 {chatInput.transport} · 중단 {chatInput.interrupt === "accepted" ? "접수됨 · 최종 결과 대기" : chatInput.interrupt} · 턴 {chatInput.turn}</div></div></div><div className="counts"><div className="count"><div className="n">{commands.length}</div><div className="l">현재 명령</div></div><div className="count blocked"><div className="n">{approvals.length}</div><div className="l">현재 요청</div></div><div className="count"><div className="n">{files.length}</div><div className="l">현재 변경</div></div></div><div className="ledger"><div className="entry"><span className="prov">공개 설명</span><span>{explanations.length ? explanations.map((block) => block.text).filter(Boolean).join(" · ") : "Native 공개 설명 미제공"}</span></div><div className="entry"><span className="prov">관측 결과</span><span>현재 턴 명령 {commands.length} · 파일 변경 {files.length} · 실패 {observedResults.failed} · 거절 {observedResults.declined} · 미확인 {observedResults.unresolved}</span></div><div className="entry"><span className="prov">실제 검증</span><span>{verificationText}</span></div><div className="entry"><span className="prov">미해결</span><span>{approvals.length ? `승인 ${approvals.length}건 대기` : observedResults.failed ? `실패 실행 ${observedResults.failed}건` : observedResults.declined ? `거절된 실행 ${observedResults.declined}건` : observedResults.unresolved ? `결과 미확인 실행 ${observedResults.unresolved}건` : chatInput.transport !== "connected" ? `연결 ${chatInput.transport}` : "현재 턴에서 관측된 차단 없음"}</span></div></div></> : <div className="ledger">{projection.historyTruncated && <div className="history-warning">이벤트 앞부분이 없어 완전한 기록이 아닙니다.</div>}{events.map((event) => <div className="entry" key={`${event.processEpoch}:${event.connectionGeneration}:${event.seq}`}><span className="seq">{event.seq}</span><span className="prov">{event.kind}</span><span>{event.method}</span></div>)}</div>}</div><div className="pfooter"><span className="src">로컬 Codex CLI · Native 출력은 신뢰하지 않는 데이터 · 승인 UI는 OS sandbox 보장이 아님</span></div></aside>
     </section>
     <EcosystemView hidden={!active || view !== "ecosystem"} namespace={sessionId} onNavigationChange={setMapNavigationOpen}/>
@@ -1738,7 +1874,7 @@ function SessionShell() {
     let disposed = false;
     void window.www.chatTheme().then(
       value => { if (!disposed) setTheme(value); },
-      () => { if (!disposed) setTheme("terminal-basic"); },
+      () => { if (!disposed) setTheme(DEFAULT_CHAT_THEME); },
     );
     return () => { disposed = true; };
   }, []);
@@ -1779,6 +1915,7 @@ function SessionShell() {
     if (sessions.length <= 1) return { allowed: false, reason: "마지막 대화 탭은 유지합니다." };
     const session = sessions.find(item => item.id === id);
     if (!session) return { allowed: false, reason: "이미 닫힌 탭입니다." };
+    if ((session.activeSubagentCount ?? 0) > 0) return { allowed: false, reason: ACTIVE_SUBAGENT_CLOSE_REASON };
     if (session.busy || session.approvalCount > 0) return { allowed: false, reason: "실행·승인 처리가 끝난 뒤 닫아 주세요." };
     return closeStates.get(id) ?? { allowed: false, reason: "대화 상태를 확인하고 있습니다." };
   };
@@ -1826,12 +1963,12 @@ function SessionShell() {
     onClose: (id) => { void close(id); },
     canClose,
   };
-  return <div className="session-shell" data-chat-theme={theme ?? "terminal-basic"}>
+  return <div className="session-shell" data-chat-theme={theme ?? DEFAULT_CHAT_THEME}>
     <div className="session-surfaces">{sessions.length === 0 && <p role="status">{error || "대화 탭을 준비하고 있습니다."}</p>}
       {sessions.map(session => <section key={session.id} id={`session-panel-${session.id}`} role="tabpanel" aria-label={session.title}
-        data-session-id={session.id} data-chat-theme={theme ?? "terminal-basic"} className="session-surface" hidden={session.id !== activeId}>
+        data-session-id={session.id} data-chat-theme={theme ?? DEFAULT_CHAT_THEME} className="session-surface" hidden={session.id !== activeId}>
         <SessionApiProvider id={session.id}>
-          <App session={session} theme={theme ?? "terminal-basic"} themeReady={theme !== null} onThemeChange={saveTheme} active={session.id === activeId} initial={session.id === defaultId.current}
+          <App session={session} theme={theme ?? DEFAULT_CHAT_THEME} themeReady={theme !== null} onThemeChange={saveTheme} active={session.id === activeId} initial={session.id === defaultId.current}
             onCloseState={onCloseState} sessionTabs={session.id === activeId ? tabControls : undefined}/>
         </SessionApiProvider>
       </section>)}

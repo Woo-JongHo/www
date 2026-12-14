@@ -19,6 +19,11 @@ const unknown = (reason: string): DashboardApplicability => ({ status: "unassess
 const executableHashes = new Map<string, { identity: string; digest: string }>();
 interface DashboardObservations extends EvidenceObservations { missingArtifacts: Set<string> }
 
+/** Windows PATH의 bare host 명령은 확장자 없는 기록과 실제 `.exe`를 함께 대조한다. */
+export function dashboardExecutableCandidates(name: string, platform = process.platform): string[] {
+  return platform === "win32" && !path.extname(name) ? [name, `${name}.exe`] : [name];
+}
+
 /** 원장의 임의 절대 경로 대신 호스트가 설치한 알려진 실행 파일만 확인한다. 프로젝트 파일을 실행하지 않는다. */
 async function hostEnvironment(command: string, root: string, budget: { bytes: number }): Promise<ExecutionEnvironment> {
   const name = path.basename(command);
@@ -33,10 +38,13 @@ async function hostEnvironment(command: string, root: string, budget: { bytes: n
   }
   let target: string | undefined;
   for (const dir of dirs.slice(0, 128)) {
-    const candidate = path.join(dir, name);
-    const canonical = await fs.realpath(candidate).catch(() => null);
-    if (!canonical || canonical === root || canonical.startsWith(root + path.sep)) continue;
-    if (command === name || command === canonical) { target = canonical; break; }
+    for (const candidateName of dashboardExecutableCandidates(name)) {
+      const candidate = path.join(dir, candidateName);
+      const canonical = await fs.realpath(candidate).catch(() => null);
+      if (!canonical || canonical === root || canonical.startsWith(root + path.sep)) continue;
+      if (command === name || command === canonical) { target = canonical; break; }
+    }
+    if (target) break;
   }
   if (!target) throw Error("unsupported_executable");
   await fs.access(target, constants.X_OK);
@@ -134,6 +142,7 @@ const reasonText: Record<string, string> = {
   monitor_observation_mismatch: "AC-11 검증 명령·화면 관찰값·의존성 등록 불일치",
   verification_failed: "검증 실패 또는 실행 중 입력 변경", criteria_changed: "수용 기준 변경", source_changed: "소스 변경",
   scope_changed: "검증 범위 변경", environment_changed: "실행 환경 변경", artifacts_changed: "검증 원문 변경",
+  declared_environment_unavailable: "선언 환경은 화면 읽기 범위 밖",
   environment_unavailable: "실행 파일 확인 범위 밖", source_unavailable: "소스 읽기 한도 또는 접근 제한",
   artifacts_unavailable: "검증 원문 누락 또는 읽기 제한", environment_observation_unavailable: "별도 환경 관찰 필요",
   invalid_attempt: "검증 시도 형식 오류", untrusted_executor: "실제 프로세스 증거 없음", invalid_coverage: "기준 범위 오류",

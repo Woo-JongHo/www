@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "9cb807b7192dbc379636960f3dba3e0ff711bc9d192b9e741e7112240b711d0a",
+  "digest"       : "e3c64b6971cf3c74a9958d2638382ef5dba74c4f098e42aef6421d176e45a2d1",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · build",
       "line"       : 1,
-      "lines"      : 56,
-      "digest"     : "32307952947e79f5b187c53844f1c19f12b844d06164e8d684a1583296b8603c",
+      "lines"      : 84,
+      "digest"     : "045ef805a800e99c15ba0c31e92b2a9587f6b4474bb5ab7994a82112be11ab12",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -59,8 +59,8 @@
       "layer"      : "tooling",
       "role"       : "구조 ID·요구 선언과 허용 의존 계약 검사",
       "line"       : 1,
-      "lines"      : 355,
-      "digest"     : "3f6a433957b949dab12fa1a7ea3b251703f26b645ec36d3e872184da14bd8a0f",
+      "lines"      : 356,
+      "digest"     : "37e68d1f3261a6a66501639167c8a651059797240aebc244e5b41287b876ab3a",
       "structureId": "arch.tooling.structure-contract"
     },
     {
@@ -103,8 +103,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · workflow",
       "line"       : 1,
-      "lines"      : 513,
-      "digest"     : "f98b79db3c77b9b735994f505dfada0839f1b36f88f8e26f15ab2402e398f86f",
+      "lines"      : 520,
+      "digest"     : "f5d27811b6574cc6d9a163082f063f54da7f7988d6a247826246a6ceace6e986",
       "structureId": "arch.development.authoring"
     },
     {
@@ -125,8 +125,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · gjc",
       "line"       : 1,
-      "lines"      : 180,
-      "digest"     : "fdaa814280f8eb72a4a25cd1f9e657fb811772574bc76ed6c188400f83ce7290",
+      "lines"      : 185,
+      "digest"     : "8dca7e1725b3064f17c1fa5c069d1a87b83be4a1c10baef043b8dda6d1fe2ec1",
       "structureId": "arch.development.providers.gjc"
     },
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 751,
-      "digest"     : "b5c58d1f71857de9e3d98a5c67cb0823d56f4172b01696227a51f112bd0510a4",
+      "lines"      : 933,
+      "digest"     : "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -224,8 +224,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · issue-loop",
       "line"       : 1,
-      "lines"      : 338,
-      "digest"     : "05a640c596427203afc59bd70c0c8b295d9ee21c7b27ae12a727cd0ec3f39124",
+      "lines"      : 334,
+      "digest"     : "349429db114c93e05ae777237b580216198427e6be0c5d542ca51d7413f75a2a",
       "structureId": "arch.development.authoring"
     },
     {
@@ -334,8 +334,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · review-app-server",
       "line"       : 1,
-      "lines"      : 272,
-      "digest"     : "c1f7415708105ec0ee2c74604789b7b72ee2ada041b0f1ced38fc25ac867a702",
+      "lines"      : 291,
+      "digest"     : "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
       "structureId": "arch.development.review"
     },
     {
@@ -345,8 +345,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · review",
       "line"       : 1,
-      "lines"      : 812,
-      "digest"     : "e0f68775fd6ae143aac03bf642747f671b0dee4707f1b5602981f35ecada79b3",
+      "lines"      : 831,
+      "digest"     : "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d",
       "structureId": "arch.development.review"
     },
     {
@@ -367,8 +367,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · run",
       "line"       : 1,
-      "lines"      : 915,
-      "digest"     : "3cc7b1409fdfe91333597ffd16bfc89af97cb8d445c5d37076fc2dc1430c9838",
+      "lines"      : 924,
+      "digest"     : "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750",
       "structureId": "arch.development.execution"
     },
     {
@@ -378,8 +378,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · schema",
       "line"       : 1,
-      "lines"      : 275,
-      "digest"     : "316b20cf220ff43a14e3bd6d8df4e70a3eb55350872b3a8310104a0fcb1d1d44",
+      "lines"      : 289,
+      "digest"     : "18de2c5330754192b2502d11e655f53f9c2a8e535d491c5601f439497a04826c",
       "structureId": "arch.development.records.validation"
     },
     {
@@ -411,8 +411,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · types",
       "line"       : 1,
-      "lines"      : 251,
-      "digest"     : "db7fd13cd6cbf4b80454de6c41ac726943bce4494b2b5ff7a0a2539a740754ad",
+      "lines"      : 254,
+      "digest"     : "459ee3dead1afec0afd44c2fe5477bc9db45c9825e44a8e64be4581c3b954ae9",
       "structureId": "arch.development.records.protocol"
     },
     {
@@ -433,8 +433,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 848,
-      "digest"     : "90cf69218db68ab98126e0cb2708bf707e14a6a0d213f93aec3505395bf9b00c",
+      "lines"      : 892,
+      "digest"     : "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b",
       "structureId": "arch.development.records.state"
     },
     {
@@ -444,8 +444,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · activity-ledger",
       "line"       : 1,
-      "lines"      : 590,
-      "digest"     : "a65c6f46efa51ec6d7eef6342184c4eb3f4a74ffcf5c019230e0a11b2a34c24a",
+      "lines"      : 600,
+      "digest"     : "c524f1b9710dbb00a4a53717f539d18176f981a939d8a8fd8aa654d6e3b2e9e8",
       "structureId": "arch.native.resources"
     },
     {
@@ -455,8 +455,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · activity-sidebar",
       "line"       : 1,
-      "lines"      : 764,
-      "digest"     : "55234451ee112be29d6057ac653fbf85d02cc23e32dcedaee72aa6ef7c902cae",
+      "lines"      : 771,
+      "digest"     : "98101e7e34bc94284d32e27a6fe542ba4e653c6300d107543e71c029632aa81d",
       "structureId": "arch.chat.activity.catalog"
     },
     {
@@ -466,8 +466,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
-      "lines"      : 103,
-      "digest"     : "36e12bfeeeb4b24c36486b15c82fdf4c5749cd2a1c217ed376b521f99baea03a",
+      "lines"      : 123,
+      "digest"     : "671ffbbf1d7f2376eae749917339d8dc6e6322a340c36705f50dae9e8a7349b8",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -477,8 +477,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 420,
-      "digest"     : "29e99815736bb8c8153f80b76fec79349e12dbb21d8db0b74a8c69b7a5ae94ae",
+      "lines"      : 637,
+      "digest"     : "3f6b81c4b6a39f5e4d85786e32c337ef8b5296dcc5653559e208c051c2765cdc",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -543,8 +543,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-row-state",
       "line"       : 1,
-      "lines"      : 30,
-      "digest"     : "e23639d7ebfcb43464d080d9b6b555d0206940f575856b93edc70bcf9c43fc99",
+      "lines"      : 70,
+      "digest"     : "a2eddc0607784a3a094bbb6e6dda85ca29c863d8ec1eee99c23ff1a94f252cb3",
       "structureId": "arch.chat.messages.reading"
     },
     {
@@ -554,8 +554,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · chat-state",
       "line"       : 1,
-      "lines"      : 241,
-      "digest"     : "2d7dc81ece418564b43e3a712b5bd76372cfa41a1383431ae2044df12c1358ae",
+      "lines"      : 256,
+      "digest"     : "13d0cefbc27cdd96ad8596e2c53a26cbf23aa2b183a06ebe910101cf25d51aec",
       "structureId": "arch.chat.sessions.reading"
     },
     {
@@ -566,7 +566,7 @@
       "role"       : "앱 모듈 · chat-status",
       "line"       : 1,
       "lines"      : 49,
-      "digest"     : "2f19627931c883d34609bb2f2d9cc80a71770302572877ad21d562a07e5f7d99",
+      "digest"     : "a70030f6f9da2e9c644c20bdee181d2e11585de40251258196f69002268170a1",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -576,8 +576,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 91,
-      "digest"     : "95a8c6b7ef44f623d2b7ce0fcbca327229303cafb640a463292a254c7801a047",
+      "lines"      : 201,
+      "digest"     : "624202da26ca9f2cdd49adfaa9604f032a75d483748ab0d0a019ee53f4896751",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -598,8 +598,8 @@
       "layer"      : "host",
       "role"       : "Native 대화 목록·이력 복원",
       "line"       : 1,
-      "lines"      : 232,
-      "digest"     : "436b5251fdb12c88d58714cb23c8def832a91769398a49b4f0b781953d0ca5ec",
+      "lines"      : 345,
+      "digest"     : "eb1fd18c685ba5f4bd765d24b4a645279b7b124c9cffc01c2ec0ec419129eada",
       "structureId": "arch.chat.sessions.restore"
     },
     {
@@ -609,8 +609,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard-evidence",
       "line"       : 1,
-      "lines"      : 178,
-      "digest"     : "c517eeb16bef0c5939cff53d5c7469d7e3a15be1f153a531b1bc705bddd77960",
+      "lines"      : 187,
+      "digest"     : "a53e674013997d136ea6f891ab2c8998647de0f25f8d2fee1f6dff8bbd5f4a0e",
       "structureId": "arch.native.projects"
     },
     {
@@ -642,8 +642,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 420,
-      "digest"     : "f101514a705c2af146428796c713704fc657f93ca7693ddc04cd60e7cf77f9ee",
+      "lines"      : 434,
+      "digest"     : "97dcad0b4756e7c1dd13317ec628fa2c7ec62d4627c39b7ded47f0e49e17303c",
       "structureId": "arch.native.projects"
     },
     {
@@ -654,7 +654,7 @@
       "role"       : "개발 상태와 완료 서비스",
       "line"       : 1,
       "lines"      : 69,
-      "digest"     : "d9731caa1a124db90aad4f2a4b13fc7a4f92cd4a8c1b3a5ee782fc4308aeea1a",
+      "digest"     : "e12fc669cc65de606521b67f95919e2141f1e3ecd0272c1b2ec0079bc4af117a",
       "structureId": "arch.development.service"
     },
     {
@@ -676,7 +676,7 @@
       "role"       : "수동 생태계 안내와 후속 방향",
       "line"       : 1,
       "lines"      : 153,
-      "digest"     : "85a1b9705997a10722bf66dec087b0a726110b166b606fb7234a0c7499f02dfd",
+      "digest"     : "ddef90658cc3cfbcc840f0207acd02bf976f3b3b052a7637f761b257a1aabb44",
       "structureId": "arch.blueprint.ecosystem"
     },
     {
@@ -697,8 +697,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 342,
-      "digest"     : "7abd712378db478d0fa2c01258f9686e28bf3fdb10e77f55cb13ddad2c00ffaa",
+      "lines"      : 387,
+      "digest"     : "07ff96e357e61de0ef72d4e360ce0880873efd257fbf5db1eba7fd2efc337f5d",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -708,8 +708,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 335,
-      "digest"     : "a6e8129684dc6c08d9e64eaa8d5f6e50299e1cc3433ba8ab22310bcdb0a7ef05",
+      "lines"      : 350,
+      "digest"     : "e02cc131f6e92d34ceb04ad249f5b2c1319d3d9d2bcf4e5f7647a7c06b101398",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -719,8 +719,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
-      "lines"      : 800,
-      "digest"     : "d5bbf6fc75d497aa5f6398ab65daa490542a0a38f47125e42690501a416968d3",
+      "lines"      : 821,
+      "digest"     : "ae4b52c9339468b4f4095b3f39e80b4ac27622947851699588313a698c5c56e1",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -730,8 +730,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 129,
-      "digest"     : "603dde59a03ad1b6d9d36bbdfd5f3f6c5043fa2b1c8913f7828396a136d8ee95",
+      "lines"      : 140,
+      "digest"     : "b0a6120626051a1c4a56fdf0113cd37bf17048e4cb3667c3c11e5d8f0867f67f",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -741,8 +741,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-command",
       "line"       : 1,
-      "lines"      : 18,
-      "digest"     : "bb15e1d93e3f7b2795357ed4278d3cabb9a889d956ac731e8fd533e496b4e05e",
+      "lines"      : 27,
+      "digest"     : "1d02d508f6413158254a5a31d176a2494503ed23775b45ba15c12285cdb89429",
       "structureId": "arch.native.launch"
     },
     {
@@ -752,8 +752,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-lifecycle",
       "line"       : 1,
-      "lines"      : 204,
-      "digest"     : "af925701b9b87691431b44b1e0ee7e6fa8984a2c6841c6f4daa310415694f1c5",
+      "lines"      : 315,
+      "digest"     : "ef94403d224327c06548455a4d4046698406cc706ecfd535daaeeea562a7d351",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -785,8 +785,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1389,
-      "digest"     : "e2083c9f721257af4b82bdccef55c0cb85e8855376b58d99bc80c9dfe893fe3a",
+      "lines"      : 1771,
+      "digest"     : "3d9c134f01b876948e90fb8fcff0593e7fcd923abffac8867ffd64c1202f936b",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -829,8 +829,8 @@
       "layer"      : "model",
       "role"       : "공개 사건을 읽을 수 있는 블록으로 투영",
       "line"       : 1,
-      "lines"      : 773,
-      "digest"     : "fe603db422d80aa2071dbff35d50784fc41d154f36017abe4a46274412ae3149",
+      "lines"      : 886,
+      "digest"     : "2bbea0820a587dac8d3895ab29ab70ba7793aed42b6ee5a6baee0cb73ce0ea92",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1843,
-      "digest"     : "9532e56b0607d248f5a33e9bcf26d679f66916c2843d774d791f0d9765b5f55c",
+      "lines"      : 1980,
+      "digest"     : "a45336e3fe81254eed381244fae5ae49915bd46eb559715e69342e8339580197",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "host",
       "role"       : "별도 읽기 전용 Native 보고서 판단",
       "line"       : 1,
-      "lines"      : 357,
-      "digest"     : "1c106dc1aee7a4fb171547f3ad9ff35293015ed811cb7bc51a89e1c64c4fccc0",
+      "lines"      : 358,
+      "digest"     : "ec0be2727af643ad2572e34207393320348c263910b18a680c425fa3a409d070",
       "structureId": "arch.reports.judgement"
     },
     {
@@ -950,8 +950,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · session-tabs",
       "line"       : 1,
-      "lines"      : 60,
-      "digest"     : "91f0d5ec755bf76bb254d99ef729ccfd3f997ea58b9cfd73669953ad4cb1f1fd",
+      "lines"      : 62,
+      "digest"     : "758216ab959bdf06664be3ff0e09b998738c430f03816cb2671e26a98fb84b00",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -961,9 +961,53 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 361,
-      "digest"     : "8c56ac611ac153a61279dfa17043892e0c6c010dffeec57de815ef83c696275f",
+      "lines"      : 398,
+      "digest"     : "e71a6230cf0460aa1ce662efe0972e4298ff599068f431cd9b67dc644cdf6b25",
       "structureId": "arch.native.protocol"
+    },
+    {
+      "id"         : "src/test-observation.ts",
+      "file"       : "src/test-observation.ts",
+      "title"      : "test-observation",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · test-observation",
+      "line"       : 1,
+      "lines"      : 159,
+      "digest"     : "ac93d6c3dcbba0b0ba2952393d630dd86a6aa179971aab5f7a8a5678c898de7d",
+      "structureId": "arch.chat.messages.projection"
+    },
+    {
+      "id"         : "src/work-panel-binding.ts",
+      "file"       : "src/work-panel-binding.ts",
+      "title"      : "work-panel-binding",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · work-panel-binding",
+      "line"       : 1,
+      "lines"      : 135,
+      "digest"     : "53857f46b6d3ec3330ad934fdee2e38bf163848f5e1bb9db76bc450aac7863e6",
+      "structureId": "arch.chat.work.panel"
+    },
+    {
+      "id"         : "src/work-panel-view.tsx",
+      "file"       : "src/work-panel-view.tsx",
+      "title"      : "work-panel-view",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · work-panel-view",
+      "line"       : 1,
+      "lines"      : 34,
+      "digest"     : "ed21cdcf78b630a38bdae75f0178cbd652a7d3d36a53d9546b72f07e7c381428",
+      "structureId": "arch.chat.work.panel"
+    },
+    {
+      "id"         : "src/work-panel.ts",
+      "file"       : "src/work-panel.ts",
+      "title"      : "work-panel",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · work-panel",
+      "line"       : 1,
+      "lines"      : 82,
+      "digest"     : "9b8951a4d7facfab4071a8b7fa85a56ffb494c1045881757916d31b53a8d9e93",
+      "structureId": "arch.chat.work.panel"
     },
     {
       "id"         : "src/workflow-statechart-view.tsx",
@@ -1001,7 +1045,7 @@
   ],
   "edges": [
     {
-      "id"       : "build.ts:197",
+      "id"       : "build.ts:214",
       "from"     : "build.ts",
       "to"       : "scripts/generate-architecture.ts",
       "mode"     : "runtime",
@@ -1009,7 +1053,7 @@
       "specifier": "./scripts/generate-architecture.ts",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import { writeArchitecture } from \"./scripts/generate-architecture.ts\";"
+      "statement": "import { architectureCanonicalTool, canonicalArchitectureJson, generateArchitecture, writeArchitecture } from \"./scripts/generate-architecture.ts\";"
     },
     {
       "id"       : "scripts/architecture-contract.ts:311",
@@ -1053,10 +1097,10 @@
       "specifier": "./workflow/work.ts",
       "line"     : 5,
       "endLine"  : 5,
-      "statement": "import { addVerificationCommand, continueWork, appendPending, readWork, recordArtifactReview } from \"./workflow/work.ts\";"
+      "statement": "import { addVerificationCommand, continueWork, appendPending, readWork, recordArtifactReview, setVerificationInputs } from \"./workflow/work.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:216",
+      "id"       : "scripts/workflow.ts:239",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -1067,7 +1111,7 @@
       "statement": "import { artifactContext, artifactStatus, developmentTools } from \"./workflow/artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:309",
+      "id"       : "scripts/workflow.ts:332",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/report-lifecycle.ts",
       "mode"     : "runtime",
@@ -1078,7 +1122,7 @@
       "statement": "import { runReportedStage } from \"./workflow/report-lifecycle.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:376",
+      "id"       : "scripts/workflow.ts:399",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/issue-loop.ts",
       "mode"     : "runtime",
@@ -1089,7 +1133,7 @@
       "statement": "import { runIssueLoop } from \"./workflow/issue-loop.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:433",
+      "id"       : "scripts/workflow.ts:456",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/reports.ts",
       "mode"     : "runtime",
@@ -1100,7 +1144,7 @@
       "statement": "import { inspectReportLocks, maintainWorkReports, recoverReportLock } from \"./workflow/reports.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:771",
+      "id"       : "scripts/workflow.ts:794",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/source-policy.ts",
       "mode"     : "runtime",
@@ -1111,7 +1155,7 @@
       "statement": "import { assertTypeScriptWrites, checkSourcePolicy } from \"./source-policy.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:851",
+      "id"       : "scripts/workflow.ts:874",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/run.ts",
       "mode"     : "runtime",
@@ -1122,7 +1166,7 @@
       "statement": "import { runWorkflow } from \"./workflow/run.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:900",
+      "id"       : "scripts/workflow.ts:923",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/preflight.ts",
       "mode"     : "runtime",
@@ -1133,7 +1177,7 @@
       "statement": "import { validateWritePaths } from \"./workflow/preflight.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:962",
+      "id"       : "scripts/workflow.ts:985",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/record.ts",
       "mode"     : "mixed",
@@ -1144,7 +1188,7 @@
       "statement": "import { appendEvent, CHAT_HARNESS_PHASES, isChatHarnessEventId, type ChatHarnessPhase } from \"./workflow/record.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1080",
+      "id"       : "scripts/workflow.ts:1103",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/route.ts",
       "mode"     : "runtime",
@@ -1155,7 +1199,7 @@
       "statement": "import { namedSkill } from \"./workflow/route.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1130",
+      "id"       : "scripts/workflow.ts:1153",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/adapters/gjc.ts",
       "mode"     : "type",
@@ -1672,7 +1716,7 @@
       "statement": "import { observeTimedChild } from \"./timing.ts\";"
     },
     {
-      "id"       : "scripts/workflow/review-app-server.ts:307",
+      "id"       : "scripts/workflow/review-app-server.ts:317",
       "from"     : "scripts/workflow/review-app-server.ts",
       "to"       : "scripts/workflow/adapters/windows-command.ts",
       "mode"     : "runtime",
@@ -1966,10 +2010,10 @@
       "specifier": "./review.ts",
       "line"     : 22,
       "endLine"  : 22,
-      "statement": "import { loadReviewPolicy, runReview } from \"./review.ts\";"
+      "statement": "import { loadReviewPolicy, reviewInputSelectionMatches, runReview } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1630",
+      "id"       : "scripts/workflow/run.ts:1659",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -1980,7 +2024,7 @@
       "statement": "import { artifactStatus, developmentTools } from \"./artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1698",
+      "id"       : "scripts/workflow/run.ts:1727",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -1991,7 +2035,7 @@
       "statement": "import type { Approval, WorkRecord, WorkLocation, WorkDecision } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1782",
+      "id"       : "scripts/workflow/run.ts:1811",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/work.ts",
       "mode"     : "type",
@@ -2002,7 +2046,7 @@
       "statement": "import type { WorkExecutionHost } from \"./work.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1834",
+      "id"       : "scripts/workflow/run.ts:1863",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/preflight.ts",
       "mode"     : "type",
@@ -2013,7 +2057,7 @@
       "statement": "import type { SessionBinding, CanonicalSkill, MutationResult } from \"./preflight.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1920",
+      "id"       : "scripts/workflow/run.ts:1949",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/route.ts",
       "mode"     : "type",
@@ -2024,7 +2068,7 @@
       "statement": "import type { RouteResult } from \"./route.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1967",
+      "id"       : "scripts/workflow/run.ts:1996",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/adapters/gjc.ts",
       "mode"     : "type",
@@ -2035,7 +2079,7 @@
       "statement": "import type { ProcessInvocation, ProcessOptions, ProcessResult } from \"./adapters/gjc.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2058",
+      "id"       : "scripts/workflow/run.ts:2087",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -2046,7 +2090,7 @@
       "statement": "import type { VerificationAttempt } from \"./evidence.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2116",
+      "id"       : "scripts/workflow/run.ts:2145",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "type",
@@ -2057,7 +2101,7 @@
       "statement": "import type { ReviewAuthority } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2168",
+      "id"       : "scripts/workflow/run.ts:2197",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "type",
@@ -2068,7 +2112,7 @@
       "statement": "import type { ReviewResult } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2217",
+      "id"       : "scripts/workflow/run.ts:2246",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/record.ts",
       "mode"     : "type",
@@ -2131,10 +2175,10 @@
       "specifier": "./evidence.ts",
       "line"     : 5,
       "endLine"  : 5,
-      "statement": "import type { CapturedSource, VerificationAttempt } from './evidence.ts';"
+      "statement": "import type { CapturedSource, VerificationAttempt, VerificationScope } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/types.ts:182",
+      "id"       : "scripts/workflow/types.ts:201",
       "from"     : "scripts/workflow/types.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
@@ -2145,7 +2189,7 @@
       "statement": "import type { DocumentationAssessment, DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/types.ts:270",
+      "id"       : "scripts/workflow/types.ts:289",
       "from"     : "scripts/workflow/types.ts",
       "to"       : "scripts/workflow/consistency.ts",
       "mode"     : "type",
@@ -2156,7 +2200,7 @@
       "statement": "import type { RepositoryCheckStatus } from './consistency.ts';"
     },
     {
-      "id"       : "scripts/workflow/types.ts:333",
+      "id"       : "scripts/workflow/types.ts:352",
       "from"     : "scripts/workflow/types.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "type",
@@ -2167,7 +2211,7 @@
       "statement": "import type { ArtifactReview } from './artifacts.ts';"
     },
     {
-      "id"       : "scripts/workflow/types.ts:387",
+      "id"       : "scripts/workflow/types.ts:406",
       "from"     : "scripts/workflow/types.ts",
       "to"       : "scripts/workflow/decomposition.ts",
       "mode"     : "type",
@@ -2263,10 +2307,10 @@
       "specifier": "./evidence.ts",
       "line"     : 14,
       "endLine"  : 14,
-      "statement": "import { captureSource, criteriaDigest, evaluateEvidence, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verify, verifyInSession, withVerificationReuse } from \"./evidence.ts\";"
+      "statement": "import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from \"./evidence.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:874",
+      "id"       : "scripts/workflow/work.ts:929",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "runtime",
@@ -2274,10 +2318,10 @@
       "specifier": "./review.ts",
       "line"     : 15,
       "endLine"  : 15,
-      "statement": "import { loadReviewPolicy, validateReview, durableJson } from \"./review.ts\";"
+      "statement": "import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:951",
+      "id"       : "scripts/workflow/work.ts:1030",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "runtime",
@@ -2288,7 +2332,7 @@
       "statement": "import { withWorkLock, inspectWorkLock, recoverWorkLock, retryWorkWriter, WorkLockBusyError } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1063",
+      "id"       : "scripts/workflow/work.ts:1142",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -2299,7 +2343,7 @@
       "statement": "import type { WorkExecutionHost } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1115",
+      "id"       : "scripts/workflow/work.ts:1194",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/consistency.ts",
       "mode"     : "runtime",
@@ -2310,7 +2354,7 @@
       "statement": "import { checkRepository, assessRepositoryCheck } from \"./consistency.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1190",
+      "id"       : "scripts/workflow/work.ts:1269",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "runtime",
@@ -2321,7 +2365,7 @@
       "statement": "import { createDocumentationReview, assessDocumentation } from \"./documentation.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1275",
+      "id"       : "scripts/workflow/work.ts:1354",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -2332,7 +2376,7 @@
       "statement": "import { createArtifactReview } from \"./artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1330",
+      "id"       : "scripts/workflow/work.ts:1409",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/completion-report.ts",
       "mode"     : "runtime",
@@ -2343,7 +2387,7 @@
       "statement": "import { assessCompletionReport } from \"./completion-report.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1395",
+      "id"       : "scripts/workflow/work.ts:1474",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/reports.ts",
       "mode"     : "mixed",
@@ -2354,7 +2398,7 @@
       "statement": "import { publishWorkReport, readWorkReport, type ReportNarrative } from \"./reports.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1483",
+      "id"       : "scripts/workflow/work.ts:1562",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/decomposition.ts",
       "mode"     : "runtime",
@@ -2365,7 +2409,7 @@
       "statement": "import { assessDecompositionCompletion, validateWorkDecomposition } from \"./decomposition.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1578",
+      "id"       : "scripts/workflow/work.ts:1657",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
@@ -2376,7 +2420,7 @@
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1654",
+      "id"       : "scripts/workflow/work.ts:1733",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -2387,7 +2431,7 @@
       "statement": "import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1912",
+      "id"       : "scripts/workflow/work.ts:1991",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -2398,7 +2442,7 @@
       "statement": "import type { VerificationAttempt, VerificationSession } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1991",
+      "id"       : "scripts/workflow/work.ts:2070",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
@@ -2409,7 +2453,7 @@
       "statement": "import type { DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2054",
+      "id"       : "scripts/workflow/work.ts:2133",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -2420,7 +2464,7 @@
       "statement": "export type { WorkRecord, WorkLocation, WorkAssessment, WorkOptions, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2161",
+      "id"       : "scripts/workflow/work.ts:2240",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -2475,36 +2519,36 @@
       "statement": "import type { ActivityStatus } from \"./native-activity\";"
     },
     {
-      "id"       : "src/agent-overview.ts:100",
+      "id"       : "src/agent-overview.ts:276",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 5,
-      "endLine"  : 5,
+      "line"     : 9,
+      "endLine"  : 9,
       "statement": "import { projectNativeActivity, type ActivityTurn, type PlanStep } from \"./native-activity\";"
     },
     {
-      "id"       : "src/agent-overview.ts:193",
+      "id"       : "src/agent-overview.ts:369",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/shared.ts",
-      "mode"     : "type",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 6,
-      "endLine"  : 6,
-      "statement": "import type { AppEvent } from \"./shared\";"
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import { mergeRetainedEvents, type AppEvent } from \"./shared\";"
     },
     {
-      "id"       : "src/agent-overview.ts:235",
+      "id"       : "src/agent-overview.ts:432",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./www-activity",
-      "line"     : 7,
-      "endLine"  : 7,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanSnapshot, type WwwDevelopmentStage, type WwwPlanSnapshot } from \"./www-activity\";"
     },
     {
@@ -2596,7 +2640,7 @@
       "statement": "import type { InterruptState, TransportState, TurnState } from './shared';"
     },
     {
-      "id"       : "src/command-card.tsx:160",
+      "id"       : "src/command-card.tsx:177",
       "from"     : "src/command-card.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "runtime",
@@ -2604,10 +2648,10 @@
       "specifier": "./chat-row-state",
       "line"     : 6,
       "endLine"  : 6,
-      "statement": "import { useChatRowToggle } from \"./chat-row-state\";"
+      "statement": "import { useChatRowToggle, useCommandCardToggle } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/command-card.tsx:213",
+      "id"       : "src/command-card.tsx:252",
       "from"     : "src/command-card.tsx",
       "to"       : "src/command-preview.ts",
       "mode"     : "mixed",
@@ -2618,7 +2662,7 @@
       "statement": "import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from \"./command-preview\";"
     },
     {
-      "id"       : "src/command-card.tsx:325",
+      "id"       : "src/command-card.tsx:364",
       "from"     : "src/command-card.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -2643,12 +2687,12 @@
       "id"       : "src/conversations.ts:195",
       "from"     : "src/conversations.ts",
       "to"       : "src/shared.ts",
-      "mode"     : "type",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import type { AppEvent, ConversationCatalog, ConversationSummary } from \"./shared\";"
+      "statement": "import { isNativeAuthenticationFailure, type AppEvent, type ConversationCatalog, type ConversationSummary } from \"./shared\";"
     },
     {
       "id"       : "src/dashboard-evidence.ts:242",
@@ -2871,7 +2915,7 @@
       "statement": "import { appBuildInfo } from \"./build-info\";"
     },
     {
-      "id"       : "src/main.ts:385",
+      "id"       : "src/main.ts:409",
       "from"     : "src/main.ts",
       "to"       : "src/native-session.ts",
       "mode"     : "runtime",
@@ -2882,7 +2926,7 @@
       "statement": "import { createNativeSession } from \"./native-session\";"
     },
     {
-      "id"       : "src/main.ts:441",
+      "id"       : "src/main.ts:465",
       "from"     : "src/main.ts",
       "to"       : "src/session-registry.ts",
       "mode"     : "runtime",
@@ -2893,7 +2937,7 @@
       "statement": "import { createSessionRegistry } from \"./session-registry\";"
     },
     {
-      "id"       : "src/main.ts:501",
+      "id"       : "src/main.ts:525",
       "from"     : "src/main.ts",
       "to"       : "src/activity-ledger.ts",
       "mode"     : "mixed",
@@ -2904,7 +2948,7 @@
       "statement": "import { createActivityLedger, type ActivityLedger } from \"./activity-ledger\";"
     },
     {
-      "id"       : "src/main.ts:580",
+      "id"       : "src/main.ts:604",
       "from"     : "src/main.ts",
       "to"       : "src/projects.ts",
       "mode"     : "runtime",
@@ -2915,7 +2959,7 @@
       "statement": "import { createProjectRegistry } from \"./projects\";"
     },
     {
-      "id"       : "src/main.ts:632",
+      "id"       : "src/main.ts:656",
       "from"     : "src/main.ts",
       "to"       : "src/native-reports.ts",
       "mode"     : "runtime",
@@ -2926,7 +2970,7 @@
       "statement": "import { createNativeReportHarness } from \"./native-reports\";"
     },
     {
-      "id"       : "src/main.ts:694",
+      "id"       : "src/main.ts:718",
       "from"     : "src/main.ts",
       "to"       : "src/report-judge.ts",
       "mode"     : "runtime",
@@ -2937,18 +2981,18 @@
       "statement": "import { judgeNativeReport } from \"./report-judge\";"
     },
     {
-      "id"       : "src/main.ts:746",
+      "id"       : "src/main.ts:770",
       "from"     : "src/main.ts",
       "to"       : "src/shared.ts",
-      "mode"     : "type",
+      "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./shared",
       "line"     : 16,
       "endLine"  : 16,
-      "statement": "import type { ChatTheme } from \"./shared\";"
+      "statement": "import { DEFAULT_CHAT_THEME, isChatTheme } from \"./shared\";"
     },
     {
-      "id"       : "src/main.ts:789",
+      "id"       : "src/main.ts:830",
       "from"     : "src/main.ts",
       "to"       : "scripts/workflow/report-names.ts",
       "mode"     : "runtime",
@@ -2959,7 +3003,7 @@
       "statement": "import { reportFileStem } from \"../scripts/workflow/report-names.ts\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:150",
+      "id"       : "src/native-activity-view.tsx:166",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "mixed",
@@ -2970,7 +3014,7 @@
       "statement": "import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:322",
+      "id"       : "src/native-activity-view.tsx:338",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -2978,21 +3022,21 @@
       "specifier": "./shared",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import type { AppEvent, ResourceSnapshot } from \"./shared\";"
+      "statement": "import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from \"./shared\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:382",
+      "id"       : "src/native-activity-view.tsx:420",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/agent-overview.ts",
-      "mode"     : "runtime",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./agent-overview",
       "line"     : 8,
       "endLine"  : 8,
-      "statement": "import { projectAgentOverview } from \"./agent-overview\";"
+      "statement": "import { projectAgentOverview, type AgentOverviewProjection } from \"./agent-overview\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:439",
+      "id"       : "src/native-activity-view.tsx:507",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/agent-overview-view.tsx",
       "mode"     : "runtime",
@@ -3003,40 +3047,62 @@
       "statement": "import { AgentOverviewView, AgentStageEvidence } from \"./agent-overview-view\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:518",
+      "id"       : "src/native-activity-view.tsx:586",
+      "from"     : "src/native-activity-view.tsx",
+      "to"       : "src/work-panel-view.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel-view",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import { WorkPanelVerification, WorkPanelView } from \"./work-panel-view\";"
+    },
+    {
+      "id"       : "src/native-activity-view.tsx:660",
+      "from"     : "src/native-activity-view.tsx",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import { projectWorkPanel } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/native-activity-view.tsx:709",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:689",
+      "id"       : "src/native-activity-view.tsx:880",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./www-activity",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import { WWW_ARTIFACTS, type WwwArtifact } from \"./www-activity\";"
     },
     {
       "id"       : "src/native-activity.ts:100",
       "from"     : "src/native-activity.ts",
       "to"       : "src/shared.ts",
-      "mode"     : "type",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
       "line"     : 5,
       "endLine"  : 5,
-      "statement": "import type { AppEvent, ResourceGap, ResourceObservationInput, TransportState } from \"./shared\";"
+      "statement": "import { mergeRetainedEvents, type AppEvent, type ResourceGap, type ResourceObservationInput, type TransportState } from \"./shared\";"
     },
     {
-      "id"       : "src/native-activity.ts:197",
+      "id"       : "src/native-activity.ts:233",
       "from"     : "src/native-activity.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
@@ -3047,14 +3113,14 @@
       "statement": "import { identifyWwwArtifact, referencedWwwArtifacts, type WwwArtifact } from \"./www-activity\";"
     },
     {
-      "id"       : "src/native-command.ts:114",
+      "id"       : "src/native-command.ts:184",
       "from"     : "src/native-command.ts",
       "to"       : "scripts/workflow/adapters/windows-command.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../scripts/workflow/adapters/windows-command.ts",
-      "line"     : 6,
-      "endLine"  : 6,
+      "line"     : 8,
+      "endLine"  : 8,
       "statement": "import { resolveProviderInvocation } from \"../scripts/workflow/adapters/windows-command.ts\";"
     },
     {
@@ -3066,10 +3132,10 @@
       "specifier": "./conversations",
       "line"     : 5,
       "endLine"  : 5,
-      "statement": "import { createConversationService, type ConversationEvent, type RestoredConversation } from \"./conversations\";"
+      "statement": "import { createConversationService, subagentObservation, type ConversationEvent, type RestoredConversation, type SubagentObservation, type SubagentTurnOutcome } from \"./conversations\";"
     },
     {
-      "id"       : "src/native-lifecycle.ts:196",
+      "id"       : "src/native-lifecycle.ts:269",
       "from"     : "src/native-lifecycle.ts",
       "to"       : "src/native-chat.ts",
       "mode"     : "runtime",
@@ -3080,7 +3146,7 @@
       "statement": "import { nativeTurnStartParams } from \"./native-chat\";"
     },
     {
-      "id"       : "src/native-lifecycle.ts:251",
+      "id"       : "src/native-lifecycle.ts:324",
       "from"     : "src/native-lifecycle.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3264,10 +3330,10 @@
       "specifier": "./native-command",
       "line"     : 16,
       "endLine"  : 16,
-      "statement": "import { resolveNativeCodex } from \"./native-command\";"
+      "statement": "import { nativeCodexEnvironment, resolveNativeCodex } from \"./native-command\";"
     },
     {
-      "id"       : "src/native-session.ts:856",
+      "id"       : "src/native-session.ts:880",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-side-question.ts",
       "mode"     : "runtime",
@@ -3278,7 +3344,7 @@
       "statement": "import { runNativeSideQuestion } from \"./native-side-question\";"
     },
     {
-      "id"       : "src/native-session.ts:920",
+      "id"       : "src/native-session.ts:944",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-chat.ts",
       "mode"     : "runtime",
@@ -3289,7 +3355,7 @@
       "statement": "import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from \"./native-chat\";"
     },
     {
-      "id"       : "src/native-session.ts:1069",
+      "id"       : "src/native-session.ts:1093",
       "from"     : "src/native-session.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "runtime",
@@ -3300,7 +3366,7 @@
       "statement": "import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from \"./www-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1195",
+      "id"       : "src/native-session.ts:1219",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-lifecycle.ts",
       "mode"     : "runtime",
@@ -3308,10 +3374,10 @@
       "specifier": "./native-lifecycle",
       "line"     : 20,
       "endLine"  : 20,
-      "statement": "import { createNativeLifecycle, createRestoredMessageFilter } from \"./native-lifecycle\";"
+      "statement": "import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from \"./native-lifecycle\";"
     },
     {
-      "id"       : "src/native-session.ts:1284",
+      "id"       : "src/native-session.ts:1338",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-timing.ts",
       "mode"     : "runtime",
@@ -3322,7 +3388,7 @@
       "statement": "import { createNativeTiming } from \"./native-timing\";"
     },
     {
-      "id"       : "src/native-session.ts:1338",
+      "id"       : "src/native-session.ts:1392",
       "from"     : "src/native-session.ts",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3333,7 +3399,7 @@
       "statement": "import { parseHooksListResponse, parseSkillsListResponse } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/native-session.ts:1424",
+      "id"       : "src/native-session.ts:1478",
       "from"     : "src/native-session.ts",
       "to"       : "src/activity-ledger.ts",
       "mode"     : "type",
@@ -3344,7 +3410,7 @@
       "statement": "import type { ActivityLedger } from \"./activity-ledger\";"
     },
     {
-      "id"       : "src/native-session.ts:1481",
+      "id"       : "src/native-session.ts:1535",
       "from"     : "src/native-session.ts",
       "to"       : "src/projects.ts",
       "mode"     : "runtime",
@@ -3355,7 +3421,7 @@
       "statement": "import { createProjectRegistry } from \"./projects\";"
     },
     {
-      "id"       : "src/native-session.ts:1533",
+      "id"       : "src/native-session.ts:1587",
       "from"     : "src/native-session.ts",
       "to"       : "src/dashboard.ts",
       "mode"     : "runtime",
@@ -3366,37 +3432,59 @@
       "statement": "import { readDashboard, readDashboardPlan, readDashboardWork } from \"./dashboard\";"
     },
     {
-      "id"       : "src/native-session.ts:1616",
+      "id"       : "src/native-session.ts:1670",
+      "from"     : "src/native-session.ts",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 26,
+      "endLine"  : 26,
+      "statement": "import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/native-session.ts:1766",
+      "from"     : "src/native-session.ts",
+      "to"       : "src/work-panel-binding.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./work-panel-binding",
+      "line"     : 27,
+      "endLine"  : 27,
+      "statement": "import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from \"./work-panel-binding\";"
+    },
+    {
+      "id"       : "src/native-session.ts:1922",
       "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./rpa-standard",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:1666",
+      "id"       : "src/native-session.ts:1972",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
-      "mode"     : "runtime",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 27,
-      "endLine"  : 27,
-      "statement": "import { normalizeNativeResources } from \"./native-activity\";"
+      "line"     : 29,
+      "endLine"  : 29,
+      "statement": "import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1728",
+      "id"       : "src/native-session.ts:2072",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 28,
-      "endLine"  : 28,
-      "statement": "import { nativeModelOption, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
+      "line"     : 30,
+      "endLine"  : 30,
+      "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
     },
     {
       "id"       : "src/native-side-question.ts:274",
@@ -3446,12 +3534,23 @@
       "id"       : "src/projection.ts:100",
       "from"     : "src/projection.ts",
       "to"       : "src/shared.ts",
-      "mode"     : "type",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
       "line"     : 5,
-      "endLine"  : 13,
-      "statement": "import type {\n  AppEvent,\n  ApprovalState,\n  InterruptState,\n  RequestState,\n  RpcId,\n  TransportState,\n  TurnState,\n} from \"./shared\";"
+      "endLine"  : 15,
+      "statement": "import {\n  isNativeAuthenticationFailure,\n  mergeRetainedEvents,\n  type AppEvent,\n  type ApprovalState,\n  type InterruptState,\n  type RequestState,\n  type RpcId,\n  type TransportState,\n  type TurnState,\n} from \"./shared\";"
+    },
+    {
+      "id"       : "src/projection.ts:323",
+      "from"     : "src/projection.ts",
+      "to"       : "src/test-observation.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./test-observation",
+      "line"     : 17,
+      "endLine"  : 17,
+      "statement": "import { createTestOutputReader, readTestOutput, type TestObservation } from \"./test-observation\";"
     },
     {
       "id"       : "src/renderer.tsx:80",
@@ -3467,210 +3566,232 @@
     {
       "id"       : "src/renderer.tsx:125",
       "from"     : "src/renderer.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./shared",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, DEFAULT_CHAT_THEME } from \"./shared\";"
+    },
+    {
+      "id"       : "src/renderer.tsx:202",
+      "from"     : "src/renderer.tsx",
+      "to"       : "src/agent-overview.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./agent-overview",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { projectAgentOverview } from \"./agent-overview\";"
+    },
+    {
+      "id"       : "src/renderer.tsx:259",
+      "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 6,
-      "endLine"  : 6,
-      "statement": "import { projectNativeActivity } from \"./native-activity\";"
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import { countFailedMcpCalls, projectNativeActivity } from \"./native-activity\";"
     },
     {
-      "id"       : "src/renderer.tsx:184",
+      "id"       : "src/renderer.tsx:339",
       "from"     : "src/renderer.tsx",
       "to"       : "src/command-card.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./command-card",
-      "line"     : 7,
-      "endLine"  : 7,
-      "statement": "import { CommandView } from \"./command-card\";"
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import { CommandView, ObservedTests } from \"./command-card\";"
     },
     {
-      "id"       : "src/renderer.tsx:230",
+      "id"       : "src/renderer.tsx:400",
       "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./native-activity-view",
-      "line"     : 8,
-      "endLine"  : 8,
+      "line"     : 10,
+      "endLine"  : 10,
       "statement": "import { NativeActivityView, ResourceActivitySidebar } from \"./native-activity-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:316",
+      "id"       : "src/renderer.tsx:486",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-message.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./chat-message",
-      "line"     : 9,
-      "endLine"  : 9,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import { ChatMessage } from \"./chat-message\";"
     },
     {
-      "id"       : "src/renderer.tsx:362",
+      "id"       : "src/renderer.tsx:532",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./chat-row-state",
-      "line"     : 10,
-      "endLine"  : 10,
-      "statement": "import { ChatDetails, ChatRowMemoryContext, type ChatRowMemory } from \"./chat-row-state\";"
+      "line"     : 12,
+      "endLine"  : 12,
+      "statement": "import { ChatDetails, ChatRowMemoryContext, CommandExpansion, type ChatRowMemory } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:452",
+      "id"       : "src/renderer.tsx:640",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./chat-state",
-      "line"     : 11,
-      "endLine"  : 11,
-      "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
+      "line"     : 13,
+      "endLine"  : 13,
+      "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:750",
+      "id"       : "src/renderer.tsx:960",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./activity-sidebar",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 14,
+      "endLine"  : 14,
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:870",
+      "id"       : "src/renderer.tsx:1080",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./reports-view",
-      "line"     : 13,
-      "endLine"  : 13,
+      "line"     : 15,
+      "endLine"  : 15,
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:916",
+      "id"       : "src/renderer.tsx:1126",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./ecosystem-view",
-      "line"     : 14,
-      "endLine"  : 14,
+      "line"     : 16,
+      "endLine"  : 16,
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:966",
+      "id"       : "src/renderer.tsx:1176",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./rpa-standard-view",
-      "line"     : 15,
-      "endLine"  : 15,
+      "line"     : 17,
+      "endLine"  : 17,
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1021",
+      "id"       : "src/renderer.tsx:1231",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./dashboard-view",
-      "line"     : 16,
-      "endLine"  : 16,
+      "line"     : 18,
+      "endLine"  : 18,
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1071",
+      "id"       : "src/renderer.tsx:1281",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./session-api",
-      "line"     : 17,
-      "endLine"  : 17,
+      "line"     : 19,
+      "endLine"  : 19,
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1138",
+      "id"       : "src/renderer.tsx:1348",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./session-tabs",
-      "line"     : 18,
-      "endLine"  : 18,
+      "line"     : 20,
+      "endLine"  : 20,
       "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1207",
+      "id"       : "src/renderer.tsx:1417",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./chat-composer",
-      "line"     : 19,
-      "endLine"  : 19,
+      "line"     : 21,
+      "endLine"  : 21,
       "statement": "import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1299",
+      "id"       : "src/renderer.tsx:1509",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./chat-state",
-      "line"     : 20,
-      "endLine"  : 20,
+      "line"     : 22,
+      "endLine"  : 22,
       "statement": "import type { ChatAttachment } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1351",
+      "id"       : "src/renderer.tsx:1561",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./chat-status",
-      "line"     : 21,
-      "endLine"  : 21,
+      "line"     : 23,
+      "endLine"  : 23,
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1586",
+      "id"       : "src/renderer.tsx:1796",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./projection",
-      "line"     : 24,
-      "endLine"  : 24,
-      "statement": "import { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
+      "line"     : 26,
+      "endLine"  : 26,
+      "statement": "import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1724",
+      "id"       : "src/renderer.tsx:1954",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 25,
-      "endLine"  : 25,
+      "line"     : 27,
+      "endLine"  : 27,
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:1925",
+      "id"       : "src/renderer.tsx:2155",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import type { NativeTimingEvent, ChatTheme, DashboardSnapshot, DashboardWork, NativeGoalStatus, NativeModelOption, NativeSessionSummary, SideQuestionContext } from \"./shared\";"
     },
     {
@@ -3693,10 +3814,10 @@
       "specifier": "./native-command",
       "line"     : 10,
       "endLine"  : 10,
-      "statement": "import { resolveNativeCodex } from \"./native-command\";"
+      "statement": "import { nativeCodexEnvironment, resolveNativeCodex } from \"./native-command\";"
     },
     {
-      "id"       : "src/report-judge.ts:410",
+      "id"       : "src/report-judge.ts:434",
       "from"     : "src/report-judge.ts",
       "to"       : "src/rpc.ts",
       "mode"     : "mixed",
@@ -3809,12 +3930,34 @@
       "id"       : "src/session-tabs.tsx:124",
       "from"     : "src/session-tabs.tsx",
       "to"       : "src/shared.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./shared",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, type NativeSessionSummary } from \"./shared\";"
+    },
+    {
+      "id"       : "src/work-panel-view.tsx:85",
+      "from"     : "src/work-panel-view.tsx",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 5,
+      "endLine"  : 5,
+      "statement": "import type { WorkPanelSnapshot } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/work-panel.ts:135",
+      "from"     : "src/work-panel.ts",
+      "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
       "line"     : 6,
       "endLine"  : 6,
-      "statement": "import type { NativeSessionSummary } from \"./shared\";"
+      "statement": "import type { AppEvent, DashboardWorkDetail } from \"./shared\";"
     },
     {
       "id"       : "src/workflow-statechart-view.tsx:154",
@@ -3844,13 +3987,13 @@
     {
       "file"     : "build.ts",
       "line"     : 8,
-      "specifier": "./scripts/verification/chat007-inputs.ts",
+      "specifier": "./scripts/release.ts",
       "reason"   : "outside-scope"
     },
     {
       "file"     : "build.ts",
       "line"     : 9,
-      "specifier": "./scripts/release.ts",
+      "specifier": "./scripts/verification/chat007-inputs.ts",
       "reason"   : "outside-scope"
     },
     {
@@ -4215,7 +4358,7 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 607,
+      "line"     : 773,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -4592,6 +4735,30 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/agent-overview.ts",
+      "line"     : 5,
+      "specifier": "mdast-util-to-string",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/agent-overview.ts",
+      "line"     : 6,
+      "specifier": "remark-gfm",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/agent-overview.ts",
+      "line"     : 7,
+      "specifier": "remark-parse",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/agent-overview.ts",
+      "line"     : 8,
+      "specifier": "unified",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/architecture.ts",
       "line"     : 5,
       "specifier": "./architecture.generated.json",
@@ -4760,6 +4927,18 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/native-command.ts",
+      "line"     : 6,
+      "specifier": "node:os",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/native-command.ts",
+      "line"     : 7,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/native-reports.ts",
       "line"     : 5,
       "specifier": "node:crypto",
@@ -4857,13 +5036,13 @@
     },
     {
       "file"     : "src/renderer.tsx",
-      "line"     : 22,
+      "line"     : 24,
       "specifier": "react",
       "reason"   : "external"
     },
     {
       "file"     : "src/renderer.tsx",
-      "line"     : 23,
+      "line"     : 25,
       "specifier": "react-dom/client",
       "reason"   : "external"
     },
@@ -4955,6 +5134,24 @@
       "file"     : "src/session-tabs.tsx",
       "line"     : 5,
       "specifier": "react",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/work-panel-binding.ts",
+      "line"     : 6,
+      "specifier": "node:crypto",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/work-panel-binding.ts",
+      "line"     : 7,
+      "specifier": "node:fs",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/work-panel-binding.ts",
+      "line"     : 8,
+      "specifier": "node:path",
       "reason"   : "external"
     },
     {
@@ -5494,7 +5691,8 @@
           "arch.reports.queue",
           "arch.reports.service",
           "arch.native.build-info",
-          "arch.chat.activity.artifacts"
+          "arch.chat.activity.artifacts",
+          "arch.chat.work.panel"
         ]
       },
       {
@@ -5506,6 +5704,7 @@
           "arch.chat.activity.artifacts",
           "arch.chat.activity.catalog",
           "arch.chat.activity.projection",
+          "arch.chat.work.panel",
           "arch.native.protocol"
         ]
       },
@@ -5516,6 +5715,15 @@
         "description": "Native 공개 사건을 계획·호출·리소스·진단 상태로 투영하고 턴과 관측 출처를 구분한다.",
         "allowedDependencies": [
           "arch.chat.activity.artifacts",
+          "arch.native.protocol"
+        ]
+      },
+      {
+        "id"         : "arch.chat.work.panel",
+        "parent"     : "arch.chat.activity",
+        "title"      : "하네스 작업 패널",
+        "description": "main이 확인한 작업 원장 스냅샷을 오른쪽 고정 영역과 Native 다음 입력에 같은 상태로 연결한다.",
+        "allowedDependencies": [
           "arch.native.protocol"
         ]
       },
@@ -6059,13 +6267,22 @@
         "line"                  : 302
       },
       {
+        "id"                    : "RESP-HARNESS-WORK-PANEL",
+        "nodeId"                : "arch.chat.work.panel",
+        "description"           : "하네스가 확인한 작업 원장 상태를 패널과 Native 입력 경계에 연결하고 관련 동작을 검증한다.",
+        "implementationRequired": true,
+        "verificationRequired"  : true,
+        "file"                  : "docs/specs/architecture.md",
+        "line"                  : 309
+      },
+      {
         "id"                    : "RESP-CHAT-SESSIONS-REQUESTS",
         "nodeId"                : "arch.chat.sessions.requests",
         "description"           : "Native 대화 요청 구성 책임을 구현하고 관련 동작을 검증한다.",
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 309
+        "line"                  : 316
       },
       {
         "id"                    : "RESP-NATIVE-LAUNCH",
@@ -6074,7 +6291,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 316
+        "line"                  : 323
       },
       {
         "id"                    : "RESP-REPORTS-COLLECTION",
@@ -6083,7 +6300,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 323
+        "line"                  : 330
       },
       {
         "id"                    : "RESP-REPORTS-QUEUE",
@@ -6092,7 +6309,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 330
+        "line"                  : 337
       },
       {
         "id"                    : "RESP-NATIVE-BRIDGE",
@@ -6101,7 +6318,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 337
+        "line"                  : 344
       },
       {
         "id"                    : "RESP-CHAT-MESSAGES-PROJECTION",
@@ -6110,7 +6327,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 344
+        "line"                  : 351
       },
       {
         "id"                    : "RESP-CHAT-WORKSPACE",
@@ -6119,7 +6336,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 351
+        "line"                  : 358
       },
       {
         "id"                    : "RESP-REPORTS-JUDGEMENT",
@@ -6128,7 +6345,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 358
+        "line"                  : 365
       },
       {
         "id"                    : "RESP-REPORTS-SERVICE",
@@ -6137,7 +6354,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 365
+        "line"                  : 372
       },
       {
         "id"                    : "RESP-REPORTS-VIEW",
@@ -6146,7 +6363,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 372
+        "line"                  : 379
       },
       {
         "id"                    : "RESP-NATIVE-TRANSPORT",
@@ -6155,7 +6372,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 379
+        "line"                  : 386
       },
       {
         "id"                    : "RESP-NATIVE-PROTOCOL",
@@ -6164,7 +6381,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 386
+        "line"                  : 393
       },
       {
         "id"                    : "RESP-CHAT-ACTIVITY-ARTIFACTS",
@@ -6173,7 +6390,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 393
+        "line"                  : 400
       },
       {
         "id"                    : "RESP-NATIVE-BUILD-INFO",
@@ -6182,7 +6399,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 400
+        "line"                  : 407
       }
     ],
     "declarations": [
@@ -6859,6 +7076,38 @@
         "line": 2
       },
       {
+        "file": "src/test-observation.ts",
+        "nodeId": "arch.chat.messages.projection",
+        "requirementIds": [
+          "RESP-CHAT-MESSAGES-PROJECTION"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/work-panel-binding.ts",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/work-panel-view.tsx",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/work-panel.ts",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/workflow-statechart-view.tsx",
         "nodeId": "arch.blueprint.layout",
         "requirementIds": [
@@ -7138,6 +7387,13 @@
         "line": 2
       },
       {
+        "file": "test/test-observation.test.ts",
+        "requirementIds": [
+          "RESP-CHAT-MESSAGES-PROJECTION"
+        ],
+        "line": 1
+      },
+      {
         "file": "test/typed-workflow.test.ts",
         "requirementIds": [
           "RESP-DEVELOPMENT-AUTHORING"
@@ -7157,6 +7413,13 @@
           "RESP-DEVELOPMENT-RECORDS-SERIALIZATION"
         ],
         "line": 2
+      },
+      {
+        "file": "test/work-panel.test.ts",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 1
       },
       {
         "file": "test/workflow-artifacts.test.ts",
@@ -7316,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "ce2b32d1c1bdf17bc9eb6963b858e6bce2463c35c412ad7cbdbb44f0b389f2f1",
+    "digest": "bfdfd704ffc3f0fe54859f468a0e2c62d9a581b90263f2ce61692877ac6c5d16",
     "statecharts": {
       "models": [
         {
@@ -7566,7 +7829,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "292c3e52a7394ec3b047f99b5ba1435a6cdb83ae2f4698b546cee0a3ad521453",
+      "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7578,15 +7841,15 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "b5c58d1f71857de9e3d98a5c67cb0823d56f4172b01696227a51f112bd0510a4"
+          "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
         },
         {
           "file": "scripts/workflow/review.ts",
-          "digest": "e0f68775fd6ae143aac03bf642747f671b0dee4707f1b5602981f35ecada79b3"
+          "digest": "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d"
         },
         {
           "file": "scripts/workflow/run.ts",
-          "digest": "3cc7b1409fdfe91333597ffd16bfc89af97cb8d445c5d37076fc2dc1430c9838"
+          "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750"
         },
         {
           "file": "scripts/workflow/statechart.ts",
@@ -7594,15 +7857,15 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "90cf69218db68ab98126e0cb2708bf707e14a6a0d213f93aec3505395bf9b00c"
+          "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "a64373c3c687fc9774135751c1c46cfe1645f8b1b430157fbc0f69ab2676b3da"
+          "digest": "6fda4a4fae43431f7b01045c66af2d7235e9e7e1dd1d6d5a859f976021ace04a"
         },
         {
           "file": "test/workflow-development.test.ts",
-          "digest": "a55a80d0fb3960453a5121d88050a05396fa999bacd7db89dd3ec094733f436f"
+          "digest": "af1944f32446a42ab588dcfb6fd2d3325b9d0ebab4ac4d05d072cecb11c79192"
         },
         {
           "file": "test/workflow-statechart.test.ts",
@@ -7610,7 +7873,7 @@
         },
         {
           "file": "test/workflow-work.test.ts",
-          "digest": "49b0acbd06dd46d7fa4c780f6b2190a140dc29fd091934499b284c068ae616b8"
+          "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
         }
       ],
       "checks": {
@@ -7868,7 +8131,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "292c3e52a7394ec3b047f99b5ba1435a6cdb83ae2f4698b546cee0a3ad521453",
+    "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -7880,15 +8143,15 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "b5c58d1f71857de9e3d98a5c67cb0823d56f4172b01696227a51f112bd0510a4"
+        "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
       },
       {
         "file": "scripts/workflow/review.ts",
-        "digest": "e0f68775fd6ae143aac03bf642747f671b0dee4707f1b5602981f35ecada79b3"
+        "digest": "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d"
       },
       {
         "file": "scripts/workflow/run.ts",
-        "digest": "3cc7b1409fdfe91333597ffd16bfc89af97cb8d445c5d37076fc2dc1430c9838"
+        "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750"
       },
       {
         "file": "scripts/workflow/statechart.ts",
@@ -7896,15 +8159,15 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "90cf69218db68ab98126e0cb2708bf707e14a6a0d213f93aec3505395bf9b00c"
+        "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "a64373c3c687fc9774135751c1c46cfe1645f8b1b430157fbc0f69ab2676b3da"
+        "digest": "6fda4a4fae43431f7b01045c66af2d7235e9e7e1dd1d6d5a859f976021ace04a"
       },
       {
         "file": "test/workflow-development.test.ts",
-        "digest": "a55a80d0fb3960453a5121d88050a05396fa999bacd7db89dd3ec094733f436f"
+        "digest": "af1944f32446a42ab588dcfb6fd2d3325b9d0ebab4ac4d05d072cecb11c79192"
       },
       {
         "file": "test/workflow-statechart.test.ts",
@@ -7912,7 +8175,7 @@
       },
       {
         "file": "test/workflow-work.test.ts",
-        "digest": "49b0acbd06dd46d7fa4c780f6b2190a140dc29fd091934499b284c068ae616b8"
+        "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
       }
     ],
     "checks": {

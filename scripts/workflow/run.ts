@@ -19,7 +19,7 @@ import { createCodexInvocation, codexCapabilities, spawnCodex, waitForCodex } fr
 import { withWorkflowTiming } from "./timing.ts";
 import { assessWork, advanceWork, authorizationDigest, completeWork, openWork, readWork, recordReview, resumeWork, retryWorkWriter, verifyWork, setDecompositionPlan, withWorkExecutionLease } from "./work.ts";
 import { captureSource, criteriaDigest } from "./evidence.ts";
-import { loadReviewPolicy, runReview } from "./review.ts";
+import { loadReviewPolicy, reviewInputSelectionMatches, runReview } from "./review.ts";
 import { artifactStatus, developmentTools } from "./artifacts.ts";
 
 import type { Approval, WorkRecord, WorkLocation, WorkDecision } from "./types.ts";
@@ -131,6 +131,7 @@ export interface WorkflowResult extends JsonObject {
   workId?              : string                              ;
   resumed?             : boolean                             ;
   review?              : ReviewResult                        ;
+  reviewReused?        : string                              ;
   duplicate?           : boolean                             ;
   session?             : RuntimeState                        ;
   binding?             : SessionBinding                      ;
@@ -361,24 +362,32 @@ async function executeDevelopmentWorkflow(options: WorkflowOptions, dependencies
   const intent = options.decision?.intent;
   if (intent === "complete") return { executed: true, work: await completeWork({ repo, workId: work.record.id }) };
   if (intent === "review") {
-    const current    = await readWork({ repo, workId: work.record.id })   ;
     const assessment = await assessWork({ repo, workId: work.record.id }) ;
-    if (current.record.schemaVersion !== 2 || !("source" in assessment)) throw new Error("현재 작업의 검토 소스가 필요합니다.");
-    const { source } = assessment;
+    if (assessment.legacy) throw new Error("현재 작업의 검토 소스가 필요합니다.");
+    const { record, source } = assessment;
+    const pending = assessment.criteria.filter(criterion => !criterion.usable);
+    if (pending.length) {
+      throw new Error(`필수 검증의 현재 증거가 필요합니다 (${pending.map(criterion => criterion.id).join(", ")}). verify를 먼저 실행하세요.`);
+    }
+    const previous = record.workflow.reviews.at(-1);
+    if (assessment.review.usable && previous && options.reviewAuthority === undefined
+      && (options.reviewInputPaths === undefined || reviewInputSelectionMatches(repo, previous, options.reviewInputPaths))) {
+      return { executed: false, workId: record.id, reviewReused: previous.id };
+    }
     const policyInfo = await loadReviewPolicy({ root: repo });
     const review = await runReview({
       repo                                            ,
       source                                          ,
-      criteriaDigest : criteriaDigest(current.record) ,
+      criteriaDigest : criteriaDigest(record)         ,
       policyInfo                                      ,
-      work: current.record,
+      work: record,
       authority: options.reviewAuthority,
       allowFallback: options.allowReviewFallback,
-      workPath: current.path,
+      workPath: assessment.path,
       directRequest: options.direct === true && typeof options.request === "string" ? { direct: true, request: options.request } : undefined,
       inputPaths     : options.reviewInputPaths,
     });
-    const recording = await recordReview({ repo, workId: work.record.id, review, requestId: current.record.workflow.requestId });
+    const recording = await recordReview({ repo, workId: work.record.id, review, requestId: record.workflow.requestId });
     return { executed: true, review, ...(recording.recorded ? { work: recording } : {}), recording };
   }
   if (intent === "verify") {

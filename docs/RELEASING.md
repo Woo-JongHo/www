@@ -12,9 +12,11 @@
 
 macOS arm64에서 깨끗한 소스로 `npm run release:package`를 실행한다. 환경·구조 현재성·소스 정책·workflow·strict 타입·전체 테스트·빌드 순으로 검사하고 검사 전후 커밋·소스 digest·dirty 여부, 번들 식별을 대조한 뒤 Electron을 패키징한다. 실패한 검사는 배포를 차단한다.
 
-출력은 실행별로 격리된 `.www/releases/0.1.n-<임의값>/`의 `WWW-0.1.n-darwin-arm64.zip`, `manifest.json`, `SHA256SUMS`다. manifest는 버전·커밋·dirty·소스 digest·대상 플랫폼·실행한 검사 목록과 zip의 크기·SHA-256을 가진다. 번들만 격리 staging에 복사해 소스·문서·로컬 설정·개발 CLI를 앱에 넣지 않는다. 서명·공증은 적용하지 않았고 manifest에도 이를 명시한다. macOS의 배포 신뢰 처리와 실제 설치 실행 확인은 별도다. Codex CLI는 여전히 사용 머신에 필요하다.
+출력은 실행별로 격리된 `.www/releases/0.1.n-<임의값>/`의 `WWW-0.1.n-darwin-arm64.zip`, `manifest.json`, `SHA256SUMS`다. manifest는 버전·커밋·dirty·소스 digest·대상 플랫폼·실행한 검사 목록과 zip의 크기·SHA-256을 가진다. 패키징은 실행에 필요한 번들만 `WWW.app/Contents/Resources/app.asar`에 담는다. ZIP을 만들기 전에 그 아카이브 안의 `dist/build-info.json`을 읽고 빌드 식별과 대조한다. 서명·공증은 적용하지 않았고 manifest에도 이를 명시한다. macOS의 배포 신뢰 처리와 실제 설치 실행 확인은 별도다. Codex CLI는 여전히 사용 머신에 필요하다.
 
-앱의 `Contents/Resources/app/dist/third-party/ovis.md`에 [Ovis 코드 사용 고지](third-party/ovis.md)를 포함한다. ZIP을 생성하기 전에 패키지 내부 고지와 저장소 원문의 바이트가 일치하는지 확인한다.
+패키지 앱은 Native를 실행할 때 기존 PATH와 사용자·Homebrew 설치 위치를 사용한다. 패키지에서 WWW 프로젝트를 선택하면 Codex는 앱 데이터의 `workspace` 디렉터리에서 실행된다. 화면과 preload는 `app.asar`의 번들을 사용하며 개발 저장소 전용 도구는 개발 실행에서 제공한다. Codex CLI 설치와 배포 신뢰는 각각 실행 환경에서 확인한다.
+
+앱의 `Contents/Resources/app.asar`의 `dist/third-party/ovis.md`에 [Ovis 코드 사용 고지](third-party/ovis.md)를 포함한다. ZIP을 생성하기 전에 패키지 내부 고지와 저장소 원문의 바이트가 일치하는지 확인한다.
 
 Packager의 `appVersion`, `buildVersion`, `electronVersion`은 [공식 옵션](https://electron.github.io/packager/main/interfaces/Options.html)에 따라 전달한다. ZIP bytes의 재현성을 약속하지 않으며 같은 소스 버전과 실제 산출물 체크섬을 구분한다.
 

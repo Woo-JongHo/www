@@ -2,10 +2,44 @@
  * @verifies RESP-CHAT-MESSAGES-PROJECTION
  */
 import { expect, test } from "bun:test";
-import { executionResultCounts, hasUnresolvedApproval, project } from "../src/projection";
-import { restoreConversationEvents } from "../src/conversations";
+import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, project } from "../src/projection";
+import { createConversationService, restoreConversationEvents } from "../src/conversations";
 import type { AppEvent, ScopedAppEvent } from "../src/shared";
 const event = (seq: number, method: string, params: unknown, extra: Partial<AppEvent> & { approvalToken?: string; connectionGeneration?: number; processEpoch?: string; sessionId?: string; workspaceKey?: string; selectionEpoch?: number } = {}): AppEvent => ({ seq, at: "2026-01-01T00:00:00Z", kind: "notification", method, params, ...extra });
+
+test("현재 대화에 표시할 실제 이벤트만 새 내용의 근거로 삼는다", () => {
+  const answer = event(1, "item/agentMessage/delta", { delta: "새 답변" });
+  const command = event(2, "item/completed", { item: { type: "commandExecution" } });
+  const metadata = event(3, "activity/skillsListed", { items: [] });
+  const privateReasoning = event(4, "item/reasoning/textDelta", { delta: "비공개 추론" });
+  const turnEnd = event(5, "turn/completed", { turn: { status: "failed" } });
+  const emptySummary = event(6, "item/started", { item: { type: "reasoning", summary: [] } });
+  const publicSummary = event(7, "item/completed", { item: { type: "reasoning", summary: ["공개 설명"] } });
+
+  expect([answer, command, turnEnd, publicSummary].every(isTranscriptUpdate)).toBe(true);
+  expect([metadata, privateReasoning, emptySummary, { ...answer, historical: true }].some(isTranscriptUpdate)).toBe(false);
+});
+
+test("Native 인증 실패를 현재 턴에서 확인하고 복원할 때 원인만 보존한다", async () => {
+  const error  = { message: "공개 화면으로 옮기지 않는 원본", codexErrorInfo: { httpConnectionFailed: { httpStatusCode: 401 } } } ;
+  const opened = event(1, "turn/started", { threadId: "t", turn: { id: "a" } })                                                   ;
+  const retry  = event(2, "error", { threadId: "t", turnId: "a", error, willRetry: true })                                        ;
+  const failed = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "failed", error } })                        ;
+  expect(project([opened, retry, failed])).toMatchObject({ turn: "failed", authenticationFailed: true });
+  expect(project([opened, retry])).toMatchObject({ turn: "running", authenticationFailed: false });
+  const next = event(4, "turn/started", { threadId: "t", turn: { id: "b" } });
+  expect(project([opened, failed, next, { ...failed, seq: 5 }])).toMatchObject({ turn: "running", authenticationFailed: false });
+  const completed = event(6, "turn/completed", { threadId: "t", turn: { id: "b", status: "completed" } });
+  expect(project([opened, failed, next, completed])).toMatchObject({ turn: "completed", authenticationFailed: false });
+
+  const stored = { id: "a", status: "failed", items: [], error };
+  const thread = { id: "t", cwd: "/repo", originator: "www", status: { type: "idle" } };
+  const client = { request: async (method: string) => method === "thread/turns/list" ? { data: [stored], nextCursor: null } : { thread } };
+  const restored = await createConversationService(client, "/repo").open("t");
+  const history = restored.events.map((row, index) => ({ ...row, seq: index + 1, at: new Date(index).toISOString() }));
+  expect(project(history)).toMatchObject({ turn: "failed", authenticationFailed: true });
+  expect(JSON.stringify(history)).not.toContain(error.message);
+});
 
 test("결과 요약 집계는 명령과 파일의 실패·미확인을 함께 센다", () => {
   const blocks = project([
@@ -32,6 +66,28 @@ test("응답이 끝난 턴의 결과를 유지하고 이어진 턴의 연결 종
   ]);
 });
 
+test("명령 출력 앞부분의 테스트 사례는 출력 보관 한도와 재실행 이력에서도 남는다", () => {
+  const command   = { id: "tests", type: "commandExecution", command: "/bin/zsh -lc 'node --test example.test.mjs'" } ;
+  const first     = "TAP version 13\nok 1 - 앞쪽 통과 사례\nnot ok 2 - "                                              ;
+  const remainder = "앞쪽 실패 사례\n1..2\n" + "설명 줄\n".repeat(9_000)                                              ;
+  const live = [
+    event(1, "turn/started", { threadId: "t", turn: { id: "a" } }),
+    event(2, "item/started", { threadId: "t", turnId: "a", item: { ...command, status: "inProgress" } }),
+    event(3, "item/commandExecution/outputDelta", { threadId: "t", turnId: "a", itemId: command.id, delta: first })
+  ];
+  const firstCase = { name: "앞쪽 통과 사례", status: "passed" }              ;
+  const bothCases = [firstCase, { name: "앞쪽 실패 사례", status: "failed" }] ;
+  expect(project(live).blocks[0]).toMatchObject({ testObservation: { cases: [firstCase] } });
+  live.push(event(4, "item/commandExecution/outputDelta", { threadId: "t", turnId: "a", itemId: command.id, delta: remainder }));
+  expect(project(live).blocks[0]).toMatchObject({ outputTruncated: true, testObservation: { cases: bothCases } });
+  const completed = event(5, "item/completed", {
+    threadId: "t", turnId: "a", item: { ...command, status: "failed", exitCode: 1, aggregatedOutput: first + remainder }
+  });
+  for (const events of [[...live, completed], [{ ...completed, historical: true }]]) {
+    expect(project(events).blocks[0]).toMatchObject({ outputTruncated: true, testObservation: { cases: bothCases } });
+  }
+});
+
 test("명시적 명령 거절과 턴 중단의 명령 결과 미확인을 구별한다", () => {
   for (const status of ["declined"]) {
     const result = project([event(1, "item/completed", { item: { id: "stop", type: "commandExecution", status, exitCode: -1 } })]);
@@ -43,6 +99,19 @@ test("명시적 명령 거절과 턴 중단의 명령 결과 미확인을 구별
     event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "interrupted" } })
   ]);
   expect(result.blocks[0]).toMatchObject({ kind: "command", status: "unknown", turnInterrupted: true, running: false });
+});
+
+test("Native 종료 확인은 같은 턴의 같은 명령 카드에만 반영된다", () => {
+  const result = project([
+    event(1, "turn/started", { threadId: "t", turn: { id: "a" } }),
+    event(2, "item/started", { threadId: "t", turnId: "a", item: { id: "match", type: "commandExecution" } }),
+    event(3, "item/started", { threadId: "t", turnId: "a", item: { id: "other", type: "commandExecution" } }),
+    event(4, "turn/completed", { threadId: "t", turn: { id: "a", status: "interrupted" } }),
+    event(5, "www/commandTerminationConfirmed", { threadId: "t", turnId: "previous", itemId: "other" }),
+    event(6, "www/commandTerminationConfirmed", { threadId: "t", turnId: "a", itemId: "match" }),
+  ]);
+  expect(result.blocks[0]).toMatchObject({ status: "unknown", running: false, terminationConfirmed: true });
+  expect(result.blocks[1]).not.toHaveProperty("terminationConfirmed");
 });
 
 test("projects streaming answer and completion", () => {
@@ -150,6 +219,36 @@ test("EOF와 알 수 없는 completion status를 성공으로 승격하지 않�
   ]);
   expect(unknownStatus).toMatchObject({ turn: "unknown", working: false });
   expect(closed).toMatchObject({ transport: "closed", turn: "unknown", working: false });
+});
+
+test("파일 변경 승인은 같은 Native 항목의 변경 경로와 이유를 표시한다", () => {
+  const request = event(6, "item/fileChange/requestApproval", {
+    threadId: "thread", turnId: "turn", itemId: "native-file-id", reason: "변경을 적용합니다.",
+  }, { kind: "request", supported: true, requestId: 1, approvalToken: "approval", connectionGeneration: 2 });
+  const data = [
+    event(1, "turn/started", { threadId: "thread", turn: { id: "turn" } }, { connectionGeneration: 2 }),
+    event(2, "item/started", {
+      threadId: "thread", turnId: "turn", item: { id: "other-file-id", type: "fileChange", changes: [{ path: "other.ts" }] },
+    }, { connectionGeneration: 2 }),
+    event(3, "item/started", {
+      threadId: "thread", turnId: "turn", item: { id: "native-file-id", type: "fileChange", changes: [{ path: "old-process.ts" }] },
+    }, { connectionGeneration: 1 }),
+    event(4, "item/started", {
+      threadId: "thread", turnId: "other-turn", item: { id: "native-file-id", type: "fileChange", changes: [{ path: "other-turn.ts" }] },
+    }, { connectionGeneration: 2 }),
+  ];
+  const file = event(5, "item/started", {
+    threadId: "thread", turnId: "turn", item: { id: "native-file-id", type: "fileChange", changes: [{ path: "target.ts" }, { path: "settings.json" }] },
+  }, { connectionGeneration: 2 });
+  expect(project([...data, file, request]).blocks.find(block => block.kind === "approval")).toMatchObject({
+    open: true, summary: "파일 변경 요청 · target.ts, settings.json\n변경을 적용합니다.",
+  });
+  expect(project([...data, { ...file, historical: true }, request]).blocks.find(block => block.kind === "approval")).toMatchObject({
+    open: true, summary: "파일 변경 요청 · 대상 파일 미제공\n변경을 적용합니다.",
+  });
+  expect(project([...data, file, { ...request, params: { threadId: "thread", turnId: "turn" } }]).blocks.find(block => block.kind === "approval")).toMatchObject({
+    open: true, summary: "파일 변경 요청 · 대상 파일 미제공",
+  });
 });
 
 test("승인 응답 상태와 중단 요청·확인을 독립적으로 투영한다", () => {
