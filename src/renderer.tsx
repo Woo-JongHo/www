@@ -5,7 +5,7 @@
 import { appBuildInfo } from "./build-info";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, DEFAULT_CHAT_THEME } from "./shared";
 import { projectAgentOverview } from "./agent-overview";
-import { countFailedMcpCalls, projectNativeActivity } from "./native-activity";
+import { projectNativeActivity } from "./native-activity";
 import { CommandView, ObservedTests } from "./command-card";
 import { NativeActivityView, ResourceActivitySidebar } from "./native-activity-view";
 import { ChatMessage } from "./chat-message";
@@ -1697,7 +1697,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const finalAnswer = visibleTurnId === null ? undefined : activeBlocks.filter((block) => block.kind === "answer" && !block.streaming && block.text.trim()).at(-1);
   const answerTarget = finalAnswer ? answerId : null;
   const visibleTurnEvents = currentTurnEvents(events, visibleTurnId);
-  const mcpToolFailures = visibleTurnId === null ? 0 : countFailedMcpCalls(visibleTurnEvents);
+  const mcpToolFailures = visibleTurnId === null ? 0 : agentOverview.turnResultIssues.get(visibleTurnId)?.mcpToolFailures ?? 0;
   const observedResults = executionResultCounts(activeBlocks);
   const compactFlow = chatInput.turn === "completed" && answerTarget !== null
     && chatInput.transport !== "disconnected" && chatInput.transport !== "closed" && chatInput.transport !== "error"
@@ -1759,17 +1759,19 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         const resultBlock = process?.find(item => resultAnchors.has(item)) ?? block;
         const result = resultAnchors.get(resultBlock);
         if (!result) return null;
-        const current = block.turnId === visibleTurnId && block.threadId === projection.threadId;
+        const current = resultBlock.turnId === visibleTurnId && resultBlock.threadId === projection.threadId;
         const counts = executionResultCounts(result.blocks);
+        const issues = resultBlock.threadId === agentOverview.threadId && resultBlock.turnId
+          ? agentOverview.turnResultIssues.get(resultBlock.turnId) : undefined;
         const compact = current ? compactFlow : result.turn === "completed" && Boolean(result.answer) && !hasUnresolvedApproval(result.blocks)
-          && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0;
+          && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0 && !issues?.subagentIssue && !issues?.mcpToolFailures;
         return <ResultSummary blocks={result.blocks} turn={result.turn} compact={compact} current={current}
           authenticationFailed={current && projection.authenticationFailed} testSummary={current ? testSummary : undefined}
-          subagentIssue={current ? subagentIssue : undefined} mcpToolFailures={current ? mcpToolFailures : undefined}/>;
+          subagentIssue={issues?.subagentIssue} mcpToolFailures={issues?.mcpToolFailures}/>;
       })()}
     </div>;
     });
-  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors, projection.authenticationFailed, testSummary, subagentIssue, mcpToolFailures]);
+  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors, projection.authenticationFailed, testSummary, agentOverview.threadId, agentOverview.turnResultIssues]);
   const approvals    = activeBlocks.filter((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open) ;
   const commands     = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command"                ) ;
   const files        = activeBlocks.filter((block): block is Extract<Block, { kind: "files" }> => block.kind === "files"                    ) ;
