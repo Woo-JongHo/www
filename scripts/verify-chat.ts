@@ -2792,10 +2792,29 @@ try {
   await session.wait("document.querySelector('[data-testid=\"result-summary\"][data-current-turn]')?.innerText.includes('중단됨')", "중단 결과 요약");
   await session.click('[data-testid="new-conversation"]');
   await session.wait("!document.querySelector('.chat-markdown h2')", "새 대화 이력 분리");
-  await session.input("새 대화 시작");
+  await session.input("새 대화 시작\n" + "긴 첫 요청의 끝 위치 확인\n".repeat(50));
   await session.click('[data-testid="send-button"]');
   await session.wait("document.querySelector('[data-testid=\"pending-user-request\"]')?.innerText.includes('요청을 보내는 중')", "새 스레드 생성 전 낙관적 접수 카드");
+  const transcriptAtTail = `(() => {
+    const node = document.querySelector('.transcript');
+    return node.scrollTop > 0 && node.scrollHeight - node.clientHeight - node.scrollTop < 2;
+  })()`;
+  await session.wait(transcriptAtTail, "긴 첫 요청의 자동 끝 위치");
+  const delayedScroll = await session.evaluate(`(() => {
+    const transcript = document.querySelector('.transcript');
+    const content = transcript.querySelector('.transcript-content');
+    const previousTop = transcript.scrollTop;
+    content.style.paddingBottom = '180px';
+    const gap = transcript.scrollHeight - transcript.clientHeight - transcript.scrollTop;
+    if (gap < 48 || transcript.scrollTop !== previousTop) return false;
+    transcript.dispatchEvent(new Event('scroll'));
+    return true;
+  })()`);
+  if (delayedScroll !== true) throw new Error("출력 증가 뒤 이전 자동 스크롤 위치의 이벤트를 재현하지 못했습니다.");
+  await session.wait(transcriptAtTail, "늦은 자동 스크롤 이벤트 뒤에도 끝 위치 유지");
+  await session.evaluate("document.querySelector('.transcript-content').style.removeProperty('padding-bottom')");
   await session.wait("document.body.innerText.includes('같은 대화에서 이어졌습니다.')", "새 Native 스레드 요청");
+  await session.wait(transcriptAtTail, "긴 첫 요청이 실제 이력과 답변으로 바뀐 뒤 최신 따라가기");
   await session.screenshot("new-chat");
   await session.terminate();
   session = await start(2);

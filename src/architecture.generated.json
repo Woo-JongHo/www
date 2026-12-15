@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "8925425b7e858fe3411712301f0beef0481b2d1295f181ea709d20fd1c26aff1",
+  "digest"       : "6681797ba50ce9905fa21e8e7e590f51ec36b22d15c6a426743734ecb85b86b6",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1985,
-      "digest"     : "5775fe191000c47e1a2ddfd7f26779d47ab4e73ec03225bd4c3c12f5c724f7c2",
+      "lines"      : 1991,
+      "digest"     : "f0d28480f412917be4923f149e21c4492bab8af78f2c97c06b3f3e1b8dbeb320",
       "structureId": "arch.chat.workspace"
     },
     {

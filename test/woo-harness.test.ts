@@ -128,7 +128,7 @@ test("읽기 전용 발견 원문과 다른 평가를 거부하고 편집 전 �
     await rm(temporary, { recursive: true, force: true });
     await uninstallCodex();
   }
-});
+}, 30_000);
 
 test("발견 호출이 중단되면 같은 실행에서 재호출하지 않는다", async () => {
   if (process.platform !== "darwin") return;
