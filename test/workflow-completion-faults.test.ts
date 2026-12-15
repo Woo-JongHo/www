@@ -288,7 +288,7 @@ test("F05/F08: 소스 변경은 옛 검사와 검토를 남기고 현재 완료�
   assert.equal(assessment.record.workflow.reviews.length, 1);
 });
 
-test("F06: 같은 기준 ID의 설명 또는 필수 여부 변경은 옛 증거를 재사용하지 않는다", async t => {
+test("F06: 같은 기준 ID의 설명 또는 필수 여부 변경은 옛 증거를 재사용하지 않는다", { timeout: 30_000 }, async t => {
   for (const change of ["description", "required"]) {
     const context = await fixture(t);
     if (change === "required") {

@@ -165,8 +165,9 @@ async function verifyObservability(): Promise<void> {
       await wait("document.querySelector('[data-testid=\"global-dashboard-nav\"]')", "전체 대시보드 메뉴 준비");
       await click('[data-testid="global-dashboard-nav"]');
     }
-    const openProject = sidebarJudgment ? '[data-testid="open-current-workspace"], [data-testid="open-www"]' : '[data-testid="open-current-workspace"]';
-    await wait(`(()=>{const e=document.querySelector(${JSON.stringify(openProject)});return ${sidebarJudgment ? "true" : "document.querySelector('.dashboard-captured')"} && e instanceof HTMLButtonElement && !e.disabled && !e.closest('[hidden]') && e.getBoundingClientRect().width>0})()`, "WWW 프로젝트 진입 버튼 활성 준비");
+    const opensFromProjectList = sidebarJudgment || chat007;
+    const openProject = opensFromProjectList ? '[data-testid="open-current-workspace"], [data-testid="open-www"]' : '[data-testid="open-current-workspace"]';
+    await wait(`(()=>{const e=document.querySelector(${JSON.stringify(openProject)});return ${opensFromProjectList ? "true" : "document.querySelector('.dashboard-captured')"} && e instanceof HTMLButtonElement && !e.disabled && !e.closest('[hidden]') && e.getBoundingClientRect().width>0})()`, "WWW 프로젝트 진입 버튼 활성 준비");
     await click(openProject);
     await wait("document.querySelector('[data-testid=\"chat-nav\"]')", "대화 메뉴 준비");
     await click('[data-testid="chat-nav"]');
@@ -177,7 +178,7 @@ async function verifyObservability(): Promise<void> {
       const root = document.querySelector(${JSON.stringify(surface + ' [data-testid="resource-sidebar"]')});
       const text = e => e?.checkVisibility({opacityProperty:true,visibilityProperty:true}) && e.getBoundingClientRect().width > 0 ? e.innerText.trim() : "";
       const header = root?.querySelector(":scope > header.na-header:first-child");
-      const stages = root?.querySelectorAll(':scope > header.na-header:first-child + .na-scroll > [data-testid="agent-tree"]:first-child > .ao-skills:first-child > li');
+      const stages = header?.querySelectorAll(':scope > .ao-skills > li');
       return {agent: text(header?.querySelector("h2")), sidebar: Array.from(stages ?? [], row => text(row.querySelector("strong")) + ":" + text(row.querySelector("small")))};
     })()`) : undefined;
     const prompt = liveHarness ? `현재 독립 검증 공간의 아래 읽기 전용 명령 한 번을 승인합니다. 먼저 www_development_stage에 workId ${workId}, phase verify, status running, attemptId harness-sample을 전달하세요. 응답의 실행 ID를 다음 공식 명령의 eventId 값에 넣어 정확히 한 번 실행하세요. ${JSON.stringify(nodeBinary)} ${JSON.stringify(workflowEntry)} '${JSON.stringify({...workflowOptions,eventId:"여기에-발급-ID"})}' 이어 www_observe_harness에 동일 workId와 phase verify, attemptId harness-sample을 전달한 뒤 종료하세요. 다른 파일이나 명령은 실행하지 마세요.`

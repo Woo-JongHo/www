@@ -163,6 +163,16 @@ describe("명령 카드 구조화 출력", () => {
     }
     expect(commandOutput('{"verdict":"pass"}',false,false).review).toBeNull();
   });
+  test("앞부분이 누락된 남은 JSON을 완전한 검토 판정으로 표시하지 않는다", () => {
+    const raw = JSON.stringify({ id: "review-incomplete", provider: "openai", model: "terra", verdict: "pass" });
+    const item = { id: "review", type: "commandExecution", command: "npm run check", status: "completed", exitCode: 0, aggregatedOutput: raw };
+    const block = project([{ seq: 1, at: "2026-11-15T00:00:00Z", kind: "notification", method: "item/completed", params: { item } }]).blocks[0];
+    if (block?.kind !== "command") throw Error("명령 없음");
+    const html = renderCommand({ ...block, earlierOutputOmitted: true });
+    expect(html).toContain("일부 출력은 보관 범위를 벗어났습니다.");
+    expect(html).not.toContain("출력의 검토 판정");
+    expect(html).not.toContain("JSON · 2칸 들여쓰기");
+  });
   test("HTML은 텍스트로 이스케이프되고 명령 토큰은 원문을 보존한다", () => {
     const command = 'node --input-type=module -e \'console.log("<script>alert(1)</script>")\'';
     expect(shellTokens(command).map(token=>token.text).join('')).toBe(command);
@@ -184,4 +194,8 @@ test('JSON 정렬 팽창은 32768 표시 상한 안에서만 사용하고 보관
   const small = commandOutput(JSON.stringify({value:[1,2,3]}),false,false);
   expect(small.json).toBe(true);
   expect(small.text.length).toBeLessThanOrEqual(32768);
+  const review = JSON.stringify({ id: "review-large", provider: "openai", model: "terra", verdict: "fail", data: Array(7000).fill(0) });
+  expect(review.length).toBeLessThan(32768);
+  expect(commandOutput(review, false, false)).toEqual({ text: review, json: false, review: "fail" });
+  expect(commandOutput(review, false, true).review).toBeNull();
 });

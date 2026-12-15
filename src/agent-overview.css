@@ -1,4 +1,9 @@
 .agent-sidebar .na-nav{margin-top:0}
+.ao-skills{display:flex;flex-wrap:wrap;gap:4px 10px;list-style:none;margin:8px 0 0;padding:0;font-size:11px;color:var(--na-text)}
+.ao-skills li{display:flex;align-items:baseline;gap:4px}
+.ao-skills strong{font-weight:500}
+.ao-skills small{color:var(--na-muted);font-size:10px}
+.ao-skills [aria-current=true] strong{color:var(--na-accent);text-decoration:underline}
 .ao-overview{padding:16px 20px}
 .ao-stage-evidence{list-style:none;padding:0;font-size:11px;color:var(--na-text)}
 .ao-stage-evidence li{margin-top:8px}

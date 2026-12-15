@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "c8d0da5b300b22f933f28ea4d6119567fef148c88e4f76208a956bffc17eb35a",
+  "digest"       : "ced3ef07a0041d67295a02d2bfa12ab24b6889e5bc3cb9ac3d7071fc51379f9d",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -587,8 +587,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 201,
-      "digest"     : "624202da26ca9f2cdd49adfaa9604f032a75d483748ab0d0a019ee53f4896751",
+      "lines"      : 219,
+      "digest"     : "c00066d3094fe557595e42bf4925443dacb1e08df42cf531910348f2879910c5",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -598,8 +598,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · command-preview",
       "line"       : 1,
-      "lines"      : 98,
-      "digest"     : "396a66aa92f8242d947c5689bf2aaf251d50da7505b09f1e14615ee4a63b8c1b",
+      "lines"      : 99,
+      "digest"     : "a6fad6ac8e2cdfb0e09aec944619318c94de3429479414c7fb5990361ad946e2",
       "structureId": "arch.chat.messages.preview"
     },
     {
@@ -719,8 +719,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 350,
-      "digest"     : "e02cc131f6e92d34ceb04ad249f5b2c1319d3d9d2bcf4e5f7647a7c06b101398",
+      "lines"      : 358,
+      "digest"     : "757072db0c3647b4b47ae370f1585b46fbdd086a7988dd9e1916b11d9515eb8d",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -730,8 +730,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
-      "lines"      : 821,
-      "digest"     : "ae4b52c9339468b4f4095b3f39e80b4ac27622947851699588313a698c5c56e1",
+      "lines"      : 834,
+      "digest"     : "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1982,
-      "digest"     : "588a0b3c740dcd9e6348bfeb7a910883366c0c9d615833efdbfd91b04c0f9e79",
+      "lines"      : 1996,
+      "digest"     : "509782e8554154a181ceec79c82c48aef42c7bd70fd1dff3d9c58020d13732df",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "56d1e4b5b4e249152b514ea710df3ecb9bdec114f09fe80b909f825a4cb49800",
+    "digest": "54babedf813d71f140091ca066adb38663799217294e2d6f0a8c72efb5aa25c3",
     "statecharts": {
       "models": [
         {
@@ -7905,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "8e8ba4bb6c236247f16381e7b35657ee38373efe209d4cd0bf01d853f0eb7d07",
+      "sourceDigest": "dec5abf52305866a8c557fb4b413009aed75e6e88de34bbac5278666da07e95d",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7937,7 +7937,7 @@
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "5a6a77c2ee8bc5f42df0e7ec8ae53750e4ef7e6faa8c0b71de699746416ea045"
+          "digest": "b7b51a679c1d201507ef5862bdfc30275a9ca6473b11c1e1f9579d246938320e"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -8207,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "8e8ba4bb6c236247f16381e7b35657ee38373efe209d4cd0bf01d853f0eb7d07",
+    "sourceDigest": "dec5abf52305866a8c557fb4b413009aed75e6e88de34bbac5278666da07e95d",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8239,7 +8239,7 @@
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "5a6a77c2ee8bc5f42df0e7ec8ae53750e4ef7e6faa8c0b71de699746416ea045"
+        "digest": "b7b51a679c1d201507ef5862bdfc30275a9ca6473b11c1e1f9579d246938320e"
       },
       {
         "file": "test/workflow-development.test.ts",
