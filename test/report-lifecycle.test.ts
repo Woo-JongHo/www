@@ -55,7 +55,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   const item = value => send({ method: 'item/completed', params: { threadId, turnId, item: value } });
   send({ id: request.id, result: { turn: { id: turnId } } });
   item({ type: 'userMessage', id: 'input', content: request.params.input });
-  item({ type: 'agentMessage', id: 'answer', phase: 'final_answer', text: JSON.stringify({ verdict: 'pass', findings: [] }) });
+  item({ type: 'agentMessage', id: 'answer', phase: 'final_answer', text: JSON.stringify({ verdict: 'pass', findings: ['검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.'] }) });
   send({ method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'completed' } } });
 });
 `;
