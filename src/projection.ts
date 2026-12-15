@@ -47,6 +47,7 @@ export type Block =
       summaryFirstSeq?  : number                                           ;
       summarySpanCount? : number                                           ;
       summaryPartStart? : true                                             ;
+      summaryReceived?  : string                                           ;
     }
   | {
       kind      : "answer"      ;
@@ -257,6 +258,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     const identity = last && fragments.get(last.id);
     if (last?.kind === "explanation" && identity?.owner === owner && identity.section === section && last.source === source) {
       last.text += text;
+      if (last.summaryReceived !== undefined) last.summaryReceived += text;
       last.streaming = streaming;
     } else {
       const id = `fragment:${JSON.stringify([owner, seq])}`;
@@ -546,8 +548,9 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
             let offset = 0;
             for (const [position, block] of owned.entries()) {
               const end = position === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
+              // 완료 요약에는 화면의 작업 과정별 경계가 없으므로 실제 수신 조각도 보존한다.
+              block.summaryReceived ??= block.text;
               block.text = text.slice(offset, end);
-              delete block.summaryPartStart;
               block.streaming = !closed && !state.completed;
               offset = end;
             }

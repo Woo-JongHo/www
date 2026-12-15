@@ -165,8 +165,12 @@ function TurnProcess({ blocks, elapsed, children }: {
 
   const fragments = reasoningBlocks.filter(block => block.summaryItemId === latestReasoning?.summaryItemId);
   // 승인 등으로 작업 과정이 나뉘면 각 구간에서 도착한 조각만 미리 본다.
-  const reasoningText = latestReasoning?.summarySpanCount === fragments.length && latestReasoning.summaryText !== undefined
-    ? latestReasoning.summaryText : fragments.map((block, index) => index && block.summaryPartStart ? "\n\n" + block.text : block.text).join("");
+  const completeSummary = latestReasoning?.summarySpanCount === fragments.length ? latestReasoning.summaryText : undefined;
+  const hasReceivedFragments = completeSummary === undefined && fragments.some(block => block.summaryReceived !== undefined);
+  const reasoningText = completeSummary ?? fragments.map((block, index) => {
+    const text = block.summaryReceived ?? block.text;
+    return index && block.summaryPartStart ? "\n\n" + text : text;
+  }).join("");
   return <div className="turn-process" data-testid="turn-process">
     <details>
       <summary>{elapsed ? `${elapsed} 작업함` : "작업 과정"}</summary>
@@ -174,7 +178,7 @@ function TurnProcess({ blocks, elapsed, children }: {
     </details>
     {progress?.kind === "explanation" && <p className="turn-process-preview turn-process-preview-commentary">{progress.text}</p>}
     {reasoningText && <p className="turn-process-preview" data-testid="public-summary-preview">
-      <span className="muted">Native 공개 추론 요약 · </span>{reasoningText}
+      <span className="muted">{hasReceivedFragments ? "Native 공개 추론 요약 수신 조각" : "Native 공개 추론 요약"} · </span>{reasoningText}
     </p>}
     {reasoningText && latestReasoning?.summaryTruncated && <p className="turn-process-preview muted" data-testid="public-summary-preview-truncated">
       공개 요약의 보관 한도를 넘어 일부 내용을 생략했습니다.
