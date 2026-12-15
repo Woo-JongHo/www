@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WWW Tauri 비교</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; }
+    header, footer, section { padding: 1rem 1.5rem; }
+    header, footer { background: #232327; }
+    header h1, header p { margin: 0 0 .5rem; }
+    section { overflow: auto; }
+    section p, pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+    article, details { padding: .5rem 0; border-bottom: 1px solid #52525b; }
+    form { display: flex; align-items: end; gap: .75rem; }
+    textarea { min-height: 4rem; flex: 1; }
+    textarea, button { font: inherit; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="comparison.js"></script>
+</body>
+</html>

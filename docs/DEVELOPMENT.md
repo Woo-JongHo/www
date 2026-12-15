@@ -51,9 +51,9 @@ macOS에서 Electron이 채팅과 자동 보고서의 Native 프로세스를 실
 
 WWW가 소유하는 새 실행 코드·테스트·개발 도구는 TypeScript(`.ts`, `.tsx`, 명시적 ESM 확장자가 필요할 때 `.mts`)로 작성하고 실제 strict 타입 검사 대상에 포함한다. 새 `.js`·`.jsx`·`.mjs`·`.cjs`는 허용하지 않는다. 기존 JavaScript는 `source-policy.json`의 정확한 경로와 SHA로 현재 내용을 동결한다. 그 파일을 수정해야 하면 호출부·테스트와 함께 TypeScript로 이관하며, baseline 자동 갱신이나 새 JavaScript 허용으로 검사를 통과시키지 않는다. 하네스는 저작 전 동결 목록을 보관하고, `source-policy.json`을 쓰기 계획에 선언했더라도 허용 항목 추가·해시 갱신은 거부한다. 예외 제거는 선언된 파일 삭제 또는 과거 TS 실험의 실제 검사 편입에만 허용한다. 직접 관리하던 JavaScript 소스·테스트·fixture·비교 도구는 TypeScript로 이관했고 현재 legacyJavaScript 허용 목록은 비어 있다. 외부 vendor와 빌드 생성물은 이관 대상이 아니다.
 
-소스 정책은 Git에 보이는 추적·미추적 파일을 함께 검사하고 Git이 무시하는 생성물과 `skill-library/`의 vendor 자료는 제외한다. 현행 앱·Node 소스는 실제 `strict: true`, `noEmit: true` 프로젝트의 파일 목록에 포함돼야 한다. 과거 비교 실험인 `spikes/tauri/build.ts`와 `spikes/tauri/src/bridge.ts` 두 파일만 `source-policy.json`의 `archivedTypeScript`에 정확한 경로와 SHA로 동결한다. 현행 `WwwApi`의 개발·보고서 메서드를 구현하지 않은 당시 실험을 그대로 보존하는 예외이며 디렉터리 전체 제외가 아니다. 두 파일을 수정하려면 실제 타입 검사 프로젝트에 편입하고 예외를 제거한다. 새 `spikes/**/*.ts`를 포함해 새 파일이 타입 검사 `include` 밖에 있으면 실패한다. 경계 입력은 `unknown`에서 좁히고 타입 assertion으로 검사를 우회하지 않는다. 실제 `@ts-nocheck`, `@ts-ignore` 지시문과 `noCheck`, strict 하위 옵션의 명시적 해제는 허용하지 않으며 정당한 타입 negative test의 설명 있는 `@ts-expect-error`만 허용한다.
+소스 정책은 Git에 보이는 추적·미추적 파일을 함께 검사하고 Git이 무시하는 생성물과 `skill-library/`의 vendor 자료는 제외한다. 현행 앱·Node 소스는 실제 `strict: true`, `noEmit: true` 프로젝트의 파일 목록에 포함돼야 한다. `source-policy.json`의 `archivedTypeScript` 목록은 비어 있다. Tauri 비교 앱의 빌드와 브리지도 실제 타입 검사에 포함한다. 새 `spikes/**/*.ts`를 포함해 새 파일이 타입 검사 `include` 밖에 있으면 실패한다. 경계 입력은 `unknown`에서 좁히고 타입 assertion으로 검사를 우회하지 않는다. 실제 `@ts-nocheck`, `@ts-ignore` 지시문과 `noCheck`, strict 하위 옵션의 명시적 해제는 허용하지 않으며 정당한 타입 negative test의 설명 있는 `@ts-expect-error`만 허용한다.
 
-루트 `Bundler` 프로젝트는 `src`·`test`·`build.ts`를, 도구용 `NodeNext` 프로젝트는 `scripts/`와 `spikes/tauri/scripts/`를 실제 strict 타입 검사한다. `allowJs`·`checkJs` 예외는 제거했고 새 JavaScript는 소스 정책이 거부한다. 기존 `.d.mts`의 독립 선언은 해당 `.ts` 구현에 흡수해 구현과 타입 정의를 함께 검사한다. 개발 도구의 모듈 경계는 `scripts/package.json`의 `type: "module"`과 `tsconfig.tools.json`의 `NodeNext`, `allowImportingTsExtensions`, `erasableSyntaxOnly` 설정이 소유한다. `scripts/*.ts`는 Node로 직접 실행하고 Bun은 기존 테스트·빌드 역할을 유지한다. 이 방식에 `.mjs` 확장자는 필요하지 않다. 실행 전 Node 버전을 확인하며 이 작업에서 확인한 런타임은 Node 22.22.3이다.
+루트 `Bundler` 프로젝트는 `src`·`test`·`build.ts`와 Tauri 비교 앱의 빌드·화면 소스를, 도구용 `NodeNext` 프로젝트는 `scripts/`와 `spikes/tauri/scripts/`를 실제 strict 타입 검사한다. `allowJs`·`checkJs` 예외는 제거했고 새 JavaScript는 소스 정책이 거부한다. 기존 `.d.mts`의 독립 선언은 해당 `.ts` 구현에 흡수해 구현과 타입 정의를 함께 검사한다. 개발 도구의 모듈 경계는 `scripts/package.json`의 `type: "module"`과 `tsconfig.tools.json`의 `NodeNext`, `allowImportingTsExtensions`, `erasableSyntaxOnly` 설정이 소유한다. `scripts/*.ts`는 Node로 직접 실행하고 Bun은 기존 테스트·빌드 역할을 유지한다. 이 방식에 `.mjs` 확장자는 필요하지 않다. 실행 전 Node 버전을 확인하며 이 작업에서 확인한 런타임은 Node 22.22.3이다.
 
 - `npm run check:source`는 `node scripts/source-policy.ts`로 소스 정책을 검사한다.
 - `npm run typecheck`는 기존 타입 검사와 도구 프로젝트 검사를 함께 실행한다.
@@ -267,7 +267,7 @@ node scripts/workflow/work.ts '{"action":"read","workId":"work-d5528c42-2849-48b
 
 ## 과거 Electron과 Tauri v2 비교 스파이크
 
-`spikes/tauri`는 제품 마이그레이션이 아니라 격리된 비교 구현이다. `src/renderer.tsx`, `src/projection.ts`, `src/index.html`의 React UI·투영·스타일을 그대로 빌드하고, `src/shared.ts`의 `WwwApi`와 동일한 API를 `@tauri-apps/api` invoke/event 위에 얇게 연결한다. 기존 Electron 실행 경로는 바꾸지 않았다. Tauri 백엔드는 Node sidecar가 아니라 Rust가 직접 `codex app-server`를 spawn하고 JSONL JSON-RPC를 처리한다.
+`spikes/tauri`는 격리된 비교 구현이다. 비교 화면은 작업 폴더 선택, 한 대화의 Native 요청·승인·중단과 공개 이벤트에 접근한다. 브리지는 Rust에서 제공하는 명령에 연결하고, 화면은 Electron과 같은 `src/projection.ts`를 사용한다. 비교 화면의 빌드와 브리지는 루트 strict 타입 검사 대상이다. Rust 백엔드는 `codex app-server`를 시작하고 JSONL JSON-RPC를 처리한다.
 
 ### 설정과 실행
 
@@ -316,7 +316,9 @@ npm run benchmark:comparison
 
 시작 시간은 프로세스 spawn 시간을 UI 준비 시간으로 오인하지 않기 위해 수치화하지 않았다. 현재 양쪽에서 “React가 렌더되고 입력 가능한 시점”을 동일하게 증명하는 계측이 없다. 메모리도 Electron renderer/GPU 전체와 WKWebView 공유 helper 전체를 신뢰성 있게 귀속하지 못해 parent RSS를 제시하지 않았다. 따라서 startup/memory 반복 횟수는 0이며 감소율을 주장하지 않는다.
 
-이후 실제 release GUI 검증을 위해 두 브리지에 `WWW_PROBE_PATH`가 있을 때만 동작하는 probe를 추가했다. 정상 실행에서는 probe IPC/command가 비활성이고 자동 작업이나 종료가 발생하지 않는다. readiness는 **native entry에서 React mount 뒤 두 번째 `requestAnimationFrame` callback까지의 monotonic 경과 시간**이다. 이는 같은 React 조건을 재지만, 화면 paint 완료나 사용자가 실제 입력할 수 있는 시점의 보장은 아니며 user-interactive latency로 해석하면 안 된다. 그 뒤 공통 renderer probe가 실제 브리지를 통해 thread/turn을 시작하고, fake subprocess가 보낸 알림과 숫자 승인 ID `42`를 받아 `decline` 응답을 왕복한 다음 interrupt와 `interrupted` 완료 알림을 확인하고 JSON을 쓴 뒤 앱을 종료한다.
+이후 실제 release GUI 검증을 위해 두 브리지에 `WWW_PROBE_PATH`가 있을 때만 동작하는 probe를 추가했다. 정상 실행에서는 probe IPC/command가 비활성이고 자동 작업이나 종료가 발생하지 않는다. readiness는 **native entry에서 React mount 뒤 두 번째 `requestAnimationFrame` callback까지의 monotonic 경과 시간**이다. 이는 같은 React 조건을 재지만, 화면 paint 완료나 사용자가 실제 입력할 수 있는 시점의 보장은 아니며 user-interactive latency로 해석하면 안 된다. 당시 공통 renderer probe는 이어서 실제 브리지를 통해 thread/turn을 시작하고, fake subprocess가 보낸 알림과 숫자 승인 ID `42`를 받아 `decline` 응답을 왕복한 다음 interrupt와 `interrupted` 완료 알림을 확인하고 JSON을 쓴 뒤 앱을 종료했다.
+
+현재 Tauri GUI probe는 이벤트 구독, 초기 이벤트와 작업 폴더 조회, React mount 뒤 두 번째 프레임까지 확인한 시점의 readiness를 JSON에 기록한다. 숫자 ID 42 승인, interrupt, EOF는 별도의 Rust 테스트에서 실제 fixture 프로세스를 연결해 확인한다. 아래 GUI 왕복 수치는 2026-11-11 빌드의 관찰 기록이다.
 
 2026-11-11 KST에 위에서 만든 두 release `.app`의 실제 macOS 실행 파일을 `WWW_CODEX_BIN=test/fixtures/fake-app-server.mjs`로 직접 실행했다. 각 shell의 첫 실행은 warm-up으로 제외하고, 이후 4회는 Tauri/Electron 선행 순서를 바꿔 실행했다. build 시간은 포함하지 않았다.
 

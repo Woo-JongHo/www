@@ -16,6 +16,8 @@
   "include": [
     "src",
     "test",
-    "build.ts"
+    "build.ts",
+    "spikes/tauri/build.ts",
+    "spikes/tauri/src"
   ]
 }
