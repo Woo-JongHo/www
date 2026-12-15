@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "19b85fb8eab6b71e57923a881c47b319745fd7212de157e478634c17e69478a2",
+  "digest"       : "4dd8c0c655f17622de1a0c29f927fb8b109817a639dda7b507d4482d7e995e40",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -796,8 +796,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1771,
-      "digest"     : "3d9c134f01b876948e90fb8fcff0593e7fcd923abffac8867ffd64c1202f936b",
+      "lines"      : 1772,
+      "digest"     : "4e8d1a4643deb5ab36e21544be8129b8d60359091294a073038607ce72f176a2",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -808,7 +808,7 @@
       "role"       : "앱 모듈 · native-side-question",
       "line"       : 1,
       "lines"      : 87,
-      "digest"     : "a632a91f88ded5bcad8e5d5988fe082b6f56ce62113ca61c087fcd91a381eddf",
+      "digest"     : "b52157a2be6fc621442e4103a47063c61b8839f90e4a976ed880f788da4b659d",
       "structureId": "arch.native.launch"
     },
     {
@@ -873,8 +873,8 @@
       "layer"      : "host",
       "role"       : "별도 읽기 전용 Native 보고서 판단",
       "line"       : 1,
-      "lines"      : 358,
-      "digest"     : "ec0be2727af643ad2572e34207393320348c263910b18a680c425fa3a409d070",
+      "lines"      : 361,
+      "digest"     : "9e75dbbfb5c4849531503cfc2cfc53976826af4ce241422e29f15f4fd7a67f00",
       "structureId": "arch.reports.judgement"
     },
     {
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "4290326666a31d26ea7dab65bc47d8faff9a29a57ca903b76506b2d705ab2639",
+    "digest": "704460a6fab0f778e76e6b95d63484211b226508cd30c27c1519758c30a022a0",
     "statecharts": {
       "models": [
         {
