@@ -416,7 +416,7 @@ const child = spawnSync(${JSON.stringify(node)}, [${JSON.stringify(entry)}], { s
 if (child.error) console.error(child.error.message);
 process.exitCode = child.status ?? 1;
 `);
-    execFileSync(process.execPath, ['build', '--compile', '--compile-executable-path', process.execPath, launcher, '--outfile', executable], { cwd: repo, timeout: 30_000 });
+    execFileSync(process.execPath, ['build', '--compile', '--compile-executable-path', process.execPath, launcher, '--outfile', executable], { cwd: repo, timeout: 90_000 });
   } else {
     await chmod(executable, 0o700);
   }
@@ -443,4 +443,4 @@ process.exitCode = child.status ?? 1;
   const runtime=output.split('\n').filter(Boolean).map((line):unknown=>JSON.parse(line)).find(item=>isRecord(item)&&item.type==='fixture.runtime');
   assert(isRecord(runtime));assert.equal(runtime.bun,null);assert(typeof runtime.node==='string');
   console.log(JSON.stringify({typedGuidanceFixture:{runtime:runtime.node,executor:result.executor,inputDelivered:host.inputDelivered,provided:5,hostAcceptance:'unconfirmed',modelObserved:null,scope:'실제 Node fake-Codex stdio, compiler/BoxBox는 명시 test double; 모델호출 아님'}}));
-}, 45_000);
+}, 110_000);

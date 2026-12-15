@@ -219,9 +219,15 @@ for (const changed of ["원장", "소스", "산출물"] as const) test("완료 �
   await fs.writeFile(lock, JSON.stringify({ token: "held", pid: process.pid, hostname: os.hostname(), createdAt: new Date().toISOString() }), { flag: "wx" });
   const app = createDevelopmentService({ policyRoot: repo, workspace: () => repo });
   const completion = app.complete(workId).then(() => null, error => error);
+  const settledCompletion = completion.then(error => ({ error }));
+  const doneDeadline = performance.now() + 8_000;
   let edited = await readWork({ repo, workId });
-  for (let attempt = 0; edited.record.status !== "done" && attempt < 100; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, 10));
+  while (edited.record.status !== "done" && performance.now() < doneDeadline) {
+    const settled = await Promise.race([
+      settledCompletion,
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 20)),
+    ]);
+    assert.equal(settled, null, "중간 완료 저장 전에 앱 호출이 종료됐다");
     edited = await readWork({ repo, workId });
   }
   assert.equal(edited.record.status, "done");

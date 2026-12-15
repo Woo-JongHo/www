@@ -31,6 +31,15 @@ describe("WWW 역할·스킬 정본 식별", () => {
     expect(identifyWwwArtifact("/subdir/agents/www/AGENT.md", "/")).toBeNull();
   });
 
+  test("UNC 공유에서는 구분자 표기와 대소문자에 관계없이 같은 공유의 정본만 식별한다", () => {
+    const skill = "//SERVER/SHARE/REPO/SKILLS/www/www-spec/SKILL.md";
+    expect(identifyWwwArtifact(skill, "//server/share/repo")?.id).toBe("www-spec");
+    expect(identifyWwwArtifact(skill, String.raw`\\server\share\repo`)?.id).toBe("www-spec");
+    expect(identifyWwwArtifact(skill, "//server/share/another")).toBeNull();
+    expect(identifyWwwArtifact(skill, "//server/other/repo")).toBeNull();
+    expect(identifyWwwArtifact("/REPO/SKILLS/www/www-spec/SKILL.md", "/REPO")).toBeNull();
+  });
+
   test("저장소 밖·이름만 같은 파일·유사 접두 경로를 WWW 역할로 만들지 않는다", () => {
     for (const path of ["/other/agents/www/AGENT.md", "/projects/www-other/agents/www/AGENT.md", "/projects/www/agents/www-dev/AGENT.md", "/projects/www/notes/www-dev/AGENT.md", "../agents/www/AGENT.md", "AGENT.md"]) {
       expect(identifyWwwArtifact(path, workspace)).toBeNull();

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "8e6b06761d11a183b440aecca6a3dc389d7f9694071b0c831ede093453cba131",
+  "digest"       : "78f10e29062cb3a2cfd298595a9f0cb7589ff195ab8935d90cdc355dfa6573f3",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1050,7 +1050,7 @@
       "role"       : "앱 모듈 · www-activity",
       "line"       : 1,
       "lines"      : 184,
-      "digest"     : "9ddd86b19259a484308a7edea284267817678d55b967d9e990ccd7a640cc710a",
+      "digest"     : "bb47ac5a889301d5732101c025010b9b75ba636cec1b577aff64026fa4194508",
       "structureId": "arch.chat.activity.artifacts"
     }
   ],
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "568217b95c62d9577725d24b6741853633966811aab223cfa4686d71c4d9f17d",
+    "digest": "677a8e26b2474b542f5754f3856cc56bc80b77013a0eabc2bbc379c6a7d0b910",
     "statecharts": {
       "models": [
         {
@@ -7905,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "dec5abf52305866a8c557fb4b413009aed75e6e88de34bbac5278666da07e95d",
+      "sourceDigest": "64fdef012c85fd8c676bba5a4c7c4355e305454475498b4201505e639710ce9a",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7937,7 +7937,7 @@
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "b7b51a679c1d201507ef5862bdfc30275a9ca6473b11c1e1f9579d246938320e"
+          "digest": "5ee440b79be47593fbc4efb0a95e3487f071a194fe79cf70d1ae7724d5f87089"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -8207,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "dec5abf52305866a8c557fb4b413009aed75e6e88de34bbac5278666da07e95d",
+    "sourceDigest": "64fdef012c85fd8c676bba5a4c7c4355e305454475498b4201505e639710ce9a",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8239,7 +8239,7 @@
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "b7b51a679c1d201507ef5862bdfc30275a9ca6473b11c1e1f9579d246938320e"
+        "digest": "5ee440b79be47593fbc4efb0a95e3487f071a194fe79cf70d1ae7724d5f87089"
       },
       {
         "file": "test/workflow-development.test.ts",
