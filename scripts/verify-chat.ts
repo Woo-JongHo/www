@@ -993,9 +993,19 @@ try {
       { request: "요약 검증 첫째", expected: "첫째 결과 확인" },
       { request: "요약 검증 둘째", expected: "둘째 결과 확인" },
     ] : [
-      { request: "계획 도구가 있으면 확인할 두 단계를 먼저 등록하세요. 공개 진행 한 문장을 남기고 읽기 전용 명령 printf summary-first를 한 번 실행하세요. 최종 답변에 첫 번째의 결과와 확인한 일을 쓰고 ‘첫째 결과 확인’을 포함하세요.", expected: "첫째 결과 확인" },
+      { request: "이것은 앱의 Native 사건 검증입니다. 제공된 update_plan 도구로 두 단계 계획을 등록하고, 사용자에게 공개되는 진행 설명을 한 문장 남기세요. 읽기 전용 하위 작업 하나를 만들어 상수 2+3만 계산하도록 하고 결과를 기다리세요. 부모는 읽기 전용 명령 printf summary-first를 한 번 실행하세요. 제공되지 않은 도구나 작업을 시행했다고 쓰지 말고, 최종 답변에 확인한 값과 ‘첫째 결과 확인’을 포함하세요.", expected: "첫째 결과 확인" },
       { request: "이번에는 도구 없이 짧게 답하세요. 이전 요청의 문구를 반복하지 말고 이번 답변에 ‘둘째 결과 확인’을 포함하세요.", expected: "둘째 결과 확인" },
     ];
+    const nativeAgent = `${evidence}.then(state=>{
+      const first = state.turns[0];
+      const artifacts = state.nativeEvents.filter(event=>event.params?.turnId===first?.id);
+      const completed = artifacts.find(event=>event.params?.item?.type==="subAgentActivity" && event.params.item.kind==="completed");
+      const id = completed?.params.item.agentThreadId;
+      const progress = first?.items.find(item=>item.type==="agentMessage" && item.phase==="commentary")?.text;
+      return { id, progress, plan:first?.plan, widgetId:document.querySelector('[data-testid="resource-sidebar"] [data-agent-status="completed"]')?.dataset.agentId,
+        visibleProgress:document.querySelector('[data-testid="resource-sidebar"] [data-testid="agent-progress"] .ao-progress-prose')?.textContent,
+        visiblePlan:!!document.querySelector('[data-testid="resource-sidebar"] [data-testid="agent-plan"]') };
+    })`;
     for (const [index, { request, expected }] of prompts.entries()) {
       await session.input(request);
       await session.click('[data-testid="send-button"]');
@@ -1003,6 +1013,11 @@ try {
         && state.turns[${index}].items.some(item=>item.type==="agentMessage" && (${fixtureTurnSummary} || item.phase==="final_answer") && item.text?.includes(${JSON.stringify(expected)}))
         && state.transcript.includes(${JSON.stringify(expected)}) && state.summaries.length===${index + 1}
         && state.summaries.filter(item=>item.current).length===1)`, `실제 Native ${index + 1}번째 종료와 같은 턴의 최종 답변·요약`, 60_000);
+      if (!fixtureTurnSummary && index === 0) {
+        await session.wait(`${nativeAgent}.then(agent=>agent.id && agent.id===agent.widgetId && agent.progress
+          && agent.progress===agent.visibleProgress && agent.plan===agent.visiblePlan)`, "첫째 Native 공개 진행과 완료된 하위 작업의 원문·Agent 표시 일치, 계획 수신 여부 대조");
+        await fs.writeFile(path.join(directory, "first-agent.json"), JSON.stringify(await session.evaluate(nativeAgent), null, 2));
+      }
     }
     const live = object(await session.evaluate(evidence));
     const turns = Array.isArray(live.turns) ? live.turns.map(object) : [];
@@ -1023,6 +1038,11 @@ try {
       && state.summaries.length===2 && state.transcript.includes("첫째 결과 확인") && state.transcript.includes("둘째 결과 확인"))`,
     "실제 Electron 재시작 뒤 두 턴의 종료·최종 답변·요약 복원", 40_000);
     if (fixtureTurnSummary) await session.wait(previousFailure, "저장 대화 재열기 뒤 첫째 실패가 같은 요약에 남음");
+    if (!fixtureTurnSummary) {
+      const firstAgent = object(JSON.parse(await fs.readFile(path.join(directory, "first-agent.json"), "utf8")));
+      await session.wait(`${nativeAgent}.then(agent=>agent.id===${JSON.stringify(firstAgent.id)} && agent.plan===${JSON.stringify(firstAgent.plan)} && !agent.widgetId)`,
+        "재열기 뒤 첫째 턴의 하위 작업과 계획 상태를 복원하고 둘째 턴 Agent 패널에 섞지 않음");
+    }
     await fs.writeFile(path.join(directory, "reopened-turns.json"), JSON.stringify(await session.evaluate(evidence), null, 2));
     await session.terminate();
     session = null;
