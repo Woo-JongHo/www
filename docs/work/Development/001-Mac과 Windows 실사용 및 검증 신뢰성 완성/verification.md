@@ -568,3 +568,43 @@ Mac 실제 Native 전체 시나리오는 동결된 현재 코드로 다시 실�
 - 검증 중 실행 환경 유지: 확인
 - 출력: stdout 91바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
 - 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-d517daa4-694b-4590-ab38-2e3ae45cf8fe"></a>
+## 검증 시도 — 2026-12-15T01:31:05.441Z
+
+- 시도 ID: `attempt-d517daa4-694b-4590-ab38-2e3ae45cf8fe`
+- 실행 시각: 2026-12-15T01:31:05.310Z ~ 2026-12-15T01:31:05.441Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node",".www/evidence/work-e9007dfb-f546-426b-88c6-58174641acc8/ime-20261215/verify.mts"]`
+- 명령 결과: 실패, 종료 코드 1, 신호 없음
+- 검증 시도 결과: 증거 불충족
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-4`
+- 소스 HEAD: `6782572314784886f59bbc7d2e93db47242f7e7d`
+- 검증 입력: `.gitattributes`, `AGENTS.md`, `agents/www`, `build.ts`, `docs/DEVELOPMENT.md`, `docs/architecture`, `docs/skills/WORKFLOW.md`, `docs/specs`, `docs/specs/chat.md`, `docs/windows.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/check-workflow.mjs`, `scripts/check-workflow.ts`, `scripts/verify-eight-items.mjs`, `scripts/verify-eight-items.ts`, `scripts/windows-package.mjs`, `scripts/windows-package.ts`, `scripts/windows-setup.mjs`, `scripts/windows-setup.ts`, `scripts/workflow`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `test`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6ab3c45df497ee117e9edb50873a2525e71c93cfaf003a3afefad53c74beecb6`
+- 기준 정의 식별: `03807431fdf4bb92738554f52db5ba3170b25d505e75faeb5b9b5c9f7bf343cc`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 0바이트, stderr 1881바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-852dd205-b4a4-4b25-aa7b-4219603bcb99"></a>
+## 검증 시도 — 2026-12-15T01:31:39.476Z
+
+- 시도 ID: `attempt-852dd205-b4a4-4b25-aa7b-4219603bcb99`
+- 실행 시각: 2026-12-15T01:31:39.317Z ~ 2026-12-15T01:31:39.476Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node",".www/evidence/work-e9007dfb-f546-426b-88c6-58174641acc8/ime-20261215/verify.mts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-4`
+- 소스 HEAD: `6782572314784886f59bbc7d2e93db47242f7e7d`
+- 검증 입력: `.gitattributes`, `AGENTS.md`, `agents/www`, `build.ts`, `docs/DEVELOPMENT.md`, `docs/architecture`, `docs/skills/WORKFLOW.md`, `docs/specs`, `docs/specs/chat.md`, `docs/windows.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/check-workflow.mjs`, `scripts/check-workflow.ts`, `scripts/verify-eight-items.mjs`, `scripts/verify-eight-items.ts`, `scripts/windows-package.mjs`, `scripts/windows-package.ts`, `scripts/windows-setup.mjs`, `scripts/windows-setup.ts`, `scripts/workflow`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `test`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6ab3c45df497ee117e9edb50873a2525e71c93cfaf003a3afefad53c74beecb6`
+- 기준 정의 식별: `03807431fdf4bb92738554f52db5ba3170b25d505e75faeb5b9b5c9f7bf343cc`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 158바이트, stderr 1899바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+양 OS의 조합 중 첫 Enter 한 번으로 정확한 한글 Native 요청 하나를 확인했고 Shift+Enter 뒤 줄바꿈·초점이 유지됐다. macOS와 Windows 실행본의 입력 코드를 현 후보와 바이트로 대조한 뒤 자동 입력 회귀를 실행했다. AC-4 `attempt-852dd205`를 공식 원장에 연결했다. 현재 후보의 나머지 작업 기준 전체를 이 관측의 통과로 처리하지 않는다. [이슈 #28의 실기 기록](https://github.com/Woo-JongHo/www/issues/28#issuecomment-7719808657)
