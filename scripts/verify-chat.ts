@@ -2414,7 +2414,14 @@ try {
   const reviewCard = '[data-verify-command="node---input-type=module"]';
   const failedCard = '[data-verify-command="printf-failed"]';
   const truncatedCard = '[data-verify-command="printf-truncated"]';
-  await session.click(failedCard + ' button[aria-expanded]');
+  await session.wait(`(() => {
+    const button = document.querySelector('${failedCard} .command-heading');
+    const shortcut = button?.querySelector('kbd');
+    return shortcut?.checkVisibility() && shortcut.textContent === '^T'
+      && shortcut.getBoundingClientRect().width > 0
+      && button.getAttribute('aria-keyshortcuts')?.split(' ').includes('Control+T');
+  })()`, "명령 펼침 버튼에 보이는 ^T와 실제 Control+T 접근성 표시");
+  await session.click(failedCard + ' button[aria-expanded] kbd');
   await session.wait(`document.querySelector('${failedCard} pre')?.textContent.includes('오류 확인')`, "짧은 실패 카드도 원문 확인 가능");
   await session.click(failedCard + ' button[aria-expanded]');
   await session.click(savedCard + ' button[aria-expanded]');

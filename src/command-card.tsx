@@ -200,6 +200,7 @@ export function CommandView({ block }: { block: CommandBlock }) {
       <span className="command-state">{state}</span>
       <span className="command-summary" aria-hidden="true">{command.trimStart().split(/[\r\n]/, 1)[0]}</span>
       <span className="command-duration">{detail}</span>
+      <kbd className="command-shortcut" aria-hidden="true">^T</kbd>
     </button>
     {open ? <CommandDetails block={block}/> : <>
       <CommandPreview section="command" text={command}/>
