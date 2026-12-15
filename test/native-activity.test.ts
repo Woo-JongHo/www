@@ -835,6 +835,26 @@ describe("실시간 Native 활동 투영", () => {
     expect(completed.protocolWarning             ).toEqual(running.protocolWarning) ;
   });
 
+  test("다시 시작한 Hook의 성공과 완료 재전송이 보존한 실패 원문을 지우지 않는다", () => {
+    const hook = (seq: number, phase: "started" | "completed", startedAt: number, status: string, message?: string) =>
+      event(seq, `hook/${phase}`, { threadId: "t", turnId: "a", run: {
+        id: "same-handler", eventName: "preToolUse", executionMode: "sync", startedAt, status,
+        entries: message ? [{ kind: "error", text: message }] : [],
+      } });
+    const result = projectNativeActivity([
+      configured, started(2),
+      hook(3, "started", 100, "running"), hook(4, "completed", 100, "failed", "첫 실패 원문"),
+      hook(5, "completed", 100, "failed", "첫 실패 원문"),
+      hook(6, "started", 101, "running"), hook(7, "completed", 101, "completed"),
+      hook(8, "completed", 100, "failed", "늦은 재전송"),
+    ], "t");
+    const hooks = result.turns[0]?.entries.filter(row => row.kind === "hook");
+    expect(hooks?.map(row => [row.status, row.description])).toEqual([
+      ["failed", "첫 실패 원문"], ["completed", null],
+    ]);
+    expect(new Set(hooks?.map(row => row.id)).size).toBe(2);
+  });
+
   test("복원한 턴과 Hook은 실시간 활동으로 재생하지 않고 미종료 Hook을 미확인으로 둔다", () => {
     const result = projectNativeActivity([
       configured,

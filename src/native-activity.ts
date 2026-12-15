@@ -576,6 +576,12 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         // handler ID는 호출 ID가 아니다. 시각이 없는 완료 후 시작은 재전송과 구분할 수 없다.
         if (event.method === "hook/started" && !newerStart) continue;
         if (newerStart) {
+          if (hook.status === "failed") {
+            const priorFailure = { ...hook, id: `retained-hook-failure:${JSON.stringify([hook.id, previousTime])}` };
+            target.splice(target.indexOf(hook), 1, priorFailure);
+            target.push(hook);
+            if (target === sessionEntries) sessionThreads.set(priorFailure, threadId || null);
+          }
           hook.at = event.at;
           hook.endedAt = null;
           hook.durationMs = null;
