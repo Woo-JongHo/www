@@ -41,6 +41,7 @@ function Comparison() {
   const [ready, setReady] = useState(false);
 
   const locked = useRef(false);
+  const connectionVersion = useRef(0);
 
   const projection = useMemo(() => project([...events].sort((a, b) => a.seq - b.seq)), [events]);
 
@@ -57,6 +58,10 @@ function Comparison() {
 
     async function connect() {
       const stop = await comparisonApi.onEvent(event => {
+        if (event.method === "transport/closed") {
+          connectionVersion.current += 1;
+          setThread(null);
+        }
         setEvents(current => mergeRetainedEvents(current, [event]).slice(-2_000));
       });
       if (disposed) { stop(); return; }
@@ -97,7 +102,9 @@ function Comparison() {
     const text = draft.trim();
     if (!text || projection.working || approvalPending) return;
     void perform(async () => {
+      const version = connectionVersion.current;
       const selected = thread ?? (await comparisonApi.startThread()).threadId;
+      if (version !== connectionVersion.current) return;
       setThread(selected);
       await comparisonApi.startTurn(selected, text);
       setDraft(current => current.trim() === text ? "" : current);

@@ -101,6 +101,9 @@ impl RpcClient {
                             &stdout_closed,
                             "Codex app-server sent an oversized frame",
                         );
+                        close_callback(
+                            json!({"method":"transport/closed","params":{"message":"Codex app-server sent an oversized frame"},"_transport":true}),
+                        );
                         break;
                     }
                     Ok(_) => match serde_json::from_str::<Value>(&line) {
@@ -231,10 +234,12 @@ struct Backend {
     app: AppHandle,
     workspace: PathBuf,
     rpc: Option<Arc<RpcClient>>,
-    thread_started: bool,
+    connection_lock: Arc<Mutex<()>>,
+    connection_generation: u64,
+    thread_id: Option<String>,
     seq: u64,
     events: Vec<AppEvent>,
-    approvals: HashMap<String, String>,
+    approvals: HashMap<String, (Value, String)>,
     approval_attempts: HashSet<String>,
     native_entry: Instant,
 }
@@ -287,21 +292,47 @@ fn publish_with_token(
     let _ = backend.app.emit("app:event", event);
 }
 
+fn close_connection(backend: &mut Backend, params: Value) {
+    backend.thread_id = None;
+    backend.approval_attempts.clear();
+    publish(backend, "transport", "transport/closed".into(), params, None, None);
+    for (_, (id, token)) in std::mem::take(&mut backend.approvals) {
+        publish_with_token(
+            backend,
+            "notification",
+            "approval/uncertain".into(),
+            json!({"message":"Approval connection closed before response"}),
+            Some(id),
+            None,
+            Some(token),
+        );
+    }
+}
+
 fn connect(state: &BackendState) -> Result<Arc<RpcClient>, String> {
-    {
+    let connection_lock = state.lock().unwrap().connection_lock.clone();
+    let _connection_guard = connection_lock.lock().unwrap();
+    let (app, generation) = {
         let mut backend = state.lock().unwrap();
         if let Some(rpc) = backend.rpc.clone() {
             if !rpc.is_closed() {
                 return Ok(rpc);
             }
+            if backend.thread_id.is_some() || !backend.approvals.is_empty() {
+                close_connection(&mut backend, json!({"message":"Codex app-server connection closed"}));
+            }
             backend.rpc = None;
-            backend.approvals.clear();
         }
-    }
-    let app = state.lock().unwrap().app.clone();
+        backend.approval_attempts.clear();
+        backend.connection_generation += 1;
+        (backend.app.clone(), backend.connection_generation)
+    };
     let callback = Arc::new(move |message: Value| {
         let state = app.state::<BackendState>();
         let mut backend = state.lock().unwrap();
+        if backend.connection_generation != generation {
+            return;
+        }
         let method = message
             .get("method")
             .and_then(Value::as_str)
@@ -309,7 +340,11 @@ fn connect(state: &BackendState) -> Result<Arc<RpcClient>, String> {
             .to_string();
         let params = message.get("params").cloned().unwrap_or(Value::Null);
         if message.get("_transport").is_some() {
-            publish(&mut backend, "transport", method, params, None, None);
+            if method == "transport/closed" {
+                close_connection(&mut backend, params);
+            } else {
+                publish(&mut backend, "transport", method, params, None, None);
+            }
             return;
         }
         let request_id = message
@@ -325,7 +360,7 @@ fn connect(state: &BackendState) -> Result<Arc<RpcClient>, String> {
                 let key = id_key(&id).unwrap();
                 if !backend.approval_attempts.contains(&key) && !backend.approvals.contains_key(&key) {
                     let token = format!("tauri-approval-{}", backend.seq + 1);
-                    backend.approvals.insert(key, token.clone());
+                    backend.approvals.insert(key, (id.clone(), token.clone()));
                     approval_token = Some(token);
                 }
             }
@@ -347,6 +382,9 @@ fn connect(state: &BackendState) -> Result<Arc<RpcClient>, String> {
     rpc.request("initialize", json!({"clientInfo":{"name":"www","title":"WWW","version":"0.1.0"},"capabilities":{"experimentalApi":false}}))?;
     rpc.notify("initialized", json!({}))?;
     let mut backend = state.lock().unwrap();
+    if rpc.is_closed() {
+        return Err("Codex app-server closed during initialization".into());
+    }
     backend.rpc = Some(rpc.clone());
     publish(
         &mut backend,
@@ -369,7 +407,7 @@ fn choose_workspace(
     app: AppHandle,
     state: State<BackendState>,
 ) -> Result<Option<WorkspaceInfo>, String> {
-    if state.lock().unwrap().thread_started {
+    if state.lock().unwrap().thread_id.is_some() {
         return Err("작업 폴더는 첫 스레드 전에만 변경할 수 있습니다.".into());
     }
     let selected = app.dialog().file().blocking_pick_folder();
@@ -397,8 +435,21 @@ fn start_thread(state: State<BackendState>) -> Result<Value, String> {
         .pointer("/thread/id")
         .and_then(Value::as_str)
         .ok_or("Invalid thread ID")?;
-    state.lock().unwrap().thread_started = true;
+    let mut backend = state.lock().unwrap();
+    if rpc.is_closed() {
+        return Err("Codex app-server closed while starting the thread".into());
+    }
+    backend.thread_id = Some(id.to_string());
     Ok(json!({"threadId":id}))
+}
+
+fn thread_connection(state: &BackendState, thread_id: &str) -> Result<Arc<RpcClient>, String> {
+    let backend = state.lock().unwrap();
+    if backend.thread_id.as_deref() != Some(thread_id) {
+        return Err("Thread is no longer connected".into());
+    }
+    backend.rpc.clone().filter(|rpc| !rpc.is_closed())
+        .ok_or_else(|| "Thread connection closed; request was not sent".to_string())
 }
 
 #[tauri::command]
@@ -427,7 +478,7 @@ fn start_turn(
         );
         id
     };
-    let result = connect(&state).and_then(|rpc| {
+    let result = thread_connection(&state, &thread_id).and_then(|rpc| {
         rpc.request(
             "turn/start",
             json!({"threadId":thread_id,"input":[{"type":"text","text":text,"text_elements":[]}]}),
@@ -475,7 +526,7 @@ fn interrupt(thread_id: String, turn_id: String, state: State<BackendState>) -> 
         None,
         None,
     );
-    let result = connect(&state).and_then(|rpc| {
+    let result = thread_connection(&state, &thread_id).and_then(|rpc| {
         rpc.request(
             "turn/interrupt",
             json!({"threadId":thread_id,"turnId":turn_id}),
@@ -523,7 +574,7 @@ fn respond(
     let key = id_key(&request_id)?;
     let rpc = {
         let mut backend = state.lock().unwrap();
-        if backend.approvals.get(&key) != Some(&approval_token) {
+        if backend.approvals.get(&key).map(|(_, token)| token) != Some(&approval_token) {
             return Err("Unknown or unsupported approval request".into());
         }
         backend.approvals.remove(&key);
@@ -652,7 +703,9 @@ pub fn run() {
                 app: app.handle().clone(),
                 workspace,
                 rpc: None,
-                thread_started: false,
+                connection_lock: Arc::new(Mutex::new(())),
+                connection_generation: 0,
+                thread_id: None,
                 seq: 0,
                 events: vec![],
                 approvals: HashMap::new(),
