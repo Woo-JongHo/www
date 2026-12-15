@@ -2089,6 +2089,23 @@ try {
     };
     await measure('short');
 
+    await session.evaluate(`(() => {
+      const original = Range.prototype.getBoundingClientRect;
+      let outside = 0;
+      Range.prototype.getBoundingClientRect = function () {
+        const viewport = this.startContainer.parentElement?.closest('.command-preview-window');
+        if (viewport) {
+          const { top, bottom } = viewport.getBoundingClientRect();
+          if (top > innerHeight + 200 || bottom < -200) outside++;
+        }
+        return original.call(this);
+      };
+      window.finishPreviewProbe = () => {
+        Range.prototype.getBoundingClientRect = original;
+        delete window.finishPreviewProbe;
+        return outside;
+      };
+    })()`);
     const restore = { startedAt: performance.now(), deadlineMs: 12_000 };
 
     await session.click('[data-thread-id="history-a"]');
@@ -2100,7 +2117,9 @@ try {
     const durationMs = performance.now() - restore.startedAt;
 
     if (durationMs > restore.deadlineMs) throw Error(`긴 기록 복원 제한 시간 초과: ${durationMs}ms`);
-    metrics.push({label:'restore-long',durationMs,deadlineMs:restore.deadlineMs});
+    const offscreenRanges = await session.evaluate("window.finishPreviewProbe()");
+    if (offscreenRanges !== 0) throw Error(`복원 중 화면 밖의 명령 미리보기 문자 경계를 ${offscreenRanges}회 측정했습니다.`);
+    metrics.push({label:'restore-long',durationMs,deadlineMs:restore.deadlineMs,offscreenRanges});
     if (await session.evaluate("document.querySelectorAll('.panel[hidden] .pbody .entry').length") !== 0) {
       throw Error("숨긴 상세 모니터가 저장 이력의 이벤트 행을 렌더링했습니다.");
     }

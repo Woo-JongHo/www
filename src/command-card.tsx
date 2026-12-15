@@ -71,7 +71,7 @@ function previewBoundary(node: Text, boundary: number): number {
 
 function CommandPreview({ section, text }: { section: "command" | "output"; text: string }) {
   const content = useRef<HTMLPreElement>(null);
-  const [preview, setPreview] = useState<{ omitted: number; text: string } | null>(null);
+  const [preview, setPreview] = useState<{ source: string; omitted: number; text: string | null } | null>(null);
   const output = section === "output";
   const limit = output ? 10 : 5;
 
@@ -79,6 +79,7 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
     const pre = content.current;
     const viewport = pre?.parentElement;
     if (!pre || !viewport) return;
+    let nearViewport = false;
     const measure = () => {
       const lineHeight = Number.parseFloat(getComputedStyle(pre).lineHeight);
       const rows = Math.round(pre.getBoundingClientRect().height / lineHeight);
@@ -87,27 +88,37 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
         setPreview(null);
         return;
       }
-      const clip = viewport.getBoundingClientRect();
-      const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
-      const visible = output ? text.slice(boundary) : text.slice(0, boundary);
       const omitted = rows - limit;
-      setPreview(previous => previous?.omitted === omitted && previous.text === visible ? previous : { omitted, text: visible });
+      const measureText = nearViewport;
+      let visible: string | null = null;
+      if (measureText) {
+        const clip = viewport.getBoundingClientRect();
+        const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
+        visible = output ? text.slice(boundary) : text.slice(0, boundary);
+      }
+      setPreview(previous => previous?.source === text && previous.omitted === omitted && (!measureText || previous.text === visible)
+        ? previous : { source: text, omitted, text: visible });
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(pre);
-    measure();
-    return () => observer.disconnect();
+    const resize = new ResizeObserver(measure);
+    const visibility = new IntersectionObserver(([entry]) => {
+      nearViewport = entry?.isIntersecting === true;
+      if (nearViewport) measure();
+    }, { rootMargin: "160px" });
+    resize.observe(pre);
+    visibility.observe(viewport);
+    return () => { resize.disconnect(); visibility.disconnect(); };
   }, [limit, output, text]);
 
-  const note = preview && <div className="command-preview-note">{output
-    ? `… 앞 ${preview.omitted}행 생략 · 뒤 ${limit}행 표시`
-    : `… 명령 ${preview.omitted}행 생략`}</div>;
+  const current = preview?.source === text ? preview : null;
+  const note = current && <div className="command-preview-note">{output
+    ? `… 앞 ${current.omitted}행 생략 · 뒤 ${limit}행 표시`
+    : `… 명령 ${current.omitted}행 생략`}</div>;
   return <div className={`command-preview-section command-preview-${section}`} data-testid={`command-${section}-sample`}>
     {output && <div className="command-preview-label">출력</div>}
     {output && note}
     <div className="command-preview-window">
-      <pre ref={content} aria-hidden={preview ? true : undefined}>{text}</pre>
-      {preview && <span className="sr-only">{preview.text}</span>}
+      <pre ref={content} aria-hidden={current ? true : undefined}>{text}</pre>
+      {typeof current?.text === "string" && <span className="sr-only">{current.text}</span>}
     </div>
     {!output && note}
   </div>;
