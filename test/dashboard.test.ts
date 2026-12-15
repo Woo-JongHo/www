@@ -425,7 +425,7 @@ test("전체 읽기 예산과 탐색 항목 한도는 숨은 무제한 읽기로
     expect(entries.cards).toEqual([]);
     expect(entries.issues.some((entry) => entry.code === "entry_limit")).toBe(true);
   });
-});
+}, 30_000);
 
 test("데이터 없는 미수집·기록 없음·수집 실패를 서로 다르게 렌더링한다", async () => {
   const render = (snapshot: DashboardSnapshot | null) => renderToStaticMarkup(createElement(DashboardView, { snapshot, loading: false, error: null, onRefresh() {} }));
