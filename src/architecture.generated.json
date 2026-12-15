@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "beef7fd7458e7e3db6ce664d7e41a1a955b9170edd34f86abeca21e8025b1d50",
+  "digest"       : "c8d0da5b300b22f933f28ea4d6119567fef148c88e4f76208a956bffc17eb35a",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -257,8 +257,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · lock",
       "line"       : 1,
-      "lines"      : 215,
-      "digest"     : "e2708b92f67e0e0f54a4f0391112e1cf2cd213b927888828efefce4c4683570b",
+      "lines"      : 234,
+      "digest"     : "6048608cb7676297283054cb28ff8ef30fdaa21cde584d5651435ffb08182449",
       "structureId": "arch.development.records.lock"
     },
     {
@@ -4496,6 +4496,12 @@
       "reason"   : "external"
     },
     {
+      "file"     : "scripts/workflow/lock.ts",
+      "line"     : 9,
+      "specifier": "node:timers/promises",
+      "reason"   : "external"
+    },
+    {
       "file"     : "scripts/workflow/preflight.ts",
       "line"     : 5,
       "specifier": "node:crypto",
@@ -7649,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "15bea01361acbc5f572960b4db8c420a0c4b4d565933bf9278be8b9e5e3a0c70",
+    "digest": "56d1e4b5b4e249152b514ea710df3ecb9bdec114f09fe80b909f825a4cb49800",
     "statecharts": {
       "models": [
         {
@@ -7899,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "6d0a34959cac0068a700c21747cfc4b6de7b9ddf8f39c48038458f3062428bb0",
+      "sourceDigest": "8e8ba4bb6c236247f16381e7b35657ee38373efe209d4cd0bf01d853f0eb7d07",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7943,7 +7949,7 @@
         },
         {
           "file": "test/workflow-work.test.ts",
-          "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
+          "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
         }
       ],
       "checks": {
@@ -8201,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "6d0a34959cac0068a700c21747cfc4b6de7b9ddf8f39c48038458f3062428bb0",
+    "sourceDigest": "8e8ba4bb6c236247f16381e7b35657ee38373efe209d4cd0bf01d853f0eb7d07",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8245,7 +8251,7 @@
       },
       {
         "file": "test/workflow-work.test.ts",
-        "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
+        "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
       }
     ],
     "checks": {
