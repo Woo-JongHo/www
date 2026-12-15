@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "a8232eb10febf78a7802e19687a1169db878abe3281e213287efa590b8643f00",
+  "digest"       : "15bbf7e399ff6ae59692ce9548b877b0f9dc3a148d36b7af1c1a842e73629d50",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -719,8 +719,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 350,
-      "digest"     : "e02cc131f6e92d34ceb04ad249f5b2c1319d3d9d2bcf4e5f7647a7c06b101398",
+      "lines"      : 351,
+      "digest"     : "9fb18dae44503ccb49449a615713f19ed94bf644789e21636837e7db700f3398",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -730,8 +730,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
-      "lines"      : 821,
-      "digest"     : "ae4b52c9339468b4f4095b3f39e80b4ac27622947851699588313a698c5c56e1",
+      "lines"      : 834,
+      "digest"     : "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1983,
-      "digest"     : "ede7b73b14875040637ca3ce794bbd3d036655a1b1e49befa86c92f3cb01d744",
+      "lines"      : 1985,
+      "digest"     : "5775fe191000c47e1a2ddfd7f26779d47ab4e73ec03225bd4c3c12f5c724f7c2",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "56d1e4b5b4e249152b514ea710df3ecb9bdec114f09fe80b909f825a4cb49800",
+    "digest": "12318ff095dc3c34fed6ed7f8b2dcf16d7d7190b9d8a870c76e39f161fc63fa0",
     "statecharts": {
       "models": [
         {

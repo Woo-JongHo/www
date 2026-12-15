@@ -576,6 +576,12 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         // handler ID는 호출 ID가 아니다. 시각이 없는 완료 후 시작은 재전송과 구분할 수 없다.
         if (event.method === "hook/started" && !newerStart) continue;
         if (newerStart) {
+          if (hook.status === "failed") {
+            const priorFailure = { ...hook, id: `retained-hook-failure:${JSON.stringify([hook.id, previousTime])}` };
+            target.splice(target.indexOf(hook), 1, priorFailure);
+            target.push(hook);
+            if (target === sessionEntries) sessionThreads.set(priorFailure, threadId || null);
+          }
           hook.at = event.at;
           hook.endedAt = null;
           hook.durationMs = null;
@@ -587,8 +593,15 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
       const messages = list(run.entries).map(record).filter((output) => ["error", "warning", "stop"].includes(text(output.kind))).slice(0, 4).map((output) => text(output.text).slice(0, 800));
       const trustRequired = messages.some((message) => message.includes("hook approval required"));
       const details = [trustRequired ? "플러그인 변경으로 신뢰 검토 필요 · Hook 실행 전 차단" : "", text(run.sourcePath).slice(0, 500), text(run.statusMessage).slice(0, 800), ...messages].filter(Boolean);
-      hook.description = details.join("\n") || null;
       const outcome = status(run.status);
+      if (hook.status === "failed" && !newerStart) {
+        if (outcome === "failed" && details.length) {
+          const retained = (hook.description ?? "").split("\n").filter(Boolean);
+          hook.description = [...new Set([...retained, ...details])].join("\n").slice(0, 5000);
+        }
+        continue;
+      }
+      hook.description = details.join("\n") || null;
       const closedStart = event.method === "hook/started" && (transport === "closed" || owner?.endedSeq != null || !!owner?.endedAt);
       finish(hook, (event.historical || closedStart) && outcome === "running" ? "unknown" : outcome, event.at, run.durationMs);
       continue;

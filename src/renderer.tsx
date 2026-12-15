@@ -402,7 +402,9 @@ async function verifyNativeActivity(textarea: HTMLTextAreaElement, send: HTMLBut
   const wwwSkillsObserved = wwwFlow?.querySelector('[data-artifact-id="www-design"]')?.textContent?.includes("읽기 완료") === true;
   const generic = panel.querySelector('[data-testid="native-activity-details"]');
   const generalHooksSecondary = generic instanceof HTMLDetailsElement && !generic.open;
-  const hookFailureExplained = generic?.textContent?.includes("신뢰 검토 필요") === true;
+  const hookFailureExplained = generic?.querySelector("summary")?.textContent?.includes("신뢰 검토 필요") === true
+    && generic.querySelector('[data-testid="native-hook-failure-records"]')?.textContent === "보존한 Hook 실패 기록 2개"
+    && !wwwFlow?.querySelector('[data-testid="native-hook-failure-records"]');
   const historyNotReplayed = panel.querySelector(".is-reacting") === null;
   const completionBaseline = Math.max(0, ...(await window.www.workspace().then((selected) => window.www.events(selected))).filter((event) => event.method === "turn/completed").map((event) => event.seq));
   const finishButton = document.querySelector<HTMLElement>("[data-testid=interrupt-button]");

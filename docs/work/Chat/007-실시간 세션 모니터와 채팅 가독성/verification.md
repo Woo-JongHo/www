@@ -1404,3 +1404,30 @@ AC-10의 전체 구현 수용은 보류다. 이번 시행의 전송 상대는 �
 #110에서 기본 사이드바의 별도 WWW Agent 소개 블록을 제거했다. 수용 기준과 실제 화면 검사기가 현재의 Agent 제목 아래에서 다섯 단계를 확인하도록 수정했다. 격리 Electron에서 제목, 다섯 기본 스킬, 상세의 두 역할과 여섯 스킬, 문서 읽기와 적용 확인의 구분을 대조했다. 이전 제목의 영수증은 당시 기준 정의에 연결되며 현재 기준을 통과시키지 않는다.
 
 공유 기록의 현재 AC-11은 미검증으로 둔다. 수정 후보 `ef568d7`로 실행한 공식 작업 원장의 현행 판정은 `attempt-a0aa928c-22e3-4bce-86fe-e5d574a29e77`에서 AC-11 적용 가능이었다. 실행 환경에 연결된 영수증은 격리 검증에 보존했고, 새 기준을 공개 원장의 당시 통과 결과로 기록하지 않았다.
+
+## 2026-12-15 검토 모델 결정
+
+사용자 결정으로 `AC-10`의 독립 검토 모델을 Codex Terra로 변경했다. 기존 검사 기준과 이전 시도의 기준 스냅샷은 보존한다. `4e079fe`와 같은 검증 트리의 실제 macOS Electron에서 Native가 `gpt-6.1-terra`를 보고했고, 읽기 전용 파일 확인 명령 한 건, 종료 코드 0, 합성 파일·출력·최종 답변의 일치를 관측했다. 독립 검토의 현재 적용성과 전체 수용은 별도 확인한다.
+
+[이슈 #25](https://github.com/Woo-JongHo/www/issues/25) · [macOS·Windows 검증 트리](https://github.com/Woo-JongHo/www/actions/runs/49424892147/attempts/2)
+
+독립 Terra가 AC-12의 실패 기록 수 누락을 재현했다. 실제 Electron에 합성 Native를 연결해 같은 턴의 서로 다른 실패 두 건과 각 완료 재전송을 전달했다. 같은 핸들러가 더 나중에 시작해 성공한 뒤에도 이전 실패 원문과 기록 수가 유지됐다. 상세는 보존한 실패 기록 두 개와 신뢰 검토 필요 여부를 표시했고, WWW 개발 단계에는 Hook 실패 건수가 나타나지 않았다. 전체 호출 수는 산출하지 않는다.
+
+<a id="attempt-116812c8-6cbc-47c4-b977-cae357572f94"></a>
+## 검증 시도 — 2026-12-15T01:10:32.857Z
+
+- 시도 ID: `attempt-116812c8-6cbc-47c4-b977-cae357572f94`
+- 실행 시각: 2026-12-15T01:10:26.457Z ~ 2026-12-15T01:10:32.857Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-native-activity.ts","--ui-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-12`
+- 소스 HEAD: `99d86eb650dc8f8ab110ee72e34d1d41e5203f45`
+- 검증 입력: `agents/www-design/AGENT.md`, `build.ts`, `docs/design-system.md`, `docs/specs/chat.md`, `docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/comparison.md`, `docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/design.md`, `docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/spec.md`, `package-lock.json`, `package.json`, `scripts/verify-chat.ts`, `scripts/verify-native-activity.ts`, `source-policy.json`, `src`, `test`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `46d85c41c3f09b6e02070ec5437b1573eaf9f61aa65aab9b68b3ddebcf08c9a6`
+- 기준 정의 식별: `4464ddefe13ccc2b96e52f9b27a7954cff7c11628f6b29bb4359eff28d4e042e`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 973바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
