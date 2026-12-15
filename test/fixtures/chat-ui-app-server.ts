@@ -292,6 +292,36 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     else if (prompt === "경계 승인 해소 대기" || prompt === "경계 해소 ID 후속 승인") {
       send({ jsonrpc: "2.0", id: "boundary-resolved", method: "item/commandExecution/requestApproval", params: { threadId, turnId, command: prompt === "경계 승인 해소 대기" ? "printf boundary-resolved-first" : "printf boundary-resolved-next" } });
     }
+    else if (prompt === "접힌 공개 요약 확인") {
+      const scope = { threadId, turnId };
+      notify("item/reasoning/textDelta", { ...scope, itemId: "private-summary", delta: "fixture-private-summary-sentinel" });
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "public-summary", summaryIndex: 0, delta: "첫 공개 요약만 수신" });
+      releaseAfter("fixture-visible-summary-continue", () => {
+        notify("item/agentMessage/delta", { ...scope, itemId: "public-commentary", phase: "commentary", delta: "뒤이어 온 공개 설명" });
+        notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "public-summary", summaryIndex: 0, delta: " 뒤 요약 조각" });
+        releaseAfter("fixture-visible-summary-reconcile", () => {
+          notify("item/completed", { ...scope, item: { id: "public-summary", type: "reasoning", summary: ["교차 도착한 공개 요약 전체"] } });
+          releaseAfter("fixture-visible-summary-finish", () => finish("completed", "공개 요약 검사를 마쳤습니다."));
+        });
+      });
+    }
+    else if (prompt === "접힌 공개 요약 승인 경계 확인") {
+      const scope = { threadId, turnId };
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "summary-across-approval", summaryIndex: 0, delta: "승인 이전 공개 조각" });
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "summary-across-approval", summaryIndex: 1, delta: "승인 이전 둘째 문단" });
+      send({ jsonrpc: "2.0", id: "fixture-summary-approval", method: "item/commandExecution/requestApproval",
+        params: { ...scope, command: "printf fixture-summary-approval" } });
+      releaseAfter("fixture-visible-summary-approval", () => {
+        notify("serverRequest/resolved", { threadId, requestId: "fixture-summary-approval" });
+        notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "summary-across-approval", summaryIndex: 1, delta: " 승인 이후 공개 조각" });
+        releaseAfter("fixture-visible-summary-approval-finish", () => finish("completed", "요약 승인 경계 검사 완료"));
+      });
+    }
+    else if (prompt === "접힌 공개 요약 보관 한도 확인") {
+      const scope = { threadId, turnId };
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "truncated-preview", summaryIndex: 0, delta: "공개 요약 ".repeat(6000) });
+      releaseAfter("fixture-visible-summary-limit-finish", () => finish("completed", "요약 보관 한도 검사 완료"));
+    }
     else if (prompt === "경계 공개 설명 교차 순서") {
       const scope = { threadId, turnId };
       notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "boundary-summary", summaryIndex: 0, delta: "경계 요약 A" });

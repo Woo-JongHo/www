@@ -45,6 +45,8 @@ export type Block =
       summaryItemId?    : string                                           ;
       summaryText?      : string                                           ;
       summaryFirstSeq?  : number                                           ;
+      summarySpanCount? : number                                           ;
+      summaryPartStart? : true                                             ;
     }
   | {
       kind      : "answer"      ;
@@ -232,7 +234,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
   const terminalTurns = new Map<string, TurnState>();
   const liveTurnScopes = new Map<string, string>();
   const closedTurns = new Set<string>()                                                                            ;
-  const summaries   = new Map<string, { sections: Map<number, string>; completed: boolean; truncated: boolean; firstTextSeq: number | null }>() ;
+  const summaries   = new Map<string, { sections: Map<number, string>; completed: boolean; truncated: boolean; firstTextSeq: number | null; lastPart?: number }>() ;
   // fragment 소유권은 공개 Block 타입 대신 투영 내부에서 항목·섹션에 연결한다.
   const fragments = new Map<string, { owner: string; section: number }>();
   const messages = new Map<string, { source: "answer" | "commentary" | "publicPlan"; completed: boolean }>();
@@ -249,7 +251,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     }
   };
   const appendFragment = (owner: string, section: number, seq: number, source: Extract<Block, { kind: "explanation" }>["source"],
-    thread: string | null, turn: string | null, text: string, streaming: boolean, truncated = false) => {
+    thread: string | null, turn: string | null, text: string, streaming: boolean, truncated = false, summaryPartStart = false) => {
     if (!text) return;
     const last = blocks.at(-1);
     const identity = last && fragments.get(last.id);
@@ -259,7 +261,8 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     } else {
       const id = `fragment:${JSON.stringify([owner, seq])}`;
       blocks.push({ kind: "explanation", id, source, threadId: thread, turnId: turn, text, streaming,
-        ...(source === "reasoningSummary" ? { summaryTruncated: truncated, summaryItemId: owner } : {}) });
+        ...(source === "reasoningSummary" ? { summaryTruncated: truncated, summaryItemId: owner,
+          ...(summaryPartStart ? { summaryPartStart: true } : {}) } : {}) });
       fragments.set(id, { owner, section });
     }
   };
@@ -532,6 +535,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
         summaries.set(summaryId, state);
         if (summarySnapshot) {
           const text = [...state.sections.values()].join("\n\n");
+          state.lastPart = [...state.sections.keys()].at(-1);
           const owned = blocks.filter((block): block is Extract<Block, { kind: "explanation" }> => block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId);
           if (text.trim()) state.firstTextSeq ??= event.seq;
           if (!text.trim()) removeFragments(summaryId);
@@ -543,6 +547,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
             for (const [position, block] of owned.entries()) {
               const end = position === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
               block.text = text.slice(offset, end);
+              delete block.summaryPartStart;
               block.streaming = !closed && !state.completed;
               offset = end;
             }
@@ -556,7 +561,9 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
           }
         } else {
           if (acceptedDelta.trim()) state.firstTextSeq ??= event.seq;
-          appendFragment(summaryId, index, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, acceptedDelta, true, state.truncated);
+          const startsPart = state.lastPart !== undefined && state.lastPart !== index;
+          if (acceptedDelta) state.lastPart = index;
+          appendFragment(summaryId, index, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, acceptedDelta, true, state.truncated, startsPart);
         }
         for (const block of blocks) {
           if (block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId) block.summaryTruncated = state.truncated;
@@ -823,14 +830,18 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
   }
 
   // 개요는 표시 조각의 길이와 무관하게 같은 공개 요약 항목의 원래 섹션을 읽는다.
-  const latestFragments = new Map<string, Extract<Block, { kind: "explanation" }>>();
+  const latestFragments = new Map<string, { block: Extract<Block, { kind: "explanation" }>; count: number }>();
   for (const block of blocks) {
-    if (block.kind === "explanation" && block.summaryItemId) latestFragments.set(block.summaryItemId, block);
+    if (block.kind === "explanation" && block.summaryItemId) {
+      const count = (latestFragments.get(block.summaryItemId)?.count ?? 0) + 1;
+      latestFragments.set(block.summaryItemId, { block, count });
+    }
   }
-  for (const [id, block] of latestFragments) {
+  for (const [id, { block, count }] of latestFragments) {
     const summary = summaries.get(id);
     if (summary) {
       block.summaryText = [...summary.sections.values()].join("\n\n");
+      block.summarySpanCount = count;
       if (summary.firstTextSeq !== null) block.summaryFirstSeq = summary.firstTextSeq;
     }
   }

@@ -971,6 +971,60 @@ async function verifyWorkPanel() {
   console.log(JSON.stringify(summary));
 }
 
+async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof start>>) {
+  const selector = '[data-testid="turn-process"]';
+  await session.input("접힌 공개 요약 확인");
+  await session.click('[data-testid="send-button"]');
+  await session.wait(`(() => {
+    const process = document.querySelector('${selector}');
+    const preview = process?.querySelector('[data-testid="public-summary-preview"]');
+    return process?.querySelector('details')?.open === false && preview?.checkVisibility() &&
+      preview.innerText.includes('첫 공개 요약만 수신') && !process.querySelector('.turn-process-preview-commentary');
+  })()`, "공개 추론 요약만 도착해도 접힌 채팅 본문에서 바로 표시");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-continue"), "");
+  await session.wait(`(() => {
+    const process = document.querySelector('${selector}');
+    return process?.querySelector('[data-testid="public-summary-preview"]')?.innerText.includes('첫 공개 요약만 수신 뒤 요약 조각') &&
+      process?.querySelector('.turn-process-preview-commentary')?.innerText.includes('뒤이어 온 공개 설명') &&
+      !process?.textContent.includes('fixture-private-summary-sentinel');
+  })()`, "설명이 사이에 와도 공개 요약의 두 조각을 모두 보존하고 비공개 원문은 표시하지 않음");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-reconcile"), "");
+  await session.wait(`document.querySelector('${selector} [data-testid="public-summary-preview"]')?.innerText.includes('교차 도착한 공개 요약 전체')`,
+    "완료 때 정정된 공개 요약 전체가 접힌 미리보기의 기존 조각을 대체");
+  await session.click(`${selector} summary`);
+  await session.wait(`(() => {
+    const process = document.querySelector('${selector}');
+    return process.querySelector('details')?.open && !process.querySelector('[data-testid="public-summary-preview"]').checkVisibility() &&
+      !process.querySelector('.turn-process-preview-commentary').checkVisibility() &&
+      process.querySelector('[aria-label="Native 공개 추론 요약"]')?.checkVisibility();
+  })()`, "펼친 작업 과정에서 같은 요약을 읽고 접힌 미리보기는 중복 표시하지 않음");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-finish"), "");
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('공개 요약 검사를 마쳤습니다.')", "최종 답변까지 표시");
+  await session.input("접힌 공개 요약 승인 경계 확인");
+  await session.click('[data-testid="send-button"]');
+  await session.wait("document.querySelector('.approval.open')", "두 공개 요약 조각 사이에 승인 카드 표시");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-approval"), "");
+  await session.wait(`(() => {
+    const previews = [...document.querySelectorAll('${selector} [data-testid="public-summary-preview"]')].slice(-2);
+    return previews.length === 2 && previews[0].textContent.includes(${JSON.stringify('승인 이전 공개 조각\n\n승인 이전 둘째 문단')}) &&
+      previews[1].innerText.includes('승인 이후 공개 조각') && !previews[1].innerText.includes('승인 이전 둘째 문단');
+  })()`, "권한 승인 전후의 작업 과정 각각에서 해당 공개 조각만 표시");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-approval-finish"), "");
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('요약 승인 경계 검사 완료')", "승인 경계의 후속 턴 종료");
+  await session.input("접힌 공개 요약 보관 한도 확인");
+  await session.click('[data-testid="send-button"]');
+  await session.wait(`(() => {
+    const rows = document.querySelectorAll('${selector}');
+    const process = rows[rows.length - 1];
+    const note = process?.querySelector('[data-testid="public-summary-preview-truncated"]');
+    return process?.querySelector('details')?.open === false && note?.checkVisibility() && note.innerText.includes('일부 내용을 생략');
+  })()`, "접힌 작업 과정에서도 공개 추론 요약의 보관 한도 초과를 안내");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-limit-finish"), "");
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('요약 보관 한도 검사 완료')", "보관 한도 사례의 최종 응답 표시");
+  console.log(JSON.stringify({ ok: true, scope: "public-summary-preview", evidence: directory, checks }));
+  await session.terminate();
+}
+
 async function verifyChat() {
 try {
   if (!nativeProbe) await seedHistory();
@@ -981,6 +1035,7 @@ try {
   const catalogProbe = process.argv.includes("--catalog-pages-only");
   if (catalogProbe) await fs.writeFile(path.join(workspace, "fixture-paged-catalog"), "enabled\n");
   session = await start(1);
+  if (process.argv.includes("--public-summary-preview-only")) return await verifyPublicSummaryPreview(session);
   if (nativeTurnSummary || fixtureTurnSummary) {
     const evidence = `(async()=>{
       const events=await window.www.events(await window.www.workspace());

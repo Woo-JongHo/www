@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "3ede0090d99f74ac4974d86fe7ce5bbb88827e7bf51d8450010b0f6a3cfd42ff",
+  "digest"       : "c5abbda7757ac2c81f7bc7a2ab933b3008f04eba3d54ebadf911ce5d9a4d72e1",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -840,8 +840,8 @@
       "layer"      : "model",
       "role"       : "공개 사건을 읽을 수 있는 블록으로 투영",
       "line"       : 1,
-      "lines"      : 886,
-      "digest"     : "2bbea0820a587dac8d3895ab29ab70ba7793aed42b6ee5a6baee0cb73ce0ea92",
+      "lines"      : 897,
+      "digest"     : "cf19744ee8bafdcaa22e6cf443265bf7dd7231a6cdc3f38915e9f0909d9deb3f",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1996,
-      "digest"     : "e2558b1ab930be75bb7dbfe206cdf2ea720edb2a8a5f4421806fd04350058cc7",
+      "lines"      : 2011,
+      "digest"     : "d50e93a6461ad973f7ad32715d4f23c8d7e7bff8fa9550dd9aed0ab53dfac525",
       "structureId": "arch.chat.workspace"
     },
     {
