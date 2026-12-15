@@ -1,0 +1,512 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>WOO 개인 하네스 첫 버전 — WWW 작업 보고서</title><style>
+:root{color-scheme:light dark;--canvas:#f5f7f4;--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c;--body:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:500 14px/1.7 var(--body)}.page{max-width:1180px;margin:24px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}.book{font-weight:700}.written,.muted,.support,.limit{color:var(--muted)}.layout{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px}.toc{padding-top:32px}.toc ol{list-style:none;margin:0;padding:0;position:sticky;top:16px}.toc a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 10px;color:var(--muted);text-decoration:none;border-radius:6px}.toc a:hover,.toc a:focus-visible{background:var(--soft);color:var(--green)}.toc span{font-size:12px}.document{min-width:0;padding:32px 38px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.chapter+.chapter{border-top:1px solid var(--line);margin-top:27px;padding-top:27px}.chapter h2{font-size:17px;line-height:1.4;margin:0 0 16px}.number{color:var(--green);margin-right:8px}h1{font-size:28px;line-height:1.3;margin:8px 0 14px;overflow-wrap:anywhere}h3{font-size:14px;margin:16px 0 8px}h4{font-size:13px;margin:12px 0 6px}p{margin:8px 0}p,li,dd,dt,td,th{overflow-wrap:anywhere}.lead{font-size:16px}.story{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;background:var(--soft);padding:12px 16px}.state-grid p{margin:0}.state-grid span{display:block;color:var(--muted);font-size:12px}.state-grid strong{font-size:14px}.state-note,.top-next,.record-result,.review-state{font-size:13px}.blocker,.omission{border-left:3px solid var(--red);padding:10px 14px;background:var(--warn)}.blocker strong{display:block}.approach{display:grid;grid-template-columns:1fr 1fr;gap:24px}.paper{margin:12px 0}.paper h2{font-size:15px}.results{border-collapse:collapse;width:100%;table-layout:fixed}.results th,.results td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}.results th{color:var(--muted)}.requirement,.decision,.check,.next{padding:8px 0;border-bottom:1px solid var(--line)}dl{margin:8px 0}dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:5px 0}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}.requirements>div{grid-template-columns:minmax(0,1fr) minmax(130px,.45fr)}.applicability{border-left:3px solid var(--green);padding:8px 12px;background:var(--soft)}ul,ol{padding-left:20px}li+li{margin-top:6px}details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:list-item;cursor:pointer;color:var(--green);font-weight:600;padding:10px 0}a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}.raw{color:var(--muted)}code,pre{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:460px;overflow:auto;background:var(--soft);padding:12px}.source{padding:12px 0}.print-note{display:none}@media(max-width:790px){.layout{display:block}.toc{padding:12px 0}.toc ol{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc li{margin:0}.document{padding:27px 28px 20px}}@media(max-width:540px){.page{margin:0;padding:0 12px}header{flex-wrap:wrap}.document{padding:22px 18px 16px}h1{font-size:23px}.chapter h2{font-size:16px}.approach,.state-grid{grid-template-columns:1fr}.results thead{display:none}.results,.results tbody,.results tr,.results td{display:block}.results tr{border-bottom:1px solid var(--line);padding:8px 0}.results td{border:0;padding:3px 0}.results td::before{content:attr(data-label) ": ";font-weight:700}dl>div,.requirements>div{grid-template-columns:1fr;gap:2px}}@media(prefers-color-scheme:dark){:root{--canvas:#141714;--paper:#181c19;--ink:#edf1eb;--muted:#b0b9ad;--line:#343d32;--green:#a7cdb1;--soft:#222821;--amber:#edc77b;--warn:#3a301e;--red:#ffb4a8}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media print{:root{--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c}body{background:white;color:#26312b}.page{max-width:none;margin:0;padding:0}.layout{display:block}.toc{display:none}.document{border:0;padding:0}.chapter+.chapter{break-inside:auto}.state-grid{break-inside:avoid}.check,.requirement,.decision,.next{break-inside:avoid}#report-raw,.history-entry details[id$="-raw"]{display:none!important}.history-entry:not([open]){display:none}.print-note{display:block}.document{color:#26312b}.state-grid,.applicability{background:#f3f6f2}summary{color:#35654a}}
+dd.result-status{font-weight:600}dd.result-passed{color:var(--green)}dd.result-failed{color:var(--red)}dd.result-blocked,dd.result-unverified{color:var(--amber)}
+</style></head><body><main class="page"><header><span class="book">WWW / 작업 보고서</span><span class="written">2026년 12월 15일 AM 10:09 · 한국 시간 · 작성자 보고서</span></header><div class="layout"><nav class="toc" aria-label="읽는 순서"><ol><li><a href="#section-1"><span>01</span> 결론과 상태</a></li><li><a href="#section-2"><span>02</span> 문제와 접근</a></li><li><a href="#section-3"><span>03</span> 변경 결과</a></li><li><a href="#section-4"><span>04</span> 검증과 한계</a></li><li><a href="#section-5"><span>05</span> 남은 일과 완료 조건</a></li><li><a href="#section-6"><span>06</span> 변경 이력과 상세 근거</a></li></ol></nav><article class="document"><section class="chapter" id="section-1"><h2><span class="number">01</span>결론과 상태</h2><h1>WOO 개인 하네스 첫 버전</h1><p class="lead">공식 WOO 원장에 H01–H10 모두 현재 적용 가능한 근거가 있습니다. 별도 읽기 전용 Codex Terra 검토와 문서 영향 검토가 통과했습니다. 이 보고서는 결합 후보와 GitHub 이슈 종료를 대조하기 전의 상태를 기록합니다.</p><div id="report-story" class="story">설치된 BoxBox 0.2.9 스캐너가 단항 부정 뒤의 정규식에서 가로 정렬을 잘못 거부했습니다. 이전 검증 원장은 검사 실행기 변경 뒤 현재 근거로 재사용할 수 없었습니다.
+
+실제 Native의 격리 사본에서 승인된 스캐너 한 파일이 바뀌었습니다. 같은 기대값에서 기준 스캐너 2/3, 후보 3/3, 추가 보존 회귀 107/107을 확인했습니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><p class="top-next"><strong>다음 행동</strong> 최신 결합 트리의 필요한 검사와 실제 병합 트리를 대조합니다.</p></section><section class="chapter" id="section-2"><h2><span class="number">02</span>문제와 접근</h2><div class="approach"><div><h3>시작점</h3><p>설치된 BoxBox 0.2.9 스캐너가 단항 부정 뒤의 정규식에서 가로 정렬을 잘못 거부했습니다. 이전 검증 원장은 검사 실행기 변경 뒤 현재 근거로 재사용할 수 없었습니다.</p></div><div><h3>접근과 결과</h3><p>실제 Native의 격리 사본에서 승인된 스캐너 한 파일이 바뀌었습니다. 같은 기대값에서 기준 스캐너 2/3, 후보 3/3, 추가 보존 회귀 107/107을 확인했습니다.</p></div></div><section class="paper" id="report-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>모호한 후위 non-null 슬래시와 정규식 내부 공백 보호를 검증 기준에 포함했습니다.</li><li>파일 입출력과 기대 바이트를 고정하고 정적 검사에 실패한 실행은 이력에 보존했습니다.</li></ul></section></section><section class="chapter" id="section-3"><h2><span class="number">03</span>변경 결과</h2><div class="legacy-changes"><h3>기록된 변경</h3><ul><li>기존 WOO 평가에서 문제, 가설, 반박 조건, 비교와 독립 검토를 회수했습니다.</li><li>정식 검증 실행 두 건을 H01–H10에 연결하고 실제 Electron 작업판 137건을 확인했습니다.</li><li>여러 고정 검사를 실행하는 테스트의 외부 시간 상한을 조정했습니다.</li></ul></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>간단한 수정은 QUICK으로 연구와 전체 감사를 생략한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>BoxBox 개선의 문제 가설 반박 조건과 실험 결과를 기록한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>파일 적용 직후 중단 후 새 프로세스에서 실제 변경을 확인하고 중복 쓰기를 막는다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>동시 재개와 완료 후 재개에서 작업자를 중복 실행하지 않는다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>제품 무관 보고서 변경으로 제품 전체 검증을 재실행하지 않는다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>연속 편집에는 집중 검사하고 동결 후보에서 전체 검증을 한 번 수행한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>전체 검사 0건 누락 변조를 감지해 채택을 차단하고 정상 대조군은 통과한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>필수 검토 403을 반복하지 않고 독립 검사를 진행한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>시간과 호출 상한에서 추가 호출을 중단하고 재개 조건을 기록한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>실제 BoxBox 후보와 기준 엔진을 고정된 입력과 기준으로 비교한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl></section><section class="chapter" id="section-4"><h2><span class="number">04</span>검증과 한계</h2><section class="paper" id="report-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>검증한 BoxBox 후보는 격리 소스입니다. 설치된 플러그인은 0.2.9 그대로입니다.</li><li>이 보고서의 현재성은 WOO 구현과 공식 기준에 연결됩니다. GitHub 이슈 종료는 통합 후보 병합 뒤 다시 확인해야 합니다.</li></ul></section></section><section class="chapter" id="section-5"><h2><span class="number">05</span>남은 일과 완료 조건</h2><section class="paper" id="report-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>최신 결합 트리의 필요한 검사와 실제 병합 트리를 대조합니다.</li><li>GitHub 종료 상태를 확인해 상위 14건 원장에 연결합니다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section></section><section class="chapter" id="section-6"><h2><span class="number">06</span>변경 이력과 상세 근거</h2><p>2026년 12월 15일 AM 10:09 · 선택한 발행 기록 · 공식 WOO 원장에 H01–H10 모두 현재 적용 가능한 근거가 있습니다. 별도 읽기 전용 Codex Terra 검토와 문서 영향 검토가 통과했습니다. 이 보고서는 결합 후보와 GitHub 이슈 종료를 대조하기 전의 상태를 기록합니다.</p><section class="paper" id="report-history"><h2>같은 제목에 쌓인 기록</h2><p>현재 펼친 기록 외 1개의 기록을 이 파일에 함께 보관합니다.</p><details class="history-entry"><summary>2026년 12월 15일 AM 10:06 · 작성자 보고서 · 공식 WOO 원장에 H01–H10 모두 현재 적용 가능한 근거가 있습니다. 별도 읽기 전용 Codex Terra 검토와 문서 영향 검토가 통과했습니다. 이 보고서는 결합 후보와 GitHub 이슈 종료를 대조하기 전의 상태를 기록합니다.</summary><article><h3>WOO 개인 하네스 첫 버전</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">설치된 BoxBox 0.2.9 스캐너가 단항 부정 뒤의 정규식에서 가로 정렬을 잘못 거부했습니다. 이전 검증 원장은 검사 실행기 변경 뒤 현재 근거로 재사용할 수 없었습니다.
+
+실제 Native의 격리 사본에서 승인된 스캐너 한 파일이 바뀌었습니다. 같은 기대값에서 기준 스캐너 2/3, 후보 3/3, 추가 보존 회귀 107/107을 확인했습니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><p class="top-next"><strong>다음 행동</strong> 최신 결합 트리의 필요한 검사와 실제 병합 트리를 대조합니다.</p><h3>기록된 변경</h3><ul><li>기존 WOO 평가에서 문제, 가설, 반박 조건, 비교와 독립 검토를 회수했습니다.</li><li>정식 검증 실행 두 건을 H01–H10에 연결하고 실제 Electron 작업판 137건을 확인했습니다.</li><li>여러 고정 검사를 실행하는 테스트의 외부 시간 상한을 조정했습니다.</li></ul><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>간단한 수정은 QUICK으로 연구와 전체 감사를 생략한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>BoxBox 개선의 문제 가설 반박 조건과 실험 결과를 기록한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>파일 적용 직후 중단 후 새 프로세스에서 실제 변경을 확인하고 중복 쓰기를 막는다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>동시 재개와 완료 후 재개에서 작업자를 중복 실행하지 않는다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>제품 무관 보고서 변경으로 제품 전체 검증을 재실행하지 않는다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>연속 편집에는 집중 검사하고 동결 후보에서 전체 검증을 한 번 수행한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>전체 검사 0건 누락 변조를 감지해 채택을 차단하고 정상 대조군은 통과한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>필수 검토 403을 반복하지 않고 독립 검사를 진행한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>시간과 호출 상한에서 추가 호출을 중단하고 재개 조건을 기록한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>실제 BoxBox 후보와 기준 엔진을 고정된 입력과 기준으로 비교한다</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-45b364fd-4198-4a72-8a30-b0f9cbc5d2f6-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>모호한 후위 non-null 슬래시와 정규식 내부 공백 보호를 검증 기준에 포함했습니다.</li><li>파일 입출력과 기대 바이트를 고정하고 정적 검사에 실패한 실행은 이력에 보존했습니다.</li></ul></section><section class="paper" id="history-report-45b364fd-4198-4a72-8a30-b0f9cbc5d2f6-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>검증한 BoxBox 후보는 격리 소스입니다. 설치된 플러그인은 0.2.9 그대로입니다.</li><li>이 보고서의 현재성은 WOO 구현과 공식 기준에 연결됩니다. GitHub 이슈 종료는 통합 후보 병합 뒤 다시 확인해야 합니다.</li></ul></section><section class="paper" id="history-report-45b364fd-4198-4a72-8a30-b0f9cbc5d2f6-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>최신 결합 트리의 필요한 검사와 실제 병합 트리를 대조합니다.</li><li>GitHub 종료 상태를 확인해 상위 14건 원장에 연결합니다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-45b364fd-4198-4a72-8a30-b0f9cbc5d2f6-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-7d292896-a63d-4c11-9e1b-fa8df04db79c<br>report-45b364fd-4198-4a72-8a30-b0f9cbc5d2f6</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>e809362ff7a3de26e6ca2fd9b7302c3104042d5289e7c43b991e39ef127b7d1e</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>fc44706fffb89aad2de4d2187123c2563725aae44af9fe8062ed49ea73710109</code></dd></div><div><dt>기준 지문</dt><dd><code>6e653eafc5444fe0c663ee849ce461aa70df87cc9aea55c9d8b5b6cff72dd85c</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;H01&quot;,
+      &quot;description&quot;: &quot;간단한 수정은 QUICK으로 연구와 전체 감사를 생략한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H02&quot;,
+      &quot;description&quot;: &quot;BoxBox 개선의 문제 가설 반박 조건과 실험 결과를 기록한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae1309dc-732c-4c85-b401-ae03029078b7&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H03&quot;,
+      &quot;description&quot;: &quot;파일 적용 직후 중단 후 새 프로세스에서 실제 변경을 확인하고 중복 쓰기를 막는다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H04&quot;,
+      &quot;description&quot;: &quot;동시 재개와 완료 후 재개에서 작업자를 중복 실행하지 않는다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H05&quot;,
+      &quot;description&quot;: &quot;제품 무관 보고서 변경으로 제품 전체 검증을 재실행하지 않는다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H06&quot;,
+      &quot;description&quot;: &quot;연속 편집에는 집중 검사하고 동결 후보에서 전체 검증을 한 번 수행한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H07&quot;,
+      &quot;description&quot;: &quot;전체 검사 0건 누락 변조를 감지해 채택을 차단하고 정상 대조군은 통과한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H08&quot;,
+      &quot;description&quot;: &quot;필수 검토 403을 반복하지 않고 독립 검사를 진행한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H09&quot;,
+      &quot;description&quot;: &quot;시간과 호출 상한에서 추가 호출을 중단하고 재개 조건을 기록한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H10&quot;,
+      &quot;description&quot;: &quot;실제 BoxBox 후보와 기준 엔진을 고정된 입력과 기준으로 비교한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae1309dc-732c-4c85-b401-ae03029078b7&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/woo-harness.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.23.1&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-15T00:58:28.927Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae1309dc-732c-4c85-b401-ae03029078b7&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;--disable-warning=MODULE_TYPELESS_PACKAGE_JSON&quot;,
+        &quot;.www/evidence/work-7d292896-a63d-4c11-9e1b-fa8df04db79c/recheck-boxbox-current.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.23.1&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-15T01:00:36.204Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/woo-harness.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.23.1&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-15T01:03:23.058Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-79b95bc6-b98c-4602-8e69-ac81cc80ef8a&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-79b95bc6-b98c-4602-8e69-ac81cc80ef8a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;변경된 테스트의 시간 상한과 제공된 검증 기록을 대조했으며, 수정을 요구할 구체적 결함은 발견하지 못했다.&quot;,
+        &quot;검토 범위는 제공된 네 파일의 내용, 현재 변경 diff, BoxBox 재확인 스크립트와 회귀 로그의 마지막 60행이다. 테스트는 실행하지 않았으며, 기록된 통과 결과의 현재 환경 적용성을 직접 재현하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;공식 WOO 원장에 H01–H10 모두 현재 적용 가능한 근거가 있습니다. 별도 읽기 전용 Codex Terra 검토와 문서 영향 검토가 통과했습니다. 이 보고서는 결합 후보와 GitHub 이슈 종료를 대조하기 전의 상태를 기록합니다.&quot;,
+  &quot;before&quot;: &quot;설치된 BoxBox 0.2.9 스캐너가 단항 부정 뒤의 정규식에서 가로 정렬을 잘못 거부했습니다. 이전 검증 원장은 검사 실행기 변경 뒤 현재 근거로 재사용할 수 없었습니다.&quot;,
+  &quot;after&quot;: &quot;실제 Native의 격리 사본에서 승인된 스캐너 한 파일이 바뀌었습니다. 같은 기대값에서 기준 스캐너 2/3, 후보 3/3, 추가 보존 회귀 107/107을 확인했습니다.&quot;,
+  &quot;changes&quot;: [
+    &quot;기존 WOO 평가에서 문제, 가설, 반박 조건, 비교와 독립 검토를 회수했습니다.&quot;,
+    &quot;정식 검증 실행 두 건을 H01–H10에 연결하고 실제 Electron 작업판 137건을 확인했습니다.&quot;,
+    &quot;여러 고정 검사를 실행하는 테스트의 외부 시간 상한을 조정했습니다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;모호한 후위 non-null 슬래시와 정규식 내부 공백 보호를 검증 기준에 포함했습니다.&quot;,
+    &quot;파일 입출력과 기대 바이트를 고정하고 정적 검사에 실패한 실행은 이력에 보존했습니다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;검증한 BoxBox 후보는 격리 소스입니다. 설치된 플러그인은 0.2.9 그대로입니다.&quot;,
+    &quot;이 보고서의 현재성은 WOO 구현과 공식 기준에 연결됩니다. GitHub 이슈 종료는 통합 후보 병합 뒤 다시 확인해야 합니다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;최신 결합 트리의 필요한 검사와 실제 병합 트리를 대조합니다.&quot;,
+    &quot;GitHub 종료 상태를 확인해 상위 14건 원장에 연결합니다.&quot;
+  ]
+}</pre></div></details></article></details></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><div class="source"><p>작업의 기준·실행 기록과 이 보고서의 출처를 대조할 때 확인할 파일입니다.</p><code>docs/work/Workflow/026-WOO 개인 하네스 첫 버전/work.json</code></div><p class="print-note">인쇄에는 접힌 과거 이력과 원시 상세가 포함되지 않습니다. 전체 근거는 HTML에서 펼쳐 확인하세요.</p><details id="report-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-7d292896-a63d-4c11-9e1b-fa8df04db79c<br>report-8b10a99b-ef1c-4397-9605-21ae912c844e</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>b142ee6e65838b9a971aaff24692c814c9a367bcbc2c0783b25f21a4f2479f91</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>fc44706fffb89aad2de4d2187123c2563725aae44af9fe8062ed49ea73710109</code></dd></div><div><dt>기준 지문</dt><dd><code>6e653eafc5444fe0c663ee849ce461aa70df87cc9aea55c9d8b5b6cff72dd85c</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;H01&quot;,
+      &quot;description&quot;: &quot;간단한 수정은 QUICK으로 연구와 전체 감사를 생략한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H02&quot;,
+      &quot;description&quot;: &quot;BoxBox 개선의 문제 가설 반박 조건과 실험 결과를 기록한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae1309dc-732c-4c85-b401-ae03029078b7&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H03&quot;,
+      &quot;description&quot;: &quot;파일 적용 직후 중단 후 새 프로세스에서 실제 변경을 확인하고 중복 쓰기를 막는다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H04&quot;,
+      &quot;description&quot;: &quot;동시 재개와 완료 후 재개에서 작업자를 중복 실행하지 않는다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H05&quot;,
+      &quot;description&quot;: &quot;제품 무관 보고서 변경으로 제품 전체 검증을 재실행하지 않는다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H06&quot;,
+      &quot;description&quot;: &quot;연속 편집에는 집중 검사하고 동결 후보에서 전체 검증을 한 번 수행한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H07&quot;,
+      &quot;description&quot;: &quot;전체 검사 0건 누락 변조를 감지해 채택을 차단하고 정상 대조군은 통과한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H08&quot;,
+      &quot;description&quot;: &quot;필수 검토 403을 반복하지 않고 독립 검사를 진행한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H09&quot;,
+      &quot;description&quot;: &quot;시간과 호출 상한에서 추가 호출을 중단하고 재개 조건을 기록한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;H10&quot;,
+      &quot;description&quot;: &quot;실제 BoxBox 후보와 기준 엔진을 고정된 입력과 기준으로 비교한다&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae1309dc-732c-4c85-b401-ae03029078b7&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/woo-harness.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.23.1&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-15T00:58:28.927Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae1309dc-732c-4c85-b401-ae03029078b7&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;--disable-warning=MODULE_TYPELESS_PACKAGE_JSON&quot;,
+        &quot;.www/evidence/work-7d292896-a63d-4c11-9e1b-fa8df04db79c/recheck-boxbox-current.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.23.1&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-15T01:00:36.204Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c7238369-aa21-4a80-99b0-d358fd59aa4c&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/woo-harness.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.23.1&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-15T01:03:23.058Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-79b95bc6-b98c-4602-8e69-ac81cc80ef8a&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-79b95bc6-b98c-4602-8e69-ac81cc80ef8a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;변경된 테스트의 시간 상한과 제공된 검증 기록을 대조했으며, 수정을 요구할 구체적 결함은 발견하지 못했다.&quot;,
+        &quot;검토 범위는 제공된 네 파일의 내용, 현재 변경 diff, BoxBox 재확인 스크립트와 회귀 로그의 마지막 60행이다. 테스트는 실행하지 않았으며, 기록된 통과 결과의 현재 환경 적용성을 직접 재현하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-2183438c-78ce-4c61-ad6e-b014ff357dcd&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-2183438c-78ce-4c61-ad6e-b014ff357dcd/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;변경된 테스트 시간 상한과 제공된 검증 기록을 대조한 범위에서 수정이 필요한 구체적 결함을 발견하지 못했습니다. 테스트는 직접 실행하지 않았습니다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;공식 WOO 원장에 H01–H10 모두 현재 적용 가능한 근거가 있습니다. 별도 읽기 전용 Codex Terra 검토와 문서 영향 검토가 통과했습니다. 이 보고서는 결합 후보와 GitHub 이슈 종료를 대조하기 전의 상태를 기록합니다.&quot;,
+  &quot;before&quot;: &quot;설치된 BoxBox 0.2.9 스캐너가 단항 부정 뒤의 정규식에서 가로 정렬을 잘못 거부했습니다. 이전 검증 원장은 검사 실행기 변경 뒤 현재 근거로 재사용할 수 없었습니다.&quot;,
+  &quot;after&quot;: &quot;실제 Native의 격리 사본에서 승인된 스캐너 한 파일이 바뀌었습니다. 같은 기대값에서 기준 스캐너 2/3, 후보 3/3, 추가 보존 회귀 107/107을 확인했습니다.&quot;,
+  &quot;changes&quot;: [
+    &quot;기존 WOO 평가에서 문제, 가설, 반박 조건, 비교와 독립 검토를 회수했습니다.&quot;,
+    &quot;정식 검증 실행 두 건을 H01–H10에 연결하고 실제 Electron 작업판 137건을 확인했습니다.&quot;,
+    &quot;여러 고정 검사를 실행하는 테스트의 외부 시간 상한을 조정했습니다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;모호한 후위 non-null 슬래시와 정규식 내부 공백 보호를 검증 기준에 포함했습니다.&quot;,
+    &quot;파일 입출력과 기대 바이트를 고정하고 정적 검사에 실패한 실행은 이력에 보존했습니다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;검증한 BoxBox 후보는 격리 소스입니다. 설치된 플러그인은 0.2.9 그대로입니다.&quot;,
+    &quot;이 보고서의 현재성은 WOO 구현과 공식 기준에 연결됩니다. GitHub 이슈 종료는 통합 후보 병합 뒤 다시 확인해야 합니다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;최신 결합 트리의 필요한 검사와 실제 병합 트리를 대조합니다.&quot;,
+    &quot;GitHub 종료 상태를 확인해 상위 14건 원장에 연결합니다.&quot;
+  ]
+}</pre></div></details></section></article></div></main></body></html>
