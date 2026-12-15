@@ -4,6 +4,7 @@
  */
 import { monitorContract, monitorCriterion, previousMonitorCriterion, monitorInputs, monitorSourceInputs, validMonitorTrace, type MonitorTrace } from "../verification/chat007-contract.ts";
 import { observeTimedChild, timedPhase, timingEvent } from "./timing.ts";
+import { parseGitHubCompletion } from "./github-completion.ts";
 import { createHash, randomUUID }    from "node:crypto";
 import { spawn, execFile }           from "node:child_process";
 import { constants, promises as fs } from "node:fs";
@@ -37,6 +38,7 @@ export interface Artifact {
   digest : string ;
 }
 export interface CriterionDefinition {
+  github?: { repository: string; baseBranch: string; issue: number };
   id              : string   ;
   description     : string   ;
   required        : boolean  ;
@@ -271,6 +273,8 @@ export async function captureSource({ repo, inputs, reader, scope }: { repo?: st
 
 export function criterionDefinitions(record: unknown): CriterionDefinition[] {
   if (!object(record) || !Array.isArray(record.criteria) || !record.criteria.length) throw new Error("수용 기준 정의가 필요합니다.");
+  const workflow = object(record.workflow) ? record.workflow : null;
+  const github = workflow?.githubCompletion === undefined ? null : parseGitHubCompletion(workflow.githubCompletion);
   const seen = new Set<string>();
   return record.criteria.map((criterion) => {
     if (!object(criterion) || typeof criterion.id !== "string" || !criterion.id.trim() || seen.has(criterion.id) || typeof criterion.description !== "string" || !criterion.description.trim() || typeof criterion.required !== "boolean") {
@@ -279,11 +283,21 @@ export function criterionDefinitions(record: unknown): CriterionDefinition[] {
     seen.add(criterion.id);
     const refs = criterion.requirementRefs ?? [];
     if (!Array.isArray(refs) || refs.some((ref) => typeof ref !== "string" || !ref.trim())) throw new Error("요구사항 참조는 비어 있지 않은 문자열 배열이어야 합니다.");
-    return { id: criterion.id, description: criterion.description, required: criterion.required, requirementRefs: [...new Set(refs)].sort() };
+    const issue = github?.issues.find(item => item.criterionId === criterion.id);
+    return {
+      id: criterion.id, description: criterion.description, required: criterion.required, requirementRefs: [...new Set(refs)].sort(),
+      ...(github && issue ? { github: { repository: github.repository, baseBranch: github.baseBranch, issue: issue.number } } : {}),
+    };
   }).sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
 }
 
-export function criteriaDigest(record: unknown) { return digest(JSON.stringify(criterionDefinitions(record))); }
+export function criteriaDigest(record: unknown) {
+  const definitions = criterionDefinitions(record);
+  if (object(record) && object(record.workflow) && record.workflow.githubCompletion !== undefined) {
+    return digest(JSON.stringify({ definitions, githubCompletion: parseGitHubCompletion(record.workflow.githubCompletion) }));
+  }
+  return digest(JSON.stringify(definitions));
+}
 
 function coverage(record: unknown, criterionIds: unknown): string[] {
   const known = new Set(criterionDefinitions(record).map((criterion) => criterion.id));

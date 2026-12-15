@@ -46,7 +46,7 @@ readline.createInterface({input:process.stdin}).on('line', line=>{
  item('userMessage',{clientId:null,content:[{...m.params.input[0],text_elements:[]}],startedAtMs:1,completedAtMs:2});
  if(mode==='read-failure') item('commandExecution',{command:'cat missing.ts',exitCode:1,status:'completed'});
  if(mode==='write-command') item('commandExecution',{command:'sed -i s/a/b/ input.ts',exitCode:0,status:'completed'});
- if(mode==='wrapper') item('commandExecution',{command:"/bin/zsh -lc 'cat input.ts'",exitCode:0,status:'completed'});
+ if(mode==='wrapper'||mode==='bundle-scope-missing-read') item('commandExecution',{command:"/bin/zsh -lc 'cat input.ts'",exitCode:0,status:'completed'});
  const rgRead={command:'rg -n absent input.ts',exitCode:1,status:'failed',aggregatedOutput:null};
  const readModes={
   'rg-null-failed':rgRead,
@@ -84,7 +84,9 @@ readline.createInterface({input:process.stdin}).on('line', line=>{
  if(mode==='tool') item('mcpToolCall',{});
  if(mode==='turn-error') return send({method:'error',params:{message:'failed'}});
  if(mode==='commentary') item('agentMessage',{phase:'commentary',text:'검토를 시작합니다.'});
- if(mode!=='no-final') item('agentMessage',{phase:'final_answer',text: mode==='bad-final'?'plain text':JSON.stringify(mode==='rg-final-fail'?{verdict:'fail',findings:['실제 최종 결함 판정 보존']}:{verdict:'pass',findings:[]})});
+ const binding=JSON.parse(m.params.input[0].text.split('\n').at(-1));
+ const findings=!mode.startsWith('bundle-scope-missing')&&binding.inputSelection?.omitted.length?['검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.']:[];
+ if(mode!=='no-final') item('agentMessage',{phase:'final_answer',text: mode==='bad-final'?'plain text':JSON.stringify(mode==='rg-final-fail'?{verdict:'fail',findings:['실제 최종 결함 판정 보존']}:{verdict:'pass',findings})});
  // 완료가 turn/start response보다 빠른 경쟁을 의도적으로 만든다.
  send({method:'turn/completed',params:{threadId:'thread-fixture',turn:{id:'turn-fixture',status:'completed'}}});
  send({id:m.id,result:{turn:{id:'turn-fixture'}}});
@@ -496,6 +498,15 @@ test('선택 bytes와 미포함 full manifest를 같은 prompt/receipt에 묶고
   opts.source = await captureSource({ repo, inputs: ['src'] });
   opts.authority.sourceDigest = opts.source.digest;
   opts.inputPaths = ['src/selected.ts'];
+  process.env.WWW_REVIEW_FIXTURE_MODE = 'bundle-scope-missing';
+  const undeclared = await runReview(opts);
+  assert.equal(undeclared.verdict, 'not_run');
+  assert.equal(undeclared.execution.error, 'review_scope_undeclared');
+  process.env.WWW_REVIEW_FIXTURE_MODE = 'bundle-scope-missing-read';
+  const undeclaredWithRead = await runReview(opts);
+  assert.equal(undeclaredWithRead.verdict, 'not_run');
+  assert.equal(undeclaredWithRead.execution.error, 'review_scope_undeclared');
+  process.env.WWW_REVIEW_FIXTURE_MODE = 'commentary';
   const review = await runReview(opts);
   const receiptPath = path.join(repo, review.receiptPath);
   const receipt = JSON.parse(await fs.readFile(receiptPath, 'utf8'));
@@ -508,6 +519,26 @@ test('선택 bytes와 미포함 full manifest를 같은 prompt/receipt에 묶고
   assert.deepEqual(receipt.appServer.readScope, { bundleOnly: true, commandsObserved: [] });
   const validate = (candidate = review) => validateReview({ repo, work: opts.work, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash, review: candidate, sourceDigest: opts.source.digest, criteriaDigest: opts.criteriaDigest });
   assert.equal(validate().usable, true);
+  assert.deepEqual(review.findings, ['검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.']);
+
+  const formerPath = path.join(repo, undeclared.receiptPath);
+
+  const former = JSON.parse(await fs.readFile(formerPath, 'utf8'));
+
+  const frames: { raw: string }[] = former.appServer.frames;
+
+  const notice = ' omitted가 있고 pass를 반환할 때 findings에 "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다."를 그대로 포함한다.';
+
+  const encodedNotice = JSON.stringify(notice).slice(1, -1);
+  assert(frames.some(frame => frame.raw.includes(encodedNotice)));
+  for (const frame of frames) frame.raw = frame.raw.replace(encodedNotice, '');
+  assert(frames.every(frame => !frame.raw.includes(encodedNotice)));
+  former.error = null;
+
+  const formerText = JSON.stringify(former);
+  await fs.writeFile(formerPath, formerText);
+  const formerPass = { ...undeclared, verdict: 'pass' as const, execution: { ...undeclared.execution, error: null, receiptHash: hash(formerText) } };
+  assert.deepEqual(validate(formerPass), { usable: false, reasons: ['review_scope_undeclared'] });
   for (const change of ['omitted', 'selected', 'bytes', 'same-prompt']) {
     const altered = structuredClone(receipt);
     if (change === 'omitted') altered.inputSelection.omitted = [];

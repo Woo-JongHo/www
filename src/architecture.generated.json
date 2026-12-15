@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "9ee774cb4c049de4f4f4e40000e6b55457ec30a314188097a9837dad21d546f5",
+  "digest"       : "4dd8c0c655f17622de1a0c29f927fb8b109817a639dda7b507d4482d7e995e40",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -213,8 +213,19 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 933,
-      "digest"     : "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425",
+      "lines"      : 947,
+      "digest"     : "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0",
+      "structureId": "arch.development.evidence.verification"
+    },
+    {
+      "id"         : "scripts/workflow/github-completion.ts",
+      "file"       : "scripts/workflow/github-completion.ts",
+      "title"      : "github-completion",
+      "layer"      : "workflow",
+      "role"       : "개발 절차 모듈 · github-completion",
+      "line"       : 1,
+      "lines"      : 117,
+      "digest"     : "44bea21deb0f5feef0588e88dffa9354188b73c5d91fed3e522c98b4935b851a",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -224,8 +235,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · issue-loop",
       "line"       : 1,
-      "lines"      : 334,
-      "digest"     : "349429db114c93e05ae777237b580216198427e6be0c5d542ca51d7413f75a2a",
+      "lines"      : 337,
+      "digest"     : "6cbd0dc00a52fd35e4c7422847d3bbea881ba66625d99f7b069db914873f5005",
       "structureId": "arch.development.authoring"
     },
     {
@@ -246,8 +257,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · lock",
       "line"       : 1,
-      "lines"      : 215,
-      "digest"     : "e2708b92f67e0e0f54a4f0391112e1cf2cd213b927888828efefce4c4683570b",
+      "lines"      : 234,
+      "digest"     : "6048608cb7676297283054cb28ff8ef30fdaa21cde584d5651435ffb08182449",
       "structureId": "arch.development.records.lock"
     },
     {
@@ -345,8 +356,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · review",
       "line"       : 1,
-      "lines"      : 831,
-      "digest"     : "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d",
+      "lines"      : 845,
+      "digest"     : "93e63b9ec29f6d6bad612d9c5958082b7cbc4f92be5545ed1ad6ac7eaaa509bc",
       "structureId": "arch.development.review"
     },
     {
@@ -378,8 +389,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · schema",
       "line"       : 1,
-      "lines"      : 289,
-      "digest"     : "18de2c5330754192b2502d11e655f53f9c2a8e535d491c5601f439497a04826c",
+      "lines"      : 299,
+      "digest"     : "0b5b8fc233680b013e22bccca85738cc9bfe003321cfa9d69b5ffe1db978d0d9",
       "structureId": "arch.development.records.validation"
     },
     {
@@ -411,8 +422,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · types",
       "line"       : 1,
-      "lines"      : 254,
-      "digest"     : "459ee3dead1afec0afd44c2fe5477bc9db45c9825e44a8e64be4581c3b954ae9",
+      "lines"      : 258,
+      "digest"     : "029a75a0d502a25140b498143ae48efeb36752a5115c79c43b2c9ebc634e017b",
       "structureId": "arch.development.records.protocol"
     },
     {
@@ -433,8 +444,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 892,
-      "digest"     : "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b",
+      "lines"      : 906,
+      "digest"     : "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13",
       "structureId": "arch.development.records.state"
     },
     {
@@ -477,8 +488,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 637,
-      "digest"     : "3f6b81c4b6a39f5e4d85786e32c337ef8b5296dcc5653559e208c051c2765cdc",
+      "lines"      : 689,
+      "digest"     : "d3ea216563a305b751c9dca178f2e2e2dac0fcb0af8adbb24e1c1f6e98141d1f",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -522,7 +533,7 @@
       "role"       : "앱 모듈 · chat-composer",
       "line"       : 1,
       "lines"      : 235,
-      "digest"     : "e082b5c8b3dede0ce466d8c8bbb9e1d80f9ade766f57187967a2c55d4bf9095a",
+      "digest"     : "62685837b93e5eb3da3f99622feb14a6677c1fd6cad4bb72a66f2844eb7d1f72",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -576,8 +587,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 201,
-      "digest"     : "624202da26ca9f2cdd49adfaa9604f032a75d483748ab0d0a019ee53f4896751",
+      "lines"      : 219,
+      "digest"     : "c00066d3094fe557595e42bf4925443dacb1e08df42cf531910348f2879910c5",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -587,8 +598,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · command-preview",
       "line"       : 1,
-      "lines"      : 98,
-      "digest"     : "396a66aa92f8242d947c5689bf2aaf251d50da7505b09f1e14615ee4a63b8c1b",
+      "lines"      : 99,
+      "digest"     : "a6fad6ac8e2cdfb0e09aec944619318c94de3429479414c7fb5990361ad946e2",
       "structureId": "arch.chat.messages.preview"
     },
     {
@@ -697,8 +708,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 387,
-      "digest"     : "07ff96e357e61de0ef72d4e360ce0880873efd257fbf5db1eba7fd2efc337f5d",
+      "lines"      : 391,
+      "digest"     : "97370396053f488ae8f753a7027361c7dbcf00df9517c105dae691124cda65dc",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -708,8 +719,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 350,
-      "digest"     : "e02cc131f6e92d34ceb04ad249f5b2c1319d3d9d2bcf4e5f7647a7c06b101398",
+      "lines"      : 358,
+      "digest"     : "757072db0c3647b4b47ae370f1585b46fbdd086a7988dd9e1916b11d9515eb8d",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -719,8 +730,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
-      "lines"      : 821,
-      "digest"     : "ae4b52c9339468b4f4095b3f39e80b4ac27622947851699588313a698c5c56e1",
+      "lines"      : 834,
+      "digest"     : "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -786,7 +797,7 @@
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
       "lines"      : 1772,
-      "digest"     : "09cf7e9fb8f17318156946ac3f48d4527fe32b412cb6742db019aa7f11ffd0fa",
+      "digest"     : "4e8d1a4643deb5ab36e21544be8129b8d60359091294a073038607ce72f176a2",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -797,7 +808,7 @@
       "role"       : "앱 모듈 · native-side-question",
       "line"       : 1,
       "lines"      : 87,
-      "digest"     : "a632a91f88ded5bcad8e5d5988fe082b6f56ce62113ca61c087fcd91a381eddf",
+      "digest"     : "b52157a2be6fc621442e4103a47063c61b8839f90e4a976ed880f788da4b659d",
       "structureId": "arch.native.launch"
     },
     {
@@ -851,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1980,
-      "digest"     : "a45336e3fe81254eed381244fae5ae49915bd46eb559715e69342e8339580197",
+      "lines"      : 1996,
+      "digest"     : "e2558b1ab930be75bb7dbfe206cdf2ea720edb2a8a5f4421806fd04350058cc7",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -863,7 +874,7 @@
       "role"       : "별도 읽기 전용 Native 보고서 판단",
       "line"       : 1,
       "lines"      : 361,
-      "digest"     : "3a0aa16e0dc03be3e2ba54f204702ac8ad1d2225a03ad84e0b680fa05f57b231",
+      "digest"     : "9e75dbbfb5c4849531503cfc2cfc53976826af4ce241422e29f15f4fd7a67f00",
       "structureId": "arch.reports.judgement"
     },
     {
@@ -1038,8 +1049,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · www-activity",
       "line"       : 1,
-      "lines"      : 182,
-      "digest"     : "79719996980edb4bf82c84ae267febd4e76f53b5c381e3a8203df7e6ae2b169b",
+      "lines"      : 184,
+      "digest"     : "bb47ac5a889301d5732101c025010b9b75ba636cec1b577aff64026fa4194508",
       "structureId": "arch.chat.activity.artifacts"
     }
   ],
@@ -1439,6 +1450,17 @@
       "line"     : 6,
       "endLine"  : 6,
       "statement": "import { observeTimedChild, timedPhase, timingEvent } from \"./timing.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/evidence.ts:381",
+      "from"     : "scripts/workflow/evidence.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { parseGitHubCompletion } from \"./github-completion.ts\";"
     },
     {
       "id"       : "scripts/workflow/issue-loop.ts:220",
@@ -2158,12 +2180,23 @@
     {
       "id"       : "scripts/workflow/schema.ts:312",
       "from"     : "scripts/workflow/schema.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import { parseGitHubCompletion } from \"./github-completion.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/schema.ts:376",
+      "from"     : "scripts/workflow/schema.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./types.ts",
-      "line"     : 9,
-      "endLine"  : 9,
+      "line"     : 10,
+      "endLine"  : 10,
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
@@ -2220,6 +2253,17 @@
       "line"     : 9,
       "endLine"  : 9,
       "statement": "import type { DecompositionPlan } from './decomposition.ts';"
+    },
+    {
+      "id"       : "scripts/workflow/types.ts:467",
+      "from"     : "scripts/workflow/types.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import type { GitHubCompletion } from './github-completion.ts';"
     },
     {
       "id"       : "scripts/workflow/work-json.ts:118",
@@ -2411,67 +2455,78 @@
     {
       "id"       : "scripts/workflow/work.ts:1657",
       "from"     : "scripts/workflow/work.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 24,
+      "endLine"  : 24,
+      "statement": "import { assessGitHubCompletion, parseGitHubCompletion } from \"./github-completion.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/work.ts:1745",
+      "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./types.ts",
-      "line"     : 24,
-      "endLine"  : 24,
+      "line"     : 25,
+      "endLine"  : 25,
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1733",
+      "id"       : "scripts/workflow/work.ts:1821",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./types.ts",
-      "line"     : 25,
-      "endLine"  : 25,
+      "line"     : 26,
+      "endLine"  : 26,
       "statement": "import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1991",
+      "id"       : "scripts/workflow/work.ts:2079",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./evidence.ts",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 27,
+      "endLine"  : 27,
       "statement": "import type { VerificationAttempt, VerificationSession } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2070",
+      "id"       : "scripts/workflow/work.ts:2158",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./documentation.ts",
-      "line"     : 27,
-      "endLine"  : 27,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import type { DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2133",
+      "id"       : "scripts/workflow/work.ts:2221",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./types.ts",
-      "line"     : 28,
-      "endLine"  : 28,
+      "line"     : 29,
+      "endLine"  : 29,
       "statement": "export type { WorkRecord, WorkLocation, WorkAssessment, WorkOptions, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2240",
+      "id"       : "scripts/workflow/work.ts:2328",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./lock.ts",
-      "line"     : 29,
-      "endLine"  : 29,
+      "line"     : 30,
+      "endLine"  : 30,
       "statement": "export type { WorkExecutionHost } from \"./lock.ts\";"
     },
     {
@@ -2527,10 +2582,10 @@
       "specifier": "./native-activity",
       "line"     : 9,
       "endLine"  : 9,
-      "statement": "import { projectNativeActivity, type ActivityTurn, type PlanStep } from \"./native-activity\";"
+      "statement": "import { countFailedMcpCalls, projectNativeActivity, type ActivityTurn, type PlanStep } from \"./native-activity\";"
     },
     {
-      "id"       : "src/agent-overview.ts:369",
+      "id"       : "src/agent-overview.ts:390",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
@@ -2541,7 +2596,7 @@
       "statement": "import { mergeRetainedEvents, type AppEvent } from \"./shared\";"
     },
     {
-      "id"       : "src/agent-overview.ts:432",
+      "id"       : "src/agent-overview.ts:453",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
@@ -3594,10 +3649,10 @@
       "specifier": "./native-activity",
       "line"     : 8,
       "endLine"  : 8,
-      "statement": "import { countFailedMcpCalls, projectNativeActivity } from \"./native-activity\";"
+      "statement": "import { projectNativeActivity } from \"./native-activity\";"
     },
     {
-      "id"       : "src/renderer.tsx:339",
+      "id"       : "src/renderer.tsx:318",
       "from"     : "src/renderer.tsx",
       "to"       : "src/command-card.tsx",
       "mode"     : "runtime",
@@ -3608,7 +3663,7 @@
       "statement": "import { CommandView, ObservedTests } from \"./command-card\";"
     },
     {
-      "id"       : "src/renderer.tsx:400",
+      "id"       : "src/renderer.tsx:379",
       "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity-view.tsx",
       "mode"     : "runtime",
@@ -3619,7 +3674,7 @@
       "statement": "import { NativeActivityView, ResourceActivitySidebar } from \"./native-activity-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:486",
+      "id"       : "src/renderer.tsx:465",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-message.tsx",
       "mode"     : "runtime",
@@ -3630,7 +3685,7 @@
       "statement": "import { ChatMessage } from \"./chat-message\";"
     },
     {
-      "id"       : "src/renderer.tsx:532",
+      "id"       : "src/renderer.tsx:511",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "mixed",
@@ -3641,7 +3696,7 @@
       "statement": "import { ChatDetails, ChatRowMemoryContext, CommandExpansion, type ChatRowMemory } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:640",
+      "id"       : "src/renderer.tsx:619",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
@@ -3652,7 +3707,7 @@
       "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:960",
+      "id"       : "src/renderer.tsx:939",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3663,7 +3718,7 @@
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:1080",
+      "id"       : "src/renderer.tsx:1059",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
@@ -3674,7 +3729,7 @@
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1126",
+      "id"       : "src/renderer.tsx:1105",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
@@ -3685,7 +3740,7 @@
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1176",
+      "id"       : "src/renderer.tsx:1155",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
@@ -3696,7 +3751,7 @@
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1231",
+      "id"       : "src/renderer.tsx:1210",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
@@ -3707,7 +3762,7 @@
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1281",
+      "id"       : "src/renderer.tsx:1260",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -3718,7 +3773,7 @@
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1348",
+      "id"       : "src/renderer.tsx:1327",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
@@ -3729,7 +3784,7 @@
       "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1417",
+      "id"       : "src/renderer.tsx:1396",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
@@ -3740,7 +3795,7 @@
       "statement": "import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1509",
+      "id"       : "src/renderer.tsx:1488",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "type",
@@ -3751,7 +3806,7 @@
       "statement": "import type { ChatAttachment } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1561",
+      "id"       : "src/renderer.tsx:1540",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
@@ -3762,7 +3817,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1796",
+      "id"       : "src/renderer.tsx:1775",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3773,7 +3828,7 @@
       "statement": "import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1954",
+      "id"       : "src/renderer.tsx:1933",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3784,7 +3839,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:2155",
+      "id"       : "src/renderer.tsx:2134",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -4328,38 +4383,44 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 7,
+      "line"     : 8,
       "specifier": "node:crypto",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 8,
-      "specifier": "node:child_process",
-      "reason"   : "external"
-    },
-    {
-      "file"     : "scripts/workflow/evidence.ts",
       "line"     : 9,
-      "specifier": "node:fs",
+      "specifier": "node:child_process",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
       "line"     : 10,
-      "specifier": "node:path",
+      "specifier": "node:fs",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
       "line"     : 11,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/evidence.ts",
+      "line"     : 12,
       "specifier": "node:util",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 773,
+      "line"     : 787,
       "specifier": "node:os",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/github-completion.ts",
+      "line"     : 5,
+      "specifier": "node:child_process",
       "reason"   : "external"
     },
     {
@@ -4432,6 +4493,12 @@
       "file"     : "scripts/workflow/lock.ts",
       "line"     : 8,
       "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/lock.ts",
+      "line"     : 9,
+      "specifier": "node:timers/promises",
       "reason"   : "external"
     },
     {
@@ -4622,13 +4689,13 @@
     },
     {
       "file"     : "scripts/workflow/schema.ts",
-      "line"     : 10,
+      "line"     : 11,
       "specifier": "node:fs",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/schema.ts",
-      "line"     : 11,
+      "line"     : 12,
       "specifier": "node:path",
       "reason"   : "external"
     },
@@ -5524,6 +5591,7 @@
         "description": "작업 레코드의 버전·필드·수용 기준·요구 참조·증거 연결 형식을 검사한다.",
         "allowedDependencies": [
           "arch.development.artifacts",
+          "arch.development.evidence.verification",
           "arch.development.records.protocol",
           "arch.development.execution"
         ]
@@ -6525,6 +6593,14 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
+        "nodeId": "arch.development.evidence.verification",
+        "requirementIds": [
+          "RESP-DEVELOPMENT-EVIDENCE-VERIFICATION"
+        ],
+        "line": 2
+      },
+      {
+        "file": "scripts/workflow/github-completion.ts",
         "nodeId": "arch.development.evidence.verification",
         "requirementIds": [
           "RESP-DEVELOPMENT-EVIDENCE-VERIFICATION"
@@ -7579,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "bfdfd704ffc3f0fe54859f468a0e2c62d9a581b90263f2ce61692877ac6c5d16",
+    "digest": "704460a6fab0f778e76e6b95d63484211b226508cd30c27c1519758c30a022a0",
     "statecharts": {
       "models": [
         {
@@ -7829,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
+      "sourceDigest": "91c8d63b4a6db1b1a837d60fb7dc343c30745dbe8e00edef1b3673dca3cf56c1",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7841,11 +7917,11 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
+          "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0"
         },
         {
           "file": "scripts/workflow/review.ts",
-          "digest": "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d"
+          "digest": "93e63b9ec29f6d6bad612d9c5958082b7cbc4f92be5545ed1ad6ac7eaaa509bc"
         },
         {
           "file": "scripts/workflow/run.ts",
@@ -7857,11 +7933,11 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
+          "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "6fda4a4fae43431f7b01045c66af2d7235e9e7e1dd1d6d5a859f976021ace04a"
+          "digest": "a928d978e2175a43947b100caedc84efab11112f557de288238dceaa77445e73"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -7873,7 +7949,7 @@
         },
         {
           "file": "test/workflow-work.test.ts",
-          "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
+          "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
         }
       ],
       "checks": {
@@ -8131,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
+    "sourceDigest": "91c8d63b4a6db1b1a837d60fb7dc343c30745dbe8e00edef1b3673dca3cf56c1",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8143,11 +8219,11 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
+        "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0"
       },
       {
         "file": "scripts/workflow/review.ts",
-        "digest": "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d"
+        "digest": "93e63b9ec29f6d6bad612d9c5958082b7cbc4f92be5545ed1ad6ac7eaaa509bc"
       },
       {
         "file": "scripts/workflow/run.ts",
@@ -8159,11 +8235,11 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
+        "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "6fda4a4fae43431f7b01045c66af2d7235e9e7e1dd1d6d5a859f976021ace04a"
+        "digest": "a928d978e2175a43947b100caedc84efab11112f557de288238dceaa77445e73"
       },
       {
         "file": "test/workflow-development.test.ts",
@@ -8175,7 +8251,7 @@
       },
       {
         "file": "test/workflow-work.test.ts",
-        "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
+        "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
       }
     ],
     "checks": {

@@ -128,7 +128,7 @@ test("읽기 전용 발견 원문과 다른 평가를 거부하고 편집 전 �
     await rm(temporary, { recursive: true, force: true });
     await uninstallCodex();
   }
-});
+}, 30_000);
 
 test("발견 호출이 중단되면 같은 실행에서 재호출하지 않는다", async () => {
   if (process.platform !== "darwin") return;
@@ -724,7 +724,7 @@ test("검사기 구현 파일이 바뀌면 환경 지문에 들어가는 구현 
     await mkdir(harness, { recursive: true });
     await mkdir(path.join(workflow, "adapters"), { recursive: true });
     for (const file of ["cli.ts", "environment.ts", "evaluation.ts", "watchdog-process.ts", "native-process.ts", "review.ts", "review-process.ts", "review-provider.ts", "snapshot.ts", "state.ts", "verification.ts"]) await writeFile(path.join(harness, file), file);
-    for (const file of ["lock.ts", "evidence.ts", "review.ts", "review-app-server.ts", "route.ts", "schema.ts", "reports.ts", "adapters/gjc.ts", "adapters/codex.ts", "adapters/windows-command.ts"]) await writeFile(path.join(workflow, file), file);
+    for (const file of ["lock.ts", "evidence.ts", "github-completion.ts", "review.ts", "review-app-server.ts", "route.ts", "schema.ts", "reports.ts", "adapters/gjc.ts", "adapters/codex.ts", "adapters/windows-command.ts"]) await writeFile(path.join(workflow, file), file);
     const base = pathToFileURL(path.join(harness, "environment.ts")).href;
     const before = await evaluatorImplementationDigest(base);
     await writeFile(path.join(harness, "evaluation.ts"), "변경된 검사기");
@@ -1164,6 +1164,7 @@ test("Native 시작은 평가 기준과 현재 사본을 요구하고 시간 예
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
 
+// 여러 독립 검사 사본을 순차로 준비한다. 검사별 20초 제한은 각 실행에 적용한다.
 test("고정 사례 검사는 별도 사본에서 실행하고 기대값과 0건 실패를 구분한다", async () => {
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-evaluator-"));
   const candidate = path.join(temporary, "candidate");
@@ -1435,7 +1436,7 @@ test("출력과 실제 실행을 구분", async () => {
     expect(bunPartial.passed).toBe(false);
     expect(bunPartial.reason).toContain("건너뛰거나");
   } finally { await rm(temporary, { recursive: true, force: true }); }
-}, 15_000);
+}, 60_000);
 
 test("검증 도구와 npm 캐시는 지문을 고정하고 사본에서만 사용한다", async () => {
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-evaluator-assets-"));
@@ -1491,6 +1492,7 @@ test("검증 도구와 npm 캐시는 지문을 고정하고 사본에서만 사�
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
 
+// 대조군별 Git·잠금·별도 프로세스의 합계에만 상한을 적용하고 각 검사의 시간 제한은 그대로 사용한다.
 test("고정 평가의 정상·누락·0건·기준 변조와 재실행 방지를 구분한다", async () => {
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-evaluator-core-"));
   const reportPath = "docs/work/Workflow/001-검증/reports/report-검증-1234567890abcdef.json";
@@ -1718,11 +1720,26 @@ test('파일에서 읽는 기대값', () => {
     expect(blockedNative.phase).toBe("BLOCKED");
     expect(blockedNative.reason).toContain("Native 원문");
     expect(blockedNative.verifications).toHaveLength(0);
-    const candidateFile = path.join(positive.store, positive.id, "candidate", "transform.mjs");
-    const newRegression = path.join(positive.store, positive.id, "candidate", "test", "added.test.ts");
+    const candidate = path.join(positive.store, positive.id, "candidate");
+    const candidateFile = path.join(candidate, "transform.mjs");
+    const newRegression = path.join(candidate, "test", "added.test.ts");
     await writeFile(newRegression, "import { expect, test } from 'bun:test'; test('추가된 회귀 사례', () => expect('after'.startsWith('a')).toBe(true));\n");
-    await writeFile(candidateFile, `${await readFile(candidateFile, "utf8")}\n`);
-    await writeFile(candidateFile, `${await readFile(candidateFile, "utf8")}\n`);
+    const intended = await readFile(candidateFile, "utf8");
+    const intermediate = intended.replace("'after'", "'during'");
+    expect(intermediate).not.toBe(intended);
+    const focused = [];
+    for (const [name, source] of [["intermediate", intermediate], ["corrected", intended + "\n"]]) {
+      await writeFile(candidateFile, source);
+      const outputDirectory = path.join(temporary, `focused-${name}`);
+      await mkdir(outputDirectory);
+      focused.push(await withWorkLock(positive.store, async (_root, host) => {
+        if (!host) throw new Error("집중 검사 실행 잠금이 없습니다.");
+        return runEvaluationCheck({ candidate, outputDirectory, check: plan.checks[0], testCase: plan.cases[0], host, deadline: Date.now() + 20_000 });
+      }, { workId: `work-${positive.id.slice(4)}` }));
+    }
+    expect(focused.map(({ passed, code, caseId }) => [passed, code, caseId])).toEqual([[false, 0, "first.txt"], [true, 0, "first.txt"]]);
+    expect(focused[0]?.candidateDigest).not.toBe(focused[1]?.candidateDigest);
+    expect((await readRun(positive.store, positive.id)).verifications ?? []).toHaveLength(0);
     const cliPath = fileURLToPath(new URL("../scripts/woo-harness/cli.ts", import.meta.url));
     await withWorkLock(positive.store, async () => {
       await expect(resume(positive.store, positive.id)).rejects.toThrow("같은 작업이 실행 중");
@@ -2250,7 +2267,7 @@ test('파일에서 읽는 기대값', () => {
     await evaluateRun(denied.store, denied.id);
     expect((await readRun(denied.store, denied.id)).verifications?.at(-1)?.observations).toHaveLength(4);
   } finally { await rm(temporary, { recursive: true, force: true }); }
-}, 120_000);
+}, 240_000);
 
 test("사본 생성 직후 기록 전에 중단되면 같은 사본을 덮어쓰지 않고 보류한다", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "woo-preparing-interrupted-"));

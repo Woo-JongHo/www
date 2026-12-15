@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-12-15T14:00:26.488828+09:00",
+  "source": {
+    "kind": "conversation",
+    "userLiteral": "목록의 정확한 27쌍 승인",
+    "choiceLabel": "목록의 정확한 27쌍 승인",
+    "questionItemId": "[\"request_user_input_async\",\"call_17c8fff70ec94c11aea758269f8ad2d4\",0]"
+  },
+  "scope": {
+    "files": [
+      "src/native-session.ts",
+      "src/report-judge.ts",
+      "src/native-side-question.ts"
+    ],
+    "pairs": 27,
+    "existingKeysNewScope": 21,
+    "newKeys": 6,
+    "newKeyOrFileAutoExpansion": false
+  },
+  "proposal": {
+    "path": ".boxbox/rules/www-ts-issue-142-approved.md",
+    "sha256": "cdee40bde7c2ad7b181fd2c348fd90d5bd01f675ff23bbf48d095e5a82360318",
+    "frozenEvidenceSha256": "d8c865bd72bc7b732a8253f3bdf584b9c19d8d987e238c1cfa46279f20de99e7"
+  }
+}

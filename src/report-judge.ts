@@ -238,9 +238,9 @@ interface ObservedTurn {
 }
 
 interface ReportJudgeOptions {
-  binary?: string;
-  timeoutMs?: number;
-  signal?: AbortSignal;
+  binary?    : string      ;
+  timeoutMs? : number      ;
+  signal?    : AbortSignal ;
 }
 
 /** startChild는 내부 테스트가 실제 stdio 자식 프로세스를 연결하는 경계다. */
@@ -256,10 +256,10 @@ export async function judgeNativeReport(input: NativeReportInput, options: Repor
   let child: ChildProcessWithoutNullStreams;
   try {
     child = startChild ? startChild(directory) : spawn(resolveNativeCodex(options.binary), ["app-server"], {
-      cwd         : directory ,
-      env         : nativeCodexEnvironment(),
-      shell       : false     ,
-      windowsHide : true      ,
+      cwd         : directory                ,
+      env         : nativeCodexEnvironment() ,
+      shell       : false                    ,
+      windowsHide : true                     ,
       stdio       : ["pipe", "pipe", "pipe"]
     });
   } catch (error) {

@@ -95,6 +95,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .pane{grid-template-rows:35px minmax(0,1fr);min-width:0}
 .conversation{display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .transcript{flex:1;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;overflow-anchor:none;font-family:inherit;padding:var(--chat-space)}
+.transcript[data-reading-earlier=true]{overflow-anchor:auto}
 .transcript>*,.chat-compose-note,.new-content{flex-shrink:0}
 .transcript :is(.user,.agent,.explanation,.files){min-width:0;max-width:100%;overflow-wrap:anywhere}
 .transcript:focus-visible,.command-card :is(summary,pre):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -144,6 +145,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .command-state{flex:none;white-space:nowrap}
 .command-summary{display:none}
 .command-duration{margin-inline-start:auto;color:var(--muted);text-align:end}
+.command-shortcut{flex:none;color:var(--text);font:inherit;white-space:nowrap}
 .command-details{padding:2px 10px 10px}
 .command-state{font-family:system-ui,sans-serif;color:var(--chat-state-running)}
 .command-card.item-completed .command-state{color:var(--ok)}
@@ -269,7 +271,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:268px minmax(0,1fr) 0}
 .session-surface:has(.reports-screen:not([hidden])){grid-template-columns:220px minmax(0,1fr) 0}
 @media(max-width:1100px){.session-surface:has(.work:not([hidden])){grid-template-columns:180px minmax(0,1fr) 300px}}
-@media(max-width:999px){.session-surface:has(.work:not([hidden])),.session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:160px minmax(0,1fr) 0}}
+@media(max-width:1040px){.session-surface:has(.work:not([hidden])),.session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:160px minmax(0,1fr) 0}}
 /* 프레임의 기존 고정 강조색도 공통 의미 토큰을 따른다. */
 .primary,.avatar{background:var(--accent);color:var(--bg)}
 .pane{border-color:var(--accent)}
@@ -305,7 +307,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 }
 
 /* 작은 창의 Agent 개요는 모니터링 메뉴에서 조회한다. 입력과 개입 버튼을 가리지 않는다. */
-@media(max-width:999px){.session-surface>.agent-sidebar{display:none!important}}
+@media(max-width:1040px){.session-surface>.agent-sidebar{display:none!important}}
 
 .chat-model-picker{width:min(420px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
 .chat-model-picker::backdrop{background:#0008}
@@ -325,7 +327,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   color-scheme: light;
   --bg:#f5f4f0;
   --sidebar:var(--bg);
-  --terminal-background:var(--bg);
+  --terminal-background:var(--surface);
   --terminal-header:var(--surface);
   --terminal-command:var(--raised);
   --terminal-text:var(--text);
@@ -377,7 +379,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .turn-process details[open]+.turn-process-preview{display:none}
 [data-chat-theme="www-mint"],
 .session-surface:has(> .work[data-chat-theme="www-mint"]:not([hidden])) {
---bg:#0c0e0d;--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9
+  --bg:#0c0e0d;--sidebar:var(--bg);--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9;
+  --terminal-background:var(--surface);
+  --terminal-header:var(--raised);
+  --terminal-command:var(--bg);
+  --terminal-text:var(--text);
+  --send-text:var(--bg);
 }
 
 /* 승인된 대화 작업 화면의 색상과 구획 */
@@ -536,6 +543,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 
 .target-sidebar .workspace-nav .nav-hint { display: none; }
 
+.target-sidebar .workspace-nav .nav-failure {
+  color: var(--warn);
+  font-size: 10px;
+  margin-left: auto;
+}
+
 .session-surface:has(> .workbench-start) {
   grid-template-columns: var(--workbench-left) minmax(0, 1fr) 0;
 }
@@ -659,7 +672,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   font-weight: 700;
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1041px) {
   .session-surface:has(> .work:not([hidden])) {
     grid-template-columns: var(--workbench-left) minmax(0, 1fr) var(--workbench-right);
   }

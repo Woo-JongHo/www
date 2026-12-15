@@ -31,27 +31,27 @@ import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservati
 
 
 export interface NativeSessionOptions {
-  id: string;
-  workspace: string;
-  processEpoch: string;
-  appVersion: string;
-  ledger: ActivityLedger;
-  projects: ReturnType<typeof createProjectRegistry>;
-  wwwRoot: string;
-  allowDevelopmentTools?: boolean;
-  dist: string;
-  reports: { enabled: boolean };
+  id                     : string                                   ;
+  workspace              : string                                   ;
+  processEpoch           : string                                   ;
+  appVersion             : string                                   ;
+  ledger                 : ActivityLedger                           ;
+  projects               : ReturnType<typeof createProjectRegistry> ;
+  wwwRoot                : string                                   ;
+  allowDevelopmentTools? : boolean                                  ;
+  dist                   : string                                   ;
+  reports                : { enabled: boolean }                     ;
   reportHarness(root: string): ReturnType<typeof createNativeReportHarness>;
   ownership: {
     reserve(sessionId: string, workspaceKey: string, threadId: string): { commit(): void; rollback(): void };
     release(sessionId: string): void;
   };
-  onEvent(event: ScopedAppEvent): void;
-  onResources(snapshot: ResourceSnapshot): void;
-  onChanged(): void;
+  onEvent        (event: ScopedAppEvent                  ): void;
+  onResources    (snapshot: ResourceSnapshot             ): void;
+  onChanged      ()                                       : void;
   chooseDirectory(title: string, createDirectory: boolean): Promise<string | null>;
-  exportReport(document: WorkReportDocument): Promise<string | null>;
-  openExternal(url: string): Promise<void>;
+  exportReport   (document: WorkReportDocument           ): Promise<string | null>;
+  openExternal   (url: string                            ): Promise<void>;
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
   registrationError?: string | null;
@@ -63,83 +63,83 @@ const retainedCommandOutputLimit = 1_048_576                                    
 type RetainedTurn = { id: string | null; events: ScopedAppEvent[]; commandOutputLength: number };
 
 interface CompactTurn {
-  id: string | null;
-  itemCompleted: boolean;
-  timedOut: boolean;
-  timeout: ReturnType<typeof setTimeout>;
+  id            : string | null                 ;
+  itemCompleted : boolean                       ;
+  timedOut      : boolean                       ;
+  timeout       : ReturnType<typeof setTimeout> ;
 }
 
 export function createNativeSession(options: NativeSessionOptions) {
   const { ledger, projects, processEpoch } = options;
-  let title = "새 대화";
-  let failed = false;
+  let title  = "새 대화" ;
+  let failed = false     ;
   type Handler = (_event: unknown, ...args: unknown[]) => unknown;
-  const handlers = new Map<string, Handler>();
-  const handle = (channel: string, handler: Handler) => { handlers.set(channel, handler); };
-  let selectionEpoch = 0;
-  let stopping = false;
-  let sideRequest: AbortController | null = null;
-  let stopPromise: Promise<void> | null = null;
-  let childProcess: ChildProcessWithoutNullStreams | null = null;
-  const nativeChildren = new Set<ChildProcessWithoutNullStreams>();
-  const childStops = new Map<ChildProcessWithoutNullStreams, Promise<void>>();
-  let clientToken = 0;
-  let projectRegistrationError = options.registrationError ?? null;
-  const resourceScopes = new Map<string, Promise<ResourceScope>>();
-  const resourceLoads = new Map<string, Promise<ResourceScope>>();
-  const collections = new Set<Promise<unknown>>();
-  const resourceCollections = new Map<string, Promise<void>>();
-  let workspace = options.workspace;
-  let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
+  const handlers                                                                                             = new Map<string, Handler>()                                                 ;
+  const handle                                                                                               = (channel: string, handler: Handler) => { handlers.set(channel, handler); } ;
+  let selectionEpoch                                                                                         = 0                                                                          ;
+  let stopping                                                                                               = false                                                                      ;
+  let sideRequest  : AbortController | null                                                                  = null                                                                       ;
+  let stopPromise  : Promise<void> | null                                                                    = null                                                                       ;
+  let childProcess : ChildProcessWithoutNullStreams | null                                                   = null                                                                       ;
+  const nativeChildren                                                                                       = new Set<ChildProcessWithoutNullStreams>()                                  ;
+  const childStops                                                                                           = new Map<ChildProcessWithoutNullStreams, Promise<void>>()                   ;
+  let clientToken                                                                                            = 0                                                                          ;
+  let projectRegistrationError                                                                               = options.registrationError ?? null                                          ;
+  const resourceScopes                                                                                       = new Map<string, Promise<ResourceScope>>()                                  ;
+  const resourceLoads                                                                                        = new Map<string, Promise<ResourceScope>>()                                  ;
+  const collections                                                                                          = new Set<Promise<unknown>>()                                                ;
+  const resourceCollections                                                                                  = new Map<string, Promise<void>>()                                           ;
+  let workspace                                                                                              = options.workspace                                                          ;
+  let metadata     : { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null                                                                       ;
 
-  let rpc    : JsonRpcClient | null = null  ;
-  let accountLimits: { generation: number; buckets: LimitBucket[] } | null = null;
+  let rpc           : JsonRpcClient | null                                  = null ;
+  let accountLimits : { generation: number; buckets: LimitBucket[] } | null = null ;
   let monitorContext: (Pick<NativeSessionSummary, "configuredModel" | "latestTurnTiming"> & {
-    threadId: string;
-    selectionEpoch: number;
-    connectionGeneration: number;
-    retainedTurn?: RetainedTurn;
+    threadId             : string       ;
+    selectionEpoch       : number       ;
+    connectionGeneration : number       ;
+    retainedTurn?        : RetainedTurn ;
   }) | null = null;
-  let threadStarted                 = false ;
-  let connecting : Promise<JsonRpcClient> | null = null;
-  let activeThreadId : string | null = null;
-  let activeTurnId   : string | null = null;
-  let interruptingTurn: string | null = null;
-  let steering = false;
-  const steerIds = new Set<string>();
-  let goalPending = false;
-  let turnStarting                  = false;
-  let switchingConversation         = false;
+  let threadStarted                                    = false             ;
+  let connecting       : Promise<JsonRpcClient> | null = null              ;
+  let activeThreadId   : string | null                 = null              ;
+  let activeTurnId     : string | null                 = null              ;
+  let interruptingTurn : string | null                 = null              ;
+  let steering                                         = false             ;
+  const steerIds                                       = new Set<string>() ;
+  let goalPending                                      = false             ;
+  let turnStarting                                     = false             ;
+  let switchingConversation                            = false             ;
   type ThreadTransition = { kind: "open" | "start" | "clear" | "reconnect"; candidate: string | null; previous: string | null; selection: SelectionRef; client: JsonRpcClient | null; messages: RpcMessage[]; bytes: number; error: Error | null };
-  let threadTransition: ThreadTransition | null = null;
-  let nativeMessageHandler: ((message: RpcMessage) => void) | null = null;
-  const endedTurns = new Set<string>();
-  let terminalSelection: { client: JsonRpcClient; epoch: number; turns: Set<string> } | null = null;
-  let uncertainSelection: { threadId: string; epoch: number } | null = null;
-  let developmentBinding: { client: JsonRpcClient; root: string; threadId: string } | null = null;
-  let developmentQueue = Promise.resolve();
-  const developmentCalls = new Map<string, { signature: string; message: string }>();
-  const developmentAttempts = new Map<string, { status: string; eventId: string | null; observed: boolean }>();
-  const latestDevelopmentAttempts = new Map<string, string>();
-  const declaredDevelopmentWorks = new Set<string>();
-  const requestedDevelopmentWorks = new Set<string>();
-  let pendingPlanSteer: Promise<void> | null = null;
-  let workPanel: WorkPanelSnapshot | null = null;
-  let workPanelRequest = 0;
-  let workPanelWatch: { threadId: string; workId: string; timer: ReturnType<typeof setInterval> } | null = null;
+  let threadTransition     : ThreadTransition | null                                                            = null                                                                             ;
+  let nativeMessageHandler : ((message: RpcMessage) => void) | null                                             = null                                                                             ;
+  const endedTurns                                                                                              = new Set<string>()                                                                ;
+  let terminalSelection    : { client: JsonRpcClient; epoch: number; turns: Set<string> } | null                = null                                                                             ;
+  let uncertainSelection   : { threadId: string; epoch: number } | null                                         = null                                                                             ;
+  let developmentBinding   : { client: JsonRpcClient; root: string; threadId: string } | null                   = null                                                                             ;
+  let developmentQueue                                                                                          = Promise.resolve()                                                                ;
+  const developmentCalls                                                                                        = new Map<string, { signature: string; message: string }>()                        ;
+  const developmentAttempts                                                                                     = new Map<string, { status: string; eventId: string | null; observed: boolean }>() ;
+  const latestDevelopmentAttempts                                                                               = new Map<string, string>()                                                        ;
+  const declaredDevelopmentWorks                                                                                = new Set<string>()                                                                ;
+  const requestedDevelopmentWorks                                                                               = new Set<string>()                                                                ;
+  let pendingPlanSteer     : Promise<void> | null                                                               = null                                                                             ;
+  let workPanel            : WorkPanelSnapshot | null                                                           = null                                                                             ;
+  let workPanelRequest                                                                                          = 0                                                                                ;
+  let workPanelWatch       : { threadId: string; workId: string; timer: ReturnType<typeof setInterval> } | null = null                                                                             ;
 
   let reportRepository : string | null                                       = null ;
   let nativeReports    : ReturnType<typeof createNativeReportHarness> | null = null ;
 
 
-  const nativeCompletions = new Map<string, NativeCompletionCollector>()                             ;
-  const wwwWorkspaceKey = createHash("sha256").update(options.wwwRoot).digest("hex");
+  const nativeCompletions = new Map<string, NativeCompletionCollector>()               ;
+  const wwwWorkspaceKey   = createHash("sha256").update(options.wwwRoot).digest("hex") ;
 
-  let transport: NativeSessionSummary["transport"] = "disconnected";
-  const pendingApprovalEvents = new Map<string, ScopedAppEvent[]>();
-  let hasConversationHistory = false;
-  let compaction: NativeSessionSummary["compaction"] = { state: "idle" };
-  let compactTurn: CompactTurn | null = null;
+  let transport   : NativeSessionSummary["transport"]  = "disconnected"                      ;
+  const pendingApprovalEvents                          = new Map<string, ScopedAppEvent[]>() ;
+  let hasConversationHistory                           = false                               ;
+  let compaction  : NativeSessionSummary["compaction"] = { state: "idle" }                   ;
+  let compactTurn : CompactTurn | null                 = null                                ;
 
   function finishCompaction(result: NativeSessionSummary["compaction"]): void {
     if (compactTurn) clearTimeout(compactTurn.timeout);
@@ -147,13 +147,13 @@ export function createNativeSession(options: NativeSessionOptions) {
     compaction = result;
   }
 
-  let seq                       = 0                        ;
-  let connectionGeneration      = 0                        ;
-  let activityRequestGeneration = 0                        ;
-  const eventLog : ScopedAppEvent[] = []                       ;
-  const lifecycle = createNativeLifecycle(publish);
-  let subagentActivity = createNativeSubagentActivity();
-  const nativeTiming = createNativeTiming({ now: () => performance.now(), id: randomUUID, emit: (params) => publish({ kind: "notification", method: "diagnostics/timing", params }) });
+  let seq                           = 0                                                                                                                                                               ;
+  let connectionGeneration          = 0                                                                                                                                                               ;
+  let activityRequestGeneration     = 0                                                                                                                                                               ;
+  const eventLog : ScopedAppEvent[] = []                                                                                                                                                              ;
+  const lifecycle                   = createNativeLifecycle(publish)                                                                                                                                  ;
+  let subagentActivity              = createNativeSubagentActivity()                                                                                                                                  ;
+  const nativeTiming                = createNativeTiming({ now: () => performance.now(), id: randomUUID, emit: (params) => publish({ kind: "notification", method: "diagnostics/timing", params }) }) ;
   type TimingTrace = ReturnType<typeof nativeTiming.begin>;
   const latestActivityRequests = new Map<string, number>();
 
@@ -216,13 +216,13 @@ export function createNativeSession(options: NativeSessionOptions) {
       context.retainedTurn = { id: null, events: [entry], commandOutputLength: 0 };
       return;
     }
-    const item = optionalRecord(params.item);
-    const retained = context.retainedTurn;
+    const item     = optionalRecord(params.item) ;
+    const retained = context.retainedTurn        ;
     if (method === "item/completed" && item?.type === "commandExecution") {
       if (retained?.id && retained.id === params.turnId) rememberCommandCompletion(retained, entry, params, item);
       return;
     }
-    if (method === "turn/plan/updated" || method === "item/completed") {
+    if (method === "turn/plan/updated" || method === "item/completed"   ) {
       if (!retained?.id || retained.id !== params.turnId || retained.id !== activeTurnId) return;
       if (method === "item/completed") {
         if (item?.type !== "agentMessage" || item.phase !== "commentary" || typeof item.text !== "string") return;
@@ -233,18 +233,18 @@ export function createNativeSession(options: NativeSessionOptions) {
       retained.events.push(entry);
       return;
     }
-    if (method === "item/started") {
+    if (method === "item/started"                                       ) {
       if (retained?.id && retained.id === params.turnId && item?.type === "commandExecution" && typeof item.id === "string"
         && retained.events.filter(event => event.method !== "item/completed").length < 2_000 && !retained.events.some(event =>
           event.method === "item/started" && optionalRecord(optionalRecord(event.params)?.item)?.id === item.id)) retained.events.push(entry);
       return;
     }
-    const turn = optionalRecord(params.turn);
-    const turnId = method === "turn/startAccepted" ? params.turnId : turn?.id;
+    const turn   = optionalRecord(params.turn)                                ;
+    const turnId = method === "turn/startAccepted" ? params.turnId : turn?.id ;
     if (typeof turnId !== "string") return;
     if (method === "turn/started" || method === "turn/startAccepted") {
-      const prior = context.retainedTurn;
-      const retained = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 };
+      const prior    = context.retainedTurn                                                                                             ;
+      const retained = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 } ;
       retained.id = turnId;
       if (!retained.events.some(event => event.method === method)) retained.events.push(entry);
       context.retainedTurn = retained;
@@ -259,8 +259,8 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
   function observeSummary(entry: ScopedAppEvent): void {
     rememberMonitorContext(entry);
-    const params = optionalRecord(entry.params);
-    const turn = optionalRecord(params?.turn);
+    const params = optionalRecord(entry.params) ;
+    const turn   = optionalRecord(params?.turn) ;
     if (["transport/closed", "transport/error", "turn/startFailed"].includes(entry.method) || (entry.method === "turn/completed" && turn?.status === "failed")) failed = true;
     if (["transport/connected", "turn/startAccepted"].includes(entry.method)) failed = false;
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
@@ -273,24 +273,24 @@ export function createNativeSession(options: NativeSessionOptions) {
   function summary(): NativeSessionSummary {
     const context = currentMonitorContext();
     return {
-      id: options.id,
-      title,
-      workspace: workspaceSnapshot(),
-      threadId: activeThreadId,
-      busy: goalPending || turnStarting || steering || activeTurnId !== null || switchingConversation || compactTurn !== null,
-      activeSubagentCount: rpc ? subagentActivity.count : 0,
-      approvalCount: lifecycle.approvalCount,
+      id: options.id ,
+      title          ,
+      workspace           : workspaceSnapshot()                                                                                               ,
+      threadId            : activeThreadId                                                                                                    ,
+      busy                : goalPending || turnStarting || steering || activeTurnId !== null || switchingConversation || compactTurn !== null ,
+      activeSubagentCount : rpc ? subagentActivity.count : 0                                                                                  ,
+      approvalCount       : lifecycle.approvalCount                                                                                           ,
       ...(pendingApprovalEvents.size ? { pendingApprovalEvents: [...pendingApprovalEvents.values()].flat() } : {}),
-      failed,
-      connectionGeneration,
-      transport,
-      activeTurnId,
+      failed               ,
+      connectionGeneration ,
+      transport            ,
+      activeTurnId         ,
       ...(context?.configuredModel ? { configuredModel: context.configuredModel } : {}),
       ...(context?.latestTurnTiming ? { latestTurnTiming: { ...context.latestTurnTiming } } : {}),
       ...(context?.retainedTurn?.id ? { latestTurnEvents: [...context.retainedTurn.events] } : {}),
-      turnStarting,
-      interrupting: interruptingTurn !== null,
-      compaction,
+      turnStarting                            ,
+      interrupting: interruptingTurn !== null ,
+      compaction                              ,
     };
   }
   function selection(): SelectionRef {
@@ -307,16 +307,16 @@ export function createNativeSession(options: NativeSessionOptions) {
       || !isCurrent({ sessionId: options.id, workspaceKey: expected.workspaceKey, processEpoch: expected.processEpoch, selectionEpoch: expected.selectionEpoch })) throw new Error("프로젝트 선택이 변경됐습니다. 다시 시도해 주세요.");
   }
   function eventThread(value: unknown): string | null {
-    const params = optionalRecord(value);
-    const thread = optionalRecord(params?.thread);
-    const turn = optionalRecord(params?.turn);
+    const params = optionalRecord(value         ) ;
+    const thread = optionalRecord(params?.thread) ;
+    const turn   = optionalRecord(params?.turn  ) ;
     return typeof params?.threadId === "string" ? params.threadId : typeof thread?.id === "string" ? thread.id : typeof turn?.threadId === "string" ? turn.threadId : null;
   }
   function rememberRestoredTerminals(client: JsonRpcClient, threadId: string, events: readonly ConversationEvent[]): void {
     subagentActivity.restoreChildren(threadId, events);
     terminalSelection = { client, epoch: selectionEpoch, turns: new Set(events.flatMap(event => {
-      const params = optionalRecord(event.params);
-      const turn = optionalRecord(params?.turn);
+      const params = optionalRecord(event.params) ;
+      const turn   = optionalRecord(params?.turn) ;
       return event.method === "turn/completed" && params?.threadId === threadId && typeof turn?.id === "string" && ["completed", "interrupted", "failed"].includes(String(turn.status)) ? [turn.id] : [];
     })) };
   }
@@ -341,9 +341,9 @@ export function createNativeSession(options: NativeSessionOptions) {
       // 한도 초과 뒤 실제 종료 여부를 알 수 없으므로 기존 ready를 재사용하지 않는다.
       if (transition.error && isCurrent(transition.selection) && activeThreadId === previous && rpc === transition.client && rpc !== null) {
         const uncertainTurn = activeTurnId;
-        activeTurnId = null;
-        interruptingTurn = null;
-        uncertainSelection = { threadId: previous, epoch: selectionEpoch };
+        activeTurnId       = null                                          ;
+        interruptingTurn   = null                                          ;
+        uncertainSelection = { threadId: previous, epoch: selectionEpoch } ;
         lifecycle.closed(rpc, transition.error.message, previous);
         if (uncertainTurn !== null) publish({ kind: "notification", method: "turn/completed", params: { threadId: previous, turn: { id: uncertainTurn, status: "unknown" }, message: transition.error.message } });
       }
@@ -370,11 +370,11 @@ export function createNativeSession(options: NativeSessionOptions) {
     return { ...event, ...selection(), connectionGeneration, seq: ++seq, at: new Date().toISOString() };
   }
   function loadResourceScope(root: string, threadId: string, epoch: number): Promise<ResourceScope> {
-    const key = JSON.stringify([root, threadId, epoch]);
-    let pending = resourceLoads.get(key);
+    const key   = JSON         .stringify([root, threadId, epoch]) ;
+    let pending = resourceLoads.get      (key                    ) ;
     if (!pending) {
-      const scopeKey = JSON.stringify([root, threadId]);
-      let actualScope = resourceScopes.get(scopeKey);
+      const scopeKey  = JSON          .stringify([root, threadId]) ;
+      let actualScope = resourceScopes.get      (scopeKey        ) ;
       if (!actualScope) {
         actualScope = ledger.scope(root, threadId);
         resourceScopes.set(scopeKey, actualScope);
@@ -391,8 +391,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     else collectResourceEvents([entry]);
   }
   function collectResourceEvents(entries: readonly ScopedAppEvent[]): void {
-    const entry = entries[0];
-    const id = activeThreadId;
+    const entry = entries[0]     ;
+    const id    = activeThreadId ;
     if (!entry || !id || stopping || threadTransition || !isCurrent(entry)) return;
     const root = workspace;
     const chunks = entries.flatMap(event => {
@@ -405,13 +405,13 @@ export function createNativeSession(options: NativeSessionOptions) {
         ? [{ ...normalized, flush }] : [];
     });
     if (!chunks.length) return;
-    const key = JSON.stringify([root, id]);
-    const previous = resourceCollections.get(key) ?? Promise.resolve();
-    const scopeReady = loadResourceScope(root, id, entry.selectionEpoch);
+    const key        = JSON.stringify([root, id])                        ;
+    const previous   = resourceCollections.get(key) ?? Promise.resolve() ;
+    const scopeReady = loadResourceScope(root, id, entry.selectionEpoch) ;
     void scopeReady.catch(() => undefined);
     const pending = previous.then(async () => {
-      const scope = await scopeReady;
-      let rows: ResourceObservationInput[] = [];
+      const scope                          = await scopeReady ;
+      let rows: ResourceObservationInput[] = []               ;
       const admit = async () => {
         if (rows.length === 1) await ledger.upsert(scope, rows[0]!);
         else if (rows.length) await ledger.upsertMany(scope, rows);
@@ -445,8 +445,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (threadTransition) throw new Error("대화를 전환하고 있습니다. 리소스 조회를 다시 시도해 주세요.");
     const id = activeThreadId;
     if (!id) return null;
-    const root = workspace;
-    const scope = await loadResourceScope(root, id, expected.selectionEpoch);
+    const root  = workspace                                                  ;
+    const scope = await loadResourceScope(root, id, expected.selectionEpoch) ;
     await resourceCollections.get(JSON.stringify([root, id]));
     assertSelection(expected);
     if (activeThreadId !== id) throw new Error("대화 선택이 변경됐습니다.");
@@ -457,18 +457,18 @@ export function createNativeSession(options: NativeSessionOptions) {
     const itemIds = new Set<string>();
     for (const entry of eventLog) {
       if (entry.historical || (entry.method !== "item/started" && entry.method !== "item/completed")) continue;
-      const params = optionalRecord(entry.params);
-      const item = optionalRecord(params?.item);
+      const params = optionalRecord(entry.params) ;
+      const item   = optionalRecord(params?.item) ;
       if (params?.threadId === threadId && params.turnId === turnId && item?.type === "commandExecution" && typeof item.id === "string") {
         itemIds.add(item.id);
       }
     }
     if (itemIds.size === 0) return;
 
-    const ownsConnection = () => !stopping && rpc === client;
-    const targets = new Map<string, string>();
-    const visited = new Set<string>();
-    let cursor: string | null = null;
+    const ownsConnection      = () => !stopping && rpc === client ;
+    const targets             = new Map<string, string>()         ;
+    const visited             = new Set<string>()                 ;
+    let cursor: string | null = null                              ;
     try {
       while (ownsConnection()) {
         const page = record(await client.request("thread/backgroundTerminals/list", { threadId, cursor, limit: 100 }));
@@ -505,8 +505,8 @@ export function createNativeSession(options: NativeSessionOptions) {
   function publish(event: Omit<AppEvent, "seq" | "at">): void {
     const threadId = eventThread(event.params);
     if (stopping || (event.method !== "diagnostics/timing" && threadId !== null && (threadTransition !== null || threadId !== activeThreadId))) return;
-    const entry = wire(event.approvalToken ? { ...event, approvalToken: `${options.id}:${event.approvalToken}` } : event);
-    const token = entry.approvalToken;
+    const entry = wire(event.approvalToken ? { ...event, approvalToken: `${options.id}:${event.approvalToken}` } : event) ;
+    const token = entry.approvalToken                                                                                     ;
     if (token) {
       if (entry.kind === "request" && entry.supported === true) pendingApprovalEvents.set(token, [entry]);
       if (entry.method === "approval/responding") pendingApprovalEvents.get(token)?.push(entry);
@@ -518,11 +518,11 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (eventLog.length > 2000) eventLog.shift();
     options.onEvent(entry);
     if (options.reports.enabled && nativeReports) {
-      const expected = selection();
-      const repository = workspace;
-      const params = optionalRecord(entry.params);
-      const nativeTurn = optionalRecord(params?.turn);
-      const turnId = typeof params?.turnId === "string" ? params.turnId : typeof nativeTurn?.id === "string" ? nativeTurn.id : null;
+      const expected   = selection()                                                                                                    ;
+      const repository = workspace                                                                                                      ;
+      const params     = optionalRecord(entry.params)                                                                                   ;
+      const nativeTurn = optionalRecord(params?.turn)                                                                                   ;
+      const turnId     = typeof params?.turnId === "string" ? params.turnId : typeof nativeTurn?.id === "string" ? nativeTurn.id : null ;
       if (typeof params?.threadId === "string" && turnId && ["turn/started", "turn/startAccepted", "turn/completed"].includes(entry.method)) {
         const key = JSON.stringify([repository, params.threadId, turnId]);
         if (!reportSelections.has(key)) reportSelections.set(key, expected);
@@ -576,8 +576,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     const id = ids[0] ?? (workPanel?.threadId === threadId ? workPanel.workId : null);
     if (!id) return null;
     try {
-      const project = workPanelProject(root);
-      const detail = await readDashboardWork([project], project.key, id);
+      const project = workPanelProject(root)                              ;
+      const detail  = await readDashboardWork([project], project.key, id) ;
       return { threadId, state: "available", workId: detail.workId, detail: workPanelDetail(detail), reason: null, capturedAt };
     } catch (error) {
       return { threadId, state: "failed", workId: id, detail: null, reason: `하네스 작업을 다시 읽지 못했습니다: ${String(error)}`, capturedAt };
@@ -597,14 +597,14 @@ export function createNativeSession(options: NativeSessionOptions) {
     else await saveWorkPanelTransition(root, snapshot.threadId, { state: "ambiguous", workId: null });
   }
   async function selectWorkPanel(threadId: string, ids: readonly string[], persist = true): Promise<WorkPanelSnapshot | null> {
-    if (!developmentAvailable()) return null;
+    if (!developmentAvailable())                                         return null;
     if (!persist && (turnStarting || steering || activeTurnId !== null)) return null;
-    const expected = selection();
-    const root = workspace;
-    const request = persist ? ++workPanelRequest : workPanelRequest;
-    const current = () => isCurrent(expected) && workspace === root && activeThreadId === threadId && request === workPanelRequest;
-    const snapshot = await readWorkPanelSnapshot(root, threadId, ids);
-    if (!snapshot || !current()) return null;
+    const expected = selection()                                                                                                    ;
+    const root     = workspace                                                                                                      ;
+    const request  = persist ? ++workPanelRequest : workPanelRequest                                                                ;
+    const current  = () => isCurrent(expected) && workspace === root && activeThreadId === threadId && request === workPanelRequest ;
+    const snapshot = await readWorkPanelSnapshot(root, threadId, ids)                                                               ;
+    if (!snapshot || !current())                                         return null;
     if (persist && ids.length && (!snapshot.workId || workPanel?.workId !== snapshot.workId)) {
       await storeWorkPanelSelection(root, snapshot);
     }
@@ -613,26 +613,26 @@ export function createNativeSession(options: NativeSessionOptions) {
     return snapshot;
   }
   function observeDevelopmentCall(client: JsonRpcClient, requestId: RpcId, raw: unknown): void {
-    const expected = selection();
-    const params = optionalRecord(raw);
-    const stage = params?.tool === WWW_STAGE_TOOL.name ? parseWwwDevelopmentStage(params.arguments) : null;
-    const plan = params?.tool === WWW_PLAN_TOOL.name ? parseWwwPlanLink(params.arguments) : null;
-    const observation = params?.tool === WWW_HARNESS_TOOL.name ? parseWwwHarnessAttempt(params.arguments) : null;
-    const binding = developmentBinding;
-    const turnId = activeTurnId;
+    const expected    = selection()                                                                              ;
+    const params      = optionalRecord(raw)                                                                      ;
+    const stage       = params?.tool === WWW_STAGE_TOOL.name ? parseWwwDevelopmentStage(params.arguments) : null ;
+    const plan        = params?.tool === WWW_PLAN_TOOL.name ? parseWwwPlanLink(params.arguments) : null          ;
+    const observation = params?.tool === WWW_HARNESS_TOOL.name ? parseWwwHarnessAttempt(params.arguments) : null ;
+    const binding     = developmentBinding                                                                       ;
+    const turnId      = activeTurnId                                                                             ;
     const valid = () => isCurrent(expected) && rpc === client && developmentBinding === binding && binding?.client === client
       && binding.root === workspace && binding.threadId === activeThreadId && params?.threadId === activeThreadId
       && !!turnId && params?.turnId === turnId && activeTurnId === turnId && !endedTurns.has(`${activeThreadId}:${turnId}`);
     developmentQueue = developmentQueue.then(async () => {
-      let success = false;
-      let message = "관측 요청을 수용하지 않았습니다. 현재 연결·작업 UUID·공개 입력 형식을 확인하세요.";
+      let success = false                                                                               ;
+      let message = "관측 요청을 수용하지 않았습니다. 현재 연결·작업 UUID·공개 입력 형식을 확인하세요." ;
       try {
         if (plan && pendingPlanSteer) await pendingPlanSteer;
         if (!turnId || (!stage && !plan && !observation) || !valid() || !params || (params.namespace !== undefined && params.namespace !== null)
           || typeof params.callId !== "string" || !params.callId || params.callId.length > 200) throw new Error("invalid_development_observation");
-        const callKey = JSON.stringify([expected.selectionEpoch, connectionGeneration, params.callId]);
-        const signature = JSON.stringify([turnId, params.tool, stage ?? plan ?? observation]);
-        const priorCall = developmentCalls.get(callKey);
+        const callKey   = JSON            .stringify([expected.selectionEpoch, connectionGeneration, params.callId]) ;
+        const signature = JSON            .stringify([turnId, params.tool, stage ?? plan ?? observation]           ) ;
+        const priorCall = developmentCalls.get      (callKey                                                       ) ;
         if (priorCall) {
           if (priorCall.signature !== signature) throw new Error("reused_development_call");
           message = priorCall.message;
@@ -656,9 +656,9 @@ export function createNativeSession(options: NativeSessionOptions) {
             : result.status === "changed" ? "계획 문서의 버전이 달라졌습니다. 다시 확인하세요."
             : result.status === "missing" ? "현재 작업의 계획 문서가 없습니다." : "현재 작업의 계획 문서를 읽지 못했습니다.";
         } else if (observation) {
-          const workKey = JSON.stringify([activeThreadId, turnId, observation.workId]);
-          const attemptKey = JSON.stringify([workKey, observation.phase, observation.attemptId]);
-          const attempt = developmentAttempts.get(attemptKey);
+          const workKey    = JSON               .stringify([activeThreadId, turnId, observation.workId]       ) ;
+          const attemptKey = JSON               .stringify([workKey, observation.phase, observation.attemptId]) ;
+          const attempt    = developmentAttempts.get      (attemptKey                                         ) ;
           if (!attempt?.eventId || latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("unlinked_harness_attempt");
           if (!attempt.observed) {
             const receipt = await development.harnessReceipt(observation.workId, observation.phase, attempt.eventId);
@@ -669,12 +669,12 @@ export function createNativeSession(options: NativeSessionOptions) {
           message = "같은 턴의 공식 실행 영수증을 확인했습니다. 업무 수용은 별도 판정입니다.";
         } else if (stage) {
           // main이 승인한 현재 저장소만 안전하게 읽는다. 불완전한 목록에서는 UUID 유일성을 추측하지 않는다.
-          const snapshot = await readDashboard([{ key: expected.workspaceKey, name: "WWW", path: workspace, kind: "www" }]);
-          const project = snapshot.projects[0];
+          const snapshot = await readDashboard([{ key: expected.workspaceKey, name: "WWW", path: workspace, kind: "www" }]) ;
+          const project  = snapshot.projects[0]                                                                             ;
           if (!valid() || project?.coverage !== "complete" || project.cards.filter(card => card.id === stage.workId).length !== 1) throw new Error("unlinked_development_work");
-          const workKey = JSON.stringify([activeThreadId, turnId, stage.workId]);
-          const attemptKey = JSON.stringify([workKey, stage.phase, stage.attemptId]);
-          const prior = developmentAttempts.get(attemptKey);
+          const workKey    = JSON               .stringify([activeThreadId, turnId, stage.workId] ) ;
+          const attemptKey = JSON               .stringify([workKey, stage.phase, stage.attemptId]) ;
+          const prior      = developmentAttempts.get      (attemptKey                             ) ;
           if (prior && latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("superseded_development_attempt");
           if (prior && !["selected", "running"].includes(prior.status) && prior.status !== stage.status) throw new Error("settled_development_attempt");
           if (prior?.status === "running" && stage.status === "selected") throw new Error("reversed_development_attempt");
@@ -705,12 +705,12 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   }
   function connectNative(trace?: TimingTrace): Promise<JsonRpcClient> {
-    if (stopping) return Promise.reject(new Error("앱 종료 중"));
-    if (rpc) return Promise.resolve(rpc);
+    if (stopping  ) return Promise.reject(new Error("앱 종료 중"));
+    if (rpc       ) return Promise.resolve(rpc);
     if (connecting) return connecting;
-    const token = ++clientToken;
-    const root = workspace;
-    const valid = () => !stopping && token === clientToken && workspace === root;
+    const token = ++clientToken                                                  ;
+    const root  = workspace                                                      ;
+    const valid = () => !stopping && token === clientToken && workspace === root ;
     subagentActivity = createNativeSubagentActivity();
     connectionGeneration += 1;
     transport = "disconnected";
@@ -721,16 +721,16 @@ export function createNativeSession(options: NativeSessionOptions) {
       nativeChildren.add(child);
       child.once("close", () => nativeChildren.delete(child));
       childProcess = child;
-      const client = new JsonRpcClient(child)                                                         ;
-      let settled  = false                                                                            ;
+      const client = new JsonRpcClient(child) ;
+      let settled  = false                    ;
       client.once("closed", (error: Error) => {
         if (!valid()) { if (!settled) reject(error); return; }
         nativeTiming.cancel("failed");
         clientToken++;
-        rpc = null;
-        transport = "closed";
-        developmentBinding = null;
-        childProcess = null;
+        rpc                = null     ;
+        transport          = "closed" ;
+        developmentBinding = null     ;
+        childProcess       = null     ;
         const interruptedThread = activeTurnId !== null ? activeThreadId : null;
         activeTurnId = null;
         interruptingTurn = null;
@@ -741,9 +741,9 @@ export function createNativeSession(options: NativeSessionOptions) {
         // 준비 중인 IPC의 finally만 잠금을 해제한다. closed에서 내리면 복구가 겹친다.
         lifecycle.closed(client, error.message, interruptedThread);
         if (activeThreadId && !threadTransition) {
-          const id = activeThreadId;
-          const expected = selection();
-          const pending = loadResourceScope(workspace, id, selectionEpoch).then(scope => { if (isCurrent(expected) && activeThreadId === id) ledger.gap(scope, "disconnect"); }).catch((error: unknown) => console.warn(error));
+          const id       = activeThreadId                                                                                                                                                                                        ;
+          const expected = selection()                                                                                                                                                                                           ;
+          const pending  = loadResourceScope(workspace, id, selectionEpoch).then(scope => { if (isCurrent(expected) && activeThreadId === id) ledger.gap(scope, "disconnect"); }).catch((error: unknown) => console.warn(error)) ;
           collections.add(pending);
           void pending.finally(() => collections.delete(pending));
         }
@@ -755,8 +755,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       const receiveMessage = (message: RpcMessage) => {
         if (!valid()) return;
         if (message.id === undefined && typeof message.method === "string") {
-          const before = subagentActivity.count;
-          const outcome = subagentActivity.observe(message.method, message.params, activeThreadId);
+          const before  = subagentActivity.count                                                   ;
+          const outcome = subagentActivity.observe(message.method, message.params, activeThreadId) ;
           if (subagentActivity.count !== before) options.onChanged();
           if (outcome && !threadTransition && outcome.threadId === activeThreadId) {
             const method = "item" in outcome ? "www/subagentObserved" : "www/subagentTurnOutcome";
@@ -794,9 +794,9 @@ export function createNativeSession(options: NativeSessionOptions) {
           return;
         }
         nativeTiming.observe(method, message.params);
-        const id     = message.id             ;
-        const params = optionalRecord(message.params);
-        const turn   = params && optionalRecord(params.turn);
+        const id     = message.id                            ;
+        const params = optionalRecord(message.params)        ;
+        const turn   = params && optionalRecord(params.turn) ;
         const completesActiveTurn = method === "turn/completed" && params?.threadId === activeThreadId
           && typeof turn?.id === "string" && turn.id === activeTurnId
           && ["completed", "interrupted", "failed"].includes(String(turn.status));
@@ -834,13 +834,13 @@ export function createNativeSession(options: NativeSessionOptions) {
           }
         }
         if (typeof id === "string" || typeof id === "number") {
-          const supported = SUPPORTED.has(method);
-          const token = supported ? lifecycle.approval(client, id, params?.threadId) : null;
+          const supported = SUPPORTED.has(method)                                               ;
+          const token     = supported ? lifecycle.approval(client, id, params?.threadId) : null ;
           publish({ kind: "request", method, params: message.params, requestId: id, ...(token === null ? {} : { approvalToken: token }), supported: token !== null });
         } else publish({
-          kind: "notification",
-          method,
-          params: method === "account/rateLimits/updated" ? rateLimitPayload(message.params) : message.params,
+          kind   : "notification"                                                                              ,
+          method                                                                                               ,
+          params : method === "account/rateLimits/updated" ? rateLimitPayload(message.params) : message.params ,
           ...(completesActiveTurn ? { completedActiveTurn: true as const } : {}),
         });
         if (interruptedByUser) void stopInterruptedTerminals(client, interruptedByUser.threadId, interruptedByUser.turnId);
@@ -855,9 +855,9 @@ export function createNativeSession(options: NativeSessionOptions) {
           if (!valid()) { void terminateChild(child); throw new Error("이전 프로젝트 연결 취소"); }
           client.notify("initialized", {});
           trace?.mark("initialize", "completed");
-          rpc = client;
-          transport = "connected";
-          settled = true;
+          rpc       = client      ;
+          transport = "connected" ;
+          settled   = true        ;
           publish({ kind: "transport", method: "transport/connected", params: { connectionGeneration } });
           resolveClient(client);
           void loadRateLimits(client);
@@ -867,9 +867,9 @@ export function createNativeSession(options: NativeSessionOptions) {
           settled = true;
           if (valid()) {
             clientToken++;
-            rpc = null;
-            transport = "error";
-            childProcess = null;
+            rpc          = null    ;
+            transport    = "error" ;
+            childProcess = null    ;
             void terminateChild(child);
             options.onChanged();
           }
@@ -932,9 +932,9 @@ export function createNativeSession(options: NativeSessionOptions) {
       const limit = pick(input, ["limitId", "limitName", "normalModelSlug", "primary", "secondary"]);
       if (!limit) return null;
       const { primary, secondary, ...metadata } = limit;
-      const window = (input: unknown): Record<string, unknown> | null | undefined => input === null ? null : pick(input, ["usedPercent", "windowDurationMins", "resetsAt"]) ?? undefined;
-      const primaryWindow = window(primary);
-      const secondaryWindow = window(secondary);
+      const window          = (input: unknown): Record<string, unknown> | null | undefined => input === null ? null : pick(input, ["usedPercent", "windowDurationMins", "resetsAt"]) ?? undefined ;
+      const primaryWindow   = window(primary)                                                                                                                                                     ;
+      const secondaryWindow = window(secondary)                                                                                                                                                   ;
       return { ...metadata, ...(primaryWindow === undefined ? {} : { primary: primaryWindow }), ...(secondaryWindow === undefined ? {} : { secondary: secondaryWindow }) };
     };
     const limits = data.rateLimitsByLimitId;
@@ -978,10 +978,10 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   async function loadSkills(client: JsonRpcClient, forceReload = false): Promise<void> {
-    const expected = selection();
-    const cwd               = workspace                              ;
-    const requestScope      = `skills\u0000${cwd}`                   ;
-    const requestGeneration = beginActivityRequest(requestScope)     ;
+    const expected          = selection()                        ;
+    const cwd               = workspace                          ;
+    const requestScope      = `skills\u0000${cwd}`               ;
+    const requestGeneration = beginActivityRequest(requestScope) ;
     try {
       const result = parseSkillsListResponse(await client.request("skills/list", { cwds: [cwd], forceReload }), cwd);
       if (isCurrent(expected) && rpc === client && workspace === cwd && currentActivityRequest(requestScope, requestGeneration)) publish({ kind: "notification", method: "activity/skillsListed", params: { cwd, scope: "workspace", requestGeneration, ...result } });
@@ -991,14 +991,14 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   async function loadHooks(client: JsonRpcClient, threadId: string | null = null): Promise<void> {
-    const expected = selection();
-    const cwd               = workspace                                         ;
-    const scope             = threadId === null ? "workspace" : "thread"       ;
+    const expected          = selection()                                         ;
+    const cwd               = workspace                                           ;
+    const scope             = threadId === null ? "workspace" : "thread"          ;
     const requestScope      = `hooks\u0000${cwd}\u0000${threadId ?? "workspace"}` ;
-    const requestGeneration = beginActivityRequest(requestScope)                ;
+    const requestGeneration = beginActivityRequest(requestScope)                  ;
     try {
-      const params = threadId === null ? { cwds: [cwd] } : { threadId };
-      const result = parseHooksListResponse(await client.request("hooks/list", params), cwd);
+      const params = threadId === null ? { cwds: [cwd] } : { threadId }                      ;
+      const result = parseHooksListResponse(await client.request("hooks/list", params), cwd) ;
       if (isCurrent(expected) && rpc === client && workspace === cwd && currentActivityRequest(requestScope, requestGeneration)) publish({ kind: "notification", method: "activity/hooksListed", params: { cwd, scope, threadId, requestGeneration, ...result } });
     } catch {
       if (isCurrent(expected) && rpc === client && workspace === cwd && currentActivityRequest(requestScope, requestGeneration)) publish({ kind: "notification", method: "activity/hooksListed", params: { cwd, scope, threadId, requestGeneration, complete: false, hooks: [] } });
@@ -1014,11 +1014,11 @@ export function createNativeSession(options: NativeSessionOptions) {
     } catch (error: unknown) {
       if (!isCurrent(expected)) return;
       publish({ kind: "transport", method: "transport/error", params: { message: `Native 연결·활동 조회 실패: ${String(error)}` } });
-      const cwd              = workspace                         ;
-      const skillsScope      = `skills\u0000${cwd}`              ;
+      const cwd              = workspace                          ;
+      const skillsScope      = `skills\u0000${cwd}`               ;
       const hooksScope       = `hooks\u0000${cwd}\u0000workspace` ;
-      const skillsGeneration = beginActivityRequest(skillsScope) ;
-      const hooksGeneration  = beginActivityRequest(hooksScope)  ;
+      const skillsGeneration = beginActivityRequest(skillsScope)  ;
+      const hooksGeneration  = beginActivityRequest(hooksScope)   ;
       publish({ kind: "notification", method: "activity/skillsListed", params: { cwd, scope: "workspace", requestGeneration: skillsGeneration, complete: false, skills: [] } });
       publish({ kind: "notification", method: "activity/hooksListed", params: { cwd, scope: "workspace", threadId: null, requestGeneration: hooksGeneration, complete: false, hooks: [] } });
       finishActivityRequest(skillsScope, skillsGeneration);
@@ -1030,8 +1030,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (rpc && subagentActivity.count > 0) throw new Error(message);
   }
 
-  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요.";
-  const reportSelections = new Map<string, SelectionRef>();
+  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요." ;
+  const reportSelections       = new Map<string, SelectionRef>()                                                      ;
   async function switchWorkspace(expected: SelectionRef, path: string) {
     assertSelection(expected);
     assertConversationIdle();
@@ -1056,25 +1056,25 @@ export function createNativeSession(options: NativeSessionOptions) {
       // 위 검사부터 선택 확정까지 await 없는 커밋.
       nativeTiming.cancel();
       clientToken++;
-      rpc = null;
-      transport = "disconnected";
-      connecting = null;
+      rpc        = null           ;
+      transport  = "disconnected" ;
+      connecting = null           ;
       const previousChild = childProcess;
       childProcess = null;
       options.ownership.release(options.id);
-      title = "새 대화";
-      failed = false;
-      workspace = actual;
-      workPanel = null;
+      title     = "새 대화" ;
+      failed    = false     ;
+      workspace = actual    ;
+      workPanel = null      ;
       stopWorkPanelWatch();
       sideRequest?.abort();
       sideRequest = null;
       selectionEpoch++;
       pendingApprovalEvents.clear();
-      activeThreadId = null;
-      activeTurnId = null;
-      hasConversationHistory = false;
-      compaction = { state: "idle" };
+      activeThreadId         = null              ;
+      activeTurnId           = null              ;
+      hasConversationHistory = false             ;
+      compaction             = { state: "idle" } ;
       lifecycle.reset();
       threadStarted = false;
       eventLog.splice(0);
@@ -1090,8 +1090,8 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   handle("rpa:standard", async (_event, expected: unknown) => {
     assertSelection(expected);
-    const root = workspace;
-    const registered = await projects.list();
+    const root       = workspace             ;
+    const registered = await projects.list() ;
     assertSelection(expected);
     if (root === options.wwwRoot || !registered.some(project => project.path === root)) return null;
     const result = await readRpaStandard(root);
@@ -1157,8 +1157,8 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
   handle("conversations:list", async (_event, expected: unknown, cursor: unknown) => {
     assertSelection(expected);
-    const root = workspace;
-    const client = await connect();
+    const root   = workspace       ;
+    const client = await connect() ;
     assertSelection(expected);
     const result = await createConversationService(client, root).list(cursor);
     assertSelection(expected);
@@ -1193,18 +1193,18 @@ export function createNativeSession(options: NativeSessionOptions) {
       pendingApprovalEvents.clear();
       reservation.commit();
       const restoredPrompt = optionalRecord(restored.events.find(event => event.method === "turn/userPrompt")?.params);
-      title = typeof restoredPrompt?.text === "string" ? restoredPrompt.text.slice(0, 40) : "저장 대화";
-      activeThreadId = restored.threadId;
-      workPanel = null;
+      title          = typeof restoredPrompt?.text === "string" ? restoredPrompt.text.slice(0, 40) : "저장 대화" ;
+      activeThreadId = restored.threadId                                                                         ;
+      workPanel      = null                                                                                      ;
       stopWorkPanelWatch();
       hasConversationHistory = restored.events.some(event => event.method === "turn/completed");
       compaction = { state: "idle" };
       const restoredStageEligible = developmentAvailable();
-      developmentBinding = null;
-      activeTurnId = null;
-      threadStarted = true;
-      const acceptedSelection = selection();
-      const messages = threadTransition?.messages ?? [];
+      developmentBinding = null ;
+      activeTurnId       = null ;
+      threadStarted      = true ;
+      const acceptedSelection = selection()                      ;
+      const messages          = threadTransition?.messages ?? [] ;
       threadTransition = null;
       const covered = createRestoredMessageFilter(restored.events);
       uncertainSelection = null;
@@ -1267,9 +1267,9 @@ export function createNativeSession(options: NativeSessionOptions) {
       sideRequest = null;
       selectionEpoch++;
       pendingApprovalEvents.clear();
-      activeThreadId = null;
-      activeTurnId = null;
-      workPanel = null;
+      activeThreadId = null ;
+      activeTurnId   = null ;
+      workPanel      = null ;
       stopWorkPanelWatch();
       hasConversationHistory = false;
       compaction = { state: "idle" };
@@ -1328,10 +1328,10 @@ export function createNativeSession(options: NativeSessionOptions) {
       const client   = await connect(trace)                                                             ;
       assertSelection(expected);
       trace.mark("thread/start", "started");
-      const stageAvailable = developmentAvailable();
-      const result   = record(await client.request("thread/start", nativeThreadStartParams(workspace, stageAvailable))) ;
-      const responseElapsedMs = trace.elapsed();
-      const threadId = requiredString(record(result.thread).id, "thread ID")                            ;
+      const stageAvailable    = developmentAvailable()                                                                                         ;
+      const result            = record              (await client.request("thread/start", nativeThreadStartParams(workspace, stageAvailable))) ;
+      const responseElapsedMs = trace.elapsed       ()                                                                                         ;
+      const threadId          = requiredString      (record(result.thread).id, "thread ID"                                                   ) ;
       assertSelection(expected);
       if (rpc !== client) throw new Error("Native 연결이 종료됐습니다.");
       assertThreadTransition();
@@ -1339,9 +1339,9 @@ export function createNativeSession(options: NativeSessionOptions) {
       const reservation = options.ownership.reserve(options.id, selection().workspaceKey, threadId);
       reservation.commit();
       lifecycle.markReady(client, workspace, threadId);
-      threadStarted = true;
-      activeThreadId = threadId;
-      developmentBinding = stageAvailable ? { client, root: workspace, threadId } : null;
+      threadStarted      = true                                                          ;
+      activeThreadId     = threadId                                                      ;
+      developmentBinding = stageAvailable ? { client, root: workspace, threadId } : null ;
       developmentCalls.clear();
       developmentAttempts.clear();
       latestDevelopmentAttempts.clear();
@@ -1362,10 +1362,10 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("models:list", async (_event, expected: unknown) => {
     assertSelection(expected);
     assertConversationIdle();
-    const client = await connect();
-    const models = new Map<string, NonNullable<ReturnType<typeof nativeModelOption>>>();
-    const seen = new Set<string>();
-    let cursor: string | null = null;
+    const client              = await connect()                                                      ;
+    const models              = new Map<string, NonNullable<ReturnType<typeof nativeModelOption>>>() ;
+    const seen                = new Set<string>()                                                    ;
+    let cursor: string | null = null                                                                 ;
     do {
       assertSelection(expected);
       const page = record(await client.request("model/list", { cursor, limit: 100, includeHidden: false }));
@@ -1417,8 +1417,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       if (operation === "clear" || !goal || goal.threadId !== threadId || typeof goal.objective !== "string") {
         throw new Error("Native 대화 목표 응답을 확인할 수 없습니다.");
       }
-      const statuses: readonly NativeGoalStatus[] = ["active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"];
-      const resultStatus = statuses.find(value => value === goal.status);
+      const statuses: readonly NativeGoalStatus[] = ["active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"] ;
+      const resultStatus                          = statuses.find(value => value === goal.status)                                ;
       if (!resultStatus) throw new Error("Native 대화 목표 응답을 확인할 수 없습니다.");
       return { goal: { objective: goal.objective, status: resultStatus } };
     } catch (error) {
@@ -1439,8 +1439,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     assertConversationIdle();
     const thread = requiredString(threadId, "thread ID");
     if (thread !== activeThreadId || !hasConversationHistory) throw new Error("압축할 이력이 있는 대화를 먼저 열어 주세요.");
-    const client = rpc;
-    const child = childProcess;
+    const client = rpc          ;
+    const child  = childProcess ;
     if (!client || !child || !lifecycle.isReady(client, workspace, thread)) throw new Error("Native 연결을 확인할 수 없습니다. 대화를 다시 열어 주세요.");
     const pending: CompactTurn = { id: null, itemCompleted: false, timedOut: false, timeout: setTimeout(() => {
       if (compactTurn !== pending || rpc !== client || childProcess !== child) return;
@@ -1502,9 +1502,9 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid prompt");
     if (model !== undefined && (typeof model !== "string" || !model.trim() || model.length > 200)) throw new Error("유효한 모델을 선택해 주세요.");
     if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
-    const prompt          = text.trim () ;
-    const clientRequestId = randomUUID() ;
-    const trace = nativeTiming.forTurn(validThreadId, () => isCurrent(expected));
+    const prompt          = text        .trim   ()                                         ;
+    const clientRequestId = randomUUID          ()                                         ;
+    const trace           = nativeTiming.forTurn(validThreadId, () => isCurrent(expected)) ;
     turnStarting = true;
     compaction = { state: "idle" };
     endedTurns.clear();
@@ -1514,28 +1514,28 @@ export function createNativeSession(options: NativeSessionOptions) {
     declaredDevelopmentWorks.clear();
     requestedDevelopmentWorks.clear();
     for (const workId of requestedWwwPlanWorkIds(prompt)) requestedDevelopmentWorks.add(workId);
-    let startedClient: JsonRpcClient | null = null;
-    let reconnectTransition: ThreadTransition | null = null;
-    let promptPublished = false;
+    let startedClient       : JsonRpcClient | null    = null  ;
+    let reconnectTransition : ThreadTransition | null = null  ;
+    let promptPublished                               = false ;
     try {
-      const root = workspace;
-      const panelSnapshot = await selectWorkPanel(validThreadId, requestedWwwPlanWorkIds(prompt));
-      const panelContext = nativeWorkPanelContext(panelSnapshot) ?? (workPanel?.threadId === validThreadId ? null : undefined);
+      const root          = workspace                                                                                           ;
+      const panelSnapshot = await selectWorkPanel(validThreadId, requestedWwwPlanWorkIds(prompt))                               ;
+      const panelContext  = nativeWorkPanelContext(panelSnapshot) ?? (workPanel?.threadId === validThreadId ? null : undefined) ;
       assertSelection(expected);
       const result = record(await lifecycle.start({
-        connect: async () => {
+        connect : async () => {
           beginThreadTransition("reconnect", validThreadId);
           reconnectTransition = threadTransition;
           const client = await connect(trace);
           startedClient = client;
           return client;
         },
-        valid: (client) => isCurrent(expected) && rpc === client && workspace === root && activeThreadId === validThreadId,
-        cwd: root, threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage.length ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }), workContext: panelContext,
-        requestBoundary: (method, status) => {
+        valid   : (client) => isCurrent(expected) && rpc === client && workspace === root && activeThreadId === validThreadId ,
+        cwd     : root                                                                                                        , threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage.length ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }), workContext: panelContext,
+        requestBoundary : (method, status) => {
           if (method === "thread/read" || method === "thread/resume" || method === "thread/turns/list" || method === "turn/start") trace.mark(method, status);
         },
-        restored: (restored) => {
+        restored        : (restored) => {
           assertThreadTransition();
           const messages = threadTransition?.messages ?? [];
           threadTransition = null;
@@ -1556,7 +1556,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           // turn:start 전에 확정한 snapshot만 Native 입력에 사용한다. 재연결 비동기 읽기는 이를 바꾸지 않는다.
           if (startedClient) { void loadSkills(startedClient); void loadHooks(startedClient, restored.threadId); }
         },
-        beforeStart: () => {
+        beforeStart     : () => {
           if (threadTransition === reconnectTransition) finishThreadTransition();
           assertSelection(expected);
           if (activeTurnId !== null || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("복원 중 도착한 실행 또는 승인 요청이 끝난 뒤 새 요청을 보내 주세요.");
@@ -1586,35 +1586,35 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
   handle("turn:steer", async (_event, expected: unknown, threadId: unknown, turnId: unknown, text: unknown, messageId: unknown, image: unknown) => {
     assertSelection(expected);
-    const thread = requiredString(threadId, "thread ID");
-    const turn = requiredString(turnId, "turn ID");
-    const id = requiredString(messageId, "client user message ID");
-    const chatImage = validateChatImages(image);
+    const thread    = requiredString    (threadId, "thread ID"              ) ;
+    const turn      = requiredString    (turnId, "turn ID"                  ) ;
+    const id        = requiredString    (messageId, "client user message ID") ;
+    const chatImage = validateChatImages(image                              ) ;
     if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid steer input");
     if (steerIds.has(id)) throw new Error("이미 전송한 추가 지시 ID입니다.");
     if (steering) throw new Error("이전 추가 지시의 접수를 확인하고 있습니다.");
     if (switchingConversation || turnStarting || compactTurn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("시작·승인·중단·압축 처리가 끝난 뒤 추가 지시를 보낼 수 있습니다.");
     const client = rpc;
     if (!client || thread !== activeThreadId || turn !== activeTurnId) throw new Error("현재 실행 중인 턴을 확인할 수 없습니다.");
-    const params = { threadId: thread, turnId: turn, clientUserMessageId: id, text };
-    const planWorkIds = requestedWwwPlanWorkIds(text);
-    let releasePlanSteer = () => {};
-    const planDecision = planWorkIds.length ? new Promise<void>(resolve => { releasePlanSteer = resolve; }) : null;
+    const params         = { threadId: thread, turnId: turn, clientUserMessageId: id, text }                         ;
+    const planWorkIds    = requestedWwwPlanWorkIds(text)                                                             ;
+    let releasePlanSteer = () => {}                                                                                  ;
+    const planDecision   = planWorkIds.length ? new Promise<void>(resolve => { releasePlanSteer = resolve; }) : null ;
     steerIds.add(id);
     steering = true;
-    let sent = false;
-    const root = workspace;
-    const panelRequest = ++workPanelRequest;
+    let sent           = false              ;
+    const root         = workspace          ;
+    const panelRequest = ++workPanelRequest ;
     const panelSelected = () => isCurrent(expected) && workspace === root
       && activeThreadId === thread && workPanelRequest === panelRequest;
-    const panelCurrent = () => panelSelected() && rpc === client;
-    let preparedBinding: { previous: WorkPanelBinding | null } | null = null;
+    const panelCurrent                                                = () => panelSelected() && rpc === client ;
+    let preparedBinding: { previous: WorkPanelBinding | null } | null = null                                    ;
     try {
       publish({ kind: "notification", method: "turn/steerPending", params });
       assertSelection(expected);
       if (rpc !== client || activeThreadId !== thread || activeTurnId !== turn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
-      const panelSnapshot = developmentAvailable() ? await readWorkPanelSnapshot(root, thread, planWorkIds) : null;
-      const panelContext = nativeWorkPanelContext(panelSnapshot) ?? (panelSnapshot || workPanel?.threadId === thread ? null : undefined);
+      const panelSnapshot = developmentAvailable() ? await readWorkPanelSnapshot(root, thread, planWorkIds) : null                        ;
+      const panelContext  = nativeWorkPanelContext(panelSnapshot) ?? (panelSnapshot || workPanel?.threadId === thread ? null : undefined) ;
       if (panelSnapshot && planWorkIds.length) {
         const previous = await readWorkPanelBinding(root, thread);
         if (previous?.state !== "bound" || previous.workId !== panelSnapshot.workId) {
@@ -1712,19 +1712,19 @@ export function createNativeSession(options: NativeSessionOptions) {
     assertSelection(expected);
     validId(requestId);
     if (typeof decision !== "string" || !DECISIONS.has(decision)) throw new Error("Unsupported approval decision");
-    const scopedToken = requiredString(approvalToken, "approval token");
-    const prefix = `${options.id}:`;
+    const scopedToken = requiredString(approvalToken, "approval token") ;
+    const prefix      = `${options.id}:`                                ;
     if (!scopedToken.startsWith(prefix)) throw new Error("다른 대화 탭의 승인 요청입니다.");
-    const token = scopedToken.slice(prefix.length);
-    const client = rpc;
+    const token  = scopedToken.slice(prefix.length) ;
+    const client = rpc                              ;
     await lifecycle.respond(client, requestId, decision, token, () => isCurrent(expected) && rpc === client);
   });
   handle("events:get", (_event, expected: unknown) => { assertSelection(expected); return [...eventLog]; });
 
   return {
-    id: options.id,
-    summary,
-    workspaceInfo,
+    id: options.id ,
+    summary        ,
+    workspaceInfo  ,
     cloneContext() {
       if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
       return { workspace, registrationError: projectRegistrationError };
@@ -1761,10 +1761,10 @@ export function createNativeSession(options: NativeSessionOptions) {
       if (compactTurn) clearTimeout(compactTurn.timeout);
       nativeTiming.cancel();
       clientToken++;
-      rpc = null;
-      connecting = null;
-      childProcess = null;
-      stopPromise = Promise.allSettled([...nativeChildren].map(terminateChild).concat([...childStops.values()])).then(() => Promise.allSettled([...collections])).then(() => undefined);
+      rpc          = null                                                                                                                                                                ;
+      connecting   = null                                                                                                                                                                ;
+      childProcess = null                                                                                                                                                                ;
+      stopPromise  = Promise.allSettled([...nativeChildren].map(terminateChild).concat([...childStops.values()])).then(() => Promise.allSettled([...collections])).then(() => undefined) ;
       return stopPromise;
     }
   };
