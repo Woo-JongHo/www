@@ -100,3 +100,64 @@ BoxBox 0.2.9의 실제 TypeScript 스캐너에서 단항 부정 뒤 정규식을
 - 검증 중 실행 환경 유지: 확인
 - 출력: stdout 28바이트, stderr 4233바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
 - 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-803f3673-ba94-4ebf-bf02-52b0b52b0e66"></a>
+## 검증 시도 — 2026-12-15T01:16:39.413Z
+
+- 시도 ID: `attempt-803f3673-ba94-4ebf-bf02-52b0b52b0e66`
+- 실행 시각: 2026-12-15T01:16:38.473Z ~ 2026-12-15T01:16:39.413Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",".www/evidence/work-7d292896-a63d-4c11-9e1b-fa8df04db79c/recheck-boxbox-current.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `H02`, `H10`
+- 소스 HEAD: `51fb84352ddf50a7ee2a9be3f1fcd5f254eebcf4`
+- 검증 입력: `package-lock.json`, `package.json`, `scripts/package.json`, `scripts/woo-harness/cli.ts`, `scripts/woo-harness/environment.ts`, `scripts/woo-harness/evaluation.ts`, `scripts/woo-harness/native-process.ts`, `scripts/woo-harness/review-process.ts`, `scripts/woo-harness/review-provider.ts`, `scripts/woo-harness/review.ts`, `scripts/woo-harness/snapshot.ts`, `scripts/woo-harness/state.ts`, `scripts/woo-harness/verification.ts`, `scripts/woo-harness/watchdog-process.ts`, `scripts/workflow`
+- 소스 식별: `20d2aedf55dd862b43cc86c62fe8c050c6af2dffd85c73d8d72d42c8fd0c0185`
+- 기준 정의 식별: `bdc04e34d8df5c09aac1e4390cda9c69e73d1e3b1944743f307faf96ea26c3b0`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1220바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-cf39540b-ce80-44e0-a21b-b62846dc6ec2"></a>
+## 검증 시도 — 2026-12-15T01:18:05.403Z
+
+- 시도 ID: `attempt-cf39540b-ce80-44e0-a21b-b62846dc6ec2`
+- 실행 시각: 2026-12-15T01:16:40.034Z ~ 2026-12-15T01:18:05.403Z
+- 명령과 인자: `["/Users/woojongho/.bun/bin/bun","test","test/woo-harness.test.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `H01`, `H03`, `H04`, `H05`, `H06`, `H07`, `H08`, `H09`
+- 소스 HEAD: `51fb84352ddf50a7ee2a9be3f1fcd5f254eebcf4`
+- 검증 입력: `package-lock.json`, `package.json`, `scripts/package.json`, `scripts/woo-harness`, `scripts/workflow`, `skills/woo-explore`, `skills/woo-intent`, `skills/woo-verification`, `test/woo-harness.test.ts`
+- 소스 식별: `ad7c88185da40f6c3d0937b7d00b3e5da20ccf186f3e8f97d61cc75c21c65003`
+- 기준 정의 식별: `c9c9dfacb9113ad31826530f5aaba19c4998d28463727103f5372d8524d04ba1`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 28바이트, stderr 4242바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+PR #155의 Windows 잠금 변경이 평가 구현 지문에 포함돼 이전 실행을 현재 근거로 재사용하지 않았다. 최신 잠금 코드에서 `run-23fa91e1-b487-474f-bff0-a9298fa959e9`을 새로 실행해 동일 고정 입력의 기준 2/3·후보 3/3, 실제 Native 1회와 읽기 전용 Terra 검토 1회, 같은 후보의 보존 검사 107건을 확인했다. 공식 원장에 H02·H10 `attempt-803f3673` 및 나머지 여덟 기준 `attempt-cf39540b`를 연결했다.
+
+<a id="attempt-75c54873-3da2-4cbd-864d-47538f1f458a"></a>
+## 검증 시도 — 2026-12-15T01:25:10.108Z
+
+- 시도 ID: `attempt-75c54873-3da2-4cbd-864d-47538f1f458a`
+- 실행 시각: 2026-12-15T01:23:43.786Z ~ 2026-12-15T01:25:10.108Z
+- 명령과 인자: `["/Users/woojongho/.bun/bin/bun","test","test/woo-harness.test.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `H01`, `H03`, `H04`, `H05`, `H06`, `H07`, `H08`, `H09`
+- 소스 HEAD: `51fb84352ddf50a7ee2a9be3f1fcd5f254eebcf4`
+- 검증 입력: `package-lock.json`, `package.json`, `scripts/package.json`, `scripts/woo-harness`, `scripts/workflow`, `skills/woo-explore`, `skills/woo-intent`, `skills/woo-verification`, `test/woo-harness.test.ts`
+- 소스 식별: `6c8228e141acd1476598adea61812b2558a29f2cb81d315994fb733ba8b80d66`
+- 기준 정의 식별: `c9c9dfacb9113ad31826530f5aaba19c4998d28463727103f5372d8524d04ba1`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 28바이트, stderr 4242바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+2026-12-15 추가 독립 검토에서 H06의 편집별 집중 검사 근거가 부족하다고 판단했다. 중간 편집이 만드는 잘못된 결과와 수정한 결과를 각 편집 직후 별도 검사 프로세스로 확인하는 회귀를 보강했다. 첫 집중 검사는 불일치, 둘째는 통과였고 각 검사에서 읽은 후보 지문이 다르다. 두 집중 검사 전후에 전체 검증 원장이 비어 있었고, 동결 후 전체 검사 한 번을 기록했다. 같은 실행을 재개한 뒤 전체 검사 기록이 늘지 않았다. 공식 원장에 `attempt-75c54873`을 연결했다.

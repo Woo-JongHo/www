@@ -1720,11 +1720,26 @@ test('파일에서 읽는 기대값', () => {
     expect(blockedNative.phase).toBe("BLOCKED");
     expect(blockedNative.reason).toContain("Native 원문");
     expect(blockedNative.verifications).toHaveLength(0);
-    const candidateFile = path.join(positive.store, positive.id, "candidate", "transform.mjs");
-    const newRegression = path.join(positive.store, positive.id, "candidate", "test", "added.test.ts");
+    const candidate = path.join(positive.store, positive.id, "candidate");
+    const candidateFile = path.join(candidate, "transform.mjs");
+    const newRegression = path.join(candidate, "test", "added.test.ts");
     await writeFile(newRegression, "import { expect, test } from 'bun:test'; test('추가된 회귀 사례', () => expect('after'.startsWith('a')).toBe(true));\n");
-    await writeFile(candidateFile, `${await readFile(candidateFile, "utf8")}\n`);
-    await writeFile(candidateFile, `${await readFile(candidateFile, "utf8")}\n`);
+    const intended = await readFile(candidateFile, "utf8");
+    const intermediate = intended.replace("'after'", "'during'");
+    expect(intermediate).not.toBe(intended);
+    const focused = [];
+    for (const [name, source] of [["intermediate", intermediate], ["corrected", intended + "\n"]]) {
+      await writeFile(candidateFile, source);
+      const outputDirectory = path.join(temporary, `focused-${name}`);
+      await mkdir(outputDirectory);
+      focused.push(await withWorkLock(positive.store, async (_root, host) => {
+        if (!host) throw new Error("집중 검사 실행 잠금이 없습니다.");
+        return runEvaluationCheck({ candidate, outputDirectory, check: plan.checks[0], testCase: plan.cases[0], host, deadline: Date.now() + 20_000 });
+      }, { workId: `work-${positive.id.slice(4)}` }));
+    }
+    expect(focused.map(({ passed, code, caseId }) => [passed, code, caseId])).toEqual([[false, 0, "first.txt"], [true, 0, "first.txt"]]);
+    expect(focused[0]?.candidateDigest).not.toBe(focused[1]?.candidateDigest);
+    expect((await readRun(positive.store, positive.id)).verifications ?? []).toHaveLength(0);
     const cliPath = fileURLToPath(new URL("../scripts/woo-harness/cli.ts", import.meta.url));
     await withWorkLock(positive.store, async () => {
       await expect(resume(positive.store, positive.id)).rejects.toThrow("같은 작업이 실행 중");
