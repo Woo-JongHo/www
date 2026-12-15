@@ -549,3 +549,22 @@ Mac 실제 Native 전체 시나리오는 동결된 현재 코드로 다시 실�
 [이슈 #28](https://github.com/Woo-JongHo/www/issues/28) · [macOS·Windows 검증 트리](https://github.com/Woo-JongHo/www/actions/runs/49424892147/attempts/2)
 
 로그인된 실제 Windows x64의 WWW에서 모델 선택기로 Terra를 선택했다. 같은 Native 대화·턴의 실행 기록에서 `gpt-6.1-terra`를 확인했다. 기본 PowerShell 호출 한 건으로 한글·공백 파일 원문을 읽고 종료 코드 0, 명령 출력, 최종 답변과 화면의 일치를 대조했다. 현재 모델 누락·불일치와 다른 지문의 영수증 거부는 집중 검사 두 건으로 확인했다. 과거 Opus 영수증은 이전 시도에 보존하고 현행 AC-7의 검증 결과로 이용하지 않는다. [Windows 실기 확인](https://github.com/Woo-JongHo/www/issues/28#issuecomment-7719075697)
+
+<a id="attempt-d04dde09-6a64-4f84-b334-39c87f8e6364"></a>
+## 검증 시도 — 2026-12-15T01:11:21.760Z
+
+- 시도 ID: `attempt-d04dde09-6a64-4f84-b334-39c87f8e6364`
+- 실행 시각: 2026-12-15T01:11:21.314Z ~ 2026-12-15T01:11:21.760Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-eight-items.ts","--review"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-7`
+- 소스 HEAD: `99d86eb650dc8f8ab110ee72e34d1d41e5203f45`
+- 검증 입력: `.gitattributes`, `AGENTS.md`, `agents/www`, `build.ts`, `docs/DEVELOPMENT.md`, `docs/architecture`, `docs/skills/WORKFLOW.md`, `docs/specs`, `docs/specs/chat.md`, `docs/windows.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/check-workflow.mjs`, `scripts/check-workflow.ts`, `scripts/verify-eight-items.mjs`, `scripts/verify-eight-items.ts`, `scripts/windows-package.mjs`, `scripts/windows-package.ts`, `scripts/windows-setup.mjs`, `scripts/windows-setup.ts`, `scripts/workflow`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `test`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5cab8b96fc92584e1800b8f3c8279cacd6cbceb9a8dbfb6ccf8c2a7b750d3d0a`
+- 기준 정의 식별: `368ddb25843f27c009ff1d328f682b9d6f4dbe1f7cf3421fb2ad2be69667a969`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 91바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.

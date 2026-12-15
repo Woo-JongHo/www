@@ -1412,3 +1412,22 @@ AC-10의 전체 구현 수용은 보류다. 이번 시행의 전송 상대는 �
 [이슈 #25](https://github.com/Woo-JongHo/www/issues/25) · [macOS·Windows 검증 트리](https://github.com/Woo-JongHo/www/actions/runs/49424892147/attempts/2)
 
 독립 Terra가 AC-12의 실패 기록 수 누락을 재현했다. 실제 Electron에 합성 Native를 연결해 같은 턴의 서로 다른 실패 두 건과 각 완료 재전송을 전달했다. 같은 핸들러가 더 나중에 시작해 성공한 뒤에도 이전 실패 원문과 기록 수가 유지됐다. 상세는 보존한 실패 기록 두 개와 신뢰 검토 필요 여부를 표시했고, WWW 개발 단계에는 Hook 실패 건수가 나타나지 않았다. 전체 호출 수는 산출하지 않는다.
+
+<a id="attempt-116812c8-6cbc-47c4-b977-cae357572f94"></a>
+## 검증 시도 — 2026-12-15T01:10:32.857Z
+
+- 시도 ID: `attempt-116812c8-6cbc-47c4-b977-cae357572f94`
+- 실행 시각: 2026-12-15T01:10:26.457Z ~ 2026-12-15T01:10:32.857Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-native-activity.ts","--ui-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-12`
+- 소스 HEAD: `99d86eb650dc8f8ab110ee72e34d1d41e5203f45`
+- 검증 입력: `agents/www-design/AGENT.md`, `build.ts`, `docs/design-system.md`, `docs/specs/chat.md`, `docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/comparison.md`, `docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/design.md`, `docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/spec.md`, `package-lock.json`, `package.json`, `scripts/verify-chat.ts`, `scripts/verify-native-activity.ts`, `source-policy.json`, `src`, `test`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `46d85c41c3f09b6e02070ec5437b1573eaf9f61aa65aab9b68b3ddebcf08c9a6`
+- 기준 정의 식별: `4464ddefe13ccc2b96e52f9b27a7954cff7c11628f6b29bb4359eff28d4e042e`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 973바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
