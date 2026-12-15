@@ -2854,6 +2854,7 @@
         }
       }
     ],
-    "reviews": []
+    "reviews": [],
+    "reportingRequired": true
   }
 }
