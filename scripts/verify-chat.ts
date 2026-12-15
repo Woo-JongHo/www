@@ -2499,6 +2499,20 @@ try {
       });
     })()`, 'GJC와 같은 heredoc·한글·경로에서 앞 5개 명령 시각행과 뒤 10개 출력 시각행 확인');
     await session.wait(`document.querySelector(${JSON.stringify(gjcCard + ' [data-testid="command-output-sample"] pre')}).textContent === ${JSON.stringify(gjcOutput.trimEnd())}`, "GJC처럼 접힌 미리보기에서 출력 끝 공백과 빈 줄을 제외");
+    await session.evaluate(`(() => {
+      const transcript = document.querySelector('.transcript');
+      transcript.scrollTop = transcript.scrollHeight;
+    })()`);
+    await session.wait(`(() => {
+      const card = document.querySelector(${JSON.stringify(gjcCard)});
+      const transcript = document.querySelector('.transcript');
+      const output = card.querySelector('[data-testid="command-output-sample"]');
+      const raw = output.querySelector('pre');
+      const readable = output.querySelector('.sr-only');
+      return card.getBoundingClientRect().bottom < transcript.getBoundingClientRect().top - 160
+        && raw.getAttribute('aria-hidden') === 'true'
+        && readable && !readable.textContent.includes('출력 01 ');
+    })()`, "화면 밖 접힌 카드의 접근성 트리에서 생략한 원문 제외");
     await session.evaluate(`[...document.querySelectorAll('.command-card')].find(node => node.dataset.commandId.endsWith(':gjc-reference')).scrollIntoView({block:'center'})`);
     await session.wait(`(() => {
       const card = document.querySelector(${JSON.stringify(gjcCard)});

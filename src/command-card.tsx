@@ -71,7 +71,7 @@ function previewBoundary(node: Text, boundary: number): number {
 
 function CommandPreview({ section, text }: { section: "command" | "output"; text: string }) {
   const content = useRef<HTMLPreElement>(null);
-  const [preview, setPreview] = useState<{ source: string; omitted: number; text: string | null } | null>(null);
+  const [preview, setPreview] = useState<{ source: string; width: number; omitted: number; text: string | null } | null>(null);
   const output = section === "output";
   const limit = output ? 10 : 5;
 
@@ -82,10 +82,13 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
     let nearViewport = false;
     const measure = () => {
       const lineHeight = Number.parseFloat(getComputedStyle(pre).lineHeight);
-      const rows = Math.round(pre.getBoundingClientRect().height / lineHeight);
+      const bounds = pre.getBoundingClientRect();
+      if (!Number.isFinite(lineHeight) || bounds.width <= 0 || bounds.height <= 0) return;
+      const rows = Math.round(bounds.height / lineHeight);
       const node = pre.firstChild;
       if (!(node instanceof Text) || rows <= limit) {
-        setPreview(null);
+        setPreview(previous => previous?.source === text && previous.omitted === 0
+          ? previous : { source: text, width: bounds.width, omitted: 0, text: null });
         return;
       }
       const omitted = rows - limit;
@@ -96,8 +99,9 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
         const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
         visible = output ? text.slice(boundary) : text.slice(0, boundary);
       }
-      setPreview(previous => previous?.source === text && previous.omitted === omitted && (!measureText || previous.text === visible)
-        ? previous : { source: text, omitted, text: visible });
+      setPreview(previous => previous?.source === text && previous.width === bounds.width
+        && previous.omitted === omitted && (!measureText || previous.text === visible)
+        ? previous : { source: text, width: bounds.width, omitted, text: visible });
     };
     const resize = new ResizeObserver(measure);
     const visibility = new IntersectionObserver(([entry]) => {
@@ -110,15 +114,17 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
   }, [limit, output, text]);
 
   const current = preview?.source === text ? preview : null;
-  const note = current && <div className="command-preview-note">{output
+  const note = current && current.omitted > 0 && <div className="command-preview-note">{output
     ? `… 앞 ${current.omitted}행 생략 · 뒤 ${limit}행 표시`
     : `… 명령 ${current.omitted}행 생략`}</div>;
+  const accessibleText = current?.omitted === 0 ? null
+    : current?.text ?? (output ? "보관 출력을 읽으려면 카드를 펼치세요." : "보관 명령을 읽으려면 카드를 펼치세요.");
   return <div className={`command-preview-section command-preview-${section}`} data-testid={`command-${section}-sample`}>
     {output && <div className="command-preview-label">출력</div>}
     {output && note}
     <div className="command-preview-window">
-      <pre ref={content} aria-hidden={typeof current?.text === "string" ? true : undefined}>{text}</pre>
-      {typeof current?.text === "string" && <span className="sr-only">{current.text}</span>}
+      <pre ref={content} aria-hidden={accessibleText !== null ? true : undefined}>{text}</pre>
+      {accessibleText !== null && <span className="sr-only">{accessibleText}</span>}
     </div>
     {!output && note}
   </div>;
@@ -129,7 +135,7 @@ function CommandDetails({ block }: { block: CommandBlock }) {
   const [copyStatus, setCopyStatus] = useState('');
   useEffect(() => { setCopyStatus(''); }, [block.output]);
   const display = useMemo(
-    () => commandOutput(block.output, block.running, block.outputTruncated || block.earlierOutputOmitted),
+    () => commandOutput(block.output, block.running, block.outputTruncated || block.earlierOutputOmitted === true),
     [block.output, block.running, block.outputTruncated, block.earlierOutputOmitted],
   );
   const text = raw ? block.output : display.text;
