@@ -23,10 +23,10 @@ describe("WWW 역할·스킬 정본 식별", () => {
   });
 
   test("Unix와 Windows 볼륨 루트에서도 정본만 식별한다", () => {
-    expect(identifyWwwArtifact("/agents/www/AGENT.md", "/")?.id).toBe("www-dev");
-    expect(identifyWwwArtifact("agents/www/AGENT.md", "/")?.id).toBe("www-dev");
-    expect(identifyWwwArtifact("C:\\AGENTS\\WWW\\AGENT.MD", "c:\\")?.id).toBe("www-dev");
-    expect(identifyWwwArtifact("agents\\www\\AGENT.md", "C:\\")?.id).toBe("www-dev");
+    expect(identifyWwwArtifact("/agents/www/AGENT.md", "/")?.id        ).toBe("www-dev") ;
+    expect(identifyWwwArtifact("agents/www/AGENT.md", "/")?.id         ).toBe("www-dev") ;
+    expect(identifyWwwArtifact("C:\\AGENTS\\WWW\\AGENT.MD", "c:\\")?.id).toBe("www-dev") ;
+    expect(identifyWwwArtifact("agents\\www\\AGENT.md", "C:\\")?.id    ).toBe("www-dev") ;
     expect(identifyWwwArtifact("D:\\agents\\www\\AGENT.md", "C:\\")).toBeNull();
     expect(identifyWwwArtifact("/subdir/agents/www/AGENT.md", "/")).toBeNull();
   });

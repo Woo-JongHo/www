@@ -219,9 +219,10 @@ for (const changed of ["원장", "소스", "산출물"] as const) test("완료 �
   await fs.writeFile(lock, JSON.stringify({ token: "held", pid: process.pid, hostname: os.hostname(), createdAt: new Date().toISOString() }), { flag: "wx" });
   const app = createDevelopmentService({ policyRoot: repo, workspace: () => repo });
   const completion = app.complete(workId).then(() => null, error => error);
-  const settledCompletion = completion.then(error => ({ error }));
-  const doneDeadline = performance.now() + 8_000;
-  let edited = await readWork({ repo, workId });
+
+  const settledCompletion = completion.then(error => ({ error })) ;
+  const doneDeadline      = performance.now() + 8_000             ;
+  let edited              = await readWork({ repo, workId })      ;
   while (edited.record.status !== "done" && performance.now() < doneDeadline) {
     const settled = await Promise.race([
       settledCompletion,
