@@ -1010,14 +1010,17 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
       previews[1].innerText.includes('승인 이후 공개 조각') && !previews[1].innerText.includes('승인 이전 둘째 문단');
   })()`, "권한 승인 전후의 작업 과정 각각에서 해당 공개 조각만 표시");
   await fs.writeFile(path.join(workspace, "fixture-visible-summary-approval-reconcile"), "");
-  await fs.writeFile(path.join(workspace, "fixture-visible-summary-approval-finish"), "");
-  await session.wait("document.querySelector('.transcript')?.textContent.includes('요약 승인 경계 검사 완료')", "승인 경계의 후속 턴 종료");
-  await session.wait(`(() => {
+  const receivedApprovalFragments = `(() => {
     const previews = [...document.querySelectorAll('${selector} [data-testid="public-summary-preview"]')].slice(-2);
-    return previews.length === 2 && previews[0].textContent.includes(${JSON.stringify('승인 이전 공개 조각\n\n승인 이전 둘째 문단')}) &&
+    return previews.length === 2 && previews.every(preview => preview.textContent.includes('수신 조각')) &&
+      previews[0].textContent.includes(${JSON.stringify('승인 이전 공개 조각\n\n승인 이전 둘째 문단')}) &&
       previews[1].textContent.includes('승인 이후 공개 조각') &&
       !previews[1].textContent.includes('문단');
-  })()`, "완료 스냅샷의 문단 구분자가 다른 승인 구간으로 원문을 옮기지 않음");
+  })()`;
+  await session.wait(receivedApprovalFragments, "완료 스냅샷의 문단 구분자가 다른 승인 구간으로 원문을 옮기지 않음");
+  await fs.writeFile(path.join(workspace, "fixture-visible-summary-approval-finish"), "");
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('요약 승인 경계 검사 완료')", "승인 경계의 후속 턴 종료");
+  await session.wait(receivedApprovalFragments, "완료 요약을 짧게 정정해도 승인 후 수신 조각을 유지");
   await session.input("접힌 공개 요약 보관 한도 확인");
   await session.click('[data-testid="send-button"]');
   await session.wait(`(() => {

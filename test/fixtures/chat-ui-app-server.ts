@@ -317,7 +317,10 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
         releaseAfter("fixture-visible-summary-approval-reconcile", () => {
           notify("item/completed", { ...scope, item: { id: "summary-across-approval", type: "reasoning",
             summary: ["승인 이전 공개 조각", "승인 이전 둘째 문단 승인 이후 공개 조각"] } });
-          releaseAfter("fixture-visible-summary-approval-finish", () => finish("completed", "요약 승인 경계 검사 완료"));
+          releaseAfter("fixture-visible-summary-approval-finish", () => {
+            notify("item/completed", { ...scope, item: { id: "summary-across-approval", type: "reasoning", summary: ["짧게 정정"] } });
+            finish("completed", "요약 승인 경계 검사 완료");
+          });
         });
       });
     }

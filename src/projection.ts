@@ -105,6 +105,16 @@ export type Block =
       open      : boolean       ;
     };
 
+export type ProcessBlock = Extract<Block, { kind: "explanation" | "command" | "files" }>;
+
+export function isProcessBlock(block: Block): block is ProcessBlock {
+  return block.kind === "explanation" || block.kind === "command" || block.kind === "files";
+}
+
+export function sameProcessTurn(first: Block, second: Block): boolean {
+  return Boolean(first.threadId && first.turnId && first.threadId === second.threadId && first.turnId === second.turnId);
+}
+
 export interface Projection {
   blocks           : Block[]        ;
   terminalTurns    : ReadonlyMap<string, TurnState> ;
@@ -545,13 +555,21 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
           else {
             const previous = owned.map(block => block.text).join("");
             if (previous !== text && !text.startsWith(previous) && owned.length > 1) protocolWarning = { at: event.at, message: "공개 요약 완료 내용이 정정되어 조각별 시간 위치의 대응은 미확인입니다." };
+            const first = owned[0]!;
+            const last = owned.at(-1)!;
+            const crossesProcess = first !== last && blocks.slice(blocks.indexOf(first), blocks.indexOf(last))
+              .some(block => !isProcessBlock(block) || !sameProcessTurn(first, block));
             let offset = 0;
             for (const [position, block] of owned.entries()) {
-              const end = position === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
-              // 완료 요약에는 화면의 작업 과정별 경계가 없으므로 실제 수신 조각도 보존한다.
+              // 완료 요약에는 작업 과정별 경계가 없으므로 구간이 나뉘면 수신 조각을 유지한다.
               block.summaryReceived ??= block.text;
-              block.text = text.slice(offset, end);
               block.streaming = !closed && !state.completed;
+              if (crossesProcess) {
+                block.text = block.summaryReceived;
+                continue;
+              }
+              const end = position === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
+              block.text = text.slice(offset, end);
               offset = end;
             }
             for (let position = blocks.length - 1; position >= 0; position--) {

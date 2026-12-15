@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "b6c37f0a982d45fd248097517ac011e39d9a3a2a7d9475fed18f9cda88a9ba90",
+  "digest"       : "0352489839d67d6254d723b0ab85e0188a543e0e564ad90cc526e3c831b6abbb",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -840,8 +840,8 @@
       "layer"      : "model",
       "role"       : "공개 사건을 읽을 수 있는 블록으로 투영",
       "line"       : 1,
-      "lines"      : 900,
-      "digest"     : "f08f43530fca3726c5c8d745ec1d0395ddd003f56ecd5af4c88edcd586f53454",
+      "lines"      : 918,
+      "digest"     : "ef17b12d3fbcddb8d01b1f791dcd3812464fe91f5551aca5f405a57bf064d6a0",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 2015,
-      "digest"     : "692c1501ecf89116b42cb743240033de5398d95b59697d041d5b5f01407a9585",
+      "lines"      : 2012,
+      "digest"     : "e173f6568a1ab016cab0484e9c305c8e81c61285287d1d2bdfd547a3f886836e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -3825,10 +3825,10 @@
       "specifier": "./projection",
       "line"     : 26,
       "endLine"  : 26,
-      "statement": "import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
+      "statement": "import { executionResultCounts, hasUnresolvedApproval, isProcessBlock, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, sameProcessTurn, type Block, type ProcessBlock, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1933",
+      "id"       : "src/renderer.tsx:1985",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3839,7 +3839,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:2134",
+      "id"       : "src/renderer.tsx:2186",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",

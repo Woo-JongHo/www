@@ -23,7 +23,7 @@ import type { ChatAttachment } from "./chat-state";
 import { chatStatus, isVerificationCommand } from "./chat-status";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from "./projection";
+import { executionResultCounts, hasUnresolvedApproval, isProcessBlock, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, sameProcessTurn, type Block, type ProcessBlock, type Projection } from "./projection";
 import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from "./shared";
 import type { NativeTimingEvent, ChatTheme, DashboardSnapshot, DashboardWork, NativeGoalStatus, NativeModelOption, NativeSessionSummary, SideQuestionContext } from "./shared";
 
@@ -130,17 +130,14 @@ function NativePreparation({ events, sinceSeq }: { events: readonly AppEvent[]; 
   </section>;
 }
 
-type ProcessBlock = Extract<Block, { kind: "explanation" | "command" | "files" }>;
-
 type TranscriptRow = { block: Block; process?: ProcessBlock[] };
 
 function transcriptProcessRows(blocks: readonly Block[]): TranscriptRow[] {
   const rows: TranscriptRow[] = [];
   for (const block of blocks) {
-    const process = block.kind === "explanation" || block.kind === "command" || block.kind === "files";
     const previous = rows.at(-1);
-    if (process && block.threadId && block.turnId) {
-      if (previous?.process && previous.block.threadId === block.threadId && previous.block.turnId === block.turnId) {
+    if (isProcessBlock(block) && block.threadId && block.turnId) {
+      if (previous?.process && sameProcessTurn(previous.block, block)) {
         previous.process.push(block);
       } else {
         rows.push({ block, process: [block] });
