@@ -1477,7 +1477,18 @@ test("실행 잠금의 일시적 공유 충돌 뒤 같은 소유자와 임시 �
   const { record } = await openWork(request(repo));
   const workId = record.id;
   const rename = fs.rename;
+  const read = fs.readFile;
   const attempts: string[] = [];
+  let denyRead = true;
+  let readFailures = 0;
+  t.mock.method(fs, "readFile", async (file: string, encoding: "utf8") => {
+    if (typeof file === "string" && file.endsWith("execution.lock") && denyRead) {
+      denyRead = false;
+      readFailures++;
+      throw Object.assign(new Error("소유자 읽기 공유 충돌"), { code: "EBUSY" });
+    }
+    return read(file, encoding);
+  });
   t.mock.method(fs, "rename", async (temporary: string, file: string) => {
     if (!file.endsWith("execution.lock")) return rename(temporary, file);
     attempts.push(temporary);
@@ -1485,6 +1496,7 @@ test("실행 잠금의 일시적 공유 충돌 뒤 같은 소유자와 임시 �
       const locked = await inspectWorkLock({ repo, workId });
       assert.equal(locked.status, "owner_alive");
       assert.equal(locked.recoverable, false);
+      if (attempts.length === 1) denyRead = true;
       throw Object.assign(new Error("공유 중인 잠금"), { code: attempts.length === 1 ? "EPERM" : "EBUSY" });
     }
     await rename(temporary, file);
@@ -1494,6 +1506,7 @@ test("실행 잠금의 일시적 공유 충돌 뒤 같은 소유자와 임시 �
     await host.beforeSpawn();
     assert.equal(attempts.length, 3);
     assert.equal(new Set(attempts).size, 1);
+    assert.equal(readFailures, 2);
     const published = await inspectWorkLock({ repo, workId });
     assert.ok(published.owner && "token" in published.owner);
     assert.deepEqual(published.owner.host, { state: "launching" });

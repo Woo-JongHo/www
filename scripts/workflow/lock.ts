@@ -143,19 +143,22 @@ export async function recoverWorkLock({ repo = process.cwd(), token, workId, sco
   } finally { await handle.close(); await fs.unlink(gate); }
 }
 
-async function replaceOwner(temporary: string, file: string, token: string): Promise<void> {
+async function retryLockSharing<T>(operation: () => Promise<T>): Promise<T> {
   const intervals = [15, 35, 75, 150];
   for (let attempt = 0; ; attempt++) {
-    try { await fs.rename(temporary, file); return; }
+    try { return await operation(); }
     catch (error) {
       const interval = intervals[attempt];
       if (interval === undefined || (!hasCode(error, "EPERM") && !hasCode(error, "EBUSY"))) throw error;
-      // Windows의 일시적 파일 공유 충돌에서도 기존 소유자를 확인한 뒤 동일한 임시 파일만 게시한다.
       await delay(interval);
-      const current = await owner(file);
-      if (!current || unknownOwner(current) || current.token !== token) throw new Error("작업 잠금 소유자가 바뀌었습니다.", { cause: error });
     }
   }
+}
+
+async function readOwned(file: string, token: string): Promise<WorkLockOwner> {
+  const current = await owner(file);
+  if (!current || unknownOwner(current) || current.token !== token) throw new Error("작업 잠금 소유자가 바뀌었습니다.");
+  return current;
 }
 
 async function publishOwner(file: string, value: WorkLockOwner, replace = false): Promise<void> {
@@ -166,7 +169,11 @@ async function publishOwner(file: string, value: WorkLockOwner, replace = false)
       await handle.writeFile(`${JSON.stringify(value)}\n`);
       await handle.sync();
     } finally { await handle.close(); }
-    if (replace) await replaceOwner(temporary, file, value.token);
+    if (replace) await retryLockSharing(async () => {
+      // 공유 충돌이 해소되어 소유자를 읽을 수 있을 때만 같은 임시 파일을 게시한다.
+      await readOwned(file, value.token);
+      await fs.rename(temporary, file);
+    });
     else await fs.link(temporary, file);
   } finally { await fs.rm(temporary, { force: true }); }
 }
@@ -174,11 +181,7 @@ async function publishOwner(file: string, value: WorkLockOwner, replace = false)
 export async function withWorkLock<T>(repo: string, action: (root: string, host: WorkExecutionHost | null) => Promise<T>, { workId, eventId, scope }: { workId?: string; eventId?: string; scope?: "records" | "issue-loop" } = {}): Promise<T> {
   const { root, file } = await location(repo, workId, true, scope);
   const value: WorkLockOwner = { ...metadata(), ...(eventId ? { eventId } : {}), ...(workId ? { host: { state: "idle" } } : {}) };
-  const owned = async () => {
-    const current = await owner(file);
-    if (!current || unknownOwner(current) || current.token !== value.token) throw new Error("작업 잠금 소유자가 바뀌었습니다.");
-    return current;
-  };
+  const owned = () => retryLockSharing(() => readOwned(file, value.token));
   try {
     // 완성한 metadata를 같은 파일 시스템의 hard link로 원자적으로 공개한다. 쓰기 도중 죽어도 빈 잠금을 남기지 않는다.
     await publishOwner(file, value);
