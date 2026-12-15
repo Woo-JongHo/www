@@ -325,7 +325,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   color-scheme: light;
   --bg:#f5f4f0;
   --sidebar:var(--bg);
-  --terminal-background:var(--bg);
+  --terminal-background:var(--surface);
   --terminal-header:var(--surface);
   --terminal-command:var(--raised);
   --terminal-text:var(--text);
@@ -377,7 +377,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .turn-process details[open]+.turn-process-preview{display:none}
 [data-chat-theme="www-mint"],
 .session-surface:has(> .work[data-chat-theme="www-mint"]:not([hidden])) {
---bg:#0c0e0d;--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9
+  --bg:#0c0e0d;--sidebar:var(--bg);--surface:#141815;--raised:#18201a;--row:#18201a;--border:#4a504c;--text:#e6e8e6;--muted:#8a908c;--accent:#7ee08a;--ok:#7ee08a;--warn:#f2b84b;--error:#f07a6a;--info:#66c7cf;--chat-steel:#a7ada9;
+  --terminal-background:var(--surface);
+  --terminal-header:var(--raised);
+  --terminal-command:var(--bg);
+  --terminal-text:var(--text);
+  --send-text:var(--bg);
 }
 
 /* 승인된 대화 작업 화면의 색상과 구획 */

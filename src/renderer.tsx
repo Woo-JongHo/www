@@ -486,6 +486,7 @@ function ChatOptionPicker<Value extends string>({ heading, theme, options, curre
   useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
+    node?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
     return () => { node?.close(); };
   }, []);
   return <dialog className="chat-model-picker" data-chat-theme={theme} ref={dialog} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); if (!saving) onCancel(); }}>
@@ -493,7 +494,7 @@ function ChatOptionPicker<Value extends string>({ heading, theme, options, curre
     {current !== null && !options.some(({ value }) => value === current) && <p className="muted" data-testid="unavailable-current-option">현재 선택 · {current} (선택 목록에 없음)</p>}
     <div className="chat-model-options">
       {options.map(({ value, label }) => <button type="button" className="secondary" key={value}
-        disabled={saving} autoFocus={value === current} aria-pressed={value === current} onClick={() => onChoose(value)}>{label}</button>)}
+        disabled={saving} aria-pressed={value === current} onClick={() => onChoose(value)}>{label}</button>)}
     </div>
     {children}
     <button type="button" className="secondary" disabled={saving} onClick={onCancel}>취소</button>

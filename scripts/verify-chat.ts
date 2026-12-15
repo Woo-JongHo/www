@@ -1454,6 +1454,7 @@ try {
     };
     const themeFile = path.join(directory, "profile", "chat-theme.json");
     const mint = `document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'`;
+    const workbench = `document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-workbench'`;
     const basic = 'getComputedStyle(document.querySelector(".session-surface:not([hidden]) main.work")).backgroundColor==="rgb(245, 244, 240)"';
     const focused = "document.activeElement===document.querySelector('[data-testid=\"prompt-input\"]')";
     const panelColors = (background: string, foreground: string) => `(() => {
@@ -1479,26 +1480,38 @@ try {
         && root.getPropertyValue('--text').trim()===${JSON.stringify(foreground)};
     })()`;
     const verifyAppSurfaces = async (background: string, foreground: string, label: string) => {
+      const rgb = `rgb(${background.slice(1).match(/../g)?.map(channel => Number.parseInt(channel, 16)).join(", ")})`;
       await session!.wait(themed('.session-tabs-bar', background, foreground), `${label} 세션 탭에 테마 토큰 적용`);
       await session!.click('[data-testid="view-page-nav"]');
       await session!.wait(themed('.home-sidebar', background, foreground), `${label} 프로젝트 목록에 테마 토큰 적용`);
       await session!.click('[data-testid="project-list-close"]');
       await session!.click('[data-testid="dashboard-nav"]');
-      await session!.wait(`${themed('[data-testid="dashboard"]', background, foreground)} && getComputedStyle(document.querySelector('[data-testid="dashboard"]')).backgroundColor===${JSON.stringify(background === '#f5f4f0' ? 'rgb(245, 244, 240)' : 'rgb(12, 14, 13)')}`, `${label} 대시보드에 테마 적용`);
+      await session!.wait(`${themed('[data-testid="dashboard"]', background, foreground)} && getComputedStyle(document.querySelector('[data-testid="dashboard"]')).backgroundColor===${JSON.stringify(rgb)}`, `${label} 대시보드에 테마 적용`);
       await session!.click('[data-testid="ecosystem-nav"]');
       await session!.wait(themed('.ecosystem-work', background, foreground), `${label} 생태계에 테마 토큰 적용`);
       await session!.click('[data-testid="reports-nav"]');
-      await session!.wait(`${themed('.reports-work', background, foreground)} && getComputedStyle(document.querySelector('.reports-work')).backgroundColor===${JSON.stringify(background === '#f5f4f0' ? 'rgb(245, 244, 240)' : 'rgb(12, 14, 13)')}`, `${label} 보고서에 테마 적용`);
+      await session!.wait(`${themed('.reports-work', background, foreground)} && getComputedStyle(document.querySelector('.reports-work')).backgroundColor===${JSON.stringify(rgb)}`, `${label} 보고서에 테마 적용`);
       await session!.click('[data-testid="monitoring-nav"]');
-      await session!.wait(`${themed('[data-testid="session-monitoring"]', background, foreground)} && getComputedStyle(document.querySelector('.native-activity-panel')).backgroundColor===${JSON.stringify(background === '#f5f4f0' ? 'rgb(245, 244, 240)' : 'rgb(12, 14, 13)')}`, `${label} 모니터링에 테마 적용`);
+      const monitorColor = background === '#141518' ? "" : ` && getComputedStyle(document.querySelector('.native-activity-panel')).backgroundColor===${JSON.stringify(rgb)}`;
+      await session!.wait(themed('[data-testid="session-monitoring"]', background, foreground) + monitorColor, `${label} 모니터링에 테마 적용`);
       await session!.click('[data-testid="chat-nav"]');
       await session!.wait(`${themed('main.work', background, foreground)} && document.querySelector('main.work:not([hidden])')`, `${label} 대화로 돌아와 테마 유지`);
     };
     await session.click('[data-thread-id="history-a"]');
     await session.wait("document.querySelector('.command-card')", "기존 명령 카드가 있는 대화 열기");
-    await session.wait(`${basic} && getComputedStyle(document.querySelector('.command-card')).backgroundColor==='rgb(255, 254, 253)'`, "미설정 프로필의 밝은 Basic 배경색이 채팅과 명령 카드에 적용");
+    await session.wait(workbench, "미설정 프로필의 WWW 기본 테마");
+    await verifyAppSurfaces('#141518', '#f2eeeb', 'WWW 기본');
+    await openPicker();
+    await session.evaluate("[...document.querySelectorAll('dialog[open] .chat-model-options button')].find(button => button.textContent === 'Terminal Basic').click()");
+    await session.wait(`${basic} && getComputedStyle(document.querySelector('.command-card')).backgroundColor==='rgb(255, 254, 253)'`, "선택한 Terminal Basic 배경색이 채팅과 명령 카드에 적용");
     await session.wait(basicPanels, "넓은 창의 대화 목록과 Agent 패널에 Basic 배경색·글자색 적용");
     await verifyAppSurfaces('#f5f4f0', '#20211e', 'Basic');
+    await session.evaluate(`(() => {
+      const card = document.querySelector('.session-surface:not([hidden]) .command-card');
+      const disclosure = card?.closest('details');
+      if (disclosure && !disclosure.open) disclosure.querySelector('summary')?.click();
+    })()`);
+    await session.wait("document.querySelector('.session-surface:not([hidden]) .command-card .command-state')?.checkVisibility()", "명령 카드 공개 상태에 적용된 색 확인 가능");
     for (let step = 0; step < 160; step++) {
       await key("Tab", 9);
       if (await session.evaluate(`document.activeElement.matches('.session-surface:not([hidden]) textarea:focus-visible')`)) break;
@@ -1514,23 +1527,23 @@ try {
       const check = (selector, focus = false) => {
         const element = surface.querySelector(selector);
         const minimum = focus ? 3 : 4.5;
-        if (!element || !element.checkVisibility({opacityProperty:true, visibilityProperty:true})) return {selector, ratio: 0, minimum};
+        if (!element || !element.checkVisibility({opacityProperty:true, visibilityProperty:true})) return {selector, ratio: 0, minimum, reason: element ? 'hidden' : 'absent'};
         let node = element;
         while (node && getComputedStyle(node).backgroundColor === "rgba(0, 0, 0, 0)") node = node.parentElement;
         if (!node) return {selector, ratio: 0, minimum};
         const style = getComputedStyle(element);
         if (focus && (document.activeElement !== element || style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 2)) return {selector, ratio: 0, minimum};
         const ink = focus ? style.outlineColor : style.color;
-        if (!ink.startsWith("rgb(") || !getComputedStyle(node).backgroundColor.startsWith("rgb(")) return {selector, ratio: 0, minimum};
+        if (!ink.startsWith("rgb(") || !getComputedStyle(node).backgroundColor.startsWith("rgb(")) return {selector, ratio: 0, minimum, ink, background: getComputedStyle(node).backgroundColor};
         for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
-          if (Number(getComputedStyle(ancestor).opacity) !== 1) return {selector, ratio: 0, minimum};
+          if (Number(getComputedStyle(ancestor).opacity) !== 1) return {selector, ratio: 0, minimum, opacity: getComputedStyle(ancestor).opacity};
         }
         if (focus && -parseFloat(style.outlineOffset) < parseFloat(style.outlineWidth)) return {selector, ratio: 0, minimum};
         const fg = luminance(ink), bg = luminance(getComputedStyle(node).backgroundColor);
         return {selector, ratio: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05), minimum};
       };
       try {
-        const text = ['main.work','textarea','.command-card .command-summary','.target-sidebar','[data-testid="resource-sidebar"]','.chat-markdown a'];
+        const text = ['main.work','textarea','.command-card .command-state','.target-sidebar','[data-testid="resource-sidebar"]','.chat-markdown a'];
         const rows = text.map(selector => check(selector));
         for (const tone of ['waiting', 'failed']) {
           if (status) status.className = 'chat-working-status is-' + tone;
@@ -1576,7 +1589,7 @@ try {
     session = null;
     await fs.writeFile(themeFile, '"obsolete-theme"');
     session = await start(3);
-    await session.wait(basic, "지원하지 않는 저장값에서 Basic 적용");
+    await session.wait(workbench, "지원하지 않는 저장값에서 WWW 기본 적용");
     await session.terminate();
     session = null;
     console.log(JSON.stringify({ evidence: directory, checks }));
