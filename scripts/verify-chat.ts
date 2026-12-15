@@ -1136,7 +1136,12 @@ try {
     await session.wait(firstCase(sidebar) + " && " + caseRows(sidebar) + ".length===1", "출력 중 완료된 테스트 줄만 오른쪽에 표시");
     await fs.writeFile(path.join(workspace, "fixture-test-cases-release"), "release");
     await session.wait(bothCases(sidebar), "합쳐진 명령 출력의 두 사례명과 통과·실패, 중복 없음");
-    await session.wait("document.querySelector('[data-testid=\"result-summary\"]')?.innerText.includes('테스트 결과 통과 1개 · 실패 1개')", "통과와 실패를 실제 명령 출력에서 집계");
+    await session.wait(`(() => {
+      const summaries = [...document.querySelectorAll('[data-testid="result-summary"]')];
+      const result = '테스트 결과 통과 1개 · 실패 1개';
+      return summaries.some(summary => summary.hasAttribute('data-current-turn') && summary.innerText.includes(result)) &&
+        summaries.some(summary => !summary.hasAttribute('data-current-turn') && !summary.innerText.includes(result));
+    })()`, "현재 턴만 실제 명령 출력의 통과와 실패를 집계");
     await session.screenshot("named-tests");
     await session.toggleMonitor();
     await session.wait(bothCases(panel), "상세 모니터에도 같은 사례명과 상태 표시");
