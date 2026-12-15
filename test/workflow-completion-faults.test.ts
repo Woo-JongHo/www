@@ -205,6 +205,44 @@ test("완료 보고서 잠금이 끝나지 않으면 앱 실패를 반환하고 
   assert.equal((await app.complete(workId)).status, "done");
 });
 
+for (const sharing of ["일시 충돌", "외부 편집", "계속 거부"] as const) test(`완료 원장 교체 공유 충돌에서 ${sharing}을 구분한다`, async t => {
+  const context = await fixture(t);
+  const { repo, workId, file } = context;
+  const rename = fs.rename;
+  await context.verify();
+  await context.review();
+  await finishWorkReport({ repo, workId, narrative });
+  const previous = await fs.readFile(file, "utf8");
+
+  const external = { ...JSON.parse(previous), title: "공유 충돌 중 외부 편집" };
+
+  let replacements = 0;
+  t.mock.method(fs, "rename", async (source: string, destination: string) => {
+    if (destination !== file) return rename(source, destination);
+    replacements++;
+    if (sharing === "외부 편집") await fs.writeFile(file, JSON.stringify(external));
+    if (replacements === 1 || sharing === "계속 거부") {
+      throw Object.assign(new Error("합성 Windows 파일 공유 충돌"), { code: "EPERM" });
+    }
+    return rename(source, destination);
+  });
+
+  const app = createDevelopmentService({ policyRoot: repo, workspace: () => repo });
+  if (sharing === "일시 충돌") {
+    assert.equal((await app.complete(workId)).status, "done");
+    assert.equal(replacements, 2);
+  } else if (sharing === "외부 편집") {
+    await assert.rejects(app.complete(workId), /다른 작성자가 내용을 바꿨습니다/);
+    assert.equal(await fs.readFile(file, "utf8"), JSON.stringify(external));
+    assert.equal(replacements, 1);
+  } else {
+    await assert.rejects(app.complete(workId), { code: "EPERM" });
+    assert.equal(await fs.readFile(file, "utf8"), previous);
+    assert.equal(replacements, 5);
+  }
+  assert.equal((await fs.readdir(path.dirname(file))).some(name => /^work\.json\..+\.tmp$/.test(name)), false);
+});
+
 for (const changed of ["원장", "소스", "산출물"] as const) test("완료 보고서 대기 중 외부 " + changed + " 변경을 보존하고 성공을 응답하지 않는다", { timeout: 15_000 }, async t => {
   const context = await fixture(t);
   const { repo, workId } = context;
