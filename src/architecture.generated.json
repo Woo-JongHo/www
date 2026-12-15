@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "2cf8267c399025d059f8f7aa4ccbb956cbae172bb9cc703a2e65e88f4e3e27c1",
+  "digest"       : "9921d69ae933b5235159c08c30a88c0926318b3b1a9d65571f21f40cf72268cf",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "3f30d6d9ede2aa323b136a399b72cb9fbd4fe70be51901ed8b366d87dafdbdab",
+    "digest": "849cd23e9128494236f058f6296598d377d02602df240ad191afdbc56873c8c1",
     "statecharts": {
       "models": [
         {
@@ -7905,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "990e303d33a58899da19851fc6ef70d003bdecda630a6dd5b0f052a44a7168e5",
+      "sourceDigest": "81234bf0253e8ee874c261a80025efe363e7fe7484321f162eab0e6b84511526",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7937,7 +7937,7 @@
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "63721a4d4de41ab479e4af6dcc230dee4c3abd9f82c10ad5cc81b295dfed9858"
+          "digest": "564229dc961d605bd588cc81cee205df65a1adf5eec26adef3d724623442d386"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -8207,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "990e303d33a58899da19851fc6ef70d003bdecda630a6dd5b0f052a44a7168e5",
+    "sourceDigest": "81234bf0253e8ee874c261a80025efe363e7fe7484321f162eab0e6b84511526",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8239,7 +8239,7 @@
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "63721a4d4de41ab479e4af6dcc230dee4c3abd9f82c10ad5cc81b295dfed9858"
+        "digest": "564229dc961d605bd588cc81cee205df65a1adf5eec26adef3d724623442d386"
       },
       {
         "file": "test/workflow-development.test.ts",
