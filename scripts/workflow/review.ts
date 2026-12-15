@@ -158,7 +158,9 @@ function parseReceiptBody(value: unknown): ReviewExecutionResult {
 
 const HASH         = /^[a-f0-9]{64}$/                                                                                           ;
 const QUOTA_CODES  = new Set(["quota_exhausted", "usage_limit_reached", "insufficient_quota", "claude_usage_window_exhausted"]) ;
-const SELECTION_NOTICE = "inputSelection.selected만 실제 UTF-8 bytes를 inline 제공했다. omitted는 full source manifest만 제공했으며 읽었다고 간주하지 않는다. 추가 관련 파일은 read-only 도구로 읽을 수 있다. 실제 도구 명령은 receipt.readScope에 관측하며 독서 완료를 보증하지 않는다.";
+const LEGACY_SELECTION_NOTICE = "inputSelection.selected만 실제 UTF-8 bytes를 inline 제공했다. omitted는 full source manifest만 제공했으며 읽었다고 간주하지 않는다. 추가 관련 파일은 read-only 도구로 읽을 수 있다. 실제 도구 명령은 receipt.readScope에 관측하며 독서 완료를 보증하지 않는다.";
+const SELECTED_REVIEW_SCOPE = "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.";
+const SELECTION_NOTICE = `${LEGACY_SELECTION_NOTICE} omitted가 있고 pass를 반환할 때 findings에 "${SELECTED_REVIEW_SCOPE}"를 그대로 포함한다.`;
 const OUTPUT_LIMIT = 2_097_152                                                                                                  ;
 const RESPONSE_SCHEMA = {
   type                 : "object"                ,
@@ -309,6 +311,11 @@ function primaryInvocation(model: string): ReviewInvocation {
   return { command: "claude", args: ["--print", "--model", model, "--safe-mode", "--restricted", "--tools", "Read,Glob,Grep", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--permission-prompts", "none", "--output-format", "json", "--json-schema", JSON.stringify(RESPONSE_SCHEMA)] };
 }
 
+function reviewScopeDeclared(body: ReviewExecutionResult, response: Response): boolean {
+  return response.verdict !== "pass" || !body.inputSelection?.omitted?.length
+    || response.findings.includes(SELECTED_REVIEW_SCOPE);
+}
+
 export function validateReview({ repo, policy, review, sourceDigest, criteriaDigest, policyHash, work }: { work?: CurrentWorkRecord; repo?: string; policy?: unknown; review?: unknown; sourceDigest?: string; criteriaDigest?: string; policyHash?: string } = {}) {
   const checkedPolicy     = assertReviewPolicy(policy) ;
   const reasons: string[] = []                         ;
@@ -360,6 +367,7 @@ export function validateReview({ repo, policy, review, sourceDigest, criteriaDig
     if (override && (!body.appServer || JSON.stringify(body.authority) !== JSON.stringify(review.authority))) reasons.push("receipt_authority_mismatch");
     if (!boundWorkDocumentsMatch(body.context?.workDocuments, repo, work) || (body.appServer && (!Array.isArray(body.inputPaths) || hash(JSON.stringify({ inputPaths: body.inputPaths, inputSnapshot: body.inputSnapshot ?? null, inputBundle: body.inputBundle, ...(body.inputSelection ? { inputSelection: body.inputSelection } : {}) })) !== body.inputPathsHash || !appPromptMatches(body, work, repo) || body.inputPathsHash !== review.inputPathsHash || review.observedModelMeaning !== "server-selected" || !HASH.test(body.inputPathsHash ?? "")))) reasons.push("receipt_inputs_mismatch");
     if (body.code !== 0 || body.signal || body.error || body.outputTruncated || !response || response.verdict !== review.verdict || JSON.stringify(response.findings) !== JSON.stringify(review.findings) || response.observedModel !== review.observedModel) reasons.push("receipt_result_mismatch");
+    if (response && !reviewScopeDeclared(body, response)) reasons.push("review_scope_undeclared");
     if (fallback && quota) {
       const opus    = readReceipt        (repo, path.join(path.dirname(receipt.path), "opus.json")) ;
       const failure = classifyOpusFailure(opus.body                                               ) ;
@@ -568,6 +576,7 @@ async function executeReview({ repo, source, criteriaDigest, policyInfo, inputPa
     let response: Response | null = null;
     try { if (result.appServer) response = inspectAppServer(result.appServer, root); } catch { result.error = "app_server_receipt_invalid"; }
     if (!response) result.error ??= "app_server_response_missing";
+    if (response && !reviewScopeDeclared(result, response)) result.error = "review_scope_undeclared";
     try { if ((await captureSource({ repo: root, inputs: inputSnapshot.inputs })).digest !== inputSnapshot.digest) result.error = "input_changed"; }
     catch { result.error = "input_unavailable"; }
     try { if (source.inputs && (await captureSource({ repo: root, inputs: source.inputs })).digest !== source.digest) result.error = "source_changed"; }
@@ -687,8 +696,13 @@ function appPromptMatches(body: ReviewExecutionResult, work?: CurrentWorkRecord,
   const message = JSON.parse(turns[0].raw);
   // 버전 없는 과거 영수증은 이미 사용한 두 정확한 템플릿만 재구성한다.
   const versions: ("legacy" | typeof APP_PROMPT_VERSION)[] = body.promptVersion === undefined ? ["legacy", APP_PROMPT_VERSION] : [body.promptVersion];
-  const binding = `${body.inputSelection ? `\n${SELECTION_NOTICE}` : ""}\n${JSON.stringify({ ...context, inputPathsHash: body.inputPathsHash, authority: body.authority ?? null, inputSnapshot: snapshot, inputBundle: bundle, ...(body.inputSelection ? { inputSelection: body.inputSelection } : {}) })}`;
-  return versions.some(promptVersion => JSON.stringify(message.params?.input) === JSON.stringify([{ type: "text", text: `${promptFor({ source, criteriaDigest: context.criteriaDigest, inputPaths, promptVersion })}${binding}` }]));
+  const notices = body.inputSelection ? [SELECTION_NOTICE, LEGACY_SELECTION_NOTICE] : [""];
+
+  const binding = JSON.stringify({ ...context, inputPathsHash: body.inputPathsHash, authority: body.authority ?? null, inputSnapshot: snapshot, inputBundle: bundle, ...(body.inputSelection ? { inputSelection: body.inputSelection } : {}) });
+  return versions.some(promptVersion => notices.some(notice => {
+    const prompt = promptFor({ source, criteriaDigest: context.criteriaDigest, inputPaths, promptVersion });
+    return JSON.stringify(message.params?.input) === JSON.stringify([{ type: "text", text: [prompt, notice, binding].filter(Boolean).join("\n") }]);
+  }));
 }
 
 // literal 파일만 선택한다. captureSource의 directory 확장을 입력 선택에 사용하지 않는다.
