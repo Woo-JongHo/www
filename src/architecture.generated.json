@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "0352489839d67d6254d723b0ab85e0188a543e0e564ad90cc526e3c831b6abbb",
+  "digest"       : "2cf8267c399025d059f8f7aa4ccbb956cbae172bb9cc703a2e65e88f4e3e27c1",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -258,7 +258,7 @@
       "role"       : "개발 절차 모듈 · lock",
       "line"       : 1,
       "lines"      : 234,
-      "digest"     : "6048608cb7676297283054cb28ff8ef30fdaa21cde584d5651435ffb08182449",
+      "digest"     : "47a789ac8644c4eb5bda99563443f4f861040d3e71f84a5782b3ee3efa26825a",
       "structureId": "arch.development.records.lock"
     },
     {
@@ -444,8 +444,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 906,
-      "digest"     : "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13",
+      "lines"      : 917,
+      "digest"     : "66cdd7e356189dc21894f055c0a7a2eba1a8a6cab5591481e364cf5f0b09f9d0",
       "structureId": "arch.development.records.state"
     },
     {
@@ -2373,10 +2373,10 @@
       "specifier": "./lock.ts",
       "line"     : 16,
       "endLine"  : 16,
-      "statement": "import { withWorkLock, inspectWorkLock, recoverWorkLock, retryWorkWriter, WorkLockBusyError } from \"./lock.ts\";"
+      "statement": "import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1142",
+      "id"       : "scripts/workflow/work.ts:1160",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -2387,7 +2387,7 @@
       "statement": "import type { WorkExecutionHost } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1194",
+      "id"       : "scripts/workflow/work.ts:1212",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/consistency.ts",
       "mode"     : "runtime",
@@ -2398,7 +2398,7 @@
       "statement": "import { checkRepository, assessRepositoryCheck } from \"./consistency.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1269",
+      "id"       : "scripts/workflow/work.ts:1287",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "runtime",
@@ -2409,7 +2409,7 @@
       "statement": "import { createDocumentationReview, assessDocumentation } from \"./documentation.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1354",
+      "id"       : "scripts/workflow/work.ts:1372",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -2420,7 +2420,7 @@
       "statement": "import { createArtifactReview } from \"./artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1409",
+      "id"       : "scripts/workflow/work.ts:1427",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/completion-report.ts",
       "mode"     : "runtime",
@@ -2431,7 +2431,7 @@
       "statement": "import { assessCompletionReport } from \"./completion-report.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1474",
+      "id"       : "scripts/workflow/work.ts:1492",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/reports.ts",
       "mode"     : "mixed",
@@ -2442,7 +2442,7 @@
       "statement": "import { publishWorkReport, readWorkReport, type ReportNarrative } from \"./reports.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1562",
+      "id"       : "scripts/workflow/work.ts:1580",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/decomposition.ts",
       "mode"     : "runtime",
@@ -2453,7 +2453,7 @@
       "statement": "import { assessDecompositionCompletion, validateWorkDecomposition } from \"./decomposition.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1657",
+      "id"       : "scripts/workflow/work.ts:1675",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/github-completion.ts",
       "mode"     : "runtime",
@@ -2464,7 +2464,7 @@
       "statement": "import { assessGitHubCompletion, parseGitHubCompletion } from \"./github-completion.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1745",
+      "id"       : "scripts/workflow/work.ts:1763",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
@@ -2475,7 +2475,7 @@
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1821",
+      "id"       : "scripts/workflow/work.ts:1839",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -2486,7 +2486,7 @@
       "statement": "import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2079",
+      "id"       : "scripts/workflow/work.ts:2097",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -2497,7 +2497,7 @@
       "statement": "import type { VerificationAttempt, VerificationSession } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2158",
+      "id"       : "scripts/workflow/work.ts:2176",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
@@ -2508,7 +2508,7 @@
       "statement": "import type { DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2221",
+      "id"       : "scripts/workflow/work.ts:2239",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -2519,7 +2519,7 @@
       "statement": "export type { WorkRecord, WorkLocation, WorkAssessment, WorkOptions, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2328",
+      "id"       : "scripts/workflow/work.ts:2346",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "1b70f5bdcb77c4e44b3f7c0d92f047a06f2b36e88f14e2ddc0abc9f70da020b7",
+    "digest": "3f30d6d9ede2aa323b136a399b72cb9fbd4fe70be51901ed8b366d87dafdbdab",
     "statecharts": {
       "models": [
         {
@@ -7905,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "91c8d63b4a6db1b1a837d60fb7dc343c30745dbe8e00edef1b3673dca3cf56c1",
+      "sourceDigest": "990e303d33a58899da19851fc6ef70d003bdecda630a6dd5b0f052a44a7168e5",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7933,11 +7933,11 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13"
+          "digest": "66cdd7e356189dc21894f055c0a7a2eba1a8a6cab5591481e364cf5f0b09f9d0"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "a928d978e2175a43947b100caedc84efab11112f557de288238dceaa77445e73"
+          "digest": "63721a4d4de41ab479e4af6dcc230dee4c3abd9f82c10ad5cc81b295dfed9858"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -8207,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "91c8d63b4a6db1b1a837d60fb7dc343c30745dbe8e00edef1b3673dca3cf56c1",
+    "sourceDigest": "990e303d33a58899da19851fc6ef70d003bdecda630a6dd5b0f052a44a7168e5",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8235,11 +8235,11 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13"
+        "digest": "66cdd7e356189dc21894f055c0a7a2eba1a8a6cab5591481e364cf5f0b09f9d0"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "a928d978e2175a43947b100caedc84efab11112f557de288238dceaa77445e73"
+        "digest": "63721a4d4de41ab479e4af6dcc230dee4c3abd9f82c10ad5cc81b295dfed9858"
       },
       {
         "file": "test/workflow-development.test.ts",

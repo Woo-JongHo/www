@@ -13,7 +13,7 @@ import { serializeWorkRecord } from "./work-json.ts";
 import { hashRequest, normalizeApproval } from "./route.ts";
 import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
 import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from "./review.ts";
-import { withWorkLock, inspectWorkLock, recoverWorkLock, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
+import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
 import type { WorkExecutionHost } from "./lock.ts";
 import { checkRepository, assessRepositoryCheck } from "./consistency.ts";
 import { createDocumentationReview, assessDocumentation } from "./documentation.ts";
@@ -51,10 +51,22 @@ function segment(value: unknown): value is string {
     && ![".", ".."].includes(value);
 }
 
-async function atomicWrite(file: string, text: string) {
+async function atomicWrite(file: string, text: string, expectedDigest?: string) {
   const temporary = `${file}.${randomUUID()}.tmp`;
   await fs.writeFile(temporary, text, { flag: "wx", mode: 0o600 });
-  await fs.rename(temporary, file);
+  try {
+    if (expectedDigest === undefined) {
+      await fs.rename(temporary, file);
+      return;
+    }
+    await retryFileSharing(async () => {
+      if (hash(await fs.readFile(file)) !== expectedDigest) throw new Error("작업 갱신 중 다른 작성자가 내용을 바꿨습니다.");
+      await fs.rename(temporary, file);
+    });
+  } catch (error) {
+    await fs.rm(temporary, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 
@@ -274,8 +286,7 @@ async function mutateWork(repo: string, workId: string, change: (record: Current
     if (errors.length) throw new Error(errors.join("; "));
     if (JSON.stringify(record) === JSON.stringify(work.record)) return { ...work, record };
     const source = serializeWorkRecord(record, columns);
-    if (hash(await fs.readFile(work.path)) !== before) throw new Error("작업 갱신 중 다른 작성자가 내용을 바꿨습니다.");
-    await atomicWrite(work.path, source);
+    await atomicWrite(work.path, source, before);
     return { ...work, record, rawSource: source };
     };
     return guard ? guard(mutate) : mutate();
@@ -767,7 +778,7 @@ export async function completeWork({ repo = process.cwd(), workId, policyRoot }:
     } catch (error) {
       // 작업 잠금 아래에서 이 호출이 저장한 상태만 되돌린다.
       if (completion.previous !== undefined && completed.rawSource !== undefined
-        && await fs.readFile(completed.path, "utf8") === completed.rawSource) await atomicWrite(completed.path, completion.previous);
+        && await fs.readFile(completed.path, "utf8") === completed.rawSource) await atomicWrite(completed.path, completion.previous, hash(completed.rawSource));
       throw new Error(`완료 보고서 저장 실패: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
   });
