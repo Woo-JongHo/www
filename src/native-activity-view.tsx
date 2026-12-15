@@ -333,7 +333,14 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
   const workPanel = projectWorkPanel(events, projection.threadId);
   return <aside className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
-    <header className="na-header"><div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div></header>
+    <header className="na-header">
+      <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
+      <ul className="ao-skills" aria-label="WWW 개발 스킬">
+        {projection.skills.map(skill => <li key={skill.id} aria-current={!sending && skill.selected ? "true" : undefined}>
+          <strong>{skill.name}</strong><small>{skill.label}</small>
+        </li>)}
+      </ul>
+    </header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
       <WorkPanelView panel={workPanel}/>
       <AgentOverviewView projection={projection} sending={sending}/>
