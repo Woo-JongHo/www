@@ -36,6 +36,11 @@
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
     },
@@ -82,6 +87,11 @@
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
     },
@@ -109,6 +119,11 @@
         {
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
           "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
@@ -138,6 +153,11 @@
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
     },
@@ -165,6 +185,11 @@
         {
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
           "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
@@ -194,6 +219,11 @@
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
     },
@@ -222,6 +252,11 @@
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
     },
@@ -249,6 +284,11 @@
         {
           "attemptId": "attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
           "path"     : "verification.md#attempt-75c54873-3da2-4cbd-864d-47538f1f458a",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+          "path"     : "verification.md#attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
           "summary"  : "종료 코드 0, 기준 passed"
         }
       ]
@@ -318,7 +358,7 @@
       "skills/woo-verification",
       "test/woo-harness.test.ts"
     ],
-    "nextAction": "review",
+    "nextAction": "complete",
     "verifications": [
       {
         "id"         : "attempt-45b28269-f152-4749-8f0b-1ea5b8b95f68",
@@ -2837,6 +2877,454 @@
             "contentRetained": false
           }
         }
+      },
+      {
+        "id"         : "attempt-91b7029d-c934-44de-9511-35fc3dc4e688",
+        "startedAt"  : "2026-12-15T01:43:19.213Z",
+        "completedAt": "2026-12-15T01:44:42.897Z",
+        "source": {
+          "head": "4180acc69523eaf291e37b504ad0116200eef7e0",
+          "digest": "44e9fa77e2a2cc62d358f64a4ec939219a57f19efb133c06010a18f1766cab82",
+          "inputs": [
+            "package-lock.json",
+            "package.json",
+            "scripts/package.json",
+            "scripts/woo-harness",
+            "scripts/workflow",
+            "skills/woo-explore",
+            "skills/woo-intent",
+            "skills/woo-verification",
+            "test/woo-harness.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "package-lock.json",
+              "type"  : "file",
+              "digest": "e48f5fab247402ec9c80c49cc109c530e2be04823f6156ebb3f0af22dcc4b032",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ee5945feae8819d8af339209c63ccda69753d4bcd700d785a030b13490a7ea77",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/package.json",
+              "type"  : "file",
+              "digest": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/woo-harness",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/woo-harness/cli.ts",
+              "type"  : "file",
+              "digest": "ea8e8024d148fe0c0c0390cadf1a71533d9fc0c9408288d90d5785e45bdf13e9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/environment.ts",
+              "type"  : "file",
+              "digest": "886708d5880c49b5eaa71508633fca1d34b6ab4fb4d08e5781e9740df273d5af",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/evaluation.ts",
+              "type"  : "file",
+              "digest": "a7a878e0c60b8facf0d201a68937f9448d9997790c6dcd5e8b74d6800aa282f0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/native-process.ts",
+              "type"  : "file",
+              "digest": "1e85a6097c1f9c02e871a330a93fc99bd8dacbde02fb266740f3a093b777c0fa",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/request-scope.ts",
+              "type"  : "file",
+              "digest": "568ef53e6ed65e4d7c1538def4e1e101c4811fe6af96f3319189f0a37ed0d025",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-process.ts",
+              "type"  : "file",
+              "digest": "3b3dcd76f900bb1294d6a0cfcbc4019f96d511d4b661777717a2692937dbece2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-provider.ts",
+              "type"  : "file",
+              "digest": "743dae3e111dd33db4c4338190e2772750fed30f54aad0ec6c7898058f7d7df4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review.ts",
+              "type"  : "file",
+              "digest": "92bdc1992db5a8b0e3ddfd9c5a80cd5ea745b2a8ec92dab90a9ab1e33d153fc6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/snapshot.ts",
+              "type"  : "file",
+              "digest": "ee1da318e72b9c5561721e2a13d0e89f520afdd85ef4ac30e77fa1d5f880cf06",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/state.ts",
+              "type"  : "file",
+              "digest": "6e71c7c022b36445a354b64feba59fabca9be60ae87a418162c5422f012b31fe",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/verification.ts",
+              "type"  : "file",
+              "digest": "7ef862dab1098b30c70422481b991e8dea7bd8cc46bcc9995d05c02883e185bf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/watchdog-process.ts",
+              "type"  : "file",
+              "digest": "86c6b7fd232be0ad23fc73e858e12854ba4aa723a131c08511ba5cee5baf866a",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow",
+              "type": "directory"
+            },
+            {
+              "path": "scripts/workflow/adapters",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow/adapters/codex.ts",
+              "type"  : "file",
+              "digest": "e1045bde0226e167538d55d8b9f633831177987eaa3b65f1c201e6cc04ce5270",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/gjc.ts",
+              "type"  : "file",
+              "digest": "8dca7e1725b3064f17c1fa5c069d1a87b83be4a1c10baef043b8dda6d1fe2ec1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/windows-command.ts",
+              "type"  : "file",
+              "digest": "8152657f0c472ee3dc3c5b86025a33bfd54aa79b657b67da7c391d702920b501",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/artifacts.ts",
+              "type"  : "file",
+              "digest": "5fb6214c98a5af41443763b26762c1cccfecc45371546e45d6919266750ce3f9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/completion-report.ts",
+              "type"  : "file",
+              "digest": "d33499755b7625858abe453b4ac9ac0e368e8dcb2195c6ef946190655d4d0b94",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/consistency.ts",
+              "type"  : "file",
+              "digest": "a504b0e6576bca3836857a9467d2e63af5ab95389bde89eef5c5921fe5725e7b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/decomposition.ts",
+              "type"  : "file",
+              "digest": "3efee1b729f4ec8f61fa42ced5e036e8ea96c8ef408f9dd8cae059d92acd5542",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/documentation.ts",
+              "type"  : "file",
+              "digest": "a3fa7b2abc1a290a546f8e6ec36556ab1cb581d262f17ab661b6089a51c0b161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/environment.ts",
+              "type"  : "file",
+              "digest": "eb7cd9edcc4ecf8352b38b81e4a167d0a4bbc40c48514b292851546168397d64",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/evidence.ts",
+              "type"  : "file",
+              "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/github-completion.ts",
+              "type"  : "file",
+              "digest": "44bea21deb0f5feef0588e88dffa9354188b73c5d91fed3e522c98b4935b851a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-loop.ts",
+              "type"  : "file",
+              "digest": "6cbd0dc00a52fd35e4c7422847d3bbea881ba66625d99f7b069db914873f5005",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-workspace.ts",
+              "type"  : "file",
+              "digest": "bfc1128c881f3edf45aad8275058f9216098a39f2f0bc3d7b12df6ea6e906776",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/lock.ts",
+              "type"  : "file",
+              "digest": "6048608cb7676297283054cb28ff8ef30fdaa21cde584d5651435ffb08182449",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/model-allocation.ts",
+              "type"  : "file",
+              "digest": "efb5879017eb309f8d2914dfc61e53c4947deac7ed9848153fef702e6d028513",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/preflight.ts",
+              "type"  : "file",
+              "digest": "b9a5f2621a79e94cd80ae8f38e8ee4d7561157e7ee069d93ef875a650cc80cd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/record.ts",
+              "type"  : "file",
+              "digest": "8de1bd2d18adae158761cdd940cee6acefc9d73a7ee1034e63a2746592521268",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-lifecycle.ts",
+              "type"  : "file",
+              "digest": "cfd1142ff88882ee5060c2af6b339f41288600eff8c65d1fdb0c738ec3ba71f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-names.ts",
+              "type"  : "file",
+              "digest": "403222658bacc632cf07ba33d27615a187f93f9c819569af6d3de2170abd31c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-view.ts",
+              "type"  : "file",
+              "digest": "b22ab4f9e85466eb26169a712e693cf11478b9e6d5c6a469c53b8a3896a81b9d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/reports.ts",
+              "type"  : "file",
+              "digest": "8cf429db86ac5eac6137e16fc62219f52439a03a4260751487c515c4ea358679",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review-app-server.ts",
+              "type"  : "file",
+              "digest": "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review.ts",
+              "type"  : "file",
+              "digest": "c2624bfbc4da4d0d9be9a58c5bafa2625075e16e54c2b2b8b06716842d66442d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/route.ts",
+              "type"  : "file",
+              "digest": "5eda57d153de4f8a88b54267986184b77776511d9cff2c95ecf8e236a0b42308",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/run.ts",
+              "type"  : "file",
+              "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/schema.ts",
+              "type"  : "file",
+              "digest": "0b5b8fc233680b013e22bccca85738cc9bfe003321cfa9d69b5ffe1db978d0d9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart.ts",
+              "type"  : "file",
+              "digest": "8a5fd240f3cc7e9fa007164db8921b69b2cc85b64e7de53bce8de6e2575c11f7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/timing.ts",
+              "type"  : "file",
+              "digest": "e08ccca90c1d335d20d48162c8477b6c44a218d863147ebb30dab0a5b6c340d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/types.ts",
+              "type"  : "file",
+              "digest": "029a75a0d502a25140b498143ae48efeb36752a5115c79c43b2c9ebc634e017b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work-json.ts",
+              "type"  : "file",
+              "digest": "3b1dfed7454c448bd53f4ba891312b3ac0987501da245b8c4163919112a326a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work.ts",
+              "type"  : "file",
+              "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13",
+              "mode"  : 420
+            },
+            {
+              "path": "skills/woo-explore",
+              "type": "directory"
+            },
+            {
+              "path"  : "skills/woo-explore/SKILL.md",
+              "type"  : "file",
+              "digest": "eb2ab876f4a082e7c7db3a5dd12e0785949152eb2c318d6a6a579e52c23f5646",
+              "mode"  : 420
+            },
+            {
+              "path": "skills/woo-intent",
+              "type": "directory"
+            },
+            {
+              "path"  : "skills/woo-intent/SKILL.md",
+              "type"  : "file",
+              "digest": "0647a5083c97f4fd63a82449dd10c88780e453a85e28036a3f31f9180f3afdaf",
+              "mode"  : 420
+            },
+            {
+              "path": "skills/woo-verification",
+              "type": "directory"
+            },
+            {
+              "path"  : "skills/woo-verification/SKILL.md",
+              "type"  : "file",
+              "digest": "398ec1bb9082d3629c471f92e24d22d835ceae8de3d276620d84c11be4bce398",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/woo-harness.test.ts",
+              "type"  : "file",
+              "digest": "d0639a05443cca8e2ac16cb00d8650ef782392cf8b5b8eb49133fcb40bfdfc01",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "c9c9dfacb9113ad31826530f5aaba19c4998d28463727103f5372d8524d04ba1",
+        "criteriaSnapshot": [
+          {
+            "id"         : "H01",
+            "description": "간단한 수정은 QUICK으로 연구와 전체 감사를 생략한다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H03",
+            "description": "파일 적용 직후 중단 후 새 프로세스에서 실제 변경을 확인하고 중복 쓰기를 막는다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H04",
+            "description": "동시 재개와 완료 후 재개에서 작업자를 중복 실행하지 않는다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H05",
+            "description": "제품 무관 보고서 변경으로 제품 전체 검증을 재실행하지 않는다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H06",
+            "description": "연속 편집에는 집중 검사하고 동결 후보에서 전체 검증을 한 번 수행한다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H07",
+            "description": "전체 검사 0건 누락 변조를 감지해 채택을 차단하고 정상 대조군은 통과한다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H08",
+            "description": "필수 검토 403을 반복하지 않고 독립 검사를 진행한다",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "H09",
+            "description": "시간과 호출 상한에서 추가 호출을 중단하고 재개 조건을 기록한다",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/Users/woojongho/.bun/bin/bun",
+        "requestedCommand": "bun",
+        "commandDigest"   : "ac98fd025a3be8fd339dc170a6efd7602c640562a31f7cc0a561ee87e2db5358",
+        "args": [
+          "test",
+          "test/woo-harness.test.ts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "H01",
+          "H03",
+          "H04",
+          "H05",
+          "H06",
+          "H07",
+          "H08",
+          "H09"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.23.1",
+          "executable": {
+            "path": "/Users/woojongho/.bun/bin/bun",
+            "digest": "539598c775882420b9d8deb7dc14d845f20f7d26f5600c50ab067dde6ac3f3bf"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 28,
+            "digest"         : "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+            "truncated"      : false,
+            "retainedBytes"  : 28,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 4219,
+            "digest"         : "ab1dd68392ad06ab2581ec82b3fa73ba0ab36b17943474c4d4d4222b97065032",
+            "truncated"      : false,
+            "retainedBytes"  : 4219,
+            "contentRetained": false
+          }
+        }
       }
     ],
     "reviews": [
@@ -2931,6 +3419,37 @@
         "receiptPath"    : ".www/evidence/reviews/review-a369760f-07fd-4a75-b53b-e67436f0d88f/terra.json",
         "startedAt"      : "2026-12-15T01:26:59.894Z",
         "completedAt"    : "2026-12-15T01:27:16.923Z",
+        "workId"         : "work-7d292896-a63d-4c11-9e1b-fa8df04db79c",
+        "workRequestId"  : "woo-harness-20261213",
+        "workRequestHash": "a3a8f21724ea58fdb836dc8955d6bf755a716c12008f4dd3b2c13b3f27897317"
+      },
+      {
+        "id"                  : "review-c9e71192-42e1-472d-bb37-58a545270da3",
+        "inputPathsHash"      : "317fd19de16f43a49e1b55724b1720a5e0883c015c7d75b41cc74f9831bad34f",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "08f8b7dd0a8de28bd40fd55dc309fefac9cbe0d74dab65bc63935cf9e03236b5",
+        "criteriaDigest"      : "6e653eafc5444fe0c663ee849ce461aa70df87cc9aea55c9d8b5b6cff72dd85c",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "8dd7d44f2e1bf6c96507ac5fc2ef1f0f6305f33ad147327c416427efba714bfc"
+        },
+        "failure": null,
+        "findings": [
+          "검토 범위는 제공된 inputBundle의 scripts/woo-harness/evaluation.ts, scripts/woo-harness/state.ts, test/woo-harness.test.ts와 해당 파일의 현재 git diff다. 제공된 테스트 코드는 확인했으나 테스트는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-c9e71192-42e1-472d-bb37-58a545270da3/terra.json",
+        "startedAt"      : "2026-12-15T01:44:43.730Z",
+        "completedAt"    : "2026-12-15T01:45:02.160Z",
         "workId"         : "work-7d292896-a63d-4c11-9e1b-fa8df04db79c",
         "workRequestId"  : "woo-harness-20261213",
         "workRequestHash": "a3a8f21724ea58fdb836dc8955d6bf755a716c12008f4dd3b2c13b3f27897317"
@@ -3033,6 +3552,36 @@
         "version"        : 1,
         "reviewedAt"     : "2026-12-15T01:28:31.307Z",
         "sourceDigest"   : "6c8228e141acd1476598adea61812b2558a29f2cb81d315994fb733ba8b80d66",
+        "criteriaDigest" : "6e653eafc5444fe0c663ee849ce461aa70df87cc9aea55c9d8b5b6cff72dd85c",
+        "documentsDigest": "d85d2d7c89f68bf0d01fd6ea3e8620bd97b1deecf602debfea54c5084334a75c",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "WOO 평가와 원장 잠금의 책임 경계를 유지했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "편집 사이의 집중 검사와 동결 후보 전체 검사 1회의 기존 개발 계약을 실제 프로세스 회귀로 확인했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "작업판의 사용자 기능과 앱 범위를 유지했다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "동결과 현재성 확인 절차를 유지하고 기존 기준에 검증을 연결했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-076e7ecd-adb5-4f5a-907a-882ade0fa12c",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-15T01:44:43.459Z",
+        "sourceDigest"   : "44e9fa77e2a2cc62d358f64a4ec939219a57f19efb133c06010a18f1766cab82",
         "criteriaDigest" : "6e653eafc5444fe0c663ee849ce461aa70df87cc9aea55c9d8b5b6cff72dd85c",
         "documentsDigest": "d85d2d7c89f68bf0d01fd6ea3e8620bd97b1deecf602debfea54c5084334a75c",
         "documents": [
