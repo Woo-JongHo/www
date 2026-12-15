@@ -1164,6 +1164,7 @@ test("Native 시작은 평가 기준과 현재 사본을 요구하고 시간 예
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
 
+// 여러 독립 검사 사본을 순차로 준비한다. 검사별 20초 제한은 각 실행에 적용한다.
 test("고정 사례 검사는 별도 사본에서 실행하고 기대값과 0건 실패를 구분한다", async () => {
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-evaluator-"));
   const candidate = path.join(temporary, "candidate");
@@ -1435,7 +1436,7 @@ test("출력과 실제 실행을 구분", async () => {
     expect(bunPartial.passed).toBe(false);
     expect(bunPartial.reason).toContain("건너뛰거나");
   } finally { await rm(temporary, { recursive: true, force: true }); }
-}, 15_000);
+}, 60_000);
 
 test("검증 도구와 npm 캐시는 지문을 고정하고 사본에서만 사용한다", async () => {
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-evaluator-assets-"));
@@ -1491,6 +1492,7 @@ test("검증 도구와 npm 캐시는 지문을 고정하고 사본에서만 사�
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
 
+// 대조군별 Git·잠금·별도 프로세스의 합계에만 상한을 적용하고 각 검사의 시간 제한은 그대로 사용한다.
 test("고정 평가의 정상·누락·0건·기준 변조와 재실행 방지를 구분한다", async () => {
   const temporary = await mkdtemp(path.join(os.homedir(), ".woo-evaluator-core-"));
   const reportPath = "docs/work/Workflow/001-검증/reports/report-검증-1234567890abcdef.json";
@@ -2250,7 +2252,7 @@ test('파일에서 읽는 기대값', () => {
     await evaluateRun(denied.store, denied.id);
     expect((await readRun(denied.store, denied.id)).verifications?.at(-1)?.observations).toHaveLength(4);
   } finally { await rm(temporary, { recursive: true, force: true }); }
-}, 120_000);
+}, 240_000);
 
 test("사본 생성 직후 기록 전에 중단되면 같은 사본을 덮어쓰지 않고 보류한다", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "woo-preparing-interrupted-"));
