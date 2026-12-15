@@ -378,7 +378,13 @@ try {
     await click('[data-testid="architecture-workflow-locate"]');
     await assert("document.querySelector('[data-testid=workflow-statechart-model-status]')?.dataset.status==='unverified' && document.querySelector('[data-testid=workflow-statechart]')?.textContent.includes('실시간 실행 상태나 형식 증명이 아닙니다')", '같은 책임 ID의 상태 정의와 실제 행동 검증 미실행 구분');
     await click('[data-transition-id="transition.complete"]');
-    await assert("document.querySelector('[data-testid=workflow-statechart-transition]')?.textContent.includes('rule.criteria-current') && document.querySelector('[data-testid=workflow-statechart-transition]')?.textContent.includes('rule.report-current')", '완료 전이의 현재성 조건·담당 코드·검사 선언 읽기');
+    await assert(`(() => {
+      const transition = document.querySelector('[data-testid=workflow-statechart-transition]');
+      const text = transition?.textContent ?? '';
+      return ['rule.criteria-current', 'rule.report-current', '담당 코드', 'scripts/workflow/work.ts', 'completeWork',
+        '검사 선언', 'test/workflow-completion-faults.test.ts', 'F09/F11'].every(value => text.includes(value))
+        && transition.getBoundingClientRect().height > 0;
+    })()`, '완료 전이의 현재성 조건·담당 코드·검사 선언 읽기');
     await capture('statechart-completion-guards');
     await click('.workflow-counterexamples details summary');
     await assert("document.querySelector('.workflow-counterexamples details')?.open===true && document.querySelector('.workflow-counterexamples details')?.textContent.includes('거부 규칙')", '반례 사건 순서와 실제 검사 선언 펼치기');
@@ -396,8 +402,20 @@ try {
     await evaluate("document.querySelector('[data-testid=workflow-evidence-status]').scrollIntoView({block:'center'})");
     await capture('statechart-failed-work-evidence');
     await command('Emulation.setDeviceMetricsOverride', { width: 640, height: 900, deviceScaleFactor: 1, mobile: false });
-    await assert("document.querySelector('[data-testid=workflow-statechart-close]')?.getBoundingClientRect().width>0 && document.documentElement.scrollWidth<=innerWidth+1", '640px 상태도·근거·복귀 조작의 페이지 넘침 없음');
+    const fitsViewport = (selector: string) => `(() => {
+      const node = document.querySelector(${JSON.stringify(selector)});
+      if (!node || node.closest('[hidden]')) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= innerWidth + 1
+        && rect.bottom > 0 && rect.top < innerHeight;
+    })()`;
+    await assert(`${fitsViewport('[data-testid=workflow-statechart-close]')} && ${fitsViewport('.workflow-statechart-states')} && document.documentElement.scrollWidth<=innerWidth+1`, '640px 상태 목록과 지도 복귀 버튼이 가로 잘림 없이 표시');
     await capture('statechart-narrow');
+    await click('[data-testid="workflow-evidence-read"]');
+    await assert(`${fitsViewport('[data-testid=workflow-evidence-read]')} && document.querySelector('[data-testid=workflow-evidence-status]')?.dataset.status==='failed'`, '640px 작업 근거 조회 버튼을 조작해 실패 기록 재조회');
+    await click('[data-testid="workflow-report-read"]');
+    await assert(`${fitsViewport('[data-testid=workflow-report-read]')} && ${fitsViewport('[data-testid=workflow-report-empty]')} && document.documentElement.scrollWidth<=innerWidth+1`, '640px 보고서 버튼 조작과 보고서 없음 안내 접근');
+    await capture('statechart-narrow-evidence');
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await key('Escape');
     await assert("!document.querySelector('[data-testid=workflow-statechart]') && document.activeElement===document.querySelector('[data-testid=architecture-statechart-open]')", '실제 Escape로 상태도 닫고 책임 노드 조작에 초점 복귀');
