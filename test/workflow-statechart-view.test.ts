@@ -2,12 +2,12 @@
 import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { developmentStatechart, statechartSnapshotState, workflowEvidenceState, workflowModelFor, readWorkflowReport, type WorkflowEvidence, type WorkflowReportDocument } from "../src/workflow-statechart";
+import { developmentStatechart, statechartSnapshotState, workflowEvidenceState, workflowModelFor, readWorkflowReport, type WorkflowEvidence, type WorkflowReportDocument, type StatechartSnapshotStatus } from "../src/workflow-statechart";
 import { WorkflowStatechartView } from "../src/workflow-statechart-view";
 
 const base: WorkflowEvidence = { workId: "work-example", status: "verifying", canComplete: false, reasons: [], sourceDigest: "source-digest" };
-function render(options: { evidence?: WorkflowEvidence; empty?: boolean; stale?: boolean; report?: WorkflowReportDocument } = {}) {
-  return renderToStaticMarkup(createElement(WorkflowStatechartView, { model: options.empty ? null : developmentStatechart, snapshotState: options.stale ? "stale" : "unverified", modelDigest: "model-digest", sourceDigest: "source-digest", onClose() {}, onReadEvidence: async () => base, initialEvidence: options.evidence, onReadReport: async () => ({ document: null, repository: "fixture", warnings: [] }), initialReport: options.report }));
+function render(options: { evidence?: WorkflowEvidence; empty?: boolean; stale?: boolean; report?: WorkflowReportDocument; snapshot?: StatechartSnapshotStatus } = {}) {
+  return renderToStaticMarkup(createElement(WorkflowStatechartView, { model: options.empty ? null : developmentStatechart, snapshot: options.snapshot ?? { state: options.stale ? "stale" : "unverified", modelDigest: "model-digest", sourceDigest: "source-digest" }, onClose() {}, onReadEvidence: async () => base, initialEvidence: options.evidence, onReadReport: async () => ({ document: null, repository: "fixture", warnings: [] }), initialReport: options.report }));
 }
 describe("상태도 근거의 표시 경계", () => {
   test("같은 책임 ID에서만 모델을 제공하고 없는 모델을 안내한다", () => {
@@ -62,13 +62,38 @@ describe("상태도 근거의 표시 경계", () => {
     expect(html).toContain('referrerPolicy="no-referrer"');
     expect(html).toContain("attempt-1 · injected · linux fixture");
   });
+  test("완료 조건이 빠진 스냅샷은 일반 작업 검사 실패와 별도로 위반을 표시한다", () => {
+    const changed = structuredClone(developmentStatechart);
+
+    const complete = changed.transitions.find(transition => transition.id === "transition.complete")!;
+    complete.guards = complete.guards.filter(guard => guard !== "rule.criteria-current");
+    const snapshot = statechartSnapshotState({ statecharts: { models: [changed], modelDigest: "mutated-model", sourceDigest: "source" } });
+    expect(snapshot).toEqual({
+      state: "violation", modelDigest: "mutated-model", sourceDigest: "source",
+      violations: [{ transitionId: "transition.complete", missingGuards: ["rule.criteria-current"] }],
+    });
+    const html = render({ snapshot });
+    for (const text of ['data-status="violation"', "모델 위반 발견", 'aria-label="완료 전이 위반"', "누락 조건 <code>rule.criteria-current</code>"]) {
+      expect(html).toContain(text);
+    }
+    expect(render({ evidence: { ...base, reasons: ["verification_failed"] } })).not.toContain("모델 위반 발견");
+  });
   test("생성 검사 자료가 없거나 모델·소스가 달라지면 현행 결과로 승격하지 않는다", () => {
     expect(statechartSnapshotState({}).state).toBe("missing");
-    const snapshot = { statecharts: { models: [developmentStatechart], modelDigest: "model", sourceDigest: "source", sources: [{ file: "work.ts", digest: "old" }] }, nodes: [{ file: "work.ts", digest: "new" }] };
+    const fingerprints = { modelDigest: "model", sourceDigest: "source", sources: [{ file: "test/example.test.ts", digest: "expected" }] };
+    const snapshot = { statecharts: { models: [developmentStatechart], ...structuredClone(fingerprints) } };
+    expect(statechartSnapshotState(snapshot, fingerprints).state).toBe("unverified");
     expect(statechartSnapshotState(snapshot).state).toBe("stale");
-    snapshot.nodes[0]!.digest = "old";
-    expect(statechartSnapshotState(snapshot).state).toBe("unverified");
+    snapshot.statecharts.modelDigest = "tampered";
+    expect(statechartSnapshotState(snapshot, fingerprints).state).toBe("stale");
+    snapshot.statecharts.modelDigest = fingerprints.modelDigest;
+    snapshot.statecharts.sourceDigest = "tampered";
+    expect(statechartSnapshotState(snapshot, fingerprints).state).toBe("stale");
+    snapshot.statecharts.sourceDigest = fingerprints.sourceDigest;
+    snapshot.statecharts.sources[0]!.digest = "changed-test";
+    expect(statechartSnapshotState(snapshot, fingerprints).state).toBe("stale");
+    snapshot.statecharts.sources = structuredClone(fingerprints.sources);
     snapshot.statecharts.models = [];
-    expect(statechartSnapshotState(snapshot).state).toBe("stale");
+    expect(statechartSnapshotState(snapshot, fingerprints).state).toBe("stale");
   });
 });

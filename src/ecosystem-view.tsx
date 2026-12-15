@@ -154,6 +154,7 @@ function CodeBlueprintView({ requested, namespace }: { requested: { id: string; 
   const tree = structureTree;
   const [currentId, setCurrentId] = useState(architecture.structure.rootId);
   const [selectedId, setSelectedId] = useState(architecture.structure.rootId);
+  const statechartModel = workflowModelFor(selectedId, architecture.statecharts.models);
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -315,13 +316,13 @@ function CodeBlueprintView({ requested, namespace }: { requested: { id: string; 
       </div>}
       <section className="blueprint-selection-summary" aria-label="선택한 노드 요약" data-selected-id={selectedId}>
         <div><strong>{selected.title}</strong><p>{selected.description}</p><span>하위 구성 {overview.components.length}개 · 담당 코드 {overview.declarations.length}개</span></div>
-        <div className="blueprint-selection-actions">{selectedId !== developmentStatechart.structureId && <button data-testid="architecture-workflow-locate" onClick={() => { navigate(developmentStatechart.structureId); setStatechartOpen(true); }}>개발 작업의 검증·수용·완료 상태도</button>}<button id={`${namespace}-statechart-open`} data-testid="architecture-statechart-open" onClick={() => setStatechartOpen(true)}>상태 전이 보기{workflowModelFor(selectedId) ? "" : " · 모델 없음"}</button>
+        <div className="blueprint-selection-actions">{selectedId !== developmentStatechart.structureId && <button data-testid="architecture-workflow-locate" onClick={() => { navigate(developmentStatechart.structureId); setStatechartOpen(true); }}>개발 작업의 검증·수용·완료 상태도</button>}<button id={`${namespace}-statechart-open`} data-testid="architecture-statechart-open" onClick={() => setStatechartOpen(true)}>상태 전이 보기{statechartModel ? "" : " · 모델 없음"}</button>
         <button data-testid="architecture-detail-toggle" aria-expanded={detailOpen} aria-controls={`${namespace}-architecture-detail`} onClick={() => detailOpen ? closeDetail() : setDetailOpen(true)}>{detailOpen ? '상세 접기' : '자세히 보기'}</button></div>
       </section>
 
       <footer className="ecosystem-legend"><span>배경 드래그로 이동 · 노드를 눌러 내부 구성 탐색</span><span>포함 관계와 코드 참조 · 실행 추적 아님</span></footer>
     </main>
-    {statechartOpen && <WorkflowStatechartView key={selectedId} model={workflowModelFor(selectedId)} snapshotState={statechartSnapshot.state} modelDigest={statechartSnapshot.modelDigest} sourceDigest={statechartSnapshot.sourceDigest} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
+    {statechartOpen && <WorkflowStatechartView key={selectedId} model={statechartModel} snapshot={statechartSnapshot} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
     <aside id={`${namespace}-architecture-detail`} className="ecosystem-detail blueprint-detail" hidden={!detailOpen || statechartOpen} aria-label="선택한 책임 상세" data-selected-id={selectedId} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); closeDetail(); } }}>
       <div className="ecosystem-detail-heading"><button data-testid="architecture-detail-close" aria-label="지도 선택 상세 닫기" onClick={closeDetail}>닫기</button>선택한 책임 <code>{selectedId}</code></div>
       <div className="ecosystem-detail-content"><h2>{selected.title}</h2>

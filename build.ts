@@ -14,8 +14,10 @@ const inlineArchitecture = process.argv.includes("--inline-architecture");
 const plugins: Bun.BunPlugin[] = [];
 let verificationArchitectureDigest: string | undefined;
 let inlineFiles: ReadonlyMap<string, string> | undefined;
+let statechart: ReturnType<typeof generateArchitecture>["statecharts"];
 if (verification || inlineArchitecture) {
   const snapshot = generateArchitecture(root);
+  statechart = snapshot.statecharts;
   if (snapshot.diagnostics.length) throw new Error(snapshot.diagnostics.join("\n"));
   if (verification) verificationArchitectureDigest = snapshot.digest;
   const snapshotPath = join(root, "src", "architecture.generated.json");
@@ -34,8 +36,10 @@ if (verification || inlineArchitecture) {
     }
   });
 } else {
-  writeArchitecture(root);
+  statechart = writeArchitecture(root).statecharts;
 }
+if (!statechart) throw new Error("번들에 개발 작업 상태도가 없습니다.");
+const { modelDigest, sourceDigest, sources } = statechart;
 const info = buildInfo(root, { verificationArchitectureDigest, inlineFiles });
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -48,7 +52,10 @@ async function bundle(entry: string, target: "node" | "browser", format: "cjs" |
     format                                   ,
     define: {
       __WWW_BUILD_INFO__: JSON.stringify(info),
-      ...(target === "browser" ? { "process.env.NODE_ENV": JSON.stringify("production") } : {}),
+      ...(target === "browser" ? {
+        "process.env.NODE_ENV": JSON.stringify("production"),
+        __WWW_STATECHART_FINGERPRINTS__: JSON.stringify({ modelDigest, sourceDigest, sources }),
+      } : {}),
     },
     minify   : false                           ,
     naming   : entry.replace(/\.tsx?$/, ".js") ,

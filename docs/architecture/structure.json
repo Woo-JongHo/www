@@ -409,7 +409,9 @@
       "parent"     : "arch.blueprint",
       "title"      : "설계도 배치와 연결 탐색",
       "description": "정본 책임 계층의 검색·하위 구성·근거·참조를 계산하고 지도 노드와 연결 통로를 배치한다.",
-      "allowedDependencies": []
+      "allowedDependencies": [
+        "arch.development.records.state"
+      ]
     },
     {
       "id"         : "arch.chat.messages.markdown",
