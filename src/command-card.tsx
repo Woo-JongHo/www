@@ -129,8 +129,8 @@ function CommandDetails({ block }: { block: CommandBlock }) {
   const [copyStatus, setCopyStatus] = useState('');
   useEffect(() => { setCopyStatus(''); }, [block.output]);
   const display = useMemo(
-    () => commandOutput(block.output, block.running, block.outputTruncated),
-    [block.output, block.running, block.outputTruncated],
+    () => commandOutput(block.output, block.running, block.outputTruncated || block.earlierOutputOmitted),
+    [block.output, block.running, block.outputTruncated, block.earlierOutputOmitted],
   );
   const text = raw ? block.output : display.text;
 

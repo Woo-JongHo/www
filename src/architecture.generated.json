@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "05b7b357752410ecb2f7563389776f6674ecd2fe3c037128bb1f74ae00936a8d",
+  "digest"       : "2df3eec18d255f312a49f528d3d5aec560759db1a399048af83826d7726f256d",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -588,7 +588,7 @@
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
       "lines"      : 213,
-      "digest"     : "1797f0cd860df00cb336a48de9e29bc059010e86049ec8c804da31093654101c",
+      "digest"     : "dcf70685d89c84ba02adb2839238d9afd8b427cb4c967ec5cb6ecb54afdf719e",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -598,8 +598,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · command-preview",
       "line"       : 1,
-      "lines"      : 98,
-      "digest"     : "396a66aa92f8242d947c5689bf2aaf251d50da7505b09f1e14615ee4a63b8c1b",
+      "lines"      : 99,
+      "digest"     : "a6fad6ac8e2cdfb0e09aec944619318c94de3429479414c7fb5990361ad946e2",
       "structureId": "arch.chat.messages.preview"
     },
     {
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "a62f306db65c6241449c9df9ac7125c3ef4a55cba3f667130b05049d9f023b30",
+    "digest": "54babedf813d71f140091ca066adb38663799217294e2d6f0a8c72efb5aa25c3",
     "statecharts": {
       "models": [
         {
