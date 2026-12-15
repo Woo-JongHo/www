@@ -531,10 +531,10 @@ async function verifyNativeBoundaries(session: Awaited<ReturnType<typeof start>>
   await fs.writeFile(path.join(directory, "native-boundaries.json"), JSON.stringify({ repeatedApprovalIds: repeatedResponses.map((call) => call.id), repeatedApprovalPid: repeatedResponses[0]?.pid, staleTokensRejected: true, resolvedBeforeTurnCompleted: true, idleNativePid: idleCall.pid, resumedNativePid: resumedTurn.pid, threadId: "history-a", restoreMarkerSeq: marker.seq, freshPromptSeq: freshPrompt.seq, historicalSnapshotEvents: snapshot.length, replayedHookPulses: reactions.length, interruptedTurnSentOnce: true }, null, 2));
 }
 
-type ImeScenario = "반복" | "확정 우선" | "취소" | "줄바꿈";
+type ImeScenario = "반복" | "확정 우선" | "키 해제 뒤 확정" | "키 해제 뒤 취소" | "취소" | "줄바꿈";
 
 // CDP에서 실행한다. 비신뢰 키 이벤트는 OS IME를 구동하지 않아 조합 확정 input도 명시한다.
-function dispatchImeGesture(scenario: ImeScenario, prefix: string) {
+async function dispatchImeGesture(scenario: ImeScenario, prefix: string) {
   const input = document.querySelector('[data-testid="prompt-input"]');
   if (!(input instanceof HTMLTextAreaElement)) throw Error("입력창이 없습니다.");
   input.focus();
@@ -552,11 +552,17 @@ function dispatchImeGesture(scenario: ImeScenario, prefix: string) {
   compose("compositionstart", "가");
   if (scenario !== "확정 우선") key("keydown", 229, true);
   if (scenario === "반복") key("keydown", 229, true, true);
-  compose("compositionend", scenario === "취소" ? "" : "각");
-  commitText(scenario === "취소" ? prefix : prefix + "각");
+  const releasedBeforeCommit = scenario === "키 해제 뒤 확정" || scenario === "키 해제 뒤 취소";
+  if (releasedBeforeCommit) {
+    key("keyup", 13);
+    await new Promise(resolve => setTimeout(resolve, 30));
+  }
+  const canceled = scenario === "취소" || scenario === "키 해제 뒤 취소";
+  compose("compositionend", canceled ? "" : "각");
+  commitText(canceled ? prefix : prefix + "각");
   if (scenario === "확정 우선") key("keydown", 229);
   if (scenario === "반복") key("keydown", 13);
-  key("keyup", 13);
+  if (!releasedBeforeCommit) key("keyup", 13);
 }
 
 async function verifyImeEnter(session: Awaited<ReturnType<typeof start>>) {
@@ -570,13 +576,14 @@ async function verifyImeEnter(session: Awaited<ReturnType<typeof start>>) {
   const before = (await readStarts()).length;
   const expected: string[] = [];
   const field = "document.querySelector('[data-testid=\u0022prompt-input\u0022]')";
-  const scenarios: ImeScenario[] = ["취소", "줄바꿈", "반복", "확정 우선"];
+  const scenarios: ImeScenario[] = ["취소", "줄바꿈", "반복", "확정 우선", "키 해제 뒤 확정", "키 해제 뒤 취소"];
   for (const scenario of scenarios) {
     const prefix = "합성 한글 " + scenario + " ";
     await session.input(prefix + "가");
     await session.evaluate("(" + dispatchImeGesture.toString() + ")(" + JSON.stringify(scenario) + "," + JSON.stringify(prefix) + ")");
-    if (scenario === "취소" || scenario === "줄바꿈") {
-      await session.wait(field + ".value===" + JSON.stringify(scenario === "취소" ? prefix : prefix + "각"), scenario + "는 조합 입력을 전송하지 않음");
+    if (scenario === "취소" || scenario === "키 해제 뒤 취소" || scenario === "줄바꿈") {
+      const text = scenario === "줄바꿈" ? prefix + "각" : prefix;
+      await session.wait(field + ".value===" + JSON.stringify(text), scenario + "는 조합 입력을 전송하지 않음");
       continue;
     }
     expected.push(prefix + "각");

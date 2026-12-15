@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "ced3ef07a0041d67295a02d2bfa12ab24b6889e5bc3cb9ac3d7071fc51379f9d",
+  "digest"       : "8e6b06761d11a183b440aecca6a3dc389d7f9694071b0c831ede093453cba131",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -533,7 +533,7 @@
       "role"       : "앱 모듈 · chat-composer",
       "line"       : 1,
       "lines"      : 235,
-      "digest"     : "e082b5c8b3dede0ce466d8c8bbb9e1d80f9ade766f57187967a2c55d4bf9095a",
+      "digest"     : "62685837b93e5eb3da3f99622feb14a6677c1fd6cad4bb72a66f2844eb7d1f72",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1049,8 +1049,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · www-activity",
       "line"       : 1,
-      "lines"      : 182,
-      "digest"     : "79719996980edb4bf82c84ae267febd4e76f53b5c381e3a8203df7e6ae2b169b",
+      "lines"      : 184,
+      "digest"     : "9ddd86b19259a484308a7edea284267817678d55b967d9e990ccd7a640cc710a",
       "structureId": "arch.chat.activity.artifacts"
     }
   ],
@@ -7655,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "54babedf813d71f140091ca066adb38663799217294e2d6f0a8c72efb5aa25c3",
+    "digest": "568217b95c62d9577725d24b6741853633966811aab223cfa4686d71c4d9f17d",
     "statecharts": {
       "models": [
         {
