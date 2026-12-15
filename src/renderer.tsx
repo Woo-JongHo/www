@@ -1826,7 +1826,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
 
   const wwwSelected = workspace?.isWww === true;
   const wwwPath = wwwSelected ? workspace.path : dashboard?.projects.find(entry => entry.project.kind === "www")?.project.path;
-  const rpaProjects = projects.filter(item => item.path !== wwwPath);
+  const rpaProjects = projects.filter(item => item.workspaceKey !== workspace?.wwwWorkspaceKey && item.path !== wwwPath);
   const sessionSwitcher = sessionTabs && view !== "chat" && <details className="session-tabs-switcher">
     <summary>대화 탭</summary>
     <SessionTabs {...sessionTabs} orientation="vertical"/>

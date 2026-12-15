@@ -238,6 +238,22 @@ try {
   const isolated = obj(await evaluate(`(async()=>({b:await window.www.workspace(${JSON.stringify(b)}),c:await window.www.workspace(${JSON.stringify(c)})}))()`));
   if (obj(isolated.b).path !== workspace || obj(isolated.c).path !== root) throw Error("다른 탭 프로젝트 격리 실패");
   checks.push("새 탭 프로젝트 복제 후 전환은 기존 탭에 영향 없음");
+  await select(b);
+  await click('[aria-label="새 대화 탭 추가"]');
+  await wait("window.www.listSessions().then(rows=>rows.length===3)", "RPA 프로젝트를 복제한 미조회 탭 생성");
+  const rpaClone = String((await sessions()).find(item => item.id !== b && item.id !== c)?.id);
+  await wait(`window.www.workspace(${JSON.stringify(rpaClone)}).then(w=>w.path===${JSON.stringify(workspace)} && !w.isWww && Boolean(w.wwwWorkspaceKey))`, "새 탭에서 RPA 선택과 WWW 정본 키 확인");
+  const listButton = surface(rpaClone) + ' [data-testid="view-page-nav"]';
+  await wait(`document.querySelector(${JSON.stringify(listButton)})`, "미조회 RPA 탭의 프로젝트 목록 버튼 준비");
+  await click(listButton);
+  const rpaSidebar   = surface(rpaClone) + ' .home-sidebar'                                                            ;
+  const listedRpa    = rpaSidebar + ' .home-project-list .home-project-entry[title=' + JSON.stringify(workspace) + ']' ;
+  const mislistedWww = rpaSidebar + ' .home-project-list .home-project-entry[title=' + JSON.stringify(root) + ']'      ;
+  await wait(`document.querySelector(${JSON.stringify(listedRpa)}) && document.querySelector(${JSON.stringify(rpaSidebar + ' .home-www')}) && !document.querySelector(${JSON.stringify(mislistedWww)})`, "대시보드 미조회 RPA 탭에서도 등록한 WWW는 전용 행으로만 표시");
+  await evaluate(`window.www.closeSession(${JSON.stringify(rpaClone)})`);
+  await wait("window.www.listSessions().then(rows=>rows.length===2)", "미조회 RPA 검증 탭 정리");
+  await select(c);
+
   await click('[aria-label="새 대화 탭 추가"]');
   await wait("document.querySelectorAll('[role=tab]').length===3", "현재 WWW를 복제한 새 대화 탭 생성");
   const d = String((await sessions()).find(item => item.id !== b && item.id !== c)?.id);
