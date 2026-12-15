@@ -161,10 +161,10 @@ async function verifyObservability(): Promise<void> {
     const wait = async (expression: string, label: string) => { for (let attempt = 0; attempt < (usesLiveModel ? 1_800 : 300); attempt++) { if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw new Error(`${label}: ${String(await evaluate("document.body.innerText"))}`); };
     const click = async (selector: string) => { await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!(e instanceof HTMLElement)||e.closest('[hidden]')||e.disabled)throw Error('클릭 불가');e.click()})()`); };
     const screenshot = async (name: string) => { const result = await command("Page.captureScreenshot", { format: "png" }); if (!object(result) || typeof result.data !== "string") throw new Error("화면 캡처 실패"); await fs.writeFile(path.join(directory, name), Buffer.from(result.data, "base64")); };
-    if (sidebarJudgment) {
-      await wait("document.querySelector('[data-testid=\"global-dashboard-nav\"]')", "전체 대시보드 메뉴 준비");
-      await click('[data-testid="global-dashboard-nav"]');
-    }
+
+    const globalNav = '[data-testid="global-dashboard-nav"]';
+    await wait("document.querySelector(" + JSON.stringify(globalNav) + ") || document.querySelector('[data-testid=\"view-page\"]')", "선택 전 초기 화면 또는 전체 대시보드 준비");
+    if (await evaluate("Boolean(document.querySelector(" + JSON.stringify(globalNav) + "))")) await click(globalNav);
     const opensFromProjectList = sidebarJudgment || chat007;
     const openProject = opensFromProjectList ? '[data-testid="open-current-workspace"], [data-testid="open-www"]' : '[data-testid="open-current-workspace"]';
     await wait(`(()=>{const e=document.querySelector(${JSON.stringify(openProject)});return ${opensFromProjectList ? "true" : "document.querySelector('.dashboard-captured')"} && e instanceof HTMLButtonElement && !e.disabled && !e.closest('[hidden]') && e.getBoundingClientRect().width>0})()`, "WWW 프로젝트 진입 버튼 활성 준비");

@@ -56,9 +56,17 @@ try {
   const select = async (id: string) => { await click(tab(id)); await wait(`document.querySelector(${JSON.stringify(surface(id))})?.hidden===false`, `탭 ${id} 활성화`); };
   const chat = async (id: string) => {
     await wait(`document.querySelector(${JSON.stringify(surface(id) + ' [data-testid="prompt-input"]')})`, "세션 화면 준비");
-    if (await evaluate(`!document.querySelector(${JSON.stringify(surface(id) + ' [data-testid="view-page"]')})`)) return;
-    await wait(`document.querySelector(${JSON.stringify(surface(id) + ' [data-testid="open-current-workspace"]')})`, "현재 프로젝트 준비");
-    await click(surface(id) + ' [data-testid="open-current-workspace"]');
+    const activeNav=surface(id)+' .target-sidebar:not([hidden]) [data-testid="chat-nav"]';
+    if (await evaluate("Boolean(document.querySelector("+JSON.stringify(activeNav)+"))")) {
+      await click(activeNav);
+      return;
+    }
+    const globalNav=surface(id)+' [data-testid="global-dashboard-nav"]';
+    await wait("document.querySelector("+JSON.stringify(globalNav)+")", "전체 대시보드 선택 준비");
+    await click(globalNav);
+    const openWorkspace=surface(id)+' [data-testid="open-current-workspace"]:not(:disabled), '+surface(id)+' [data-testid="open-www"]:not(:disabled)';
+    await wait("document.querySelector("+JSON.stringify(openWorkspace)+")", "현재 프로젝트 준비");
+    await click(openWorkspace);
     await wait(`document.querySelector(${JSON.stringify(surface(id) + ' [data-testid="target-dashboard"]')})`, "프로젝트 대시보드 진입");
     await click(surface(id) + ' [data-testid="chat-nav"]');
   };
@@ -85,6 +93,8 @@ try {
   const firstSession = (await sessions()).find(item => item.id === a);
   const threadA = String(firstSession?.threadId);
   await pause(1800);
+  await click(surface(a) + ' [data-testid="turn-process"] summary');
+  await click(surface(a) + ' [data-testid="command-card"] button[aria-expanded="false"]');
   await wait(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});return t.scrollHeight>t.clientHeight})()`, "A 읽기 위치를 확인할 스크롤 영역");
   await evaluate(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});t.scrollTop=0;t.dispatchEvent(new Event('scroll'))})()`);
   await input(a, "A 초안 보존");
@@ -128,9 +138,12 @@ try {
   if ((await calls()).slice(callsBeforeToken.length).some(row => !row.method && row.id === 42)) throw Error("오용 토큰이 Native에 전달됐습니다.");
   checks.push("같은 requestId 42의 서로 다른 토큰과 교차 오용 거부");
   for (const session of [a,b]) {
-    const toggle = surface(session) + ' .command-card button[aria-expanded=false]';
+    const processDetails = surface(session) + ' [data-testid="turn-process"] details';
+    await wait("Boolean(document.querySelector("+JSON.stringify(processDetails)+"))", "세션별 작업 과정 준비");
+    await evaluate(`(()=>{const d=document.querySelector(${JSON.stringify(processDetails)});if(!d.open)d.querySelector("summary").click()})()`);
+    const toggle = surface(session) + ' .command-card .command-heading';
     await wait(`Boolean(document.querySelector(${JSON.stringify(toggle)}))`, "세션별 명령 한 줄 요약");
-    await evaluate(`document.querySelector(${JSON.stringify(toggle)}).click()`);
+    await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(toggle)});if(n.getAttribute("aria-expanded")==="false")n.click()})()`);
   }
   await wait(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')})?.textContent.includes('session-A-tick-') && document.querySelector(${JSON.stringify(surface(b) + ' .command-card pre')})?.textContent.includes('session-B-tick-')`, "양쪽 Native 출력 스트리밍");
   const before = String(await evaluate(`document.querySelector(${JSON.stringify(surface(a) + ' .command-card pre')}).textContent`));
@@ -189,12 +202,15 @@ try {
   await click(surface(b) + ` [data-thread-id="${threadB}"]`);
   await wait(`document.querySelector(${JSON.stringify(surface(b) + ' [data-testid="prompt-input"]')}).value==='숨은 대화 초안'`, "숨은 대화 초안 복원");
   await input(b, "");
-  await evaluate(`(() => {
+  await evaluate(`(async() => {
     const input = document.querySelector(${JSON.stringify(surface(b) + ' [data-testid="prompt-input"]')});
-    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j0f0AAAAASUVORK5CYII=";
-    const bytes = Uint8Array.from(atob(png), character => character.charCodeAt(0));
-    const data = new DataTransfer();
-    data.items.add(new File([bytes], "draft.png", { type: "image/png" }));
+    const canvas=document.createElement("canvas");
+    canvas.width=4;
+    canvas.height=4;
+    canvas.getContext("2d").fillRect(0,0,4,4);
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    const data=new DataTransfer();
+    data.items.add(new File([png],"draft.png",{type:"image/png"}));
     input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
   })()`);
   const imageDraft = `document.querySelector(${JSON.stringify(surface(b) + ' [data-testid="chat-attachment"] img')})`;
@@ -207,7 +223,7 @@ try {
   const previousThread = surface(b) + ` [data-thread-id="${threadB}"]:not(:disabled)`;
   await wait(`document.querySelector(${JSON.stringify(previousThread)})`, "이미지 초안이 있던 대화 선택 가능");
   await click(previousThread);
-  await wait(`${imageDraft}?.src.startsWith('data:image/png') && ${closeDraftTab}.disabled`, "첨부가 복원되고 탭 닫기 차단이 유지됨");
+  await wait(`${imageDraft}?.src.startsWith('blob:') && ${imageDraft}?.naturalWidth>0 && ${closeDraftTab}.disabled`, "첨부가 복원되고 탭 닫기 차단이 유지됨");
   await click(surface(b) + ' [data-testid="chat-attachment"] button');
   await wait(`!${imageDraft} && !${closeDraftTab}.disabled`, "첨부 제거 뒤 탭 닫기 허용");
   await select(c);
