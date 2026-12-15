@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-7dddc6d8-daba-4655-bd2a-d4ddd1db6f20",
+  "title"        : "WWW 이슈 14건 통합과 상위 목표 검증",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-2f5a3635-95cb-46d8-977d-c75c41d20da2",
+      "workId"        : "work-7dddc6d8-daba-4655-bd2a-d4ddd1db6f20",
+      "title"         : "WWW 이슈 14건 통합과 상위 목표 검증",
+      "summary"       : "최초 대상 14개를 유지하고 GitHub 종료와 필수 PR 병합을 공식 상위 완료 조건에 연결했습니다. #156과 #154를 main에 병합했고 #140의 실제 GitHub 완료 종료를 확인했습니다. 실제 macOS와 Windows에서 두벌식 입력을, Windows에서는 기본 셸의 합성 파일 읽기까지 검증했습니다. 13개 이슈와 최종 통합은 여전히 진행 중입니다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-15T00:09:01.100Z",
+      "event"         : "finish",
+      "workRecordHash": "c12d571a601686acef0d50f97c6003cdaa7e836670464f5e6f581f8b6fc76889",
+      "sourceDigest"  : "3376feee4ccbfeb22e78381355ad2056fa24396b62d3ea02713b42fe4578682b",
+      "criteriaDigest": "c8c5d81937e5ab390f276e01fc6c555c4a53c375559907cffd13a37839fd91d7",
+      "semanticHash"  : "ca7808ea1db1dadf7b07b8fbd3851667421d4ad99ee21e3621d155e5b36f18b9",
+      "narrative": {
+        "summary": "최초 대상 14개를 유지하고 GitHub 종료와 필수 PR 병합을 공식 상위 완료 조건에 연결했습니다. #156과 #154를 main에 병합했고 #140의 실제 GitHub 완료 종료를 확인했습니다. 실제 macOS와 Windows에서 두벌식 입력을, Windows에서는 기본 셸의 합성 파일 읽기까지 검증했습니다. 13개 이슈와 최종 통합은 여전히 진행 중입니다.",
+        "before" : "예전 실행은 두 기능의 검증 통과 뒤 전체 이슈 종료 조건을 놓쳤습니다.",
+        "after"  : "하위 기준이 전부 통과해도 실제 GitHub 종료와 지정된 PR 병합 관측이 실패하면 상위 완료를 거부합니다. 일시 조회 실패는 다음 판정으로 이어집니다.",
+        "changes": [
+          "기존 공식 work 원장과 검증·보고서·독립 검토에 이슈별 수용 기준과 실시간 GitHub 적용성을 연결했습니다.",
+          "저장 테스트의 CI 런타임 출력 오류와 실제 종료 확인의 동기·비동기 오류를 수정했습니다.",
+          "최소 창의 Agent 접근, 결과 이력 보존, FTA·WWW 지도와 프로젝트 홈의 기존 후보를 갱신했습니다.",
+          "명령 카드의 화면 밖 문자 경계 계산을 줄여 실제 긴 대화 복원 시간을 재측정했습니다."
+        ],
+        "decisions": [
+          "원본 체크아웃은 그대로 두고 격리된 후보에서 작업했습니다.",
+          "이슈 종료 근거가 있는 병합 후보를 확인하고 게시 트리를 대조했습니다.",
+          "공개 후보의 FTA 원문과 기존 BoxBox 승인 범위를 별도 확인했습니다."
+        ],
+        "limitations": [
+          "#71 실제 Drive 연결은 사용자 지시에 따라 대기합니다.",
+          "Claude Code가 Opus 구독 오류를 반환했습니다.",
+          "BoxBox 사후 검사에서 승인 규칙이 없는 정렬 차이 93개가 남았습니다.",
+          "공개용 FTA DB 범위와 설치되지 않은 정본 RPA 검사기, 일부 원장 근거 전환이 남았습니다.",
+          "로컬 계측과 GitHub CI 시간을 구분했고 훅의 단독 지연을 분리하지 못했습니다."
+        ],
+        "next": [
+          "준비된 PR에 대해 현재 결합 트리의 양 OS 검사와 독립 검토를 확인하고 실제 병합·종료를 재조회합니다.",
+          "BoxBox·RPA·Drive의 부족한 실제 검증 근거를 연결하고 전체 사용 앱과 보고서를 확인합니다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "ISSUE-24",
+            "description": "대시보드 12건의 계획·통합·실사용·마감 기준의 공식 현재 근거와 독립 수용",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-25",
+            "description": "실시간 모니터의 필수 12개 기준, 실제 한글 입력, Opus와 Hook 근거",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-27",
+            "description": "긴 대화 렌더러와 입력 성능 및 실제 한글 입력의 필수 기준과 독립 수용",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-28",
+            "description": "실제 Windows 패키지와 Codex, 양 OS의 실제 두벌식 입력과 마감",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-71",
+            "description": "실제 Google Drive에 승인된 검증 자료의 업로드·지문 검증·복원",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-126",
+            "description": "실제 Electron과 Codex 두 턴의 Agent 관측과 종료 요약, 부분 이력 및 재열기",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-133",
+            "description": "FTA 소스 변경의 자동 검사·실패 복구·SQLite 스냅샷 및 오프라인 조회",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-135",
+            "description": "채팅 밀도와 GJC 명령 카드, Workbench 토큰·프로젝트 탐색·Agent·다른 화면, 키보드와 폭별 Electron 검증",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-137",
+            "description": "한 변경 목적의 구현·테스트·문서를 한 후보로 구성하는 커밋 스킬과 양식",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-139",
+            "description": "사용자 로컬 기록·기능과 최신 main의 보존 통합, 목적별 검사와 공개 범위 검토",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-140",
+            "description": "창 닫기와 앱 종료에서 실행·승인·하위 작업 보호 및 취소·종료·오류·중복 경계",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-141",
+            "description": "제한된 PATH의 macOS 배포 앱과 실제 Codex 연결, 우선순위·다른 OS 호환",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-142",
+            "description": "BoxBox 기준선 세 파일의 승인 형식 문제 해결과 #141의 사후 확인",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "ISSUE-143",
+            "description": "WOO H01–H10, 오른쪽 작업판과 Native 전달 및 게시된 후속 변경의 검증",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "GOAL-GATE",
+            "description": "두 기능 통과, 열린 이슈, 해결 근거 누락, 필수 PR 미병합, 조회 오류에서 상위 완료 거부",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-faad8ff6-913b-441f-b748-92bfe842034f",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-53ae8c8a-41d6-4d77-88a3-644d076ba68c",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "INTEGRATION",
+            "description": "최종 결합 트리 필수 검사·독립 검토·실제 병합 트리 및 사용자 실행본 일치",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "COST",
+            "description": "소요 시간, Native 호출, 토큰, 검사 횟수, 증거 재사용, CI 대기, Hook 지연과 재작업의 실측 기록",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-faad8ff6-913b-441f-b748-92bfe842034f",
+            "command": "node",
+            "args": [
+              "--test",
+              "test/workflow-completion-faults.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-14T22:48:25.100Z"
+          },
+          {
+            "id": "attempt-53ae8c8a-41d6-4d77-88a3-644d076ba68c",
+            "command": "node",
+            "args": [
+              "--test",
+              "test/workflow-completion-faults.test.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-14T23:19:18.359Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Workflow/029-WWW 이슈 14건 통합과 상위 목표 검증/work.json",
+        "workRecordHash": "c12d571a601686acef0d50f97c6003cdaa7e836670464f5e6f581f8b6fc76889",
+        "sourceDigest"  : "3376feee4ccbfeb22e78381355ad2056fa24396b62d3ea02713b42fe4578682b",
+        "criteriaDigest": "c8c5d81937e5ab390f276e01fc6c555c4a53c375559907cffd13a37839fd91d7"
+      }
+    }
+  ]
+}
