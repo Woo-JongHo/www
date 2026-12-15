@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "829f1b2834739712dae0556548650f147cd4746915fbf0b2a6a36db3da3f6ac3",
+  "digest"       : "0f85c7f942b674d6e8fbe1daff9904109a2b1913a6d201debecbda4d9a9c1cd9",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -257,8 +257,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · lock",
       "line"       : 1,
-      "lines"      : 215,
-      "digest"     : "e2708b92f67e0e0f54a4f0391112e1cf2cd213b927888828efefce4c4683570b",
+      "lines"      : 234,
+      "digest"     : "6048608cb7676297283054cb28ff8ef30fdaa21cde584d5651435ffb08182449",
       "structureId": "arch.development.records.lock"
     },
     {
@@ -488,8 +488,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 637,
-      "digest"     : "3f6b81c4b6a39f5e4d85786e32c337ef8b5296dcc5653559e208c051c2765cdc",
+      "lines"      : 689,
+      "digest"     : "d3ea216563a305b751c9dca178f2e2e2dac0fcb0af8adbb24e1c1f6e98141d1f",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 1982,
-      "digest"     : "b6c7049bb1dd5dde1a660f3cfc9e7818d1478ab6392a7729e208c85926b3c468",
+      "lines"      : 1984,
+      "digest"     : "74e8fdbc9a001116940dac61e97bf6a2f3e1d2f6e8545518c00f5e26c49bc37f",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2582,10 +2582,10 @@
       "specifier": "./native-activity",
       "line"     : 9,
       "endLine"  : 9,
-      "statement": "import { projectNativeActivity, type ActivityTurn, type PlanStep } from \"./native-activity\";"
+      "statement": "import { countFailedMcpCalls, projectNativeActivity, type ActivityTurn, type PlanStep } from \"./native-activity\";"
     },
     {
-      "id"       : "src/agent-overview.ts:369",
+      "id"       : "src/agent-overview.ts:390",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
@@ -2596,7 +2596,7 @@
       "statement": "import { mergeRetainedEvents, type AppEvent } from \"./shared\";"
     },
     {
-      "id"       : "src/agent-overview.ts:432",
+      "id"       : "src/agent-overview.ts:453",
       "from"     : "src/agent-overview.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
@@ -3649,10 +3649,10 @@
       "specifier": "./native-activity",
       "line"     : 8,
       "endLine"  : 8,
-      "statement": "import { countFailedMcpCalls, projectNativeActivity } from \"./native-activity\";"
+      "statement": "import { projectNativeActivity } from \"./native-activity\";"
     },
     {
-      "id"       : "src/renderer.tsx:339",
+      "id"       : "src/renderer.tsx:318",
       "from"     : "src/renderer.tsx",
       "to"       : "src/command-card.tsx",
       "mode"     : "runtime",
@@ -3663,7 +3663,7 @@
       "statement": "import { CommandView, ObservedTests } from \"./command-card\";"
     },
     {
-      "id"       : "src/renderer.tsx:400",
+      "id"       : "src/renderer.tsx:379",
       "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity-view.tsx",
       "mode"     : "runtime",
@@ -3674,7 +3674,7 @@
       "statement": "import { NativeActivityView, ResourceActivitySidebar } from \"./native-activity-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:486",
+      "id"       : "src/renderer.tsx:465",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-message.tsx",
       "mode"     : "runtime",
@@ -3685,7 +3685,7 @@
       "statement": "import { ChatMessage } from \"./chat-message\";"
     },
     {
-      "id"       : "src/renderer.tsx:532",
+      "id"       : "src/renderer.tsx:511",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "mixed",
@@ -3696,7 +3696,7 @@
       "statement": "import { ChatDetails, ChatRowMemoryContext, CommandExpansion, type ChatRowMemory } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:640",
+      "id"       : "src/renderer.tsx:619",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
@@ -3707,7 +3707,7 @@
       "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:960",
+      "id"       : "src/renderer.tsx:939",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3718,7 +3718,7 @@
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:1080",
+      "id"       : "src/renderer.tsx:1059",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
@@ -3729,7 +3729,7 @@
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1126",
+      "id"       : "src/renderer.tsx:1105",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
@@ -3740,7 +3740,7 @@
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1176",
+      "id"       : "src/renderer.tsx:1155",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
@@ -3751,7 +3751,7 @@
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1231",
+      "id"       : "src/renderer.tsx:1210",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
@@ -3762,7 +3762,7 @@
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1281",
+      "id"       : "src/renderer.tsx:1260",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -3773,7 +3773,7 @@
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1348",
+      "id"       : "src/renderer.tsx:1327",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
@@ -3784,7 +3784,7 @@
       "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1417",
+      "id"       : "src/renderer.tsx:1396",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
@@ -3795,7 +3795,7 @@
       "statement": "import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1509",
+      "id"       : "src/renderer.tsx:1488",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "type",
@@ -3806,7 +3806,7 @@
       "statement": "import type { ChatAttachment } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1561",
+      "id"       : "src/renderer.tsx:1540",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
@@ -3817,7 +3817,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1796",
+      "id"       : "src/renderer.tsx:1775",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3828,7 +3828,7 @@
       "statement": "import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1954",
+      "id"       : "src/renderer.tsx:1933",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3839,7 +3839,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:2155",
+      "id"       : "src/renderer.tsx:2134",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -4493,6 +4493,12 @@
       "file"     : "scripts/workflow/lock.ts",
       "line"     : 8,
       "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/lock.ts",
+      "line"     : 9,
+      "specifier": "node:timers/promises",
       "reason"   : "external"
     },
     {
@@ -7649,7 +7655,7 @@
         "line": 2
       }
     ],
-    "digest": "b1d1b8fff8ac087072f612cc391af1fee8586775cf61e865df1f8bd9ef26d5b5",
+    "digest": "12318ff095dc3c34fed6ed7f8b2dcf16d7d7190b9d8a870c76e39f161fc63fa0",
     "statecharts": {
       "models": [
         {
@@ -7899,7 +7905,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "6d0a34959cac0068a700c21747cfc4b6de7b9ddf8f39c48038458f3062428bb0",
+      "sourceDigest": "8e8ba4bb6c236247f16381e7b35657ee38373efe209d4cd0bf01d853f0eb7d07",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7943,7 +7949,7 @@
         },
         {
           "file": "test/workflow-work.test.ts",
-          "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
+          "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
         }
       ],
       "checks": {
@@ -8201,7 +8207,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "6d0a34959cac0068a700c21747cfc4b6de7b9ddf8f39c48038458f3062428bb0",
+    "sourceDigest": "8e8ba4bb6c236247f16381e7b35657ee38373efe209d4cd0bf01d853f0eb7d07",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8245,7 +8251,7 @@
       },
       {
         "file": "test/workflow-work.test.ts",
-        "digest": "325adc28f64c483003da1893819dd462043f6b821cb7ad9b5243620fcf40786d"
+        "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
       }
     ],
     "checks": {

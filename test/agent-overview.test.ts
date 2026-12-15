@@ -54,6 +54,55 @@ test("부모 답변이 끝나도 확인한 하위 첫 턴 실패를 실시간과
   }
 });
 
+test("이전 턴의 도구·하위 작업 실패는 새 턴의 같은 도구 ID나 다른 대화에 섞이지 않는다", () => {
+  for (const historical of [false, true]) {
+    const spawn = item(2, { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child" }, "item/completed", "a", historical);
+    const ended = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } }, historical);
+    const outcome = event(4, "www/subagentTurnOutcome", { threadId: "t", turnId: "a", activityId: "spawn",
+      agentThreadId: "child", agentTurnId: "child-a", status: "failed" }, historical);
+    const tool = { id: "same-tool", type: "mcpToolCall", server: "fixture", tool: "read" };
+    const first = item(5, { ...tool, status: "failed" }, "item/completed", "a", historical);
+    const second = item(7, { ...tool, status: "completed" }, "item/completed", "b", historical);
+    const foreign = event(8, "item/completed", { threadId: "other", turnId: "b", item: { ...tool, status: "failed" } }, historical);
+    const result = projectAgentOverview([start(1, "a", historical), spawn, ended, outcome, first, start(6, "b", historical), second, foreign], "t");
+    expect(result.turnResultIssues.get("a")).toEqual({ subagentIssue: "하위 작업 실패 1개", mcpToolFailures: 1 });
+    expect(result.turnResultIssues.get("b")).toEqual({ subagentIssue: null, mcpToolFailures: 0 });
+  }
+});
+
+test("이전 턴의 미정산 하위 작업은 연결 종료 뒤 미확인으로 남는다", () => {
+  const running = item(2, { id: "start-child", type: "subAgentActivity", kind: "started", agentThreadId: "child" });
+  const terminal = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const dropped: AppEvent = { ...event(4, "transport/closed", {}), kind: "transport" };
+  const result = projectAgentOverview([start(), running, terminal, dropped, start(5, "b")], "t");
+  expect(result.turnResultIssues.get("a")?.subagentIssue).toBe("하위 작업 결과 미확인 1개");
+  expect(result.turnResultIssues.get("b")).toBeUndefined();
+});
+
+test("후속 턴의 wait로 확인한 실패는 하위 작업이 시작된 턴에도 정산한다", () => {
+  const terminal = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const initial = call(2, { agentsStates: { child: { status: "running" } } });
+  const wait = { id: "wait", type: "collabAgentToolCall", tool: "wait", senderThreadId: "t", receiverThreadIds: ["child"], agentsStates: {} };
+  const later = item(5, wait, "item/started", "b");
+  const finished = item(6, { ...wait, agentsStates: { child: { status: "errored" } } }, "item/completed", "b");
+  const result = projectAgentOverview([start(), initial, terminal, start(4, "b"), later, finished], "t");
+  expect(result.turnResultIssues.get("a")?.subagentIssue).toBe("하위 작업 실패 1개");
+  expect(result.turnResultIssues.get("b")?.subagentIssue).toBe("하위 작업 실패 1개");
+});
+
+test("후속 wait가 같은 하위 작업의 확정 실패를 확인하면 현재 턴에도 유지한다", () => {
+  const spawn = call(2, { agentsStates: { child: { status: "errored" } } });
+  const closed = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const wait = { id: "wait", type: "collabAgentToolCall", tool: "wait", senderThreadId: "t", receiverThreadIds: ["child"], agentsStates: {} };
+  const rows = [start(), spawn, closed, start(4, "b"), item(5, wait, "item/started", "b")];
+  const verified = item(6, { ...wait, agentsStates: { child: { status: "errored" } } }, "item/completed", "b");
+  const contradictory = item(6, { ...wait, agentsStates: { child: { status: "completed" } } }, "item/completed", "b");
+  expect(projectAgentOverview([...rows, verified], "t").turnResultIssues.get("b")?.subagentIssue).toBe("하위 작업 실패 1개");
+  const unchanged = projectAgentOverview([...rows, contradictory], "t").turnResultIssues;
+  expect(unchanged.get("a")?.subagentIssue).toBe("하위 작업 실패 1개");
+  expect(unchanged.get("b")?.subagentIssue).toBeUndefined();
+});
+
 test("하위 첫 턴의 늦은 실패가 같은 대상의 후속 호출을 정산하지 않는다", () => {
   const birth = item(2, { id: "spawn", type: "subAgentActivity", kind: "started", agentThreadId: "child", agentPath: "/root/worker" });
   const followup = call(3, { tool: "followupTask", agentsStates: { child: { status: "running" } } });
