@@ -6,7 +6,7 @@ import { comparisonApi } from "./bridge";
 
 function TranscriptRow({ block, decide, pending }: {
   block: Block;
-  decide(id: RpcId, decision: "accept" | "decline"): void;
+  decide(id: RpcId, decision: "accept" | "decline", approvalToken: string): void;
   pending: boolean;
 }) {
   switch (block.kind) {
@@ -20,11 +20,13 @@ function TranscriptRow({ block, decide, pending }: {
       return <details><summary>{block.command} · {block.exitCode ?? "종료 코드 미확인"}</summary><pre>{block.output}</pre></details>;
     case "files":
       return <article><strong>파일 변경</strong><ul>{block.changes.map(change => <li key={change.path}>{change.path}</li>)}</ul></article>;
-    case "approval":
-      return <article aria-label="승인 요청"><p>{block.summary}</p>{block.open && block.supported && <div>
-        <button type="button" disabled={pending} onClick={() => decide(block.requestId, "accept")}>허용</button>
-        <button type="button" disabled={pending} onClick={() => decide(block.requestId, "decline")}>거절</button>
+    case "approval": {
+      const token = block.approvalToken;
+      return <article aria-label="승인 요청"><p>{block.summary}</p>{block.open && token && <div>
+        <button type="button" disabled={pending} onClick={() => decide(block.requestId, "accept", token)}>허용</button>
+        <button type="button" disabled={pending} onClick={() => decide(block.requestId, "decline", token)}>거절</button>
       </div>}</article>;
+    }
   }
 }
 
@@ -110,7 +112,7 @@ function Comparison() {
       })}>작업 폴더 선택</button>
     </header>
     <section aria-label="대화 내용" tabIndex={0}>{projection.blocks.map(block => <TranscriptRow key={block.id} block={block} pending={pending}
-      decide={(id, decision) => void perform(() => comparisonApi.respond(id, decision))}/>)}</section>
+      decide={(id, decision, token) => void perform(() => comparisonApi.respond(id, decision, token))}/>)}</section>
     <footer>
       {error && <p role="alert">{error}</p>}
       <form onSubmit={event => { event.preventDefault(); send(); }}>

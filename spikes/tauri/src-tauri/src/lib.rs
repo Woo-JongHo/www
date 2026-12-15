@@ -27,6 +27,8 @@ pub struct AppEvent {
     request_id: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     supported: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    approval_token: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -232,7 +234,7 @@ struct Backend {
     thread_started: bool,
     seq: u64,
     events: Vec<AppEvent>,
-    approvals: HashSet<String>,
+    approvals: HashMap<String, String>,
     approval_attempts: HashSet<String>,
     native_entry: Instant,
 }
@@ -255,6 +257,18 @@ fn publish(
     request_id: Option<Value>,
     supported: Option<bool>,
 ) {
+    publish_with_token(backend, kind, method, params, request_id, supported, None);
+}
+
+fn publish_with_token(
+    backend: &mut Backend,
+    kind: &str,
+    method: String,
+    params: Value,
+    request_id: Option<Value>,
+    supported: Option<bool>,
+    approval_token: Option<String>,
+) {
     backend.seq += 1;
     let event = AppEvent {
         seq: backend.seq,
@@ -264,6 +278,7 @@ fn publish(
         params,
         request_id,
         supported,
+        approval_token,
     };
     backend.events.push(event.clone());
     if backend.events.len() > MAX_EVENTS {
@@ -273,11 +288,15 @@ fn publish(
 }
 
 fn connect(state: &BackendState) -> Result<Arc<RpcClient>, String> {
-    if let Some(rpc) = state.lock().unwrap().rpc.clone() {
-        if !rpc.is_closed() {
-            return Ok(rpc);
+    {
+        let mut backend = state.lock().unwrap();
+        if let Some(rpc) = backend.rpc.clone() {
+            if !rpc.is_closed() {
+                return Ok(rpc);
+            }
+            backend.rpc = None;
+            backend.approvals.clear();
         }
-        state.lock().unwrap().rpc = None;
     }
     let app = state.lock().unwrap().app.clone();
     let callback = Arc::new(move |message: Value| {
@@ -298,22 +317,26 @@ fn connect(state: &BackendState) -> Result<Arc<RpcClient>, String> {
             .cloned()
             .filter(|id| id.is_string() || id.is_number());
         if let Some(id) = request_id {
-            let mut supported = matches!(
+            let mut approval_token = None;
+            if matches!(
                 method.as_str(),
                 "item/commandExecution/requestApproval" | "item/fileChange/requestApproval"
-            );
-            if supported {
+            ) {
                 let key = id_key(&id).unwrap();
-                supported =
-                    !backend.approval_attempts.contains(&key) && backend.approvals.insert(key);
+                if !backend.approval_attempts.contains(&key) && !backend.approvals.contains_key(&key) {
+                    let token = format!("tauri-approval-{}", backend.seq + 1);
+                    backend.approvals.insert(key, token.clone());
+                    approval_token = Some(token);
+                }
             }
-            publish(
+            publish_with_token(
                 &mut backend,
                 "request",
                 method,
                 params,
                 Some(id),
-                Some(supported),
+                Some(approval_token.is_some()),
+                approval_token,
             );
         } else {
             publish(&mut backend, "notification", method, params, None, None);
@@ -485,7 +508,12 @@ fn interrupt(thread_id: String, turn_id: String, state: State<BackendState>) -> 
 }
 
 #[tauri::command]
-fn respond(request_id: Value, decision: String, state: State<BackendState>) -> Result<(), String> {
+fn respond(
+    request_id: Value,
+    decision: String,
+    approval_token: String,
+    state: State<BackendState>,
+) -> Result<(), String> {
     if !matches!(
         decision.as_str(),
         "accept" | "acceptForSession" | "decline" | "cancel"
@@ -493,42 +521,50 @@ fn respond(request_id: Value, decision: String, state: State<BackendState>) -> R
         return Err("Unsupported approval decision".into());
     }
     let key = id_key(&request_id)?;
-    {
+    let rpc = {
         let mut backend = state.lock().unwrap();
-        if !backend.approvals.remove(&key) || !backend.approval_attempts.insert(key) {
+        if backend.approvals.get(&key) != Some(&approval_token) {
             return Err("Unknown or unsupported approval request".into());
         }
-    }
-    publish(
+        backend.approvals.remove(&key);
+        backend.approval_attempts.insert(key);
+        backend.rpc.clone()
+    };
+    publish_with_token(
         &mut state.lock().unwrap(),
         "notification",
         "approval/responding".into(),
         json!({"decision":decision}),
         Some(request_id.clone()),
         None,
+        Some(approval_token.clone()),
     );
-    let result = connect(&state)
+    let result = rpc
+        .filter(|rpc| !rpc.is_closed())
+        .ok_or_else(|| "Approval connection closed; response was not sent".to_string())
         .and_then(|rpc| rpc.respond(request_id.clone(), json!({"decision":decision})));
     match result {
         Ok(()) => {
-            publish(
+            publish_with_token(
                 &mut state.lock().unwrap(),
                 "notification",
                 "approval/responded".into(),
                 json!({"decision":decision}),
                 Some(request_id),
                 None,
+                Some(approval_token),
             );
             Ok(())
         }
         Err(error) => {
-            publish(
+            publish_with_token(
                 &mut state.lock().unwrap(),
                 "notification",
                 "approval/uncertain".into(),
                 json!({"decision":decision,"message":error}),
                 Some(request_id),
                 None,
+                Some(approval_token),
             );
             Err(error)
         }
@@ -619,7 +655,7 @@ pub fn run() {
                 thread_started: false,
                 seq: 0,
                 events: vec![],
-                approvals: HashSet::new(),
+                approvals: HashMap::new(),
                 approval_attempts: HashSet::new(),
                 native_entry,
             }));
