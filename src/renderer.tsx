@@ -1824,9 +1824,9 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     ? `실제 검사 ${verificationCommands.length}개 · 성공 ${verificationCommands.filter((block) => block.status === "completed").length} · 실패 ${verificationCommands.filter((block) => block.status === "failed").length} · 미확인 ${verificationCommands.filter((block) => block.status === "unknown" || block.running).length}`
     : "검사로 식별할 실행 근거 없음 · 미검증");
 
-  const wwwProject = dashboard?.projects.find(entry => entry.project.kind === "www")?.project;
-  const wwwSelected = Boolean(wwwProject && wwwProject.path === workspace?.path);
-  const rpaProjects = projects.filter(item => item.path !== wwwProject?.path);
+  const wwwSelected = workspace?.isWww === true;
+  const wwwPath = wwwSelected ? workspace.path : dashboard?.projects.find(entry => entry.project.kind === "www")?.project.path;
+  const rpaProjects = projects.filter(item => item.workspaceKey !== workspace?.wwwWorkspaceKey && item.path !== wwwPath);
   const sessionSwitcher = sessionTabs && view !== "chat" && <details className="session-tabs-switcher">
     <summary>대화 탭</summary>
     <SessionTabs {...sessionTabs} orientation="vertical"/>
@@ -1857,7 +1857,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         })}
         {!projectLoading && rpaProjects.length === 0 && <li className="muted home-project-empty">등록된 RPA 프로젝트가 없습니다.</li>}
       </ul>
-      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={() => openDashboardProject("www")}>WWW</button>
+      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={wwwSelected && view !== "start" && view !== "home" ? closeProjectList : () => openDashboardProject("www")}>WWW</button>
       {projectError && <p role="alert">{projectError}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
     </aside>}

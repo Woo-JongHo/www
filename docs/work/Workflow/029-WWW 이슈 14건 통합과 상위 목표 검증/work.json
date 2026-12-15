@@ -20,7 +20,7 @@
     },
     {
       "id"         : "ISSUE-25",
-      "description": "실시간 모니터의 필수 12개 기준, 실제 한글 입력, Opus와 Hook 근거",
+      "description": "실시간 모니터의 필수 12개 기준, 실제 한글 입력, 사용자 지정 Codex Terra와 Hook 근거",
       "required"   : true,
       "result"     : "unverified",
       "evidence": []

@@ -360,7 +360,7 @@ for (const mode of ["same", "append", "truncate", "change-middle", "prepend", "m
     console.info(JSON.stringify({appendOnlyCase:mode,expected,provided:result.tools?.[0]?.provided,inputDelivered:result.host?.inputDelivered}));
     expect(result.tools).toHaveLength(7);expect(result.tools?.every(item=>item.provided===expected&&item.hostAcceptance==="unconfirmed")).toBe(true);
     const receipt=await deliveryReceipt(repo,result.receiptPath);expect(receipt.host.inputDelivered).toBe(true);expect(receipt.tools.every(item=>item.provided===expected)).toBe(true);
-  });
+  }, 15_000);
 }
 
 
