@@ -78,3 +78,9 @@ H01–H04는 요청 분류·실행·복구, H05–H07은 검사 비용과 판정
 | `dec5a7d6aa` | 모니터 근거와 Terra 완료 경로의 회귀를 고친다 |
 
 게시 직전 원격 `refs/heads/main`과 통합 커밋의 조상 관계를 확인한다. 게시 결과는 동일한 원격 ref를 조회해 확인한다.
+
+## macOS 패키지에서 Codex 설치 경로 검증
+
+권한이나 기존 설정을 바꾸지 않고, 배포용 애플리케이션의 별도 프로필에서 실제 Codex 0.177.4로 새 대화를 생성했다. `04f1a95`의 제품 바이트를 넣은 macOS ASAR에서는 시스템 디렉터리만 있는 PATH와 PATH 없음에서 `spawn codex ENOENT`, 공백이 있는 명시 경로의 Node 런처에서는 종료 코드 127을 관측했다.
+
+`0.1.109 · a25c2e5a · 97255f677eb8`의 ASAR는 위 세 환경에서 각각 app-server를 초기화하고, 한글과 공백이 있는 동일한 작업 폴더에 독립 대화 세 개를 생성했다. 같은 제품 소스의 테스트에서 기존 PATH 순서와 명시 실행 파일을 우선하고 필요한 macOS 설치 디렉터리를 보완함을 확인했다. Windows x64 전체 회귀와 패키징은 해당 병합 트리에서 통과했다. 이 검증에서 실제 모델 턴은 시작하지 않았다. [집중 테스트](https://github.com/Woo-JongHo/www/blob/a25c2e5aa7a7e4468d3e213183a289c6d8fe529c/test/native-session.test.ts#L148) · [병합 후 Windows CI](https://github.com/Woo-JongHo/www/actions/runs/49342232896) · [검증 코멘트](https://github.com/Woo-JongHo/www/issues/141#issuecomment-7716622642)
