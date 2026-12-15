@@ -35,6 +35,7 @@ function projectConnections(events: readonly AppEvent[]) {
   for (const event of events) {
     if (!("connectionGeneration" in event) || typeof event.connectionGeneration !== "number") continue;
     const generation = event.connectionGeneration;
+
     const group = groups.get(generation);
     if (group) group.push(event);
     else groups.set(generation, [event]);
@@ -56,10 +57,13 @@ function Comparison() {
   const [ready, setReady] = useState(false);
 
   const locked = useRef(false);
+
   const connectionVersion = useRef(0);
 
   const connections = useMemo(() => projectConnections(events), [events]);
+
   const active = connections.at(-1);
+
   const projection = active?.projection ?? project([]);
 
   const approvalPending = projection.blocks.some(block => block.kind === "approval" && block.open);
@@ -120,6 +124,7 @@ function Comparison() {
     if (!text || projection.working || approvalPending) return;
     void perform(async () => {
       const version = connectionVersion.current;
+
       const selected = thread ?? (await comparisonApi.startThread()).threadId;
       if (version !== connectionVersion.current) return;
       setThread(selected);
