@@ -724,7 +724,7 @@ test("검사기 구현 파일이 바뀌면 환경 지문에 들어가는 구현 
     await mkdir(harness, { recursive: true });
     await mkdir(path.join(workflow, "adapters"), { recursive: true });
     for (const file of ["cli.ts", "environment.ts", "evaluation.ts", "watchdog-process.ts", "native-process.ts", "review.ts", "review-process.ts", "review-provider.ts", "snapshot.ts", "state.ts", "verification.ts"]) await writeFile(path.join(harness, file), file);
-    for (const file of ["lock.ts", "evidence.ts", "review.ts", "review-app-server.ts", "route.ts", "schema.ts", "reports.ts", "adapters/gjc.ts", "adapters/codex.ts", "adapters/windows-command.ts"]) await writeFile(path.join(workflow, file), file);
+    for (const file of ["lock.ts", "evidence.ts", "github-completion.ts", "review.ts", "review-app-server.ts", "route.ts", "schema.ts", "reports.ts", "adapters/gjc.ts", "adapters/codex.ts", "adapters/windows-command.ts"]) await writeFile(path.join(workflow, file), file);
     const base = pathToFileURL(path.join(harness, "environment.ts")).href;
     const before = await evaluatorImplementationDigest(base);
     await writeFile(path.join(harness, "evaluation.ts"), "변경된 검사기");
