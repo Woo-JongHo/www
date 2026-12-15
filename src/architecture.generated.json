@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "039cabf1fa0c24e7ab5c873efab7d8be751b24d14c5913262f1832881cae31b5",
+  "digest"       : "ff75ca807421d206d078904c3ce628f7529a1f7e3454339cc573801f47aefebc",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -719,8 +719,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
-      "lines"      : 827,
-      "digest"     : "19cb65824bbf63f204062c89f714e26870f40baa10f9356ea23340f0c1dbbb53",
+      "lines"      : 834,
+      "digest"     : "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "fd3ac6a0f92c0e04d5016e584461f8224e5a91d75abbb53e4e4b08a9085592fb",
+    "digest": "726a174ad2f35cca5dcdd45ed2dec67c43db595011bc859585f8a63eb24b328c",
     "statecharts": {
       "models": [
         {

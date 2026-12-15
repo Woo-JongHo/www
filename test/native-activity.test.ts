@@ -845,8 +845,9 @@ describe("실시간 Native 활동 투영", () => {
       configured, started(2),
       hook(3, "started", 100, "running"), hook(4, "completed", 100, "failed", "첫 실패 원문"),
       hook(5, "completed", 100, "failed", "첫 실패 원문"),
-      hook(6, "started", 101, "running"), hook(7, "completed", 101, "completed"),
-      hook(8, "completed", 100, "failed", "늦은 재전송"),
+      hook(6, "completed", 100, "failed"), hook(7, "completed", 100, "completed"),
+      hook(8, "started", 101, "running"), hook(9, "completed", 101, "completed"),
+      hook(10, "completed", 100, "failed", "늦은 재전송"),
     ], "t");
     const hooks = result.turns[0]?.entries.filter(row => row.kind === "hook");
     expect(hooks?.map(row => [row.status, row.description])).toEqual([
