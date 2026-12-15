@@ -229,6 +229,21 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     if (startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
     result(message.id, { turn: { id: turnId } });
     if (!startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
+    if (prompt === "요약 검증 첫째" || prompt === "요약 검증 둘째") {
+      const failing = prompt === "요약 검증 첫째";
+      const tool = { id: "summary-shared-tool", type: "mcpToolCall", server: "fixture", tool: "read",
+        status: failing ? "failed" : "completed" };
+      const observed: Data[] = [tool];
+      if (failing) {
+        notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "첫째 계획", status: "completed" }] });
+        const child = { id: turnId + "-spawn", type: "collabAgentToolCall", tool: "spawnAgent", status: "completed", senderThreadId: threadId,
+          receiverThreadIds: ["summary-child"], agentsStates: { "summary-child": { status: "errored", message: "합성 하위 작업 실패" } } };
+        observed.push(child);
+      }
+      for (const item of observed) notify("item/completed", { threadId, turnId, item });
+      finish("completed", failing ? "첫째 결과 확인" : "둘째 결과 확인", observed);
+      continue;
+    }
     if (prompt === "테스트 사례 관측 확인") {
       const id = turnId + "-tests";
       const item = { id, type: "commandExecution", command: "/bin/zsh -lc 'node --test cases.test.mjs'", cwd };
