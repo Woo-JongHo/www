@@ -2691,6 +2691,33 @@ try {
   await session.wait("document.querySelector('[data-testid=\"prompt-input\"]').value===" + JSON.stringify(draft), "대화별 인용 초안 보존");
   await session.wait("document.querySelector('.transcript').scrollTop<2", "대화별 읽기 위치 보존");
   await session.wait("!document.querySelector('.new-content')", "저장 내용 복원에는 새 내용 표시 없음", 2500);
+  const readingParagraph = '.chat-markdown p[data-verify-reading-anchor]';
+  await session.evaluate(`(() => {
+    const transcript = document.querySelector('.transcript');
+    const paragraph = Array.from(transcript.querySelectorAll('.chat-markdown p')).find(p => p.textContent === '기록 문단 14');
+    paragraph.dataset.verifyReadingAnchor = 'true';
+    transcript.scrollTop += paragraph.getBoundingClientRect().top - transcript.getBoundingClientRect().top - 20;
+    transcript.dispatchEvent(new Event('scroll'));
+  })()`);
+  const paragraphHeld = `(() => {
+    const paragraph = document.querySelector('${readingParagraph}');
+    const transcript = document.querySelector('.transcript');
+    return paragraph && Math.abs(paragraph.getBoundingClientRect().top - transcript.getBoundingClientRect().top - 20) < 2;
+  })()`;
+  await session.wait(paragraphHeld, "과거 대화의 기준 문장을 화면에서 선택");
+  const positionBeforeGrowth = Number(await session.evaluate(`(() => {
+    const transcript = document.querySelector('.transcript');
+    const earlier = document.querySelector('${readingParagraph}').parentElement.querySelector('p');
+    const scrollTop = transcript.scrollTop;
+    earlier.style.paddingBottom = '160px';
+    return scrollTop;
+  })()`));
+  await session.wait(`${paragraphHeld} && document.querySelector('.transcript').scrollTop >= ${positionBeforeGrowth + 150}`, "읽는 문장 앞의 답변이 커져도 같은 문장 유지");
+  await session.input("앵커 갱신 뒤 후속 요청");
+  await session.click('[data-testid="send-button"]');
+  await session.wait("document.body.innerText.includes('같은 대화에서 이어졌습니다.') && !document.querySelector('[data-testid=new-conversation]').disabled", "과거 읽기 중 새 Native 응답 완료");
+  await session.wait(paragraphHeld, "새 사건 뒤에도 과거 문장의 화면 위치 유지");
+  await session.evaluate(`document.querySelector('${readingParagraph}').parentElement.querySelector('p').style.removeProperty('padding-bottom')`);
   await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.dataset.commandId.endsWith(':auto-transition-command') && card.classList.contains('item-failed') && card.dataset.expanded==='false' && card.querySelector('[data-testid=command-command-sample]'))", "재마운트 뒤 짧은 실패 미리보기 유지");
   await session.wait("Array.from(document.querySelectorAll('.command-card')).some((card)=>card.querySelector('.command-summary')?.textContent==='printf saved' && card.classList.contains('item-failed') && card.querySelector('[aria-expanded]')?.getAttribute('aria-expanded')==='false')", "재마운트 뒤 수동 접힘은 새 실패에도 유지");
   const currentSidebar = "document.querySelector('[data-testid=\"resource-sidebar\"] .na-monitor')";
