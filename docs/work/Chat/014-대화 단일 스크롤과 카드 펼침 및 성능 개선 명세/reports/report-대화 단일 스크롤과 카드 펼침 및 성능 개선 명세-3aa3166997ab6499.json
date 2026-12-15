@@ -969,6 +969,1097 @@
         "sourceDigest"  : "8a337f22f5a8940e0f3be8c96984d37851ef34c1abd39772f3c60e5fc7707279",
         "criteriaDigest": "de4e752ca41cfec76466ff6eeed5fe421d875d40e2c889157a72bcbd776868ff"
       }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-169f9628-aeed-48ca-8755-f8bd02bef1ff",
+      "workId"        : "work-2d8887e6-0a74-40e4-8dc7-f000f8b3b118",
+      "title"         : "대화 단일 스크롤과 카드 펼침 및 성능 개선 명세",
+      "summary"       : "대화의 단일 스크롤, 명령 카드 펼침, 색과 입력 성능, 한국어 입력과 Steer의 수용 기준을 검증했다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-15T02:13:53.431Z",
+      "event"         : "finish",
+      "workRecordHash": "a2954b6b2ae6527c32e8eae3e9d6cd34583acf4c220d3acf76f0c143fbe7602b",
+      "sourceDigest"  : "b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64",
+      "criteriaDigest": "e61c781388f62eba481f936c982b822de9f0c71f60f5a7f73caadc90ea3c2cac",
+      "semanticHash"  : "432a2f16c297f4951200b8c8ebce79e4ba9ea2ded9136e7017ae7ecd2b62543c",
+      "narrative": {
+        "summary": "대화의 단일 스크롤, 명령 카드 펼침, 색과 입력 성능, 한국어 입력과 Steer의 수용 기준을 검증했다.",
+        "before" : "긴 대화의 복원에서 화면에 없는 카드까지 미리보기를 계산했고 출력이 늘 때 늦은 스크롤 사건이 최신 따라가기를 끌 수 있었다. 테마 명세에는 이전 Mint 기본안과 현행 기본값이 함께 있었다.",
+        "after"  : "선택한 카드만 렌더링에 필요한 시각행을 계산한다. 과거 읽기와 최신 따라가기를 모두 보존하고, 기본 테마는 WWW Workbench다. 최종 Electron 회귀에서 늦은 스크롤 사건과 실패 뒤 보고서 화면의 복귀를 확인했다.",
+        "changes": [
+          "명령 카드의 지연 계산과 보관 원문 접근",
+          "최신 스크롤 위치와 실패 원문 복귀",
+          "새 프로필 기본값과 저장한 테마의 재시작 복원"
+        ],
+        "decisions": [
+          "사용자가 새 프로필의 기본값으로 기존 WWW Workbench를 선택했다. WWW Mint는 선택 프리셋이다.",
+          "물리 입력·시스템 클립보드·실제 Steer의 근거를 Electron의 합성 Native 회귀와 구분했다."
+        ],
+        "limitations": [
+          "실기 Windows 입력은 조합 처리 파일의 바이트가 같은 패키지에서 관측했다. 성능 비교는 같은 로컬 Electron과 합성 이력의 관측으로 제한한다."
+        ],
+        "next": [
+          "양 OS CI의 검증 트리와 실제 병합 트리를 대조한다.",
+          "병합 뒤 GitHub 이슈 상태를 다시 확인한다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "Chat 본문은 대화 전체만 세로 스크롤하며 명령·코드·diff 카드에 독립 세로 스크롤이 없고 입력창은 고정된다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-df413b4e-1474-4ee2-be6b-44a44ac615cd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-c2227933-0826-451c-963e-c6044a150b05",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4797843e-e1c7-4aca-a1b4-8ce4fc1ab9bd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c12fd93-ef71-4bcb-840f-c5948e221036",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-41d5117c-8473-4bcf-af0c-e662424f5ad8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba475b50-0dc4-457f-bab5-f5388ffa8705",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a8f62201-0ffa-466f-a644-542a3af29da8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "선택한 명령 출력은 ^T 표시 버튼과 Control+T로 같은 자리에서 펼침·접힘을 전환하며 다른 카드와 입력창의 상태를 바꾸지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-df413b4e-1474-4ee2-be6b-44a44ac615cd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-c2227933-0826-451c-963e-c6044a150b05",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4797843e-e1c7-4aca-a1b4-8ce4fc1ab9bd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c12fd93-ef71-4bcb-840f-c5948e221036",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-41d5117c-8473-4bcf-af0c-e662424f5ad8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba475b50-0dc4-457f-bab5-f5388ffa8705",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a8f62201-0ffa-466f-a644-542a3af29da8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "펼침은 보관된 원문 최대 32768 UTF-16 코드 단위 범위로 제한하고 생략·보관 초과를 명시하며 원문 복사와 JSON 보기의 의미를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-df413b4e-1474-4ee2-be6b-44a44ac615cd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-c2227933-0826-451c-963e-c6044a150b05",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4797843e-e1c7-4aca-a1b4-8ce4fc1ab9bd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c12fd93-ef71-4bcb-840f-c5948e221036",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-41d5117c-8473-4bcf-af0c-e662424f5ad8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba475b50-0dc4-457f-bab5-f5388ffa8705",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a8f62201-0ffa-466f-a644-542a3af29da8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-4",
+            "description": "출력 증가·펼침·접힘·대화 전환에서 최신 추적과 과거 읽기 위치 및 카드별 수동 선택을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-df413b4e-1474-4ee2-be6b-44a44ac615cd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-c2227933-0826-451c-963e-c6044a150b05",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4797843e-e1c7-4aca-a1b4-8ce4fc1ab9bd",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c12fd93-ef71-4bcb-840f-c5948e221036",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-41d5117c-8473-4bcf-af0c-e662424f5ad8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba475b50-0dc4-457f-bab5-f5388ffa8705",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a8f62201-0ffa-466f-a644-542a3af29da8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-5",
+            "description": "동일 환경·fixture의 변경 전후 입력·스크롤·스트리밍을 계측하고 불필요한 완료 카드 재렌더와 반복 계산을 줄이며 입력 지연과 긴 프레임의 개선 및 미해결을 보고한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-caf9ece6-842f-455e-8597-8d17c42c4349",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8ead5db-8705-47ba-9925-107ceb160938",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-b94a71a9-6dcf-43a9-9ec0-d47a44ecf366",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-66e9d92b-d1a1-4c68-aa5b-a91a36c3d003",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9e383029-da88-4172-904c-d703c1c3efd2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-6cca6de0-6a65-4c0c-8730-0df86cf5c1ae",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-7d689a30-486c-44e2-affb-feb108eded2b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-e47c24f3-e1e6-4ca9-b2d8-fd2d5375c390",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-41a387b8-4082-470f-8146-631d69d51da3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1680d69e-6405-4397-b38b-f397abfa0623",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-6",
+            "description": "실제 Electron에서 휠·키보드·긴 출력·실시간 출력·실패·대화 전환 시나리오와 관련 집중 테스트·소스 정책·타입 검사·빌드를 검증한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-fab221af-1b8a-4a5f-b744-5189528898e4",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-44b20091-414c-45fd-93d7-bb4865cca74e",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-e36c78e1-7ed5-4116-9935-e56b1890d325",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-7",
+            "description": "P0: 입력 중 한글 조합·Enter·커서 편집·붙여넣기·인용·초안 복원을 보존하고, 스트리밍 유무별 입력 표시 지연을 계측해 입력으로 인한 불필요한 대화 전체 처리를 제거한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-5d0c085c-6757-4e3e-ad71-a60cecff52a4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-052d1ecf-d997-4a13-aa54-3f531155317d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ef1bc346-4247-4859-b985-baf5dd75f81b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-49ed8709-97ba-44dd-93b7-a005bd620ab8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-37810975-b08c-4a0d-ae2d-99bc6ebfb975",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3553ba40-fe4a-49c6-91c9-4b3003747f45",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-6dec8347-c066-44f2-86d4-939d354b6850",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f38157e5-abc2-4904-9052-0bf38588590c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-85814428-2ae6-400a-ac06-6f328810dcba",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-8",
+            "description": "현재 대화의 Working 상태를 입력창 위 고정 줄에서 확인하고 전송·시작 대기·실행·승인·중단 확인·종료·실패·연결 미확인을 실제 상태에 맞게 구분한다. 과거 스크롤·모니터 접힘·대화 전환에서도 해당 상태가 정확히 보인다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-fab221af-1b8a-4a5f-b744-5189528898e4",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-44b20091-414c-45fd-93d7-bb4865cca74e",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-e36c78e1-7ed5-4116-9935-e56b1890d325",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-9",
+            "description": "설정이 없는 프로필은 WWW Workbench를 적용한다. WWW Mint는 기존 선택 프리셋으로 제공하며 선택한 테마는 다시 열 때 복원한다. 앱 공통 의미 토큰의 본문·보조·진행·정보·대기·오류·구문 역할과 실제 배경별 대비, 색 외 상태 문구·아이콘을 검증한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-fae8b168-f5fa-4dd9-b9f8-cfaaebb71dbe",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-594956b3-7e36-40a0-b9e4-aa3e75c0f1d7",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-599a7dd7-2c21-457f-874d-36018d5fe23b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-443a7403-7128-410a-998e-b7f6c9285b7b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-81834202-d9fa-4ce1-b270-60d2e3529c96",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-b0daeb17-6975-4672-92fd-522531af7d41",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-7cdb1182-e410-4b9e-ba8b-c077e3c67829",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ed9517-a7e0-4770-b21b-462adc5fd46d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-08c39f20-37bf-4c4e-9b9d-860533b45dcc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-81352f51-7a6e-4d65-b35f-7115ce93f3a2",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-10",
+            "description": "Working 상태 갱신과 테마 적용 후에도 Input P0 성능 기준 및 한글 조합·스크롤·포커스를 보존하며 과거 읽기·좁은 창·모션 축소·상태 전이 시나리오를 실제 Electron에서 검증한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-5d0c085c-6757-4e3e-ad71-a60cecff52a4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-052d1ecf-d997-4a13-aa54-3f531155317d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ef1bc346-4247-4859-b985-baf5dd75f81b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-49ed8709-97ba-44dd-93b7-a005bd620ab8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-37810975-b08c-4a0d-ae2d-99bc6ebfb975",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3553ba40-fe4a-49c6-91c9-4b3003747f45",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-6dec8347-c066-44f2-86d4-939d354b6850",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f38157e5-abc2-4904-9052-0bf38588590c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-85814428-2ae6-400a-ac06-6f328810dcba",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-11",
+            "description": "활성 턴이 확인된 작업 중 입력창의 Steer 동작으로 같은 턴에 추가 지시를 보내며 원래 실행 중단·새 턴 시작 없이 Working을 유지하고 대기 중 일반 전송과 구분한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-fab221af-1b8a-4a5f-b744-5189528898e4",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-44b20091-414c-45fd-93d7-bb4865cca74e",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-e36c78e1-7ed5-4116-9935-e56b1890d325",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-12",
+            "description": "Steer를 세션 API·preload IPC·main·Native turn/steer에 연결하고 session/selection/thread/expectedTurnId를 검사하며 응답 turnId를 확인한다. 추가 메시지 ID로 pending·접수·이력을 연결해 중복과 다른 세션 전달을 방지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-fab221af-1b8a-4a5f-b744-5189528898e4",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-44b20091-414c-45fd-93d7-bb4865cca74e",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-e36c78e1-7ed5-4116-9935-e56b1890d325",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-13",
+            "description": "Steer의 시작 대기·승인·중단·턴 종료 경합·불일치·미지원·전송 실패·접수 미확인을 구분하고 입력 원문과 새 초안을 보존한다. 자동 재전송·새 턴 전환을 하지 않고 중복 전송을 막는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-fab221af-1b8a-4a5f-b744-5189528898e4",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-44b20091-414c-45fd-93d7-bb4865cca74e",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-e36c78e1-7ed5-4116-9935-e56b1890d325",
+                "summary": "종료 코드 0, 기준 unverified"
+              },
+              {
+                "path": "verification.md#attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-14",
+            "description": "Steer의 같은 턴 전달·연속 입력·IME·원문 복원·다른 세션 격리를 집중 테스트와 실제 Electron에서 검증하며 실제 Native 후속 행동 반영과 API 접수 성공을 구분하고 Input P0 성능을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-bc51b41c-fe96-4bd3-b448-1fa5b70f7021",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-bd53744e-6193-4856-b4c4-cad18c05ab19",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-68076d43-739e-4fbb-8264-23d6419c4548",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-78956a0d-4dff-4e1b-bed2-5f4932925315",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-c4619593-64fa-4e86-8945-33a6a728ecb7",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-a7781731-a8f1-4398-8c0f-3e3a4346cdc2",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-38326df0-fd0e-4899-8073-362eba251be9",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f3c39daa-fc23-4f80-8e96-cabd3d2f7e89",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-eb703b5c-e184-45a1-b73e-9288f9d9e95e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-21000fe3-9d0b-437f-b9d3-c7cce9a5f45e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-38326df0-fd0e-4899-8073-362eba251be9",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--steer-tabs-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:02:40.009Z"
+          },
+          {
+            "id": "attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:03:14.785Z"
+          },
+          {
+            "id": "attempt-a8f62201-0ffa-466f-a644-542a3af29da8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:06:27.567Z"
+          },
+          {
+            "id": "attempt-e47c24f3-e1e6-4ca9-b2d8-fd2d5375c390",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--performance-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:06:36.066Z"
+          },
+          {
+            "id": "attempt-6dec8347-c066-44f2-86d4-939d354b6850",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--editing-layout-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:06:38.682Z"
+          },
+          {
+            "id": "attempt-19ed9517-a7e0-4770-b21b-462adc5fd46d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--theme-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:06:44.267Z"
+          },
+          {
+            "id": "attempt-f3c39daa-fc23-4f80-8e96-cabd3d2f7e89",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--steer-tabs-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:06:49.472Z"
+          },
+          {
+            "id": "attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:07:24.523Z"
+          },
+          {
+            "id": "attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": false,
+            "completedAt" : "2026-12-15T02:10:59.752Z"
+          },
+          {
+            "id": "attempt-41a387b8-4082-470f-8146-631d69d51da3",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--performance-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:11:07.987Z"
+          },
+          {
+            "id": "attempt-f38157e5-abc2-4904-9052-0bf38588590c",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--editing-layout-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:11:10.614Z"
+          },
+          {
+            "id": "attempt-08c39f20-37bf-4c4e-9b9d-860533b45dcc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--theme-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:11:15.750Z"
+          },
+          {
+            "id": "attempt-eb703b5c-e184-45a1-b73e-9288f9d9e95e",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--steer-tabs-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:11:21.059Z"
+          },
+          {
+            "id": "attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:11:53.282Z"
+          },
+          {
+            "id": "attempt-e36c78e1-7ed5-4116-9935-e56b1890d325",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": false,
+            "completedAt" : "2026-12-15T02:11:56.252Z"
+          },
+          {
+            "id": "attempt-1680d69e-6405-4397-b38b-f397abfa0623",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--performance-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:12:01.452Z"
+          },
+          {
+            "id": "attempt-85814428-2ae6-400a-ac06-6f328810dcba",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--editing-layout-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:12:04.026Z"
+          },
+          {
+            "id": "attempt-81352f51-7a6e-4d65-b35f-7115ce93f3a2",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--theme-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:12:08.737Z"
+          },
+          {
+            "id": "attempt-21000fe3-9d0b-437f-b9d3-c7cce9a5f45e",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--steer-tabs-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:12:14.000Z"
+          },
+          {
+            "id": "attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.23.1"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-15T02:12:49.067Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-81ad2ae9-d6bb-4132-92fc-8315134796b7",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-81ad2ae9-d6bb-4132-92fc-8315134796b7/terra.json",
+            "findings": [
+              "제공된 일곱 입력 파일과 검증 기록의 일부를 읽기 전용으로 검토했으며, 수정이 필요한 구체적 결함을 발견하지 못했습니다. 테스트는 실행하지 않았습니다."
+            ]
+          }
+        ],
+        "omitted": {
+          "criteria"     : 0,
+          "evidence"     : 27,
+          "verifications": 52,
+          "reviews"      : 0,
+          "arguments"    : 100,
+          "findings"     : 0,
+          "unresolved"   : 2
+        }
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/014-대화 단일 스크롤과 카드 펼침 및 성능 개선 명세/work.json",
+        "workRecordHash": "a2954b6b2ae6527c32e8eae3e9d6cd34583acf4c220d3acf76f0c143fbe7602b",
+        "sourceDigest"  : "b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64",
+        "criteriaDigest": "e61c781388f62eba481f936c982b822de9f0c71f60f5a7f73caadc90ea3c2cac"
+      }
     }
   ]
 }
