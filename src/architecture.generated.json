@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "f0085452e3d9ad6e15f00b13f1d46e490f7c0dbb4d3022b7e44b466ec1f402ce",
+  "digest"       : "cd9d58719d4b7aaa8f0c80ce3af1b9d64e69972ea977d4646acd6d467cc5ad62",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -576,8 +576,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 211,
-      "digest"     : "a9ddde1d115fa3041f7d795e9600e6f6ba0491140fe8d5ea4de65cb9b162491b",
+      "lines"      : 212,
+      "digest"     : "cc481c577566e183b6494468d4368080db72b19fbf9a88108bb996f726418c8c",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -697,8 +697,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 387,
-      "digest"     : "07ff96e357e61de0ef72d4e360ce0880873efd257fbf5db1eba7fd2efc337f5d",
+      "lines"      : 391,
+      "digest"     : "97370396053f488ae8f753a7027361c7dbcf00df9517c105dae691124cda65dc",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -7579,7 +7579,7 @@
         "line": 2
       }
     ],
-    "digest": "bfdfd704ffc3f0fe54859f468a0e2c62d9a581b90263f2ce61692877ac6c5d16",
+    "digest": "5eb7e2005494ec017871ab2bcbf7b07bcc4c2050c0f1df29776e039b14b006ea",
     "statecharts": {
       "models": [
         {
