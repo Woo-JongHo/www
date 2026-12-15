@@ -663,6 +663,27 @@ describe("기본 오른쪽 바", () => {
     }
     expect(markup([])).toContain("요청 대기 중");
   });
+  test("모든 계획 항목을 마치면 설명과 완료 항목을 표시하고 현재 항목은 지정하지 않는다", () => {
+    const events = [
+      start(),
+      plan(2, [
+        { step: "계획 확인", status: "completed" },
+        { step: "완료 상태 확인", status: "completed" },
+      ], "계획 갱신을 마쳤습니다."),
+      event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } }),
+    ];
+    const projection = projectAgentOverview(events, "t", "/repo");
+    expect(projection.progress?.source).toBe("plan-explanation");
+    expect(projection.progress?.planIndex).toBeNull();
+    expect(projection.activePlanIndex).toBeNull();
+    const html = markup(events);
+    expect(html).toMatch(/<h4>계획 설명<[/]h4>.*계획 갱신을 마쳤습니다[.]/);
+    expect({
+      completedSteps: html.match(/data-plan-status="completed"/g)?.length,
+      activeStep: html.includes('aria-current="step"'),
+    }).toEqual({ completedSteps: 2, activeStep: false });
+  });
+
   test("활성 항목의 공개 산문과 같은 Subagent 완료 표시를 유지하고 전송 중 이전 개요를 비운다", () => {
     const events = [start(), plan(2, [{ step: "로그인 로직 개발", status: "inProgress" }]), item(3, { id: "msg", type: "agentMessage", phase: "commentary", text: "사용자 입력 검증을 확인하고 있습니다." }), call(4, { agentsStates: { child: { status: "completed" } } }, "item/completed")];
     const html = markup(events);
