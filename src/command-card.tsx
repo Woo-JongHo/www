@@ -117,7 +117,7 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
     {output && <div className="command-preview-label">출력</div>}
     {output && note}
     <div className="command-preview-window">
-      <pre ref={content} aria-hidden={current ? true : undefined}>{text}</pre>
+      <pre ref={content} aria-hidden={typeof current?.text === "string" ? true : undefined}>{text}</pre>
       {typeof current?.text === "string" && <span className="sr-only">{current.text}</span>}
     </div>
     {!output && note}

@@ -2119,6 +2119,11 @@ try {
     if (durationMs > restore.deadlineMs) throw Error(`긴 기록 복원 제한 시간 초과: ${durationMs}ms`);
     const offscreenRanges = await session.evaluate("window.finishPreviewProbe()");
     if (offscreenRanges !== 0) throw Error(`복원 중 화면 밖의 명령 미리보기 문자 경계를 ${offscreenRanges}회 측정했습니다.`);
+    const inaccessible = await session.evaluate(`Array.from(document.querySelectorAll('.command-preview-window')).some(viewport => {
+      const pre = viewport.querySelector('pre');
+      return pre?.textContent && pre.getAttribute('aria-hidden') === 'true' && !viewport.querySelector('.sr-only')?.textContent;
+    })`);
+    if (inaccessible) throw Error("스크린리더가 읽을 수 없는 명령 미리보기가 있습니다.");
     metrics.push({label:'restore-long',durationMs,deadlineMs:restore.deadlineMs,offscreenRanges});
     if (await session.evaluate("document.querySelectorAll('.panel[hidden] .pbody .entry').length") !== 0) {
       throw Error("숨긴 상세 모니터가 저장 이력의 이벤트 행을 렌더링했습니다.");
