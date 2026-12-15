@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "994d8df2235487fa8849c8d52a5c1ba5df38d83b7a4276e8e112c5f70b8d2f3f",
+  "digest"       : "beef7fd7458e7e3db6ce664d7e41a1a955b9170edd34f86abeca21e8025b1d50",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -213,8 +213,19 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 933,
-      "digest"     : "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425",
+      "lines"      : 947,
+      "digest"     : "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0",
+      "structureId": "arch.development.evidence.verification"
+    },
+    {
+      "id"         : "scripts/workflow/github-completion.ts",
+      "file"       : "scripts/workflow/github-completion.ts",
+      "title"      : "github-completion",
+      "layer"      : "workflow",
+      "role"       : "개발 절차 모듈 · github-completion",
+      "line"       : 1,
+      "lines"      : 117,
+      "digest"     : "44bea21deb0f5feef0588e88dffa9354188b73c5d91fed3e522c98b4935b851a",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -224,8 +235,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · issue-loop",
       "line"       : 1,
-      "lines"      : 334,
-      "digest"     : "349429db114c93e05ae777237b580216198427e6be0c5d542ca51d7413f75a2a",
+      "lines"      : 337,
+      "digest"     : "6cbd0dc00a52fd35e4c7422847d3bbea881ba66625d99f7b069db914873f5005",
       "structureId": "arch.development.authoring"
     },
     {
@@ -378,8 +389,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · schema",
       "line"       : 1,
-      "lines"      : 289,
-      "digest"     : "18de2c5330754192b2502d11e655f53f9c2a8e535d491c5601f439497a04826c",
+      "lines"      : 299,
+      "digest"     : "0b5b8fc233680b013e22bccca85738cc9bfe003321cfa9d69b5ffe1db978d0d9",
       "structureId": "arch.development.records.validation"
     },
     {
@@ -411,8 +422,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · types",
       "line"       : 1,
-      "lines"      : 254,
-      "digest"     : "459ee3dead1afec0afd44c2fe5477bc9db45c9825e44a8e64be4581c3b954ae9",
+      "lines"      : 258,
+      "digest"     : "029a75a0d502a25140b498143ae48efeb36752a5115c79c43b2c9ebc634e017b",
       "structureId": "arch.development.records.protocol"
     },
     {
@@ -433,8 +444,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 892,
-      "digest"     : "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b",
+      "lines"      : 906,
+      "digest"     : "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13",
       "structureId": "arch.development.records.state"
     },
     {
@@ -1441,6 +1452,17 @@
       "statement": "import { observeTimedChild, timedPhase, timingEvent } from \"./timing.ts\";"
     },
     {
+      "id"       : "scripts/workflow/evidence.ts:381",
+      "from"     : "scripts/workflow/evidence.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { parseGitHubCompletion } from \"./github-completion.ts\";"
+    },
+    {
       "id"       : "scripts/workflow/issue-loop.ts:220",
       "from"     : "scripts/workflow/issue-loop.ts",
       "to"       : "scripts/workflow/adapters/codex.ts",
@@ -2158,12 +2180,23 @@
     {
       "id"       : "scripts/workflow/schema.ts:312",
       "from"     : "scripts/workflow/schema.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import { parseGitHubCompletion } from \"./github-completion.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/schema.ts:376",
+      "from"     : "scripts/workflow/schema.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./types.ts",
-      "line"     : 9,
-      "endLine"  : 9,
+      "line"     : 10,
+      "endLine"  : 10,
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
@@ -2220,6 +2253,17 @@
       "line"     : 9,
       "endLine"  : 9,
       "statement": "import type { DecompositionPlan } from './decomposition.ts';"
+    },
+    {
+      "id"       : "scripts/workflow/types.ts:467",
+      "from"     : "scripts/workflow/types.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import type { GitHubCompletion } from './github-completion.ts';"
     },
     {
       "id"       : "scripts/workflow/work-json.ts:118",
@@ -2411,67 +2455,78 @@
     {
       "id"       : "scripts/workflow/work.ts:1657",
       "from"     : "scripts/workflow/work.ts",
+      "to"       : "scripts/workflow/github-completion.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./github-completion.ts",
+      "line"     : 24,
+      "endLine"  : 24,
+      "statement": "import { assessGitHubCompletion, parseGitHubCompletion } from \"./github-completion.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/work.ts:1745",
+      "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./types.ts",
-      "line"     : 24,
-      "endLine"  : 24,
+      "line"     : 25,
+      "endLine"  : 25,
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1733",
+      "id"       : "scripts/workflow/work.ts:1821",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./types.ts",
-      "line"     : 25,
-      "endLine"  : 25,
+      "line"     : 26,
+      "endLine"  : 26,
       "statement": "import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1991",
+      "id"       : "scripts/workflow/work.ts:2079",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./evidence.ts",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 27,
+      "endLine"  : 27,
       "statement": "import type { VerificationAttempt, VerificationSession } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2070",
+      "id"       : "scripts/workflow/work.ts:2158",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./documentation.ts",
-      "line"     : 27,
-      "endLine"  : 27,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import type { DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2133",
+      "id"       : "scripts/workflow/work.ts:2221",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./types.ts",
-      "line"     : 28,
-      "endLine"  : 28,
+      "line"     : 29,
+      "endLine"  : 29,
       "statement": "export type { WorkRecord, WorkLocation, WorkAssessment, WorkOptions, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2240",
+      "id"       : "scripts/workflow/work.ts:2328",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./lock.ts",
-      "line"     : 29,
-      "endLine"  : 29,
+      "line"     : 30,
+      "endLine"  : 30,
       "statement": "export type { WorkExecutionHost } from \"./lock.ts\";"
     },
     {
@@ -4328,38 +4383,44 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 7,
+      "line"     : 8,
       "specifier": "node:crypto",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 8,
+      "line"     : 9,
       "specifier": "node:child_process",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 9,
+      "line"     : 10,
       "specifier": "node:fs",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 10,
+      "line"     : 11,
       "specifier": "node:path",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 11,
+      "line"     : 12,
       "specifier": "node:util",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 773,
+      "line"     : 787,
       "specifier": "node:os",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/github-completion.ts",
+      "line"     : 5,
+      "specifier": "node:child_process",
       "reason"   : "external"
     },
     {
@@ -4622,13 +4683,13 @@
     },
     {
       "file"     : "scripts/workflow/schema.ts",
-      "line"     : 10,
+      "line"     : 11,
       "specifier": "node:fs",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/schema.ts",
-      "line"     : 11,
+      "line"     : 12,
       "specifier": "node:path",
       "reason"   : "external"
     },
@@ -5524,6 +5585,7 @@
         "description": "작업 레코드의 버전·필드·수용 기준·요구 참조·증거 연결 형식을 검사한다.",
         "allowedDependencies": [
           "arch.development.artifacts",
+          "arch.development.evidence.verification",
           "arch.development.records.protocol",
           "arch.development.execution"
         ]
@@ -6525,6 +6587,14 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
+        "nodeId": "arch.development.evidence.verification",
+        "requirementIds": [
+          "RESP-DEVELOPMENT-EVIDENCE-VERIFICATION"
+        ],
+        "line": 2
+      },
+      {
+        "file": "scripts/workflow/github-completion.ts",
         "nodeId": "arch.development.evidence.verification",
         "requirementIds": [
           "RESP-DEVELOPMENT-EVIDENCE-VERIFICATION"
@@ -7579,7 +7649,7 @@
         "line": 2
       }
     ],
-    "digest": "e165af65399517453fff9bde6f601bee48339a49d9238cc02da8d1e17fdb95b0",
+    "digest": "15bea01361acbc5f572960b4db8c420a0c4b4d565933bf9278be8b9e5e3a0c70",
     "statecharts": {
       "models": [
         {
@@ -7829,7 +7899,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
+      "sourceDigest": "6d0a34959cac0068a700c21747cfc4b6de7b9ddf8f39c48038458f3062428bb0",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -7841,7 +7911,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
+          "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -7857,11 +7927,11 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
+          "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "6fda4a4fae43431f7b01045c66af2d7235e9e7e1dd1d6d5a859f976021ace04a"
+          "digest": "5a6a77c2ee8bc5f42df0e7ec8ae53750e4ef7e6faa8c0b71de699746416ea045"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -8131,7 +8201,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "13a458a86e9af3d6f8ef48843cbe5ca34e053777006b91d9ddc147e74fe2a43a",
+    "sourceDigest": "6d0a34959cac0068a700c21747cfc4b6de7b9ddf8f39c48038458f3062428bb0",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8143,7 +8213,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "3eb594c9d4d8928310db4bd5dbc38c4f5fd3461961c80e385a1b8a918bcfb425"
+        "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0"
       },
       {
         "file": "scripts/workflow/review.ts",
@@ -8159,11 +8229,11 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "2e9a16ec501ef55dce5775a2024f86862b3587ae92930d3d69a508dbfeb2a75b"
+        "digest": "e5232b6f792d1aaa0bca879f7fe5264b99d90dd0cd245a6ff10146b90644df13"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "6fda4a4fae43431f7b01045c66af2d7235e9e7e1dd1d6d5a859f976021ace04a"
+        "digest": "5a6a77c2ee8bc5f42df0e7ec8ae53750e4ef7e6faa8c0b71de699746416ea045"
       },
       {
         "file": "test/workflow-development.test.ts",

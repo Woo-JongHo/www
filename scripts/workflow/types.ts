@@ -7,6 +7,7 @@ import type { DocumentationAssessment, DocumentationReview } from './documentati
 import type { RepositoryCheckStatus } from './consistency.ts';
 import type { ArtifactReview } from './artifacts.ts';
 import type { DecompositionPlan } from './decomposition.ts';
+import type { GitHubCompletion } from './github-completion.ts';
 
 export interface Approval {
   implementation   : boolean  ;
@@ -99,6 +100,7 @@ export interface ContinueWorkOptions extends WorkOptions {
 }
 
 export interface WorkWorkflow {
+  githubCompletion?       : GitHubCompletion         ;
   continuations?          : WorkContinuation[]      ;
   verifierAuthorizations? : VerifierAuthorization[] ;
   decomposition?          : DecompositionPlan       ;
@@ -176,6 +178,7 @@ export interface LegacyWorkAssessment extends WorkLocation {
 }
 
 export interface CurrentWorkAssessment extends CurrentWorkLocation {
+  githubReasons?        : string[]                               ;
   legacy?               : false                                  ;
   complete              : boolean                                ;
   reasons               : string[]                               ;
@@ -197,6 +200,7 @@ export interface WorkOptions {
 }
 
 export interface WorkDecision {
+  githubCompletion?: GitHubCompletion;
   intent?      : string                                                                                ;
   area?        : string                                                                                ;
   title?       : string                                                                                ;

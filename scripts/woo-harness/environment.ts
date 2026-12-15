@@ -33,7 +33,7 @@ export async function runtimeBinaryDigest(executable: string = process.execPath)
 /** 실제 결과 수집·판정·격리·잠금을 구성하는 구현의 바이트를 고정한다. */
 export async function evaluatorImplementationDigest(base: string = import.meta.url): Promise<string> {
   const paths = ["./cli.ts", "./environment.ts", "./evaluation.ts", "./watchdog-process.ts", "./native-process.ts", "./review.ts", "./review-process.ts", "./review-provider.ts", "./snapshot.ts", "./state.ts", "./verification.ts",
-    "../workflow/lock.ts", "../workflow/evidence.ts", "../workflow/review.ts", "../workflow/review-app-server.ts", "../workflow/route.ts", "../workflow/schema.ts", "../workflow/reports.ts",
+    "../workflow/lock.ts", "../workflow/evidence.ts", "../workflow/github-completion.ts", "../workflow/review.ts", "../workflow/review-app-server.ts", "../workflow/route.ts", "../workflow/schema.ts", "../workflow/reports.ts",
     "../workflow/adapters/gjc.ts", "../workflow/adapters/codex.ts", "../workflow/adapters/windows-command.ts"];
   const contents = await Promise.all(paths.map(async relative => {
     const bytes = await fs.readFile(fileURLToPath(new URL(relative, base)));
