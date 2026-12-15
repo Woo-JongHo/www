@@ -1857,7 +1857,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         })}
         {!projectLoading && rpaProjects.length === 0 && <li className="muted home-project-empty">등록된 RPA 프로젝트가 없습니다.</li>}
       </ul>
-      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={wwwSelected && view !== "home" ? closeProjectList : () => openDashboardProject("www")}>WWW</button>
+      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={wwwSelected && view !== "start" && view !== "home" ? closeProjectList : () => openDashboardProject("www")}>WWW</button>
       {projectError && <p role="alert">{projectError}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
     </aside>}

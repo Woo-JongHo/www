@@ -106,6 +106,12 @@ try {
   };
   await command("Emulation.setFocusEmulationEnabled", { enabled: true });
   await wait("Boolean(document.querySelector('.home-www:not(:disabled)'))", "등록 프로젝트와 WWW 초기 선택 준비");
+  if (mode === "empty") {
+    await click('.home-www');
+    await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.dashboard-captured')`, "시작 화면에서 현재 WWW를 처음 선택하면 대상 대시보드 진입");
+    await noNative("처음 선택한 WWW 보드 조회");
+    await click('[data-testid="view-page-nav"]');
+  }
   const globalNav = '[data-testid="global-dashboard-nav"]';
   await wait("Boolean(document.querySelector(" + JSON.stringify(globalNav) + "))", "전체 대시보드 버튼 표시");
   await evalPage("document.querySelector(" + JSON.stringify(globalNav) + ").click()");
