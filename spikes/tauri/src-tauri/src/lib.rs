@@ -19,6 +19,7 @@ const MAX_EVENTS: usize = 2000;
 #[serde(rename_all = "camelCase")]
 pub struct AppEvent {
     seq: u64,
+    connection_generation: u64,
     at: String,
     kind: String,
     method: String,
@@ -277,6 +278,7 @@ fn publish_with_token(
     backend.seq += 1;
     let event = AppEvent {
         seq: backend.seq,
+        connection_generation: backend.connection_generation,
         at: now_iso8601(),
         kind: kind.into(),
         method,

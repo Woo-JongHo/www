@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { project, type Block } from "../../../src/projection";
 import { mergeRetainedEvents, type AppEvent, type RpcId } from "../../../src/shared";
@@ -30,6 +30,21 @@ function TranscriptRow({ block, decide, pending }: {
   }
 }
 
+function projectConnections(events: readonly AppEvent[]) {
+  const groups = new Map<number, AppEvent[]>();
+  for (const event of events) {
+    if (!("connectionGeneration" in event) || typeof event.connectionGeneration !== "number") continue;
+    const generation = event.connectionGeneration;
+    const group = groups.get(generation);
+    if (group) group.push(event);
+    else groups.set(generation, [event]);
+  }
+  return [...groups].sort(([a], [b]) => a - b).map(([generation, group]) => ({
+    generation,
+    projection: project(group.sort((a, b) => a.seq - b.seq)),
+  }));
+}
+
 function Comparison() {
   const [events, setEvents] = useState<readonly AppEvent[]>([]);
   const [workspace, setWorkspace] = useState("");
@@ -43,7 +58,9 @@ function Comparison() {
   const locked = useRef(false);
   const connectionVersion = useRef(0);
 
-  const projection = useMemo(() => project([...events].sort((a, b) => a.seq - b.seq)), [events]);
+  const connections = useMemo(() => projectConnections(events), [events]);
+  const active = connections.at(-1);
+  const projection = active?.projection ?? project([]);
 
   const approvalPending = projection.blocks.some(block => block.kind === "approval" && block.open);
 
@@ -118,8 +135,12 @@ function Comparison() {
         if (selected) setWorkspace(selected.path);
       })}>작업 폴더 선택</button>
     </header>
-    <section aria-label="대화 내용" tabIndex={0}>{projection.blocks.map(block => <TranscriptRow key={block.id} block={block} pending={pending}
-      decide={(id, decision, token) => void perform(() => comparisonApi.respond(id, decision, token))}/>)}</section>
+    <section aria-label="대화 내용" tabIndex={0}>{connections.map(connection =>
+      <Fragment key={connection.generation}>{connection.projection.blocks.map(block =>
+        <TranscriptRow key={block.id} block={block} pending={pending || connection !== active}
+          decide={(id, decision, token) => void perform(() => comparisonApi.respond(id, decision, token))}/>
+      )}</Fragment>
+    )}</section>
     <footer>
       {error && <p role="alert">{error}</p>}
       <form onSubmit={event => { event.preventDefault(); send(); }}>
