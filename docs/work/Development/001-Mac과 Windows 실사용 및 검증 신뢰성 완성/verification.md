@@ -541,3 +541,11 @@ Mac 실제 Native 전체 시나리오는 동결된 현재 코드로 다시 실�
 별도 Windows 호스트에서 기본 Git 설정으로 복제한 작업 트리는 원본 LF가 CRLF로 바뀌면서 일부 검사를 통과하지 못했다. Windows 설치 안내에 CI와 같이 첫 체크아웃 전에 저장소 로컬 `core.autocrlf=false`를 적용하는 복제 방법을 추가했다. 이 방법으로 Windows에 다시 복제해 동결 파일 두 개와 CI의 작업 트리 바이트가 Git blob과 일치하고 상대 발견 링크 준비가 통과함을 확인했다. 로그인 세션의 두벌식 실기는 여전히 미실행이다.
 
 #116의 첫 Windows CI에서 검토 fixture의 정리는 통과했고, 실제 실행·argv·해시를 검사하는 다른 fixture가 복제한 `codex.exe`의 정리도 동일한 `EBUSY`로 실패했다. 이 경로에도 같은 유한 재시도를 적용했다. Windows와 macOS의 공급자 호출 검사는 각각 9개 통과했고, Windows에서는 실제 실행과 argv·바이트 지문 단언 및 정리를 모두 완료했다. [첫 Windows CI](https://github.com/Woo-JongHo/www/actions/runs/46574364452/job/142393127984)
+
+## 2026-12-15 검토 모델 결정
+
+사용자 결정으로 `AC-7`의 독립 검토 모델을 Codex Terra로 변경했다. 기존 검사 기준과 이전 시도의 기준 스냅샷은 보존한다. `4e079fe`와 같은 검증 트리의 실제 macOS Electron에서 Native가 `gpt-6.1-terra`를 보고했고, 읽기 전용 파일 확인 명령 한 건, 종료 코드 0, 합성 파일·출력·최종 답변의 일치를 관측했다. 독립 검토의 현재 적용성과 전체 수용은 별도 확인한다.
+
+[이슈 #28](https://github.com/Woo-JongHo/www/issues/28) · [macOS·Windows 검증 트리](https://github.com/Woo-JongHo/www/actions/runs/49424892147/attempts/2)
+
+로그인된 실제 Windows x64의 WWW에서 모델 선택기로 Terra를 선택했다. 같은 Native 대화·턴의 실행 기록에서 `gpt-6.1-terra`를 확인했다. 기본 PowerShell 호출 한 건으로 한글·공백 파일 원문을 읽고 종료 코드 0, 명령 출력, 최종 답변과 화면의 일치를 대조했다. 현재 모델 누락·불일치와 다른 지문의 영수증 거부는 집중 검사 두 건으로 확인했다. 과거 Opus 영수증은 이전 시도에 보존하고 현행 AC-7의 검증 결과로 이용하지 않는다. [Windows 실기 확인](https://github.com/Woo-JongHo/www/issues/28#issuecomment-7719075697)

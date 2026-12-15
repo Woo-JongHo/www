@@ -867,7 +867,7 @@
     },
     {
       "id"         : "AC-10",
-      "description": "현재 소스에서 합성 사건·실제 Native·Electron GUI 및 대상 플랫폼 결과를 구분하고 필수 기준의 실제 증거와 읽기 전용 Opus 독립 검토로 구현 수용을 판단한다.",
+      "description": "현재 소스에서 합성 사건·실제 Native·Electron GUI 및 대상 플랫폼 결과를 구분하고 필수 기준의 실제 증거와 읽기 전용 Codex Terra 독립 검토로 구현 수용을 판단한다.",
       "required"   : true,
       "result"     : "blocked",
       "evidence": []
@@ -1128,7 +1128,7 @@
       "docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/design.md",
       "docs/work/Chat/007-실시간 세션 모니터와 채팅 가독성/comparison.md"
     ],
-    "nextAction": "verify",
+    "nextAction": "review",
     "verifications": [
       {
         "id"         : "attempt-a97d00ac-41a7-4fff-9408-f33129e5b914",

@@ -249,10 +249,14 @@ const record = work.record                                                      
 assert(record.schemaVersion === 2, "현재 역할 작업 기록이 필요합니다.");
 const policy = await loadReviewPolicy({ root: process.cwd() });
 if (process.argv[2] === "--review") {
-  const source = await captureSource({ repo: process.cwd(), inputs: record.workflow.inputs })                                                                                                                         ;
-  const state  = validateReview({ repo: process.cwd(), policy: policy.policy, review: record.workflow.reviews.at(-1), sourceDigest: source.digest, criteriaDigest: criteriaDigest(record), policyHash: policy.hash }) ;
+  const source = await captureSource({ repo: process.cwd(), inputs: record.workflow.inputs });
+  const review = record.workflow.reviews.at(-1);
+  const state = validateReview({ repo: process.cwd(), policy: policy.policy, review, sourceDigest: source.digest,
+    criteriaDigest: criteriaDigest(record), policyHash: policy.hash, work: record });
   assert.equal(state.usable, true, state.reasons.join("; "));
-  console.log("AC-7의 현재 소스·기준·정책과 실제 Opus 검토 영수증 대조 통과");
+  assert(review && "observedModel" in review && review.observedModel === "gpt-6.1-terra",
+    "AC-7의 실제 Codex Terra 검토를 확인해야 합니다.");
+  console.log("AC-7의 현재 소스·기준·정책과 실제 Codex Terra 검토 영수증 대조 통과");
   process.exit(0);
 }
 const fileDefinitions = (snapshot: SnapshotProof) => snapshot.files.filter((file) => file.type === "file" && file.path !== "test/skill-library.test.mjs")

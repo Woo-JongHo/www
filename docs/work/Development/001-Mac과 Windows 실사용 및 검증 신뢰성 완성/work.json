@@ -289,9 +289,9 @@
     },
     {
       "id"         : "AC-7",
-      "description": "검토 모델 누락·불일치의 완료를 거부하고 실제 Opus 관측을 검사한다.",
+      "description": "검토 모델 누락·불일치의 완료를 거부하고 실제 Codex Terra 관측을 검사한다.",
       "required"   : true,
-      "result"     : "passed",
+      "result"     : "unverified",
       "evidence": [
         {
           "attemptId": "attempt-de5bef50-9d82-46b2-83d4-fcc641aa8e06",
@@ -445,7 +445,7 @@
       "tsconfig.json",
       "tsconfig.tools.json"
     ],
-    "nextAction": "verify",
+    "nextAction": "review",
     "verifications": [
       {
         "id"         : "attempt-437dcc1d-0d5e-47c1-b548-5d732ecccd8c",
