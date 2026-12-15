@@ -4,6 +4,7 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { loadReviewPolicy, validateReview } from "./workflow/review.ts";
 import { captureSource, criteriaDigest } from "./workflow/evidence.ts";
+import { assessDocumentation } from "./workflow/documentation.ts";
 import { readWork } from "./workflow/work.ts";
 
 // 실제 실행 후 회수한 원문을 대조한다. 이 명령 자체가 앱이나 OS IME를 실행한 것은 아니다.
@@ -249,9 +250,12 @@ const record = work.record                                                      
 assert(record.schemaVersion === 2, "현재 역할 작업 기록이 필요합니다.");
 const policy = await loadReviewPolicy({ root: process.cwd() });
 if (process.argv[2] === "--review") {
-  const source = await captureSource({ repo: process.cwd(), inputs: record.workflow.inputs });
+  const repo = process.cwd();
+  const documentation = await assessDocumentation({ repo, record });
+  const inputs = [...new Set([...record.workflow.inputs, ...documentation.paths])].sort();
+  const source = await captureSource({ repo, inputs });
   const review = record.workflow.reviews.at(-1);
-  const state = validateReview({ repo: process.cwd(), policy: policy.policy, review, sourceDigest: source.digest,
+  const state = validateReview({ repo, policy: policy.policy, review, sourceDigest: source.digest,
     criteriaDigest: criteriaDigest(record), policyHash: policy.hash, work: record });
   assert.equal(state.usable, true, state.reasons.join("; "));
   assert(review && "observedModel" in review && review.observedModel === "gpt-6.1-terra",
