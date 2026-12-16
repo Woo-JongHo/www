@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.view
  * @implements RESP-CHAT-ACTIVITY-VIEW
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from "./activity-sidebar";
 import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from "./shared";
 import { projectAgentOverview, type AgentOverviewProjection } from "./agent-overview";
@@ -323,14 +323,14 @@ export function NativeActivityView({ activityState, events, threadId, session, h
 
 /** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
-export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, testResults, testId = "resource-sidebar" }: {
+export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
   resources: ResourceSnapshot | null;
   projection: AgentOverviewProjection;
   sending: boolean;
   hidden: boolean;
   onOpenMonitor: () => void;
-  testResults?: ReactNode;
+  onOpenTests?: (trigger: HTMLButtonElement) => void;
   testId?: string;
 }) {
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
@@ -345,7 +345,9 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
       <AgentOverviewView projection={projection} sending={sending} showActivityContext={testId === "monitoring-overview"}/>
-      {!sending && testResults}
+      {onOpenTests && <div className="na-nav">
+        <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>
+      </div>}
       <footer className="na-source-note">
         {resources?.coverage.completeness === "partial" && <p>관측 원장에 부분 이력이 있습니다. 상세 모니터에서 근거를 확인할 수 있습니다.</p>}
         {resources && resources.coverage.gaps.length > 0 && <p className="na-warning" role="status">누락·불완전: {resources.coverage.gaps.join(" · ")}</p>}

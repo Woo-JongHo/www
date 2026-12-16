@@ -1232,7 +1232,9 @@ try {
     const historyA = '[data-testid="conversation-item"][data-thread-id="history-a"]';
     const historyB = '[data-testid="conversation-item"][data-thread-id="history-b"]';
     const sidebar = '[data-testid="resource-sidebar"]:not([hidden])';
-    const panel = '[data-testid="monitoring-overview"]:not([hidden])';
+    const panel = '[data-testid="test-view"]';
+    const openTestView = () => session!.click(sidebar + ' [data-testid="test-view-nav"]');
+    const closeTestView = () => session!.click(panel + ' header button');
     const caseRows = (scope: string) => `Array.from(document.querySelectorAll(${JSON.stringify(scope + ' [data-testid="observed-test-case"]')}))`;
     const group = (scope: string, key: string) => scope + ` [data-test-group="${key}"]`;
     const parsingKey = "file:test/test-observation.test.ts";
@@ -1253,13 +1255,13 @@ try {
     await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "같은 대화의 기존 응답 로드");
     await session.input("테스트 사례 관측 확인");
     await session.pressPrompt("Enter");
-    await session.wait(`${caseRows(sidebar)}.length===1 && document.querySelector(${JSON.stringify(group(sidebar, parsingKey) + ' summary')})?.innerText.includes('출력 조각 복원 사례')`, "Bun 출력 중 완료된 테스트 줄과 파일 그룹만 오른쪽에 표시");
+    await session.wait(`${caseRows(sidebar)}.length === 0 && document.querySelector(${JSON.stringify(sidebar + ' [data-testid="test-view-nav"]')})?.textContent === 'TEST'`, "사이드바에는 테스트 제목만 표시");
+    await openTestView();
+    await session.wait("document.activeElement?.tagName === 'H1' && document.activeElement.textContent === 'TEST'", "전용 TEST 화면으로 초점 이동");
+    await session.wait(`${caseRows(panel)}.length===1 && document.querySelector(${JSON.stringify(group(panel, parsingKey) + ' summary')})?.innerText.includes('출력 조각 복원 사례')`, "Bun 출력 중 완료된 테스트 줄과 파일 그룹만 TEST 화면에 표시");
     await fs.writeFile(path.join(workspace, "fixture-test-cases-release"), "release");
-    await session.wait(observedGroups(sidebar), "한 명령의 두 대상과 분류 미확인 그룹에 Bun·TAP 사례 및 네 가지 판정 표시");
-    await session.wait(`document.querySelector('[data-testid="turn-status"][data-current-turn]')?.textContent.includes('실패')
-      && [...document.querySelectorAll('.transcript .final-answer')].some(answer => answer.textContent.includes('명령 출력에서 확인한 테스트입니다.'))
-      && !document.querySelector('[data-testid="result-summary"]')`, "채팅으로 돌아온 뒤 실패 근거와 해당 턴 최종 답변을 확인");
-    const windows = group(sidebar, windowsKey);
+    await session.wait(observedGroups(panel), "한 명령의 두 대상과 분류 미확인 그룹에 Bun·TAP 사례 및 네 가지 판정 표시");
+    const windows = group(panel, windowsKey);
     const windowsGroup = `document.querySelector(${JSON.stringify(windows)})`;
     await session.wait(`${windowsGroup}?.open === false`, "통과한 그룹은 접힌 상태에서 요약을 표시");
     await session.command("Emulation.setFocusEmulationEnabled", { enabled: true });
@@ -1269,19 +1271,36 @@ try {
     await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
     await session.wait(`${windowsGroup}.open && ${caseRows(windows)}.some(row => row.dataset.testOutcome === 'passed' && row.innerText.includes('실제 Windows 실행 파일 선택'))`, "Enter로 그룹을 펼쳐 사례명과 판정을 읽음");
     await session.screenshot("named-tests");
-    await session.toggleMonitor();
-    await session.wait(observedGroups(panel), "상세 모니터에도 같은 그룹과 상태 표시");
     await session.click(panel + " .na-test-output");
-    await session.wait("document.activeElement?.getAttribute('data-testid')==='command-preview' && document.activeElement.innerText.includes('의도적인 오류 표시 사례')", "상세 모니터에서 같은 명령의 출력으로 이동");
+    await session.wait("document.activeElement?.getAttribute('data-testid')==='command-preview' && document.activeElement.innerText.includes('의도적인 오류 표시 사례')", "TEST 화면에서 같은 명령의 원본 출력으로 이동");
+    await session.wait(`document.querySelector('[data-testid="turn-status"][data-current-turn]')?.textContent.includes('실패')
+      && [...document.querySelectorAll('.transcript .final-answer')].some(answer => answer.textContent.includes('명령 출력에서 확인한 테스트입니다.'))
+      && !document.querySelector('[data-testid="result-summary"]')`, "채팅으로 돌아온 뒤 실패 근거와 해당 턴 최종 답변을 확인");
     await session.click(historyB);
-    await session.wait("document.querySelector('.transcript').innerText.includes('두 번째 저장 대화') && " + caseRows(sidebar) + ".length===0", "다른 대화는 앞 턴의 테스트 목록을 표시하지 않음");
+    await session.wait("document.querySelector('.transcript').innerText.includes('두 번째 저장 대화')", "다른 저장 대화 선택");
+    await openTestView();
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})`, "다른 대화에서는 빈 TEST 상태이며 앞 대화 결과가 섞이지 않음");
+    await closeTestView();
+    await session.wait("document.activeElement?.dataset.testid === 'test-view-nav'", "돌아갈 때 TEST 버튼으로 초점 복원");
     await session.click(historyA);
-    await session.wait(observedGroups(sidebar), "원래 대화로 돌아오면 같은 그룹과 판정을 표시");
+    await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "원래 저장 대화 선택");
+    await openTestView();
+    await session.wait(observedGroups(panel), "원래 대화로 돌아오면 같은 그룹과 판정을 표시");
     await session.terminate();
     session = await start(2);
     await session.click(historyA);
-    await session.wait(observedGroups(sidebar), "재실행 후 명령 원장에서 그룹과 상태 복원");
+    await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "원래 저장 대화 선택");
+    await openTestView();
+    await session.wait(observedGroups(panel), "재실행 후 명령 원장에서 그룹과 상태 복원");
     await session.screenshot("named-tests-restored");
+    await closeTestView();
+    await session.input("프레임 계측 확인");
+    await session.pressPrompt("Enter");
+    await openTestView();
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");
+    await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
+    await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('확인한 테스트 항목이 없습니다')`, "새 요청에 테스트가 없음을 표시");
     await session.terminate();
     session = null;
     const outcome = { result: "passed", evidence: path.relative(root, directory), checks };

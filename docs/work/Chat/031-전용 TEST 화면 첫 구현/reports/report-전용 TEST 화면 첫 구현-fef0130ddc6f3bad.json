@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+  "title"        : "전용 TEST 화면 첫 구현",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-dd349115-fe3f-4706-b08f-7f2db6354975",
+      "workId"        : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+      "title"         : "전용 TEST 화면 첫 구현",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-16T04:01:45.405Z",
+      "event"         : "verify",
+      "workRecordHash": "f5dfe5b759912d8f4c4f2eeedc28ce32f7e6f7297238097cc2c223c467cf06f1",
+      "sourceDigest"  : "ebe0a86dd30d6f223af62d89f50459be652d5672df4736cf1b28c71428ec7dbb",
+      "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229",
+      "semanticHash"  : "13f2e31fb35f0af3526d0b8b7128a5eaf8293f155e8e21598d3a9007cd45dc4f",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "TEST-VIEW: verification_failed",
+        "criteria": [
+          {
+            "id"         : "TEST-VIEW",
+            "description": "Agent 사이드바에서는 TEST 제목으로 전용 화면을 연다. 현재 대화의 관측 테스트에 접근하고 명령 원문으로 돌아가며 대화 전환과 복원에서 결과를 섞지 않는다.",
+            "required"   : true,
+            "result"     : "failed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+                "summary": "종료 코드 1, 기준 failed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:01:44.834Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/031-전용 TEST 화면 첫 구현/work.json",
+        "workRecordHash": "f5dfe5b759912d8f4c4f2eeedc28ce32f7e6f7297238097cc2c223c467cf06f1",
+        "sourceDigest"  : "ebe0a86dd30d6f223af62d89f50459be652d5672df4736cf1b28c71428ec7dbb",
+        "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-53fd01b6-5e0b-4fff-8dd9-39a1693fe93f",
+      "workId"        : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+      "title"         : "전용 TEST 화면 첫 구현",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T04:02:25.692Z",
+      "event"         : "verify",
+      "workRecordHash": "fdf1dbd34ccf857977275d8a6dc047a1793762cf3b3fc81977f861361714ad81",
+      "sourceDigest"  : "62fee82f54ae2a71bcea8f784bcaea2e0b725c8b8f4c1d169387ae516e8f950b",
+      "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229",
+      "semanticHash"  : "508dab573e4e30a296386743fd9ddaab9a04cd32dbc0b36b83040b66405fb47d",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TEST-VIEW",
+            "description": "Agent 사이드바에서는 TEST 제목으로 전용 화면을 연다. 현재 대화의 관측 테스트에 접근하고 명령 원문으로 돌아가며 대화 전환과 복원에서 결과를 섞지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:01:44.834Z"
+          },
+          {
+            "id": "attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:02:25.191Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/031-전용 TEST 화면 첫 구현/work.json",
+        "workRecordHash": "fdf1dbd34ccf857977275d8a6dc047a1793762cf3b3fc81977f861361714ad81",
+        "sourceDigest"  : "62fee82f54ae2a71bcea8f784bcaea2e0b725c8b8f4c1d169387ae516e8f950b",
+        "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-2e19d6ad-72a6-4675-89d3-2e076644303e",
+      "workId"        : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+      "title"         : "전용 TEST 화면 첫 구현",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T04:04:18.569Z",
+      "event"         : "verify",
+      "workRecordHash": "7b822171a4ed09907c294340fc9fc2220dada6a226f3cf36d6dd63fbd1d6b76b",
+      "sourceDigest"  : "ede56e934af4bb9c5aae2d84c7ab1f0a852d63197d097005c725af5b11a3c665",
+      "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229",
+      "semanticHash"  : "46b2f0eff3971fd4cc2d3f5c0ef26c6de5f6d89e4509cf928492c842f933b2f6",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TEST-VIEW",
+            "description": "Agent 사이드바에서는 TEST 제목으로 전용 화면을 연다. 현재 대화의 관측 테스트에 접근하고 명령 원문으로 돌아가며 대화 전환과 복원에서 결과를 섞지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:01:44.834Z"
+          },
+          {
+            "id": "attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:02:25.191Z"
+          },
+          {
+            "id": "attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:04:18.047Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66/terra.json",
+            "findings": [
+              "src/renderer.tsx:1654-1659 — 새 요청을 전송한 뒤 새 turn ID가 도착하기 전에는 visibleTurnId가 이전 projection.turnId로 대체되고, testCommands도 이전 턴의 결과를 계속 사용한다. 이전 요청에서 테스트를 실행한 다음 새 요청을 보내고 TEST를 열면 이전 결과가 ‘최근 요청에서 관측한 테스트’로 표시된다. 새 요청이 접수되기 전의 대기 구간에는 이전 결과를 현재 요청의 결과로 표시하지 않도록 해야 한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/031-전용 TEST 화면 첫 구현/work.json",
+        "workRecordHash": "7b822171a4ed09907c294340fc9fc2220dada6a226f3cf36d6dd63fbd1d6b76b",
+        "sourceDigest"  : "ede56e934af4bb9c5aae2d84c7ab1f0a852d63197d097005c725af5b11a3c665",
+        "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-ea1dcc53-a07c-4ee0-a7f9-43ed99336513",
+      "workId"        : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+      "title"         : "전용 TEST 화면 첫 구현",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T04:06:13.254Z",
+      "event"         : "verify",
+      "workRecordHash": "5911d3ca3c1b672b3ca6790c368747a67b6877ee5c65da52d6aaa866863fad90",
+      "sourceDigest"  : "21a4832cddbd97ef0ebb3d0bd5be9fb39fafa18f20103cc5163fa2d12b0dc6d0",
+      "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229",
+      "semanticHash"  : "01b2b7329d9f9227c012486d6d589e20d42490c38d7d9a1b217f3a665597e80b",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TEST-VIEW",
+            "description": "Agent 사이드바에서는 TEST 제목으로 전용 화면을 연다. 현재 대화의 관측 테스트에 접근하고 명령 원문으로 돌아가며 대화 전환과 복원에서 결과를 섞지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-26f639c4-082e-4d44-b8d0-2dc584ac018c",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:01:44.834Z"
+          },
+          {
+            "id": "attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:02:25.191Z"
+          },
+          {
+            "id": "attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:04:18.047Z"
+          },
+          {
+            "id": "attempt-26f639c4-082e-4d44-b8d0-2dc584ac018c",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:06:12.746Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66/terra.json",
+            "findings": [
+              "src/renderer.tsx:1654-1659 — 새 요청을 전송한 뒤 새 turn ID가 도착하기 전에는 visibleTurnId가 이전 projection.turnId로 대체되고, testCommands도 이전 턴의 결과를 계속 사용한다. 이전 요청에서 테스트를 실행한 다음 새 요청을 보내고 TEST를 열면 이전 결과가 ‘최근 요청에서 관측한 테스트’로 표시된다. 새 요청이 접수되기 전의 대기 구간에는 이전 결과를 현재 요청의 결과로 표시하지 않도록 해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-592a3ffd-6c11-4d8b-8de7-d9d3684ebc4b",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-592a3ffd-6c11-4d8b-8de7-d9d3684ebc4b/terra.json",
+            "findings": [
+              "src/command-card.tsx:53-57에서 테스트 그룹을 명령별로 순서대로 출력하므로 실패 그룹의 우선 정렬이 전체 화면에 적용되지 않는다. 예를 들어 첫 명령에 통과 그룹만 있고 두 번째 명령에 실패 그룹이 있으면 통과 그룹이 먼저 표시되어, 실패한 그룹을 먼저 표시한다는 docs/specs/chat.md의 요구를 위반한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/031-전용 TEST 화면 첫 구현/work.json",
+        "workRecordHash": "5911d3ca3c1b672b3ca6790c368747a67b6877ee5c65da52d6aaa866863fad90",
+        "sourceDigest"  : "21a4832cddbd97ef0ebb3d0bd5be9fb39fafa18f20103cc5163fa2d12b0dc6d0",
+        "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-eda03c07-8544-4f52-97df-9bd9b0ba7f1a",
+      "workId"        : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+      "title"         : "전용 TEST 화면 첫 구현",
+      "summary"       : "Agent의 TEST 제목에서 전용 화면을 열고 테스트 사례를 원문 명령과 함께 확인할 수 있다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T04:07:08.948Z",
+      "event"         : "finish",
+      "workRecordHash": "734ada64c8b0d923103927fbea3080aab436b6cb15bfffa2149fb247aa60fc9a",
+      "sourceDigest"  : "21a4832cddbd97ef0ebb3d0bd5be9fb39fafa18f20103cc5163fa2d12b0dc6d0",
+      "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229",
+      "semanticHash"  : "1ddc4ffee589e7506879e044053676ebb22fa092136b41784f81864b754958e1",
+      "narrative": {
+        "summary": "Agent의 TEST 제목에서 전용 화면을 열고 테스트 사례를 원문 명령과 함께 확인할 수 있다.",
+        "before" : "대화 옆 Agent의 세로 공간에서 테스트 목록을 읽었다.",
+        "after"  : "Agent에 TEST 버튼을 두고 선택한 대화의 최근 요청에서 관측한 테스트를 중앙에 표시한다.",
+        "changes": [
+          "명령별 그룹과 결과, 원본 출력으로 이동하는 기존 UI를 전용 화면에 배치했다.",
+          "새 요청 접수 대기·대화 전환 중에는 이전 결과가 노출되지 않는다. 뒤로 가면 진입 버튼 초점을 복원한다.",
+          "집중 테스트 243건, 타입과 빌드, 실제 macOS Electron 관찰 31건 및 독립 Terra 검토를 확인했다."
+        ],
+        "decisions": [
+          "기존 Bun·TAP 관측과 복원 경로를 사용했다.",
+          "실패 그룹 우선 정렬은 해당 실행 안에서 유지했다."
+        ],
+        "limitations": [
+          "Electron 화면 검증에는 합성 Native 이벤트를 사용했다.",
+          "관측할 수 있는 결과는 선택한 대화의 최근 요청에 연결된 기존 지원 출력으로 제한된다."
+        ],
+        "next": [
+          "#188에서 작업 단위 결과 모으기, 서브에이전트 귀속, 테스트 검증 완료 문구에서 근거로 이동을 다룬다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TEST-VIEW",
+            "description": "Agent 사이드바에서는 TEST 제목으로 전용 화면을 연다. 현재 대화의 관측 테스트에 접근하고 명령 원문으로 돌아가며 대화 전환과 복원에서 결과를 섞지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-26f639c4-082e-4d44-b8d0-2dc584ac018c",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:01:44.834Z"
+          },
+          {
+            "id": "attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:02:25.191Z"
+          },
+          {
+            "id": "attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:04:18.047Z"
+          },
+          {
+            "id": "attempt-26f639c4-082e-4d44-b8d0-2dc584ac018c",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:06:12.746Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66/terra.json",
+            "findings": [
+              "src/renderer.tsx:1654-1659 — 새 요청을 전송한 뒤 새 turn ID가 도착하기 전에는 visibleTurnId가 이전 projection.turnId로 대체되고, testCommands도 이전 턴의 결과를 계속 사용한다. 이전 요청에서 테스트를 실행한 다음 새 요청을 보내고 TEST를 열면 이전 결과가 ‘최근 요청에서 관측한 테스트’로 표시된다. 새 요청이 접수되기 전의 대기 구간에는 이전 결과를 현재 요청의 결과로 표시하지 않도록 해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-592a3ffd-6c11-4d8b-8de7-d9d3684ebc4b",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-592a3ffd-6c11-4d8b-8de7-d9d3684ebc4b/terra.json",
+            "findings": [
+              "src/command-card.tsx:53-57에서 테스트 그룹을 명령별로 순서대로 출력하므로 실패 그룹의 우선 정렬이 전체 화면에 적용되지 않는다. 예를 들어 첫 명령에 통과 그룹만 있고 두 번째 명령에 실패 그룹이 있으면 통과 그룹이 먼저 표시되어, 실패한 그룹을 먼저 표시한다는 docs/specs/chat.md의 요구를 위반한다."
+            ]
+          },
+          {
+            "id"         : "review-8f23333f-663a-40ef-85cc-4d221a0bae5c",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-8f23333f-663a-40ef-85cc-4d221a0bae5c/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "검증 기록의 현재 소스 지문과 Electron 관찰 범위를 대조했다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/031-전용 TEST 화면 첫 구현/work.json",
+        "workRecordHash": "734ada64c8b0d923103927fbea3080aab436b6cb15bfffa2149fb247aa60fc9a",
+        "sourceDigest"  : "21a4832cddbd97ef0ebb3d0bd5be9fb39fafa18f20103cc5163fa2d12b0dc6d0",
+        "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-4e800a4c-befc-4220-8898-7937d22a241d",
+      "workId"        : "work-06c4cd61-f344-4e2d-aa4b-c3f6a34f2db3",
+      "title"         : "전용 TEST 화면 첫 구현",
+      "summary"       : "Agent의 TEST 제목에서 전용 화면을 열고 테스트 사례를 원문 명령과 함께 확인할 수 있다.",
+      "kind"          : "authored",
+      "outcome"       : "completed",
+      "createdAt"     : "2026-12-16T04:07:28.211Z",
+      "event"         : "complete",
+      "workRecordHash": "d42646a6bf21a33b97831176672e1e1ffe00ade1d5317077e3151e238ed965e5",
+      "sourceDigest"  : "21a4832cddbd97ef0ebb3d0bd5be9fb39fafa18f20103cc5163fa2d12b0dc6d0",
+      "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229",
+      "semanticHash"  : "cf773280688b1186417f42b26a5d4a735b7880c6e2fb3209937658c2e8d9eec2",
+      "narrative": {
+        "summary": "Agent의 TEST 제목에서 전용 화면을 열고 테스트 사례를 원문 명령과 함께 확인할 수 있다.",
+        "before" : "대화 옆 Agent의 세로 공간에서 테스트 목록을 읽었다.",
+        "after"  : "Agent에 TEST 버튼을 두고 선택한 대화의 최근 요청에서 관측한 테스트를 중앙에 표시한다.",
+        "changes": [
+          "명령별 그룹과 결과, 원본 출력으로 이동하는 기존 UI를 전용 화면에 배치했다.",
+          "새 요청 접수 대기·대화 전환 중에는 이전 결과가 노출되지 않는다. 뒤로 가면 진입 버튼 초점을 복원한다.",
+          "집중 테스트 243건, 타입과 빌드, 실제 macOS Electron 관찰 31건 및 독립 Terra 검토를 확인했다."
+        ],
+        "decisions": [
+          "기존 Bun·TAP 관측과 복원 경로를 사용했다.",
+          "실패 그룹 우선 정렬은 해당 실행 안에서 유지했다."
+        ],
+        "limitations": [
+          "Electron 화면 검증에는 합성 Native 이벤트를 사용했다.",
+          "관측할 수 있는 결과는 선택한 대화의 최근 요청에 연결된 기존 지원 출력으로 제한된다."
+        ],
+        "next": [
+          "#188에서 작업 단위 결과 모으기, 서브에이전트 귀속, 테스트 검증 완료 문구에서 근거로 이동을 다룬다."
+        ]
+      },
+      "work": {
+        "status": "done",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TEST-VIEW",
+            "description": "Agent 사이드바에서는 TEST 제목으로 전용 화면을 연다. 현재 대화의 관측 테스트에 접근하고 명령 원문으로 돌아가며 대화 전환과 복원에서 결과를 섞지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-26f639c4-082e-4d44-b8d0-2dc584ac018c",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-6d0802ee-8de5-4673-b60f-3a7714623890",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:01:44.834Z"
+          },
+          {
+            "id": "attempt-267a12ad-7580-4225-ab60-3085c90668a5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:02:25.191Z"
+          },
+          {
+            "id": "attempt-10a3f0c7-82c8-4e4d-9bc4-b74967a7725d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:04:18.047Z"
+          },
+          {
+            "id": "attempt-26f639c4-082e-4d44-b8d0-2dc584ac018c",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T04:06:12.746Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e98dc86d-5b8a-4ced-aa89-22aca9a1cb66/terra.json",
+            "findings": [
+              "src/renderer.tsx:1654-1659 — 새 요청을 전송한 뒤 새 turn ID가 도착하기 전에는 visibleTurnId가 이전 projection.turnId로 대체되고, testCommands도 이전 턴의 결과를 계속 사용한다. 이전 요청에서 테스트를 실행한 다음 새 요청을 보내고 TEST를 열면 이전 결과가 ‘최근 요청에서 관측한 테스트’로 표시된다. 새 요청이 접수되기 전의 대기 구간에는 이전 결과를 현재 요청의 결과로 표시하지 않도록 해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-592a3ffd-6c11-4d8b-8de7-d9d3684ebc4b",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-592a3ffd-6c11-4d8b-8de7-d9d3684ebc4b/terra.json",
+            "findings": [
+              "src/command-card.tsx:53-57에서 테스트 그룹을 명령별로 순서대로 출력하므로 실패 그룹의 우선 정렬이 전체 화면에 적용되지 않는다. 예를 들어 첫 명령에 통과 그룹만 있고 두 번째 명령에 실패 그룹이 있으면 통과 그룹이 먼저 표시되어, 실패한 그룹을 먼저 표시한다는 docs/specs/chat.md의 요구를 위반한다."
+            ]
+          },
+          {
+            "id"         : "review-8f23333f-663a-40ef-85cc-4d221a0bae5c",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-8f23333f-663a-40ef-85cc-4d221a0bae5c/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "검증 기록의 현재 소스 지문과 Electron 관찰 범위를 대조했다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/031-전용 TEST 화면 첫 구현/work.json",
+        "workRecordHash": "d42646a6bf21a33b97831176672e1e1ffe00ade1d5317077e3151e238ed965e5",
+        "sourceDigest"  : "21a4832cddbd97ef0ebb3d0bd5be9fb39fafa18f20103cc5163fa2d12b0dc6d0",
+        "criteriaDigest": "7c669c508969ce3683c1e6dc93454529b1f3297d9bcf2157d6565a39cb81c229"
+      }
+    }
+  ]
+}
