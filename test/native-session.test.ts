@@ -703,8 +703,10 @@ test("main의 동시 닫기는 마지막 탭을 보존하고 닫기 예약 직�
     expect(from).toBeGreaterThan(0);
     expect(to).toBeGreaterThan(from);
     let closeTab!: (_event: unknown, id: string) => Promise<void>;
+    const feedbackReadiness = new Map([[a.id, false], [b.id, true]]);
     runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(main.slice(from, to)), {
-      sessions: s.sessions, closing: new Set(), publishSessions() {}, sessionId: (id: string) => id,
+      sessions: s.sessions, closing: new Set(), feedbackReadiness, feedback: null,
+      publishSessions() {}, sessionId: (id: string) => id,
       ipcMain: { handle(_channel: string, handler: typeof closeTab) { closeTab = handler; } }
     });
     const pending = closeTab(null, a.id);
@@ -712,6 +714,7 @@ test("main의 동시 닫기는 마지막 탭을 보존하고 닫기 예약 직�
     await expect(a.invoke("thread:start", [selected(a)])).rejects.toThrow("닫고 있습니다");
     await pending;
     expect(s.sessions.list().map(session => session.id)).toEqual([b.id]);
+    expect([...feedbackReadiness]).toEqual([[b.id, true]]);
   } finally { await s.close(); }
 });
 
