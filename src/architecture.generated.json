@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "3276d469c34d966c165fc976e26344c0f82e64882411a997ae607fc0003e7b62",
+  "digest"       : "1ff995cf6a786076d01fba20b4b5eee4684f40ddee769717112ba55cde152f0f",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · build",
       "line"       : 1,
-      "lines"      : 96,
-      "digest"     : "78ace5b22d0b57e9dfbd7f34157362e8049b0668cb29bb83d34d6aa8e5137832",
+      "lines"      : 103,
+      "digest"     : "f10299a37fbc5fd46a6bbcbf81a5a41cef6a5633a8b3f5e2dcfa68d97a476f45",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -416,14 +416,25 @@
       "structureId": "arch.development.records.validation"
     },
     {
+      "id"         : "scripts/workflow/statechart-guards.ts",
+      "file"       : "scripts/workflow/statechart-guards.ts",
+      "title"      : "statechart-guards",
+      "layer"      : "workflow",
+      "role"       : "개발 절차 모듈 · statechart-guards",
+      "line"       : 1,
+      "lines"      : 16,
+      "digest"     : "25c1f850ec7de2951ecc7bd238931eb696c21b960faaa6ef85f49acfe7aa774f",
+      "structureId": "arch.development.records.state"
+    },
+    {
       "id"         : "scripts/workflow/statechart.ts",
       "file"       : "scripts/workflow/statechart.ts",
       "title"      : "statechart",
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · statechart",
       "line"       : 1,
-      "lines"      : 230,
-      "digest"     : "8a5fd240f3cc7e9fa007164db8921b69b2cc85b64e7de53bce8de6e2575c11f7",
+      "lines"      : 234,
+      "digest"     : "b8efdf6f36517d24af9dfd79abb12343242c75de6a69c3d22d90079ab2518dae",
       "structureId": "arch.development.records.state"
     },
     {
@@ -697,8 +708,8 @@
       "layer"      : "presentation",
       "role"       : "코드 설계도와 생태계 안내 탐색",
       "line"       : 1,
-      "lines"      : 347,
-      "digest"     : "1a64feb0c877b24839c2bb736690340b40c16468e98280d1cd1fcdddee596f34",
+      "lines"      : 348,
+      "digest"     : "438c3599952a9160d3d169cd8a64227d58130ae18afbb0a26453cad98ae1adef",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -1093,8 +1104,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · workflow-statechart-view",
       "line"       : 1,
-      "lines"      : 92,
-      "digest"     : "f2d0dc197a03ae07ba63bfb1ac8213bfbb7bfd9522a1c086b2d9cc6be4b45b0d",
+      "lines"      : 101,
+      "digest"     : "e6c66a66be45ed3eafd7359a7c048846e2e7e5036a7a073f0203b00037263516",
       "structureId": "arch.blueprint.layout"
     },
     {
@@ -1104,8 +1115,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · workflow-statechart",
       "line"       : 1,
-      "lines"      : 70,
-      "digest"     : "23c0da11d6942ffcc3bbff960b6a7857f64277d5868f495980563260ad18b8ef",
+      "lines"      : 103,
+      "digest"     : "688ac3881ad120c9a651a4fa2d7d3e97616bbd75d92bab711d5a534ae734e14f",
       "structureId": "arch.blueprint.layout"
     },
     {
@@ -2308,6 +2319,17 @@
       "line"     : 10,
       "endLine"  : 10,
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/statechart.ts:268",
+      "from"     : "scripts/workflow/statechart.ts",
+      "to"       : "scripts/workflow/statechart-guards.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./statechart-guards.ts",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import { missingCompletionGuards } from \"./statechart-guards.ts\";"
     },
     {
       "id"       : "scripts/workflow/types.ts:108",
@@ -4210,7 +4232,18 @@
       "specifier": "./workflow-statechart",
       "line"     : 6,
       "endLine"  : 6,
-      "statement": "import { workflowEvidenceLabels, workflowEvidenceState, type WorkflowEvidence, type WorkflowStatechart, type WorkflowReportDocument } from \"./workflow-statechart\";"
+      "statement": "import { workflowEvidenceLabels, workflowEvidenceState, type WorkflowEvidence, type WorkflowStatechart, type WorkflowReportDocument, type StatechartSnapshotStatus } from \"./workflow-statechart\";"
+    },
+    {
+      "id"       : "src/workflow-statechart.ts:165",
+      "from"     : "src/workflow-statechart.ts",
+      "to"       : "scripts/workflow/statechart-guards.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../scripts/workflow/statechart-guards",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { missingCompletionGuards } from \"../scripts/workflow/statechart-guards\";"
     }
   ],
   "excluded": [
@@ -5951,7 +5984,9 @@
         "parent"     : "arch.blueprint",
         "title"      : "설계도 배치와 연결 탐색",
         "description": "정본 책임 계층의 검색·하위 구성·근거·참조를 계산하고 지도 노드와 연결 통로를 배치한다.",
-        "allowedDependencies": []
+        "allowedDependencies": [
+          "arch.development.records.state"
+        ]
       },
       {
         "id"         : "arch.chat.messages.markdown",
@@ -7051,6 +7086,14 @@
         "line": 2
       },
       {
+        "file": "scripts/workflow/statechart-guards.ts",
+        "nodeId": "arch.development.records.state",
+        "requirementIds": [
+          "RESP-DEVELOPMENT-RECORDS-STATE"
+        ],
+        "line": 2
+      },
+      {
         "file": "scripts/workflow/statechart.ts",
         "nodeId": "arch.development.records.state",
         "requirementIds": [
@@ -8017,7 +8060,7 @@
         "line": 2
       }
     ],
-    "digest": "73844643897e5f963091ef77dbe5aca4ee4e158a16f5126f423bdc10864c9b9e",
+    "digest": "59465896e0bdf79773701a411a4b781be0346822d62b2e012245413ab6b019db",
     "statecharts": {
       "models": [
         {
@@ -8267,7 +8310,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "81234bf0253e8ee874c261a80025efe363e7fe7484321f162eab0e6b84511526",
+      "sourceDigest": "f2eea12bde573de5338f884a3976389068fdb5c746fa5510c2145dc1c7b8ef81",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -8290,8 +8333,12 @@
           "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750"
         },
         {
+          "file": "scripts/workflow/statechart-guards.ts",
+          "digest": "25c1f850ec7de2951ecc7bd238931eb696c21b960faaa6ef85f49acfe7aa774f"
+        },
+        {
           "file": "scripts/workflow/statechart.ts",
-          "digest": "8a5fd240f3cc7e9fa007164db8921b69b2cc85b64e7de53bce8de6e2575c11f7"
+          "digest": "b8efdf6f36517d24af9dfd79abb12343242c75de6a69c3d22d90079ab2518dae"
         },
         {
           "file": "scripts/workflow/work.ts",
@@ -8307,7 +8354,7 @@
         },
         {
           "file": "test/workflow-statechart.test.ts",
-          "digest": "fbe9cce97afc3d705209ca5a45cc8b895e94348bfdb1984e2455decd30bb9f0b"
+          "digest": "f127213d54247147424dc2bab5d2c8f1fb7a26e33fd907ceb56adce2d17a0b0a"
         },
         {
           "file": "test/workflow-work.test.ts",
@@ -8569,7 +8616,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "81234bf0253e8ee874c261a80025efe363e7fe7484321f162eab0e6b84511526",
+    "sourceDigest": "f2eea12bde573de5338f884a3976389068fdb5c746fa5510c2145dc1c7b8ef81",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -8592,8 +8639,12 @@
         "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750"
       },
       {
+        "file": "scripts/workflow/statechart-guards.ts",
+        "digest": "25c1f850ec7de2951ecc7bd238931eb696c21b960faaa6ef85f49acfe7aa774f"
+      },
+      {
         "file": "scripts/workflow/statechart.ts",
-        "digest": "8a5fd240f3cc7e9fa007164db8921b69b2cc85b64e7de53bce8de6e2575c11f7"
+        "digest": "b8efdf6f36517d24af9dfd79abb12343242c75de6a69c3d22d90079ab2518dae"
       },
       {
         "file": "scripts/workflow/work.ts",
@@ -8609,7 +8660,7 @@
       },
       {
         "file": "test/workflow-statechart.test.ts",
-        "digest": "fbe9cce97afc3d705209ca5a45cc8b895e94348bfdb1984e2455decd30bb9f0b"
+        "digest": "f127213d54247147424dc2bab5d2c8f1fb7a26e33fd907ceb56adce2d17a0b0a"
       },
       {
         "file": "test/workflow-work.test.ts",
