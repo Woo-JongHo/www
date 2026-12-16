@@ -157,13 +157,13 @@ function TurnProcess({ blocks, memoryKey, live, elapsed, children }: {
   elapsed?: string;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useChatRowToggle(memoryKey, false);
+  const [open, setOpen, hasPreference] = useChatRowToggle(memoryKey, false);
+  const expanded = hasPreference ? open : live;
   const progress = blocks.filter(block => block.kind === "explanation" && block.source === "commentary" && block.text.trim()).at(-1);
 
   const reasoningBlocks = blocks.filter((block): block is Extract<ProcessBlock, { kind: "explanation" }> =>
     block.kind === "explanation" && block.source === "reasoningSummary");
   const latestReasoning = reasoningBlocks.at(-1);
-  const showLive = live && (!latestReasoning || blocks.some(block => block.kind === "command" || block.kind === "files"));
 
   const fragments = reasoningBlocks.filter(block => block.summaryItemId === latestReasoning?.summaryItemId);
   // 승인 등으로 작업 과정이 나뉘면 각 구간에서 도착한 조각만 미리 본다.
@@ -173,18 +173,18 @@ function TurnProcess({ blocks, memoryKey, live, elapsed, children }: {
     const text = block.summaryReceived ?? block.text;
     return index && block.summaryPartStart ? "\n\n" + text : text;
   }).join("");
-  return <div className="turn-process" data-testid="turn-process" data-live={showLive || undefined}>
-    <details open={showLive || open} onToggle={(event) => {
-      if (!showLive) setOpen(event.currentTarget.open);
+  return <div className="turn-process" data-testid="turn-process" data-live={live || undefined}>
+    <details open={expanded} onToggle={(event) => {
+      if (event.currentTarget.open !== expanded) setOpen(event.currentTarget.open);
     }}>
-      <summary hidden={showLive}>{elapsed ? `${elapsed} 작업함` : "작업 과정"}</summary>
+      <summary>{elapsed ? `${elapsed} 작업함` : "작업 과정"}</summary>
       <div className="turn-process-items">{children}</div>
     </details>
-    {!showLive && progress?.kind === "explanation" && <p className="turn-process-preview turn-process-preview-commentary">{progress.text}</p>}
-    {!showLive && reasoningText && <p className="turn-process-preview" data-testid="public-summary-preview">
+    {progress?.kind === "explanation" && <p className="turn-process-preview turn-process-preview-commentary">{progress.text}</p>}
+    {reasoningText && <p className="turn-process-preview" data-testid="public-summary-preview">
       <span className="muted">{hasReceivedFragments ? "Native 공개 추론 요약 수신 조각" : "Native 공개 추론 요약"} · </span>{reasoningText}
     </p>}
-    {!showLive && reasoningText && latestReasoning?.summaryTruncated && <p className="turn-process-preview muted" data-testid="public-summary-preview-truncated">
+    {reasoningText && latestReasoning?.summaryTruncated && <p className="turn-process-preview muted" data-testid="public-summary-preview-truncated">
       공개 요약의 보관 한도를 넘어 일부 내용을 생략했습니다.
     </p>}
   </div>;

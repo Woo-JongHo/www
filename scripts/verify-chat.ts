@@ -977,6 +977,12 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
   await session.click('[data-testid="send-button"]');
   await session.wait(`(() => {
     const process = document.querySelector('${selector}');
+    return process?.querySelector('details')?.open &&
+      process.querySelector('[aria-label="Native 공개 추론 요약"]')?.innerText.includes('첫 공개 요약만 수신');
+  })()`, "명령이 오기 전에도 실시간 공개 추론 요약을 본문에서 읽음");
+  await session.click(`${selector} summary`);
+  await session.wait(`(() => {
+    const process = document.querySelector('${selector}');
     const preview = process?.querySelector('[data-testid="public-summary-preview"]');
     return process?.querySelector('details')?.open === false && preview?.checkVisibility() &&
       preview.innerText.includes('첫 공개 요약만 수신') && !process.querySelector('.turn-process-preview-commentary');
@@ -1004,6 +1010,14 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
   await session.click('[data-testid="send-button"]');
   await session.wait("document.querySelector('.approval.open')", "두 공개 요약 조각 사이에 승인 카드 표시");
   await fs.writeFile(path.join(workspace, "fixture-visible-summary-approval"), "");
+  await session.wait(`document.querySelectorAll('${selector} [data-testid="public-summary-preview"]').length >= 3`, "승인 전후의 공개 요약 두 구간 수신");
+  for (const offset of [2, 1]) {
+    const summary = `(() => {
+      const rows = document.querySelectorAll('${selector}');
+      return rows[rows.length - ${offset}]?.querySelector('details[open] > summary');
+    })()`;
+    await session.evaluate(`${summary}?.click()`);
+  }
   await session.wait(`(() => {
     const previews = [...document.querySelectorAll('${selector} [data-testid="public-summary-preview"]')].slice(-2);
     return previews.length === 2 && previews[0].textContent.includes(${JSON.stringify('승인 이전 공개 조각\n\n승인 이전 둘째 문단')}) &&
@@ -1023,6 +1037,8 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
   await session.wait(receivedApprovalFragments, "완료 요약을 짧게 정정해도 승인 후 수신 조각을 유지");
   await session.input("접힌 공개 요약 보관 한도 확인");
   await session.click('[data-testid="send-button"]');
+  await session.wait(`Array.from(document.querySelectorAll('${selector}')).at(-1)?.querySelector('[data-testid="public-summary-preview-truncated"]')`, "보관 한도에 도달한 실시간 요약 수신");
+  await session.evaluate(`Array.from(document.querySelectorAll('${selector}')).at(-1)?.querySelector('details[open] > summary')?.click()`);
   await session.wait(`(() => {
     const rows = document.querySelectorAll('${selector}');
     const process = rows[rows.length - 1];
@@ -1391,7 +1407,7 @@ try {
       const live = document.querySelector('.transcript [data-testid="turn-process"][data-live]');
       const command = live?.querySelector('.command-card');
       const progress = live?.querySelector('[data-testid="public-explanation"]');
-      return live?.querySelector('details').open && live.querySelector('summary').hidden
+      return live?.querySelector('details').open
         && command?.checkVisibility() && command.innerText.includes('printf live')
         && progress?.checkVisibility() && progress.innerText.includes('출력을 확인하고 있습니다.')
         && Boolean(command.compareDocumentPosition(progress) & Node.DOCUMENT_POSITION_FOLLOWING)
