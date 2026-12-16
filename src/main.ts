@@ -209,7 +209,7 @@ function registerIpc(): void {
     if (!window || event.senderFrame !== window.webContents.mainFrame) throw new Error("WWW 창에서만 지도를 조회할 수 있습니다.");
     return loadWwwNodeMap();
   });
-  const scopedChannels = ["dashboard:get", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
+  const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
     const { session, selection } = selectedSession(args[0]);
     const payload = args.slice(1);

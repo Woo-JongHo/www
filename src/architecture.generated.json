@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "b42c28fef3a4ee7293ec885cc5e91a0c0a4efc1e84fa3c1cac480dfe1f5f3baa",
+  "digest"       : "65643e728f7d62921598a7f0ca85576183521b9ce318b942ee31dfbaefb1a54b",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 947,
-      "digest"     : "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0",
+      "lines"      : 1133,
+      "digest"     : "00ec18e18c7e2d0fc1788b16a02d4bbeec1df415ace1002d4b79652e28be6c8d",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -400,8 +400,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · run",
       "line"       : 1,
-      "lines"      : 924,
-      "digest"     : "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750",
+      "lines"      : 925,
+      "digest"     : "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8",
       "structureId": "arch.development.execution"
     },
     {
@@ -477,8 +477,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 917,
-      "digest"     : "9bc43302a10ad209af8ea472c22b921928ee43ba9cfd489779d0fc65f1347056",
+      "lines"      : 919,
+      "digest"     : "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3",
       "structureId": "arch.development.records.state"
     },
     {
@@ -620,8 +620,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 249,
-      "digest"     : "67d652306ec973bc198d35db0896858da1e5c7fd40334e5cf430c7d7299167bb",
+      "lines"      : 367,
+      "digest"     : "326c510d96cd0e5d6655f66bcc194df3881e0dcd7637972bfce3f59c47ac7720",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -653,8 +653,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard-evidence",
       "line"       : 1,
-      "lines"      : 187,
-      "digest"     : "a53e674013997d136ea6f891ab2c8998647de0f25f8d2fee1f6dff8bbd5f4a0e",
+      "lines"      : 188,
+      "digest"     : "68ab02d858e4cc3195ace281e6d87c1e48dcc24e798c2f44b1befad9ed8a4079",
       "structureId": "arch.native.projects"
     },
     {
@@ -686,8 +686,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 434,
-      "digest"     : "97dcad0b4756e7c1dd13317ec628fa2c7ec62d4627c39b7ded47f0e49e17303c",
+      "lines"      : 545,
+      "digest"     : "cd71acb4bf49b8da2f6990977ac0f6745c2bc3c1167bbeb5a9880448716fed80",
       "structureId": "arch.native.projects"
     },
     {
@@ -775,7 +775,7 @@
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
       "lines"      : 547,
-      "digest"     : "7ed8bcec880991e5794f82ba4ff46ad32e781446a945382345b6530afd8cf055",
+      "digest"     : "42a4aeb1277d972ac23c9a7c439f1066d735b3fcc2f1dbc1ae5d26cfed575a08",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -786,7 +786,7 @@
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
       "lines"      : 360,
-      "digest"     : "cd05f8b9c1d418bab920ff1fb702823360bba36fffcee85a7f19d9bcb7803304",
+      "digest"     : "3c85670f65708cc90dc33794f2681119250ba15cd2476f6334eea1e9af2f58f1",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1799,
-      "digest"     : "6e6729fc0b73ec103fc6435d849ee2fdb2b3174c92984495f44142d2bd0a3ac1",
+      "lines"      : 1819,
+      "digest"     : "423f6d3be10bb1828c186693278b9a9b19ad1e750974567ed0d00aee42caf52c",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -1038,8 +1038,8 @@
       "layer"      : "contract",
       "role"       : "제한된 WwwApi 노출",
       "line"       : 1,
-      "lines"      : 79,
-      "digest"     : "0f1ea73889107827202d822778af066697a9aa23c6add4ec76ccb0ebc0744cdf",
+      "lines"      : 80,
+      "digest"     : "cddba1579a388c2e41a160a0a35004f52d36405011ea865b4a883cd435d63c33",
       "structureId": "arch.native.bridge"
     },
     {
@@ -1061,7 +1061,7 @@
       "role"       : "공개 사건을 읽을 수 있는 블록으로 투영",
       "line"       : 1,
       "lines"      : 918,
-      "digest"     : "ef17b12d3fbcddb8d01b1f791dcd3812464fe91f5551aca5f405a57bf064d6a0",
+      "digest"     : "9216b0285c83ba6be775d8948e15e5a2951c7e30ae0a3e2ba145d527b955f7a7",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -1082,8 +1082,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 2008,
-      "digest"     : "ab496b35724a4bc8e60110621d4ff161036242954ab236ac5165e6b2df0430eb",
+      "lines"      : 2038,
+      "digest"     : "39844809ff91074bd3fd3056cfaa1965afd895d8e7673298ce47adb44a341cc0",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1192,20 +1192,20 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 478,
-      "digest"     : "ab0026705a2e326a3525adfb825fc3aed3f4a586e9e1336c8bac1ed291314bd3",
+      "lines"      : 506,
+      "digest"     : "88d2c53f467de8d62de5bc5d9226692d32e9278fe51465d6b22e61f91a650dee",
       "structureId": "arch.native.protocol"
     },
     {
-      "id"         : "src/test-observation.ts",
-      "file"       : "src/test-observation.ts",
+      "id"         : "src/test-observation.mts",
+      "file"       : "src/test-observation.mts",
       "title"      : "test-observation",
       "layer"      : "host",
       "role"       : "앱 모듈 · test-observation",
       "line"       : 1,
       "lines"      : 241,
-      "digest"     : "bcb2eef5b70e5ec2eedc99eff16388f3b227cbea7c2135cfff25912c1b86800d",
-      "structureId": "arch.chat.messages.projection"
+      "digest"     : "a6a1a5931922daeb10bb7b181968eb06c80263ee2ef5645553dc1c29ed538a1e",
+      "structureId": "arch.verification.observation"
     },
     {
       "id"         : "src/update-bundle.mts",
@@ -1236,8 +1236,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · work-panel-view",
       "line"       : 1,
-      "lines"      : 34,
-      "digest"     : "ed21cdcf78b630a38bdae75f0178cbd652a7d3d36a53d9546b72f07e7c381428",
+      "lines"      : 54,
+      "digest"     : "cd212db53b48b1c9198cfee13bf8611df0a853f1a44f8361ede4cfa99e3b64ea",
       "structureId": "arch.chat.work.panel"
     },
     {
@@ -1247,8 +1247,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · work-panel",
       "line"       : 1,
-      "lines"      : 82,
-      "digest"     : "9b8951a4d7facfab4071a8b7fa85a56ffb494c1045881757916d31b53a8d9e93",
+      "lines"      : 83,
+      "digest"     : "66ad0c0434e19e01d59fa016477d27a87edcf0b575bf6d833129e57dfb46cc9a",
       "structureId": "arch.chat.work.panel"
     },
     {
@@ -1714,6 +1714,17 @@
       "line"     : 7,
       "endLine"  : 7,
       "statement": "import { parseGitHubCompletion } from \"./github-completion.ts\";"
+    },
+    {
+      "id"       : "scripts/workflow/evidence.ts:445",
+      "from"     : "scripts/workflow/evidence.ts",
+      "to"       : "src/test-observation.mts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "../../src/test-observation.mts",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import { createTestOutputReader, readTestOutput, type TestObservation } from \"../../src/test-observation.mts\";"
     },
     {
       "id"       : "scripts/workflow/feedback-runner.ts:357",
@@ -2659,10 +2670,10 @@
       "specifier": "./evidence.ts",
       "line"     : 14,
       "endLine"  : 14,
-      "statement": "import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from \"./evidence.ts\";"
+      "statement": "import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, validVerificationTestObservation, validVerificationOutputArtifacts, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from \"./evidence.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:929",
+      "id"       : "scripts/workflow/work.ts:997",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "runtime",
@@ -2673,7 +2684,7 @@
       "statement": "import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1030",
+      "id"       : "scripts/workflow/work.ts:1098",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "runtime",
@@ -2684,7 +2695,7 @@
       "statement": "import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1160",
+      "id"       : "scripts/workflow/work.ts:1228",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -2695,7 +2706,7 @@
       "statement": "import type { WorkExecutionHost } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1212",
+      "id"       : "scripts/workflow/work.ts:1280",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/consistency.ts",
       "mode"     : "runtime",
@@ -2706,7 +2717,7 @@
       "statement": "import { checkRepository, assessRepositoryCheck } from \"./consistency.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1287",
+      "id"       : "scripts/workflow/work.ts:1355",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "runtime",
@@ -2717,7 +2728,7 @@
       "statement": "import { createDocumentationReview, assessDocumentation } from \"./documentation.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1372",
+      "id"       : "scripts/workflow/work.ts:1440",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -2728,7 +2739,7 @@
       "statement": "import { createArtifactReview } from \"./artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1427",
+      "id"       : "scripts/workflow/work.ts:1495",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/completion-report.ts",
       "mode"     : "runtime",
@@ -2739,7 +2750,7 @@
       "statement": "import { assessCompletionReport } from \"./completion-report.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1492",
+      "id"       : "scripts/workflow/work.ts:1560",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/reports.ts",
       "mode"     : "mixed",
@@ -2750,7 +2761,7 @@
       "statement": "import { publishWorkReport, readWorkReport, type ReportNarrative } from \"./reports.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1580",
+      "id"       : "scripts/workflow/work.ts:1648",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/decomposition.ts",
       "mode"     : "runtime",
@@ -2761,7 +2772,7 @@
       "statement": "import { assessDecompositionCompletion, validateWorkDecomposition } from \"./decomposition.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1675",
+      "id"       : "scripts/workflow/work.ts:1743",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/github-completion.ts",
       "mode"     : "runtime",
@@ -2772,7 +2783,7 @@
       "statement": "import { assessGitHubCompletion, parseGitHubCompletion } from \"./github-completion.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1763",
+      "id"       : "scripts/workflow/work.ts:1831",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
@@ -2783,7 +2794,7 @@
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1839",
+      "id"       : "scripts/workflow/work.ts:1907",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -2794,7 +2805,7 @@
       "statement": "import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2097",
+      "id"       : "scripts/workflow/work.ts:2165",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -2805,7 +2816,7 @@
       "statement": "import type { VerificationAttempt, VerificationSession } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2176",
+      "id"       : "scripts/workflow/work.ts:2244",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
@@ -2816,7 +2827,7 @@
       "statement": "import type { DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2239",
+      "id"       : "scripts/workflow/work.ts:2307",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -2827,7 +2838,7 @@
       "statement": "export type { WorkRecord, WorkLocation, WorkAssessment, WorkOptions, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2346",
+      "id"       : "scripts/workflow/work.ts:2414",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -3014,7 +3025,7 @@
       "statement": "import type { InterruptState, TransportState, TurnState } from './shared';"
     },
     {
-      "id"       : "src/command-card.tsx:177",
+      "id"       : "src/command-card.tsx:184",
       "from"     : "src/command-card.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "runtime",
@@ -3025,7 +3036,7 @@
       "statement": "import { useChatRowToggle, useCommandCardToggle } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/command-card.tsx:252",
+      "id"       : "src/command-card.tsx:259",
       "from"     : "src/command-card.tsx",
       "to"       : "src/command-preview.ts",
       "mode"     : "mixed",
@@ -3036,7 +3047,7 @@
       "statement": "import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from \"./command-preview\";"
     },
     {
-      "id"       : "src/command-card.tsx:364",
+      "id"       : "src/command-card.tsx:371",
       "from"     : "src/command-card.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3047,15 +3058,26 @@
       "statement": "import { MAX_OUTPUT_CODE_UNITS, type Block } from \"./projection\";"
     },
     {
-      "id"       : "src/command-card.tsx:430",
+      "id"       : "src/command-card.tsx:437",
       "from"     : "src/command-card.tsx",
-      "to"       : "src/test-observation.ts",
+      "to"       : "src/test-observation.mts",
       "mode"     : "mixed",
       "syntax"   : "import",
-      "specifier": "./test-observation",
+      "specifier": "./test-observation.mts",
       "line"     : 9,
       "endLine"  : 9,
-      "statement": "import { groupTestCases, type TestCaseObservation, type TestCaseStatus } from \"./test-observation\";"
+      "statement": "import { groupTestCases, type TestCaseObservation, type TestCaseStatus, type TestObservation } from \"./test-observation.mts\";"
+    },
+    {
+      "id"       : "src/command-card.tsx:563",
+      "from"     : "src/command-card.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./shared",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import type { WorkVerification, WorkVerificationRun } from \"./shared\";"
     },
     {
       "id"       : "src/conversations.ts:143",
@@ -3159,13 +3181,24 @@
     {
       "id"       : "src/dashboard.ts:596",
       "from"     : "src/dashboard.ts",
+      "to"       : "src/test-observation.mts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./test-observation.mts",
+      "line"     : 14,
+      "endLine"  : 14,
+      "statement": "import type { TestCaseObservation } from \"./test-observation.mts\";"
+    },
+    {
+      "id"       : "src/dashboard.ts:663",
+      "from"     : "src/dashboard.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 14,
-      "endLine"  : 14,
-      "statement": "import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus } from \"./shared\";"
+      "line"     : 15,
+      "endLine"  : 15,
+      "statement": "import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus, WorkVerification, WorkVerificationRun } from \"./shared\";"
     },
     {
       "id"       : "src/development.ts:90",
@@ -3946,10 +3979,10 @@
       "specifier": "./dashboard",
       "line"     : 25,
       "endLine"  : 25,
-      "statement": "import { readDashboard, readDashboardPlan, readDashboardWork } from \"./dashboard\";"
+      "statement": "import { readDashboard, readDashboardPlan, readDashboardWork, readWorkVerificationArtifact } from \"./dashboard\";"
     },
     {
-      "id"       : "src/native-session.ts:1717",
+      "id"       : "src/native-session.ts:1747",
       "from"     : "src/native-session.ts",
       "to"       : "src/work-panel.ts",
       "mode"     : "mixed",
@@ -3960,7 +3993,7 @@
       "statement": "import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from \"./work-panel\";"
     },
     {
-      "id"       : "src/native-session.ts:1813",
+      "id"       : "src/native-session.ts:1843",
       "from"     : "src/native-session.ts",
       "to"       : "src/work-panel-binding.ts",
       "mode"     : "mixed",
@@ -3971,7 +4004,7 @@
       "statement": "import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from \"./work-panel-binding\";"
     },
     {
-      "id"       : "src/native-session.ts:1969",
+      "id"       : "src/native-session.ts:1999",
       "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
@@ -3982,7 +4015,7 @@
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:2019",
+      "id"       : "src/native-session.ts:2049",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
@@ -3993,7 +4026,7 @@
       "statement": "import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:2119",
+      "id"       : "src/native-session.ts:2149",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
@@ -4004,7 +4037,7 @@
       "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
     },
     {
-      "id"       : "src/native-session.ts:3651",
+      "id"       : "src/native-session.ts:3681",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -4424,13 +4457,13 @@
     {
       "id"       : "src/projection.ts:323",
       "from"     : "src/projection.ts",
-      "to"       : "src/test-observation.ts",
+      "to"       : "src/test-observation.mts",
       "mode"     : "mixed",
       "syntax"   : "import",
-      "specifier": "./test-observation",
+      "specifier": "./test-observation.mts",
       "line"     : 17,
       "endLine"  : 17,
-      "statement": "import { createTestOutputReader, readTestOutput, type TestObservation } from \"./test-observation\";"
+      "statement": "import { createTestOutputReader, readTestOutput, type TestObservation } from \"./test-observation.mts\";"
     },
     {
       "id"       : "src/renderer.tsx:80",
@@ -4485,226 +4518,248 @@
       "specifier": "./command-card",
       "line"     : 9,
       "endLine"  : 9,
-      "statement": "import { CommandView, ObservedTests } from \"./command-card\";"
+      "statement": "import { CommandView, ObservedTests, WorkVerificationResults } from \"./command-card\";"
     },
     {
-      "id"       : "src/renderer.tsx:379",
+      "id"       : "src/renderer.tsx:404",
+      "from"     : "src/renderer.tsx",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import { projectWorkPanel } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/renderer.tsx:453",
+      "from"     : "src/renderer.tsx",
+      "to"       : "src/work-panel-view.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel-view",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import { workVerificationComplete } from \"./work-panel-view\";"
+    },
+    {
+      "id"       : "src/renderer.tsx:515",
       "from"     : "src/renderer.tsx",
       "to"       : "src/native-activity-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./native-activity-view",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import { NativeActivityView, ResourceActivitySidebar } from \"./native-activity-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:465",
+      "id"       : "src/renderer.tsx:601",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-message.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./chat-message",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import { ChatMessage } from \"./chat-message\";"
     },
     {
-      "id"       : "src/renderer.tsx:511",
+      "id"       : "src/renderer.tsx:647",
       "from"     : "src/renderer.tsx",
       "to"       : "src/feedback-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./feedback-view",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 14,
+      "endLine"  : 14,
       "statement": "import { FeedbackControl } from \"./feedback-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:562",
+      "id"       : "src/renderer.tsx:698",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-row-state.tsx",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./chat-row-state",
-      "line"     : 13,
-      "endLine"  : 13,
+      "line"     : 15,
+      "endLine"  : 15,
       "statement": "import { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle, type ChatRowMemory } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:688",
+      "id"       : "src/renderer.tsx:824",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./chat-state",
-      "line"     : 14,
-      "endLine"  : 14,
+      "line"     : 16,
+      "endLine"  : 16,
       "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, type FoldedDraft, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1026",
+      "id"       : "src/renderer.tsx:1162",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./activity-sidebar",
-      "line"     : 15,
-      "endLine"  : 15,
+      "line"     : 17,
+      "endLine"  : 17,
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:1146",
+      "id"       : "src/renderer.tsx:1282",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./reports-view",
-      "line"     : 16,
-      "endLine"  : 16,
+      "line"     : 18,
+      "endLine"  : 18,
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1192",
+      "id"       : "src/renderer.tsx:1328",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./ecosystem-view",
-      "line"     : 17,
-      "endLine"  : 17,
+      "line"     : 19,
+      "endLine"  : 19,
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1242",
+      "id"       : "src/renderer.tsx:1378",
       "from"     : "src/renderer.tsx",
       "to"       : "src/operations-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./operations-view",
-      "line"     : 18,
-      "endLine"  : 18,
+      "line"     : 20,
+      "endLine"  : 20,
       "statement": "import { OperationsView } from \"./operations-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1294",
+      "id"       : "src/renderer.tsx:1430",
       "from"     : "src/renderer.tsx",
       "to"       : "src/node-map-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./node-map-view",
-      "line"     : 19,
-      "endLine"  : 19,
+      "line"     : 21,
+      "endLine"  : 21,
       "statement": "import { NodeMapView } from \"./node-map-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1341",
+      "id"       : "src/renderer.tsx:1477",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./rpa-standard-view",
-      "line"     : 20,
-      "endLine"  : 20,
+      "line"     : 22,
+      "endLine"  : 22,
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1396",
+      "id"       : "src/renderer.tsx:1532",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./dashboard-view",
-      "line"     : 21,
-      "endLine"  : 21,
+      "line"     : 23,
+      "endLine"  : 23,
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1446",
+      "id"       : "src/renderer.tsx:1582",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./session-api",
-      "line"     : 22,
-      "endLine"  : 22,
+      "line"     : 24,
+      "endLine"  : 24,
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1513",
+      "id"       : "src/renderer.tsx:1649",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./session-tabs",
-      "line"     : 23,
-      "endLine"  : 23,
+      "line"     : 25,
+      "endLine"  : 25,
       "statement": "import { groupCatalogProjects, SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1604",
+      "id"       : "src/renderer.tsx:1740",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./chat-composer",
-      "line"     : 24,
-      "endLine"  : 24,
+      "line"     : 26,
+      "endLine"  : 26,
       "statement": "import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1696",
+      "id"       : "src/renderer.tsx:1832",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./chat-state",
-      "line"     : 25,
-      "endLine"  : 25,
+      "line"     : 27,
+      "endLine"  : 27,
       "statement": "import type { ChatAttachment } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1748",
+      "id"       : "src/renderer.tsx:1884",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./chat-status",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1983",
+      "id"       : "src/renderer.tsx:2119",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./projection",
-      "line"     : 29,
-      "endLine"  : 29,
+      "line"     : 31,
+      "endLine"  : 31,
       "statement": "import { executionResultCounts, hasUnresolvedApproval, isProcessBlock, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, sameProcessTurn, type Block, type ProcessBlock, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:2193",
+      "id"       : "src/renderer.tsx:2329",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 30,
-      "endLine"  : 30,
+      "line"     : 32,
+      "endLine"  : 32,
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:2394",
+      "id"       : "src/renderer.tsx:2530",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 31,
-      "endLine"  : 31,
+      "line"     : 33,
+      "endLine"  : 33,
       "statement": "import type { NativeTimingEvent, ChatTheme, DashboardSnapshot, DashboardWork, NativeGoalStatus, NativeModelOption, NativeSessionSummary, SideQuestionContext } from \"./shared\";"
     },
     {
@@ -4851,14 +4906,25 @@
       "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, type NativeSessionSummary, type ProjectInfo } from \"./shared\";"
     },
     {
-      "id"       : "src/shared.ts:16956",
+      "id"       : "src/shared.ts:82",
+      "from"     : "src/shared.ts",
+      "to"       : "src/test-observation.mts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./test-observation.mts",
+      "line"     : 5,
+      "endLine"  : 5,
+      "statement": "import type { TestObservation } from \"./test-observation.mts\";"
+    },
+    {
+      "id"       : "src/shared.ts:17706",
       "from"     : "src/shared.ts",
       "to"       : "src/feedback-contract.ts",
       "mode"     : "type",
       "syntax"   : "import-type",
       "specifier": "./feedback-contract",
-      "line"     : 351,
-      "endLine"  : 351,
+      "line"     : 378,
+      "endLine"  : 378,
       "statement": "import(\"./feedback-contract\").FeedbackApi"
     },
     {
@@ -5319,37 +5385,43 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 8,
-      "specifier": "node:crypto",
-      "reason"   : "external"
-    },
-    {
-      "file"     : "scripts/workflow/evidence.ts",
       "line"     : 9,
-      "specifier": "node:child_process",
+      "specifier": "node:string_decoder",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
       "line"     : 10,
-      "specifier": "node:fs",
+      "specifier": "node:crypto",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
       "line"     : 11,
-      "specifier": "node:path",
+      "specifier": "node:child_process",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
       "line"     : 12,
+      "specifier": "node:fs",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/evidence.ts",
+      "line"     : 13,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/evidence.ts",
+      "line"     : 14,
       "specifier": "node:util",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 787,
+      "line"     : 971,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -6411,13 +6483,13 @@
     },
     {
       "file"     : "src/renderer.tsx",
-      "line"     : 27,
+      "line"     : 29,
       "specifier": "react",
       "reason"   : "external"
     },
     {
       "file"     : "src/renderer.tsx",
-      "line"     : 28,
+      "line"     : 30,
       "specifier": "react-dom/client",
       "reason"   : "external"
     },
@@ -6513,7 +6585,7 @@
     },
     {
       "file"     : "src/shared.ts",
-      "line"     : 5,
+      "line"     : 6,
       "specifier": "./architecture.generated.json",
       "reason"   : "generated-data"
     },
@@ -6613,6 +6685,13 @@
     "rootId": "arch.www",
     "nodes": [
       {
+        "id"         : "arch.verification.observation",
+        "parent"     : "arch.www",
+        "title"      : "테스트 출력 관측",
+        "description": "대화와 검증 실행이 공유하는 테스트 리포터 출력에서 관측한 사례와 판정을 추출하고 표시 그룹으로 묶는다.",
+        "allowedDependencies": []
+      },
+      {
         "id"         : "arch.development.artifacts",
         "parent"     : "arch.development",
         "title"      : "산출물 검토와 개발 도구 출처",
@@ -6688,7 +6767,8 @@
         "allowedDependencies": [
           "arch.native.protocol",
           "arch.development.evidence.verification",
-          "arch.development.records.protocol"
+          "arch.development.records.protocol",
+          "arch.verification.observation"
         ]
       },
       {
@@ -6855,7 +6935,9 @@
         "parent"     : "arch.development.evidence",
         "title"      : "검증 시도와 소스 식별",
         "description": "검사 입력·기준·환경을 식별하고 실제 검증 명령의 결과·산출물·현재 적용성을 기록한다.",
-        "allowedDependencies": []
+        "allowedDependencies": [
+          "arch.verification.observation"
+        ]
       },
       {
         "id"         : "arch.development.records.lock",
@@ -7056,7 +7138,9 @@
         "allowedDependencies": [
           "arch.chat.messages.preview",
           "arch.chat.messages.projection",
-          "arch.chat.messages.reading"
+          "arch.chat.messages.reading",
+          "arch.verification.observation",
+          "arch.native.protocol"
         ]
       },
       {
@@ -7228,7 +7312,8 @@
         "title"      : "대화 사건을 블록으로 투영",
         "description": "공개 대화 사건을 메시지·명령·파일 변경·승인 블록으로 바꾸고 보관 한도와 종료 상태를 관리한다.",
         "allowedDependencies": [
-          "arch.native.protocol"
+          "arch.native.protocol",
+          "arch.verification.observation"
         ]
       },
       {
@@ -7249,7 +7334,8 @@
           "arch.chat.sessions.reading",
           "arch.native.protocol",
           "arch.reports.view",
-          "arch.native.build-info"
+          "arch.native.build-info",
+          "arch.chat.work.panel"
         ]
       },
       {
@@ -7296,7 +7382,9 @@
         "parent"     : "arch.native",
         "title"      : "프로세스 간 공용 계약",
         "description": "main·preload·renderer가 공유하는 사건·요청·응답과 제한된 WwwApi 타입을 정의한다.",
-        "allowedDependencies": []
+        "allowedDependencies": [
+          "arch.verification.observation"
+        ]
       },
       {
         "id"         : "arch.chat.activity.artifacts",
@@ -7766,13 +7854,22 @@
         "line"                  : 344
       },
       {
+        "id"                    : "RESP-VERIFICATION-OBSERVATION",
+        "nodeId"                : "arch.verification.observation",
+        "description"           : "대화와 검증 기록에서 테스트 리포터 출력의 관측 사례와 판정을 같은 규칙으로 해석한다.",
+        "implementationRequired": true,
+        "verificationRequired"  : true,
+        "file"                  : "docs/specs/architecture.md",
+        "line"                  : 351
+      },
+      {
         "id"                    : "RESP-CHAT-MESSAGES-PROJECTION",
         "nodeId"                : "arch.chat.messages.projection",
         "description"           : "대화 사건을 블록으로 투영 책임을 구현하고 관련 동작을 검증한다.",
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 351
+        "line"                  : 358
       },
       {
         "id"                    : "RESP-CHAT-WORKSPACE",
@@ -7781,7 +7878,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 358
+        "line"                  : 365
       },
       {
         "id"                    : "RESP-REPORTS-JUDGEMENT",
@@ -7790,7 +7887,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 365
+        "line"                  : 372
       },
       {
         "id"                    : "RESP-REPORTS-SERVICE",
@@ -7799,7 +7896,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 372
+        "line"                  : 379
       },
       {
         "id"                    : "RESP-REPORTS-VIEW",
@@ -7808,7 +7905,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 379
+        "line"                  : 386
       },
       {
         "id"                    : "RESP-NATIVE-TRANSPORT",
@@ -7817,7 +7914,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 386
+        "line"                  : 393
       },
       {
         "id"                    : "RESP-NATIVE-PROTOCOL",
@@ -7826,7 +7923,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 393
+        "line"                  : 400
       },
       {
         "id"                    : "RESP-CHAT-ACTIVITY-ARTIFACTS",
@@ -7835,7 +7932,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 400
+        "line"                  : 407
       },
       {
         "id"                    : "RESP-NATIVE-BUILD-INFO",
@@ -7844,7 +7941,7 @@
         "implementationRequired": true,
         "verificationRequired"  : true,
         "file"                  : "docs/specs/architecture.md",
-        "line"                  : 407
+        "line"                  : 414
       }
     ],
     "declarations": [
@@ -8689,10 +8786,10 @@
         "line": 2
       },
       {
-        "file": "src/test-observation.ts",
-        "nodeId": "arch.chat.messages.projection",
+        "file": "src/test-observation.mts",
+        "nodeId": "arch.verification.observation",
         "requirementIds": [
-          "RESP-CHAT-MESSAGES-PROJECTION"
+          "RESP-VERIFICATION-OBSERVATION"
         ],
         "line": 2
       },
@@ -9047,7 +9144,7 @@
       {
         "file": "test/test-observation.test.ts",
         "requirementIds": [
-          "RESP-CHAT-MESSAGES-PROJECTION"
+          "RESP-VERIFICATION-OBSERVATION"
         ],
         "line": 1
       },
@@ -9251,7 +9348,7 @@
         "line": 1
       }
     ],
-    "digest": "8da555107137533c1b30ba1375db837aec0c3ab5c8f1ba972a856d7c9950a2c7",
+    "digest": "ef366c884837b4730236884ccf2737287c02c43c8322e6ffd05f37fa7c27080e",
     "statecharts": {
       "models": [
         {
@@ -9501,7 +9598,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "a6de46310b60eede74482b93dcb7946dfaeba701ee284c04b07443341d2d1755",
+      "sourceDigest": "8ea5a7b7add703d149a93f172700d2c35497fa449dbbdbccc96e840dbaacfc8a",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -9513,7 +9610,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0"
+          "digest": "00ec18e18c7e2d0fc1788b16a02d4bbeec1df415ace1002d4b79652e28be6c8d"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -9521,7 +9618,7 @@
         },
         {
           "file": "scripts/workflow/run.ts",
-          "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750"
+          "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8"
         },
         {
           "file": "scripts/workflow/statechart-guards.ts",
@@ -9533,7 +9630,7 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "9bc43302a10ad209af8ea472c22b921928ee43ba9cfd489779d0fc65f1347056"
+          "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
@@ -9807,7 +9904,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "a6de46310b60eede74482b93dcb7946dfaeba701ee284c04b07443341d2d1755",
+    "sourceDigest": "8ea5a7b7add703d149a93f172700d2c35497fa449dbbdbccc96e840dbaacfc8a",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -9819,7 +9916,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "57fb3237c70745401ef864c9581d528104bc54d54ca7c2f35abd03632a3d5bc0"
+        "digest": "00ec18e18c7e2d0fc1788b16a02d4bbeec1df415ace1002d4b79652e28be6c8d"
       },
       {
         "file": "scripts/workflow/review.ts",
@@ -9827,7 +9924,7 @@
       },
       {
         "file": "scripts/workflow/run.ts",
-        "digest": "aa1430bd3192b2d1dfd2d97ad32563c1c6185a29bc5f6eab474b1b0f1d764750"
+        "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8"
       },
       {
         "file": "scripts/workflow/statechart-guards.ts",
@@ -9839,7 +9936,7 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "9bc43302a10ad209af8ea472c22b921928ee43ba9cfd489779d0fc65f1347056"
+        "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",

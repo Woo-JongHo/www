@@ -11,7 +11,7 @@ import { validateRequirementRefs, validateWorkRecord, parseWorkRecord } from "./
 import { findWorkRecord, resolveInside, validateWritePaths, workOutputColumns } from "./preflight.ts";
 import { serializeWorkRecord } from "./work-json.ts";
 import { hashRequest, normalizeApproval } from "./route.ts";
-import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
+import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, validVerificationTestObservation, validVerificationOutputArtifacts, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
 import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from "./review.ts";
 import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
 import type { WorkExecutionHost } from "./lock.ts";
@@ -478,12 +478,12 @@ function verificationContext(record: CurrentWorkRecord) {
   return hash(JSON.stringify({ requestHash: record.workflow.requestHash, authorization: record.workflow.authorization, inputs: record.workflow.inputs, verificationScopes: record.workflow.verificationScopes, criteria: criteriaDigest(record), verifications: record.workflow.verifications }));
 }
 
-type VerifyOptions = WorkOptions & { command: string; args?: string[]; criterionIds: string[]; artifactPaths?: string[]; reuseSession?: VerificationSession };
+type VerifyOptions = WorkOptions & { command: string; args?: string[]; criterionIds: string[]; artifactPaths?: string[]; outputArtifactPaths?: string[]; reuseSession?: VerificationSession };
 export function verifyWork(options: VerifyOptions) {
   return withWorkflowTiming(options.repo ?? process.cwd(), "verification", () => executeVerification(options));
 }
 
-async function executeVerification({ repo = process.cwd(), workId, command, args = [], criterionIds, artifactPaths, reuseSession }: VerifyOptions) {
+async function executeVerification({ repo = process.cwd(), workId, command, args = [], criterionIds, artifactPaths, outputArtifactPaths, reuseSession }: VerifyOptions) {
   const work = await readWork({ repo, workId });
   if (work.record.schemaVersion !== 2) throw new Error("현재 검증 연결에는 schemaVersion 2 작업이 필요합니다.");
   const signature = JSON.stringify([command, ...args]);
@@ -492,7 +492,7 @@ async function executeVerification({ repo = process.cwd(), workId, command, args
   const started = performance.now();
   if (!reuseSession) timingEvent({ event: "dispatch_reason", reason: "explicit_verifier" });
   const inputs = verificationSourceInputs(work.record, command, args, criterionIds);
-  const options = { repo, record: work.record, inputs, command, args, criterionIds, artifactPaths };
+  const options = { repo, record: work.record, inputs, command, args, criterionIds, artifactPaths, outputArtifactPaths };
   let execution = reuseSession ? await verifyInSession(reuseSession, options) : null;
   if (reuseSession && execution?.reuse.action === "reused" && work.record.workflow.continuations?.length &&
     !currentVerifications(work.record.workflow.verifications, work.record.workflow.continuations?.at(-1)).some(item => item.id === execution?.attempt.id)) {
@@ -909,6 +909,8 @@ function assertPendingAttempt(value: unknown): asserts value is VerificationAtte
   if (value.declaredEnvironment !== undefined && !validEnvironmentObservation(value.declaredEnvironment)) throw new Error("회수 검증별 환경 관측 형식 오류");
   if (value.artifactsStable !== undefined && typeof value.artifactsStable !== "boolean") throw new Error("회수 검증 artifact 현재성 오류");
   if (value.artifacts !== undefined && (!Array.isArray(value.artifacts) || value.artifacts.some(item => !object(item) || typeof item.path !== "string" || !Number.isInteger(item.size) || !hashValue(item.digest)))) throw new Error("회수 검증 artifact 형식 오류");
+  if (!validVerificationOutputArtifacts(value.outputArtifacts)) throw new Error("회수 검증 출력 원문 형식 오류");
+  if (!validVerificationTestObservation(value)) throw new Error("회수 검증 테스트 관측 형식 오류");
   if (value.output !== undefined) {
     if (!object(value.output)) throw new Error("회수 검증 출력 형식 오류");
     for (const stream of [value.output.stdout, value.output.stderr]) if (!object(stream) || !hashValue(stream.digest) || !Number.isInteger(stream.bytes) || !Number.isInteger(stream.retainedBytes) || typeof stream.truncated !== "boolean" || typeof stream.contentRetained !== "boolean") throw new Error("회수 검증 출력 요약 오류");

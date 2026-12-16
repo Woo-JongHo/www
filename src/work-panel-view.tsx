@@ -19,15 +19,35 @@ export function WorkPanelView({ panel }: { panel: WorkPanelSnapshot | null }) {
   </section>;
 }
 
+export function workVerificationComplete(panel: WorkPanelSnapshot | null): boolean {
+  const work = panel?.state === "available" ? panel.detail : null;
+  const required = work?.criteria.filter(item => item.required) ?? [];
+  return !panel?.verificationPending && work?.status === "done" && !!work.verification?.currentRunIds.length
+    && required.length > 0 && required.every(item => item.result === "passed" && item.applicability?.status === "current");
+}
+
 const criterionLabels = { passed: "통과", failed: "실패", unverified: "미검증", blocked: "차단" } as const;
 
-export function WorkPanelVerification({ panel }: { panel: WorkPanelSnapshot | null }) {
+export function WorkPanelVerification({ panel, onOpenEvidence, verificationPending = false }: {
+  panel: WorkPanelSnapshot | null;
+  verificationPending?: boolean;
+  onOpenEvidence?: (workId: string, trigger: HTMLButtonElement) => void;
+}) {
+  const work = panel?.state === "available" ? panel.detail : null;
+  const checking = verificationPending || panel?.verificationPending === true;
+  const complete = !checking && workVerificationComplete(panel);
   return <section className="work-panel work-panel-verification" aria-label="고정 검증" tabIndex={0} data-testid="work-panel-verification">
     <h3>검증</h3>
+    {work && checking && <p role="status">검증 현재성 확인 중</p>}
+    {work?.verification?.runs.length ? onOpenEvidence && <button type="button" className="na-test-output"
+      data-testid={complete ? "work-verification-complete" : "work-verification-history-open"}
+      onClick={event => onOpenEvidence(work.workId, event.currentTarget)}>
+      {complete ? "테스트 검증 완료" : "작업 검증 이력"}
+    </button> : null}
     {panel?.state === "available" && panel.detail ? <ul>{panel.detail.criteria.map(item =>
-      <li key={item.id} title={item.description} data-criterion-id={item.id} data-applicability={item.applicability?.status ?? "unassessed"}>
-        <strong>{item.id}</strong><span>{criterionLabels[item.result]} · {item.applicability ? applicability[item.applicability.status] : "현재성 미확인"}</span>
-        {item.applicability?.reasons.length ? <small>{item.applicability.reasons.join(" · ")}</small> : null}
+      <li key={item.id} title={item.description} data-criterion-id={item.id} data-applicability={checking ? "unassessed" : (item.applicability?.status ?? "unassessed")}>
+        <strong>{item.id}</strong><span>{criterionLabels[item.result]} · {!checking && item.applicability ? applicability[item.applicability.status] : "현재성 미확인"}</span>
+        {!checking && item.applicability?.reasons.length ? <small>{item.applicability.reasons.join(" · ")}</small> : null}
       </li>)}</ul> : <p>{panel ? "검증 상태 미확인" : "연결된 작업 없음"}</p>}
   </section>;
 }

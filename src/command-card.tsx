@@ -2,11 +2,12 @@
  * @architecture arch.chat.messages.execution
  * @implements RESP-CHAT-MESSAGES-EXECUTION
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
-import { groupTestCases, type TestCaseObservation, type TestCaseStatus } from "./test-observation";
+import { groupTestCases, type TestCaseObservation, type TestCaseStatus, type TestObservation } from "./test-observation.mts";
+import type { WorkVerification, WorkVerificationRun } from "./shared";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
 
@@ -42,6 +43,13 @@ function TestGroup({ group }: { group: ReturnType<typeof groupTestCases>[number]
   </details>;
 }
 
+function ObservedTestCases({ observation: { cases, omitted } }: { observation: TestObservation }) {
+  return <>
+    {groupTestCases(cases).map(group => <TestGroup key={group.key} group={group}/>)}
+    {omitted > 0 && <p>보관 한도로 그룹 집계에서 생략된 사례 {omitted}개</p>}
+  </>;
+}
+
 export function ObservedTests({ commands, onOpenOutput }: {
   commands: readonly CommandBlock[];
   onOpenOutput: (id: string) => void;
@@ -52,13 +60,123 @@ export function ObservedTests({ commands, onOpenOutput }: {
     <p>명령 출력에 기록된 결과</p>
     {commands.map(({ id, testObservation }) => {
       if (!testObservation) return null;
-      const { cases, omitted } = testObservation;
       return <div key={id} className="na-test-run">
-        {groupTestCases(cases).map(group => <TestGroup key={group.key} group={group}/>)}
-        {omitted > 0 && <p>보관 한도로 그룹 집계에서 생략된 사례 {omitted}개</p>}
+        <ObservedTestCases observation={testObservation}/>
         <button type="button" className="na-test-output" onClick={() => onOpenOutput(id)}>명령 출력 보기</button>
       </div>;
     })}
+  </section>;
+}
+
+type VerificationArtifactReader = (attemptId: string, path: string) => Promise<string>;
+type ArtifactOutput = { state: "loading" | "error" } | { state: "loaded"; text: string };
+
+function VerificationArtifact({ artifact, load }: { artifact: { path: string; available: boolean; kind: "generated" | "registered" | "report" }; load: () => Promise<string> }) {
+  const contentId = useId();
+  const [open, setOpen] = useState(false);
+  const [output, setOutput] = useState<ArtifactOutput | null>(null);
+  useEffect(() => {
+    if (!open || !artifact.available) return;
+    let active = true;
+    let timer = 0;
+    let deadline = 0;
+    setOutput({ state: "loading" });
+    const refresh = () => {
+      let settled = false;
+      const settle = (result: ArtifactOutput) => {
+        if (!active || settled) return;
+        settled = true;
+        window.clearTimeout(deadline);
+        setOutput(result);
+        timer = window.setTimeout(refresh, 2_000);
+      };
+      deadline = window.setTimeout(() => settle({ state: "error" }), 8_000);
+      void load().then(text => settle({ state: "loaded", text }), () => settle({ state: "error" }));
+    };
+    refresh();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      window.clearTimeout(deadline);
+    };
+  }, [open, artifact.available, load]);
+  const label = artifact.kind === "report" ? "작업 검증 기록" : artifact.kind === "registered" ? "등록 자료" : "실행 원문";
+  if (!artifact.available) return <p><code>{artifact.path}</code> · {label} 접근 불가</p>;
+  const toggle = () => {
+    setOutput(open ? null : { state: "loading" });
+    setOpen(!open);
+  };
+  return <div>
+    <button type="button" className="na-test-output" data-testid={artifact.kind === "report" ? "work-verification-report" : artifact.kind === "registered" ? "work-verification-registered" : "work-verification-artifact"}
+      data-artifact-path={artifact.path} aria-expanded={open} aria-controls={contentId} onClick={toggle}>
+      {label} {open ? "접기" : "보기"} · {artifact.path}
+    </button>
+    <div id={contentId} hidden={!open}>
+      {output?.state === "loading" && <p role="status">{label}을 읽는 중입니다.</p>}
+      {output?.state === "error" && <p role="status">{label}을 확인할 수 없습니다.</p>}
+      {output?.state === "loaded" && <pre className="work-verification-artifact-text"
+        data-testid="work-verification-artifact-text" aria-label={label} tabIndex={0}>{output.text || "내용이 비어 있습니다."}</pre>}
+    </div>
+  </div>;
+}
+
+const verificationTestSources = {
+  "process-output": "검증 프로세스 출력",
+  "registered-artifact": "등록한 로그",
+} as const;
+
+function VerificationRun({ run, readArtifact }: { run: WorkVerificationRun; readArtifact: VerificationArtifactReader }) {
+  const reportPath = run.reportPath;
+  const execution = run.executionError ? "실행 오류" : run.signal ? "신호로 종료"
+    : run.exitCode === null ? "실행 종료 미확인" : run.exitCode === 0 ? "정상 종료" : "비정상 종료";
+  const command = [run.name, ...run.args.map(argument => /\s/.test(argument) || argument === "" ? JSON.stringify(argument) : argument)].join(" ");
+  return <article className="na-test-run work-verification-run" data-testid="work-verification-run" data-attempt-id={run.id}>
+    <header>
+      <h4><code>{command}</code></h4>
+      <strong data-test-outcome={run.result}>{run.result === "passed" ? "검증 근거 통과" : "검증 근거 불충족"}</strong>
+    </header>
+    <p><time dateTime={run.startedAt}>{run.startedAt}</time> · {run.criterionIds.join(", ")}</p>
+    <p>{execution} · 종료 코드 {run.exitCode ?? "미확인"}{run.signal ? " · " + run.signal : ""}{run.executionError ? " · " + run.executionError : ""}</p>
+    {run.evidenceIssues.length > 0 && <p>{run.evidenceIssues.join(" · ")}</p>}
+    <details>
+      <summary>실행·소스 식별자</summary>
+      <p>시도 <code>{run.id}</code></p>
+      <p>커밋 <code>{run.sourceHead ?? "미확인"}</code></p>
+      <p>입력 지문 <code>{run.sourceDigest}</code></p>
+    </details>
+    {run.tests && (run.tests.cases.length > 0 || run.tests.omitted > 0)
+      ? <>
+        {run.testSource && <p>테스트 결과 출처 · {verificationTestSources[run.testSource]}</p>}
+        <ObservedTestCases observation={run.tests}/>
+      </>
+      : <p>개별 테스트 결과가 기록되지 않았습니다.</p>}
+    {run.artifacts.length ? run.artifacts.map(artifact => <VerificationArtifact key={artifact.path} artifact={artifact}
+      load={() => readArtifact(run.id, artifact.path)}/>) : <p>등록된 원문이 없습니다.</p>}
+    {reportPath && <VerificationArtifact artifact={{ path: reportPath, available: true, kind: "report" }}
+      load={() => readArtifact(run.id, reportPath)}/>}
+  </article>;
+}
+
+export function WorkVerificationResults({ verification, complete, pending = false, readArtifact }: {
+  verification: WorkVerification;
+  complete: boolean;
+  pending?: boolean;
+  readArtifact: VerificationArtifactReader;
+}) {
+  const currentIds = new Set(verification.currentRunIds);
+  const current = verification.runs.filter(run => currentIds.has(run.id));
+  const history = verification.runs.filter(run => !currentIds.has(run.id));
+  return <section className="na-test-results" aria-label="작업 검증 실행" data-testid="work-verification-results">
+    <section aria-label="현재 검증 실행" data-testid="work-verification-current">
+      <h3>{complete ? "완료 판정에 사용된 실행" : "현재 수용 기준에 연결된 실행"}</h3>
+      {current.length ? current.map(run => <VerificationRun key={run.id} run={run} readArtifact={readArtifact}/>)
+        : <p>{pending ? "검증 현재성 확인 중" : "현재 적용할 검증 실행이 없습니다."}</p>}
+    </section>
+    {history.length > 0 && <details className="work-verification-history" data-testid="work-verification-history">
+      <summary>이전 실행 이력 · {history.length}회</summary>
+      {history.map(run => <VerificationRun key={run.id} run={run} readArtifact={readArtifact}/>)}
+    </details>}
+    {!!verification.historyOmitted && <p>표시 한도로 생략한 이전 실행 {verification.historyOmitted}회</p>}
   </section>;
 }
 

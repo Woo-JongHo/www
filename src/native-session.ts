@@ -22,7 +22,7 @@ import { createNativeTiming } from "./native-timing";
 import { parseHooksListResponse, parseSkillsListResponse } from "./activity-sidebar";
 import type { ActivityLedger } from "./activity-ledger";
 import type { createCatalogProjects } from "./project-catalog";
-import { readDashboard, readDashboardPlan, readDashboardWork } from "./dashboard";
+import { readDashboard, readDashboardPlan, readDashboardWork, readWorkVerificationArtifact } from "./dashboard";
 import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from "./work-panel";
 import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from "./work-panel-binding";
 import { readRpaStandard } from "./rpa-standard";
@@ -592,9 +592,12 @@ export function createNativeSession(options: NativeSessionOptions) {
       return { threadId, state: "failed", workId: id, detail: null, reason: `하네스 작업을 다시 읽지 못했습니다: ${String(error)}`, capturedAt };
     }
   }
-  function applyWorkPanelSnapshot(snapshot: WorkPanelSnapshot): void {
+  function applyWorkPanelSnapshot(input: WorkPanelSnapshot): void {
+    const snapshot = { ...input, verificationPending: input.state === "available" && input.threadId === activeThreadId
+      && (turnStarting || steering || activeTurnId !== null) };
     if (workPanel?.threadId !== snapshot.threadId || workPanel.workId !== snapshot.workId || workPanel.state !== snapshot.state
-      || workPanel.reason !== snapshot.reason || workPanel.detail?.digest !== snapshot.detail?.digest) publishWorkPanel(snapshot);
+      || workPanel.reason !== snapshot.reason || workPanel.detail?.digest !== snapshot.detail?.digest
+      || Boolean(workPanel.verificationPending) !== snapshot.verificationPending) publishWorkPanel(snapshot);
     if (snapshot.workId) watchWorkPanel(snapshot.threadId, snapshot.workId);
     else stopWorkPanelWatch();
   }
@@ -832,6 +835,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           if (uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch) return;
           if (terminalSelection?.client === client && terminalSelection.epoch === selectionEpoch && terminalSelection.turns.has(turn.id)) return;
           activeTurnId = turn.id;
+          if (workPanel?.threadId === activeThreadId) applyWorkPanelSnapshot(workPanel);
           if (compactTurn && compactTurn.id === null) {
             compactTurn.id = turn.id;
             compaction = { state: "running" };
@@ -1143,6 +1147,22 @@ export function createNativeSession(options: NativeSessionOptions) {
     const result = detail === undefined ? await readDashboard(approvedProjects)
       : await readDashboardWork(approvedProjects, (detail as { projectKey: string }).projectKey, (detail as { workId: string }).workId);
     assertSelection(expected);
+    return result;
+  });
+  handle("verification:artifact", async (_event, expected: unknown, input: unknown) => {
+    assertSelection(expected);
+    const request = optionalRecord(input);
+    const root = workspace;
+    const binding = workPanel;
+    const valid = () => binding?.state === "available" && binding.threadId === activeThreadId
+      && request?.threadId === binding.threadId && request?.workId === binding.workId
+      && workspace === root && workPanel?.workId === binding.workId && workPanel?.threadId === binding.threadId;
+    if (!valid() || typeof request?.workId !== "string" || typeof request.attemptId !== "string" || typeof request.path !== "string") {
+      throw new Error("현재 대화에 연결된 작업의 검증 원문만 읽을 수 있습니다.");
+    }
+    const result = await readWorkVerificationArtifact(workPanelProject(root), request.workId, request.attemptId, request.path);
+    assertSelection(expected);
+    if (!valid()) throw new Error("검증 원문을 읽는 동안 대화의 작업이 바뀌었습니다.");
     return result;
   });
   handle("projects:www", async (_event, expected: unknown) => {

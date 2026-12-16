@@ -14,7 +14,7 @@ import {
   type TurnState,
 } from "./shared";
 
-import { createTestOutputReader, readTestOutput, type TestObservation } from "./test-observation";
+import { createTestOutputReader, readTestOutput, type TestObservation } from "./test-observation.mts";
 
 export const MAX_OUTPUT_CODE_UNITS = 32_768;
 

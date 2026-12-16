@@ -21,7 +21,8 @@ const nativeSteer = process.argv.includes("--native-steer");
 const nativeTurnSummary = process.argv.includes("--native-turn-summary");
 const fixtureTurnSummary = process.argv.includes("--fixture-turn-summary");
 const nativeProbe = nativeSlash || nativeSteer || nativeTurnSummary;
-const workPanelProbe = process.argv.includes("--work-panel-only");
+const workVerificationProbe = process.argv.includes("--work-verification-only");
+const workPanelProbe = workVerificationProbe || process.argv.includes("--work-panel-only");
 await fs.mkdir(workspace);
 const checks  : string[] = []                                                                      ;
 const metrics : Data[]   = []                                                                      ;
@@ -809,6 +810,128 @@ async function seedPanelWorks() {
   return { selected, other, source };
 }
 
+async function verifyWorkEvidence() {
+  await seedPanelWorks();
+  const tap = (name: string, pass = true) => `TAP version 13\n${pass ? "ok" : "not ok"} 1 - ${name}\n1..1\n`;
+  const logPath = ".www/evidence/focused-test.log";
+  const log = tap("하위 세션 집중 사례");
+  const registeredPath = "verification-reference.md";
+  await fs.writeFile(path.join(workspace, registeredPath), "실행 전에 준비한 참고 자료");
+  await fs.mkdir(path.join(workspace, ".www/evidence"), { recursive: true });
+  const scripts = [
+    `process.stdout.write(${JSON.stringify(tap("이전 실패 사례", false))}); process.exitCode = 1;`,
+    `process.stdout.write(${JSON.stringify(tap("전체 테스트 사례"))});`,
+    `process.stdout.write(${JSON.stringify(log)});`,
+    'require("node:fs").writeFileSync("fixture-input.txt", "실행 중 바뀐 검증 소스")',
+  ];
+  const commands = scripts.map(script => [process.execPath, "-e", script]);
+  const selected = await openWork({
+    repo: workspace, role: "www-dev", direct: true, requestId: "evidence-fixture", request: "검증 화면 시나리오",
+    decision: { intent: "verify", area: "Chat", title: "전체와 집중 검사의 작업", criteria: [
+      { id: "FULL", description: "전체 테스트" }, { id: "FOCUS", description: "다른 프로세스의 집중 테스트" },
+    ] },
+    approval: { verifierCommands: commands.map(command => JSON.stringify(command)) },
+    inputs: ["fixture-input.txt"],
+  });
+  const run = async (index: number, criterionId: string, outputArtifactPaths?: string[]) => {
+    const invocation = { workId: selected.record.id, command: commands[index][0], args: commands[index].slice(1), criterionIds: [criterionId], outputArtifactPaths, artifactPaths: index === 1 ? [registeredPath] : [] };
+    if (!outputArtifactPaths) return (await verifyWork({ repo: workspace, ...invocation })).id;
+    // 별도 프로세스가 같은 작업 UUID를 검증한다. 대화 턴의 명령 출력은 공유하지 않는다.
+    const output = execFileSync(process.execPath, [path.join(root, "scripts/workflow/work.ts"), JSON.stringify({ action: "verify", repo: workspace, ...invocation })], { encoding: "utf-8" });
+    const attempt = object(JSON.parse(output));
+    if (attempt.result !== "passed" || typeof attempt.id !== "string") throw Error("별도 검증 프로세스의 실제 실행 기록이 없습니다.");
+    return attempt.id;
+  };
+  const failed = await run(0, "FULL");
+  const invalidated = await run(3, "FULL");
+  const full = await run(1, "FULL");
+  const focused = await run(2, "FOCUS", [logPath]);
+  const done = JSON.parse(await fs.readFile(selected.path, "utf8"));
+  if (done.criteria.some((criterion: { result: string }) => criterion.result !== "passed")) throw Error("검증 시도에서 두 기준을 통과하지 못했습니다.");
+  // 수용 완료는 fixture로 넣고, 검증 실행·아티팩트·현재성·IPC·복원은 실제 경로에서 읽는다.
+  done.status = "done";
+  await fs.writeFile(selected.path, JSON.stringify(done));
+  const completion = '[data-testid="work-verification-complete"]';
+  const surface = '[data-testid="test-view"][data-test-scope="work"]';
+  const ready = (selector: string) => `document.querySelector(${JSON.stringify(selector)})?.checkVisibility()`;
+  const scoped = (group: string, attempt: string) =>
+    `${surface} [data-testid="work-verification-${group}"] [data-attempt-id="${attempt}"]`;
+  const checkWork = async (app: Awaited<ReturnType<typeof start>>) => {
+    await app.click(completion);
+    await app.wait(ready(scoped("current", full)), "전체 테스트가 완료 근거에 나타남");
+    await app.wait(`${ready(scoped("current", focused))} && document.querySelector(${JSON.stringify(scoped("current", focused))}).textContent.includes("하위 세션 집중 사례")`, "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남");
+    await app.wait(`!!document.querySelector(${JSON.stringify(scoped("history", failed))}) && !document.querySelector(${JSON.stringify(scoped("current", failed))})`, "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨");
+    await app.wait(`(() => {
+      const attempt = document.querySelector(${JSON.stringify(scoped("history", invalidated))});
+      return attempt?.textContent.includes("검증 근거 불충족") && attempt.textContent.includes("정상 종료")
+        && attempt.textContent.includes("실행 중 검증 입력이 변경됨");
+    })()`, "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별");
+  };
+  session = await start(1);
+  await session.click('[data-thread-id="history-a"]');
+  await session.wait("document.querySelector('[data-testid=prompt-input]:not(:disabled)') && document.querySelector('.transcript')?.textContent.includes('저장된 답변')", "저장 대화 로드 및 입력 준비");
+  await session.input(`/plan ${selected.record.id}`);
+  await session.pressPrompt("Enter");
+  await session.wait("!document.querySelector('[data-testid=new-conversation]')?.disabled", "대화에 검증 작업 연결");
+  await session.toggleMonitor();
+  await session.wait(ready(completion), "공식 적용성 기준을 읽어 완료 문구 표시");
+  await checkWork(session);
+  const artifacts = scoped("current", focused) + ' [data-artifact-path=".www/evidence/focused-test.log"]';
+  await session.click(artifacts);
+  await session.wait(`document.querySelector('[data-testid="work-verification-artifact-text"]')?.textContent.includes("TAP version 13")`, "같은 실행의 원본 로그 표시");
+  const report = scoped("current", full) + ' [data-testid="work-verification-report"]';
+  await session.wait(`${ready(report)} && document.querySelector(${JSON.stringify(report)}).textContent.includes("작업 검증 기록 보기") && !document.querySelector(${JSON.stringify(scoped("current", full) + ' [data-testid="work-verification-artifact"]')} )`, "수정 가능한 검증 기록과 실행 원문은 다른 동작으로 표시");
+  const registered = scoped("current", full) + ' [data-testid="work-verification-registered"]';
+  await session.wait(`${ready(registered)} && document.querySelector(${JSON.stringify(registered)}).textContent.includes("등록 자료 보기")`, "실행 전에 등록한 자료를 실행 원문으로 표시하지 않음");
+  const verificationFile = path.join(path.dirname(selected.path), "verification.md");
+  const fullReport = await fs.readFile(verificationFile, "utf8");
+  await fs.writeFile(verificationFile, fullReport.replace('id="' + full + '"', 'id="other-attempt"'));
+  await session.wait("!(" + ready(report) + ")", "원장 변경 없이 검증 기록에서 발췌가 삭제되면 버튼 갱신");
+  await fs.writeFile(verificationFile, fullReport);
+  await session.wait(ready(report), "검증 기록 발췌 복원 뒤 버튼 갱신");
+  await session.click(artifacts);
+  await session.wait("document.querySelector('[data-testid=work-verification-artifact-text]')?.textContent.includes('TAP version 13')", "기록 갱신 뒤 열린 실행 원문 확인");
+  await session.screenshot("work-verification-evidence");
+  await fs.writeFile(path.join(workspace, logPath), "교체된 출력");
+  await session.wait("!document.querySelector('[data-testid=work-verification-artifact-text]') && document.querySelector('[data-testid=work-verification-results]')?.textContent.includes('실행 원문을 확인할 수 없습니다')", "열린 원문이 변경되면 이전 내용을 내리고 조회 오류 표시");
+  const rejects = await session.evaluate(`(async () => {
+    try { await window.www.workVerificationArtifact(await window.www.workspace(), "history-a", ${JSON.stringify(selected.record.id)}, ${JSON.stringify(focused)}, ${JSON.stringify(logPath)}); return false; }
+    catch (error) { return String(error).includes("실행 당시 기록과 다릅니다"); }
+  })()`);
+  if (rejects !== true) throw Error("실행 후 교체된 로그를 원본으로 읽었습니다.");
+  checks.push("실행 후 교체된 원본 로그의 조회를 거부");
+  await fs.writeFile(path.join(workspace, logPath), log);
+  await session.click(surface + " header button");
+  await session.toggleMonitor();
+  await session.click('[data-thread-id="history-b"]');
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('두 번째 저장 대화')", "분리 대화 로드 완료");
+  await session.toggleMonitor();
+  await session.wait(`!(${ready(completion)})`, "연결 없는 다른 대화에 완료 판정이 섞이지 않음");
+  await session.terminate();
+  session = await start(2);
+  await session.click('[data-thread-id="history-a"]');
+  await session.wait("document.querySelector('[data-testid=prompt-input]:not(:disabled)') && document.querySelector('.transcript')?.textContent.includes('저장된 답변')", "재시작 뒤 저장 대화 로드 완료");
+  await session.toggleMonitor();
+  await session.wait(ready(completion), "재시작 후 연결한 작업과 완료 근거 복원");
+  await checkWork(session);
+  await session.click(surface + " header button");
+  await session.toggleMonitor();
+  await session.wait("document.querySelector('[data-testid=prompt-input]:not(:disabled)')", "이어갈 요청 입력 준비");
+  await session.input("프레임 계측 확인");
+  await session.pressPrompt("Enter");
+  await session.toggleMonitor();
+  await session.wait("document.querySelector('[data-testid=work-panel-verification]')?.textContent.includes('검증 현재성 확인 중') && !document.querySelector('[data-testid=work-verification-complete]')", "활성 요청은 이전 검증 완료를 현재 판정으로 내보내지 않음");
+  await fs.writeFile(path.join(workspace, "fixture-input.txt"), "새 요청에서 검증 입력 변경");
+  await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
+  await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
+  await session.wait("document.querySelector('[data-criterion-id=FULL]')?.dataset.applicability === 'stale' && !document.querySelector('[data-testid=work-verification-complete]')", "요청 종료 후 변경된 소스의 이전 완료 근거는 현재성 없음으로 갱신");
+  await session.terminate();
+  session = null;
+  const outcome = { result: "passed", evidence: path.relative(root, directory), checks };
+  await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(outcome, null, 2));
+  console.log(JSON.stringify(outcome));
+}
+
 async function verifyWorkPanel() {
   const { selected, other, source } = await seedPanelWorks();
   const panel = 'document.querySelector("[data-testid=work-panel]")';
@@ -1145,6 +1268,7 @@ async function verifyChat() {
 try {
   await seedProbeProjects(root, profile, [workspace]);
   if (!nativeProbe) await seedHistory();
+  if (workVerificationProbe) return await verifyWorkEvidence();
   if (workPanelProbe) {
     await verifyWorkPanel();
     return;

@@ -348,6 +348,13 @@
     "verificationRequired": true
   },
   {
+    "id": "RESP-VERIFICATION-OBSERVATION",
+    "nodeId": "arch.verification.observation",
+    "description": "대화와 검증 기록에서 테스트 리포터 출력의 관측 사례와 판정을 같은 규칙으로 해석한다.",
+    "implementationRequired": true,
+    "verificationRequired": true
+  },
+  {
     "id": "RESP-CHAT-MESSAGES-PROJECTION",
     "nodeId": "arch.chat.messages.projection",
     "description": "대화 사건을 블록으로 투영 책임을 구현하고 관련 동작을 검증한다.",

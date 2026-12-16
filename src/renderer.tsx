@@ -6,7 +6,9 @@ import { appBuildInfo } from "./build-info";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, DEFAULT_CHAT_THEME } from "./shared";
 import { projectAgentOverview } from "./agent-overview";
 import { projectNativeActivity } from "./native-activity";
-import { CommandView, ObservedTests } from "./command-card";
+import { CommandView, ObservedTests, WorkVerificationResults } from "./command-card";
+import { projectWorkPanel } from "./work-panel";
+import { workVerificationComplete } from "./work-panel-view";
 import { NativeActivityView, ResourceActivitySidebar } from "./native-activity-view";
 import { ChatMessage } from "./chat-message";
 import { FeedbackControl } from "./feedback-view";
@@ -530,6 +532,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
 
   const monitorButton = useRef<HTMLButtonElement>(null);
   const testHeading = useRef<HTMLHeadingElement>(null);
+  const [testWorkScope, setTestWorkScope] = useState<{ selection: SelectionRef; threadId: string; workId: string } | null>(null);
   const testOrigin = useRef<{ view: "chat" | "monitoring"; trigger: HTMLButtonElement } | null>(null);
   const closeMonitor = useCallback(() => {
     setView("chat");
@@ -1656,6 +1659,11 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     if (block.kind === "user") return block.turnId === visibleTurnId || block.state !== "accepted";
     return block.turnId === visibleTurnId;
   }), [projection.blocks, visibleTurnId]);
+  const linkedWork = useMemo(() => projectWorkPanel(events, threadId), [events, threadId]);
+  const verificationPending = sending || pendingPrompt !== null || linkedWork?.verificationPending === true;
+  const testWorkDetail = testWorkScope && !switching && testWorkScope.threadId === threadId
+    && matchesSelection(testWorkScope.selection) && linkedWork?.detail?.workId === testWorkScope.workId
+    ? linkedWork.detail : null;
   const testCommands = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command").filter(({ testObservation }) => testObservation && (testObservation.cases.length > 0 || testObservation.omitted > 0));
   const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
   for (const { testObservation } of testCommands) {
@@ -1762,14 +1770,25 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       });
     });
   };
+  const focusTestHeading = () => requestAnimationFrame(() => testHeading.current?.focus());
   const openTests = (trigger: HTMLButtonElement) => {
     testOrigin.current = { view: view === "monitoring" ? "monitoring" : "chat", trigger };
+    setTestWorkScope(null);
     setView("tests");
-    requestAnimationFrame(() => testHeading.current?.focus());
+    focusTestHeading();
+  };
+  const openWorkVerification = (workId: string, trigger: HTMLButtonElement) => {
+    const selection = selectionRef.current;
+    if (!selection || !threadId || switching || linkedWork?.detail?.workId !== workId) return;
+    if (view !== "tests") testOrigin.current = { view: view === "monitoring" ? "monitoring" : "chat", trigger };
+    setTestWorkScope({ selection, threadId, workId });
+    setView("tests");
+    focusTestHeading();
   };
   const closeTests = () => {
     const origin = testOrigin.current;
     testOrigin.current = null;
+    setTestWorkScope(null);
     setView(origin?.view ?? "chat");
     requestAnimationFrame(() => {
       if (origin?.trigger.isConnected) origin.trigger.focus();
@@ -1868,24 +1887,35 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         answer?.focus({ preventScroll: true });
       }}>최종 답변으로 이동</button>}</div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} data-reading-earlier={readingEarlier} onScroll={(event) => handleTranscriptScroll(event.currentTarget)}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <TurnStatus key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} current authenticationFailed={projection.authenticationFailed} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/><ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text, foldedDraft) => { promptRef.current = text; foldedDraftRef.current = foldedDraft; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, foldedDraft, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
     <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} onOpenTests={openTests} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat"} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
-    {active && view === "tests" && <section className="monitoring-work" data-chat-theme={theme} data-testid="test-view" aria-label="TEST" onKeyDown={event => { if (event.key === "Escape") closeTests(); }}>
+    {active && view === "tests" && <section className="monitoring-work" data-chat-theme={theme} data-testid="test-view"
+      data-test-scope={testWorkScope ? "work" : "turn"} aria-label="TEST" onKeyDown={event => { if (event.key === "Escape") closeTests(); }}>
       <header className="monitoring-identity">
         <h1 ref={testHeading} tabIndex={-1}>TEST</h1>
-        <p>선택한 대화의 최근 요청에서 관측한 테스트</p>
+        <p>{testWorkScope ? testWorkDetail?.title ?? "작업 검증" : "선택한 대화의 최근 요청에서 관측한 테스트"}</p>
         <button type="button" className="secondary" onClick={closeTests}>돌아가기</button>
+        {testWorkScope ? <button type="button" className="secondary" onClick={() => { setTestWorkScope(null); focusTestHeading(); }}>최근 요청</button>
+          : linkedWork?.detail?.verification?.runs.length && !switching ? <button type="button" className="secondary"
+            onClick={event => linkedWork.detail && openWorkVerification(linkedWork.detail.workId, event.currentTarget)}>작업 검증</button> : null}
       </header>
       <div className="native-activity-panel">
-        {pendingPrompt !== null || switching
-          ? <p className="na-empty" role="status">현재 요청을 확인하는 중입니다.</p>
-          : testCommands.length
-          ? <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>
+        {testWorkScope ? testWorkDetail?.verification
+          ? <WorkVerificationResults key={testWorkDetail.digest} verification={verificationPending ? { ...testWorkDetail.verification, currentRunIds: [] } : testWorkDetail.verification}
+            pending={verificationPending} complete={!verificationPending && workVerificationComplete(linkedWork)} readArtifact={async (attemptId, path) => {
+              const { selection, threadId, workId } = testWorkScope;
+              const content = await api.workVerificationArtifact(selection, threadId, workId, attemptId, path);
+              if (!matchesSelection(selection) || threadRef.current !== threadId) throw new Error("선택한 대화가 변경되었습니다.");
+              return content;
+            }}/>
+          : <p className="na-empty" role="status">선택한 대화에서 작업 검증을 확인할 수 없습니다.</p>
+          : pendingPrompt !== null || switching ? <p className="na-empty" role="status">현재 요청을 확인하는 중입니다.</p>
+          : testCommands.length ? <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>
           : <p className="na-empty" role="status">현재 요청에서 확인한 테스트 항목이 없습니다.</p>}
       </div>
     </section>}
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
       <header className="monitoring-identity"><h1>세션 모니터링</h1><p>{workspace?.name ?? '프로젝트 준비 중'} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? '새 대화 · 아직 생성하지 않음'}</code></p><p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p><button className="secondary" data-testid="monitoring-return-chat" onClick={() => { setView('chat'); requestAnimationFrame(() => promptInput.current?.focus()); }}>대화로 돌아가기{approvals.length ? ` · 승인 ${approvals.length}건 처리` : ''}</button></header>
       <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} onOpenTests={openTests} sending={sending} hidden={!active || view !== 'monitoring'} testId="monitoring-overview" onOpenMonitor={() => setPanel('activity')}/>
-    <NativeActivityView key={workspace?.workspaceKey ?? "initial"} activityState={activityState} events={events} threadId={threadId} session={sameSession ? session : undefined} workspacePath={workspace?.path} hidden={!active || view !== "monitoring" || panel !== "activity"} onClose={() => { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); }} onShowOverview={() => setPanel("overview")} onShowEvents={() => setPanel("events")}/>
+    <NativeActivityView key={workspace?.workspaceKey ?? "initial"} activityState={activityState} events={events} threadId={threadId} session={sameSession ? session : undefined} workspacePath={workspace?.path} hidden={!active || view !== "monitoring" || panel !== "activity"} onClose={() => { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); }} onShowOverview={() => setPanel("overview")} onShowEvents={() => setPanel("events")} onOpenVerificationEvidence={openWorkVerification} verificationPending={verificationPending}/>
     <aside className="panel" data-chat-theme={theme} onKeyDown={(event) => { if (event.key === "Escape") { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); } }} hidden={!detailMonitorVisible}><div className="phead"><span className="logo"/><span className="title">Codex</span><span className="pill">{threadId ?? "새 스레드"}</span></div><div className="ptabs"><button aria-label="상세 모니터 닫기" onClick={() => { setView("chat"); requestAnimationFrame(() => monitorButton.current?.focus()); }}>닫기</button><button className="ptab" onClick={() => setPanel("activity")}>흐름</button><button className={`ptab ${panel === "overview" ? "active" : ""}`} onClick={() => setPanel("overview")}>개요</button><button className={`ptab ${panel === "events" ? "active" : ""}`} onClick={() => setPanel("events")}>이벤트</button><span className="aside">{events.length}{projection.historyTruncated ? "+" : ""}</span></div><div className="pbody">{!detailMonitorVisible ? null : panel === "overview" ? <><div className={`headline t-${statusTone}`}><span className="glyph">{approvals.length ? "!" : projection.working ? "·" : projection.turn === "failed" ? "×" : "○"}</span><div><div className="h">{statusText}</div><div className="sub">연결 {chatInput.transport} · 중단 {chatInput.interrupt === "accepted" ? "접수됨 · 최종 결과 대기" : chatInput.interrupt} · 턴 {chatInput.turn}</div></div></div><div className="counts"><div className="count"><div className="n">{commands.length}</div><div className="l">현재 명령</div></div><div className="count blocked"><div className="n">{approvals.length}</div><div className="l">현재 요청</div></div><div className="count"><div className="n">{files.length}</div><div className="l">현재 변경</div></div></div><div className="ledger"><div className="entry"><span className="prov">공개 설명</span><span>{explanations.length ? explanations.map((block) => block.text).filter(Boolean).join(" · ") : "Native 공개 설명 미제공"}</span></div><div className="entry"><span className="prov">관측 결과</span><span>현재 턴 명령 {commands.length} · 파일 변경 {files.length} · 실패 {observedResults.failed} · 거절 {observedResults.declined} · 미확인 {observedResults.unresolved}</span></div><div className="entry"><span className="prov">실제 검증</span><span>{verificationText}</span></div><div className="entry"><span className="prov">미해결</span><span>{approvals.length ? `승인 ${approvals.length}건 대기` : observedResults.failed ? `실패 실행 ${observedResults.failed}건` : observedResults.declined ? `거절된 실행 ${observedResults.declined}건` : observedResults.unresolved ? `결과 미확인 실행 ${observedResults.unresolved}건` : chatInput.transport !== "connected" ? `연결 ${chatInput.transport}` : "현재 턴에서 관측된 차단 없음"}</span></div></div></> : <div className="ledger">{projection.historyTruncated && <div className="history-warning">이벤트 앞부분이 없어 완전한 기록이 아닙니다.</div>}{events.map((event) => <div className="entry" key={`${event.processEpoch}:${event.connectionGeneration}:${event.seq}`}><span className="seq">{event.seq}</span><span className="prov">{event.kind}</span><span>{event.method}</span></div>)}</div>}</div><div className="pfooter"><span className="src">로컬 Codex CLI · Native 출력은 신뢰하지 않는 데이터 · 승인 UI는 OS sandbox 보장이 아님</span></div></aside>
     </section>
     <EcosystemView hidden={!active || view !== "ecosystem"} namespace={sessionId} onNavigationChange={setMapNavigationOpen}/>

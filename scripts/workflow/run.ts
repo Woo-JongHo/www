@@ -40,6 +40,7 @@ export interface WorkflowVerifier {
   blocked?       : boolean                 ;
   criterionIds?  : string[]                ;
   artifactPaths? : string[]                ;
+  outputArtifactPaths?: string[];
 }
 export interface WorkflowOptions extends JsonObject {
   allowReviewFallback?: boolean;
@@ -445,7 +446,7 @@ async function executeDevelopmentWorkflow(options: WorkflowOptions, dependencies
   const verifier = options.verifier;
   const executionScopeDigest = hashRequest(JSON.stringify({ intent: route.intent, sandbox, writes, surfaces,
     thinking: options.thinking ?? null, requireHardGate: options.requireHardGate === true,
-    verifier: verifier ? { command: verifier.command, args: verifier.args, criterionIds: verifier.criterionIds ?? [], artifactPaths: verifier.artifactPaths ?? [] } : null }));
+    verifier: verifier ? { command: verifier.command, args: verifier.args, criterionIds: verifier.criterionIds ?? [], artifactPaths: verifier.artifactPaths ?? [], ...(verifier.outputArtifactPaths?.length ? { outputArtifactPaths: verifier.outputArtifactPaths } : {}) } : null }));
   const executionInvocation = dependencies.prepareInvocation ? dependencies.prepareInvocation(invocation) : invocation;
   const runtimeDirectory = path.join(repo, ".www", "runtime", work.record.id);
   await validateWritePaths(repo, [path.relative(repo, runtimeDirectory).split(path.sep).join("/")]);

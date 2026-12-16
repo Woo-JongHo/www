@@ -151,7 +151,7 @@ const reasonText: Record<string, string> = {
   invalid_environment_observation: "환경 관찰 기록 오류",
 };
 
-export async function dashboardApplicability(root: string, value: Record<string, unknown>, observations?: DashboardObservations): Promise<Map<string, DashboardApplicability>> {
+export async function dashboardApplicability(root: string, value: Record<string, unknown>, observations?: DashboardObservations, currentRuns?: Set<string>): Promise<Map<string, DashboardApplicability>> {
   const criteria = value.criteria as { id: string; required: boolean }[];
   const result = new Map<string, DashboardApplicability>();
   const workflow = value.workflow as { verifications?: VerificationAttempt[]; continuations?: { authorizedAt: string; verificationStart?: number }[] } | undefined;
@@ -180,6 +180,7 @@ export async function dashboardApplicability(root: string, value: Record<string,
       }
       const status = !reasons.size ? "current" : [...reasons].every(r => r.endsWith("_unavailable")) ? "unassessed" : "stale";
       result.set(c.id, { status, reasons: [...reasons].map(r => reasonText[r] ?? r) });
+      if (status === "current" && currentRuns) for (const attempt of latest) currentRuns.add(attempt.id);
     }
   } catch { for (const c of criteria) if (!result.has(c.id)) result.set(c.id, unknown("검증 기록을 해석할 수 없습니다.")); }
   return result;

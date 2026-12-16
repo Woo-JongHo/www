@@ -2,6 +2,7 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
+import type { TestObservation } from "./test-observation.mts";
 import type architectureSnapshot from "./architecture.generated.json";
 
 export type WwwMapSnapshot = typeof architectureSnapshot;
@@ -127,6 +128,31 @@ export interface DashboardGitHubIssues {
 export interface DashboardSnapshot {
   capturedAt: string; projects: DashboardProjectSnapshot[]; githubIssues?: DashboardGitHubIssues;
 }
+export interface WorkVerificationRun {
+  id: string;
+  name: string;
+  args: string[];
+  result: "passed" | "failed";
+  exitCode: number | null;
+  signal: string | null;
+  executionError: string | null;
+  evidenceIssues: string[];
+  startedAt: string;
+  sourceHead: string | null;
+  sourceDigest: string;
+  criterionIds: string[];
+  tests?: TestObservation;
+  testSource?: "process-output" | "registered-artifact";
+  artifacts: { path: string; available: boolean; kind: "generated" | "registered" }[];
+  reportPath?: string;
+}
+
+export interface WorkVerification {
+  currentRunIds: string[];
+  historyOmitted?: number;
+  runs: WorkVerificationRun[];
+}
+
 export interface DashboardWorkDetail {
   projectKey: string; workId: string; title: string; sourcePath: string; status: WorkStatus;
   owner: string; areas: string[];
@@ -135,6 +161,7 @@ export interface DashboardWorkDetail {
   digest: string;
   plan: { taskId: string; goal: string; dependencies: string[]; criterionIds: string[]; verification: string }[];
   criteria: { id: string; description: string; required: boolean; result: "unverified" | "passed" | "failed" | "blocked"; evidenceCount: number; applicability?: DashboardApplicability }[];
+  verification?: WorkVerification;
   documents: { kind: "spec" | "design" | "tasks" | "verification"; path: string; status: "available" | "missing" | "failed"; content: string | null; message: string | null }[];
 }
 
@@ -368,6 +395,7 @@ export interface WwwApi {
   ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;
   dashboardWork(selection: SelectionRef, projectKey: string, workId: string): Promise<DashboardWorkDetail>;
+  workVerificationArtifact(selection: SelectionRef, threadId: string, workId: string, attemptId: string, path: string): Promise<string>;
   selectWww(selection: SelectionRef): Promise<ConversationSelection>;
   setProjectFavorite(selection: SelectionRef, workspaceKey: string, favorite: boolean): Promise<void>;
   switchProject(selection: SelectionRef, projectId: string): Promise<ConversationSelection>;

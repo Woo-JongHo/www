@@ -249,7 +249,7 @@ function TurnBody({ turn, expanded, onToggle }: { turn: ActivityTurn; expanded: 
     <section className="na-timeline" aria-label="답변 활동 시간순 기록"><div className="na-section-heading"><h3>작업의 흐름</h3><span className="na-subtle">{turn.historical ? "복원된 이력" : `${turn.entries.length}개 사건`}</span></div>{!progressProvided && <p className="na-subtle na-no-signals">공개 진행 설명 미제공 · 관측한 도구 상태만 표시합니다.</p>}{turn.entries.length ? <ol className="na-track">{turn.entries.map((entry) => <EntryView key={entry.id} entry={entry} expanded={expanded} onToggle={onToggle}/>)}</ol> : <p className="na-empty">사건을 기다리고 있습니다. Native가 보고한 활동이 이곳에 이어집니다.</p>}</section></>;
 }
 
-export function NativeActivityView({ activityState, events, threadId, session, hidden = false, onShowOverview, onShowEvents, workspacePath, onClose }: { activityState?: ActivitySidebarState; events: readonly AppEvent[]; threadId: string | null; session?: MonitorSession; hidden?: boolean; onShowOverview?: () => void; onShowEvents?: () => void; workspacePath?: string; onClose?: () => void }) {
+export function NativeActivityView({ activityState, events, threadId, session, hidden = false, onShowOverview, onShowEvents, workspacePath, onClose, onOpenVerificationEvidence, verificationPending }: { activityState?: ActivitySidebarState; events: readonly AppEvent[]; threadId: string | null; session?: MonitorSession; hidden?: boolean; onShowOverview?: () => void; onShowEvents?: () => void; workspacePath?: string; onClose?: () => void; onOpenVerificationEvidence?: (workId: string, trigger: HTMLButtonElement) => void; verificationPending?: boolean }) {
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => { if (!hidden) panelRef.current?.focus({ preventScroll: true }); }, [hidden]);
   const retainedEvents = session?.latestTurnEvents;
@@ -316,7 +316,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
       </details>
       <footer className="na-source-note"><p>등록 문서와 관측한 읽기·요청을 구별합니다. 실제 역할·스킬 적용을 확인한 근거가 없으면 완료로 추정하지 않습니다.</p>{projection.historyTruncated && <p className="na-warning" data-testid="activity-history-truncated">최근 2,000개 사건만 보관하여 이전 이력이 잘렸습니다. 앞선 활동·사용량은 복원할 수 없습니다.</p>}</footer>
     </div>
-    <WorkPanelVerification panel={workPanel}/>
+    <WorkPanelVerification panel={workPanel} onOpenEvidence={onOpenVerificationEvidence} verificationPending={verificationPending}/>
   </aside>;
 }
 

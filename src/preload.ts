@@ -37,6 +37,7 @@ const api: WwwApi = {
   ftaNodeMap: (selection) => ipcRenderer.invoke("rpa:node-map", selection),
   rpaStandard: (selection) => ipcRenderer.invoke("rpa:standard", selection),
   dashboardWork: (selection, projectKey, workId) => ipcRenderer.invoke("dashboard:get", selection, { projectKey, workId }),
+  workVerificationArtifact: (selection, threadId, workId, attemptId, path) => ipcRenderer.invoke("verification:artifact", selection, { threadId, workId, attemptId, path }),
   selectWww: (selection) => ipcRenderer.invoke("projects:www", selection),
   setProjectFavorite: (selection, key, favorite) => ipcRenderer.invoke("projects:favorite", selection, key, favorite),
   switchProject: (selection, key) => ipcRenderer.invoke("projects:switch", selection, key),
