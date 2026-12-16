@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { missingCompletionGuards } from "./statechart-guards.ts";
 
 export interface StatechartReference { file: string; symbol: string }
 export interface StatechartTransition {
@@ -92,7 +93,7 @@ export function parseWorkflowStatechart(value: unknown, structureIds: string[]):
     if (!states.has(transition.from) || !states.has(transition.to)) throw new Error(`상태도: 미정의 상태 ${transition.id}`);
     unique(transition.guards, "전이 조건");
     if (transition.guards.some(id => !rules.has(id)) || !transition.code.length || !transition.tests.length) throw new Error(`상태도: 필수 조건·코드·검증 근거 누락 ${transition.id}`);
-    if (transition.to === "work.done" && ["rule.criteria-current", "rule.review-current", "rule.report-current", "rule.source-stable", "rule.unit-acceptance"].some(id => !transition.guards.includes(id))) throw new Error(`상태도: 완료 전이의 현재성 조건 누락 ${transition.id}; 반례: 검증 통과 → 대상 소스 변경 → 완료 요청`);
+    if (transition.to === "work.done" && missingCompletionGuards(transition.guards).length > 0) throw new Error(`상태도: 완료 전이의 현재성 조건 누락 ${transition.id}; 반례: 검증 통과 → 대상 소스 변경 → 완료 요청`);
   }
   if (!model.transitions.some(item => item.to === "work.done")) throw new Error("상태도: 완료 전이 누락");
   for (const entry of model.counterexamples) {
@@ -213,7 +214,10 @@ function activeTestNames(source: ts.SourceFile): Set<string> {
 /** 생성기는 정의와 내용 식별을 묶는다. 테스트를 실행했거나 통과했다는 값을 생성하지 않는다. */
 export function collectWorkflowStatecharts(root: string, structureIds: string[]): StatechartSnapshot {
   const model = parseWorkflowStatechart(JSON.parse(sourceText(root, "docs/architecture/statecharts/development-work.json")), structureIds);
-  const code = model.transitions.flatMap(item => item.code).concat([{ file: "scripts/workflow/statechart.ts", symbol: "parseWorkflowStatechart" }]);
+  const code = model.transitions.flatMap(item => item.code).concat([
+    { file: "scripts/workflow/statechart.ts", symbol: "parseWorkflowStatechart" },
+    { file: "scripts/workflow/statechart-guards.ts", symbol: "missingCompletionGuards" },
+  ]);
   const tests = model.transitions.flatMap(item => item.tests).concat(model.counterexamples.map(item => item.test));
   const references = [...code, ...tests];
   const sources = [...new Set(references.map(item => item.file))].sort().map(file => {

@@ -15,8 +15,10 @@ const inlineArchitecture = process.argv.includes("--inline-architecture");
 const plugins: Bun.BunPlugin[] = [];
 let verificationArchitectureDigest: string | undefined;
 let inlineFiles: ReadonlyMap<string, string> | undefined;
+let statechart: ReturnType<typeof generateArchitecture>["statecharts"];
 if (verification || inlineArchitecture) {
   const snapshot = generateArchitecture(root);
+  statechart = snapshot.statecharts;
   if (snapshot.diagnostics.length) throw new Error(snapshot.diagnostics.join("\n"));
   if (verification) verificationArchitectureDigest = snapshot.digest;
   const snapshotPath = join(root, "src", "architecture.generated.json");
@@ -35,8 +37,10 @@ if (verification || inlineArchitecture) {
     }
   });
 } else {
-  writeArchitecture(root);
+  statechart = writeArchitecture(root).statecharts;
 }
+if (!statechart) throw new Error("번들에 개발 작업 상태도가 없습니다.");
+const { modelDigest, sourceDigest, sources } = statechart;
 const info = buildInfo(root, { verificationArchitectureDigest, inlineFiles });
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -50,7 +54,10 @@ async function bundle(entry: string, target: "node" | "browser", format: "cjs" |
     define: {
       __WWW_BUILD_INFO__: JSON.stringify(info),
       ...(entry==="main.ts" ? {__WWW_NODE_INSPECTOR__:JSON.stringify(readFileSync(join(root,"scripts","node-map-inspect.py"),"utf8"))} : {}),
-      ...(target === "browser" ? { "process.env.NODE_ENV": JSON.stringify("production") } : {}),
+      ...(target === "browser" ? {
+        "process.env.NODE_ENV": JSON.stringify("production"),
+        __WWW_STATECHART_FINGERPRINTS__: JSON.stringify({ modelDigest, sourceDigest, sources }),
+      } : {}),
     },
     minify   : false                           ,
     naming   : entry.replace(/\.tsx?$/, ".js") ,
@@ -63,9 +70,21 @@ async function bundle(entry: string, target: "node" | "browser", format: "cjs" |
   }
   if (!result.success) throw new AggregateError(result.logs, `Failed to build ${entry}`);
 }
+async function bundleTool(entry: string) {
+  const result = await Bun.build({
+    entrypoints: [join(root, "scripts", entry)],
+    outdir: out,
+    target: "node",
+    format: "cjs",
+    minify: false,
+    naming: entry.replace(/\.ts$/, ".js"),
+  });
+  if (!result.success) throw new AggregateError(result.logs, `Failed to build ${entry}`);
+}
 await bundle(  "main.ts"   ,  "node"  , "cjs" );
 await bundle( "preload.ts" ,  "node"  , "cjs" );
 await bundle("renderer.tsx", "browser", "iife");
+await bundleTool("app-update.ts");
 copyFileSync(join(root, "src", "index.html"), join(out, "index.html"));
 copyFileSync(join(root, "src", "native-activity.css"), join(out, "native-activity.css"));
 copyFileSync(join(root, "src", "chat.css"), join(out, "chat.css"));

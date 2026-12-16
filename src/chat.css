@@ -690,3 +690,14 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   .work .transcript { padding-inline: 18px; }
   .work .chat-message { font-size: 15px; }
 }
+
+/* 자동 수정은 대화 흐름을 가리지 않는 접이식 보조 제어다. */
+.feedback-control{flex:0 0 auto;margin:0 14px 8px;display:flex;justify-content:flex-end;gap:8px;position:relative}
+.feedback-toggle{padding:4px 8px;font-size:10px;color:var(--muted);border-color:transparent!important}
+.feedback-toggle:hover,.feedback-toggle[aria-expanded=true]{color:var(--text);border-color:var(--border)!important;background:var(--raised)}
+.feedback-review{padding:4px 8px;font-size:11px;color:var(--chat-link)}
+.feedback-panel{position:absolute;z-index:4;right:0;bottom:calc(100% + 6px);width:min(390px,calc(100vw - 36px));max-height:min(560px,calc(100vh - 140px));overflow:auto;padding:14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);box-shadow:0 12px 36px color-mix(in srgb,var(--bg) 70%,transparent);font-size:12px;line-height:1.55}
+.feedback-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.feedback-panel-heading strong{font-size:13px}
+.feedback-panel form{display:grid;gap:7px}.feedback-panel :is(input,textarea){width:100%;border:1px solid var(--border);border-radius:4px;padding:7px 8px;background:var(--bg);color:var(--text);font:inherit}.feedback-panel textarea{resize:vertical;min-height:54px}
+.feedback-panel label{font-size:11px;color:var(--muted)}.feedback-panel p{margin:6px 0;color:var(--muted);overflow-wrap:anywhere}.feedback-panel [role=alert]{color:var(--error)}
+.feedback-job{display:grid;gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}.feedback-job strong{font-size:11px}.feedback-job p{white-space:pre-wrap}.feedback-actions{display:flex;gap:6px}

@@ -165,9 +165,19 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
   const request = text(options.request, "이슈");
   if (Buffer.byteLength(request) > 12_000) throw new Error("이슈 입력은 12 KiB 이하여야 합니다.");
   if (options.isolated !== undefined && typeof options.isolated !== "boolean") throw new Error("isolated는 boolean이어야 합니다.");
+  const baseValues = [options.baseCommit, options.baseRemote, options.baseRef];
+  if (baseValues.some(value => value !== undefined) && baseValues.some(value => value === undefined)) {
+    throw new Error("격리 기준선에는 baseCommit, baseRemote, baseRef가 모두 필요합니다.");
+  }
+  const base = options.baseCommit === undefined ? undefined : {
+    commit: text(options.baseCommit, "기준선 커밋"),
+    remote: text(options.baseRemote, "기준선 remote"),
+    ref: text(options.baseRef, "기준선 ref"),
+  };
   const requestId = `issue-loop:${hash(options.requestId === undefined ? request : text(options.requestId, "접수 ID"))}`;
   const origin = await fs.realpath(options.repo === undefined ? process.cwd() : text(options.repo, "저장소"));
-  const repo = options.isolated === true ? await prepareIssueWorkspace(origin, requestId) : origin;
+  if (base && options.isolated !== true) throw new Error("기준선 커밋은 격리 실행에서만 사용할 수 있습니다.");
+  const repo = options.isolated === true ? await prepareIssueWorkspace(origin, requestId, base) : origin;
   const workspace = options.isolated === true ? { workspace: repo } : {};
   const scope = "issue-loop";
   const lock = await inspectWorkLock({ repo, scope });

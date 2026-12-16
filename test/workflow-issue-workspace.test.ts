@@ -115,6 +115,32 @@ test("같은 이슈는 부모 HEAD·설정 변경 뒤에도 최초 기준선·�
   assert.equal(await readFile(join(checkout, ".www/setup.log"), "utf8"), "run\n");
 });
 
+test("같은 요청도 검증된 배포 커밋이 바뀌면 새 격리 slot을 만들고 각 기준선을 고정한다", async t => {
+  const { repo } = await repository(t);
+  const remote = "origin";
+  const ref = "refs/heads/auto/www/fixture";
+  const trackingRef = "refs/remotes/origin/auto/www/fixture";
+  const initial = (await git(repo, "rev-parse", "HEAD")).trimEnd();
+  await git(repo, "update-ref", trackingRef, initial);
+  const initialBase = { commit: initial, remote, ref };
+  const initialCheckout = await prepareIssueWorkspace(repo, request(first), initialBase);
+  await writeFile(join(initialCheckout, ".www/checkpoint.json"), "첫 기준선");
+  assert.equal(await prepareIssueWorkspace(repo, request(first), initialBase), initialCheckout);
+
+  await writeFile(join(repo, source), "export const value = 2;\n");
+  await git(repo, "add", source);
+  await git(repo, "-c", "user.name=fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "다음 배포 기준선");
+  const next = (await git(repo, "rev-parse", "HEAD")).trimEnd();
+  await git(repo, "update-ref", trackingRef, next);
+  const nextCheckout = await prepareIssueWorkspace(repo, request(first), { commit: next, remote, ref });
+
+  assert.notEqual(nextCheckout, initialCheckout);
+  assert.equal((await git(initialCheckout, "rev-parse", "HEAD")).trimEnd(), initial);
+  assert.equal((await git(nextCheckout, "rev-parse", "HEAD")).trimEnd(), next);
+  await assert.rejects(prepareIssueWorkspace(repo, request(second), initialBase), /정확한 커밋과 다릅니다/);
+});
+
+
 test("실패한 준비는 기존 파일과 Git 등록을 보존하며 같은 명령을 재실행하지 않는다", async t => {
   const { repo } = await repository(t, "require('node:fs').appendFileSync('.www/setup.log', 'run\\n'); process.exit(7)");
   await assert.rejects(prepareIssueWorkspace(repo, request(first)), /격리 작업 트리 준비를 완료하지 못했습니다/);

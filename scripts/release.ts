@@ -108,6 +108,11 @@ export function assertPackagedBuild(appBundle: string, expected: BuildInfo, noti
   if (JSON.stringify(embedded) !== JSON.stringify(expected)) throw Error("패키지 빌드 식별이 다릅니다.");
   if (!extractFile(archive, join("dist", ovisNoticePath)).equals(notice)) throw Error("패키지의 Ovis 사용 고지가 원문과 다릅니다.");
 }
+/** preview는 origin/main/태그 조건만 생략하고, 깨끗한 동일 소스를 끝까지 보존한다. */
+export function assertPreviewBuiltSource(before: BuildInfo, after: BuildInfo, embedded: unknown, allowWorkingTree = false): void {
+  if (!allowWorkingTree) assertRelease(before);
+  if (JSON.stringify(before) !== JSON.stringify(after) || JSON.stringify(embedded) !== JSON.stringify(before)) throw Error("빌드 후 소스 또는 번들의 식별이 변경됐습니다.");
+}
 export const releaseChecks = ["check:environment", "check:architecture", "check:source", "check:workflow", "typecheck", "test", "build"];
 /** 실행별 새 디렉터리에 실제 ZIP bytes의 manifest와 checksum을 기록한다. */
 export function releaseArtifacts(parent: string, info: BuildInfo, zip: string): string {
@@ -120,6 +125,32 @@ export function releaseArtifacts(parent: string, info: BuildInfo, zip: string): 
   writeFileSync(join(output, "manifest.json"), JSON.stringify({ schemaVersion: 1, ...info, platform: "darwin", arch: "arm64", signed: false, notarized: false, checks: releaseChecks, files: [{ name: filename, size: bytes.length, sha256 }] }, null, 2) + "\n");
   writeFileSync(join(output, "SHA256SUMS"), `${sha256}  ${filename}\n`);
   return output;
+}
+export interface PreviewPackage {
+  output: string;
+  appPath: string;
+  zipPath: string;
+  manifestPath: string;
+  checksumPath: string;
+  candidateSha: string;
+}
+/** 로컬 승격 전송용 preview는 실행 가능한 앱과 ZIP의 같은 바이트를 한 디렉터리에 보관한다. */
+export function previewArtifacts(parent: string, info: BuildInfo, app: string, zip: string, allowWorkingTree = false): PreviewPackage {
+  if (!allowWorkingTree) assertRelease(info);
+  mkdirSync(parent, { recursive: true });
+  const output = mkdtempSync(join(parent, "preview-"));
+  const appPath = join(output, "WWW.app");
+  const filename = `WWW-${info.version}-darwin-arm64.zip`;
+  const zipPath = join(output, filename);
+  cpSync(app, appPath, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true });
+  cpSync(zip, zipPath);
+  const bytes = readFileSync(zipPath);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const manifestPath = join(output, "manifest.json");
+  const checksumPath = join(output, "SHA256SUMS");
+  writeFileSync(manifestPath, JSON.stringify({ schemaVersion: 1, ...info, candidateSha: info.commit, platform: "darwin", arch: "arm64", signed: false, notarized: false, checks: releaseChecks, app: "WWW.app", files: [{ name: filename, size: bytes.length, sha256 }] }, null, 2) + "\n");
+  writeFileSync(checksumPath, `${sha256}  ${filename}\n`);
+  return { output, appPath, zipPath, manifestPath, checksumPath, candidateSha: info.commit };
 }
 function run(command: string, args: string[], cwd = root): void {
   execFileSync(command, args, { cwd, stdio: "inherit" });
@@ -160,6 +191,35 @@ export async function packageRelease(cwd = root): Promise<string> {
     return releaseArtifacts(join(cwd, ".www", "releases"), info, zip);
   } finally { rmSync(stage, { recursive: true, force: true }); }
 }
+/** 정식 release guard를 완화한 후보 패키지. CI가 깨끗한 candidate commit에서만 호출한다. */
+export async function packagePreview(allowWorkingTree = false): Promise<PreviewPackage> {
+  if (process.platform !== "darwin" || process.arch !== "arm64") throw Error("macOS arm64에서 패키징해야 합니다.");
+  const info = buildInfo();
+  if (!allowWorkingTree) assertRelease(info);
+  verify();
+  const after = buildInfo();
+  const embedded: unknown = JSON.parse(readFileSync(join(root, "dist/build-info.json"), "utf8"));
+  assertPreviewBuiltSource(info, after, embedded, allowWorkingTree);
+  const stage = mkdtempSync(join(tmpdir(), "www-preview-"));
+  try {
+    cpSync(join(root, "dist"), join(stage, "dist"), { recursive: true });
+    writeFileSync(join(stage, "package.json"), JSON.stringify({ name: "www", version: info.version, main: "dist/main.js" }));
+    const { packager } = await import("@electron/packager");
+    const electron: unknown = JSON.parse(readFileSync(join(root, "node_modules/electron/package.json"), "utf8"));
+    if (!electron || typeof electron !== "object" || !("version" in electron) || typeof electron.version !== "string") throw Error("Electron 버전을 확인할 수 없습니다.");
+    const packages = await packager({ dir: stage, name: "WWW", platform: "darwin", arch: "arm64", out: join(stage, "packages"), appVersion: info.version, buildVersion: info.version, electronVersion: electron.version, overwrite: true, prune: false, asar: true });
+    const directory = packages[0];
+    if (!directory) throw Error("Electron 패키지 생성 실패");
+    const app = join(directory, "WWW.app");
+    const notice = readFileSync(join(root, "docs", ovisNoticePath));
+    assertPackagedBuild(app, info, notice);
+    assertPreviewBuiltSource(info, buildInfo(), embedded, allowWorkingTree);
+    const zip = join(stage, `WWW-${info.version}-darwin-arm64.zip`);
+    run("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip]);
+    assertPreviewBuiltSource(info, buildInfo(), embedded, allowWorkingTree);
+    return previewArtifacts(join(root, ".www", "releases"), info, app, zip, allowWorkingTree);
+  } finally { rmSync(stage, { recursive: true, force: true }); }
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const command = process.argv[2];
   if (command === "build-info") console.log(JSON.stringify(buildInfo(), null, 2));
@@ -170,5 +230,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `path=${output}\n`);
     console.log(output);
   }
-  else throw Error("사용법: node scripts/release.ts build-info|check|verify|package");
+  else if (command === "preview") {
+    if (process.argv[3] !== undefined && process.argv[3] !== "--working-tree") throw Error("preview 옵션은 --working-tree만 지원합니다.");
+    const output = await packagePreview(process.argv[3] === "--working-tree");
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `path=${output.output}\nzipPath=${output.zipPath}\nmanifestPath=${output.manifestPath}\ncandidateSha=${output.candidateSha}\n`);
+    console.log(JSON.stringify(output));
+  }
+  else throw Error("사용법: node scripts/release.ts build-info|check|verify|package|preview");
 }
