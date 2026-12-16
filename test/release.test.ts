@@ -3,14 +3,16 @@
  * @verifies RESP-TOOLING-BUNDLE
  */
 import { test, expect } from "bun:test";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, chmodSync, rmSync, writeFileSync, readFileSync, readdirSync, mkdirSync, symlinkSync, cpSync, existsSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync, chmodSync, rmSync, writeFileSync, readFileSync, readdirSync, mkdirSync, symlinkSync, readlinkSync, cpSync, existsSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { createPackage } from "@electron/asar";
-import { verify, assertBuiltSource, assertPackagedBuild, ovisNoticePath, releaseArtifacts, releaseCheck, assertRelease, buildInfo } from "../scripts/release.ts";
+import { verify, assertBuiltSource, assertPreviewBuiltSource, previewArtifacts, assertPackagedBuild, ovisNoticePath, releaseArtifacts, releaseCheck, assertRelease, buildInfo } from "../scripts/release.ts";
+import { updateLocalApp } from "../scripts/app-update.ts";
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "www-version-test-"));
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -189,6 +191,36 @@ test("실제 ZIP의 manifest·SHA256SUMS와 실행별 출력 격리", () => {
   } finally { f.dispose(); rmSync(stage, { recursive: true, force: true }); }
 });
 
+test("preview는 깨끗한 후보 SHA·ZIP checksum과 실행할 앱을 격리한다", () => {
+  const f = fixture(); const stage = mkdtempSync(join(tmpdir(), "www-preview-test-"));
+  try {
+    const app = join(stage, "WWW.app");
+    mkdirSync(app);
+    writeFileSync(join(app, "marker"), "candidate");
+    symlinkSync("marker", join(app, "linked-marker"));
+    writeFileSync(join(stage, "payload"), "후보 배포 바이트");
+    if (process.platform === "win32") execFileSync("tar.exe", ["-caf", "candidate.zip", "payload"], { cwd: stage });
+    else execFileSync("zip", ["-q", "candidate.zip", "payload"], { cwd: stage });
+    const info = buildInfo(f.root); const output = previewArtifacts(join(stage, "output"), info, app, join(stage, "candidate.zip"));
+    const manifest = JSON.parse(readFileSync(output.manifestPath, "utf8"));
+    expect(output.candidateSha).toBe(info.commit);
+    expect(manifest.commit).toBe(info.commit); expect(manifest.candidateSha).toBe(info.commit); expect(manifest.dirty).toBe(false);
+    expect(manifest.app).toBe("WWW.app"); expect(readFileSync(join(output.appPath, "marker"), "utf8")).toBe("candidate");
+    const copied = readFileSync(output.zipPath); expect(manifest.files).toEqual([{ name: `WWW-${info.version}-darwin-arm64.zip`, size: copied.length, sha256: createHash("sha256").update(copied).digest("hex") }]);
+    expect(readFileSync(output.checksumPath, "utf8")).toBe(`${manifest.files[0].sha256}  ${manifest.files[0].name}\n`);
+    writeFileSync(join(f.root, "dirty"), "x");
+    expect(() => assertPreviewBuiltSource(info, buildInfo(f.root), info)).toThrow("식별");
+    const dirty = buildInfo(f.root);
+    expect(() => previewArtifacts(join(stage, "dirty-output"), dirty, app, join(stage, "candidate.zip"))).toThrow("dirty");
+    const working = previewArtifacts(join(stage, "working-output"), dirty, app, join(stage, "candidate.zip"), true);
+    const workingManifest = JSON.parse(readFileSync(working.manifestPath, "utf8"));
+    expect(workingManifest.dirty).toBe(true); expect(workingManifest.candidateSha).toBe(dirty.commit);
+    rmSync(app, { recursive: true });
+    expect(readlinkSync(join(output.appPath, "linked-marker"))).toBe("marker");
+    expect(readFileSync(join(output.appPath, "linked-marker"), "utf8")).toBe("candidate");
+  } finally { f.dispose(); rmSync(stage, { recursive: true, force: true }); }
+});
+
 test("gitlink 디렉터리·symlink·git 파일은 digest에서 읽을 수 있다", () => {
   const f = fixture();
   try {
@@ -231,4 +263,56 @@ test("구조 현재성 검사 실패는 build 실행 전에 전파된다", () =>
     expect(() => verify(f.root)).toThrow();
     expect(existsSync(join(f.root, "built"))).toBe(false);
   } finally { f.dispose(); }
+});
+
+if (process.platform === "darwin") for (const shouldStart of [true, false]) test(
+  shouldStart ? "앱 교체는 ASAR 후보와 프레임워크의 상대 링크를 유지한다" : "ASAR 후보가 시작하지 않으면 이전 설치로 복원한다",
+  async () => {
+  const root = mkdtempSync(join(tmpdir(), "www-update-bundle-"));
+  try {
+    const applications = join(root, "Applications");
+    const currentApp = join(applications, "WWW.app");
+    const candidateApp = join(root, "candidate", "WWW.app");
+    const candidateSha = "a".repeat(40);
+    const healthFile = join(root, "health.json");
+    const executableDirectory = join(candidateApp, "Contents", "MacOS");
+    const resources = join(candidateApp, "Contents", "Resources");
+    const payload = join(root, "bundle");
+    const buildDirectory = join(payload, "dist");
+    const framework = join(candidateApp, "Contents", "Frameworks");
+    const currentExecutable = join(currentApp, "Contents", "MacOS");
+    mkdirSync(currentExecutable, { recursive: true });
+    writeFileSync(join(currentExecutable, "WWW"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    mkdirSync(resources, { recursive: true });
+    mkdirSync(executableDirectory, { recursive: true });
+    mkdirSync(buildDirectory, { recursive: true });
+    mkdirSync(framework, { recursive: true });
+    writeFileSync(join(currentApp, "before"), "기존 앱");
+    writeFileSync(join(framework, "Engine"), "프레임워크 바이트");
+    symlinkSync("Engine", join(framework, "Current Engine"));
+    writeFileSync(join(buildDirectory, "build-info.json"), JSON.stringify({ commit: candidateSha, dirty: false }));
+    await createPackage(payload, join(resources, "app.asar"));
+    const launcher = shouldStart ? `#!/bin/sh
+/usr/bin/printf '%s' '${JSON.stringify({ commit: candidateSha })}' > "$WWW_UPDATE_HEALTH_FILE"
+` : "#!/bin/sh\nexit 7\n";
+    writeFileSync(join(executableDirectory, "WWW"), launcher, { mode: 0o755 });
+    const previous = spawn("/usr/bin/true");
+    if (!previous.pid) throw new Error("교체 전 프로세스 fixture를 만들 수 없습니다.");
+    await once(previous, "close");
+    const receipt = await updateLocalApp({ currentApp, candidateApp, candidateSha, previousPid: previous.pid, healthFile }, applications);
+    if (!shouldStart) {
+      expect(receipt.status).toBe("rolled_back");
+      expect(readFileSync(join(currentApp, "before"), "utf8")).toBe("기존 앱");
+      expect(existsSync(join(receipt.failedApp!, "Contents", "Resources", "app.asar"))).toBe(true);
+      return;
+    }
+    expect(receipt.status).toBe("installed");
+    expect(readFileSync(join(receipt.backupApp!, "before"), "utf8")).toBe("기존 앱");
+    rmSync(candidateApp, { recursive: true });
+    const linked = join(currentApp, "Contents", "Frameworks", "Current Engine");
+    expect(readlinkSync(linked)).toBe("Engine");
+    expect(readFileSync(linked, "utf8")).toBe("프레임워크 바이트");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

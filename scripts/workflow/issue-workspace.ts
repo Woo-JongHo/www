@@ -15,6 +15,12 @@ const workRoot  = ".www/issue-workspaces/"          ;
 const fileLimit = 32_768                            ;
 const commitId  = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/ ;
 
+export interface IssueWorkspaceBase {
+  commit: string;
+  remote: string;
+  ref: string;
+}
+
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -105,12 +111,14 @@ async function registeredCheckout(checkout: string, commonDir: string, head: str
   return gitDir;
 }
 
-async function resume(parent: string, commonDir: string, slots: string, key: string) {
+async function resume(parent: string, commonDir: string, slots: string, key: string, expectedHead?: string) {
   const state = await directory(slots, `${key}.state`);
   if (!(await entry(state, "ready.json"))) throw new Error(`격리 작업 트리 준비가 진행 중이거나 중단되었습니다: ${state}`);
   const record: unknown = JSON.parse((await regular(state, "ready.json")).toString("utf8"));
   if (!object(record) || record.parent !== parent || record.commonDir !== commonDir || record.key !== key
-    || typeof record.head !== "string" || !commitId.test(record.head)) throw new Error(`격리 작업 트리 준비 기록을 확인할 수 없습니다: ${state}`);
+    || typeof record.head !== "string" || !commitId.test(record.head) || (expectedHead !== undefined && record.head !== expectedHead)) {
+    throw new Error(`격리 작업 트리 준비 기록의 기준선이 현재 배포 커밋과 다릅니다: ${state}`);
+  }
   const checkout = await directory(slots, key);
   if (await registeredCheckout(checkout, commonDir, record.head) !== record.gitDir) throw new Error("격리 작업 트리 Git 등록이 준비 때와 다릅니다.");
   const local = await directory(checkout, ".www");
@@ -118,10 +126,14 @@ async function resume(parent: string, commonDir: string, slots: string, key: str
   return checkout;
 }
 
-export async function prepareIssueWorkspace(repo: string, requestId: string): Promise<string> {
+export async function prepareIssueWorkspace(repo: string, requestId: string, base?: IssueWorkspaceBase): Promise<string> {
   const request = /^issue-loop:([0-9a-f]{64})$/.exec(requestId);
   if (!request) throw new Error("유효한 격리 이슈 요청 ID가 필요합니다.");
   const parent = await fs.realpath(repo);
+  if (base && (!commitId.test(base.commit) || !/^[A-Za-z0-9_.-]+$/.test(base.remote)
+    || !/^refs\/heads\/(?:main|auto\/www\/[A-Za-z0-9._-]+)$/.test(base.ref))) {
+    throw new Error("격리 기준선의 커밋, remote 또는 ref가 허용 범위를 벗어났습니다.");
+  }
 
   const localEnv = [
     ...(await git(parent, ["rev-parse", "--local-env-vars"])).split("\n"),
@@ -144,21 +156,26 @@ export async function prepareIssueWorkspace(repo: string, requestId: string): Pr
   if (!(await entry(local, "issue-workspaces"))) await fs.mkdir(path.join(local, "issue-workspaces"), { recursive: true, mode: 0o700 });
   const slots = await directory(local, "issue-workspaces");
 
-  const key       = request[1]     ;
+  const trackingRef = base
+    ? `refs/remotes/${base.remote}/${base.ref.slice("refs/heads/".length)}`
+    : "HEAD";
+  const head = await git(parent, ["rev-parse", "--verify", `${trackingRef}^{commit}`]);
+  if (!commitId.test(head) || (base && head !== base.commit)) {
+    throw new Error("격리 기준선이 승인한 원격 ref의 정확한 커밋과 다릅니다.");
+  }
+  const key       = base ? `${request[1]}-${head}` : request[1] ;
   const stateName = `${key}.state` ;
-  if (await entry(slots, stateName)) return resume(parent, commonDir, slots, key);
-  const [issue, development, head] = await Promise.all([
+  if (await entry(slots, stateName)) return resume(parent, commonDir, slots, key, base?.commit);
+  const [issue, development] = await Promise.all([
     regular(local, issueFile),
     regular(local, devFile),
-    git(parent, ["rev-parse", "--verify", "HEAD^{commit}"]),
   ]);
-  if (!commitId.test(head)) throw new Error("격리 이슈에는 확정된 부모 HEAD 커밋이 필요합니다.");
   const setup = setupFrom(issue);
 
   const state = path.join(slots, stateName);
   try { await fs.mkdir(state, { mode: 0o700 }); }
   catch (error) {
-    if (object(error) && error.code === "EEXIST") return resume(parent, commonDir, slots, key);
+    if (object(error) && error.code === "EEXIST") return resume(parent, commonDir, slots, key, base?.commit);
     throw error;
   }
   const checkout = path.join(slots, key);

@@ -6,6 +6,14 @@ import { contextBridge, ipcRenderer } from "electron";
 import type { NativeSessionSummary, ResourceSnapshot, ScopedAppEvent, WwwApi } from "./shared";
 
 const api: WwwApi = {
+  feedback: {
+    status: session => ipcRenderer.invoke("feedback:status", session),
+    configure: settings => ipcRenderer.invoke("feedback:configure", settings),
+    readiness: (session, ready) => ipcRenderer.invoke("feedback:readiness", session, ready),
+    submit: (session, text) => ipcRenderer.invoke("feedback:submit", session, text),
+    decide: (session, id, sha, accepted) => ipcRenderer.invoke("feedback:decide", session, id, sha, accepted),
+    openReport: (session, id) => ipcRenderer.invoke("feedback:report", session, id),
+  },
   chatTheme: () => ipcRenderer.invoke("chat-theme:get"),
   setChatTheme: (theme) => ipcRenderer.invoke("chat-theme:set", theme),
   listSessions: () => ipcRenderer.invoke("sessions:list"),

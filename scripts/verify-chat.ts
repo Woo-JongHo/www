@@ -58,7 +58,7 @@ async function seedHistory() {
 
   const answer = "## 저장된 답변\n\n**이어갈 작업**을 확인했습니다. [검증 문서](https://example.com/verification) [**강조 링크**](https://example.com/emphasis)\n\n| 항목 | 상태 |\n| --- | --- |\n| 저장 | 완료 |\n\n" + wideTable + "```ts\n    const saved = true;\n" + "    // 긴 코드 " + "x".repeat(1200) + "\n```\n\n[긴 URL](https://example.com/" + "path".repeat(400) + ")\n\nhttps://example.com/" + "long".repeat(400) + "\n\n" + Array.from({ length: 35 }, (_, index) => `기록 문단 ${index}\n\n`).join("") + "마지막 문장 접근 확인.";
 
-  const workFlow = process.argv.includes("--work-flow-only");
+  const workFlow = process.argv.includes("--work-flow-only") || process.argv.includes("--activity-sidebar-only");
   await fs.writeFile(path.join(workspace, "fixture-history.json"), JSON.stringify({
     "history-a": [{ id: "saved-turn-a", status: "completed", items: [
       ...((process.argv.includes("--performance-only") || process.argv.includes("--editing-layout-only")) ? Array.from({length:60}, (_, index) => ({id:`perf-${index}`,type:"commandExecution",command:`printf performance-${index}`,cwd:workspace,status:"completed",exitCode:0,aggregatedOutput:JSON.stringify({index,output:"기록 ".repeat(7500)})})) : []),
@@ -971,6 +971,20 @@ async function verifyWorkPanel() {
   console.log(JSON.stringify(summary));
 }
 
+async function verifyCurrentTodos(session: Awaited<ReturnType<typeof start>>) {
+  const todo = 'document.querySelector("[data-testid=resource-sidebar]")';
+  await session.input("사이드바 첫 요청 확인");
+  await session.click('[data-testid="send-button"]');
+  await session.wait(`${todo}?.querySelector('[data-plan-status="inProgress"][aria-current="step"]')?.innerText.includes("첫 요청 전용 단계")`, "오른쪽 체크리스트는 진행 중인 항목을 표시");
+  await session.wait(`${todo}?.querySelector('[data-plan-status="completed"]')?.innerText.includes("첫 요청 전용 단계")`, "완료가 체크리스트에 반영");
+  await session.screenshot("chat-todo");
+  await session.wait("!document.querySelector('[data-testid=new-conversation]').disabled", "계획 첫 요청 종료");
+  await session.input("사이드바 두 번째 요청 확인");
+  await session.click('[data-testid="send-button"]');
+  await session.wait(`${todo}?.innerText.includes("아직 받은 할 일이 없습니다.") && !${todo}.innerText.includes("첫 요청 전용 단계")`, "다음 요청이 시작되면 이전 요청의 할 일을 제거");
+  await session.wait(`${todo}?.innerText.includes("두 번째 요청 전용 단계") && !${todo}.innerText.includes("첫 요청 전용 단계")`, "다음 요청의 계획만 체크리스트에 표시");
+}
+
 async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof start>>) {
   const selector = '[data-testid="turn-process"]';
   await session.input("접힌 공개 요약 확인");
@@ -1351,6 +1365,15 @@ try {
     console.log(JSON.stringify(summary));
     return;
   }
+  if (process.argv.includes("--activity-sidebar-only")) {
+    await verifyCurrentTodos(session);
+    const summary = { result: "passed", scope: "activity-sidebar-only", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    await session.terminate();
+    session = null;
+    console.log(JSON.stringify(summary));
+    return;
+  }
   if (process.argv.includes("--work-flow-only")) {
     const [flow, result, jump] = ['[data-testid="work-flow"]', '[data-testid="result-summary"][data-current-turn]', ".chat-answer-jump"];
     const [flowNode, resultNode, jumpNode] = [flow, result, jump].map(selector => `document.querySelector(${JSON.stringify(selector)})`);
@@ -1441,17 +1464,7 @@ try {
     await session.evaluate("const transcript = document.querySelector('.transcript'); transcript.scrollTop = transcript.scrollHeight;");
     await session.screenshot("chat-live-activity");
     await session.wait("!document.querySelector('[data-testid=new-conversation]').disabled", "실시간 요청 종료");
-    const todo = 'document.querySelector("[data-testid=resource-sidebar]")';
-    await session.input("사이드바 첫 요청 확인");
-    await session.click('[data-testid="send-button"]');
-    await session.wait(`${todo}?.querySelector('[data-plan-status="inProgress"][aria-current="step"]')?.innerText.includes("첫 요청 전용 단계")`, "오른쪽 체크리스트는 진행 중인 항목을 표시");
-    await session.wait(`${todo}?.querySelector('[data-plan-status="completed"]')?.innerText.includes("첫 요청 전용 단계")`, "완료가 체크리스트에 반영");
-    await session.screenshot("chat-todo");
-    await session.wait("!document.querySelector('[data-testid=new-conversation]').disabled", "계획 첫 요청 종료");
-    await session.input("사이드바 두 번째 요청 확인");
-    await session.click('[data-testid="send-button"]');
-    await session.wait(`${todo}?.innerText.includes("아직 받은 할 일이 없습니다.") && !${todo}.innerText.includes("첫 요청 전용 단계")`, "다음 요청이 시작되면 이전 요청의 할 일을 제거");
-    await session.wait(`${todo}?.innerText.includes("두 번째 요청 전용 단계") && !${todo}.innerText.includes("첫 요청 전용 단계")`, "다음 요청의 계획만 체크리스트에 표시");
+    await verifyCurrentTodos(session);
     await session.terminate();
     session = null;
     const summary = { result: "passed", scope: "work-flow-only", evidence: directory, checks };
