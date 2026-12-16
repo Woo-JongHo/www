@@ -103,13 +103,20 @@ function stageMessage(message: Record<string, unknown>): void {
     stagePrompt = Array.isArray(params.input) && object(params.input[0]) ? String(params.input[0].text) : "";
     send({ jsonrpc: "2.0", id: message.id, result: { turn: { id: stageTurn } } });
     notify("turn/started", { threadId: params.threadId, turn: { id: stageTurn } });
-    if (stagePrompt === "공개 할 일 표본") {
+    if (stagePrompt === "공개 할 일 표본" || stagePrompt === "공개 할 일 계층 표본") {
       const scope = { threadId: params.threadId, turnId: stageTurn };
       if (!todoRegistered) {
         notify("turn/completed", { threadId: stageActiveThread, turn: { id: stageTurn, status: "completed" } });
         return;
       }
-      const items = [{ step: "원인 확인", status: "inProgress" }];
+      const hierarchical = stagePrompt === "공개 할 일 계층 표본";
+      const items = hierarchical
+        ? [{ step: "원인 확인", status: "inProgress", children: [
+          { step: "완료한 하위 확인", status: "completed" },
+          { step: "현재 하위 확인", status: "inProgress" },
+          { step: "다음 하위 확인", status: "pending" },
+        ] }]
+        : [{ step: "원인 확인", status: "inProgress" }];
       const request = { ...scope, tool: "www_publish_todo", arguments: { items } };
       notify("www/todoPublished", { ...scope, items: [{ step: "검증되지 않은 알림", status: "inProgress" }] });
       stageCalls = [
@@ -117,7 +124,13 @@ function stageMessage(message: Record<string, unknown>): void {
         { ...request, arguments: { items, reasoning: "허용되지 않은 필드" }, callId: "invalid-todo" },
         { ...request, callId: "todo-start" },
         { ...request, callId: "todo-start" },
-        { ...request, arguments: { items: [{ step: "원인 확인", status: "completed" }] }, callId: "todo-complete" },
+        { ...request, arguments: { items: hierarchical
+          ? [{ step: "원인 확인", status: "completed", children: [
+            { step: "완료한 하위 확인", status: "completed" },
+            { step: "현재 하위 확인", status: "completed" },
+            { step: "다음 하위 확인", status: "completed" },
+          ] }]
+          : [{ step: "원인 확인", status: "completed" }], }, callId: "todo-complete" },
       ];
       nextStageCall();
       return;

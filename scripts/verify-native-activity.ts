@@ -217,7 +217,10 @@ async function verifyObservability(): Promise<void> {
         await wait(`window.www.listSessions().then(s=>!s.find(x=>x.id===${JSON.stringify(first)})?.busy)`, "실제 사용자 요청 완료");
       } else {
         await wait(`${judgment}?.textContent.includes('원인을 확인해 표시 경계부터 수정합니다.')`, "오른쪽 사이드바의 공개 판단 요약 표시");
-        await wait(`${content}?.querySelector('[data-testid="agent-progress"]')?.textContent.includes('현재 수정 범위를 확인했습니다.') && ${content}?.querySelector('[data-testid="agent-next-step"]')?.textContent.includes('재시작 확인')`, "실제 개요에 현재 작업과 명시된 다음 항목 표시");
+        await wait(`! ${content}?.querySelector('[data-testid="agent-progress"]')
+          && document.querySelector(${JSON.stringify(surface + ' .transcript')})?.textContent.includes('현재 수정 범위를 확인했습니다.')
+          && ${content}?.querySelector('[data-testid="agent-next-step"]')?.textContent.includes('재시작 확인')`,
+        "대화 본문의 공개 진행과 기본 Agent의 다음 할 일 표시");
         await wait("!document.body.innerText.includes('PRIVATE_REASONING_DO_NOT_RENDER')", "비공개 원문 미표시");
       }
       await evaluate(`${content}?.querySelector('[data-testid="agent-judgment"]')?.scrollIntoView({block:'end'})`);
@@ -461,9 +464,9 @@ async function verifyObservability(): Promise<void> {
     await wait(`(() => {
       const detail = document.querySelector(${JSON.stringify(diagnostics)});
       const overview = document.querySelector(${JSON.stringify(monitor)});
-      return detail?.open && detail.innerText.includes('복원 대화의 단계 관측 미연결')
+      return detail?.open && detail.innerText.includes('복원 대화의 단계 도구 미확인')
         && overview && !overview.innerText.includes('진행 선언');
-    })()`, "복원 대화의 상세에서 단계 미연결을 표시하고 이전 선언을 재생하지 않음");
+    })()`, "복원 대화의 단계 도구가 확인되지 않으면 이전 선언을 재생하지 않음");
     const summary = { result: "passed", mode: "observability", coverage: "현재 dist의 실제 Electron·IPC·합성 stdio·340px 모니터 컨테이너 제약. 물리 340px 창·OS 입력·모델 도구 사용·실제 하네스·실계정은 검증하지 않음", checks, geometry, constrained, build: JSON.parse(await fs.readFile(path.join(root, "dist/build-info.json"), "utf8")) };
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
     console.log(JSON.stringify({ ...summary, evidence: path.relative(root, directory) }));

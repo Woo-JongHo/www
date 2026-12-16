@@ -1,0 +1,4022 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+  "title"        : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-bd1f547d-2459-44d5-bdfa-076bda556fb9",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:10:53.528Z",
+      "event"         : "verify",
+      "workRecordHash": "9cb014bc2bb69c824b6b5b9be6824d1c0233164669bde504f227714b9bc2a1d3",
+      "sourceDigest"  : "2714cfa119751750f48696463c0b7bb9049b1a6de4b6d40e784c13322d0c081a",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "a579bfa5dd87f78b3dfe15909cafc5dba77f213ff392b1ac4c9d6bfb62e02063",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "9cb014bc2bb69c824b6b5b9be6824d1c0233164669bde504f227714b9bc2a1d3",
+        "sourceDigest"  : "2714cfa119751750f48696463c0b7bb9049b1a6de4b6d40e784c13322d0c081a",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-7473afae-ddf8-4438-b115-ec082407f24e",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:12:03.507Z",
+      "event"         : "verify",
+      "workRecordHash": "507586ac0d457c969abfae5881402b0bd5c54cb4fe4cb0d3a3040fe95e29d10f",
+      "sourceDigest"  : "cb2116ec3cc47d84acba513bf7f4dcdc1ad18cb81c58fc9fe094223081733b81",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "d3a82b2a030d35e2c1e7fb63cc883c3477d1eea2229316b63dd2ac33d65731b5",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "507586ac0d457c969abfae5881402b0bd5c54cb4fe4cb0d3a3040fe95e29d10f",
+        "sourceDigest"  : "cb2116ec3cc47d84acba513bf7f4dcdc1ad18cb81c58fc9fe094223081733b81",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-9b31efcd-e56a-4011-8bd8-c1f2379b1245",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:12:33.087Z",
+      "event"         : "verify",
+      "workRecordHash": "301fd9b61a8afe15250780cf142c45cba808c87c7ca13d0292524a82749c719c",
+      "sourceDigest"  : "cb2116ec3cc47d84acba513bf7f4dcdc1ad18cb81c58fc9fe094223081733b81",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "6e69ca29e31234bd9fe42ea435e08b30d84d0f3a3aa50fbe64cf94a0fda1ffb2",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "301fd9b61a8afe15250780cf142c45cba808c87c7ca13d0292524a82749c719c",
+        "sourceDigest"  : "cb2116ec3cc47d84acba513bf7f4dcdc1ad18cb81c58fc9fe094223081733b81",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-50d3333b-0272-45fe-8fa0-a8cbf8e1f7d8",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:16:42.641Z",
+      "event"         : "verify",
+      "workRecordHash": "80ffae0c4ae22d3800463134fa1ee99c8bcf6cd71be45442a28d7fba90983cc0",
+      "sourceDigest"  : "054d5c7c284baae35e70eb5227bc5239922916bb940f1c2bfd016b5316d242ba",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "2463a1c91d2b476b422c78dfaf39e7926905692b0ed9682e1f7fee3dd4c7cd26",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "80ffae0c4ae22d3800463134fa1ee99c8bcf6cd71be45442a28d7fba90983cc0",
+        "sourceDigest"  : "054d5c7c284baae35e70eb5227bc5239922916bb940f1c2bfd016b5316d242ba",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-e88f3466-bf0e-4acd-84c2-97663789e88b",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:17:11.794Z",
+      "event"         : "verify",
+      "workRecordHash": "a07e235fcfff1011a3d8a4077dcd6625300d90b4c6719e174fd34b5679684f7b",
+      "sourceDigest"  : "054d5c7c284baae35e70eb5227bc5239922916bb940f1c2bfd016b5316d242ba",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "020f3dfccfbae6f1b90ac7e141cb2d09fa85c5479c3c7928093ac4eeb470f46a",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "a07e235fcfff1011a3d8a4077dcd6625300d90b4c6719e174fd34b5679684f7b",
+        "sourceDigest"  : "054d5c7c284baae35e70eb5227bc5239922916bb940f1c2bfd016b5316d242ba",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-ffb73aaf-910d-4fa3-bc40-86bba2775fec",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:20:45.405Z",
+      "event"         : "verify",
+      "workRecordHash": "2f5154c4834a79ffedb71e95b75db258cc588b65d8d88f0f1cd260a026dbdbb4",
+      "sourceDigest"  : "2f4a055331a78a3f144d12cf1e6ba9cc0d2395a8cfd8788980932cbf405afaff",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "a2212d40a77d8da19a1e131c1c6a6468469ae6c40ea1e88606bf9d06d5ebd6ed",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "2f5154c4834a79ffedb71e95b75db258cc588b65d8d88f0f1cd260a026dbdbb4",
+        "sourceDigest"  : "2f4a055331a78a3f144d12cf1e6ba9cc0d2395a8cfd8788980932cbf405afaff",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-d30c23d7-92a5-4d4e-ab09-5e628cae4f1e",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:21:44.490Z",
+      "event"         : "verify",
+      "workRecordHash": "2340cf7f033985e36351d45cd32a3f151aca72ced529d83c94e8a629abf6c5c2",
+      "sourceDigest"  : "d483c140b233180ecf2a59ed86357f6c3076ee37ac3b2f9c7b0e551a18d63c47",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "5f46d5c07d361a6cebd1e5e04bb8e99f6b0fd8d53ccf219e564541add461f0c3",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "2340cf7f033985e36351d45cd32a3f151aca72ced529d83c94e8a629abf6c5c2",
+        "sourceDigest"  : "d483c140b233180ecf2a59ed86357f6c3076ee37ac3b2f9c7b0e551a18d63c47",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-bfe02d72-e0df-4a5e-8862-763dc6791421",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:22:09.099Z",
+      "event"         : "verify",
+      "workRecordHash": "acd0d4e3f520fc5c2aa1a70ae9f8c6b36dd4c2dcb3ec696a78325a943cf1d7cf",
+      "sourceDigest"  : "d483c140b233180ecf2a59ed86357f6c3076ee37ac3b2f9c7b0e551a18d63c47",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "3ab9a4b0482c5d3e2917aa65c4d7937e26937fe7b879975100d74bc2d90a6644",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "acd0d4e3f520fc5c2aa1a70ae9f8c6b36dd4c2dcb3ec696a78325a943cf1d7cf",
+        "sourceDigest"  : "d483c140b233180ecf2a59ed86357f6c3076ee37ac3b2f9c7b0e551a18d63c47",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-b4b9e6fb-efb8-47a0-87c6-bd860ae0642e",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:23:43.417Z",
+      "event"         : "verify",
+      "workRecordHash": "a289028af9b350b315b8a6116f34ba2343b5d2af9f8517b467e3dc5c0207fb6a",
+      "sourceDigest"  : "fd5a1a207f224deb16531deb2095e61b0a4eadaa269d6e4dfdfd3ad04594f267",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "280866f0f7fd4480f539b177175f4e5aa95f2a2009633b1ce539c05b4efa6218",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          },
+          {
+            "id": "attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:23:42.440Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          },
+          {
+            "id"         : "review-7f2b145c-8609-4af1-ab7d-037905537615",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7f2b145c-8609-4af1-ab7d-037905537615/terra.json",
+            "findings": [
+              "CHAT-INTEGRATION: docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/verification.md의 마지막 공식 Electron 통합 시도는 소스 식별값 d483c140…을 기록하지만, 현재 검토 대상의 sourceDigest는 fd5a1a20…이다. 이후 두 번째 독립 검토에 따른 회귀 수정과 구조도 갱신을 기록하면서도 그 최종 소스에 대한 좁은 창·기본 창 통합 검사 시도는 제시하지 않는다. 따라서 현재 소스에서 통합 기준이 검증됐다고 판단할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "a289028af9b350b315b8a6116f34ba2343b5d2af9f8517b467e3dc5c0207fb6a",
+        "sourceDigest"  : "fd5a1a207f224deb16531deb2095e61b0a4eadaa269d6e4dfdfd3ad04594f267",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-af7733f4-4e5f-424e-9b69-0179345cf165",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:24:06.974Z",
+      "event"         : "verify",
+      "workRecordHash": "3b0b7c558382201e6461b72cf2890f09098e5b2a7324aabe67ef07a9cb2a9c96",
+      "sourceDigest"  : "fd5a1a207f224deb16531deb2095e61b0a4eadaa269d6e4dfdfd3ad04594f267",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "dd3067cee378f0e61e87e13a4f5d0656a0fa1bd4c4d36f0d16c719b0f4598ca9",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          },
+          {
+            "id": "attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:23:42.440Z"
+          },
+          {
+            "id": "attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:24:06.300Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          },
+          {
+            "id"         : "review-7f2b145c-8609-4af1-ab7d-037905537615",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7f2b145c-8609-4af1-ab7d-037905537615/terra.json",
+            "findings": [
+              "CHAT-INTEGRATION: docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/verification.md의 마지막 공식 Electron 통합 시도는 소스 식별값 d483c140…을 기록하지만, 현재 검토 대상의 sourceDigest는 fd5a1a20…이다. 이후 두 번째 독립 검토에 따른 회귀 수정과 구조도 갱신을 기록하면서도 그 최종 소스에 대한 좁은 창·기본 창 통합 검사 시도는 제시하지 않는다. 따라서 현재 소스에서 통합 기준이 검증됐다고 판단할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "3b0b7c558382201e6461b72cf2890f09098e5b2a7324aabe67ef07a9cb2a9c96",
+        "sourceDigest"  : "fd5a1a207f224deb16531deb2095e61b0a4eadaa269d6e4dfdfd3ad04594f267",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3e0ca224-0000-40f8-bdd6-fe61bf47cd8f",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:26:12.569Z",
+      "event"         : "verify",
+      "workRecordHash": "64055cd506381f220ad1f91af43e23e89efe30c997ab5343b85a18983119fc05",
+      "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "1874a908fea96f8dea840eead837720bad46256f41c698b27456da4b74de0b04",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          },
+          {
+            "id": "attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:23:42.440Z"
+          },
+          {
+            "id": "attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:24:06.300Z"
+          },
+          {
+            "id": "attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:11.357Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          },
+          {
+            "id"         : "review-7f2b145c-8609-4af1-ab7d-037905537615",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7f2b145c-8609-4af1-ab7d-037905537615/terra.json",
+            "findings": [
+              "CHAT-INTEGRATION: docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/verification.md의 마지막 공식 Electron 통합 시도는 소스 식별값 d483c140…을 기록하지만, 현재 검토 대상의 sourceDigest는 fd5a1a20…이다. 이후 두 번째 독립 검토에 따른 회귀 수정과 구조도 갱신을 기록하면서도 그 최종 소스에 대한 좁은 창·기본 창 통합 검사 시도는 제시하지 않는다. 따라서 현재 소스에서 통합 기준이 검증됐다고 판단할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-88e852d3-cc7c-40a6-82ac-414b284dc056",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-88e852d3-cc7c-40a6-82ac-414b284dc056/terra.json",
+            "findings": [
+              "src/native-chat.ts의 parseNativeTodo는 전체 행 수를 검사할 때 하위 항목을 추가하는 경우에만 24개 상한을 적용한다. 예를 들어 첫 상위 항목에 하위 항목 23개를 넣고 그 뒤에 상위 항목 하나를 추가하면 총 25개 행이지만 수용된다. src/agent-overview.ts의 publishedTodoRows에도 같은 누락이 있어 이 목록이 표시된다. 상위 항목을 추가할 때도 전체 행 수를 검사해야 한다.",
+              "제공된 파일 묶음과 검증 기록 및 작업 명세를 읽어 판단했다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "64055cd506381f220ad1f91af43e23e89efe30c997ab5343b85a18983119fc05",
+        "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-d947cd7b-1793-4c02-97a4-17421abf0afc",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:26:28.158Z",
+      "event"         : "verify",
+      "workRecordHash": "5aae10a15612baeba92bbf34178e9d255969eefb260c609306be2fe59008fdc9",
+      "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "8f984e536cf12f8bad91361ad40d7b6bcc96d8d656bfe50938315ee682fca335",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          },
+          {
+            "id": "attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:23:42.440Z"
+          },
+          {
+            "id": "attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:24:06.300Z"
+          },
+          {
+            "id": "attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:11.357Z"
+          },
+          {
+            "id": "attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:27.326Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          },
+          {
+            "id"         : "review-7f2b145c-8609-4af1-ab7d-037905537615",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7f2b145c-8609-4af1-ab7d-037905537615/terra.json",
+            "findings": [
+              "CHAT-INTEGRATION: docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/verification.md의 마지막 공식 Electron 통합 시도는 소스 식별값 d483c140…을 기록하지만, 현재 검토 대상의 sourceDigest는 fd5a1a20…이다. 이후 두 번째 독립 검토에 따른 회귀 수정과 구조도 갱신을 기록하면서도 그 최종 소스에 대한 좁은 창·기본 창 통합 검사 시도는 제시하지 않는다. 따라서 현재 소스에서 통합 기준이 검증됐다고 판단할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-88e852d3-cc7c-40a6-82ac-414b284dc056",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-88e852d3-cc7c-40a6-82ac-414b284dc056/terra.json",
+            "findings": [
+              "src/native-chat.ts의 parseNativeTodo는 전체 행 수를 검사할 때 하위 항목을 추가하는 경우에만 24개 상한을 적용한다. 예를 들어 첫 상위 항목에 하위 항목 23개를 넣고 그 뒤에 상위 항목 하나를 추가하면 총 25개 행이지만 수용된다. src/agent-overview.ts의 publishedTodoRows에도 같은 누락이 있어 이 목록이 표시된다. 상위 항목을 추가할 때도 전체 행 수를 검사해야 한다.",
+              "제공된 파일 묶음과 검증 기록 및 작업 명세를 읽어 판단했다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "5aae10a15612baeba92bbf34178e9d255969eefb260c609306be2fe59008fdc9",
+        "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3e90665c-6b33-4d3e-9949-0ebe0f806726",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "실행 카드 구문 강조, 턴 끝의 최종 Markdown 답변, 두 계층 Agent 할 일을 병렬 구현하고 최종 후보를 검증했다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-16T03:27:42.651Z",
+      "event"         : "finish",
+      "workRecordHash": "26c4733f615a5bc00997080d285c994842915cc91aacceeb087b0b9ff73289f1",
+      "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "5074efbc97cf85e74017649898033ec853b8463315c1a25c174a3415d8c82b7e",
+      "narrative": {
+        "summary": "실행 카드 구문 강조, 턴 끝의 최종 Markdown 답변, 두 계층 Agent 할 일을 병렬 구현하고 최종 후보를 검증했다.",
+        "before" : "접힌 실행 카드에는 강조가 없었고, 완료 턴은 답변 옆에 건수 중심 결과 카드를 표시했다. Agent의 평면 목록은 현재 작업 안의 하위 진행을 보여 주지 않았다.",
+        "after"  : "접힌 카드와 펼친 상세에서 구문을 구분하고 실행 중 출력과 원문 복사를 보존한다. 대화 끝에 수신한 Markdown 답변과 실제로 확인된 상태를 표시한다. 기본 Agent에서 받은 하위 작업과 상태를 읽고 상세 모니터에서 작업판을 연다.",
+        "changes": [
+          "셸 실행 파일·옵션·경로·문자열, 확인할 수 있는 JSON·로그의 강조를 접힌 카드와 펼친 상세에서 확인했다.",
+          "별도 결과 요약 카드를 제거하고 번호 목록 Markdown 지침 및 실제 턴 상태 표시를 연결했다.",
+          "상위·하위를 합쳐 24개까지 허용하는 공개 Todo와 목록 자체의 수신 시각을 표시한다.",
+          "WWW 구조도 JSON과 SQLite 스냅샷을 동기화했다."
+        ],
+        "decisions": [
+          "세 이슈의 파일 소유를 나눠 서브에이전트가 병렬 구현하고 주 작업에서 공유 입력과 Electron 검사를 통합했다.",
+          "Native 계획과 별도로 받은 공개 Todo의 수신 시각을 사용하고, 앞선 공개 설명은 근거 없이 새 목록에 연결하지 않는다.",
+          "최종 소스의 집중 검사 253건, 타입 검사, 빌드, Electron 84개 및 43개 관찰과 Terra의 읽기 전용 재검토가 통과했다."
+        ],
+        "limitations": [
+          "Electron 검증은 macOS와 합성 Native stdio에서 수행했다. 실제 모델의 번호 목록 지침 준수와 Windows 실기는 확인하지 않았다.",
+          "BoxBox는 구문을 확인했고 정렬 제안을 남겼다.",
+          "로컬 작업 후보를 검증했으며 GitHub 게시와 이슈 종료는 별도 상태다."
+        ],
+        "next": []
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          },
+          {
+            "id": "attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:23:42.440Z"
+          },
+          {
+            "id": "attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:24:06.300Z"
+          },
+          {
+            "id": "attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:11.357Z"
+          },
+          {
+            "id": "attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:27.326Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          },
+          {
+            "id"         : "review-7f2b145c-8609-4af1-ab7d-037905537615",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7f2b145c-8609-4af1-ab7d-037905537615/terra.json",
+            "findings": [
+              "CHAT-INTEGRATION: docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/verification.md의 마지막 공식 Electron 통합 시도는 소스 식별값 d483c140…을 기록하지만, 현재 검토 대상의 sourceDigest는 fd5a1a20…이다. 이후 두 번째 독립 검토에 따른 회귀 수정과 구조도 갱신을 기록하면서도 그 최종 소스에 대한 좁은 창·기본 창 통합 검사 시도는 제시하지 않는다. 따라서 현재 소스에서 통합 기준이 검증됐다고 판단할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-88e852d3-cc7c-40a6-82ac-414b284dc056",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-88e852d3-cc7c-40a6-82ac-414b284dc056/terra.json",
+            "findings": [
+              "src/native-chat.ts의 parseNativeTodo는 전체 행 수를 검사할 때 하위 항목을 추가하는 경우에만 24개 상한을 적용한다. 예를 들어 첫 상위 항목에 하위 항목 23개를 넣고 그 뒤에 상위 항목 하나를 추가하면 총 25개 행이지만 수용된다. src/agent-overview.ts의 publishedTodoRows에도 같은 누락이 있어 이 목록이 표시된다. 상위 항목을 추가할 때도 전체 행 수를 검사해야 한다.",
+              "제공된 파일 묶음과 검증 기록 및 작업 명세를 읽어 판단했다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-b165cb67-d4da-470a-b750-047983591925",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b165cb67-d4da-470a-b750-047983591925/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "검증 기록의 실행 결과를 검토했으며, 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "26c4733f615a5bc00997080d285c994842915cc91aacceeb087b0b9ff73289f1",
+        "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-e8e46954-d085-4751-a7ac-e5f84bf13de1",
+      "workId"        : "work-551d3a1d-43ce-4d32-a804-6676042879bf",
+      "title"         : "실행 카드 구문 강조와 최종 답변 및 계층형 할 일",
+      "summary"       : "실행 카드 구문 강조, 턴 끝의 최종 Markdown 답변, 두 계층 Agent 할 일을 병렬 구현하고 최종 후보를 검증했다.",
+      "kind"          : "authored",
+      "outcome"       : "completed",
+      "createdAt"     : "2026-12-16T03:28:02.622Z",
+      "event"         : "complete",
+      "workRecordHash": "3296ca33567d6c01c2758ea37750eb5ada9fd4508838c7505a63df14bdb095d0",
+      "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+      "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060",
+      "semanticHash"  : "15a8d09eb80c4e19efccf6b853979962605855c4a99f2ed62233572e5e1752db",
+      "narrative": {
+        "summary": "실행 카드 구문 강조, 턴 끝의 최종 Markdown 답변, 두 계층 Agent 할 일을 병렬 구현하고 최종 후보를 검증했다.",
+        "before" : "접힌 실행 카드에는 강조가 없었고, 완료 턴은 답변 옆에 건수 중심 결과 카드를 표시했다. Agent의 평면 목록은 현재 작업 안의 하위 진행을 보여 주지 않았다.",
+        "after"  : "접힌 카드와 펼친 상세에서 구문을 구분하고 실행 중 출력과 원문 복사를 보존한다. 대화 끝에 수신한 Markdown 답변과 실제로 확인된 상태를 표시한다. 기본 Agent에서 받은 하위 작업과 상태를 읽고 상세 모니터에서 작업판을 연다.",
+        "changes": [
+          "셸 실행 파일·옵션·경로·문자열, 확인할 수 있는 JSON·로그의 강조를 접힌 카드와 펼친 상세에서 확인했다.",
+          "별도 결과 요약 카드를 제거하고 번호 목록 Markdown 지침 및 실제 턴 상태 표시를 연결했다.",
+          "상위·하위를 합쳐 24개까지 허용하는 공개 Todo와 목록 자체의 수신 시각을 표시한다.",
+          "WWW 구조도 JSON과 SQLite 스냅샷을 동기화했다."
+        ],
+        "decisions": [
+          "세 이슈의 파일 소유를 나눠 서브에이전트가 병렬 구현하고 주 작업에서 공유 입력과 Electron 검사를 통합했다.",
+          "Native 계획과 별도로 받은 공개 Todo의 수신 시각을 사용하고, 앞선 공개 설명은 근거 없이 새 목록에 연결하지 않는다.",
+          "최종 소스의 집중 검사 253건, 타입 검사, 빌드, Electron 84개 및 43개 관찰과 Terra의 읽기 전용 재검토가 통과했다."
+        ],
+        "limitations": [
+          "Electron 검증은 macOS와 합성 Native stdio에서 수행했다. 실제 모델의 번호 목록 지침 준수와 Windows 실기는 확인하지 않았다.",
+          "BoxBox는 구문을 확인했고 정렬 제안을 남겼다.",
+          "로컬 작업 후보를 검증했으며 GitHub 게시와 이슈 종료는 별도 상태다."
+        ],
+        "next": []
+      },
+      "work": {
+        "status": "done",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "CHAT-185",
+            "description": "접힌 카드와 펼친 카드에서 확인 가능한 구문을 강조하고 원문 보기와 복사를 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-186",
+            "description": "턴 끝에서는 번호가 붙은 Markdown 답변을 표시하고 집계 카드를 제거한다. 실패·중단·부분 완료와 저장 대화는 실제 관측과 답변을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-187",
+            "description": "Agent 일반 화면에 두 계층 공개 할 일을 표시한다. 평면 목록을 읽고 다른 요청의 진행을 섞지 않으며 기존 대화 본문과 작업 연결을 보존한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "CHAT-INTEGRATION",
+            "description": "넓은 창과 좁은 Electron 창에서 실행 카드, 최종 답변, Agent 할 일과 재개 흐름을 확인한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4ca2b12c-7e3d-4d25-80f2-e87a7e20b1dc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:10:52.548Z"
+          },
+          {
+            "id": "attempt-396f4aaf-e762-4573-8cb0-ab9f52f05dcf",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:02.656Z"
+          },
+          {
+            "id": "attempt-1cec152b-fc6a-43fd-91cf-2d3e2fb33182",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:12:32.530Z"
+          },
+          {
+            "id": "attempt-0c4713a7-890e-41c7-936d-f92d32085bdb",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:16:41.370Z"
+          },
+          {
+            "id": "attempt-ffc0bf31-71c3-47ed-ba3a-557953f3603d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:17:11.014Z"
+          },
+          {
+            "id": "attempt-f6aa0849-d7fb-4053-aa11-197444d12f98",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:20:44.772Z"
+          },
+          {
+            "id": "attempt-46b99fb8-bfc9-4e27-9bfd-c4c345862ea5",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:21:43.840Z"
+          },
+          {
+            "id": "attempt-0e2f81bf-c60c-47c2-94aa-550170014327",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:22:08.476Z"
+          },
+          {
+            "id": "attempt-745511cc-9e6d-4532-8c29-918679c40bd7",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:23:42.440Z"
+          },
+          {
+            "id": "attempt-cff6c086-0c76-4b55-87f9-20b42731d582",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:24:06.300Z"
+          },
+          {
+            "id": "attempt-7bc2a3aa-136b-42aa-8918-052b3adcf0cc",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--command-cards"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:11.357Z"
+          },
+          {
+            "id": "attempt-061d97f7-4c19-45b0-8a06-6f492aec9905",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-flow-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-16T03:26:27.326Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-d8963c31-cdb5-4d96-9610-732edd4f3c4a",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d8963c31-cdb5-4d96-9610-732edd4f3c4a/terra.json",
+            "findings": [
+              "src/agent-overview.ts:694 — 계획 문서 연결이 모호하거나 추가 지시의 접수 여부가 불확실하면, 현재 턴에서 유효하게 받은 계층형 공개 할 일까지 표시하지 않는다. 예를 들어 www/todoPublished로 하위 항목을 받은 뒤 www/planAmbiguous가 오면 planFromTodo가 false가 되어 할 일이 사라진다. 문서 연결의 불확실성과 독립적인 공개 할 일의 수신 근거를 구분해야 한다.",
+              "src/agent-overview-view.tsx:92 — 계층형 공개 할 일이 빈 Native 계획보다 우선하는 경우에도 planState가 empty로 남아, 실제 할 일 목록과 함께 ‘받은 계획에 항목이 없습니다’가 표시된다. src/agent-overview.ts:693의 우선순위와 표시 상태를 함께 정산해야 한다.",
+              "src/command-card.tsx:106 — 접힌 출력은 실행 중에도 commandLogTokens를 적용한다. 따라서 실행 중인 JSON이나 로그가 구문 강조되어, 실행 중 출력은 원문으로 표시한다는 docs/specs/chat.md의 요구와 다르다."
+            ]
+          },
+          {
+            "id"         : "review-d564c3fd-c4f3-4527-93c9-b57aa1008ade",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-d564c3fd-c4f3-4527-93c9-b57aa1008ade/terra.json",
+            "findings": [
+              "src/agent-overview.ts의 judgment.planIndex 계산은 Native 계획 수신 시각만 확인한 뒤 최종 표시 목록의 activePlanIndex를 사용한다. 예를 들어 Native 계획의 A가 진행 중일 때 공개 요약을 받고, 이후 계층 Todo의 B가 진행 중으로 게시되면 사이드바는 A 시점의 요약을 B의 활성 단계 중 수신한 것처럼 표시한다. 두 목록의 항목 연결 근거가 없으므로 요약을 B에 귀속하면 안 된다.",
+              "src/agent-overview-view.tsx의 할 일 수신 시각은 표시 목록이 계층 Todo일 때도 projection.nativePlanAt을 사용한다. Native 계획을 먼저 받고 나중에 계층 Todo를 받으면 실제 Todo 수신 시각 대신 이전 Native 계획의 시각을 표시한다."
+            ]
+          },
+          {
+            "id"         : "review-7f2b145c-8609-4af1-ab7d-037905537615",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7f2b145c-8609-4af1-ab7d-037905537615/terra.json",
+            "findings": [
+              "CHAT-INTEGRATION: docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/verification.md의 마지막 공식 Electron 통합 시도는 소스 식별값 d483c140…을 기록하지만, 현재 검토 대상의 sourceDigest는 fd5a1a20…이다. 이후 두 번째 독립 검토에 따른 회귀 수정과 구조도 갱신을 기록하면서도 그 최종 소스에 대한 좁은 창·기본 창 통합 검사 시도는 제시하지 않는다. 따라서 현재 소스에서 통합 기준이 검증됐다고 판단할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-88e852d3-cc7c-40a6-82ac-414b284dc056",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-88e852d3-cc7c-40a6-82ac-414b284dc056/terra.json",
+            "findings": [
+              "src/native-chat.ts의 parseNativeTodo는 전체 행 수를 검사할 때 하위 항목을 추가하는 경우에만 24개 상한을 적용한다. 예를 들어 첫 상위 항목에 하위 항목 23개를 넣고 그 뒤에 상위 항목 하나를 추가하면 총 25개 행이지만 수용된다. src/agent-overview.ts의 publishedTodoRows에도 같은 누락이 있어 이 목록이 표시된다. 상위 항목을 추가할 때도 전체 행 수를 검사해야 한다.",
+              "제공된 파일 묶음과 검증 기록 및 작업 명세를 읽어 판단했다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-b165cb67-d4da-470a-b750-047983591925",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b165cb67-d4da-470a-b750-047983591925/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "검증 기록의 실행 결과를 검토했으며, 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/030-실행 카드 구문 강조와 최종 답변 및 계층형 할 일/work.json",
+        "workRecordHash": "3296ca33567d6c01c2758ea37750eb5ada9fd4508838c7505a63df14bdb095d0",
+        "sourceDigest"  : "30ed63625b317c3c663bd2ef87a352dc305e1dd8d53ae76366a966eb47d52ebc",
+        "criteriaDigest": "71e7a52f94a84934ba127bd1897e5c6ea4eed5bd90caad4973c8458617122060"
+      }
+    }
+  ]
+}

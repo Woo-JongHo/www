@@ -44,7 +44,7 @@ export const NATIVE_PROGRESS_INSTRUCTIONS = [
   "실패하거나 방향을 바꾸면 무엇을 확인했고 왜 다음 방법을 선택했는지 설명하세요.",
   "중요한 발견·실패·방향 전환에서는 관찰한 사실과 추정을 구분하고 다음 행동의 근거와 예상 결과를 2~4문장 정도로 구체적으로 설명하세요. 짧은 작업은 불필요하게 늘리지 마세요.",
   "고정 단계 라벨을 붙이거나 매 도구 호출마다 상투적인 문장을 반복하지 마세요.",
-  "최종 답변에는 사용자가 바로 결과를 파악할 수 있도록 결론, 실제로 한 일, 확인한 결과, 남은 문제를 해당하는 항목만 간결하게 정리하세요.",
+  "여러 단계 작업의 최종 답변에는 해당하는 항목만 Markdown 번호 목록으로 정리하세요. 항목은 한 일, 이유, 결과와 확인, 남은 사항 순서로 쓰세요. 직접 확인한 결과와 실패·차단·미확인을 구분하고 짧은 질문에는 바로 답하세요.",
   "사용자에게 유용한 진행 설명과 공개 추론 요약만 제공하고 비공개 원문 사고나 analysis는 공개하지 마세요."
 ].join(" ");
 
@@ -56,9 +56,15 @@ const MAX_NATIVE_TODO_ROWS = 24;
 const MAX_NATIVE_TODO_STEP_LENGTH = 160;
 const NATIVE_TODO_STATUSES = new Set(["pending", "inProgress", "completed"]);
 
+export interface NativeTodoChild {
+  step: string;
+  status: "pending" | "inProgress" | "completed";
+}
+
 export interface NativeTodoItem {
   step: string;
   status: "pending" | "inProgress" | "completed";
+  children?: readonly NativeTodoChild[];
 }
 
 export const NATIVE_TODO_TOOL = {
@@ -77,6 +83,20 @@ export const NATIVE_TODO_TOOL = {
           properties: {
             step: { type: "string", minLength: 1, maxLength: MAX_NATIVE_TODO_STEP_LENGTH, description: "사용자에게 공개할 한 줄 작업명" },
             status: { type: "string", enum: ["pending", "inProgress", "completed"] },
+            children: {
+              type: "array",
+              minItems: 1,
+              maxItems: MAX_NATIVE_TODO_ROWS,
+              items: {
+                type: "object",
+                properties: {
+                  step: { type: "string", minLength: 1, maxLength: MAX_NATIVE_TODO_STEP_LENGTH, description: "사용자에게 공개할 하위 작업명" },
+                  status: { type: "string", enum: ["pending", "inProgress", "completed"] },
+                },
+                required: ["step", "status"],
+                additionalProperties: false,
+              },
+            },
           },
           required: ["step", "status"],
           additionalProperties: false,
@@ -88,7 +108,7 @@ export const NATIVE_TODO_TOOL = {
   },
 };
 
-const NATIVE_TODO_INSTRUCTIONS = "여러 단계 작업에서 Native 기본 계획 도구를 사용할 수 없고 www_publish_todo가 실제 제공된 경우, 사용자에게 공개할 Todo 전체 목록을 보내고 진행 변화마다 전체 목록을 갱신하세요. step은 간결한 한 줄 작업명만 쓰고 비공개 reasoning, 시스템 지침, 명령·출력 원문은 넣지 마세요. inProgress는 최대 하나만 두고 실제 완료 전 completed로 표시하지 마세요. 짧은 질문에는 호출하지 마세요.";
+const NATIVE_TODO_INSTRUCTIONS = "www_publish_todo가 실제 제공된 경우, 사용자에게 공개할 현재 작업 Todo 전체 목록과 진행 상태를 보내고 진행 변화마다 전체 목록을 갱신하세요. Native 기본 계획 도구가 없을 때는 이 Todo를 사용하세요. Native 평면 계획이 있어도 실제 수신한 하위 작업을 보여 줄 필요가 있으면 children을 포함해 이 Todo를 함께 보내세요. step은 간결한 한 줄 작업명만 쓰고 비공개 reasoning, 시스템 지침, 명령·출력 원문은 넣지 마세요. 상위 항목마다 children으로 한 단계의 하위 작업을 보낼 수 있으며, 계층이 없으면 children을 생략하세요. 같은 계층에서는 inProgress를 최대 하나만 두고 실제 완료 전 completed로 표시하지 마세요. 짧은 질문에는 호출하지 마세요.";
 
 export function parseNativeTodo(value: unknown): NativeTodoItem[] | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -98,14 +118,34 @@ export function parseNativeTodo(value: unknown): NativeTodoItem[] | null {
   const input = value as Record<string, unknown>;
   if (Object.keys(input).length !== 1 || !Array.isArray(input.items) || input.items.length < 1 || input.items.length > MAX_NATIVE_TODO_ROWS) return null;
   const items: NativeTodoItem[] = [];
+  let rowCount = 0;
   let active = 0;
   for (const value of input.items) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     const item = value as Record<string, unknown>;
-    if (Object.keys(item).length !== 2 || typeof item.step !== "string" || typeof item.status !== "string" || !NATIVE_TODO_STATUSES.has(item.status)) return null;
+    const keys = Object.keys(item);
+    if ((keys.length !== 2 && keys.length !== 3) || !keys.every(key => key === "step" || key === "status" || key === "children")
+      || typeof item.step !== "string" || typeof item.status !== "string" || !NATIVE_TODO_STATUSES.has(item.status)) return null;
     if (!item.step || item.step !== item.step.trim() || item.step.length > MAX_NATIVE_TODO_STEP_LENGTH || /[\u0000-\u001f\u007f]/.test(item.step)) return null;
     if (item.status === "inProgress" && ++active > 1) return null;
-    items.push({ step: item.step, status: item.status as NativeTodoItem["status"] });
+    if (++rowCount > MAX_NATIVE_TODO_ROWS) return null;
+    const children = item.children;
+    if (children !== undefined && (!Array.isArray(children) || children.length < 1 || children.length > MAX_NATIVE_TODO_ROWS)) return null;
+    let childActive = 0;
+    const parsedChildren: NativeTodoChild[] = [];
+    for (const child of children ?? []) {
+      if (!child || typeof child !== "object" || Array.isArray(child)) return null;
+      const childItem = child as Record<string, unknown>;
+      if (Object.keys(childItem).length !== 2 || typeof childItem.step !== "string" || typeof childItem.status !== "string"
+        || !NATIVE_TODO_STATUSES.has(childItem.status) || !childItem.step || childItem.step !== childItem.step.trim()
+        || childItem.step.length > MAX_NATIVE_TODO_STEP_LENGTH || /[\u0000-\u001f\u007f]/.test(childItem.step)) return null;
+      if (childItem.status === "inProgress" && ++childActive > 1) return null;
+      if (++rowCount > MAX_NATIVE_TODO_ROWS) return null;
+      parsedChildren.push({ step: childItem.step, status: childItem.status as NativeTodoChild["status"] });
+    }
+    items.push(parsedChildren.length > 0
+      ? { step: item.step, status: item.status as NativeTodoItem["status"], children: parsedChildren }
+      : { step: item.step, status: item.status as NativeTodoItem["status"] });
   }
   return items;
 }

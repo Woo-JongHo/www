@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "a66bd6ce35b84d91d9e618618972a7cf155654dc9fa080fe3db14febcd3fdaa1",
+  "digest"       : "80be7569132e4508f78e2b8e01ebbd1f3a93e7fb364c1c98b3200baab7ba1440",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -510,8 +510,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
-      "lines"      : 124,
-      "digest"     : "a21f59d6ead99dfc7c95a4e14addd2d43498517c2168486bd4d1a08ac11c0dca",
+      "lines"      : 130,
+      "digest"     : "8301e0536ee82409e98d625670221467d86b892180657ffc1244734dbdd81095",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -521,8 +521,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 705,
-      "digest"     : "175f7a51dd534696e8a0158f6dead4b1dde967cfe2f3ff627aa26915d19c085f",
+      "lines"      : 747,
+      "digest"     : "bf5327a997197d8cfc0913f88312ebeab795e03a9e1c7aaf095f65d05ed09948",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -620,8 +620,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 233,
-      "digest"     : "3959b95b924f11bcf929612620a66e8d4cc5332198b26139f37ef4faea752cba",
+      "lines"      : 249,
+      "digest"     : "67d652306ec973bc198d35db0896858da1e5c7fd40334e5cf430c7d7299167bb",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -631,8 +631,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · command-preview",
       "line"       : 1,
-      "lines"      : 99,
-      "digest"     : "a6fad6ac8e2cdfb0e09aec944619318c94de3429479414c7fb5990361ad946e2",
+      "lines"      : 119,
+      "digest"     : "532539f6857fb0315926cdcc1f117382462fc386faf743ef06a51818164bf522",
       "structureId": "arch.chat.messages.preview"
     },
     {
@@ -786,7 +786,7 @@
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
       "lines"      : 358,
-      "digest"     : "e6e38a3cb8563cd18c3f321d92e817c9579ddfcaf025774a99754109ee7737df",
+      "digest"     : "b83463b0e965d51f8b7fe6eb4c5430a0c19f37b2d42f0dc1b526073b59a3a22a",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -807,8 +807,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 199,
-      "digest"     : "e384dd0dcd7b4322935c71f82b6b0a9aa635910f068594e55496eb84bb0501af",
+      "lines"      : 239,
+      "digest"     : "34cdb470cce97510d2d7759550dd41e8e132e38d79821b1033a6817843de1618",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -1082,8 +1082,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 2000,
-      "digest"     : "a3d7df7a456ebbec09bf3790115885b81fb689451bea12d5864848b1e64d53e2",
+      "lines"      : 1979,
+      "digest"     : "f825155da9d7f39ab384da9ae629e87832d570da5e58a34b33736f6006cee177",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -9251,7 +9251,7 @@
         "line": 1
       }
     ],
-    "digest": "73a3a8af6e8327c6bfdd4705bf0f52f478a41811f036a3808ff5577b0530642b",
+    "digest": "8da555107137533c1b30ba1375db837aec0c3ab5c8f1ba972a856d7c9950a2c7",
     "statecharts": {
       "models": [
         {

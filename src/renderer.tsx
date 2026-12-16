@@ -193,40 +193,27 @@ function TurnProcess({ blocks, memoryKey, live, elapsed, children }: {
   </div>;
 }
 
-function ResultSummary({ blocks, turn, compact, current, authenticationFailed = false, testSummary, subagentIssue, mcpToolFailures = 0 }: { blocks: readonly Block[]; turn: TurnState; compact: boolean; current: boolean; authenticationFailed?: boolean; testSummary?: string; subagentIssue?: string | null; mcpToolFailures?: number }) {
+function TurnStatus({ blocks, turn, current, authenticationFailed = false, subagentIssue, mcpToolFailures = 0 }: { blocks: readonly Block[]; turn: TurnState; current: boolean; authenticationFailed?: boolean; subagentIssue?: string | null; mcpToolFailures?: number }) {
   if (!["completed", "interrupted", "failed", "unknown"].includes(turn)) return null;
-  const commands = blocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command");
-  const answers = blocks.filter((block): block is Extract<Block, { kind: "answer" }> => block.kind === "answer");
   const counts = executionResultCounts(blocks);
-  const verification = commands.filter((block) => isVerificationCommand(block.command));
-  const verificationPassed = verification.filter((block) => block.status === "completed" && block.exitCode === 0).length;
-  const verificationLabel = testSummary ?? (verification.length > 0 ? `${verificationPassed}/${verification.length}개 성공` : "식별된 검사 없음");
-  const executionFollowUp = counts.failed > 0 || counts.unresolved > 0 || counts.declined > 0
-    ? `실패 ${counts.failed}개 · 거절 ${counts.declined}개 · 결과 미확인 ${counts.unresolved}개`
-    : "관측된 실행 차단 없음";
-  const followUp = [hasUnresolvedApproval(blocks) ? "승인 상태 확인 필요" : "",
-    executionFollowUp === "관측된 실행 차단 없음" ? "" : executionFollowUp,
-    turn === "failed" ? (authenticationFailed ? "Native 인증 실패" : "요청 실패") : "",
-    mcpToolFailures > 0 ? `도구 실패 ${mcpToolFailures}개` : "", subagentIssue].filter(Boolean).join(" · ") || "관측된 실행 차단 없음";
-  const details = <>
-    <dl>
-      <div><dt>최종 답변</dt><dd>{answers.some((answer) => answer.text.trim()) ? "수신됨" : "미제공"}</dd></div>
-      <div><dt>실행</dt><dd>명령 {counts.commands}개 · 파일 변경 {counts.files}개</dd></div>
-      <div><dt>검증</dt><dd>{verificationLabel}</dd></div>
-      <div><dt>확인 필요</dt><dd>{followUp}</dd></div>
-    </dl>
-    <p>응답 종료는 요청한 업무의 검증 완료와 다를 수 있습니다. 위 최종 답변과 실제 실행 근거를 함께 확인하세요.</p>
-  </>;
-  if (compact) return <details className="result-summary is-compact" data-testid="result-summary" data-current-turn={current || undefined}>
-    <summary><strong>결과 요약</strong><span>응답 종료 · 명령 {counts.commands}개 · 파일 변경 {counts.files}개 · 검증 {verificationLabel} · {followUp}</span></summary>
-    {details}
-  </details>;
-  return <section className="result-summary" aria-label="결과 요약" data-testid="result-summary" data-current-turn={current || undefined}>
-    <div className="result-summary-heading"><strong>결과 요약</strong><span>{turn === "completed" ? "응답 종료" : turn === "interrupted" ? "중단됨" : turn === "failed" ? "실패" : "결과 미확인"}</span></div>
-    {details}
+  const hasAnswer = blocks.some((block) => block.kind === "answer" && !block.streaming && block.text.trim());
+  const status = [...new Set([
+    !hasAnswer ? "최종 답변을 받지 못했습니다." : "",
+    turn === "interrupted" ? "턴이 중단되었습니다." : "",
+    turn === "failed" ? authenticationFailed ? "Native 인증 실패가 관측되었습니다." : "요청이 실패했습니다." : "",
+    turn === "unknown" ? "요청 결과를 확인하지 못했습니다." : "",
+    counts.failed > 0 ? "관측된 실행 실패가 있습니다." : "",
+    counts.declined > 0 ? "거절된 실행이 있습니다." : "",
+    counts.unresolved > 0 ? "실행 결과를 확인하지 못했습니다." : "",
+    hasUnresolvedApproval(blocks) ? "승인 상태를 확인해야 합니다." : "",
+    mcpToolFailures > 0 ? "도구 실행 실패가 있습니다." : "",
+    subagentIssue ?? "",
+  ].filter(Boolean))];
+  if (status.length === 0) return null;
+  return <section className="turn-status" aria-label="턴 상태" data-testid="turn-status" data-current-turn={current || undefined} data-turn={turn}>
+    {status.map((message) => <p key={message}>{message}</p>)}
   </section>;
 }
-
 
 function turnLabel(turn: TurnState): string {
   if (turn === "idle"       ) return "요청 전";
@@ -1508,8 +1495,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       const userRequest = document.querySelector('[data-testid="user-request"]') ;
       if (!(command instanceof HTMLButtonElement) || !userRequest) throw new Error("Probe did not render request and command");
       if (!userRequest.textContent?.includes("요청을 받았습니다") || !command.closest(".transcript")) throw new Error("Probe did not render the accepted request and command in the transcript");
-      const resultSummary = document.querySelector('[data-testid="result-summary"][data-current-turn]');
-      if (!(resultSummary instanceof HTMLElement) || !resultSummary.textContent?.includes("결과 요약") || !resultSummary.textContent?.includes("실패 1개")) throw new Error("Probe did not render the observed result summary");
+      const turnStatus = document.querySelector('[data-testid="turn-status"][data-current-turn]');
+      if (!(turnStatus instanceof HTMLElement) || turnStatus.dataset.turn !== "interrupted" || !turnStatus.textContent?.includes("관측된 실행 실패")) throw new Error("Probe did not render the observed interrupted-turn status");
       if (textarea.value !== "보존할 입력 초안" || textarea.selectionStart !== 3 || textarea.selectionEnd !== 7) throw new Error("Probe lost draft or selection");
       if (command.getAttribute("aria-expanded") === "true") throw new Error("Probe lost manual command collapse state");
       if (!document.querySelector(".new-content")) throw new Error("Probe did not preserve historical scroll position");
@@ -1686,11 +1673,6 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const visibleTurnEvents = currentTurnEvents(events, visibleTurnId);
   const mcpToolFailures = visibleTurnId === null ? 0 : agentOverview.turnResultIssues.get(visibleTurnId)?.mcpToolFailures ?? 0;
   const observedResults = executionResultCounts(activeBlocks);
-  const compactFlow = chatInput.turn === "completed" && finalAnswer !== undefined
-    && chatInput.transport !== "disconnected" && chatInput.transport !== "closed" && chatInput.transport !== "error"
-    && chatInput.interrupt === "idle" && chatInput.approvals === 0
-    && !hasUnresolvedApproval(activeBlocks) && !subagentIssue && mcpToolFailures === 0
-    && observedResults.failed === 0 && observedResults.declined === 0 && observedResults.unresolved === 0;
   const resultAnchors = useMemo(() => {
     const turns = new Map<string, { blocks: Block[]; turn: TurnState; answer?: Block }>();
     for (const block of projection.blocks) {
@@ -1746,18 +1728,15 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         const result = resultAnchors.get(resultBlock);
         if (!result) return null;
         const current = resultBlock.turnId === visibleTurnId && resultBlock.threadId === projection.threadId;
-        const counts = executionResultCounts(result.blocks);
         const issues = resultBlock.threadId === agentOverview.threadId && resultBlock.turnId
           ? agentOverview.turnResultIssues.get(resultBlock.turnId) : undefined;
-        const compact = current ? compactFlow : result.turn === "completed" && Boolean(result.answer) && !hasUnresolvedApproval(result.blocks)
-          && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0 && !issues?.subagentIssue && !issues?.mcpToolFailures;
-        return <ResultSummary blocks={result.blocks} turn={result.turn} compact={compact} current={current}
-          authenticationFailed={current && projection.authenticationFailed} testSummary={current ? testSummary : undefined}
+        return <TurnStatus blocks={result.blocks} turn={result.turn} current={current}
+          authenticationFailed={current && projection.authenticationFailed}
           subagentIssue={issues?.subagentIssue} mcpToolFailures={issues?.mcpToolFailures}/>;
       })()}
     </div>;
     });
-  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.working, compactFlow, finalAnswer, answerId, resultAnchors, projection.authenticationFailed, testSummary, agentOverview.threadId, agentOverview.turnResultIssues]);
+  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.working, finalAnswer, answerId, resultAnchors, projection.authenticationFailed, agentOverview.threadId, agentOverview.turnResultIssues]);
   const approvals    = activeBlocks.filter((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open) ;
   const commands     = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command"                ) ;
   const files        = activeBlocks.filter((block): block is Extract<Block, { kind: "files" }> => block.kind === "files"                    ) ;
@@ -1872,7 +1851,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         const answer = document.getElementById(answerId);
         answer?.scrollIntoView({ block: "start", inline: "nearest" });
         answer?.focus({ preventScroll: true });
-      }}>최종 답변으로 이동</button>}</div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} data-reading-earlier={readingEarlier} onScroll={(event) => handleTranscriptScroll(event.currentTarget)}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current authenticationFailed={projection.authenticationFailed} testSummary={testSummary} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/><ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text, foldedDraft) => { promptRef.current = text; foldedDraftRef.current = foldedDraft; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, foldedDraft, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
+      }}>최종 답변으로 이동</button>}</div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} data-reading-earlier={readingEarlier} onScroll={(event) => handleTranscriptScroll(event.currentTarget)}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <TurnStatus key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} current authenticationFailed={projection.authenticationFailed} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/><ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text, foldedDraft) => { promptRef.current = text; foldedDraftRef.current = foldedDraft; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, foldedDraft, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
     <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} testResults={testResults} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat"} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
       <header className="monitoring-identity"><h1>세션 모니터링</h1><p>{workspace?.name ?? '프로젝트 준비 중'} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? '새 대화 · 아직 생성하지 않음'}</code></p><p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p><button className="secondary" data-testid="monitoring-return-chat" onClick={() => { setView('chat'); requestAnimationFrame(() => promptInput.current?.focus()); }}>대화로 돌아가기{approvals.length ? ` · 승인 ${approvals.length}건 처리` : ''}</button></header>

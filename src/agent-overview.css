@@ -28,10 +28,13 @@
 .ao-section-title>span{font-size:9px;color:var(--na-muted)}
 .ao-plan ol{list-style:none;padding:0}
 .ao-plan li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;color:var(--na-muted);font-size:11px;overflow-wrap:anywhere}
+.ao-plan-copy{min-width:0;flex:1}
 .ao-plan-mark{width:12px;flex-shrink:0;font-size:10px;padding-top:1px}
 .ao-plan li small{display:block;font-size:9px;color:var(--na-muted);margin-top:2px}
 .ao-plan-inProgress{color:var(--na-text)!important}
 .ao-plan-inProgress .ao-plan-mark,.ao-plan-completed .ao-plan-mark{color:var(--na-accent)}
+.ao-plan .ao-plan-children{list-style:none;margin:5px 0 0;padding:0 0 0 14px;border-left:1px solid var(--na-border)}
+.ao-plan li .ao-plan-child{padding:4px 0;gap:7px;font-size:10px}
 .ao-plan-document{border-top:1px solid var(--na-border);padding-top:8px;font-size:11px;overflow-wrap:anywhere}
 .ao-plan-document pre{max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .ao-progress-context{font-size:10px;color:var(--na-accent);margin-bottom:7px!important;overflow-wrap:anywhere}

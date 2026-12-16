@@ -83,6 +83,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       boundaryApproval++;
       if (boundaryApproval < 4) boundaryRequest(); else finish();
     } else if (pending?.prompt === "경계 해소 ID 후속 승인" && message.id === "boundary-resolved") finish();
+    else if (message.id === 42 && pending?.prompt === "승인 확인") {
+      finish("completed", "1. **한 일** — 요청을 승인했습니다.\n2. **결과와 확인** — 같은 대화에서 이어졌습니다.");
+    }
     else if (message.id === 42) finish();
     continue;
   }
@@ -369,7 +372,25 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     else if (prompt === "경계 실행 종료 후 수동 후속") setTimeout(() => finish("completed", "경계 수동 복구 후속 답변"), 80);
     else if (prompt === "사이드바 첫 요청 확인") {
-      notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "첫 요청 전용 단계", status: "inProgress" }] });
+      notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "Native 평면 계획 표본", status: "inProgress" }] });
+      notify("item/completed", { threadId, turnId, item: { id: turnId + "-judgment", type: "reasoning", summary: ["평면 계획을 먼저 확인했습니다."] } });
+      const publishTodo = (completed: boolean) => {
+        const status = completed ? "completed" : "inProgress";
+        const callId = turnId + "-todo-" + status;
+        send({
+          jsonrpc: "2.0",
+          id: callId,
+          method: "item/tool/call",
+          params: { threadId, turnId, callId, tool: "www_publish_todo", arguments: { items: [
+            { step: "첫 요청 전용 단계", status, children: [
+              { step: "완료한 하위 확인", status: "completed" },
+              { step: "현재 하위 확인", status },
+              { step: "다음 하위 확인", status: completed ? "completed" : "pending" },
+            ] },
+          ] } },
+        });
+      };
+      setTimeout(() => publishTodo(false), 40);
       const run = { id: "sidebar-handler-a", eventName: "preToolUse", executionMode: "sync", sourcePath: "/fixture/handler-a.json", displayOrder: 0, handlerType: "command", status: "running", entries: [] };
       notify("hook/started", { threadId, turnId, run });
       const child = { id: turnId + "-spawn", type: "collabAgentToolCall", tool: "spawnAgent", senderThreadId: threadId, receiverThreadIds: ["sidebar-child"], agentsStates: { "sidebar-child": { status: "running", message: "하위 작업 진행" } } };
@@ -382,7 +403,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
         notify("hook/completed", { threadId, turnId, run: { ...run, status: "failed" } });
         notify("hook/completed", { threadId, turnId, run: { ...run, id: "sidebar-handler-b", sourcePath: "/fixture/handler-b.json", displayOrder: 1, status: "completed" } });
         notify("item/completed", { threadId, turnId, item: { ...item, status: "completed", exitCode: 0 } });
-        notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "첫 요청 전용 단계", status: "completed" }] });
+        publishTodo(true);
         setTimeout(() => finish(), 600);
       }, 500);
     }
@@ -400,7 +421,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       process.stdout.write("{broken-json\n");
       const id = turnId + "-command";
 
-      const output = Array.from({ length: 11 }, (_, index) => `    실시간 출력 ${index + 1}`).join("\n");
+      const output = Array.from({ length: 11 }, (_, index) => `    [INFO] 실시간 출력 ${index + 1}`).join("\n");
       notify("item/started", { threadId, turnId, item: { id, type: "commandExecution", command: "printf live", cwd, status: "inProgress" } });
       notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: id, delta: output });
       notify("item/agentMessage/delta", { threadId, turnId, itemId: turnId + "-commentary", delta: "출력을 확인하고 있습니다.", phase: "commentary" });
