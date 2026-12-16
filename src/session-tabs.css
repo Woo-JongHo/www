@@ -20,3 +20,13 @@
 .session-tabs-switcher .session-tab-project{max-width:46px}
 .session-tabs-switcher .session-tab-create{align-self:start;min-height:34px}
 .session-tabs-switcher .session-tabs-error{grid-column:1/-1}
+
+.tab-project-group { display: flex; flex-direction: column; flex: none; gap: 2px; padding: 4px 10px; border-inline-end: 1px solid var(--border); }
+.tab-group-label { color: var(--muted); font-size: 11px; letter-spacing: .05em; }
+.tab-project { display: flex; align-items: center; gap: 5px; }
+.tab-project-name { border: 0; padding: 3px 5px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.tab-project-name:hover:not(:disabled) { background: var(--row); }
+.tab-project-name:disabled { cursor: default; }
+.session-tabs-switcher .tab-project { flex-direction: column; align-items: stretch; }
+.session-tabs-switcher .tab-project-name { text-align: start; }
+.session-tabs-switcher .tab-project-group { border-inline-end: 0; }

@@ -3,6 +3,7 @@
  * @implements RESP-DEVELOPMENT-AUTHORING
  */
 import { execFile }                  from "node:child_process";
+import { createHash }                from "node:crypto";
 import { constants, promises as fs } from "node:fs";
 import { devNull }                   from "node:os";
 import path                          from "node:path";
@@ -163,7 +164,12 @@ export async function prepareIssueWorkspace(repo: string, requestId: string, bas
   if (!commitId.test(head) || (base && head !== base.commit)) {
     throw new Error("격리 기준선이 승인한 원격 ref의 정확한 커밋과 다릅니다.");
   }
-  const key       = base ? `${request[1]}-${head}` : request[1] ;
+  if (base) {
+    const legacyKey = `${request[1]}-${head}`;
+    if (await entry(slots, `${legacyKey}.state`)) return resume(parent, commonDir, slots, legacyKey, base.commit);
+  }
+  // Worktree 이름은 체크아웃과 공통 Git 디렉터리 양쪽에 쓰이므로 Windows 경로 길이를 제한한다.
+  const key = base ? `b-${createHash("sha256").update(`${request[1]}-${head}`).digest("hex")}` : request[1];
   const stateName = `${key}.state` ;
   if (await entry(slots, stateName)) return resume(parent, commonDir, slots, key, base?.commit);
   const [issue, development] = await Promise.all([

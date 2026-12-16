@@ -54,13 +54,14 @@ export interface AgentOverviewProjection {
   selectedSkillId: SkillId | null;
   selectionBasis: string | null;
   stageConnection: string;
-  skills: { id: SkillId; name: string; label: string; observed: boolean; selected: boolean; basis: string | null; declaration: WwwDevelopmentStage | null }[];
+  skills: { id: SkillId; name: string; label: string; observed: boolean; read: boolean; selected: boolean; basis: string | null; declaration: WwwDevelopmentStage | null }[];
   subagents: Subagent[];
   currentSubagentIds: ReadonlySet<string>;
   subagentResultIssue: string | null;
   turnResultIssues: ReadonlyMap<string, TurnResultIssues>;
   plan: PlanStep[];
   planFromDocument: boolean;
+  planFromTodo: boolean;
   activePlanIndex: number | null;
   planState: "provided" | "empty" | "unprovided" | "invalid";
   nativePlanAt: string | null;
@@ -91,6 +92,14 @@ function agentStatus(value: unknown): AgentStatus {
     default: return "unknown";
   }
 }
+function planRows(items: unknown[]): PlanStep[] {
+  return items.flatMap(value => {
+    const row = record(value);
+    return text(row.step) && (row.status === "pending" || row.status === "inProgress" || row.status === "completed")
+      ? [{ step: text(row.step), status: row.status }] : [];
+  });
+}
+
 function activeIndex(plan: PlanStep[]): number | null {
   const indexes = plan.flatMap((step, index) => step.status === "inProgress" ? [index] : []);
   return indexes.length === 1 ? indexes[0] ?? null : null;
@@ -202,6 +211,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   const harnessReceipts = new Map<string, { outcome: "passed" | "failed"; completedAt: string }>();
   const stageWorks = new Set<string>();
   let latestStage: WwwDevelopmentStage | null = null;
+  let publishedTodo: PlanStep[] = [];
   let planState: AgentOverviewProjection["planState"] = "unprovided";
   let nativePlanAt: string | null = null;
   let nativePlanSeq: number | null = null;
@@ -586,14 +596,18 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
       }
       continue;
     }
+    if (event.method === "www/todoPublished" && !event.historical && !current.historical) {
+      if (Array.isArray(data.items)) {
+        const items = planRows(data.items);
+        if (items.length > 0 && items.length === data.items.length) publishedTodo = items;
+      }
+      continue;
+    }
     if (event.method === "turn/plan/updated") {
       nativePlanAt = event.at;
       nativePlanSeq = event.seq;
       planState = !Array.isArray(data.plan) ? "invalid" : data.plan.length ? "provided" : "empty";
-      plan = Array.isArray(data.plan) ? data.plan.flatMap((value): PlanStep[] => {
-        const row = record(value);
-        return text(row.step) && (row.status === "pending" || row.status === "inProgress" || row.status === "completed") ? [{ step: text(row.step), status: row.status }] : [];
-      }) : [];
+      plan = Array.isArray(data.plan) ? planRows(data.plan) : [];
       if (Array.isArray(data.plan) && plan.length !== data.plan.length) planState = "invalid";
       // 일부 유효 행도 손상된 계획의 활성 항목으로 사용하지 않는다.
       if (planState === "invalid") plan = [];
@@ -644,7 +658,8 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   if (planDocument && (stageWorks.size > 1 || (stageWorks.size === 1 && !stageWorks.has(planDocument.workId)))) planAmbiguous = true;
   const connectedPlan = planAmbiguous || planSteerUncertain ? null : planDocument;
   const documentPlan = planState === "unprovided" ? documentChecklist(connectedPlan) : [];
-  const finalPlan = plan.length ? plan : documentPlan;
+  const planFromTodo = planState === "unprovided" && !connectedPlan && !planAmbiguous && !planSteerUncertain && publishedTodo.length > 0;
+  const finalPlan = planFromTodo ? publishedTodo : plan.length ? plan : documentPlan;
   const activePlanIndex = activeIndex(finalPlan);
   // 계획 변경 이후 수신한 공개 요약만 해당 단계에서 관측한 것으로 표시한다.
   if (judgment && summary?.summaryFirstSeq !== undefined && nativePlanSeq !== null && summary.summaryFirstSeq > nativePlanSeq) {
@@ -666,12 +681,13 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   const skills = WWW_AGENT_SKILLS.map((skill) => {
     const observations = current?.entries.filter((entry) => entry.wwwArtifact?.id === skill.id && (entry.source === "file_read" || entry.source === "command_reference")) ?? [];
     const declaration = declarations.get(skill.id) ?? null;
+    const read = !current?.historical && observations.some(entry => entry.source === "file_read" && entry.status === "completed" && !entry.historical);
     const reading = observations.some((entry) => entry.source === "file_read") ? "구조화된 문서 읽기 관측 · 적용 미확인" : observations.length ? "명령의 문서 참조 · 읽기·적용 미확인" : null;
     const receipt = declaration ? receiptFor(declaration) : undefined;
     const execution = receipt ? `하네스 실행 확인 · ${receipt.outcome === "passed" ? "성공" : "실패"} · ${receipt.completedAt}` : "하네스 실행 미연결";
     const declared = declaration ? `역할의 단계 선언 · ${declaration.workId} · 시도 ${declaration.attemptId} · ${execution} · 업무 수용 미확인` : null;
     const basis = declared ? [declared, reading].filter(Boolean).join(" · ") : skill.id === selectedSkillId ? selectionBasis : reading;
-    return { ...skill, observed: observations.length > 0, selected: skill.id === selectedSkillId, basis, declaration };
+    return { ...skill, observed: observations.length > 0, read, selected: skill.id === selectedSkillId, basis, declaration };
   });
   const subagentResultIssue = summarizeSubagentIssues([...currentAgentIds].flatMap(id => {
     const agent = agents.get(id);
@@ -684,5 +700,5 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
       mcpToolFailures: countFailedMcpCalls(mcpCompletionsByTurn.get(id) ?? []),
     });
   }
-  return { threadId, current, selectedSkillId, selectionBasis, stageConnection, skills, subagents: [...agents.values()], currentSubagentIds, subagentResultIssue, turnResultIssues, plan: finalPlan, planFromDocument: documentPlan.length > 0, activePlanIndex, planState, nativePlanAt, planDocument: connectedPlan, planAmbiguous, planSteerUncertain, historyTruncated: native.historyTruncated, progress, judgment };
+  return { threadId, current, selectedSkillId, selectionBasis, stageConnection, skills, subagents: [...agents.values()], currentSubagentIds, subagentResultIssue, turnResultIssues, plan: finalPlan, planFromDocument: documentPlan.length > 0, planFromTodo, activePlanIndex, planState, nativePlanAt, planDocument: connectedPlan, planAmbiguous, planSteerUncertain, historyTruncated: native.historyTruncated, progress, judgment };
 }

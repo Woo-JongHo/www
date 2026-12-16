@@ -90,7 +90,7 @@ function observeBuildData(file: string) {
 }
 function read(root: string, file: string): string {
   observeBuildData(file);
-  return readFileSync(architecturePath(root, file), "utf8");
+  return readFileSync(architecturePath(root, file), "utf8").replace(/\r\n/g, "\n");
 }
 function sources(root: string, directory: string): string[] {
   observeBuildData(directory + "/");

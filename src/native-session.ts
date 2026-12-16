@@ -15,13 +15,13 @@ import type { createNativeReportHarness } from "./native-reports";
 import { NativeCompletionCollector } from "./native-report-input";
 import { nativeCodexEnvironment, resolveNativeCodex } from "./native-command";
 import { runNativeSideQuestion } from "./native-side-question";
-import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
+import { nativeThreadStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImages, NATIVE_TODO_TOOL, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from "./www-activity";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "./native-lifecycle";
 import { createNativeTiming } from "./native-timing";
 import { parseHooksListResponse, parseSkillsListResponse } from "./activity-sidebar";
 import type { ActivityLedger } from "./activity-ledger";
-import { createProjectRegistry } from "./projects";
+import type { createCatalogProjects } from "./project-catalog";
 import { readDashboard, readDashboardPlan, readDashboardWork } from "./dashboard";
 import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from "./work-panel";
 import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from "./work-panel-binding";
@@ -31,16 +31,17 @@ import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservati
 
 
 export interface NativeSessionOptions {
-  id                     : string                                   ;
-  workspace              : string                                   ;
-  processEpoch           : string                                   ;
-  appVersion             : string                                   ;
-  ledger                 : ActivityLedger                           ;
-  projects               : ReturnType<typeof createProjectRegistry> ;
-  wwwRoot                : string                                   ;
-  allowDevelopmentTools? : boolean                                  ;
-  dist                   : string                                   ;
-  reports                : { enabled: boolean }                     ;
+  id: string;
+  workspace: string;
+  processEpoch: string;
+  appVersion: string;
+  ledger: ActivityLedger;
+  projects: ReturnType<typeof createCatalogProjects>;
+  projectId: string | null;
+  wwwRoot: string;
+  allowDevelopmentTools?: boolean;
+  dist: string;
+  reports: { enabled: boolean };
   reportHarness(root: string): ReturnType<typeof createNativeReportHarness>;
   ownership: {
     reserve(sessionId: string, workspaceKey: string, threadId: string): { commit(): void; rollback(): void };
@@ -54,7 +55,7 @@ export interface NativeSessionOptions {
   openExternal   (url: string                            ): Promise<void>;
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
-  registrationError?: string | null;
+  ftaNodeMap?(): Promise<import("./shared").FtaNodeMap>;
   workspaceMetadata?(workspace: string): { branch: string | null; changes: number };
 }
 
@@ -74,23 +75,23 @@ export function createNativeSession(options: NativeSessionOptions) {
   let title  = "새 대화" ;
   let failed = false     ;
   type Handler = (_event: unknown, ...args: unknown[]) => unknown;
-  const handlers                                                                                             = new Map<string, Handler>()                                                 ;
-  const handle                                                                                               = (channel: string, handler: Handler) => { handlers.set(channel, handler); } ;
-  let selectionEpoch                                                                                         = 0                                                                          ;
-  let stopping                                                                                               = false                                                                      ;
-  let sideRequest  : AbortController | null                                                                  = null                                                                       ;
-  let stopPromise  : Promise<void> | null                                                                    = null                                                                       ;
-  let childProcess : ChildProcessWithoutNullStreams | null                                                   = null                                                                       ;
-  const nativeChildren                                                                                       = new Set<ChildProcessWithoutNullStreams>()                                  ;
-  const childStops                                                                                           = new Map<ChildProcessWithoutNullStreams, Promise<void>>()                   ;
-  let clientToken                                                                                            = 0                                                                          ;
-  let projectRegistrationError                                                                               = options.registrationError ?? null                                          ;
-  const resourceScopes                                                                                       = new Map<string, Promise<ResourceScope>>()                                  ;
-  const resourceLoads                                                                                        = new Map<string, Promise<ResourceScope>>()                                  ;
-  const collections                                                                                          = new Set<Promise<unknown>>()                                                ;
-  const resourceCollections                                                                                  = new Map<string, Promise<void>>()                                           ;
-  let workspace                                                                                              = options.workspace                                                          ;
-  let metadata     : { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null                                                                       ;
+  const handlers = new Map<string, Handler>();
+  const handle = (channel: string, handler: Handler) => { handlers.set(channel, handler); };
+  let selectionEpoch = 0;
+  let stopping = false;
+  let sideRequest: AbortController | null = null;
+  let stopPromise: Promise<void> | null = null;
+  let childProcess: ChildProcessWithoutNullStreams | null = null;
+  const nativeChildren = new Set<ChildProcessWithoutNullStreams>();
+  const childStops = new Map<ChildProcessWithoutNullStreams, Promise<void>>();
+  let clientToken = 0;
+  let projectId = options.projectId;
+  const resourceScopes = new Map<string, Promise<ResourceScope>>();
+  const resourceLoads = new Map<string, Promise<ResourceScope>>();
+  const collections = new Set<Promise<unknown>>();
+  const resourceCollections = new Map<string, Promise<void>>();
+  let workspace = options.workspace;
+  let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
 
   let rpc           : JsonRpcClient | null                                  = null ;
   let accountLimits : { generation: number; buckets: LimitBucket[] } | null = null ;
@@ -116,7 +117,9 @@ export function createNativeSession(options: NativeSessionOptions) {
   const endedTurns                                                                                              = new Set<string>()                                                                ;
   let terminalSelection    : { client: JsonRpcClient; epoch: number; turns: Set<string> } | null                = null                                                                             ;
   let uncertainSelection   : { threadId: string; epoch: number } | null                                         = null                                                                             ;
-  let developmentBinding   : { client: JsonRpcClient; root: string; threadId: string } | null                   = null                                                                             ;
+  type ThreadBinding = { client: JsonRpcClient; root: string; threadId: string };
+  let developmentBinding: ThreadBinding | null = null;
+  let todoBinding: ThreadBinding | null = null;
   let developmentQueue                                                                                          = Promise.resolve()                                                                ;
   const developmentCalls                                                                                        = new Map<string, { signature: string; message: string }>()                        ;
   const developmentAttempts                                                                                     = new Map<string, { status: string; eventId: string | null; observed: boolean }>() ;
@@ -201,7 +204,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   function rememberMonitorContext(entry: ScopedAppEvent): void {
     const { method } = entry;
     if (method !== "thread/configured" && (entry.historical ||
-      !["turn/userPrompt", "turn/started", "turn/startAccepted", "turn/completed", "turn/plan/updated", "item/started", "item/completed"].includes(method))) return;
+      !["turn/userPrompt", "turn/started", "turn/startAccepted", "turn/completed", "turn/plan/updated", "www/todoPublished", "item/started", "item/completed"].includes(method))) return;
     const params = optionalRecord(entry.params);
     if (typeof params?.threadId !== "string" || params.threadId !== activeThreadId) return;
     const context: NonNullable<typeof monitorContext> = currentMonitorContext() ?? { threadId: params.threadId, selectionEpoch, connectionGeneration };
@@ -220,6 +223,12 @@ export function createNativeSession(options: NativeSessionOptions) {
     const retained = context.retainedTurn        ;
     if (method === "item/completed" && item?.type === "commandExecution") {
       if (retained?.id && retained.id === params.turnId) rememberCommandCompletion(retained, entry, params, item);
+      return;
+    }
+    if (method === "www/todoPublished") {
+      if (!retained?.id || retained.id !== params.turnId || retained.id !== activeTurnId) return;
+      retained.events = retained.events.filter(event => event.method !== method);
+      retained.events.push(entry);
       return;
     }
     if (method === "turn/plan/updated" || method === "item/completed"   ) {
@@ -266,7 +275,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
     if (entry.kind === "transport" || entry.kind === "request" || entry.method.startsWith("approval/")
       || entry.method === "item/started" && optionalRecord(params?.item)?.type === "commandExecution"
-      || (entry.method === "turn/plan/updated" || entry.method === "item/completed")
+      || (entry.method === "turn/plan/updated" || entry.method === "www/todoPublished" || entry.method === "item/completed")
         && currentMonitorContext()?.retainedTurn?.events.at(-1)?.seq === entry.seq
       || ["thread/configured", "turn/started", "turn/completed", "turn/startAccepted", "turn/startFailed", "turn/userPrompt", "turn/interruptRequested"].includes(entry.method)) options.onChanged();
   }
@@ -618,9 +627,10 @@ export function createNativeSession(options: NativeSessionOptions) {
     const stage       = params?.tool === WWW_STAGE_TOOL.name ? parseWwwDevelopmentStage(params.arguments) : null ;
     const plan        = params?.tool === WWW_PLAN_TOOL.name ? parseWwwPlanLink(params.arguments) : null          ;
     const observation = params?.tool === WWW_HARNESS_TOOL.name ? parseWwwHarnessAttempt(params.arguments) : null ;
-    const binding     = developmentBinding                                                                       ;
+    const todo = params?.tool === NATIVE_TODO_TOOL.name ? parseNativeTodo(params.arguments) : null;
+    const binding     = todo ? todoBinding : developmentBinding                                                                       ;
     const turnId      = activeTurnId                                                                             ;
-    const valid = () => isCurrent(expected) && rpc === client && developmentBinding === binding && binding?.client === client
+    const valid = () => isCurrent(expected) && rpc === client && (todo ? todoBinding : developmentBinding) === binding && binding?.client === client
       && binding.root === workspace && binding.threadId === activeThreadId && params?.threadId === activeThreadId
       && !!turnId && params?.turnId === turnId && activeTurnId === turnId && !endedTurns.has(`${activeThreadId}:${turnId}`);
     developmentQueue = developmentQueue.then(async () => {
@@ -628,14 +638,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       let message = "관측 요청을 수용하지 않았습니다. 현재 연결·작업 UUID·공개 입력 형식을 확인하세요." ;
       try {
         if (plan && pendingPlanSteer) await pendingPlanSteer;
-        if (!turnId || (!stage && !plan && !observation) || !valid() || !params || (params.namespace !== undefined && params.namespace !== null)
+        if (!turnId || (!stage && !plan && !observation && !todo) || !valid() || !params || (params.namespace !== undefined && params.namespace !== null)
           || typeof params.callId !== "string" || !params.callId || params.callId.length > 200) throw new Error("invalid_development_observation");
         const callKey   = JSON            .stringify([expected.selectionEpoch, connectionGeneration, params.callId]) ;
-        const signature = JSON            .stringify([turnId, params.tool, stage ?? plan ?? observation]           ) ;
+        const signature = JSON            .stringify([turnId, params.tool, todo ?? stage ?? plan ?? observation]           ) ;
         const priorCall = developmentCalls.get      (callKey                                                       ) ;
         if (priorCall) {
           if (priorCall.signature !== signature) throw new Error("reused_development_call");
           message = priorCall.message;
+        } else if (todo) {
+          publish({ kind: "notification", method: "www/todoPublished", params: { threadId: activeThreadId, turnId, items: todo } });
+          message = "사용자 공개 할 일 목록을 현재 턴에 반영했습니다." ;
         } else if (plan) {
           const conflictingDeclaration = requestedDevelopmentWorks.size > 0
             && ![...declaredDevelopmentWorks].every(id => requestedDevelopmentWorks.has(id));
@@ -693,9 +706,20 @@ export function createNativeSession(options: NativeSessionOptions) {
     }).catch((error: unknown) => { console.warn("단계 관측 응답 전송 실패", String(error)); });
   }
 
+  async function activeProject() {
+    if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
+    const expected = selection();
+    const id = projectId;
+    const path = await projects.resolve(id);
+    assertSelection(expected);
+    if (workspace !== path) throw Error("프로젝트 폴더 연결이 변경됐습니다. 프로젝트를 다시 선택하세요.");
+    return { workspace: path, projectId: id };
+  }
+
   async function connect(trace?: TimingTrace): Promise<JsonRpcClient> {
     trace?.mark("connect", "started");
     try {
+      await activeProject();
       const client = await connectNative(trace);
       trace?.mark("connect", "completed");
       return client;
@@ -730,6 +754,7 @@ export function createNativeSession(options: NativeSessionOptions) {
         rpc                = null     ;
         transport          = "closed" ;
         developmentBinding = null     ;
+        todoBinding = null;
         childProcess       = null     ;
         const interruptedThread = activeTurnId !== null ? activeThreadId : null;
         activeTurnId = null;
@@ -769,7 +794,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           observeDevelopmentCall(client, message.id, message.params);
           return;
         }
-        if (message.method === "www/workPanel") return;
+        if (message.method === "www/workPanel" || message.method === "www/todoPublished") return;
         const threadId = eventThread(message.params);
         if (threadId !== null) {
           if (threadTransition) {
@@ -1030,25 +1055,24 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (rpc && subagentActivity.count > 0) throw new Error(message);
   }
 
-  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요." ;
-  const reportSelections       = new Map<string, SelectionRef>()                                                      ;
-  async function switchWorkspace(expected: SelectionRef, path: string) {
+  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요.";
+  const reportSelections = new Map<string, SelectionRef>();
+  async function switchWorkspace(expected: SelectionRef, id: string, selectedPath?: string) {
     assertSelection(expected);
     assertConversationIdle();
     assertSubagentWorkIdle(workspaceSwitchBlocked);
     switchingConversation = true;
     const transition = beginThreadTransition("clear");
     try {
-      const actual = realpathSync(path);
-      // register는 실제 디렉터리와 등록 저장을 검증한다. 실패하면 기존 선택을 보전한다.
-      try { await projects.register(actual); } catch (cause) { throw new Error("프로젝트 등록·저장에 실패했습니다. 기존 선택을 유지합니다.", { cause }); }
+      const actual = selectedPath === undefined ? await projects.resolve(id) : await projects.connect(id, selectedPath);
       assertSelection(expected);
       await drainResources();
       assertSelection(expected);
       const flushed = await ledger.flush();
       assertSelection(expected);
       if (!flushed.clean) console.warn("프로젝트 전환: 열린 리소스 일부의 저장 미확정 · 원장 상태를 보전합니다.");
-      if (realpathSync(actual) !== actual) throw new Error("프로젝트 실제 경로가 변경됐습니다.");
+      if (await projects.resolve(id) !== actual || realpathSync(actual) !== actual) throw new Error("프로젝트 실제 경로가 변경됐습니다.");
+      assertSelection(expected);
       drainPreviousThread(transition);
       assertThreadTransition();
       if (turnStarting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 프로젝트 전환을 취소했습니다.");
@@ -1081,13 +1105,20 @@ export function createNativeSession(options: NativeSessionOptions) {
       endedTurns.clear();
       latestActivityRequests.clear();
       if (previousChild) void terminateChild(previousChild);
-      projectRegistrationError = null;
+      projectId = id;
       nativeReports = options.reportHarness(actual);
       const result = { workspace: workspaceInfo(), threadId: null, events: [...eventLog], resources: null, resourceStorageWarnings: flushed.failedScopes };
       return result;
     } finally { drainPreviousThread(transition); threadTransition = null; if (isCurrent(expected) || selectionEpoch === expected.selectionEpoch + 1) switchingConversation = false; }
   }
 
+  handle("rpa:node-map", async (_event, expected: unknown) => {
+    assertSelection(expected);
+    if (!options.ftaNodeMap) throw Error("FTA Node Map 저장소 연결이 없습니다.");
+    const result = await options.ftaNodeMap();
+    assertSelection(expected);
+    return result;
+  });
   handle("rpa:standard", async (_event, expected: unknown) => {
     assertSelection(expected);
     const root       = workspace             ;
@@ -1106,10 +1137,9 @@ export function createNativeSession(options: NativeSessionOptions) {
       || typeof (detail as Record<string, unknown>).workId !== "string")) throw new Error("작업 식별자가 올바르지 않습니다.");
     const registered = await projects.list();
     assertSelection(expected);
-    const approvedProjects = [
-      { key: "www", name: "WWW", path: options.wwwRoot, kind: "www" as const },
-      ...registered.filter(project => project.path !== options.wwwRoot).map(project => ({ key: project.workspaceKey, name: project.name, path: project.path, kind: "rpa" as const })),
-    ];
+    const approvedProjects = registered.filter(project => project.path).map(project => ({
+      key: project.projectId, name: project.name, path: project.path, kind: project.isWww ? "www" as const : "rpa" as const,
+    }));
     const result = detail === undefined ? await readDashboard(approvedProjects)
       : await readDashboardWork(approvedProjects, (detail as { projectKey: string }).projectKey, (detail as { workId: string }).workId);
     assertSelection(expected);
@@ -1118,7 +1148,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("projects:www", async (_event, expected: unknown) => {
     assertSelection(expected);
     assertConversationIdle();
-    return switchWorkspace(expected, options.wwwRoot);
+    return switchWorkspace(expected, "www");
   });
   const reports = createReportService({ workspace: () => reportRepository ?? workspace });
   nativeReports = options.reportHarness(workspace);
@@ -1148,7 +1178,10 @@ export function createNativeSession(options: NativeSessionOptions) {
   const development = createDevelopmentService({ policyRoot: options.dist, workspace: () => workspace });
   handle("development:policy", () => development.policy());
   handle("development:status", (_event, workId: unknown) => development.status(workId));
-  handle("development:complete", (_event, workId: unknown) => development.complete(workId));
+  handle("development:complete", async (_event, workId: unknown) => {
+    await activeProject();
+    return development.complete(workId);
+  });
   handle("link:open", async (_event, value: unknown) => {
     if (typeof value !== "string" || value.length > 8192) throw new Error("외부 링크가 올바르지 않습니다.");
     const url = new URL(value);
@@ -1201,6 +1234,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       compaction = { state: "idle" };
       const restoredStageEligible = developmentAvailable();
       developmentBinding = null ;
+      // Native가 대화에 저장한 동적 도구는 재개 뒤 새 활성 턴에서만 호출로 확인한다.
+      todoBinding = { client, root, threadId: restored.threadId };
       activeTurnId       = null ;
       threadStarted      = true ;
       const acceptedSelection = selection()                      ;
@@ -1288,13 +1323,9 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("activity:resources", (_event, expected: unknown) => { assertSelection(expected); return currentResources(expected); });
   handle("projects:list", async (_event, expected: unknown) => {
     assertSelection(expected);
-    if (projectRegistrationError) {
-      const root = workspace;
-      try { await projects.register(root); } catch (cause) { throw new Error(`현재 프로젝트 등록·저장 실패: ${projectRegistrationError}`, { cause }); }
-      assertSelection(expected);
-      projectRegistrationError = null;
-    }
-    const result = await projects.list(); assertSelection(expected); return result;
+    const result = await projects.list();
+    assertSelection(expected);
+    return result;
   });
   handle("projects:favorite", async (_event, expected: unknown, key: unknown, favorite: unknown) => {
     assertSelection(expected);
@@ -1303,19 +1334,16 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
   handle("projects:switch", async (_event, expected: unknown, key: unknown) => {
     assertSelection(expected); assertConversationIdle();
-    const list = await projects.list(); assertSelection(expected);
-    const project = list.find((item) => item.workspaceKey === key);
-    if (!project) throw new Error("등록된 프로젝트가 없습니다.");
-    return switchWorkspace(expected, project.path);
+    if (typeof key !== "string") throw Error("프로젝트 ID가 올바르지 않습니다.");
+    return switchWorkspace(expected, key);
   });
-  handle("workspace:choose", async (_event, expected: unknown) => {
+  handle("projects:connect", async (_event, expected: unknown, key: unknown) => {
     assertSelection(expected); assertConversationIdle();
-    const path = await options.chooseDirectory("프로젝트 폴더 선택", true);
+    const project = projects.requireRow(key);
+    const path = await options.chooseDirectory(project.name + " 폴더 연결", false);
     assertSelection(expected);
     if (!path) return null;
-    const selected = realpathSync(path);
-    if (selected === workspace) return null;
-    return switchWorkspace(expected, selected);
+    return switchWorkspace(expected, project.projectId, path);
   });
   handle("thread:start", async (_event, expected: unknown) => {
     assertSelection(expected);
@@ -1342,6 +1370,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       threadStarted      = true                                                          ;
       activeThreadId     = threadId                                                      ;
       developmentBinding = stageAvailable ? { client, root: workspace, threadId } : null ;
+      todoBinding = { client, root: workspace, threadId };
       developmentCalls.clear();
       developmentAttempts.clear();
       latestDevelopmentAttempts.clear();
@@ -1543,6 +1572,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           if (startedClient) rememberRestoredTerminals(startedClient, restored.threadId, restored.events);
           const restoredStageEligible = startedClient !== null && developmentAvailable();
           developmentBinding = null;
+          todoBinding = startedClient === null ? null : { client: startedClient, root, threadId: restored.threadId };
           const events = replaceConversationEvents([
             { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration }, historical: true },
             { kind: "notification", method: "thread/configured", params: { threadId: restored.threadId, model: restored.model, modelProvider: restored.provider, approvalPolicy: restored.approvalPolicy, sandbox: restored.sandbox, isNew: false, developmentStage: restoredStageEligible ? "resume_unconfirmed" : "other_workspace" }, historical: true },
@@ -1722,13 +1752,10 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("events:get", (_event, expected: unknown) => { assertSelection(expected); return [...eventLog]; });
 
   return {
-    id: options.id ,
-    summary        ,
-    workspaceInfo  ,
-    cloneContext() {
-      if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
-      return { workspace, registrationError: projectRegistrationError };
-    },
+    id: options.id,
+    summary,
+    workspaceInfo,
+    cloneContext: activeProject,
     assertSelection(value: unknown): void { assertSelection(value); },
     readReport: reports.read,
     assertClosable() {

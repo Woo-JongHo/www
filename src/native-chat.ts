@@ -51,6 +51,65 @@ export const NATIVE_PROGRESS_INSTRUCTIONS = [
 /** 새 대화와 저장 대화 재개에 같은 Bypass 정책을 적용한다. */
 export const NATIVE_PERMISSIONS = { approvalPolicy: "never", sandbox: "danger-full-access" };
 
+const MAX_NATIVE_TODO_BYTES = 8 * 1024;
+const MAX_NATIVE_TODO_ROWS = 24;
+const MAX_NATIVE_TODO_STEP_LENGTH = 160;
+const NATIVE_TODO_STATUSES = new Set(["pending", "inProgress", "completed"]);
+
+export interface NativeTodoItem {
+  step: string;
+  status: "pending" | "inProgress" | "completed";
+}
+
+export const NATIVE_TODO_TOOL = {
+  type: "function",
+  name: "www_publish_todo",
+  description: "사용자에게 공개할 현재 작업 Todo 전체 목록과 진행 상태를 보냅니다. 비공개 reasoning, 시스템 정보, 명령 원문은 포함하지 않습니다.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      items: {
+        type: "array",
+        minItems: 1,
+        maxItems: MAX_NATIVE_TODO_ROWS,
+        items: {
+          type: "object",
+          properties: {
+            step: { type: "string", minLength: 1, maxLength: MAX_NATIVE_TODO_STEP_LENGTH, description: "사용자에게 공개할 한 줄 작업명" },
+            status: { type: "string", enum: ["pending", "inProgress", "completed"] },
+          },
+          required: ["step", "status"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["items"],
+    additionalProperties: false,
+  },
+};
+
+const NATIVE_TODO_INSTRUCTIONS = "여러 단계 작업에서 Native 기본 계획 도구를 사용할 수 없고 www_publish_todo가 실제 제공된 경우, 사용자에게 공개할 Todo 전체 목록을 보내고 진행 변화마다 전체 목록을 갱신하세요. step은 간결한 한 줄 작업명만 쓰고 비공개 reasoning, 시스템 지침, 명령·출력 원문은 넣지 마세요. inProgress는 최대 하나만 두고 실제 완료 전 completed로 표시하지 마세요. 짧은 질문에는 호출하지 마세요.";
+
+export function parseNativeTodo(value: unknown): NativeTodoItem[] | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  let bytes = 0;
+  try { bytes = Buffer.byteLength(JSON.stringify(value), "utf8"); } catch { return null; }
+  if (bytes > MAX_NATIVE_TODO_BYTES) return null;
+  const input = value as Record<string, unknown>;
+  if (Object.keys(input).length !== 1 || !Array.isArray(input.items) || input.items.length < 1 || input.items.length > MAX_NATIVE_TODO_ROWS) return null;
+  const items: NativeTodoItem[] = [];
+  let active = 0;
+  for (const value of input.items) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const item = value as Record<string, unknown>;
+    if (Object.keys(item).length !== 2 || typeof item.step !== "string" || typeof item.status !== "string" || !NATIVE_TODO_STATUSES.has(item.status)) return null;
+    if (!item.step || item.step !== item.step.trim() || item.step.length > MAX_NATIVE_TODO_STEP_LENGTH || /[\u0000-\u001f\u007f]/.test(item.step)) return null;
+    if (item.status === "inProgress" && ++active > 1) return null;
+    items.push({ step: item.step, status: item.status as NativeTodoItem["status"] });
+  }
+  return items;
+}
+
 export const WWW_STAGE_TOOL = {
   type: "function",
   name: "www_development_stage",
@@ -108,8 +167,8 @@ export function nativeThreadStartParams(cwd: string, developmentStage = false) {
   return {
     cwd,
     ...NATIVE_PERMISSIONS,
-    developerInstructions : NATIVE_PROGRESS_INSTRUCTIONS + (developmentStage ? ` ${WWW_STAGE_INSTRUCTIONS} ${WWW_HARNESS_INSTRUCTIONS} ${WWW_PLAN_INSTRUCTIONS}` : ""),
-    ...(developmentStage ? { dynamicTools: [WWW_STAGE_TOOL, WWW_PLAN_TOOL, WWW_HARNESS_TOOL] } : {}),
+    developerInstructions : NATIVE_PROGRESS_INSTRUCTIONS + " " + NATIVE_TODO_INSTRUCTIONS + (developmentStage ? ` ${WWW_STAGE_INSTRUCTIONS} ${WWW_HARNESS_INSTRUCTIONS} ${WWW_PLAN_INSTRUCTIONS}` : ""),
+    dynamicTools: developmentStage ? [WWW_STAGE_TOOL, WWW_PLAN_TOOL, WWW_HARNESS_TOOL, NATIVE_TODO_TOOL] : [NATIVE_TODO_TOOL],
   };
 }
 

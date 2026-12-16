@@ -59,7 +59,7 @@ renderer는 Node 기능을 직접 사용하지 않는다. 권한 있는 동작�
 
 `createNativeSession`의 closure가 탭별 상태를 소유한다. 각 탭은 자체 Native child·RPC client·workspace·thread·turn·승인 대기와 최근 2,000개 사건을 가진다. 전역 선택 값을 잠깐 교체해 비동기 호출을 흉내내지 않는다. main은 선택 범위 IPC의 `SelectionRef.sessionId`로 세션을 찾고 processEpoch·workspaceKey·selectionEpoch를 해당 세션에서 검사한다. 다중 탭에서 이 선택의 세션 ID 누락은 거부하며 구형 단일 탭 선택만 main 경계에서 보완한다. 선택 인자가 없는 조회도 `SessionApiProvider`가 탭 ID를 지정한다. 사건·리소스 DTO의 sessionId를 검사한 뒤 각 App의 현재 프로젝트/thread/세대 검사도 적용한다.
 
-새 탭은 현재 프로젝트에서 시작하며 Native는 실제 대화 목록 조회·요청이 필요할 때 지연 연결한다. 종료 중인 원본 세션의 복제는 거부하고 원본의 프로젝트 등록 오류도 새 탭에 승계하여 등록 성공처럼 숨기지 않는다. 여러 탭은 서로 다른 thread를 동시에 실행할 수 있다. `session-registry.ts`가 같은 workspaceKey/threadId의 재개를 예약하고 성공 시 소유권을 확정하므로 같은 대화를 두 탭에서 중복 실행하지 않는다. 새 대화·프로젝트 전환·탭 제거 때 이전 소유권을 회수한다.
+새 탭은 현재 프로젝트에서 시작하며 Native는 실제 대화 목록 조회·요청이 필요할 때 지연 연결한다. 종료 중인 원본 세션의 복제는 거부한다. 여러 탭은 서로 다른 thread를 동시에 실행할 수 있다. `session-registry.ts`가 같은 workspaceKey/threadId의 재개를 예약하고 성공 시 소유권을 확정하므로 같은 대화를 두 탭에서 중복 실행하지 않는다. 새 대화·프로젝트 전환·탭 제거 때 이전 소유권을 회수한다.
 
 SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로 child·실행·초안·읽기 상태를 제거하지 않는다. backend는 실행·요청/대화 준비·승인 대기가 있는 탭과 마지막 탭의 닫기를 거부한다. frontend는 미전송 초안·실패 원문의 닫기도 막는다. 승인 token에는 세션 접두부를 붙이고 원래 JSON-RPC ID와 함께 해당 세션의 lifecycle에 응답하여 다른 탭의 승인·중단을 처리하지 않는다. 닫기는 해당 세션의 child와 수집 중 작업을 정리한 뒤 registry에서 제거한다. main은 앱 종료와 기본 창 닫기 전에 모든 세션의 Native 실행·하위 작업·대기 승인을 확인하고 하나의 종료 확인창을 관리한다. 종료 확인을 받은 뒤에는 모든 세션을 정리하고 공유 원장을 flush하며 저장 미확정 종료를 기록한다.
 
@@ -183,7 +183,7 @@ Codex 경로의 역할 로딩·일반 요청·같은 작업의 재개는 실제 
 
 구조 정본은 docs/architecture/structure.json의 안정 ID·단일 부모·정확한 allowedDependencies, 요구 정본은 docs/specs/architecture.md catalog다. scripts/architecture-contract.ts는 관리 TypeScript 전체의 실제 선행 JSDoc 구조/구현 선언과 실제 테스트의 검증 선언을 검사한다. 같은 구조 ID를 여러 구현 파일이 공유할 수 있으며 경로는 위치 근거다. 부모·자식도 명시 허용이 없으면 의존을 거부한다. 등록 검사는 의미상 요구 충족이나 테스트 통과를 증명하지 않는다.
 
-scripts/generate-architecture.ts는 계약과 TypeScript compiler API의 실제 참조·행·원문·해시를 함께 생성한다. build.ts는 번들 전에 결정적인 src/architecture.generated.json을 생성하며 계약·추출 실패를 빌드 실패로 전달한다. scripts/check-architecture.ts와 전체 check는 재생성 없이 현재성을 검사한다. 실제 typed 저작 하네스의 사전 context와 사후 실패에도 연결된다.
+scripts/generate-architecture.ts는 계약과 TypeScript compiler API의 실제 참조·행·원문·해시를 함께 생성한다. `npm run www-map:publish`는 진단 JSON을 생성하고 SQLite에 발행한다. build.ts는 계약과 JSON의 현재성, 원본과 배포용 SQLite의 제약 및 내용 일치를 검사한다. scripts/check-architecture.ts와 전체 check는 재생성 없이 현재성을 검사한다. 실제 typed 저작 하네스의 사전 context와 사후 실패에도 연결된다.
 
 src/architecture-tree.ts는 structure의 rootId/nodes/requirements/declarations/tests에서 직계 자식·ancestor·breadcrumb·전역 검색·직접 근거·하위 포함 근거·현재 단계 의존 집계를 순수 계산한다. 균일 노드 배치와 간선별 출발/도착 통로도 같은 모델이 소유한다. src/architecture.ts의 기존 파일 참조 API·배치는 유지하며 두 파일은 arch.blueprint.layout 책임을 공유한다. src/ecosystem-view.tsx와 src/ecosystem.css는 arch.www부터 branch마다 직계 자식으로 내려가고 leaf의 명세/구현/검증 선언을 표시한다. 검색과 외부 참조 선택은 대상 부모 경로와 선택을 함께 맞춘다. 실제 import는 직계 자식 책임 ID로 축약하며 내부 공유 책임을 별도 경계로 그리지 않는다. 구성 보기와 코드 의존 보기를 분리하고 runtime/mixed/type를 구분한다. 범위 밖 참조는 상세에서 방향·대상별로 묶어 읽는다. 선택은 지도 아래 역할 요약을 갱신하고 명시적인 자세히 보기로 상세를 연다. 상세는 정본 역할 설명·하위 구성·담당 코드를 먼저 제공하고 직접 명세·구현·검증 선언을 접힘 근거에 보존한다. 생태계 화면이 탐색 열림을 소유하고 CSS는 보이는 지도에서만 화면 전환 rail로 접는다. renderer는 접근 가능한 화면 전환 이름과 기존 프로젝트·대화 DOM을 유지한다.
 
@@ -221,7 +221,7 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 
 ## 실행 버전과 릴리즈 경계
 
-`scripts/release.ts`가 기준 커밋부터 first-parent 버전·저장소 소스 digest를 계산한다. `build.ts`는 공식 구조 생성 후 동일한 식별 객체를 main·renderer와 dist metadata에 주입한다. `src/build-info.ts`는 주입 상수를 공유하고 Electron 제목과 renderer의 버전 표시가 이를 사용한다. 실행 중 작업 폴더의 Git 상태를 실행 바이너리의 버전으로 오인하지 않는다.
+`scripts/release.ts`가 기준 커밋부터 first-parent 버전·저장소 소스 digest를 계산한다. `build.ts`는 공식 구조 확인 후 동일한 식별 객체를 main·renderer와 dist metadata에 주입한다. `src/build-info.ts`는 주입 상수를 공유하고 Electron 제목과 renderer의 버전 표시가 이를 사용한다. 실행 중 작업 폴더의 Git 상태를 실행 바이너리의 버전으로 오인하지 않는다.
 
 릴리즈 CLI는 깨끗한 소스의 검증 전후 식별과 번들 metadata를 대조하고, 번들만 격리해 Electron arm64 앱·zip·manifest·SHA256SUMS를 만든다. GitHub Actions는 main artifact 전달과 태그 Release 게시를 나눈다. BoxBox는 CI/개발 생성 경계에만 있으며 배포 runtime에는 넣지 않는다. 설치 전제·서명과 공증의 한계는 [릴리즈 안내](RELEASING.md)에 있다.
 

@@ -1,0 +1,1291 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-de318bf8-a6c5-4b0b-9280-f69cde175824",
+  "title"        : "프로젝트 GitHub 저장소 주소",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "done",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-9a3b62d9-e460-41cf-9b4e-6cf68c73372b",
+          "path"     : "verification.md#attempt-9a3b62d9-e460-41cf-9b4e-6cf68c73372b",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-23b1cdef-10b2-4be6-8163-2a19c9a25c2b",
+          "path"     : "verification.md#attempt-23b1cdef-10b2-4be6-8163-2a19c9a25c2b",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-596f4da8-351c-44ee-9c1e-9c2ebe02e514",
+          "path"     : "verification.md#attempt-596f4da8-351c-44ee-9c1e-9c2ebe02e514",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-248691c8-97c0-4bd5-81e5-825f194c21ee",
+          "path"     : "verification.md#attempt-248691c8-97c0-4bd5-81e5-825f194c21ee",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-2",
+      "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-9a3b62d9-e460-41cf-9b4e-6cf68c73372b",
+          "path"     : "verification.md#attempt-9a3b62d9-e460-41cf-9b4e-6cf68c73372b",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-596f4da8-351c-44ee-9c1e-9c2ebe02e514",
+          "path"     : "verification.md#attempt-596f4da8-351c-44ee-9c1e-9c2ebe02e514",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-3",
+      "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-84c52e8a-4782-40ba-bb0f-197a3337851b",
+          "path"     : "verification.md#attempt-84c52e8a-4782-40ba-bb0f-197a3337851b",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-23b1cdef-10b2-4be6-8163-2a19c9a25c2b",
+          "path"     : "verification.md#attempt-23b1cdef-10b2-4be6-8163-2a19c9a25c2b",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-f96d9900-3132-4f16-a049-d5adf436db69",
+          "path"     : "verification.md#attempt-f96d9900-3132-4f16-a049-d5adf436db69",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-248691c8-97c0-4bd5-81e5-825f194c21ee",
+          "path"     : "verification.md#attempt-248691c8-97c0-4bd5-81e5-825f194c21ee",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "project-repository-url-20261203",
+    "requestHash": "565b12774ab28c8af954cd0398e56286e3a88c1b514b565b24edbce16d78a821",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/node-map-store.ts",
+        "test/project-repository.test.ts",
+        "data/projects.sqlite3",
+        "src/architecture.generated.json",
+        "docs/specs/ecosystem.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"bun\",\"test\",\"test/project-repository.test.ts\"]",
+        "[\"npm\",\"run\",\"build\"]",
+        "[\"node\",\".www/project-repository/verify-db.mts\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "565b12774ab28c8af954cd0398e56286e3a88c1b514b565b24edbce16d78a821"
+    },
+    "inputs": [
+      "build.ts",
+      "data/projects.sqlite3",
+      "docs/specs/ecosystem.md",
+      "package.json",
+      "src/architecture.generated.json",
+      "src/node-map-store.ts",
+      "src/www-map-cli.ts",
+      "src/www-map-store.ts",
+      "test/project-repository.test.ts"
+    ],
+    "nextAction": "complete",
+    "verifications": [
+      {
+        "id"         : "attempt-9a3b62d9-e460-41cf-9b4e-6cf68c73372b",
+        "startedAt"  : "2026-12-02T23:41:14.103Z",
+        "completedAt": "2026-12-02T23:41:14.185Z",
+        "source": {
+          "head": "d1a873f7c61a276a9fb42abb2061c7cd59723502",
+          "digest": "bec0697e28a2c909a25d710814902c358ed093c9c5c06d3a0c72b673eea335d8",
+          "inputs": [
+            "build.ts",
+            "data/projects.sqlite3",
+            "docs/specs/ecosystem.md",
+            "package.json",
+            "src/architecture.generated.json",
+            "src/node-map-store.ts",
+            "src/www-map-cli.ts",
+            "src/www-map-store.ts",
+            "test/project-repository.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "build.ts",
+              "type"  : "file",
+              "digest": "d7e9a2fb2b361c194a5ceb97cf1b32c40a72495d40a658b0d0876a6565565ea3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "data/projects.sqlite3",
+              "type"  : "file",
+              "digest": "9f2bd129e345eb042fb3674dc9c3e4a0cd6a46907983ebe6f8c27b3eb8705db6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/ecosystem.md",
+              "type"  : "file",
+              "digest": "d1a82deb8da9df61e122acf9c1436e13264774989cfadb856f445338e729f136",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ecb7b6f834d5d4124adf86ee42091462a36a3a6f9c8d9cc63a06853f7f81225c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "268527ddf09f45dba8c34a024908ac7d20b3a0756f5707cfbd773efaf33bee5a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "e999851cbd3e29c20664649da2aef1a6385149376553172786c864101b92e716",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/project-repository.test.ts",
+              "type"  : "file",
+              "digest": "ec3a2430e986db6dec8078c29a2381aec5ff10078805ce2375111606d5c9b3bb",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/Users/jonghoPro/.bun/bin/bun",
+        "requestedCommand": "bun",
+        "args": [
+          "test",
+          "test/project-repository.test.ts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/Users/jonghoPro/.bun/bin/bun",
+            "digest": "539598c775882420b9d8deb7dc14d845f20f7d26f5600c50ab067dde6ac3f3bf"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 28,
+            "digest"         : "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+            "truncated"      : false,
+            "retainedBytes"  : 28,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 356,
+            "digest"         : "83e2931e2b23fffe50e52b1a6664a5e93224d1cdbf5df7fc5d03c5cbfd34976f",
+            "truncated"      : false,
+            "retainedBytes"  : 356,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-84c52e8a-4782-40ba-bb0f-197a3337851b",
+        "startedAt"  : "2026-12-02T23:41:14.520Z",
+        "completedAt": "2026-12-02T23:41:19.077Z",
+        "source": {
+          "head": "d1a873f7c61a276a9fb42abb2061c7cd59723502",
+          "digest": "bec0697e28a2c909a25d710814902c358ed093c9c5c06d3a0c72b673eea335d8",
+          "inputs": [
+            "build.ts",
+            "data/projects.sqlite3",
+            "docs/specs/ecosystem.md",
+            "package.json",
+            "src/architecture.generated.json",
+            "src/node-map-store.ts",
+            "src/www-map-cli.ts",
+            "src/www-map-store.ts",
+            "test/project-repository.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "build.ts",
+              "type"  : "file",
+              "digest": "d7e9a2fb2b361c194a5ceb97cf1b32c40a72495d40a658b0d0876a6565565ea3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "data/projects.sqlite3",
+              "type"  : "file",
+              "digest": "9f2bd129e345eb042fb3674dc9c3e4a0cd6a46907983ebe6f8c27b3eb8705db6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/ecosystem.md",
+              "type"  : "file",
+              "digest": "d1a82deb8da9df61e122acf9c1436e13264774989cfadb856f445338e729f136",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ecb7b6f834d5d4124adf86ee42091462a36a3a6f9c8d9cc63a06853f7f81225c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "268527ddf09f45dba8c34a024908ac7d20b3a0756f5707cfbd773efaf33bee5a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "e999851cbd3e29c20664649da2aef1a6385149376553172786c864101b92e716",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/project-repository.test.ts",
+              "type"  : "file",
+              "digest": "ec3a2430e986db6dec8078c29a2381aec5ff10078805ce2375111606d5c9b3bb",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/lib/node_modules/npm/bin/npm-cli.js",
+        "requestedCommand": "npm",
+        "args": [
+          "run",
+          "build"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/lib/node_modules/npm/bin/npm-cli.js",
+            "digest": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 317,
+            "digest"         : "113857c8a065865546274edad5c1948970b5c7b041f9aa519f117962248826fe",
+            "truncated"      : false,
+            "retainedBytes"  : 317,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 1216,
+            "digest"         : "27768482ec40affbce1bf1bb40b48f4958ef8969581ee8b8a00974e1c5486612",
+            "truncated"      : false,
+            "retainedBytes"  : 1216,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-23b1cdef-10b2-4be6-8163-2a19c9a25c2b",
+        "startedAt"  : "2026-12-02T23:41:19.408Z",
+        "completedAt": "2026-12-02T23:41:19.530Z",
+        "source": {
+          "head": "d1a873f7c61a276a9fb42abb2061c7cd59723502",
+          "digest": "bec0697e28a2c909a25d710814902c358ed093c9c5c06d3a0c72b673eea335d8",
+          "inputs": [
+            "build.ts",
+            "data/projects.sqlite3",
+            "docs/specs/ecosystem.md",
+            "package.json",
+            "src/architecture.generated.json",
+            "src/node-map-store.ts",
+            "src/www-map-cli.ts",
+            "src/www-map-store.ts",
+            "test/project-repository.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "build.ts",
+              "type"  : "file",
+              "digest": "d7e9a2fb2b361c194a5ceb97cf1b32c40a72495d40a658b0d0876a6565565ea3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "data/projects.sqlite3",
+              "type"  : "file",
+              "digest": "9f2bd129e345eb042fb3674dc9c3e4a0cd6a46907983ebe6f8c27b3eb8705db6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/ecosystem.md",
+              "type"  : "file",
+              "digest": "d1a82deb8da9df61e122acf9c1436e13264774989cfadb856f445338e729f136",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ecb7b6f834d5d4124adf86ee42091462a36a3a6f9c8d9cc63a06853f7f81225c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "268527ddf09f45dba8c34a024908ac7d20b3a0756f5707cfbd773efaf33bee5a",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "e999851cbd3e29c20664649da2aef1a6385149376553172786c864101b92e716",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/project-repository.test.ts",
+              "type"  : "file",
+              "digest": "ec3a2430e986db6dec8078c29a2381aec5ff10078805ce2375111606d5c9b3bb",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          ".www/project-repository/verify-db.mts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "artifacts": [
+          {
+            "path"  : ".www/project-repository/verify-db.mts",
+            "size"  : 2333,
+            "digest": "3a34c9dc76197e3fa1ba43acaa0e98b5ae3df59bab62d425dc9f055ed1fdd858"
+          },
+          {
+            "path"  : "dist/projects.sqlite3",
+            "size"  : 1167360,
+            "digest": "f2bb41a7fc17fa7b228f6fbed0a1e54f1552b57dada13e97e6e0173bc2dcf7b7"
+          }
+        ],
+        "artifactsStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 904,
+            "digest"         : "67c1e013f470a34a373c7881dadfb335b9e8430315657b086f7dafa2c903eba8",
+            "truncated"      : false,
+            "retainedBytes"  : 904,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 611,
+            "digest"         : "58cf8c0523dbce72338c158755d2440936dacc24a4ce596bf47a4d902c8697d7",
+            "truncated"      : false,
+            "retainedBytes"  : 611,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-596f4da8-351c-44ee-9c1e-9c2ebe02e514",
+        "startedAt"  : "2026-12-02T23:43:54.183Z",
+        "completedAt": "2026-12-02T23:43:54.269Z",
+        "source": {
+          "head": "d1a873f7c61a276a9fb42abb2061c7cd59723502",
+          "digest": "77ac992a5893777090cfe854ad8f95603f11faa7a55a64fc1e15e049971aecd9",
+          "inputs": [
+            "build.ts",
+            "data/projects.sqlite3",
+            "docs/specs/ecosystem.md",
+            "package.json",
+            "src/architecture.generated.json",
+            "src/node-map-store.ts",
+            "src/www-map-cli.ts",
+            "src/www-map-store.ts",
+            "test/project-repository.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "build.ts",
+              "type"  : "file",
+              "digest": "d7e9a2fb2b361c194a5ceb97cf1b32c40a72495d40a658b0d0876a6565565ea3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "data/projects.sqlite3",
+              "type"  : "file",
+              "digest": "1dc53327077ee202170ba01ab215d932bf142fcb9298c6e7d23074d7702227df",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/ecosystem.md",
+              "type"  : "file",
+              "digest": "d1a82deb8da9df61e122acf9c1436e13264774989cfadb856f445338e729f136",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ecb7b6f834d5d4124adf86ee42091462a36a3a6f9c8d9cc63a06853f7f81225c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "b932897fdbfba938bd78e522ea74398eb5cea71d307ba043bd7fd13db394bde2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "9baeb44f5a83afe7d1d571fcdb4159207197cae6cb4ea3132e1aab9e79d01a21",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/project-repository.test.ts",
+              "type"  : "file",
+              "digest": "807fb4f721128dd29f674b69140fb9fcabc155fe76e5cf75792d61b5073fbf1e",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/Users/jonghoPro/.bun/bin/bun",
+        "requestedCommand": "bun",
+        "args": [
+          "test",
+          "test/project-repository.test.ts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-2"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/Users/jonghoPro/.bun/bin/bun",
+            "digest": "539598c775882420b9d8deb7dc14d845f20f7d26f5600c50ab067dde6ac3f3bf"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 28,
+            "digest"         : "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+            "truncated"      : false,
+            "retainedBytes"  : 28,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 486,
+            "digest"         : "64177d67a2998fae262e1ddfc805b1a91e58da62b3d317515ad9f7f2aa8b42ce",
+            "truncated"      : false,
+            "retainedBytes"  : 486,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-f96d9900-3132-4f16-a049-d5adf436db69",
+        "startedAt"  : "2026-12-02T23:43:54.606Z",
+        "completedAt": "2026-12-02T23:43:58.366Z",
+        "source": {
+          "head": "d1a873f7c61a276a9fb42abb2061c7cd59723502",
+          "digest": "77ac992a5893777090cfe854ad8f95603f11faa7a55a64fc1e15e049971aecd9",
+          "inputs": [
+            "build.ts",
+            "data/projects.sqlite3",
+            "docs/specs/ecosystem.md",
+            "package.json",
+            "src/architecture.generated.json",
+            "src/node-map-store.ts",
+            "src/www-map-cli.ts",
+            "src/www-map-store.ts",
+            "test/project-repository.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "build.ts",
+              "type"  : "file",
+              "digest": "d7e9a2fb2b361c194a5ceb97cf1b32c40a72495d40a658b0d0876a6565565ea3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "data/projects.sqlite3",
+              "type"  : "file",
+              "digest": "1dc53327077ee202170ba01ab215d932bf142fcb9298c6e7d23074d7702227df",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/ecosystem.md",
+              "type"  : "file",
+              "digest": "d1a82deb8da9df61e122acf9c1436e13264774989cfadb856f445338e729f136",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ecb7b6f834d5d4124adf86ee42091462a36a3a6f9c8d9cc63a06853f7f81225c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "b932897fdbfba938bd78e522ea74398eb5cea71d307ba043bd7fd13db394bde2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "9baeb44f5a83afe7d1d571fcdb4159207197cae6cb4ea3132e1aab9e79d01a21",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/project-repository.test.ts",
+              "type"  : "file",
+              "digest": "807fb4f721128dd29f674b69140fb9fcabc155fe76e5cf75792d61b5073fbf1e",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/lib/node_modules/npm/bin/npm-cli.js",
+        "requestedCommand": "npm",
+        "args": [
+          "run",
+          "build"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/lib/node_modules/npm/bin/npm-cli.js",
+            "digest": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 317,
+            "digest"         : "001ae4a57d9a9afaf40cdf60cf1fead4599a3baad9d85c33a6b797fc2f53ed27",
+            "truncated"      : false,
+            "retainedBytes"  : 317,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 1216,
+            "digest"         : "c3b599ddb386be709c4a87d0fc01773c60d8786e679a7d973e2dd27dab3777cb",
+            "truncated"      : false,
+            "retainedBytes"  : 1216,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-248691c8-97c0-4bd5-81e5-825f194c21ee",
+        "startedAt"  : "2026-12-02T23:43:58.678Z",
+        "completedAt": "2026-12-02T23:43:58.791Z",
+        "source": {
+          "head": "d1a873f7c61a276a9fb42abb2061c7cd59723502",
+          "digest": "77ac992a5893777090cfe854ad8f95603f11faa7a55a64fc1e15e049971aecd9",
+          "inputs": [
+            "build.ts",
+            "data/projects.sqlite3",
+            "docs/specs/ecosystem.md",
+            "package.json",
+            "src/architecture.generated.json",
+            "src/node-map-store.ts",
+            "src/www-map-cli.ts",
+            "src/www-map-store.ts",
+            "test/project-repository.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "build.ts",
+              "type"  : "file",
+              "digest": "d7e9a2fb2b361c194a5ceb97cf1b32c40a72495d40a658b0d0876a6565565ea3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "data/projects.sqlite3",
+              "type"  : "file",
+              "digest": "1dc53327077ee202170ba01ab215d932bf142fcb9298c6e7d23074d7702227df",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/ecosystem.md",
+              "type"  : "file",
+              "digest": "d1a82deb8da9df61e122acf9c1436e13264774989cfadb856f445338e729f136",
+              "mode"  : 420
+            },
+            {
+              "path"  : "package.json",
+              "type"  : "file",
+              "digest": "ecb7b6f834d5d4124adf86ee42091462a36a3a6f9c8d9cc63a06853f7f81225c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "b932897fdbfba938bd78e522ea74398eb5cea71d307ba043bd7fd13db394bde2",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "9baeb44f5a83afe7d1d571fcdb4159207197cae6cb4ea3132e1aab9e79d01a21",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/project-repository.test.ts",
+              "type"  : "file",
+              "digest": "807fb4f721128dd29f674b69140fb9fcabc155fe76e5cf75792d61b5073fbf1e",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-1",
+            "description": "신규 SQLite와 기존 버전 SQLite에 NULL을 허용하는 TEXT repository_url 열이 있고 기존 프로젝트 식별·그룹·표시·정렬 정보가 보존된다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-2",
+            "description": "업그레이드와 반복 초기화가 사용자가 저장한 저장소 URL을 덮어쓰지 않으며 추가 프로젝트는 주소 없이 저장할 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-3",
+            "description": "Git과 배포용 SQLite 파일의 project_list에서 WWW와 FTA원산지의 확인된 GitHub URL을 조회한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "command": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "args": [
+          ".www/project-repository/verify-db.mts"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-1",
+          "AC-3"
+        ],
+        "sourceStable": true,
+        "artifacts": [
+          {
+            "path"  : ".www/project-repository/verify-db.mts",
+            "size"  : 2333,
+            "digest": "3a34c9dc76197e3fa1ba43acaa0e98b5ae3df59bab62d425dc9f055ed1fdd858"
+          },
+          {
+            "path"  : "dist/projects.sqlite3",
+            "size"  : 1630208,
+            "digest": "3584675ccd2621f00d5f4c30358d2e72a2bc1c3ead041752e6c3dfe463e09348"
+          }
+        ],
+        "artifactsStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "output": {
+          "stdout": {
+            "bytes"          : 904,
+            "digest"         : "67c1e013f470a34a373c7881dadfb335b9e8430315657b086f7dafa2c903eba8",
+            "truncated"      : false,
+            "retainedBytes"  : 904,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 611,
+            "digest"         : "63e28f78c4064c3ab2e5551a2f6b6e4e86c4b7f3c6d10d9953ab64f4ea497fde",
+            "truncated"      : false,
+            "retainedBytes"  : 611,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id": "review-1f3f2453-c180-4413-9182-295780b1154f",
+        "authority": {
+          "path": ".www/evidence/reviews/review-1f3f2453-c180-4413-9182-295780b1154f/authority.json",
+          "hash": "ebc9023922ab92c34a74092516dce04ecbf776e5eacca8c368018103f3f5222e"
+        },
+        "inputPathsHash"      : "cf0c41ddc014d865cd6ae4175703cad9702cfa93345a10a547526c995fb11940",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "918a9feeb218117e1f0893bf4affb519a5afe56a9e57db8036098469cbc29cac",
+        "criteriaDigest"      : "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "policyHash"          : "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app_server_receipt_invalid",
+          "receiptHash": "63956ab92fdc5b78c7e3d1dbdfd795205c60c088c4840964ee8ce691d373b0f9"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-1f3f2453-c180-4413-9182-295780b1154f/terra.json",
+        "startedAt"      : "2026-12-02T23:41:46.290Z",
+        "completedAt"    : "2026-12-02T23:42:08.275Z",
+        "workId"         : "work-de318bf8-a6c5-4b0b-9280-f69cde175824",
+        "workRequestId"  : "project-repository-url-20261203",
+        "workRequestHash": "565b12774ab28c8af954cd0398e56286e3a88c1b514b565b24edbce16d78a821",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id": "review-55473ada-1a48-4164-a2da-ee9ddc37c1e5",
+        "authority": {
+          "path": ".www/evidence/reviews/review-55473ada-1a48-4164-a2da-ee9ddc37c1e5/authority.json",
+          "hash": "ebc9023922ab92c34a74092516dce04ecbf776e5eacca8c368018103f3f5222e"
+        },
+        "inputPathsHash"      : "6777f65d7a33417a8a6f0b9cbdf98d7e67e4606df7bc7c500e59671e9ac8f7a3",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "918a9feeb218117e1f0893bf4affb519a5afe56a9e57db8036098469cbc29cac",
+        "criteriaDigest"      : "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "policyHash"          : "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "b993ecb1e3fff4efdfed71c64866138de9e3684f6a1ee70652a3af5bca52bfd0"
+        },
+        "failure": null,
+        "findings": [
+          "src/node-map-store.ts:21-27: 기본 프로젝트가 없는 기존 카탈로그에서 같은 그룹의 다른 프로젝트가 sort_order=1을 사용하면 초기화와 업그레이드가 UNIQUE(group_id,sort_order) 충돌로 롤백된다. 예를 들어 기존 woo 그룹에 ('local','woo','로컬',1)만 있는 경우 www를 고정 순서 1로 삽입하면서 실패한다. ON CONFLICT(project_id)는 이 충돌을 처리하지 못하므로 기존 프로젝트 정보를 보존하며 이전해야 하는 AC-1을 충족하지 못한다. 제공된 이전 테스트와 검증 스크립트는 기본 프로젝트가 이미 존재하는 경우만 확인한다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-55473ada-1a48-4164-a2da-ee9ddc37c1e5/terra.json",
+        "startedAt"      : "2026-12-02T23:42:45.374Z",
+        "completedAt"    : "2026-12-02T23:43:00.742Z",
+        "workId"         : "work-de318bf8-a6c5-4b0b-9280-f69cde175824",
+        "workRequestId"  : "project-repository-url-20261203",
+        "workRequestHash": "565b12774ab28c8af954cd0398e56286e3a88c1b514b565b24edbce16d78a821",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id": "review-62ec6ace-dad9-4dc6-9e15-487f25c0a60a",
+        "authority": {
+          "path": ".www/evidence/reviews/review-62ec6ace-dad9-4dc6-9e15-487f25c0a60a/authority.json",
+          "hash": "65a32608e7b07c0b3aafc736b6513187faa00edb8893810335d85a304aebf083"
+        },
+        "inputPathsHash"      : "b1842de7dee6228fc8d931acc6a195f456c22482ed5508cff7c790e7fd199427",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "6563ead5c2127448730e7b316ab69db2f4a58a24943763dfef8021c971647768",
+        "criteriaDigest"      : "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "policyHash"          : "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "02b15da1411cd610c91c2a1dc8fd080487dfc1d89b5e21160adbe9207bf4b0c2"
+        },
+        "failure": null,
+        "findings": [
+          "제공된 소스와 검증 기록, 추가로 읽은 검증 스크립트 및 WWW 지도 저장 경로에서 수정이 필요한 구체적 결함을 발견하지 못했다. SQLite 파일은 직접 조회하지 않았으며, 테스트와 빌드는 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-62ec6ace-dad9-4dc6-9e15-487f25c0a60a/terra.json",
+        "startedAt"      : "2026-12-02T23:44:09.421Z",
+        "completedAt"    : "2026-12-02T23:44:23.189Z",
+        "workId"         : "work-de318bf8-a6c5-4b0b-9280-f69cde175824",
+        "workRequestId"  : "project-repository-url-20261203",
+        "workRequestHash": "565b12774ab28c8af954cd0398e56286e3a88c1b514b565b24edbce16d78a821"
+      }
+    ],
+    "artifactReviews": [
+      {
+        "id"        : "artifact-2c8100b3-c786-4ad3-aee9-50e1a5f8622a",
+        "version"   : 1,
+        "reviewedAt": "2026-12-02T23:41:35.018Z",
+        "kind"      : "spec",
+        "depth"     : "brief",
+        "summary"   : "프로젝트의 선택적 저장소 주소와 이전 시 보존 요구를 네 시나리오로 확인했다.",
+        "digest"    : "19247f5828461bd271dab7bfce9f099bf1f782914de0e4604d39f53ea838ede2",
+        "checks": [
+          {
+            "id"    : "purpose",
+            "result": "satisfied",
+            "reason": "두 프로젝트의 소스 주소 조회 목적이 구체적이다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 3
+              }
+            ]
+          },
+          {
+            "id"    : "journeys",
+            "result": "satisfied",
+            "reason": "신규 설치, 이전, 사용자 값 수정과 배포 파일 이동을 나누어 검사한다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 7
+              }
+            ]
+          },
+          {
+            "id"    : "boundaries",
+            "result": "satisfied",
+            "reason": "작업 범위는 SQLite와 뷰 및 초기화 경로로 한정한다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 12
+              }
+            ]
+          },
+          {
+            "id"    : "outcomes",
+            "result": "satisfied",
+            "reason": "각 시나리오에 검증 가능한 결과와 기준을 연결했다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "coverage": []
+      },
+      {
+        "id"        : "artifact-7adfd70a-6448-4c1c-a468-cfae00f8cdc9",
+        "version"   : 1,
+        "reviewedAt": "2026-12-02T23:43:59.405Z",
+        "kind"      : "spec",
+        "depth"     : "brief",
+        "summary"   : "프로젝트의 선택적 저장소 주소와 이전 시 보존 요구를 네 시나리오로 확인했다.",
+        "digest"    : "19247f5828461bd271dab7bfce9f099bf1f782914de0e4604d39f53ea838ede2",
+        "checks": [
+          {
+            "id"    : "purpose",
+            "result": "satisfied",
+            "reason": "두 프로젝트의 소스 주소 조회 목적이 구체적이다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 3
+              }
+            ]
+          },
+          {
+            "id"    : "journeys",
+            "result": "satisfied",
+            "reason": "신규 설치, 이전, 사용자 값 수정과 배포 파일 이동을 나누어 검사한다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 7
+              }
+            ]
+          },
+          {
+            "id"    : "boundaries",
+            "result": "satisfied",
+            "reason": "작업 범위는 SQLite와 뷰 및 초기화 경로로 한정한다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 12
+              }
+            ]
+          },
+          {
+            "id"    : "outcomes",
+            "result": "satisfied",
+            "reason": "각 시나리오에 검증 가능한 결과와 기준을 연결했다.",
+            "references": [
+              {
+                "path": "docs/work/Ecosystem/007-프로젝트 GitHub 저장소 주소/spec.md",
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "coverage": []
+      }
+    ],
+    "documentationReviews": [
+      {
+        "id"             : "documentation-af8ac3c8-af8f-4ae9-a4a5-4459dcace1a5",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-02T23:41:35.110Z",
+        "sourceDigest"   : "bec0697e28a2c909a25d710814902c358ed093c9c5c06d3a0c72b673eea335d8",
+        "criteriaDigest" : "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "documentsDigest": "d361aa9816a8680656752a185c288f1e001bbe998b302209606d45b183de0bfc",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 SQLite 프로젝트 목록과 동일 발행·조회 경로를 쓴다. 열과 뷰의 새 데이터 계약은 생태계 명세에 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "지도 발행과 읽기 전용 빌드, 개발자 검증 명령을 유지한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "프로젝트 선택과 지도 탐색 사용자 흐름을 유지한다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 검증·증거·완료 규약이 유지된다."
+          },
+          {
+            "path"    : "docs/specs/ecosystem.md",
+            "decision": "updated",
+            "reason"  : "주소 열과 project_list 노출, URL 없는 프로젝트와 프로젝트 식별자 보존을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-7a8850b5-a34a-41e7-85f0-b24baf31fd66",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-02T23:43:59.491Z",
+        "sourceDigest"   : "77ac992a5893777090cfe854ad8f95603f11faa7a55a64fc1e15e049971aecd9",
+        "criteriaDigest" : "18ccdc50e12258577e77030a11d55fde176a7856ad3d4de3cb5faaae12928612",
+        "documentsDigest": "d361aa9816a8680656752a185c288f1e001bbe998b302209606d45b183de0bfc",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 SQLite 프로젝트 목록과 동일 발행·조회 경로를 쓴다. 열과 뷰의 새 데이터 계약은 생태계 명세에 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "지도 발행과 읽기 전용 빌드, 개발자 검증 명령을 유지한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "프로젝트 선택과 지도 탐색 사용자 흐름을 유지한다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 검증·증거·완료 규약이 유지된다."
+          },
+          {
+            "path"    : "docs/specs/ecosystem.md",
+            "decision": "updated",
+            "reason"  : "주소 열과 project_list 노출, URL 없는 프로젝트와 프로젝트 식별자 보존을 명시했다."
+          }
+        ]
+      }
+    ]
+  }
+}

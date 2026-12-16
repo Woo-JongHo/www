@@ -7,7 +7,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { architectureCanonicalTool, architectureBoxboxMode, canonicalArchitectureJson, writeCanonicalArchitecture, extractArchitectureImports, generateArchitecture } from "../scripts/generate-architecture.ts";
-import { architecture, architectureConnections, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/architecture";
+import architecture from "../src/architecture.generated.json";
+import { architectureConnections, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/architecture";
 import { managedArchitectureSources } from "../scripts/architecture-contract.ts";
 
 describe("코드 기반 설계도", () => {
@@ -27,15 +28,16 @@ describe("코드 기반 설계도", () => {
 
   test("실제 소스에서 생성된 snapshot이 결정적이며 파일·행 근거와 일치한다", () => {
     const root = path.resolve(import.meta.dir, "..");
-    assert.deepEqual(generateArchitecture(root), architecture);
-    expect(generateArchitecture(root)).toEqual(generateArchitecture(root));
+    const generated = generateArchitecture(root);
+    assert.deepEqual(generated, architecture);
+    expect(generateArchitecture(root)).toEqual(generated);
     for (const edge of architecture.edges) {
-      const text = readFileSync(path.join(root, edge.from), "utf8");
+      const text = readFileSync(path.join(root, edge.from), "utf8").replace(/\r\n/g, "\n");
       expect(text.split("\n").slice(edge.line - 1, edge.endLine).join("\n")).toContain(edge.statement);
       expect(architecture.nodes.some((node) => node.id === edge.to)).toBe(true);
     }
     expect(architecture.diagnostics).toEqual([]);
-  });
+  }, 20_000);
 
   test("AST로 타입·혼합·값·export·동적 import를 구분하고 외부와 미해석을 드러낸다", () => {
     const root = mkdtempSync(path.join(tmpdir(), "www-architecture-"));
@@ -78,16 +80,16 @@ describe("코드 기반 설계도", () => {
   });
 
   test("파일 검색·계층 필터와 실제 들어오고 나가는 참조를 탐색한다", () => {
-    expect(architectureMatches(" RENDERER.TSX ").map((node) => node.id)                                                                             ).toEqual(["src/renderer.tsx"]) ;
-    expect(architectureMatches("renderer", "host")                                                                                                  ).toEqual([]                  ) ;
-    expect(architectureMatches("없는모듈")                                                                                                          ).toEqual([]                  ) ;
-    expect(architectureConnections("src/renderer.tsx").some(({ edge, outgoing }) => outgoing && edge.to === "src/shared.ts" && edge.mode === "type")).toBe   (true                ) ;
-    expect(architectureConnections("src/shared.ts").some(({ outgoing }) => !outgoing)                                                               ).toBe   (true                ) ;
-    for (const edge of layerConnections()) expect(edge.from).not.toBe(edge.to);
+    expect(architectureMatches(architecture, " RENDERER.TSX ").map((node) => node.id)                                                                             ).toEqual(["src/renderer.tsx"]) ;
+    expect(architectureMatches(architecture, "renderer", "host")                                                                                                  ).toEqual([]                  ) ;
+    expect(architectureMatches(architecture, "없는모듈")                                                                                                          ).toEqual([]                  ) ;
+    expect(architectureConnections(architecture, "src/renderer.tsx").some(({ edge, outgoing }) => outgoing && edge.to === "src/shared.ts" && edge.mode === "type")).toBe   (true                ) ;
+    expect(architectureConnections(architecture, "src/shared.ts").some(({ outgoing }) => !outgoing)                                                               ).toBe   (true                ) ;
+    for (const edge of layerConnections(architecture)) expect(edge.from).not.toBe(edge.to);
   });
 
   test("모든 모듈을 겹치지 않는 계층에 배치하고 연결선이 노드를 관통하지 않는다", () => {
-    const layout = architectureLayout(false);
+    const layout = architectureLayout(architecture, false);
     expect(layout.nodes).toHaveLength(architecture.nodes.length);
     for (const edge of architecture.edges) {
       const from    = layout.nodes.find((node) => node.id === edge.from)! ;
@@ -107,8 +109,8 @@ describe("코드 기반 설계도", () => {
         else y = value;
       }
     }
-    expect(architectureLayout(true).nodes).toHaveLength(architecture.layers.length);
-    const filtered = architectureLayout(false, "contract");
+    expect(architectureLayout(architecture, true).nodes).toHaveLength(architecture.layers.length);
+    const filtered = architectureLayout(architecture, false, "contract");
     expect(filtered.nodes.every((placed) => architecture.nodes.find((node) => node.id === placed.id)?.layer === "contract")).toBe(true);
   });
 });

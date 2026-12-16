@@ -2,6 +2,9 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
+import type architectureSnapshot from "./architecture.generated.json";
+
+export type WwwMapSnapshot = typeof architectureSnapshot;
 export type RpcId = string | number;
 export const MAX_CHAT_IMAGES = 8;
 export const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -30,6 +33,40 @@ export interface NativeTimingEvent {
 }
 
 export type WorkStatus = "draft" | "ready" | "in_progress" | "verifying" | "done" | "cancelled";
+export interface MapIO {
+  id:string; label:string; direction:"input"|"output"; kind:"folder"|"file"|"external"|"data";
+  guide?:{folder:string;format:string;owner:string};
+  condition?:string; pathKey?:string; relative?:string; boundary?:boolean;
+}
+export interface FunctionContract {
+  parameters:{name:string;value:string}[]; returns:string;
+}
+export interface MapLogExample {
+  kind:MapLog["kind"]; level:string; message:string; source:"observed"|"illustrative"; path:string; line:number;
+}
+export interface MapStep {
+  contract?:FunctionContract;
+  title:string; condition:string; path:string; symbol:string; line:number; endLine:number; code:string;
+}
+export interface MapLog {
+  condition:string; level:string; text:string; path:string; line:number;
+  kind:"success"|"failure"|"summary"|"progress"|"warning"|"runner";
+}
+export interface UnitMapDetail {contract?:FunctionContract;io:MapIO[];steps:MapStep[];logs:MapLog[];unresolved:string[]}
+export interface MapNode {
+  detail?:UnitMapDetail;
+  id: string; kind: "process" | "task" | "unit"; name: string; parent: string | null;
+  policy?: RpaStandardUnit;
+  code?: string;
+  description?: string;
+  descriptionLine?: number;
+  path: string | null; symbol: string | null; line: number | null; endLine: number | null;
+}
+export interface FtaNodeMap {
+  localPaths?:Record<string,string>;
+  liveCheckedAt?: string;
+  nodes: MapNode[]; capturedAt: string | null; fingerprint: string | null; error: string | null;
+}
 export interface RpaStandardUnit {
   id     : string                                             ;
   effect : "none" | "read" | "write_local" | "write_external" ;
@@ -138,6 +175,10 @@ export interface ScopedAppEvent extends AppEvent, SelectionRef {
 }
 export interface WorkspaceSelection extends WorkspaceInfo, SelectionRef { hasRpaProfile?: boolean; isWww?: boolean; wwwWorkspaceKey?: string }
 export interface ProjectInfo {
+  projectId    : string  ;
+  groupId      : string  ;
+  group        : string  ;
+  isWww?       : boolean ;
   workspaceKey : string  ;
   name         : string  ;
   path         : string  ;
@@ -318,15 +359,18 @@ export interface WwwApi {
   openConversation(selection: SelectionRef, threadId: string): Promise<ConversationSelection>;
   newConversation(selection: SelectionRef): Promise<ConversationSelection>;
   openExternal(url: string, sessionId?: string): Promise<void>;
-  chooseWorkspace(selection: SelectionRef): Promise<ConversationSelection | null>;
+  connectProject(selection: SelectionRef, projectId: string): Promise<ConversationSelection | null>;
   workspace(sessionId?: string): Promise<WorkspaceSelection>;
   listProjects(selection: SelectionRef): Promise<readonly ProjectInfo[]>;
   dashboard(selection: SelectionRef): Promise<DashboardSnapshot>;
+  wwwNodeMap(): Promise<WwwMapSnapshot>;
+  operations(selection:SelectionRef, command:OperationsCommand):Promise<OperationsSnapshot>;
+  ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;
   dashboardWork(selection: SelectionRef, projectKey: string, workId: string): Promise<DashboardWorkDetail>;
   selectWww(selection: SelectionRef): Promise<ConversationSelection>;
   setProjectFavorite(selection: SelectionRef, workspaceKey: string, favorite: boolean): Promise<void>;
-  switchProject(selection: SelectionRef, workspaceKey: string): Promise<ConversationSelection>;
+  switchProject(selection: SelectionRef, projectId: string): Promise<ConversationSelection>;
   startThread(selection: SelectionRef): Promise<{ threadId: string }>;
   startTurn(selection: SelectionRef, threadId: string, text: string, model?: string, image?: string | readonly string[], effort?: string): Promise<{ turnId: string }>;
   listModels(selection: SelectionRef): Promise<NativeModelOption[]>;
@@ -395,4 +439,39 @@ export interface ResourceSnapshot {
   observations    : ResourceObservation[]                                                ;
   coverage        : ResourceCoverage                                                     ;
   storage         : "saved" | "saving" | "volatile" | "full" | "corrupt" | "unavailable" ;
+}
+
+export interface FtaRun { runId: string; startedAt: string; endedAt: string | null; status: string; notes: string }
+export interface FtaCase { runId: string; caseKey: string; save: string; archive: string }
+export interface FtaAction {
+  id: string; runId: string; caseKey: string; title: string; reason: string;
+  at: string; resolvedAt: string | null; unit: string;
+}
+export interface FtaMonitoring {
+  runs: FtaRun[]; cases: FtaCase[]; actions: FtaAction[]; lastChecked: string | null; error: string | null;
+}
+
+
+export interface TodoItem {
+  id: string; projectId: string; projectName: string; sourceId: string; title: string; reason: string; at: string;
+  kind: "fta" | "github" | "work"; workId: string | null; url: string | null; pinned: boolean; attention: boolean;
+  localProjectKey: string | null;
+}
+export interface ItemSource {
+  projectId: string; projectName: string; source: "work" | "github"; checkedAt: string; error: string | null;
+}
+
+export type OperationsCommand =
+  | { action:"read"|"collect"|"choose"|"pull"|"publish" }
+  | { action:"resolve"; id:string }
+  | { action:"pin"; id:string; pinned:boolean };
+
+
+export interface OperationsSnapshot {
+  items: TodoItem[];
+  sources: ItemSource[];
+  fta: FtaMonitoring;
+  hasDirectory:boolean;
+  syncedAt:string|null;
+  message:string|null;
 }

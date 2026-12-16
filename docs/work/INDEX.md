@@ -134,6 +134,12 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/028-%EB%8C%80%ED%99%94%20%ED%83%AD%EA%B3%BC%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%83%90%EC%83%89%20%EC%A0%95%EB%A6%AC/spec.md)
 - [작업 레코드](Chat/028-%EB%8C%80%ED%99%94%20%ED%83%AD%EA%B3%BC%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%83%90%EC%83%89%20%EC%A0%95%EB%A6%AC/work.json)
 
+
+### 029 — 대화 탭 프로젝트 그룹
+
+- [명세](Chat/029-%EB%8C%80%ED%99%94%20%ED%83%AD%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B7%B8%EB%A3%B9/spec.md)
+- [작업 레코드](Chat/029-%EB%8C%80%ED%99%94%20%ED%83%AD%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B7%B8%EB%A3%B9/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화
@@ -325,6 +331,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Development/002-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EA%B8%B0%EB%8A%A5%20%EC%8B%A4%EB%8F%99%EC%9E%91%20%EA%B2%80%EC%A6%9D/spec.md)
 - [작업 레코드](Development/002-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EA%B8%B0%EB%8A%A5%20%EC%8B%A4%EB%8F%99%EC%9E%91%20%EA%B2%80%EC%A6%9D/work.json)
 
+### 003 — 개인 데이터 SQLite 전환 설계
+
+- [명세](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/spec.md)
+- [작업 레코드](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/work.json)
+
 ## Ecosystem
 
 ### 001 — WWW 생태계 노드 탐색
@@ -355,6 +366,16 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 
 - [명세](Ecosystem/005-%EC%A4%91%EC%95%99%20%EC%A7%80%EB%8F%84%20%EC%A4%91%EC%8B%AC%EC%9D%98%20%ED%83%90%EC%83%89%EA%B3%BC%20%EC%84%A0%ED%83%9D%20%EC%9A%94%EC%95%BD/spec.md)
 - [작업 레코드](Ecosystem/005-%EC%A4%91%EC%95%99%20%EC%A7%80%EB%8F%84%20%EC%A4%91%EC%8B%AC%EC%9D%98%20%ED%83%90%EC%83%89%EA%B3%BC%20%EC%84%A0%ED%83%9D%20%EC%9A%94%EC%95%BD/work.json)
+
+### 006 — WWW Node Map SQLite 저장과 배포
+
+- [명세](Ecosystem/006-WWW%20Node%20Map%20SQLite%20%EC%A0%80%EC%9E%A5%EA%B3%BC%20%EB%B0%B0%ED%8F%AC/spec.md)
+- [작업 레코드](Ecosystem/006-WWW%20Node%20Map%20SQLite%20%EC%A0%80%EC%9E%A5%EA%B3%BC%20%EB%B0%B0%ED%8F%AC/work.json)
+
+### 007 — 프로젝트 GitHub 저장소 주소
+
+- [명세](Ecosystem/007-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20GitHub%20%EC%A0%80%EC%9E%A5%EC%86%8C%20%EC%A3%BC%EC%86%8C/spec.md)
+- [작업 레코드](Ecosystem/007-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20GitHub%20%EC%A0%80%EC%9E%A5%EC%86%8C%20%EC%A3%BC%EC%86%8C/work.json)
 
 ## Reports
 
@@ -408,6 +429,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Home/005-%EC%97%B0%EA%B2%B0%20%EC%B2%B4%ED%81%AC%EC%95%84%EC%9B%83%20%EC%9B%90%EC%9E%A5%20%EC%88%98%EC%A7%91%20%ED%95%9C%EB%8F%84%20%EB%B6%84%EB%A6%AC/spec.md)
 - [작업 레코드](Home/005-%EC%97%B0%EA%B2%B0%20%EC%B2%B4%ED%81%AC%EC%95%84%EC%9B%83%20%EC%9B%90%EC%9E%A5%20%EC%88%98%EC%A7%91%20%ED%95%9C%EB%8F%84%20%EB%B6%84%EB%A6%AC/work.json)
 
+### 006 — SQLite 카탈로그 프로젝트 선택
+
+- [명세](Home/006-SQLite%20%EC%B9%B4%ED%83%88%EB%A1%9C%EA%B7%B8%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%84%A0%ED%83%9D/spec.md)
+- [작업 레코드](Home/006-SQLite%20%EC%B9%B4%ED%83%88%EB%A1%9C%EA%B7%B8%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%84%A0%ED%83%9D/work.json)
+
 ## Release
 
 ### 001 — 커밋 버전과 릴리즈 및 CI CD 구축
@@ -423,6 +449,12 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [설계](RPA/001-%EA%B3%B5%ED%86%B5%20%EC%A0%88%EC%B0%A8%EC%99%80%20%ED%91%9C%EC%A4%80%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EB%B0%8F%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B3%B5%EA%B0%84/design.md)
 - [다음 구현 계획](RPA/001-%EA%B3%B5%ED%86%B5%20%EC%A0%88%EC%B0%A8%EC%99%80%20%ED%91%9C%EC%A4%80%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EB%B0%8F%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B3%B5%EA%B0%84/tasks.md)
 - [작업 레코드](RPA/001-%EA%B3%B5%ED%86%B5%20%EC%A0%88%EC%B0%A8%EC%99%80%20%ED%91%9C%EC%A4%80%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EB%B0%8F%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EA%B3%B5%EA%B0%84/work.json)
+
+
+### 002 — FTA 원산지 코드 Node Map
+
+- [명세](RPA/002-FTA%20%EC%9B%90%EC%82%B0%EC%A7%80%20%EC%BD%94%EB%93%9C%20Node%20Map/spec.md)
+- [작업 레코드](RPA/002-FTA%20%EC%9B%90%EC%82%B0%EC%A7%80%20%EC%BD%94%EB%93%9C%20Node%20Map/work.json)
 
 ## Native
 

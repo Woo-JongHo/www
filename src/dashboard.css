@@ -54,3 +54,16 @@
 .dashboard-markdown pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--raised);padding:10px;border-radius:5px}
 .dashboard-markdown table{border-collapse:collapse;display:block;max-width:100%;overflow-x:auto}
 .dashboard-markdown th,.dashboard-markdown td{border:1px solid var(--border);padding:6px;min-width:80px;overflow-wrap:anywhere}
+
+.dashboard.operations{height:auto;min-height:70%;overflow:visible}
+.dashboard-shell:has(>.dashboard.operations)>.dashboard:not(.operations){height:auto;overflow:visible}
+.operations h2{font-size:16px;margin:26px 0 10px}
+.operations h2 small,.op-title small,.op-project{color:var(--muted);font-size:12px;font-weight:400}
+.operations button,.operations summary,.ops-legacy>summary{cursor:pointer}
+.operations button{background:var(--raised);border:1px solid var(--border);border-radius:5px;padding:6px 10px}
+.op-tools,.op-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.op-row{border-bottom:1px solid var(--border);padding:7px 0}
+.op-row .op-title{flex:1 1 220px;text-align:left;background:transparent;border:none;font-weight:600}
+.op-title small{display:block;margin-top:4px}
+.op-project{min-width:7em}.op-detail,.op-history{padding:12px;border:1px solid var(--border);border-radius:6px;margin:8px 0}
+.ops-legacy>summary{padding:12px 28px;color:var(--muted)}

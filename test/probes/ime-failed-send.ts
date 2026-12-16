@@ -1,4 +1,5 @@
 /** Chat/007 AC-05. 실제 Electron IPC와 공급자 오류를 반환하는 로컬 Native fixture의 전송 경계를 확인한다. */
+import { seedProbeProjects } from "../../scripts/verification/project-catalog-fixture.ts";
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { promises as fs } from "node:fs";
@@ -22,6 +23,7 @@ const directory = await fs.mkdtemp(path.join(root, ".www/evidence/ime-failure-")
 const profile = path.join(directory, "profile");
 const workspace = path.join(directory, "workspace");
 await fs.mkdir(workspace);
+await seedProbeProjects(root, profile, [workspace]);
 const executable: string = createRequire(import.meta.url)("electron");
 const env: NodeJS.ProcessEnv = { ...process.env, WWW_PROBE_PATH: path.join(directory, "disabled.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: workspace,
   WWW_CODEX_BIN: path.join(root, "test/fixtures/chat-ui-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0" };

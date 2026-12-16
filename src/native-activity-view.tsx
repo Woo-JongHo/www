@@ -337,7 +337,7 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
       <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
       <ul className="ao-skills" aria-label="WWW 개발 스킬">
         {projection.skills.map(skill => <li key={skill.id} aria-current={!sending && skill.selected ? "true" : undefined}>
-          <strong>{skill.name}</strong><small>{skill.label}</small>
+          <strong>{skill.name}</strong><small>{skill.label}{!sending && skill.read && <span className="ao-skill-read" aria-label="문서 읽기 관측"> · 읽음</span>}</small>
         </li>)}
       </ul>
     </header>
