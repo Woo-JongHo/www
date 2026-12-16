@@ -556,14 +556,8 @@ function publicTestLabel(value: string) {
 }
 
 function observedTestCases(observations: readonly TestObservation[]): TestObservation | undefined {
-  const distinct = new Map<string, TestObservation>();
-  for (const observation of observations) {
-    if (observation.recognized && (observation.cases.length || observation.omitted)) {
-      distinct.set(JSON.stringify(observation), observation);
-    }
-  }
-  if (!distinct.size) return undefined;
-  const sources = [...distinct.values()];
+  const sources = observations.filter(observation => observation.recognized && (observation.cases.length || observation.omitted));
+  if (!sources.length) return undefined;
   const cases = sources.flatMap(observation => observation.cases);
   const retained: TestObservation["cases"] = [];
   let remaining = TEST_OBSERVATION_BYTES - 256;
@@ -907,9 +901,11 @@ export function renderAttempt(attempt: VerificationAttempt) {
       `- 검증 의존 원문: ${attempt.artifacts.map((artifact) => `\`${inline(artifact.path)}\` (${artifact.size}바이트, sha256 ${artifact.digest})`).join(", ")}`,
       `- 검증 중 원문 유지: ${attempt.artifactsStable ? "확인" : "변경 또는 읽기 실패 감지"}`,
     ] : []),
-    `- 출력: stdout ${attempt.output?.stdout?.bytes ?? 0}바이트, stderr ${attempt.output?.stderr?.bytes ?? 0}바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.`,
+    `- 출력 크기: stdout ${attempt.output?.stdout?.bytes ?? 0}바이트, stderr ${attempt.output?.stderr?.bytes ?? 0}바이트`,
+    `- 실행 원문: ${attempt.outputArtifacts?.length
+      ? attempt.outputArtifacts.map(artifact => "`" + inline(artifact.path) + "` (" + artifact.size + "바이트, sha256 " + artifact.digest + ")").join(", ")
+      : "보관하지 않음"}`,
     "- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.",
-    "",
   ].join("\n");
 }
 

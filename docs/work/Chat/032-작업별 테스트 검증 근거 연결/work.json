@@ -51,6 +51,21 @@
           "attemptId": "attempt-d4ee3832-7e74-4135-8242-6d3381227652",
           "path"     : "verification.md#attempt-d4ee3832-7e74-4135-8242-6d3381227652",
           "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-ccab06f1-d688-4d5f-90e3-dbd47ddc1770",
+          "path"     : "verification.md#attempt-ccab06f1-d688-4d5f-90e3-dbd47ddc1770",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-00183656-c979-40ea-ba11-59b9ff80e7dc",
+          "path"     : "verification.md#attempt-00183656-c979-40ea-ba11-59b9ff80e7dc",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-630a87dc-2f0e-4209-b722-fc0a6679f40a",
+          "path"     : "verification.md#attempt-630a87dc-2f0e-4209-b722-fc0a6679f40a",
+          "summary"  : "종료 코드 0, 기준 passed"
         }
       ],
       "requirementRefs": [
@@ -110,11 +125,14 @@
       "docs/ARCHITECTURE.md",
       "docs/DEVELOPMENT.md",
       "docs/PRODUCT.md",
+      "docs/architecture/structure.json",
       "docs/skills/WORKFLOW.md",
+      "docs/specs/architecture.md",
       "docs/specs/chat.md",
       "scripts",
       "src",
-      "test/fixtures"
+      "test/fixtures",
+      "test/workflow-evidence.test.ts"
     ],
     "nextAction": "complete",
     "verifications": [
@@ -10048,6 +10066,4392 @@
             "contentRetained": false
           }
         }
+      },
+      {
+        "id"         : "attempt-ccab06f1-d688-4d5f-90e3-dbd47ddc1770",
+        "startedAt"  : "2026-12-16T07:05:26.782Z",
+        "completedAt": "2026-12-16T07:05:53.774Z",
+        "source": {
+          "head": "8c5d3003f42f225ff4f08d604fe452a88ac4ca2f",
+          "digest": "08827ab52837bacb7db547c928f09885dadf9bfb622a4162d50603a9d03ef7cc",
+          "inputs": [
+            "docs/ARCHITECTURE.md",
+            "docs/DEVELOPMENT.md",
+            "docs/PRODUCT.md",
+            "docs/skills/WORKFLOW.md",
+            "docs/specs/chat.md",
+            "scripts",
+            "src",
+            "test/fixtures"
+          ],
+          "files": [
+            {
+              "path"  : "docs/ARCHITECTURE.md",
+              "type"  : "file",
+              "digest": "ff162ff48afb2304450afe040e0253ac5ce7dd7d5c5ba0729d6c33d2fc8dc183",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/DEVELOPMENT.md",
+              "type"  : "file",
+              "digest": "eda411260de64f4f1bdf7a3589813eb517db5764446c668b2f3fc48b6c4b0dcb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/PRODUCT.md",
+              "type"  : "file",
+              "digest": "3818bf51f76e7467859ae3cf14b75a7d2346a1d65f9fb6fd419492df89373f35",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/skills/WORKFLOW.md",
+              "type"  : "file",
+              "digest": "26bf7d2fd57f2c60b27a9de67f6f73de220d53c4f2db49fa30c3ca990ca94f92",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "01b31bebd0d8d61f2c76b1b2e185d031a38c70f553adfcf47d0ef7cc5292271e",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/app-update.ts",
+              "type"  : "file",
+              "digest": "170d1c635c48162ace8b509771b2c71c9f4509500d27b78ce9b088dcb9434ac1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/architecture-contract.ts",
+              "type"  : "file",
+              "digest": "9c1d6de4110b1849629cdea566ad89952af334e49859c05a8303f3e8fc3209f3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-architecture.ts",
+              "type"  : "file",
+              "digest": "bf40ca9962c3049ef7491c1cb8e1fcf128019ff49770311a2a2e20e35c59fca6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-environment.ts",
+              "type"  : "file",
+              "digest": "05ad73550de9774ded1b7b9dacc047a53bee24376a532d0e8dc1e8601ffd90c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-skill-library.ts",
+              "type"  : "file",
+              "digest": "163d63a124a1956ac28e12fdc296011c47ca1ff5d52f012f3c8a183508b45875",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-workflow.ts",
+              "type"  : "file",
+              "digest": "4b8116e52b337e2467dfd013785768c0156c65719f2caa5a16ee20cb7b90338f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/dashboard-github.ts",
+              "type"  : "file",
+              "digest": "62bd6e03df18a08a23bf79d824ba81fb7a7a4b36a55a856f8ce5055208b1d921",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/evidence-retention.ts",
+              "type"  : "file",
+              "digest": "ba0bd8adc86eccb8f26a6eb7fcc0effd2ccee9f2451683bb20680b4f8d16397d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/feedback-worker.ts",
+              "type"  : "file",
+              "digest": "01c11fb44242701b7f6c484cd2b1120e9e7eec05609810df95c4ad272c6d7413",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/generate-architecture.ts",
+              "type"  : "file",
+              "digest": "9f12e1ed6eda4b364879e712c76cef44b61673054b67eba13717ea8da2911582",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/node-map-inspect.py",
+              "type"  : "file",
+              "digest": "aff1739d46995880375dc14780511a9fb0784053b405af989202d04a46c9db5f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/package.json",
+              "type"  : "file",
+              "digest": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/pr-verification.ts",
+              "type"  : "file",
+              "digest": "227d074a756a13c5296b9cf102718ecf8a4c6083dbdfb1c0d8341570b27d5c74",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/release.ts",
+              "type"  : "file",
+              "digest": "da55386bb66bd731f2edc01f49794a404a2d0ca4a24c67c0c52193cb3b41520d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/replay-workflow-timing.ts",
+              "type"  : "file",
+              "digest": "f43a3b09b931910f79ad269345a346e5b60def7afe0b450a930c3e34469707ad",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/setup-ci.ts",
+              "type"  : "file",
+              "digest": "e41fc003b5513c85a8d05ed9b88b25f6fe7e01ae5c9edca15089f5906c2559c1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/source-policy.ts",
+              "type"  : "file",
+              "digest": "8ec883e57832df666b8bf406140b9fbdede7c34347f40cbf62331c784409fcef",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/test.ts",
+              "type"  : "file",
+              "digest": "e23a3d91ae81143178404f0361cd0c45d3fc58639e91198dad874f0203849cdc",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/verification",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/verification/chat007-contract.ts",
+              "type"  : "file",
+              "digest": "22b3d498d54ad8b4f661ea0e97e310ac5f601362574016dc74d6af84812d578e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-inputs.ts",
+              "type"  : "file",
+              "digest": "d7c4c4c15926b4321eb7243c39f77745a5a274ea96beebf16f925b0eae3a3de9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-loader.ts",
+              "type"  : "file",
+              "digest": "99626de5eaea8888013d99468ffacebb52195e0b51f7cdac23748de4410a63fb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-monitor.ts",
+              "type"  : "file",
+              "digest": "68d1787e6c3ec0000a6be0f799eff9a8569f3752eb21680fb0a5083a89da7829",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/project-catalog-fixture.ts",
+              "type"  : "file",
+              "digest": "9d962240abe312ee7eb9333c07664dadee9575b5933dc0abe97875ddc5a712f5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-architecture.ts",
+              "type"  : "file",
+              "digest": "99d206b2e073b6f9fc05fe223b54e73d810195a945e11284d0241d838c07c964",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "5a6c8ec8974d51c7dc6507c5599c7ca82a63866d8f9299fe0e5f00f0d0ff11d4",
+              "mode"  : 493
+            },
+            {
+              "path"  : "scripts/verify-dashboard-race.ts",
+              "type"  : "file",
+              "digest": "1188c7887031df3de662f405967601daca1a49b8181f62296bc713e8e216ab36",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-ecosystem.ts",
+              "type"  : "file",
+              "digest": "fe072a6d962e9050f7f3d16b86d13c1d698b2cfcc007bcdc8bf3fced3dbc7740",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-eight-items.ts",
+              "type"  : "file",
+              "digest": "781d0f3fe048519a1251c1812e45c0d22d9ae8e453c42300f4c1d40a1184d2f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-home.ts",
+              "type"  : "file",
+              "digest": "3da5575b7f543cc035e87ae056a963b110208cf1947ed061868b742acc476fee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-native-activity.ts",
+              "type"  : "file",
+              "digest": "8a9b4e07ba7fc2141af029e2fee756bfc51f147c5edea5e882e73bec29cfb378",
+              "mode"  : 493
+            },
+            {
+              "path"  : "scripts/verify-reports.ts",
+              "type"  : "file",
+              "digest": "b98e71934de79d08bbc438bd613f592216ed3d4bb3ca825f6ac14b8090bbead8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-sessions.ts",
+              "type"  : "file",
+              "digest": "b0c4979f17f14b4acc96f70bab124b0eff0826d4e6c896634452f65599ffd070",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/windows-package.ts",
+              "type"  : "file",
+              "digest": "191fd8a02b4b9405d8be97ae30b6ec34dc4393d706321b1a39cbf355ff886b50",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/windows-setup.ts",
+              "type"  : "file",
+              "digest": "87dadbc6ad94ba440809ca0b5f4a844007d1e0a5cd019a17d23bc9bbe8d43f09",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/woo-harness",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/woo-harness/cli.ts",
+              "type"  : "file",
+              "digest": "ea8e8024d148fe0c0c0390cadf1a71533d9fc0c9408288d90d5785e45bdf13e9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/environment.ts",
+              "type"  : "file",
+              "digest": "886708d5880c49b5eaa71508633fca1d34b6ab4fb4d08e5781e9740df273d5af",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/evaluation.ts",
+              "type"  : "file",
+              "digest": "a7a878e0c60b8facf0d201a68937f9448d9997790c6dcd5e8b74d6800aa282f0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/native-process.ts",
+              "type"  : "file",
+              "digest": "1e85a6097c1f9c02e871a330a93fc99bd8dacbde02fb266740f3a093b777c0fa",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/request-scope.ts",
+              "type"  : "file",
+              "digest": "568ef53e6ed65e4d7c1538def4e1e101c4811fe6af96f3319189f0a37ed0d025",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-process.ts",
+              "type"  : "file",
+              "digest": "3b3dcd76f900bb1294d6a0cfcbc4019f96d511d4b661777717a2692937dbece2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-provider.ts",
+              "type"  : "file",
+              "digest": "743dae3e111dd33db4c4338190e2772750fed30f54aad0ec6c7898058f7d7df4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review.ts",
+              "type"  : "file",
+              "digest": "92bdc1992db5a8b0e3ddfd9c5a80cd5ea745b2a8ec92dab90a9ab1e33d153fc6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/snapshot.ts",
+              "type"  : "file",
+              "digest": "ee1da318e72b9c5561721e2a13d0e89f520afdd85ef4ac30e77fa1d5f880cf06",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/state.ts",
+              "type"  : "file",
+              "digest": "6e71c7c022b36445a354b64feba59fabca9be60ae87a418162c5422f012b31fe",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/verification.ts",
+              "type"  : "file",
+              "digest": "7ef862dab1098b30c70422481b991e8dea7bd8cc46bcc9995d05c02883e185bf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/watchdog-process.ts",
+              "type"  : "file",
+              "digest": "86c6b7fd232be0ad23fc73e858e12854ba4aa723a131c08511ba5cee5baf866a",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow.ts",
+              "type"  : "file",
+              "digest": "f5d27811b6574cc6d9a163082f063f54da7f7988d6a247826246a6ceace6e986",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow/adapters",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow/adapters/codex.ts",
+              "type"  : "file",
+              "digest": "e1045bde0226e167538d55d8b9f633831177987eaa3b65f1c201e6cc04ce5270",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/gjc.ts",
+              "type"  : "file",
+              "digest": "8dca7e1725b3064f17c1fa5c069d1a87b83be4a1c10baef043b8dda6d1fe2ec1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/windows-command.ts",
+              "type"  : "file",
+              "digest": "8152657f0c472ee3dc3c5b86025a33bfd54aa79b657b67da7c391d702920b501",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/artifacts.ts",
+              "type"  : "file",
+              "digest": "5fb6214c98a5af41443763b26762c1cccfecc45371546e45d6919266750ce3f9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/completion-report.ts",
+              "type"  : "file",
+              "digest": "d33499755b7625858abe453b4ac9ac0e368e8dcb2195c6ef946190655d4d0b94",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/consistency.ts",
+              "type"  : "file",
+              "digest": "a504b0e6576bca3836857a9467d2e63af5ab95389bde89eef5c5921fe5725e7b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/decomposition.ts",
+              "type"  : "file",
+              "digest": "1cba8397362a0f833c67ada7c43bf8d508305061c0c4c7be8ef239208df356ea",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/documentation.ts",
+              "type"  : "file",
+              "digest": "a3fa7b2abc1a290a546f8e6ec36556ab1cb581d262f17ab661b6089a51c0b161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/environment.ts",
+              "type"  : "file",
+              "digest": "eb7cd9edcc4ecf8352b38b81e4a167d0a4bbc40c48514b292851546168397d64",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/evidence.ts",
+              "type"  : "file",
+              "digest": "32b1fe1c45c7c3fb5bf92105817b8de55e6219f774cb6066af8841dc3b4b03e2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/feedback-runner.ts",
+              "type"  : "file",
+              "digest": "35c65b39cdb5b1a440f390f3076bd05c5cfbe9d84e368ccad60a809f5a882a27",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/feedback-verifier.ts",
+              "type"  : "file",
+              "digest": "2f8642ca29871fd0cb3b027e64ae3a252275474de12606b9f55cf29c8918d3c5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/github-completion.ts",
+              "type"  : "file",
+              "digest": "44bea21deb0f5feef0588e88dffa9354188b73c5d91fed3e522c98b4935b851a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-loop.ts",
+              "type"  : "file",
+              "digest": "9f54ea16be2d0bd824f4d61515f48696e1d5bc3fc48f43e90e37dd5e474711d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-workspace.ts",
+              "type"  : "file",
+              "digest": "ac6d5c93d8f5bc04072c96177c1f2e7d69f0c110ab62eac2f0857dea4103573c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/lock.ts",
+              "type"  : "file",
+              "digest": "47a789ac8644c4eb5bda99563443f4f861040d3e71f84a5782b3ee3efa26825a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/model-allocation.ts",
+              "type"  : "file",
+              "digest": "efb5879017eb309f8d2914dfc61e53c4947deac7ed9848153fef702e6d028513",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/preflight.ts",
+              "type"  : "file",
+              "digest": "b9a5f2621a79e94cd80ae8f38e8ee4d7561157e7ee069d93ef875a650cc80cd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/record.ts",
+              "type"  : "file",
+              "digest": "8de1bd2d18adae158761cdd940cee6acefc9d73a7ee1034e63a2746592521268",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-lifecycle.ts",
+              "type"  : "file",
+              "digest": "cfd1142ff88882ee5060c2af6b339f41288600eff8c65d1fdb0c738ec3ba71f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-names.ts",
+              "type"  : "file",
+              "digest": "403222658bacc632cf07ba33d27615a187f93f9c819569af6d3de2170abd31c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-view.ts",
+              "type"  : "file",
+              "digest": "b22ab4f9e85466eb26169a712e693cf11478b9e6d5c6a469c53b8a3896a81b9d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/reports.ts",
+              "type"  : "file",
+              "digest": "8cf429db86ac5eac6137e16fc62219f52439a03a4260751487c515c4ea358679",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review-app-server.ts",
+              "type"  : "file",
+              "digest": "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review.ts",
+              "type"  : "file",
+              "digest": "93e63b9ec29f6d6bad612d9c5958082b7cbc4f92be5545ed1ad6ac7eaaa509bc",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/route.ts",
+              "type"  : "file",
+              "digest": "5eda57d153de4f8a88b54267986184b77776511d9cff2c95ecf8e236a0b42308",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/run.ts",
+              "type"  : "file",
+              "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/schema.ts",
+              "type"  : "file",
+              "digest": "0b5b8fc233680b013e22bccca85738cc9bfe003321cfa9d69b5ffe1db978d0d9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart-guards.ts",
+              "type"  : "file",
+              "digest": "25c1f850ec7de2951ecc7bd238931eb696c21b960faaa6ef85f49acfe7aa774f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart.ts",
+              "type"  : "file",
+              "digest": "b8efdf6f36517d24af9dfd79abb12343242c75de6a69c3d22d90079ab2518dae",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/timing.ts",
+              "type"  : "file",
+              "digest": "e08ccca90c1d335d20d48162c8477b6c44a218d863147ebb30dab0a5b6c340d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/types.ts",
+              "type"  : "file",
+              "digest": "029a75a0d502a25140b498143ae48efeb36752a5115c79c43b2c9ebc634e017b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work-json.ts",
+              "type"  : "file",
+              "digest": "3b1dfed7454c448bd53f4ba891312b3ac0987501da245b8c4163919112a326a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work.ts",
+              "type"  : "file",
+              "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3",
+              "mode"  : 420
+            },
+            {
+              "path": "src",
+              "type": "directory"
+            },
+            {
+              "path"  : "src/activity-ledger.ts",
+              "type"  : "file",
+              "digest": "c524f1b9710dbb00a4a53717f539d18176f981a939d8a8fd8aa654d6e3b2e9e8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/activity-sidebar.ts",
+              "type"  : "file",
+              "digest": "98101e7e34bc94284d32e27a6fe542ba4e653c6300d107543e71c029632aa81d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview-view.tsx",
+              "type"  : "file",
+              "digest": "8301e0536ee82409e98d625670221467d86b892180657ffc1244734dbdd81095",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview.css",
+              "type"  : "file",
+              "digest": "6b16267436b65bd52f6927141824e8f99f744ed1be256c3594f79e4051593161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview.ts",
+              "type"  : "file",
+              "digest": "bf5327a997197d8cfc0913f88312ebeab795e03a9e1c7aaf095f65d05ed09948",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture-tree.ts",
+              "type"  : "file",
+              "digest": "6f2e4a5f0beb82ad1ec3af88995714516c22ef69a713adf546aa8e8aa1379a8c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "6cc7b1464486f931170951820575d009cd3208cbf6a3c170836a974926bf2ba3",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/architecture.ts",
+              "type"  : "file",
+              "digest": "5e51d3d4ed13ce4a08026272707ce37896389f840b495ff6c7a8457d2d8459fd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/build-info.ts",
+              "type"  : "file",
+              "digest": "fcee1f41180acb0990e73e73fd6b3078500d807f3ad207891c8a8c0985f200eb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "358f65d03429c555dc6df69b0d8845bf2c6465d6f7102fc1f30ee77fe283caa6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-row-state.tsx",
+              "type"  : "file",
+              "digest": "a2eddc0607784a3a094bbb6e6dda85ca29c863d8ec1eee99c23ff1a94f252cb3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-state.ts",
+              "type"  : "file",
+              "digest": "3558572b012b9fcd70596d32cb30fbd94a68e8e01c709f1dbf9750dd93d6a2d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-status.ts",
+              "type"  : "file",
+              "digest": "a70030f6f9da2e9c644c20bdee181d2e11585de40251258196f69002268170a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c2fa2711e2dfc189025ebd64fb545844ce34032c51f5be3cd767ce8b1eefe74c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "326c510d96cd0e5d6655f66bcc194df3881e0dcd7637972bfce3f59c47ac7720",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-preview.ts",
+              "type"  : "file",
+              "digest": "532539f6857fb0315926cdcc1f117382462fc386faf743ef06a51818164bf522",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/conversations.ts",
+              "type"  : "file",
+              "digest": "eb1fd18c685ba5f4bd765d24b4a645279b7b124c9cffc01c2ec0ec419129eada",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-evidence.ts",
+              "type"  : "file",
+              "digest": "68ab02d858e4cc3195ace281e6d87c1e48dcc24e798c2f44b1befad9ed8a4079",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-github.mts",
+              "type"  : "file",
+              "digest": "a5982783d0aa195c47004dff5ee5248c53cb7ce499fdf9e43760136a071da12a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-view.tsx",
+              "type"  : "file",
+              "digest": "827b99cca547f9531d97a3b226cbc296fd762b3e92d8e1eb927e5d08721b8c9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.css",
+              "type"  : "file",
+              "digest": "0d81476a3da7a56b1084acb1a77a617f4a1678a850601ad864da6ea825ca1821",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.ts",
+              "type"  : "file",
+              "digest": "cd71acb4bf49b8da2f6990977ac0f6745c2bc3c1167bbeb5a9880448716fed80",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/development.ts",
+              "type"  : "file",
+              "digest": "e12fc669cc65de606521b67f95919e2141f1e3ecd0272c1b2ec0079bc4af117a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem-view.tsx",
+              "type"  : "file",
+              "digest": "46ed9bfe3aa93bc9038ce358d3c0da2a10de93bb52a2d891a3328e6a63d7468c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem.css",
+              "type"  : "file",
+              "digest": "b49f0c434cc67fe28111e734864037285e41b77a0f9e49dea7f9d9656de87f4d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem.ts",
+              "type"  : "file",
+              "digest": "ddef90658cc3cfbcc840f0207acd02bf976f3b3b052a7637f761b257a1aabb44",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-contract.ts",
+              "type"  : "file",
+              "digest": "fcbd486170ab1d57ae9e122438e1e7b2dcfc15477f02ee9865cb61b929b771cd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-service.ts",
+              "type"  : "file",
+              "digest": "e06e7fd843db1b132d7016021e600acdbf44a04a1be67a49013a19d956841f63",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-view.tsx",
+              "type"  : "file",
+              "digest": "fbdce8d99e179cd544f58674188da96b879f7f4d13deabec4f52b66a59461ae6",
+              "mode"  : 420
+            },
+            {
+              "path": "src/fonts",
+              "type": "directory"
+            },
+            {
+              "path"  : "src/fonts/noto-serif-kr-OFL.txt",
+              "type"  : "file",
+              "digest": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/noto-serif-kr.woff2",
+              "type"  : "file",
+              "digest": "e873199ed8f2a76e32c7239e877c6d0e89ed06d0df73bc4d718e3ddd05c2fa00",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/pretendard-OFL.txt",
+              "type"  : "file",
+              "digest": "85fce85e25260b03777bf10373d3bd9363b9da96d9e0ca86a280dd37ed7667a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/pretendard.woff2",
+              "type"  : "file",
+              "digest": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5bc53373b9007ed5e8a1d681d3f5efcf7f11fbffe7e2dce9df615cf8947d2f54",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/input.ts",
+              "type"  : "file",
+              "digest": "6a76196b674d5ac588c6d12c294fae16499b4b100ffef75818c34186580ec122",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/main.ts",
+              "type"  : "file",
+              "digest": "42a4aeb1277d972ac23c9a7c439f1066d735b3fcc2f1dbc1ae5d26cfed575a08",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3c85670f65708cc90dc33794f2681119250ba15cd2476f6334eea1e9af2f58f1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity.css",
+              "type"  : "file",
+              "digest": "fd2da0713475f6334ad70e3e7b4091fec5ec0a5391f5016da58d5d976a35b13c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity.ts",
+              "type"  : "file",
+              "digest": "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-chat.ts",
+              "type"  : "file",
+              "digest": "34cdb470cce97510d2d7759550dd41e8e132e38d79821b1033a6817843de1618",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-command.ts",
+              "type"  : "file",
+              "digest": "1d02d508f6413158254a5a31d176a2494503ed23775b45ba15c12285cdb89429",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-lifecycle.ts",
+              "type"  : "file",
+              "digest": "ef94403d224327c06548455a4d4046698406cc706ecfd535daaeeea562a7d351",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-report-input.ts",
+              "type"  : "file",
+              "digest": "093553694084bdc94723d2b8eee7a8c913e4e75317bcf1444ad570d5c4b0967e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-reports.ts",
+              "type"  : "file",
+              "digest": "6d1a59e1ad35c52ad5a25edf6af6c0fa811d4a36f8d5fe1d74ea5e8d8bcb06b6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-session.ts",
+              "type"  : "file",
+              "digest": "423f6d3be10bb1828c186693278b9a9b19ad1e750974567ed0d00aee42caf52c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-side-question.ts",
+              "type"  : "file",
+              "digest": "b52157a2be6fc621442e4103a47063c61b8839f90e4a976ed880f788da4b659d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-timing.ts",
+              "type"  : "file",
+              "digest": "3ac1bd7f73075cf056065d5fc55a151bc4cbd901db92ca0ca95d35d8e0276989",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-canvas.tsx",
+              "type"  : "file",
+              "digest": "d03285560d525ebf7933a6a2f8c474272dc6eb6b94a7034f4b408d63ce331864",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-cli.ts",
+              "type"  : "file",
+              "digest": "8e3ee4ff66af033d28835cc2de46ca268d8667d58b9ffa2de7c363047dfc4313",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-detail.tsx",
+              "type"  : "file",
+              "digest": "9a677db54abe2285369fff75977a85353e89029cbcc65b6a4fb1dc79924f1b2f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-log-examples.ts",
+              "type"  : "file",
+              "digest": "74defa44d62a62e4bec01be89a7a4381eb1cc9a757eddfb153a5ac894406c4ca",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-resources.ts",
+              "type"  : "file",
+              "digest": "0ac2bf81102875c8d5cadb25b271220b2a0feeca854c82bed16417bd4625912a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "f9f6a7c79c3cac4f10a554cf175521db19e769bd5d3007418022703f33a9cc9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-view.tsx",
+              "type"  : "file",
+              "digest": "caefdd4f067f70a830e5d984262fb01d2b94f669e24ef570d7e99e386ac7b098",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map.css",
+              "type"  : "file",
+              "digest": "07cbed9520534dc59756d5deee2bdfd8b167e43a3264d8846aca6b012dece148",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map.ts",
+              "type"  : "file",
+              "digest": "c9bb30781b00c1848f6390345da52282f02d1d12beef0f087cc5bb3eb9fd7bcc",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-fta.ts",
+              "type"  : "file",
+              "digest": "2e3faf9bbbedb73b6cb66e7537a09806ba244b7328f92891cb515157afda31b6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-items.ts",
+              "type"  : "file",
+              "digest": "154640850cff234465a9d5cbd22a3fba2e567dc5ebbb0b6548cf0cb3cd228b4c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-sync.ts",
+              "type"  : "file",
+              "digest": "e52be8d80c37310187857dc2a56695be5aab1d0b9b51906cd4f78c5f035e1fd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-view.tsx",
+              "type"  : "file",
+              "digest": "9d9c49f5a9d02e490b1ec7ffb46e44c063fd142ccd2a4155c8552210f60f419d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations.ts",
+              "type"  : "file",
+              "digest": "dc4446dfba7af7ba974458d543a4d4f3a5f3914760081ac61c51e25902c5f239",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/preload.ts",
+              "type"  : "file",
+              "digest": "cddba1579a388c2e41a160a0a35004f52d36405011ea865b4a883cd435d63c33",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/project-catalog.ts",
+              "type"  : "file",
+              "digest": "d6e15ca1fb63fd8c7604a689722a98fecd405ff18367a4ab9359032c637e0dc3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/projection.ts",
+              "type"  : "file",
+              "digest": "9216b0285c83ba6be775d8948e15e5a2951c7e30ae0a3e2ba145d527b955f7a7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/projects.ts",
+              "type"  : "file",
+              "digest": "06f4d04c1c3aed957f343d2c5edc0b68480345daaa28d80e39b35c9caf8c0e97",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "39844809ff91074bd3fd3056cfaa1965afd895d8e7673298ce47adb44a341cc0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/report-judge.ts",
+              "type"  : "file",
+              "digest": "9e75dbbfb5c4849531503cfc2cfc53976826af4ce241422e29f15f4fd7a67f00",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/reports-service.ts",
+              "type"  : "file",
+              "digest": "e412a43714441241a51013f239731332af51de831a7b0b0b29083f963af8e601",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/reports-view.tsx",
+              "type"  : "file",
+              "digest": "aa1ee7040131e6c2bfefe93878f546fc93494aab0e99404998a4cbffaca7c873",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-node-map-theme.css",
+              "type"  : "file",
+              "digest": "80c73f031dae0f50c79e35527e5c19c8702ff27e9925dec33dd5cdca12148d04",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-standard-view.tsx",
+              "type"  : "file",
+              "digest": "8ae843158645716c340f67c8c0eb26324c4d0fcbe140a032a08a278148532254",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-standard.ts",
+              "type"  : "file",
+              "digest": "ec8aa0b1a1bbecf9bf22873c7929a20bec79c565c249be7bb49a21f9307d388c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpc.ts",
+              "type"  : "file",
+              "digest": "f1cb6f246ada0187fd60e7e8458a07c96fba3fd4a7839146a72c5da727df7d98",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-api.tsx",
+              "type"  : "file",
+              "digest": "7485db0e0c4ec14c85009931995c08c70825dcf11eb6dcb54ee94373bd6ea172",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-registry.ts",
+              "type"  : "file",
+              "digest": "a880ee36f4046de97aa0a7890f180f3097350926082509a4f04f82b54ec1f713",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.css",
+              "type"  : "file",
+              "digest": "dc4bcc44893a0436c3bec43b44717ab16150d49f21102eb1f769bf9732790dba",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.tsx",
+              "type"  : "file",
+              "digest": "36459948972f61d89f047c4dc0f9f523c70a0d97dbb62841ed0216a21dac2cc7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/shared.ts",
+              "type"  : "file",
+              "digest": "88d2c53f467de8d62de5bc5d9226692d32e9278fe51465d6b22e61f91a650dee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/test-observation.mts",
+              "type"  : "file",
+              "digest": "a6a1a5931922daeb10bb7b181968eb06c80263ee2ef5645553dc1c29ed538a1e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/update-bundle.mts",
+              "type"  : "file",
+              "digest": "a19a30d6c174586787c86d2cb81e32560bd6732f934bb8363e8fb08cfd6322da",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel-binding.ts",
+              "type"  : "file",
+              "digest": "53857f46b6d3ec3330ad934fdee2e38bf163848f5e1bb9db76bc450aac7863e6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel-view.tsx",
+              "type"  : "file",
+              "digest": "cd212db53b48b1c9198cfee13bf8611df0a853f1a44f8361ede4cfa99e3b64ea",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel.ts",
+              "type"  : "file",
+              "digest": "66ad0c0434e19e01d59fa016477d27a87edcf0b575bf6d833129e57dfb46cc9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/workflow-statechart-view.tsx",
+              "type"  : "file",
+              "digest": "8378a31fc290a0377ff2ae61f8a847254f9c01b42fe01777ef035df4c79a946f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/workflow-statechart.ts",
+              "type"  : "file",
+              "digest": "e02435fa85687bd11d1a85268e540953a84e800b6eec414acfe8e6fe2f9ab3bd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-activity.ts",
+              "type"  : "file",
+              "digest": "bb47ac5a889301d5732101c025010b9b75ba636cec1b577aff64026fa4194508",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path": "test/fixtures",
+              "type": "directory"
+            },
+            {
+              "path"  : "test/fixtures/activity-app-server.ts",
+              "type"  : "file",
+              "digest": "9a363a2e5a92f3a4f3e096303ee741bb0ebb611f60872464072456d311791c05",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/chat-ui-app-server.ts",
+              "type"  : "file",
+              "digest": "3a3ba6daca2f2b51988522e4ee304566a283cca5876ef4ff15215f3040974bf3",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/conversations-app-server.ts",
+              "type"  : "file",
+              "digest": "eeb1b5b791e8131ab26933befebc72f30511c59dbda16e7eaf9f86f32a456f3d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/conversations-node-probe.ts",
+              "type"  : "file",
+              "digest": "1082f125bf5d478258c781889572f3eb1ea78b1f853de3a4e147025a5ff56eb8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/conversations-restart-runner.ts",
+              "type"  : "file",
+              "digest": "4de42e79fda4bcf9f2d1312858725da938421da78a5404d7b3297155f7553eb2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/fake-app-server.ts",
+              "type"  : "file",
+              "digest": "ba4320ebf0fac8a0b2f48ed1749ba071c41d1800a3fa352bc8a1ddb2e39e2028",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/fake-workflow-host.ts",
+              "type"  : "file",
+              "digest": "577b1015eb64e7372e73bef353c7df14d23775e7ab0e394ee5cd83fc5cc50da4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/native-session-node.ts",
+              "type"  : "file",
+              "digest": "7fca1396953e3ee32aabccf7f022b05f6a1e4e0d7ecb533acfa427025ccf7d9c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/native-session-setup.ts",
+              "type"  : "file",
+              "digest": "61055b3106a3dcb503c47a40e363d381d4f867594b85ebfcfa06457f67603c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/sessions-app-server.ts",
+              "type"  : "file",
+              "digest": "187ee1ec7e775e523b39234aecad0e807426b31f3cf743d2da98b95bd7184a5b",
+              "mode"  : 493
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1",
+              "type": "directory"
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1/agents",
+              "type": "directory"
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1/agents/www",
+              "type": "directory"
+            },
+            {
+              "path"  : "test/fixtures/workflow-review-v1/agents/www/review-policy.json",
+              "type"  : "file",
+              "digest": "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "criteriaSnapshot": [
+          {
+            "id"         : "VERIFY-EVIDENCE",
+            "description": "하나의 작업에 기록된 여러 실제 검증 실행을 완료 문구에서 열어 실행별 결과·사례·원문을 확인한다. 재실행 이력과 현재 판정의 근거를 분리하고 대화 전환 및 복원 후 정확한 작업만 표시한다.",
+            "required"   : true,
+            "requirementRefs": [
+              "docs/specs/chat.md#chat-verification-evidence-01"
+            ]
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "24874e3dcfa80ad754a34de596e959d32069f4ec9e504ce53ee5490228711582",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-verification-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "VERIFY-EVIDENCE"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "격리 WWW 프로젝트 선택 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "저장 대화 로드 및 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "대화에 검증 작업 연결",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "공식 적용성 기준을 읽어 완료 문구 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 테스트가 완료 근거에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "같은 실행의 원본 로그 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "수정 가능한 검증 기록과 실행 원문은 다른 동작으로 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 전에 등록한 자료를 실행 원문으로 표시하지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "원장 변경 없이 검증 기록에서 발췌가 삭제되면 버튼 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "검증 기록 발췌 복원 뒤 버튼 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기록 갱신 뒤 열린 실행 원문 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "열린 원문이 변경되면 이전 내용을 내리고 조회 오류 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 후 교체된 원본 로그의 조회를 거부",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "분리 대화 로드 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "연결 없는 다른 대화에 완료 판정이 섞이지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "격리 WWW 프로젝트 선택 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "재시작 뒤 저장 대화 로드 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "재시작 후 연결한 작업과 완료 근거 복원",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 테스트가 완료 근거에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "이어갈 요청 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "활성 요청은 이전 검증 완료를 현재 판정으로 내보내지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "요청 종료 후 변경된 소스의 이전 완료 근거는 현재성 없음으로 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 2314,
+            "digest"         : "d842281bc78c341f18de212b4337415a6fc708218fc25723b6c970d2a6d0092d",
+            "truncated"      : false,
+            "retainedBytes"  : 2314,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 169,
+            "digest"         : "4de63103f1088e61ea5920039b7cdd7a66f5da524f534b79c98e84138a6b391d",
+            "truncated"      : false,
+            "retainedBytes"  : 169,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-00183656-c979-40ea-ba11-59b9ff80e7dc",
+        "startedAt"  : "2026-12-16T07:06:34.240Z",
+        "completedAt": "2026-12-16T07:07:01.699Z",
+        "source": {
+          "head": "8c5d3003f42f225ff4f08d604fe452a88ac4ca2f",
+          "digest": "ce681b72c64ed6d823eed9ff9f5e4d4c61d75c23a2c15e9ab1946a1993fb8db5",
+          "inputs": [
+            "docs/ARCHITECTURE.md",
+            "docs/DEVELOPMENT.md",
+            "docs/PRODUCT.md",
+            "docs/architecture/structure.json",
+            "docs/skills/WORKFLOW.md",
+            "docs/specs/architecture.md",
+            "docs/specs/chat.md",
+            "scripts",
+            "src",
+            "test/fixtures",
+            "test/workflow-evidence.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/ARCHITECTURE.md",
+              "type"  : "file",
+              "digest": "ff162ff48afb2304450afe040e0253ac5ce7dd7d5c5ba0729d6c33d2fc8dc183",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/DEVELOPMENT.md",
+              "type"  : "file",
+              "digest": "eda411260de64f4f1bdf7a3589813eb517db5764446c668b2f3fc48b6c4b0dcb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/PRODUCT.md",
+              "type"  : "file",
+              "digest": "3818bf51f76e7467859ae3cf14b75a7d2346a1d65f9fb6fd419492df89373f35",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/architecture/structure.json",
+              "type"  : "file",
+              "digest": "b8f119023c17a12e94fe9c4109911349fe987d56ecb54ca7cbed71158a849c02",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/skills/WORKFLOW.md",
+              "type"  : "file",
+              "digest": "26bf7d2fd57f2c60b27a9de67f6f73de220d53c4f2db49fa30c3ca990ca94f92",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/architecture.md",
+              "type"  : "file",
+              "digest": "80d70dc744f38ef505a77ac530e9d6143b2e229d569da5da170234be3d365c6f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "01b31bebd0d8d61f2c76b1b2e185d031a38c70f553adfcf47d0ef7cc5292271e",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/app-update.ts",
+              "type"  : "file",
+              "digest": "170d1c635c48162ace8b509771b2c71c9f4509500d27b78ce9b088dcb9434ac1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/architecture-contract.ts",
+              "type"  : "file",
+              "digest": "9c1d6de4110b1849629cdea566ad89952af334e49859c05a8303f3e8fc3209f3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-architecture.ts",
+              "type"  : "file",
+              "digest": "bf40ca9962c3049ef7491c1cb8e1fcf128019ff49770311a2a2e20e35c59fca6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-environment.ts",
+              "type"  : "file",
+              "digest": "05ad73550de9774ded1b7b9dacc047a53bee24376a532d0e8dc1e8601ffd90c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-skill-library.ts",
+              "type"  : "file",
+              "digest": "163d63a124a1956ac28e12fdc296011c47ca1ff5d52f012f3c8a183508b45875",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-workflow.ts",
+              "type"  : "file",
+              "digest": "4b8116e52b337e2467dfd013785768c0156c65719f2caa5a16ee20cb7b90338f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/dashboard-github.ts",
+              "type"  : "file",
+              "digest": "62bd6e03df18a08a23bf79d824ba81fb7a7a4b36a55a856f8ce5055208b1d921",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/evidence-retention.ts",
+              "type"  : "file",
+              "digest": "ba0bd8adc86eccb8f26a6eb7fcc0effd2ccee9f2451683bb20680b4f8d16397d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/feedback-worker.ts",
+              "type"  : "file",
+              "digest": "01c11fb44242701b7f6c484cd2b1120e9e7eec05609810df95c4ad272c6d7413",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/generate-architecture.ts",
+              "type"  : "file",
+              "digest": "9f12e1ed6eda4b364879e712c76cef44b61673054b67eba13717ea8da2911582",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/node-map-inspect.py",
+              "type"  : "file",
+              "digest": "aff1739d46995880375dc14780511a9fb0784053b405af989202d04a46c9db5f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/package.json",
+              "type"  : "file",
+              "digest": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/pr-verification.ts",
+              "type"  : "file",
+              "digest": "227d074a756a13c5296b9cf102718ecf8a4c6083dbdfb1c0d8341570b27d5c74",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/release.ts",
+              "type"  : "file",
+              "digest": "da55386bb66bd731f2edc01f49794a404a2d0ca4a24c67c0c52193cb3b41520d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/replay-workflow-timing.ts",
+              "type"  : "file",
+              "digest": "f43a3b09b931910f79ad269345a346e5b60def7afe0b450a930c3e34469707ad",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/setup-ci.ts",
+              "type"  : "file",
+              "digest": "e41fc003b5513c85a8d05ed9b88b25f6fe7e01ae5c9edca15089f5906c2559c1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/source-policy.ts",
+              "type"  : "file",
+              "digest": "8ec883e57832df666b8bf406140b9fbdede7c34347f40cbf62331c784409fcef",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/test.ts",
+              "type"  : "file",
+              "digest": "e23a3d91ae81143178404f0361cd0c45d3fc58639e91198dad874f0203849cdc",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/verification",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/verification/chat007-contract.ts",
+              "type"  : "file",
+              "digest": "22b3d498d54ad8b4f661ea0e97e310ac5f601362574016dc74d6af84812d578e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-inputs.ts",
+              "type"  : "file",
+              "digest": "d7c4c4c15926b4321eb7243c39f77745a5a274ea96beebf16f925b0eae3a3de9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-loader.ts",
+              "type"  : "file",
+              "digest": "99626de5eaea8888013d99468ffacebb52195e0b51f7cdac23748de4410a63fb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-monitor.ts",
+              "type"  : "file",
+              "digest": "68d1787e6c3ec0000a6be0f799eff9a8569f3752eb21680fb0a5083a89da7829",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/project-catalog-fixture.ts",
+              "type"  : "file",
+              "digest": "9d962240abe312ee7eb9333c07664dadee9575b5933dc0abe97875ddc5a712f5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-architecture.ts",
+              "type"  : "file",
+              "digest": "99d206b2e073b6f9fc05fe223b54e73d810195a945e11284d0241d838c07c964",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "5a6c8ec8974d51c7dc6507c5599c7ca82a63866d8f9299fe0e5f00f0d0ff11d4",
+              "mode"  : 493
+            },
+            {
+              "path"  : "scripts/verify-dashboard-race.ts",
+              "type"  : "file",
+              "digest": "1188c7887031df3de662f405967601daca1a49b8181f62296bc713e8e216ab36",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-ecosystem.ts",
+              "type"  : "file",
+              "digest": "fe072a6d962e9050f7f3d16b86d13c1d698b2cfcc007bcdc8bf3fced3dbc7740",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-eight-items.ts",
+              "type"  : "file",
+              "digest": "781d0f3fe048519a1251c1812e45c0d22d9ae8e453c42300f4c1d40a1184d2f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-home.ts",
+              "type"  : "file",
+              "digest": "3da5575b7f543cc035e87ae056a963b110208cf1947ed061868b742acc476fee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-native-activity.ts",
+              "type"  : "file",
+              "digest": "8a9b4e07ba7fc2141af029e2fee756bfc51f147c5edea5e882e73bec29cfb378",
+              "mode"  : 493
+            },
+            {
+              "path"  : "scripts/verify-reports.ts",
+              "type"  : "file",
+              "digest": "b98e71934de79d08bbc438bd613f592216ed3d4bb3ca825f6ac14b8090bbead8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-sessions.ts",
+              "type"  : "file",
+              "digest": "b0c4979f17f14b4acc96f70bab124b0eff0826d4e6c896634452f65599ffd070",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/windows-package.ts",
+              "type"  : "file",
+              "digest": "191fd8a02b4b9405d8be97ae30b6ec34dc4393d706321b1a39cbf355ff886b50",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/windows-setup.ts",
+              "type"  : "file",
+              "digest": "87dadbc6ad94ba440809ca0b5f4a844007d1e0a5cd019a17d23bc9bbe8d43f09",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/woo-harness",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/woo-harness/cli.ts",
+              "type"  : "file",
+              "digest": "ea8e8024d148fe0c0c0390cadf1a71533d9fc0c9408288d90d5785e45bdf13e9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/environment.ts",
+              "type"  : "file",
+              "digest": "886708d5880c49b5eaa71508633fca1d34b6ab4fb4d08e5781e9740df273d5af",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/evaluation.ts",
+              "type"  : "file",
+              "digest": "a7a878e0c60b8facf0d201a68937f9448d9997790c6dcd5e8b74d6800aa282f0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/native-process.ts",
+              "type"  : "file",
+              "digest": "1e85a6097c1f9c02e871a330a93fc99bd8dacbde02fb266740f3a093b777c0fa",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/request-scope.ts",
+              "type"  : "file",
+              "digest": "568ef53e6ed65e4d7c1538def4e1e101c4811fe6af96f3319189f0a37ed0d025",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-process.ts",
+              "type"  : "file",
+              "digest": "3b3dcd76f900bb1294d6a0cfcbc4019f96d511d4b661777717a2692937dbece2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-provider.ts",
+              "type"  : "file",
+              "digest": "743dae3e111dd33db4c4338190e2772750fed30f54aad0ec6c7898058f7d7df4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review.ts",
+              "type"  : "file",
+              "digest": "92bdc1992db5a8b0e3ddfd9c5a80cd5ea745b2a8ec92dab90a9ab1e33d153fc6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/snapshot.ts",
+              "type"  : "file",
+              "digest": "ee1da318e72b9c5561721e2a13d0e89f520afdd85ef4ac30e77fa1d5f880cf06",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/state.ts",
+              "type"  : "file",
+              "digest": "6e71c7c022b36445a354b64feba59fabca9be60ae87a418162c5422f012b31fe",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/verification.ts",
+              "type"  : "file",
+              "digest": "7ef862dab1098b30c70422481b991e8dea7bd8cc46bcc9995d05c02883e185bf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/watchdog-process.ts",
+              "type"  : "file",
+              "digest": "86c6b7fd232be0ad23fc73e858e12854ba4aa723a131c08511ba5cee5baf866a",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow.ts",
+              "type"  : "file",
+              "digest": "f5d27811b6574cc6d9a163082f063f54da7f7988d6a247826246a6ceace6e986",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow/adapters",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow/adapters/codex.ts",
+              "type"  : "file",
+              "digest": "e1045bde0226e167538d55d8b9f633831177987eaa3b65f1c201e6cc04ce5270",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/gjc.ts",
+              "type"  : "file",
+              "digest": "8dca7e1725b3064f17c1fa5c069d1a87b83be4a1c10baef043b8dda6d1fe2ec1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/windows-command.ts",
+              "type"  : "file",
+              "digest": "8152657f0c472ee3dc3c5b86025a33bfd54aa79b657b67da7c391d702920b501",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/artifacts.ts",
+              "type"  : "file",
+              "digest": "5fb6214c98a5af41443763b26762c1cccfecc45371546e45d6919266750ce3f9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/completion-report.ts",
+              "type"  : "file",
+              "digest": "d33499755b7625858abe453b4ac9ac0e368e8dcb2195c6ef946190655d4d0b94",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/consistency.ts",
+              "type"  : "file",
+              "digest": "a504b0e6576bca3836857a9467d2e63af5ab95389bde89eef5c5921fe5725e7b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/decomposition.ts",
+              "type"  : "file",
+              "digest": "1cba8397362a0f833c67ada7c43bf8d508305061c0c4c7be8ef239208df356ea",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/documentation.ts",
+              "type"  : "file",
+              "digest": "a3fa7b2abc1a290a546f8e6ec36556ab1cb581d262f17ab661b6089a51c0b161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/environment.ts",
+              "type"  : "file",
+              "digest": "eb7cd9edcc4ecf8352b38b81e4a167d0a4bbc40c48514b292851546168397d64",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/evidence.ts",
+              "type"  : "file",
+              "digest": "32b1fe1c45c7c3fb5bf92105817b8de55e6219f774cb6066af8841dc3b4b03e2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/feedback-runner.ts",
+              "type"  : "file",
+              "digest": "35c65b39cdb5b1a440f390f3076bd05c5cfbe9d84e368ccad60a809f5a882a27",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/feedback-verifier.ts",
+              "type"  : "file",
+              "digest": "2f8642ca29871fd0cb3b027e64ae3a252275474de12606b9f55cf29c8918d3c5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/github-completion.ts",
+              "type"  : "file",
+              "digest": "44bea21deb0f5feef0588e88dffa9354188b73c5d91fed3e522c98b4935b851a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-loop.ts",
+              "type"  : "file",
+              "digest": "9f54ea16be2d0bd824f4d61515f48696e1d5bc3fc48f43e90e37dd5e474711d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-workspace.ts",
+              "type"  : "file",
+              "digest": "ac6d5c93d8f5bc04072c96177c1f2e7d69f0c110ab62eac2f0857dea4103573c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/lock.ts",
+              "type"  : "file",
+              "digest": "47a789ac8644c4eb5bda99563443f4f861040d3e71f84a5782b3ee3efa26825a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/model-allocation.ts",
+              "type"  : "file",
+              "digest": "efb5879017eb309f8d2914dfc61e53c4947deac7ed9848153fef702e6d028513",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/preflight.ts",
+              "type"  : "file",
+              "digest": "b9a5f2621a79e94cd80ae8f38e8ee4d7561157e7ee069d93ef875a650cc80cd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/record.ts",
+              "type"  : "file",
+              "digest": "8de1bd2d18adae158761cdd940cee6acefc9d73a7ee1034e63a2746592521268",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-lifecycle.ts",
+              "type"  : "file",
+              "digest": "cfd1142ff88882ee5060c2af6b339f41288600eff8c65d1fdb0c738ec3ba71f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-names.ts",
+              "type"  : "file",
+              "digest": "403222658bacc632cf07ba33d27615a187f93f9c819569af6d3de2170abd31c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-view.ts",
+              "type"  : "file",
+              "digest": "b22ab4f9e85466eb26169a712e693cf11478b9e6d5c6a469c53b8a3896a81b9d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/reports.ts",
+              "type"  : "file",
+              "digest": "8cf429db86ac5eac6137e16fc62219f52439a03a4260751487c515c4ea358679",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review-app-server.ts",
+              "type"  : "file",
+              "digest": "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review.ts",
+              "type"  : "file",
+              "digest": "93e63b9ec29f6d6bad612d9c5958082b7cbc4f92be5545ed1ad6ac7eaaa509bc",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/route.ts",
+              "type"  : "file",
+              "digest": "5eda57d153de4f8a88b54267986184b77776511d9cff2c95ecf8e236a0b42308",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/run.ts",
+              "type"  : "file",
+              "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/schema.ts",
+              "type"  : "file",
+              "digest": "0b5b8fc233680b013e22bccca85738cc9bfe003321cfa9d69b5ffe1db978d0d9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart-guards.ts",
+              "type"  : "file",
+              "digest": "25c1f850ec7de2951ecc7bd238931eb696c21b960faaa6ef85f49acfe7aa774f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart.ts",
+              "type"  : "file",
+              "digest": "b8efdf6f36517d24af9dfd79abb12343242c75de6a69c3d22d90079ab2518dae",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/timing.ts",
+              "type"  : "file",
+              "digest": "e08ccca90c1d335d20d48162c8477b6c44a218d863147ebb30dab0a5b6c340d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/types.ts",
+              "type"  : "file",
+              "digest": "029a75a0d502a25140b498143ae48efeb36752a5115c79c43b2c9ebc634e017b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work-json.ts",
+              "type"  : "file",
+              "digest": "3b1dfed7454c448bd53f4ba891312b3ac0987501da245b8c4163919112a326a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work.ts",
+              "type"  : "file",
+              "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3",
+              "mode"  : 420
+            },
+            {
+              "path": "src",
+              "type": "directory"
+            },
+            {
+              "path"  : "src/activity-ledger.ts",
+              "type"  : "file",
+              "digest": "c524f1b9710dbb00a4a53717f539d18176f981a939d8a8fd8aa654d6e3b2e9e8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/activity-sidebar.ts",
+              "type"  : "file",
+              "digest": "98101e7e34bc94284d32e27a6fe542ba4e653c6300d107543e71c029632aa81d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview-view.tsx",
+              "type"  : "file",
+              "digest": "8301e0536ee82409e98d625670221467d86b892180657ffc1244734dbdd81095",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview.css",
+              "type"  : "file",
+              "digest": "6b16267436b65bd52f6927141824e8f99f744ed1be256c3594f79e4051593161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview.ts",
+              "type"  : "file",
+              "digest": "bf5327a997197d8cfc0913f88312ebeab795e03a9e1c7aaf095f65d05ed09948",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture-tree.ts",
+              "type"  : "file",
+              "digest": "6f2e4a5f0beb82ad1ec3af88995714516c22ef69a713adf546aa8e8aa1379a8c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "6cc7b1464486f931170951820575d009cd3208cbf6a3c170836a974926bf2ba3",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/architecture.ts",
+              "type"  : "file",
+              "digest": "5e51d3d4ed13ce4a08026272707ce37896389f840b495ff6c7a8457d2d8459fd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/build-info.ts",
+              "type"  : "file",
+              "digest": "fcee1f41180acb0990e73e73fd6b3078500d807f3ad207891c8a8c0985f200eb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "358f65d03429c555dc6df69b0d8845bf2c6465d6f7102fc1f30ee77fe283caa6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-row-state.tsx",
+              "type"  : "file",
+              "digest": "a2eddc0607784a3a094bbb6e6dda85ca29c863d8ec1eee99c23ff1a94f252cb3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-state.ts",
+              "type"  : "file",
+              "digest": "3558572b012b9fcd70596d32cb30fbd94a68e8e01c709f1dbf9750dd93d6a2d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-status.ts",
+              "type"  : "file",
+              "digest": "a70030f6f9da2e9c644c20bdee181d2e11585de40251258196f69002268170a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c2fa2711e2dfc189025ebd64fb545844ce34032c51f5be3cd767ce8b1eefe74c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "326c510d96cd0e5d6655f66bcc194df3881e0dcd7637972bfce3f59c47ac7720",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-preview.ts",
+              "type"  : "file",
+              "digest": "532539f6857fb0315926cdcc1f117382462fc386faf743ef06a51818164bf522",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/conversations.ts",
+              "type"  : "file",
+              "digest": "eb1fd18c685ba5f4bd765d24b4a645279b7b124c9cffc01c2ec0ec419129eada",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-evidence.ts",
+              "type"  : "file",
+              "digest": "68ab02d858e4cc3195ace281e6d87c1e48dcc24e798c2f44b1befad9ed8a4079",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-github.mts",
+              "type"  : "file",
+              "digest": "a5982783d0aa195c47004dff5ee5248c53cb7ce499fdf9e43760136a071da12a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-view.tsx",
+              "type"  : "file",
+              "digest": "827b99cca547f9531d97a3b226cbc296fd762b3e92d8e1eb927e5d08721b8c9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.css",
+              "type"  : "file",
+              "digest": "0d81476a3da7a56b1084acb1a77a617f4a1678a850601ad864da6ea825ca1821",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.ts",
+              "type"  : "file",
+              "digest": "cd71acb4bf49b8da2f6990977ac0f6745c2bc3c1167bbeb5a9880448716fed80",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/development.ts",
+              "type"  : "file",
+              "digest": "e12fc669cc65de606521b67f95919e2141f1e3ecd0272c1b2ec0079bc4af117a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem-view.tsx",
+              "type"  : "file",
+              "digest": "46ed9bfe3aa93bc9038ce358d3c0da2a10de93bb52a2d891a3328e6a63d7468c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem.css",
+              "type"  : "file",
+              "digest": "b49f0c434cc67fe28111e734864037285e41b77a0f9e49dea7f9d9656de87f4d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem.ts",
+              "type"  : "file",
+              "digest": "ddef90658cc3cfbcc840f0207acd02bf976f3b3b052a7637f761b257a1aabb44",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-contract.ts",
+              "type"  : "file",
+              "digest": "fcbd486170ab1d57ae9e122438e1e7b2dcfc15477f02ee9865cb61b929b771cd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-service.ts",
+              "type"  : "file",
+              "digest": "e06e7fd843db1b132d7016021e600acdbf44a04a1be67a49013a19d956841f63",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-view.tsx",
+              "type"  : "file",
+              "digest": "fbdce8d99e179cd544f58674188da96b879f7f4d13deabec4f52b66a59461ae6",
+              "mode"  : 420
+            },
+            {
+              "path": "src/fonts",
+              "type": "directory"
+            },
+            {
+              "path"  : "src/fonts/noto-serif-kr-OFL.txt",
+              "type"  : "file",
+              "digest": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/noto-serif-kr.woff2",
+              "type"  : "file",
+              "digest": "e873199ed8f2a76e32c7239e877c6d0e89ed06d0df73bc4d718e3ddd05c2fa00",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/pretendard-OFL.txt",
+              "type"  : "file",
+              "digest": "85fce85e25260b03777bf10373d3bd9363b9da96d9e0ca86a280dd37ed7667a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/pretendard.woff2",
+              "type"  : "file",
+              "digest": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5bc53373b9007ed5e8a1d681d3f5efcf7f11fbffe7e2dce9df615cf8947d2f54",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/input.ts",
+              "type"  : "file",
+              "digest": "6a76196b674d5ac588c6d12c294fae16499b4b100ffef75818c34186580ec122",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/main.ts",
+              "type"  : "file",
+              "digest": "42a4aeb1277d972ac23c9a7c439f1066d735b3fcc2f1dbc1ae5d26cfed575a08",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3c85670f65708cc90dc33794f2681119250ba15cd2476f6334eea1e9af2f58f1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity.css",
+              "type"  : "file",
+              "digest": "fd2da0713475f6334ad70e3e7b4091fec5ec0a5391f5016da58d5d976a35b13c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity.ts",
+              "type"  : "file",
+              "digest": "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-chat.ts",
+              "type"  : "file",
+              "digest": "34cdb470cce97510d2d7759550dd41e8e132e38d79821b1033a6817843de1618",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-command.ts",
+              "type"  : "file",
+              "digest": "1d02d508f6413158254a5a31d176a2494503ed23775b45ba15c12285cdb89429",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-lifecycle.ts",
+              "type"  : "file",
+              "digest": "ef94403d224327c06548455a4d4046698406cc706ecfd535daaeeea562a7d351",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-report-input.ts",
+              "type"  : "file",
+              "digest": "093553694084bdc94723d2b8eee7a8c913e4e75317bcf1444ad570d5c4b0967e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-reports.ts",
+              "type"  : "file",
+              "digest": "6d1a59e1ad35c52ad5a25edf6af6c0fa811d4a36f8d5fe1d74ea5e8d8bcb06b6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-session.ts",
+              "type"  : "file",
+              "digest": "423f6d3be10bb1828c186693278b9a9b19ad1e750974567ed0d00aee42caf52c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-side-question.ts",
+              "type"  : "file",
+              "digest": "b52157a2be6fc621442e4103a47063c61b8839f90e4a976ed880f788da4b659d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-timing.ts",
+              "type"  : "file",
+              "digest": "3ac1bd7f73075cf056065d5fc55a151bc4cbd901db92ca0ca95d35d8e0276989",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-canvas.tsx",
+              "type"  : "file",
+              "digest": "d03285560d525ebf7933a6a2f8c474272dc6eb6b94a7034f4b408d63ce331864",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-cli.ts",
+              "type"  : "file",
+              "digest": "8e3ee4ff66af033d28835cc2de46ca268d8667d58b9ffa2de7c363047dfc4313",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-detail.tsx",
+              "type"  : "file",
+              "digest": "9a677db54abe2285369fff75977a85353e89029cbcc65b6a4fb1dc79924f1b2f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-log-examples.ts",
+              "type"  : "file",
+              "digest": "74defa44d62a62e4bec01be89a7a4381eb1cc9a757eddfb153a5ac894406c4ca",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-resources.ts",
+              "type"  : "file",
+              "digest": "0ac2bf81102875c8d5cadb25b271220b2a0feeca854c82bed16417bd4625912a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "f9f6a7c79c3cac4f10a554cf175521db19e769bd5d3007418022703f33a9cc9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-view.tsx",
+              "type"  : "file",
+              "digest": "caefdd4f067f70a830e5d984262fb01d2b94f669e24ef570d7e99e386ac7b098",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map.css",
+              "type"  : "file",
+              "digest": "07cbed9520534dc59756d5deee2bdfd8b167e43a3264d8846aca6b012dece148",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map.ts",
+              "type"  : "file",
+              "digest": "c9bb30781b00c1848f6390345da52282f02d1d12beef0f087cc5bb3eb9fd7bcc",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-fta.ts",
+              "type"  : "file",
+              "digest": "2e3faf9bbbedb73b6cb66e7537a09806ba244b7328f92891cb515157afda31b6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-items.ts",
+              "type"  : "file",
+              "digest": "154640850cff234465a9d5cbd22a3fba2e567dc5ebbb0b6548cf0cb3cd228b4c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-sync.ts",
+              "type"  : "file",
+              "digest": "e52be8d80c37310187857dc2a56695be5aab1d0b9b51906cd4f78c5f035e1fd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-view.tsx",
+              "type"  : "file",
+              "digest": "9d9c49f5a9d02e490b1ec7ffb46e44c063fd142ccd2a4155c8552210f60f419d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations.ts",
+              "type"  : "file",
+              "digest": "dc4446dfba7af7ba974458d543a4d4f3a5f3914760081ac61c51e25902c5f239",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/preload.ts",
+              "type"  : "file",
+              "digest": "cddba1579a388c2e41a160a0a35004f52d36405011ea865b4a883cd435d63c33",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/project-catalog.ts",
+              "type"  : "file",
+              "digest": "d6e15ca1fb63fd8c7604a689722a98fecd405ff18367a4ab9359032c637e0dc3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/projection.ts",
+              "type"  : "file",
+              "digest": "9216b0285c83ba6be775d8948e15e5a2951c7e30ae0a3e2ba145d527b955f7a7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/projects.ts",
+              "type"  : "file",
+              "digest": "06f4d04c1c3aed957f343d2c5edc0b68480345daaa28d80e39b35c9caf8c0e97",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "39844809ff91074bd3fd3056cfaa1965afd895d8e7673298ce47adb44a341cc0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/report-judge.ts",
+              "type"  : "file",
+              "digest": "9e75dbbfb5c4849531503cfc2cfc53976826af4ce241422e29f15f4fd7a67f00",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/reports-service.ts",
+              "type"  : "file",
+              "digest": "e412a43714441241a51013f239731332af51de831a7b0b0b29083f963af8e601",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/reports-view.tsx",
+              "type"  : "file",
+              "digest": "aa1ee7040131e6c2bfefe93878f546fc93494aab0e99404998a4cbffaca7c873",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-node-map-theme.css",
+              "type"  : "file",
+              "digest": "80c73f031dae0f50c79e35527e5c19c8702ff27e9925dec33dd5cdca12148d04",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-standard-view.tsx",
+              "type"  : "file",
+              "digest": "8ae843158645716c340f67c8c0eb26324c4d0fcbe140a032a08a278148532254",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-standard.ts",
+              "type"  : "file",
+              "digest": "ec8aa0b1a1bbecf9bf22873c7929a20bec79c565c249be7bb49a21f9307d388c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpc.ts",
+              "type"  : "file",
+              "digest": "f1cb6f246ada0187fd60e7e8458a07c96fba3fd4a7839146a72c5da727df7d98",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-api.tsx",
+              "type"  : "file",
+              "digest": "7485db0e0c4ec14c85009931995c08c70825dcf11eb6dcb54ee94373bd6ea172",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-registry.ts",
+              "type"  : "file",
+              "digest": "a880ee36f4046de97aa0a7890f180f3097350926082509a4f04f82b54ec1f713",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.css",
+              "type"  : "file",
+              "digest": "dc4bcc44893a0436c3bec43b44717ab16150d49f21102eb1f769bf9732790dba",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.tsx",
+              "type"  : "file",
+              "digest": "36459948972f61d89f047c4dc0f9f523c70a0d97dbb62841ed0216a21dac2cc7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/shared.ts",
+              "type"  : "file",
+              "digest": "88d2c53f467de8d62de5bc5d9226692d32e9278fe51465d6b22e61f91a650dee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/test-observation.mts",
+              "type"  : "file",
+              "digest": "a6a1a5931922daeb10bb7b181968eb06c80263ee2ef5645553dc1c29ed538a1e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/update-bundle.mts",
+              "type"  : "file",
+              "digest": "a19a30d6c174586787c86d2cb81e32560bd6732f934bb8363e8fb08cfd6322da",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel-binding.ts",
+              "type"  : "file",
+              "digest": "53857f46b6d3ec3330ad934fdee2e38bf163848f5e1bb9db76bc450aac7863e6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel-view.tsx",
+              "type"  : "file",
+              "digest": "cd212db53b48b1c9198cfee13bf8611df0a853f1a44f8361ede4cfa99e3b64ea",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel.ts",
+              "type"  : "file",
+              "digest": "66ad0c0434e19e01d59fa016477d27a87edcf0b575bf6d833129e57dfb46cc9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/workflow-statechart-view.tsx",
+              "type"  : "file",
+              "digest": "8378a31fc290a0377ff2ae61f8a847254f9c01b42fe01777ef035df4c79a946f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/workflow-statechart.ts",
+              "type"  : "file",
+              "digest": "e02435fa85687bd11d1a85268e540953a84e800b6eec414acfe8e6fe2f9ab3bd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-activity.ts",
+              "type"  : "file",
+              "digest": "bb47ac5a889301d5732101c025010b9b75ba636cec1b577aff64026fa4194508",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path": "test/fixtures",
+              "type": "directory"
+            },
+            {
+              "path"  : "test/fixtures/activity-app-server.ts",
+              "type"  : "file",
+              "digest": "9a363a2e5a92f3a4f3e096303ee741bb0ebb611f60872464072456d311791c05",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/chat-ui-app-server.ts",
+              "type"  : "file",
+              "digest": "3a3ba6daca2f2b51988522e4ee304566a283cca5876ef4ff15215f3040974bf3",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/conversations-app-server.ts",
+              "type"  : "file",
+              "digest": "eeb1b5b791e8131ab26933befebc72f30511c59dbda16e7eaf9f86f32a456f3d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/conversations-node-probe.ts",
+              "type"  : "file",
+              "digest": "1082f125bf5d478258c781889572f3eb1ea78b1f853de3a4e147025a5ff56eb8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/conversations-restart-runner.ts",
+              "type"  : "file",
+              "digest": "4de42e79fda4bcf9f2d1312858725da938421da78a5404d7b3297155f7553eb2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/fake-app-server.ts",
+              "type"  : "file",
+              "digest": "ba4320ebf0fac8a0b2f48ed1749ba071c41d1800a3fa352bc8a1ddb2e39e2028",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/fake-workflow-host.ts",
+              "type"  : "file",
+              "digest": "577b1015eb64e7372e73bef353c7df14d23775e7ab0e394ee5cd83fc5cc50da4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/native-session-node.ts",
+              "type"  : "file",
+              "digest": "7fca1396953e3ee32aabccf7f022b05f6a1e4e0d7ecb533acfa427025ccf7d9c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/native-session-setup.ts",
+              "type"  : "file",
+              "digest": "61055b3106a3dcb503c47a40e363d381d4f867594b85ebfcfa06457f67603c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/sessions-app-server.ts",
+              "type"  : "file",
+              "digest": "187ee1ec7e775e523b39234aecad0e807426b31f3cf743d2da98b95bd7184a5b",
+              "mode"  : 493
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1",
+              "type": "directory"
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1/agents",
+              "type": "directory"
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1/agents/www",
+              "type": "directory"
+            },
+            {
+              "path"  : "test/fixtures/workflow-review-v1/agents/www/review-policy.json",
+              "type"  : "file",
+              "digest": "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/workflow-evidence.test.ts",
+              "type"  : "file",
+              "digest": "3bb449905ecec4a53e5da9244688c23ddaf8a0ce7cf803f753a7e945537e24c0",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "criteriaSnapshot": [
+          {
+            "id"         : "VERIFY-EVIDENCE",
+            "description": "하나의 작업에 기록된 여러 실제 검증 실행을 완료 문구에서 열어 실행별 결과·사례·원문을 확인한다. 재실행 이력과 현재 판정의 근거를 분리하고 대화 전환 및 복원 후 정확한 작업만 표시한다.",
+            "required"   : true,
+            "requirementRefs": [
+              "docs/specs/chat.md#chat-verification-evidence-01"
+            ]
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "24874e3dcfa80ad754a34de596e959d32069f4ec9e504ce53ee5490228711582",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-verification-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "VERIFY-EVIDENCE"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "격리 WWW 프로젝트 선택 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "저장 대화 로드 및 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "대화에 검증 작업 연결",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "공식 적용성 기준을 읽어 완료 문구 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 테스트가 완료 근거에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "같은 실행의 원본 로그 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "수정 가능한 검증 기록과 실행 원문은 다른 동작으로 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 전에 등록한 자료를 실행 원문으로 표시하지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "원장 변경 없이 검증 기록에서 발췌가 삭제되면 버튼 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "검증 기록 발췌 복원 뒤 버튼 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기록 갱신 뒤 열린 실행 원문 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "열린 원문이 변경되면 이전 내용을 내리고 조회 오류 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 후 교체된 원본 로그의 조회를 거부",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "분리 대화 로드 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "연결 없는 다른 대화에 완료 판정이 섞이지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "격리 WWW 프로젝트 선택 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "재시작 뒤 저장 대화 로드 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "재시작 후 연결한 작업과 완료 근거 복원",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 테스트가 완료 근거에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "이어갈 요청 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "활성 요청은 이전 검증 완료를 현재 판정으로 내보내지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "요청 종료 후 변경된 소스의 이전 완료 근거는 현재성 없음으로 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 2314,
+            "digest"         : "a85b0cf19ac9f6f37e6a6473e2d7971867a3f873e7b24223608034db3ddc359f",
+            "truncated"      : false,
+            "retainedBytes"  : 2314,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 169,
+            "digest"         : "6199c20ff4c12027191a0970fb32c642979866acc0c2941f9ab74646b0da1395",
+            "truncated"      : false,
+            "retainedBytes"  : 169,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-630a87dc-2f0e-4209-b722-fc0a6679f40a",
+        "startedAt"  : "2026-12-16T07:10:18.969Z",
+        "completedAt": "2026-12-16T07:10:45.010Z",
+        "source": {
+          "head": "8c5d3003f42f225ff4f08d604fe452a88ac4ca2f",
+          "digest": "30e5ebbee9bd20d700e380df9a0ab93ddf7e2c70e6d5e3a53179016b74b55cbf",
+          "inputs": [
+            "docs/ARCHITECTURE.md",
+            "docs/DEVELOPMENT.md",
+            "docs/PRODUCT.md",
+            "docs/architecture/structure.json",
+            "docs/skills/WORKFLOW.md",
+            "docs/specs/architecture.md",
+            "docs/specs/chat.md",
+            "scripts",
+            "src",
+            "test/fixtures",
+            "test/workflow-evidence.test.ts"
+          ],
+          "files": [
+            {
+              "path"  : "docs/ARCHITECTURE.md",
+              "type"  : "file",
+              "digest": "ff162ff48afb2304450afe040e0253ac5ce7dd7d5c5ba0729d6c33d2fc8dc183",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/DEVELOPMENT.md",
+              "type"  : "file",
+              "digest": "eda411260de64f4f1bdf7a3589813eb517db5764446c668b2f3fc48b6c4b0dcb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/PRODUCT.md",
+              "type"  : "file",
+              "digest": "3818bf51f76e7467859ae3cf14b75a7d2346a1d65f9fb6fd419492df89373f35",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/architecture/structure.json",
+              "type"  : "file",
+              "digest": "b8f119023c17a12e94fe9c4109911349fe987d56ecb54ca7cbed71158a849c02",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/skills/WORKFLOW.md",
+              "type"  : "file",
+              "digest": "26bf7d2fd57f2c60b27a9de67f6f73de220d53c4f2db49fa30c3ca990ca94f92",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/architecture.md",
+              "type"  : "file",
+              "digest": "80d70dc744f38ef505a77ac530e9d6143b2e229d569da5da170234be3d365c6f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "01b31bebd0d8d61f2c76b1b2e185d031a38c70f553adfcf47d0ef7cc5292271e",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/app-update.ts",
+              "type"  : "file",
+              "digest": "170d1c635c48162ace8b509771b2c71c9f4509500d27b78ce9b088dcb9434ac1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/architecture-contract.ts",
+              "type"  : "file",
+              "digest": "9c1d6de4110b1849629cdea566ad89952af334e49859c05a8303f3e8fc3209f3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-architecture.ts",
+              "type"  : "file",
+              "digest": "bf40ca9962c3049ef7491c1cb8e1fcf128019ff49770311a2a2e20e35c59fca6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-environment.ts",
+              "type"  : "file",
+              "digest": "05ad73550de9774ded1b7b9dacc047a53bee24376a532d0e8dc1e8601ffd90c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-skill-library.ts",
+              "type"  : "file",
+              "digest": "163d63a124a1956ac28e12fdc296011c47ca1ff5d52f012f3c8a183508b45875",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/check-workflow.ts",
+              "type"  : "file",
+              "digest": "4b8116e52b337e2467dfd013785768c0156c65719f2caa5a16ee20cb7b90338f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/dashboard-github.ts",
+              "type"  : "file",
+              "digest": "62bd6e03df18a08a23bf79d824ba81fb7a7a4b36a55a856f8ce5055208b1d921",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/evidence-retention.ts",
+              "type"  : "file",
+              "digest": "ba0bd8adc86eccb8f26a6eb7fcc0effd2ccee9f2451683bb20680b4f8d16397d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/feedback-worker.ts",
+              "type"  : "file",
+              "digest": "01c11fb44242701b7f6c484cd2b1120e9e7eec05609810df95c4ad272c6d7413",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/generate-architecture.ts",
+              "type"  : "file",
+              "digest": "9f12e1ed6eda4b364879e712c76cef44b61673054b67eba13717ea8da2911582",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/node-map-inspect.py",
+              "type"  : "file",
+              "digest": "aff1739d46995880375dc14780511a9fb0784053b405af989202d04a46c9db5f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/package.json",
+              "type"  : "file",
+              "digest": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/pr-verification.ts",
+              "type"  : "file",
+              "digest": "227d074a756a13c5296b9cf102718ecf8a4c6083dbdfb1c0d8341570b27d5c74",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/release.ts",
+              "type"  : "file",
+              "digest": "da55386bb66bd731f2edc01f49794a404a2d0ca4a24c67c0c52193cb3b41520d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/replay-workflow-timing.ts",
+              "type"  : "file",
+              "digest": "f43a3b09b931910f79ad269345a346e5b60def7afe0b450a930c3e34469707ad",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/setup-ci.ts",
+              "type"  : "file",
+              "digest": "e41fc003b5513c85a8d05ed9b88b25f6fe7e01ae5c9edca15089f5906c2559c1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/source-policy.ts",
+              "type"  : "file",
+              "digest": "8ec883e57832df666b8bf406140b9fbdede7c34347f40cbf62331c784409fcef",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/test.ts",
+              "type"  : "file",
+              "digest": "e23a3d91ae81143178404f0361cd0c45d3fc58639e91198dad874f0203849cdc",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/verification",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/verification/chat007-contract.ts",
+              "type"  : "file",
+              "digest": "22b3d498d54ad8b4f661ea0e97e310ac5f601362574016dc74d6af84812d578e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-inputs.ts",
+              "type"  : "file",
+              "digest": "d7c4c4c15926b4321eb7243c39f77745a5a274ea96beebf16f925b0eae3a3de9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-loader.ts",
+              "type"  : "file",
+              "digest": "99626de5eaea8888013d99468ffacebb52195e0b51f7cdac23748de4410a63fb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/chat007-monitor.ts",
+              "type"  : "file",
+              "digest": "68d1787e6c3ec0000a6be0f799eff9a8569f3752eb21680fb0a5083a89da7829",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verification/project-catalog-fixture.ts",
+              "type"  : "file",
+              "digest": "9d962240abe312ee7eb9333c07664dadee9575b5933dc0abe97875ddc5a712f5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-architecture.ts",
+              "type"  : "file",
+              "digest": "99d206b2e073b6f9fc05fe223b54e73d810195a945e11284d0241d838c07c964",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "5a6c8ec8974d51c7dc6507c5599c7ca82a63866d8f9299fe0e5f00f0d0ff11d4",
+              "mode"  : 493
+            },
+            {
+              "path"  : "scripts/verify-dashboard-race.ts",
+              "type"  : "file",
+              "digest": "1188c7887031df3de662f405967601daca1a49b8181f62296bc713e8e216ab36",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-ecosystem.ts",
+              "type"  : "file",
+              "digest": "fe072a6d962e9050f7f3d16b86d13c1d698b2cfcc007bcdc8bf3fced3dbc7740",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-eight-items.ts",
+              "type"  : "file",
+              "digest": "781d0f3fe048519a1251c1812e45c0d22d9ae8e453c42300f4c1d40a1184d2f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-home.ts",
+              "type"  : "file",
+              "digest": "3da5575b7f543cc035e87ae056a963b110208cf1947ed061868b742acc476fee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-native-activity.ts",
+              "type"  : "file",
+              "digest": "8a9b4e07ba7fc2141af029e2fee756bfc51f147c5edea5e882e73bec29cfb378",
+              "mode"  : 493
+            },
+            {
+              "path"  : "scripts/verify-reports.ts",
+              "type"  : "file",
+              "digest": "b98e71934de79d08bbc438bd613f592216ed3d4bb3ca825f6ac14b8090bbead8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-sessions.ts",
+              "type"  : "file",
+              "digest": "b0c4979f17f14b4acc96f70bab124b0eff0826d4e6c896634452f65599ffd070",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/windows-package.ts",
+              "type"  : "file",
+              "digest": "191fd8a02b4b9405d8be97ae30b6ec34dc4393d706321b1a39cbf355ff886b50",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/windows-setup.ts",
+              "type"  : "file",
+              "digest": "87dadbc6ad94ba440809ca0b5f4a844007d1e0a5cd019a17d23bc9bbe8d43f09",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/woo-harness",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/woo-harness/cli.ts",
+              "type"  : "file",
+              "digest": "ea8e8024d148fe0c0c0390cadf1a71533d9fc0c9408288d90d5785e45bdf13e9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/environment.ts",
+              "type"  : "file",
+              "digest": "886708d5880c49b5eaa71508633fca1d34b6ab4fb4d08e5781e9740df273d5af",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/evaluation.ts",
+              "type"  : "file",
+              "digest": "a7a878e0c60b8facf0d201a68937f9448d9997790c6dcd5e8b74d6800aa282f0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/native-process.ts",
+              "type"  : "file",
+              "digest": "1e85a6097c1f9c02e871a330a93fc99bd8dacbde02fb266740f3a093b777c0fa",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/request-scope.ts",
+              "type"  : "file",
+              "digest": "568ef53e6ed65e4d7c1538def4e1e101c4811fe6af96f3319189f0a37ed0d025",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-process.ts",
+              "type"  : "file",
+              "digest": "3b3dcd76f900bb1294d6a0cfcbc4019f96d511d4b661777717a2692937dbece2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review-provider.ts",
+              "type"  : "file",
+              "digest": "743dae3e111dd33db4c4338190e2772750fed30f54aad0ec6c7898058f7d7df4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/review.ts",
+              "type"  : "file",
+              "digest": "92bdc1992db5a8b0e3ddfd9c5a80cd5ea745b2a8ec92dab90a9ab1e33d153fc6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/snapshot.ts",
+              "type"  : "file",
+              "digest": "ee1da318e72b9c5561721e2a13d0e89f520afdd85ef4ac30e77fa1d5f880cf06",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/state.ts",
+              "type"  : "file",
+              "digest": "6e71c7c022b36445a354b64feba59fabca9be60ae87a418162c5422f012b31fe",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/verification.ts",
+              "type"  : "file",
+              "digest": "7ef862dab1098b30c70422481b991e8dea7bd8cc46bcc9995d05c02883e185bf",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/woo-harness/watchdog-process.ts",
+              "type"  : "file",
+              "digest": "86c6b7fd232be0ad23fc73e858e12854ba4aa723a131c08511ba5cee5baf866a",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow.ts",
+              "type"  : "file",
+              "digest": "f5d27811b6574cc6d9a163082f063f54da7f7988d6a247826246a6ceace6e986",
+              "mode"  : 420
+            },
+            {
+              "path": "scripts/workflow/adapters",
+              "type": "directory"
+            },
+            {
+              "path"  : "scripts/workflow/adapters/codex.ts",
+              "type"  : "file",
+              "digest": "e1045bde0226e167538d55d8b9f633831177987eaa3b65f1c201e6cc04ce5270",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/gjc.ts",
+              "type"  : "file",
+              "digest": "8dca7e1725b3064f17c1fa5c069d1a87b83be4a1c10baef043b8dda6d1fe2ec1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/adapters/windows-command.ts",
+              "type"  : "file",
+              "digest": "8152657f0c472ee3dc3c5b86025a33bfd54aa79b657b67da7c391d702920b501",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/artifacts.ts",
+              "type"  : "file",
+              "digest": "5fb6214c98a5af41443763b26762c1cccfecc45371546e45d6919266750ce3f9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/completion-report.ts",
+              "type"  : "file",
+              "digest": "d33499755b7625858abe453b4ac9ac0e368e8dcb2195c6ef946190655d4d0b94",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/consistency.ts",
+              "type"  : "file",
+              "digest": "a504b0e6576bca3836857a9467d2e63af5ab95389bde89eef5c5921fe5725e7b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/decomposition.ts",
+              "type"  : "file",
+              "digest": "1cba8397362a0f833c67ada7c43bf8d508305061c0c4c7be8ef239208df356ea",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/documentation.ts",
+              "type"  : "file",
+              "digest": "a3fa7b2abc1a290a546f8e6ec36556ab1cb581d262f17ab661b6089a51c0b161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/environment.ts",
+              "type"  : "file",
+              "digest": "eb7cd9edcc4ecf8352b38b81e4a167d0a4bbc40c48514b292851546168397d64",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/evidence.ts",
+              "type"  : "file",
+              "digest": "00ec18e18c7e2d0fc1788b16a02d4bbeec1df415ace1002d4b79652e28be6c8d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/feedback-runner.ts",
+              "type"  : "file",
+              "digest": "35c65b39cdb5b1a440f390f3076bd05c5cfbe9d84e368ccad60a809f5a882a27",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/feedback-verifier.ts",
+              "type"  : "file",
+              "digest": "2f8642ca29871fd0cb3b027e64ae3a252275474de12606b9f55cf29c8918d3c5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/github-completion.ts",
+              "type"  : "file",
+              "digest": "44bea21deb0f5feef0588e88dffa9354188b73c5d91fed3e522c98b4935b851a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-loop.ts",
+              "type"  : "file",
+              "digest": "9f54ea16be2d0bd824f4d61515f48696e1d5bc3fc48f43e90e37dd5e474711d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/issue-workspace.ts",
+              "type"  : "file",
+              "digest": "ac6d5c93d8f5bc04072c96177c1f2e7d69f0c110ab62eac2f0857dea4103573c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/lock.ts",
+              "type"  : "file",
+              "digest": "47a789ac8644c4eb5bda99563443f4f861040d3e71f84a5782b3ee3efa26825a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/model-allocation.ts",
+              "type"  : "file",
+              "digest": "efb5879017eb309f8d2914dfc61e53c4947deac7ed9848153fef702e6d028513",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/preflight.ts",
+              "type"  : "file",
+              "digest": "b9a5f2621a79e94cd80ae8f38e8ee4d7561157e7ee069d93ef875a650cc80cd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/record.ts",
+              "type"  : "file",
+              "digest": "8de1bd2d18adae158761cdd940cee6acefc9d73a7ee1034e63a2746592521268",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-lifecycle.ts",
+              "type"  : "file",
+              "digest": "cfd1142ff88882ee5060c2af6b339f41288600eff8c65d1fdb0c738ec3ba71f8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-names.ts",
+              "type"  : "file",
+              "digest": "403222658bacc632cf07ba33d27615a187f93f9c819569af6d3de2170abd31c2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/report-view.ts",
+              "type"  : "file",
+              "digest": "b22ab4f9e85466eb26169a712e693cf11478b9e6d5c6a469c53b8a3896a81b9d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/reports.ts",
+              "type"  : "file",
+              "digest": "8cf429db86ac5eac6137e16fc62219f52439a03a4260751487c515c4ea358679",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review-app-server.ts",
+              "type"  : "file",
+              "digest": "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/review.ts",
+              "type"  : "file",
+              "digest": "93e63b9ec29f6d6bad612d9c5958082b7cbc4f92be5545ed1ad6ac7eaaa509bc",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/route.ts",
+              "type"  : "file",
+              "digest": "5eda57d153de4f8a88b54267986184b77776511d9cff2c95ecf8e236a0b42308",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/run.ts",
+              "type"  : "file",
+              "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/schema.ts",
+              "type"  : "file",
+              "digest": "0b5b8fc233680b013e22bccca85738cc9bfe003321cfa9d69b5ffe1db978d0d9",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart-guards.ts",
+              "type"  : "file",
+              "digest": "25c1f850ec7de2951ecc7bd238931eb696c21b960faaa6ef85f49acfe7aa774f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/statechart.ts",
+              "type"  : "file",
+              "digest": "b8efdf6f36517d24af9dfd79abb12343242c75de6a69c3d22d90079ab2518dae",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/timing.ts",
+              "type"  : "file",
+              "digest": "e08ccca90c1d335d20d48162c8477b6c44a218d863147ebb30dab0a5b6c340d1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/types.ts",
+              "type"  : "file",
+              "digest": "029a75a0d502a25140b498143ae48efeb36752a5115c79c43b2c9ebc634e017b",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work-json.ts",
+              "type"  : "file",
+              "digest": "3b1dfed7454c448bd53f4ba891312b3ac0987501da245b8c4163919112a326a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/workflow/work.ts",
+              "type"  : "file",
+              "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3",
+              "mode"  : 420
+            },
+            {
+              "path": "src",
+              "type": "directory"
+            },
+            {
+              "path"  : "src/activity-ledger.ts",
+              "type"  : "file",
+              "digest": "c524f1b9710dbb00a4a53717f539d18176f981a939d8a8fd8aa654d6e3b2e9e8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/activity-sidebar.ts",
+              "type"  : "file",
+              "digest": "98101e7e34bc94284d32e27a6fe542ba4e653c6300d107543e71c029632aa81d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview-view.tsx",
+              "type"  : "file",
+              "digest": "8301e0536ee82409e98d625670221467d86b892180657ffc1244734dbdd81095",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview.css",
+              "type"  : "file",
+              "digest": "6b16267436b65bd52f6927141824e8f99f744ed1be256c3594f79e4051593161",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/agent-overview.ts",
+              "type"  : "file",
+              "digest": "bf5327a997197d8cfc0913f88312ebeab795e03a9e1c7aaf095f65d05ed09948",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture-tree.ts",
+              "type"  : "file",
+              "digest": "6f2e4a5f0beb82ad1ec3af88995714516c22ef69a713adf546aa8e8aa1379a8c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/architecture.generated.json",
+              "type"  : "file",
+              "digest": "4f6b7817201b02e1ec1d8333c2c34d3a5329a4f88b6862024d39d323c4c2e581",
+              "mode"  : 384
+            },
+            {
+              "path"  : "src/architecture.ts",
+              "type"  : "file",
+              "digest": "5e51d3d4ed13ce4a08026272707ce37896389f840b495ff6c7a8457d2d8459fd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/build-info.ts",
+              "type"  : "file",
+              "digest": "fcee1f41180acb0990e73e73fd6b3078500d807f3ad207891c8a8c0985f200eb",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-composer.tsx",
+              "type"  : "file",
+              "digest": "358f65d03429c555dc6df69b0d8845bf2c6465d6f7102fc1f30ee77fe283caa6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-message.tsx",
+              "type"  : "file",
+              "digest": "f80c481c22f461d52348d2fc7b9be8ab3af40a00ce96ed4d047f7379fd093ee3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-row-state.tsx",
+              "type"  : "file",
+              "digest": "a2eddc0607784a3a094bbb6e6dda85ca29c863d8ec1eee99c23ff1a94f252cb3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-state.ts",
+              "type"  : "file",
+              "digest": "3558572b012b9fcd70596d32cb30fbd94a68e8e01c709f1dbf9750dd93d6a2d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat-status.ts",
+              "type"  : "file",
+              "digest": "a70030f6f9da2e9c644c20bdee181d2e11585de40251258196f69002268170a1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "c2fa2711e2dfc189025ebd64fb545844ce34032c51f5be3cd767ce8b1eefe74c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-card.tsx",
+              "type"  : "file",
+              "digest": "326c510d96cd0e5d6655f66bcc194df3881e0dcd7637972bfce3f59c47ac7720",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/command-preview.ts",
+              "type"  : "file",
+              "digest": "532539f6857fb0315926cdcc1f117382462fc386faf743ef06a51818164bf522",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/conversations.ts",
+              "type"  : "file",
+              "digest": "eb1fd18c685ba5f4bd765d24b4a645279b7b124c9cffc01c2ec0ec419129eada",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-evidence.ts",
+              "type"  : "file",
+              "digest": "68ab02d858e4cc3195ace281e6d87c1e48dcc24e798c2f44b1befad9ed8a4079",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-github.mts",
+              "type"  : "file",
+              "digest": "a5982783d0aa195c47004dff5ee5248c53cb7ce499fdf9e43760136a071da12a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard-view.tsx",
+              "type"  : "file",
+              "digest": "827b99cca547f9531d97a3b226cbc296fd762b3e92d8e1eb927e5d08721b8c9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.css",
+              "type"  : "file",
+              "digest": "0d81476a3da7a56b1084acb1a77a617f4a1678a850601ad864da6ea825ca1821",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/dashboard.ts",
+              "type"  : "file",
+              "digest": "cd71acb4bf49b8da2f6990977ac0f6745c2bc3c1167bbeb5a9880448716fed80",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/development.ts",
+              "type"  : "file",
+              "digest": "e12fc669cc65de606521b67f95919e2141f1e3ecd0272c1b2ec0079bc4af117a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem-view.tsx",
+              "type"  : "file",
+              "digest": "46ed9bfe3aa93bc9038ce358d3c0da2a10de93bb52a2d891a3328e6a63d7468c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem.css",
+              "type"  : "file",
+              "digest": "b49f0c434cc67fe28111e734864037285e41b77a0f9e49dea7f9d9656de87f4d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/ecosystem.ts",
+              "type"  : "file",
+              "digest": "ddef90658cc3cfbcc840f0207acd02bf976f3b3b052a7637f761b257a1aabb44",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-contract.ts",
+              "type"  : "file",
+              "digest": "fcbd486170ab1d57ae9e122438e1e7b2dcfc15477f02ee9865cb61b929b771cd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-service.ts",
+              "type"  : "file",
+              "digest": "e06e7fd843db1b132d7016021e600acdbf44a04a1be67a49013a19d956841f63",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/feedback-view.tsx",
+              "type"  : "file",
+              "digest": "fbdce8d99e179cd544f58674188da96b879f7f4d13deabec4f52b66a59461ae6",
+              "mode"  : 420
+            },
+            {
+              "path": "src/fonts",
+              "type": "directory"
+            },
+            {
+              "path"  : "src/fonts/noto-serif-kr-OFL.txt",
+              "type"  : "file",
+              "digest": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/noto-serif-kr.woff2",
+              "type"  : "file",
+              "digest": "e873199ed8f2a76e32c7239e877c6d0e89ed06d0df73bc4d718e3ddd05c2fa00",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/pretendard-OFL.txt",
+              "type"  : "file",
+              "digest": "85fce85e25260b03777bf10373d3bd9363b9da96d9e0ca86a280dd37ed7667a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/fonts/pretendard.woff2",
+              "type"  : "file",
+              "digest": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/index.html",
+              "type"  : "file",
+              "digest": "5bc53373b9007ed5e8a1d681d3f5efcf7f11fbffe7e2dce9df615cf8947d2f54",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/input.ts",
+              "type"  : "file",
+              "digest": "6a76196b674d5ac588c6d12c294fae16499b4b100ffef75818c34186580ec122",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/main.ts",
+              "type"  : "file",
+              "digest": "42a4aeb1277d972ac23c9a7c439f1066d735b3fcc2f1dbc1ae5d26cfed575a08",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3c85670f65708cc90dc33794f2681119250ba15cd2476f6334eea1e9af2f58f1",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity.css",
+              "type"  : "file",
+              "digest": "fd2da0713475f6334ad70e3e7b4091fec5ec0a5391f5016da58d5d976a35b13c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity.ts",
+              "type"  : "file",
+              "digest": "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-chat.ts",
+              "type"  : "file",
+              "digest": "34cdb470cce97510d2d7759550dd41e8e132e38d79821b1033a6817843de1618",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-command.ts",
+              "type"  : "file",
+              "digest": "1d02d508f6413158254a5a31d176a2494503ed23775b45ba15c12285cdb89429",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-lifecycle.ts",
+              "type"  : "file",
+              "digest": "ef94403d224327c06548455a4d4046698406cc706ecfd535daaeeea562a7d351",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-report-input.ts",
+              "type"  : "file",
+              "digest": "093553694084bdc94723d2b8eee7a8c913e4e75317bcf1444ad570d5c4b0967e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-reports.ts",
+              "type"  : "file",
+              "digest": "6d1a59e1ad35c52ad5a25edf6af6c0fa811d4a36f8d5fe1d74ea5e8d8bcb06b6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-session.ts",
+              "type"  : "file",
+              "digest": "423f6d3be10bb1828c186693278b9a9b19ad1e750974567ed0d00aee42caf52c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-side-question.ts",
+              "type"  : "file",
+              "digest": "b52157a2be6fc621442e4103a47063c61b8839f90e4a976ed880f788da4b659d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-timing.ts",
+              "type"  : "file",
+              "digest": "3ac1bd7f73075cf056065d5fc55a151bc4cbd901db92ca0ca95d35d8e0276989",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-canvas.tsx",
+              "type"  : "file",
+              "digest": "d03285560d525ebf7933a6a2f8c474272dc6eb6b94a7034f4b408d63ce331864",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-cli.ts",
+              "type"  : "file",
+              "digest": "8e3ee4ff66af033d28835cc2de46ca268d8667d58b9ffa2de7c363047dfc4313",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-detail.tsx",
+              "type"  : "file",
+              "digest": "9a677db54abe2285369fff75977a85353e89029cbcc65b6a4fb1dc79924f1b2f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-log-examples.ts",
+              "type"  : "file",
+              "digest": "74defa44d62a62e4bec01be89a7a4381eb1cc9a757eddfb153a5ac894406c4ca",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-resources.ts",
+              "type"  : "file",
+              "digest": "0ac2bf81102875c8d5cadb25b271220b2a0feeca854c82bed16417bd4625912a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-store.ts",
+              "type"  : "file",
+              "digest": "f9f6a7c79c3cac4f10a554cf175521db19e769bd5d3007418022703f33a9cc9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map-view.tsx",
+              "type"  : "file",
+              "digest": "caefdd4f067f70a830e5d984262fb01d2b94f669e24ef570d7e99e386ac7b098",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map.css",
+              "type"  : "file",
+              "digest": "07cbed9520534dc59756d5deee2bdfd8b167e43a3264d8846aca6b012dece148",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/node-map.ts",
+              "type"  : "file",
+              "digest": "c9bb30781b00c1848f6390345da52282f02d1d12beef0f087cc5bb3eb9fd7bcc",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-fta.ts",
+              "type"  : "file",
+              "digest": "2e3faf9bbbedb73b6cb66e7537a09806ba244b7328f92891cb515157afda31b6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-items.ts",
+              "type"  : "file",
+              "digest": "154640850cff234465a9d5cbd22a3fba2e567dc5ebbb0b6548cf0cb3cd228b4c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-sync.ts",
+              "type"  : "file",
+              "digest": "e52be8d80c37310187857dc2a56695be5aab1d0b9b51906cd4f78c5f035e1fd5",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations-view.tsx",
+              "type"  : "file",
+              "digest": "9d9c49f5a9d02e490b1ec7ffb46e44c063fd142ccd2a4155c8552210f60f419d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/operations.ts",
+              "type"  : "file",
+              "digest": "dc4446dfba7af7ba974458d543a4d4f3a5f3914760081ac61c51e25902c5f239",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/preload.ts",
+              "type"  : "file",
+              "digest": "cddba1579a388c2e41a160a0a35004f52d36405011ea865b4a883cd435d63c33",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/project-catalog.ts",
+              "type"  : "file",
+              "digest": "d6e15ca1fb63fd8c7604a689722a98fecd405ff18367a4ab9359032c637e0dc3",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/projection.ts",
+              "type"  : "file",
+              "digest": "9216b0285c83ba6be775d8948e15e5a2951c7e30ae0a3e2ba145d527b955f7a7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/projects.ts",
+              "type"  : "file",
+              "digest": "06f4d04c1c3aed957f343d2c5edc0b68480345daaa28d80e39b35c9caf8c0e97",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "39844809ff91074bd3fd3056cfaa1965afd895d8e7673298ce47adb44a341cc0",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/report-judge.ts",
+              "type"  : "file",
+              "digest": "9e75dbbfb5c4849531503cfc2cfc53976826af4ce241422e29f15f4fd7a67f00",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/reports-service.ts",
+              "type"  : "file",
+              "digest": "e412a43714441241a51013f239731332af51de831a7b0b0b29083f963af8e601",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/reports-view.tsx",
+              "type"  : "file",
+              "digest": "aa1ee7040131e6c2bfefe93878f546fc93494aab0e99404998a4cbffaca7c873",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-node-map-theme.css",
+              "type"  : "file",
+              "digest": "80c73f031dae0f50c79e35527e5c19c8702ff27e9925dec33dd5cdca12148d04",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-standard-view.tsx",
+              "type"  : "file",
+              "digest": "8ae843158645716c340f67c8c0eb26324c4d0fcbe140a032a08a278148532254",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpa-standard.ts",
+              "type"  : "file",
+              "digest": "ec8aa0b1a1bbecf9bf22873c7929a20bec79c565c249be7bb49a21f9307d388c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/rpc.ts",
+              "type"  : "file",
+              "digest": "f1cb6f246ada0187fd60e7e8458a07c96fba3fd4a7839146a72c5da727df7d98",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-api.tsx",
+              "type"  : "file",
+              "digest": "7485db0e0c4ec14c85009931995c08c70825dcf11eb6dcb54ee94373bd6ea172",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-registry.ts",
+              "type"  : "file",
+              "digest": "a880ee36f4046de97aa0a7890f180f3097350926082509a4f04f82b54ec1f713",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.css",
+              "type"  : "file",
+              "digest": "dc4bcc44893a0436c3bec43b44717ab16150d49f21102eb1f769bf9732790dba",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/session-tabs.tsx",
+              "type"  : "file",
+              "digest": "36459948972f61d89f047c4dc0f9f523c70a0d97dbb62841ed0216a21dac2cc7",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/shared.ts",
+              "type"  : "file",
+              "digest": "88d2c53f467de8d62de5bc5d9226692d32e9278fe51465d6b22e61f91a650dee",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/test-observation.mts",
+              "type"  : "file",
+              "digest": "a6a1a5931922daeb10bb7b181968eb06c80263ee2ef5645553dc1c29ed538a1e",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/update-bundle.mts",
+              "type"  : "file",
+              "digest": "a19a30d6c174586787c86d2cb81e32560bd6732f934bb8363e8fb08cfd6322da",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel-binding.ts",
+              "type"  : "file",
+              "digest": "53857f46b6d3ec3330ad934fdee2e38bf163848f5e1bb9db76bc450aac7863e6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel-view.tsx",
+              "type"  : "file",
+              "digest": "cd212db53b48b1c9198cfee13bf8611df0a853f1a44f8361ede4cfa99e3b64ea",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/work-panel.ts",
+              "type"  : "file",
+              "digest": "66ad0c0434e19e01d59fa016477d27a87edcf0b575bf6d833129e57dfb46cc9a",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/workflow-statechart-view.tsx",
+              "type"  : "file",
+              "digest": "8378a31fc290a0377ff2ae61f8a847254f9c01b42fe01777ef035df4c79a946f",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/workflow-statechart.ts",
+              "type"  : "file",
+              "digest": "e02435fa85687bd11d1a85268e540953a84e800b6eec414acfe8e6fe2f9ab3bd",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-activity.ts",
+              "type"  : "file",
+              "digest": "bb47ac5a889301d5732101c025010b9b75ba636cec1b577aff64026fa4194508",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-cli.ts",
+              "type"  : "file",
+              "digest": "b49507a0a3853978ad3bce1a5f41b6406b403fb37776797b4bd751a5bf073b18",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/www-map-store.ts",
+              "type"  : "file",
+              "digest": "46ee31a02193d908dfdb04e56fd90753becdb6e7aee55c9ff7a8f9c02401485c",
+              "mode"  : 420
+            },
+            {
+              "path": "test/fixtures",
+              "type": "directory"
+            },
+            {
+              "path"  : "test/fixtures/activity-app-server.ts",
+              "type"  : "file",
+              "digest": "9a363a2e5a92f3a4f3e096303ee741bb0ebb611f60872464072456d311791c05",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/chat-ui-app-server.ts",
+              "type"  : "file",
+              "digest": "3a3ba6daca2f2b51988522e4ee304566a283cca5876ef4ff15215f3040974bf3",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/conversations-app-server.ts",
+              "type"  : "file",
+              "digest": "eeb1b5b791e8131ab26933befebc72f30511c59dbda16e7eaf9f86f32a456f3d",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/conversations-node-probe.ts",
+              "type"  : "file",
+              "digest": "1082f125bf5d478258c781889572f3eb1ea78b1f853de3a4e147025a5ff56eb8",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/conversations-restart-runner.ts",
+              "type"  : "file",
+              "digest": "4de42e79fda4bcf9f2d1312858725da938421da78a5404d7b3297155f7553eb2",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/fake-app-server.ts",
+              "type"  : "file",
+              "digest": "ba4320ebf0fac8a0b2f48ed1749ba071c41d1800a3fa352bc8a1ddb2e39e2028",
+              "mode"  : 493
+            },
+            {
+              "path"  : "test/fixtures/fake-workflow-host.ts",
+              "type"  : "file",
+              "digest": "577b1015eb64e7372e73bef353c7df14d23775e7ab0e394ee5cd83fc5cc50da4",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/native-session-node.ts",
+              "type"  : "file",
+              "digest": "7fca1396953e3ee32aabccf7f022b05f6a1e4e0d7ecb533acfa427025ccf7d9c",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/native-session-setup.ts",
+              "type"  : "file",
+              "digest": "61055b3106a3dcb503c47a40e363d381d4f867594b85ebfcfa06457f67603c12",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/fixtures/sessions-app-server.ts",
+              "type"  : "file",
+              "digest": "187ee1ec7e775e523b39234aecad0e807426b31f3cf743d2da98b95bd7184a5b",
+              "mode"  : 493
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1",
+              "type": "directory"
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1/agents",
+              "type": "directory"
+            },
+            {
+              "path": "test/fixtures/workflow-review-v1/agents/www",
+              "type": "directory"
+            },
+            {
+              "path"  : "test/fixtures/workflow-review-v1/agents/www/review-policy.json",
+              "type"  : "file",
+              "digest": "fec20ffd6a5a286aab02c6a7de12c366ed62066a40814ff05571ad96a1f20787",
+              "mode"  : 420
+            },
+            {
+              "path"  : "test/workflow-evidence.test.ts",
+              "type"  : "file",
+              "digest": "0b99051b62f3a2ffb3570fd53fe8b6e1db8d34042575ec31b22342b0f0d595ef",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "criteriaSnapshot": [
+          {
+            "id"         : "VERIFY-EVIDENCE",
+            "description": "하나의 작업에 기록된 여러 실제 검증 실행을 완료 문구에서 열어 실행별 결과·사례·원문을 확인한다. 재실행 이력과 현재 판정의 근거를 분리하고 대화 전환 및 복원 후 정확한 작업만 표시한다.",
+            "required"   : true,
+            "requirementRefs": [
+              "docs/specs/chat.md#chat-verification-evidence-01"
+            ]
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "24874e3dcfa80ad754a34de596e959d32069f4ec9e504ce53ee5490228711582",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--work-verification-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "VERIFY-EVIDENCE"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "격리 WWW 프로젝트 선택 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "저장 대화 로드 및 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "대화에 검증 작업 연결",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "공식 적용성 기준을 읽어 완료 문구 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 테스트가 완료 근거에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "같은 실행의 원본 로그 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "수정 가능한 검증 기록과 실행 원문은 다른 동작으로 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 전에 등록한 자료를 실행 원문으로 표시하지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "원장 변경 없이 검증 기록에서 발췌가 삭제되면 버튼 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "검증 기록 발췌 복원 뒤 버튼 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기록 갱신 뒤 열린 실행 원문 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "열린 원문이 변경되면 이전 내용을 내리고 조회 오류 표시",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 후 교체된 원본 로그의 조회를 거부",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "분리 대화 로드 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "연결 없는 다른 대화에 완료 판정이 섞이지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "격리 WWW 프로젝트 선택 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "재시작 뒤 저장 대화 로드 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "재시작 후 연결한 작업과 완료 근거 복원",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 테스트가 완료 근거에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "정상 종료한 명령의 검증 근거 불충족을 실행 실패와 구별",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "이어갈 요청 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "활성 요청은 이전 검증 완료를 현재 판정으로 내보내지 않음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "요청 종료 후 변경된 소스의 이전 완료 근거는 현재성 없음으로 갱신",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 2314,
+            "digest"         : "2d72ad52fb7f7addedcefa243cb14e962783a430b0e2a5fda5cd6b91657875f9",
+            "truncated"      : false,
+            "retainedBytes"  : 2314,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 169,
+            "digest"         : "b0181ec8ee982a82a0747a1aa2d8393f09321a7a590da2053ad00f8fc52c1f2e",
+            "truncated"      : false,
+            "retainedBytes"  : 169,
+            "contentRetained": false
+          }
+        }
       }
     ],
     "reviews": [
@@ -10285,6 +14689,139 @@
         "receiptPath"    : ".www/evidence/reviews/review-19ee496e-1722-4fc0-a732-74c701a810ea/terra.json",
         "startedAt"      : "2026-12-16T06:46:35.670Z",
         "completedAt"    : "2026-12-16T06:47:10.236Z",
+        "workId"         : "work-c2f380b3-499b-4986-af2b-a01213305ceb",
+        "workRequestId"  : "github-188-verification-evidence",
+        "workRequestHash": "8c43e05dfcc4f9ef34abd55fb55a88e2df1374abc9a5a7e8c5f2ca42c9fc4b02"
+      },
+      {
+        "id"                  : "review-a1cc3517-f883-4132-9630-8ebf93aad28e",
+        "inputPathsHash"      : "c0d45978fccf478f723b81b91569d9ee91f932ab39ace6fd0917a7cc87f16085",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "ce681b72c64ed6d823eed9ff9f5e4d4c61d75c23a2c15e9ab1946a1993fb8db5",
+        "criteriaDigest"      : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app_server_receipt_invalid",
+          "receiptHash": "034ad43159a65751a80a71d114fd2d7af63384c3254392bae865aab17c7d9a01"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-a1cc3517-f883-4132-9630-8ebf93aad28e/terra.json",
+        "startedAt"      : "2026-12-16T07:07:19.413Z",
+        "completedAt"    : "2026-12-16T07:07:39.867Z",
+        "workId"         : "work-c2f380b3-499b-4986-af2b-a01213305ceb",
+        "workRequestId"  : "github-188-verification-evidence",
+        "workRequestHash": "8c43e05dfcc4f9ef34abd55fb55a88e2df1374abc9a5a7e8c5f2ca42c9fc4b02",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id"                  : "review-87b2005d-8eeb-411d-aad6-8e1255ab66c9",
+        "inputPathsHash"      : "069c55b2c05e6e52a2ac754076708752afc1af6194ade710f70fb72b90ebc9cd",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "ce681b72c64ed6d823eed9ff9f5e4d4c61d75c23a2c15e9ab1946a1993fb8db5",
+        "criteriaDigest"      : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "35ba42b82b1b1b7c49b60ffa714de32524eb3ca47cafc58c37a07df189629bd0"
+        },
+        "failure": null,
+        "findings": [
+          "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+          "Bun 리포터가 파일 헤더를 생략할 수 있다는 명세에 맞춰 사례명과 판정은 계속 확인하고, 파일명이 제공된 경우에만 대조하도록 변경했다. 테스트는 직접 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-87b2005d-8eeb-411d-aad6-8e1255ab66c9/terra.json",
+        "startedAt"      : "2026-12-16T07:07:53.914Z",
+        "completedAt"    : "2026-12-16T07:08:12.686Z",
+        "workId"         : "work-c2f380b3-499b-4986-af2b-a01213305ceb",
+        "workRequestId"  : "github-188-verification-evidence",
+        "workRequestHash": "8c43e05dfcc4f9ef34abd55fb55a88e2df1374abc9a5a7e8c5f2ca42c9fc4b02"
+      },
+      {
+        "id"                  : "review-1fdfe857-8b3e-4b4c-af39-1cd6e4fb0d2c",
+        "inputPathsHash"      : "069c55b2c05e6e52a2ac754076708752afc1af6194ade710f70fb72b90ebc9cd",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "ce681b72c64ed6d823eed9ff9f5e4d4c61d75c23a2c15e9ab1946a1993fb8db5",
+        "criteriaDigest"      : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "94733da61ff9cd7601ee4923a9028159359c84406666e955beb5d8e7da130898"
+        },
+        "failure": null,
+        "findings": [
+          "scripts/workflow/evidence.ts:558-562에서 stdout과 stderr의 관측 결과가 동일한 JSON이면 하나로 합친다. 각 스트림에서 별도로 같은 이름과 판정의 TAP 사례를 한 번씩 출력한 실행도 한 사례로 표시되어 실제 실행 사례 수가 줄어든다. 동일한 내용만으로 두 스트림의 사례가 중복 출력인지 확인할 수 없다.",
+          "scripts/workflow/evidence.ts:910의 renderAttempt는 outputArtifacts에 실제 프로세스 출력 원문을 저장한 경우에도 항상 ‘원문을 보관하지 않음’이라고 기록한다. outputArtifactPaths로 출력을 보존한 검증 시도에서는 검증 기록의 설명이 실제 보관 상태와 충돌한다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-1fdfe857-8b3e-4b4c-af39-1cd6e4fb0d2c/terra.json",
+        "startedAt"      : "2026-12-16T07:09:27.794Z",
+        "completedAt"    : "2026-12-16T07:09:42.995Z",
+        "workId"         : "work-c2f380b3-499b-4986-af2b-a01213305ceb",
+        "workRequestId"  : "github-188-verification-evidence",
+        "workRequestHash": "8c43e05dfcc4f9ef34abd55fb55a88e2df1374abc9a5a7e8c5f2ca42c9fc4b02",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-42676c70-23eb-4365-b6a7-175064738ebb",
+        "inputPathsHash"      : "3cad314ccf8e4a65df90f2ee0a3e339a3b07a933983e1daebc0daebfde000a22",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "30e5ebbee9bd20d700e380df9a0ab93ddf7e2c70e6d5e3a53179016b74b55cbf",
+        "criteriaDigest"      : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "65dd696d68920715e8cbbe10cb9b4208cc2cd97954fe72f9704fe363a8e25376"
+        },
+        "failure": null,
+        "findings": [
+          "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+          "제공된 검증 기록을 소스와 대조했으며, 이번 검토에서는 테스트를 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-42676c70-23eb-4365-b6a7-175064738ebb/terra.json",
+        "startedAt"      : "2026-12-16T07:10:59.759Z",
+        "completedAt"    : "2026-12-16T07:11:15.369Z",
         "workId"         : "work-c2f380b3-499b-4986-af2b-a01213305ceb",
         "workRequestId"  : "github-188-verification-evidence",
         "workRequestHash": "8c43e05dfcc4f9ef34abd55fb55a88e2df1374abc9a5a7e8c5f2ca42c9fc4b02"
@@ -10568,6 +15105,126 @@
             "path"    : "docs/specs/chat.md",
             "decision": "updated",
             "reason"  : "작업별 검증 근거와 출처, 원문·현재성 갱신을 설명했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-183b3a46-70d5-4c11-bcf9-fd49f098c95f",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-16T07:06:13.817Z",
+        "sourceDigest"   : "08827ab52837bacb7db547c928f09885dadf9bfb622a4162d50603a9d03ef7cc",
+        "criteriaDigest" : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "documentsDigest": "5fabb3aa89c6e590c83d78230af6a841864414ca825e6d9d84227c71d9aff78d",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "updated",
+            "reason"  : "검증 근거 조회와 원문 확인을 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "updated",
+            "reason"  : "stdout·stderr 직접 보관 옵션을 설명했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "관측과 완료 판단의 책임을 유지했다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "검증의 기존 적용성·완료 정책을 사용했다."
+          },
+          {
+            "path"    : "docs/specs/architecture.md",
+            "decision": "updated",
+            "reason"  : "공유 관측 파서를 구조에 추가했다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "작업 근거 조회 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-245960dd-6250-4f57-84ce-da7cf798a2c7",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-16T07:07:17.050Z",
+        "sourceDigest"   : "ce681b72c64ed6d823eed9ff9f5e4d4c61d75c23a2c15e9ab1946a1993fb8db5",
+        "criteriaDigest" : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "documentsDigest": "5fabb3aa89c6e590c83d78230af6a841864414ca825e6d9d84227c71d9aff78d",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "updated",
+            "reason"  : "작업별 조회와 Main 원문 검증 책임을 적었다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "updated",
+            "reason"  : "stdout·stderr 직접 보관 옵션을 설명했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "검증 관측과 완료 판정 책임을 유지했다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기존 기준 적용성과 완료 정책을 사용했다."
+          },
+          {
+            "path"    : "docs/specs/architecture.md",
+            "decision": "updated",
+            "reason"  : "공유 파서의 구조 책임을 등록했다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "작업별 완료 근거 조회, 현재성과 복원 동작을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-a9871e60-0720-4b05-9802-967054876cb2",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-16T07:10:55.810Z",
+        "sourceDigest"   : "30e5ebbee9bd20d700e380df9a0ab93ddf7e2c70e6d5e3a53179016b74b55cbf",
+        "criteriaDigest" : "18f79bb115a88fd2d41519a857d3a19263e1c9f70d22a103b708f3bacb616937",
+        "documentsDigest": "5fabb3aa89c6e590c83d78230af6a841864414ca825e6d9d84227c71d9aff78d",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "updated",
+            "reason"  : "검증 근거 원장과 조회 경계를 기록했다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "updated",
+            "reason"  : "확인한 프로세스의 출력 보존 옵션을 설명했다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 관측과 완료 판정의 제품 역할을 유지했다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "기준 적용성 및 완료 정책을 사용했다."
+          },
+          {
+            "path"    : "docs/specs/architecture.md",
+            "decision": "updated",
+            "reason"  : "공유 테스트 출력 해석 책임을 선언했다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "작업별 완료 근거·원문·현재성 갱신 동작을 명시했다."
           }
         ]
       }

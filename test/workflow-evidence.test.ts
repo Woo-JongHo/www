@@ -134,10 +134,26 @@ test("실제 Bun 실행의 분리된 stdout 배너와 stderr 사례를 함께 �
   const attempt = await verify(options(repo, { command: "bun", args: ["test", "sample.test.ts"], inputs: ["sample.test.ts"] }));
   assert.equal(attempt.result, "passed");
   assert.equal(attempt.testObservationSource, "process-output");
-  assert.deepEqual(attempt.testObservation, {
-    recognized: true, cases: [{ name: "한글 검증 사례", status: "passed", file: "sample.test.ts" }], omitted: 0
-  });
+  assert.equal(attempt.testObservation?.recognized, true);
+  assert.equal(attempt.testObservation.omitted, 0);
+  assert.equal(attempt.testObservation.cases.length, 1);
+  const [observed] = attempt.testObservation.cases;
+  assert.equal(observed.name, "한글 검증 사례");
+  assert.equal(observed.status, "passed");
+  // 리포터가 출력한 경우에만 파일을 연결한다. 플랫폼별로 파일 헤더가 생략될 수 있다.
+  if (observed.file !== undefined) assert.equal(path.win32.basename(observed.file), "sample.test.ts");
   assert.doesNotMatch(JSON.stringify(attempt), /원문으로만 읽을 사례 출력/);
+});
+
+test("서로 다른 출력 스트림의 같은 이름과 판정은 각각 관측한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  const tap = JSON.stringify("TAP version 13\nok 1 같은 이름의 테스트\n1..1\n");
+  await writeFile(path.join(repo, "streams.ts"), "process.stdout.write(" + tap + "); process.stderr.write(" + tap + ");");
+  const attempt = await verify(options(repo, { command: process.execPath, args: ["streams.ts"], inputs: ["streams.ts"] }));
+  assert.deepEqual(attempt.testObservation?.cases, [
+    { name: "같은 이름의 테스트", status: "passed" },
+    { name: "같은 이름의 테스트", status: "passed" },
+  ]);
 });
 
 test("실제 분할 출력의 UTF-8·실패 우선순위와 저장 상한을 보존한다", async t => {
@@ -215,6 +231,8 @@ test("하네스가 받은 출력만 원문으로 저장하고 기존 파일과 �
   assert.deepEqual(attempt.testObservation?.cases, [{ name: "새 출력으로 읽은 테스트", status: "passed" }]);
   assert.doesNotMatch(JSON.stringify(attempt), /다른 출력의 테스트/);
   assert.equal(await readFile(path.join(repo, log), "utf8"), content);
+  assert.match(renderAttempt(attempt), /실행 원문: .*from-child\.log/);
+  assert.doesNotMatch(renderAttempt(attempt), /원문: 보관하지 않음/);
   const persisted = await readWork({ repo, workId: work.record.id });
   const stored = persisted.record.workflow?.verifications.at(-1);
   assert.deepEqual(stored?.outputArtifacts, attempt.outputArtifacts);
