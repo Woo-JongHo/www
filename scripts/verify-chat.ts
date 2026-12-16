@@ -7,6 +7,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanVerificationCaches, stopVerificationApp } from "./evidence-retention.ts";
+import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { openWork, setCurrentTask, setDecompositionPlan, verifyWork } from "./workflow/work.ts";
 
 type Data = Record<string, unknown>;
@@ -14,6 +15,7 @@ const object    = (value: unknown): Data => value && typeof value === "object" &
 const root      = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")                                           ;
 const directory = await fs.mkdtemp(path.join(root, ".www/evidence/chat-ui-"))                                                ;
 const workspace = path.join(directory, "workspace")                                                                          ;
+const profile     = path.join(directory, "profile")                                                                            ;
 const nativeSlash = process.argv.includes("--native-slash");
 const nativeSteer = process.argv.includes("--native-steer");
 const nativeTurnSummary = process.argv.includes("--native-turn-summary");
@@ -185,7 +187,7 @@ async function start(round: number, selectedWorkspace = workspace) {
   env.WWW_CODEX_BIN = nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts");
   const binary = path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron");
   const appRoot = workPanelProbe ? workspace : process.argv.includes("--reading-colors-only") ? await externalLinkProbe(round) : root;
-  const child: ChildProcess = spawn(binary, [appRoot, "--remote-debugging-port=" + port, "--user-data-dir=" + path.join(directory, "profile")], {
+  const child: ChildProcess = spawn(binary, [appRoot, "--remote-debugging-port=" + port, "--user-data-dir=" + profile], {
     cwd: root, stdio: ["ignore", stdout.fd, stderr.fd],
     env: { ...env, WWW_PROBE_SHOW_WINDOW: process.argv.includes("--performance-only") ? "1" : "0", WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: selectedWorkspace, WWW_CODEX_BIN: nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0" }
   });
@@ -342,6 +344,23 @@ async function start(round: number, selectedWorkspace = workspace) {
     if (workPanelProbe) await wait("document.querySelector('.home-www:not(:disabled)')", "격리 WWW 프로젝트 선택 가능");
     await click('[data-testid="global-dashboard-nav"]');
     await wait(`document.querySelector('[data-testid="view-page"]') && document.querySelector(${JSON.stringify(projectEntry)})`, "프로젝트 선택 전 전체 보기");
+    if (round === 1) {
+      const blocked = await evaluate(`(async () => {
+        const selected = await window.www.workspace();
+        const before = await window.www.listProjects(selected);
+        try { await window.www.switchProject(selected, ${JSON.stringify(directory)}); }
+        catch (error) {
+          const current = await window.www.workspace();
+          const after = await window.www.listProjects(current);
+          return String(error).includes('등록된 프로젝트가 없습니다')
+            && current.workspaceKey === selected.workspaceKey && current.selectionEpoch === selected.selectionEpoch
+            && JSON.stringify(before) === JSON.stringify(after) && !('chooseWorkspace' in window.www);
+        }
+        return false;
+      })()`);
+      if (!blocked) throw Error("미등록 폴더의 프로젝트 선택 또는 등록을 차단하지 못했습니다.");
+      checks.push("미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존");
+    }
     await pause(250);
     const callsAtHome = await fs.readFile(path.join(selectedWorkspace, "fixture-calls.jsonl"), "utf8").catch(() => "");
     if (callsAtHome !== callsBefore) throw Error("프로젝트 선택 전 Native 호출이 발생했습니다.");
@@ -493,7 +512,10 @@ async function verifyNativeBoundaries(session: Awaited<ReturnType<typeof start>>
   await session.input(newDraft);
   await fs.writeFile(path.join(workspace, "fixture-reconnect-failure-release"), "release\n");
   await session.wait("document.querySelector('[data-testid=\"failed-request-text\"]')?.textContent===" + JSON.stringify(failedDraft) + " && document.querySelector('[data-testid=\"prompt-input\"]').value===" + JSON.stringify(newDraft), "실제 전송 실패 원문과 새 초안을 공백·줄바꿈까지 별도로 보존");
-  await session.wait("document.querySelector('[data-testid=\"restore-failed-request\"]').disabled && document.querySelector('[data-testid=\"send-button\"]').disabled && document.querySelector('[data-testid=\"new-conversation\"]').disabled && document.querySelector('button[aria-label=\"프로젝트 폴더 선택\"]').disabled && document.querySelector('[data-testid=\"failed-request\"]').innerText.includes('대화·프로젝트 전환이 일시 중지')", "충돌 원문을 해결하기 전 중복 전송·선택 전환을 막고 이유와 해결 버튼 표시");
+  await session.wait("document.querySelector('[data-testid=\"restore-failed-request\"]').disabled && document.querySelector('[data-testid=\"send-button\"]').disabled && document.querySelector('[data-testid=\"new-conversation\"]').disabled && document.querySelector('[data-testid=\"failed-request\"]').innerText.includes('대화·프로젝트 전환이 일시 중지')", "충돌 원문을 해결하기 전 중복 전송·선택 전환을 막고 이유와 해결 버튼 표시");
+  await session.click('[data-testid="view-page-nav"]');
+  await session.wait(`document.querySelector('[data-project-id="www"] .home-project-entry')?.disabled === true`, "초안 충돌 중 등록된 다른 프로젝트로의 전환 차단");
+  await session.click('[data-testid="project-list-close"]');
   await session.screenshot("reconnect-draft-conflict");
   await session.click('[data-testid="reports-nav"]');
   await session.wait("document.querySelector('main.work').hidden && document.querySelector('.workspace-nav button[aria-label=\"대화\"]').innerText.includes('실패한 요청 확인')", "리포트 화면에서도 실패 원문을 확인할 대화 복귀 안내 표시");
@@ -1067,6 +1089,7 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
 
 async function verifyChat() {
 try {
+  await seedProbeProjects(root, profile, [workspace]);
   if (!nativeProbe) await seedHistory();
   if (workPanelProbe) {
     await verifyWorkPanel();
@@ -1686,7 +1709,7 @@ try {
       await session!.command("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: physical, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code, ...(text ? { text, unmodifiedText: text } : {}) });
       await session!.command("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: physical, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
     };
-    const themeFile = path.join(directory, "profile", "chat-theme.json");
+    const themeFile = path.join(profile, "chat-theme.json");
     const mint = `document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-mint'`;
     const workbench = `document.querySelector('.session-surface:not([hidden]) main.work').dataset.chatTheme==='www-workbench'`;
     const basic = 'getComputedStyle(document.querySelector(".session-surface:not([hidden]) main.work")).backgroundColor==="rgb(245, 244, 240)"';
@@ -3033,7 +3056,7 @@ try {
   await session.wait("document.querySelector('[data-decision=\"accept\"]')", "Native 승인 대기 표시");
   await session.wait("document.querySelector('.status')?.innerText.includes('사용자 결정 대기')", "상태 표시줄의 승인 대기");
   await session.wait("document.querySelector('[data-testid=\"new-conversation\"]')?.disabled===true", "실행 중 대화 변경 차단");
-  const busyProject = await session.evaluate("(async () => { const selected = await window.www.workspace(); try { await window.www.switchProject(selected, selected.workspaceKey); return 'allowed'; } catch (error) { return String(error); } })()");
+  const busyProject = await session.evaluate("(async () => { const selected = await window.www.workspace(); try { await window.www.switchProject(selected, 'www'); return 'allowed'; } catch (error) { return String(error); } })()");
   if (typeof busyProject !== "string" || !busyProject.includes("실행 또는 승인")) throw Error("승인 중 프로젝트 전환이 보전되지 않았습니다: " + String(busyProject));
   await session.wait("document.querySelector('[data-decision=\"accept\"]')", "프로젝트 전환 거부 후 기존 승인 보전");
   await session.click('[data-decision="accept"]');
@@ -3094,12 +3117,21 @@ try {
   await session.terminate();
   const workspaceB = path.join(directory, "workspace-b-아주 긴 한국어 프로젝트 이름과 경계 확인");
   await fs.mkdir(workspaceB);
+  await seedProbeProjects(root, profile, [workspaceB]);
   session = await start(3, workspaceB);
   await session.command("Emulation.setDeviceMetricsOverride", { width: 860, height: 680, deviceScaleFactor: 1, mobile: false });
   await session.measureNavigation("긴 한국어 프로젝트 860×680");
   await session.screenshot("project-navigation-narrow");
   await session.command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  await session.wait("(async () => { const selected = await window.www.workspace(); const projects = await window.www.listProjects(selected); return projects.length === 2 && projects.some(project => project.path === " + JSON.stringify(workspace) + " && project.favorite); })()", "다른 프로젝트 앱 재시작에서 최근·즐겨찾기 복원");
+  const projectIdA = "probe-" + path.basename(workspace)  ;
+  const projectIdB = "probe-" + path.basename(workspaceB) ;
+  await session.wait(`(async () => {
+    const selected = await window.www.workspace();
+    const projects = await window.www.listProjects(selected);
+    const a = projects.find(project => project.projectId === ${JSON.stringify(projectIdA)});
+    const b = projects.find(project => project.projectId === ${JSON.stringify(projectIdB)});
+    return a?.path === ${JSON.stringify(workspace)} && a.favorite && b?.path === ${JSON.stringify(workspaceB)} && b.workspaceKey === selected.workspaceKey;
+  })()`, "다른 프로젝트로 재시작한 뒤 등록 목록과 경로·즐겨찾기 복원");
   await session.click(a);
   await session.wait("(async () => { const selected = await window.www.workspace(); const state = await window.www.activityResources(selected); return state?.scope.threadId === 'history-a' && state.observations.length > 0; })()", "같은 thread 문자열의 프로젝트 B 관측 복원", 20_000, true);
   const beforeB   = object(await session.evaluate("(async () => { const selected = await window.www.workspace(); return { selected, resources: await window.www.activityResources(selected) }; })()")) ;
@@ -3117,14 +3149,14 @@ try {
   const ownerInitializations = await initializations()                                                                                                                                                ;
   const secondaryEnv         = { ...process.env }                                                                                                                                                     ;
   delete secondaryEnv.ELECTRON_RUN_AS_NODE;
-  const secondary = spawn(path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"), [root, "--user-data-dir=" + path.join(directory, "profile")], {
+  const secondary = spawn(path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"), [root, "--user-data-dir=" + profile], {
     cwd: root, stdio: "ignore", env: { ...secondaryEnv, WWW_PROBE_PATH: path.join(directory, "secondary-disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: workspaceB, WWW_CODEX_BIN: path.join(root, "test/fixtures/chat-ui-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0" }
   });
   const secondaryExit = await Promise.race([new Promise<number | null>((resolve, reject) => { secondary.once("error", reject); secondary.once("close", resolve); }), pause(5000).then(() => null)]);
   if (secondaryExit !== 0) { await stopVerificationApp(secondary); throw Error("비소유 Electron main이 정상 종료하지 않았습니다: " + secondaryExit); }
   if (await initializations() !== ownerInitializations) throw Error("비소유 main이 두 번째 Native를 시작했습니다.");
-  const switchA = `button[title=${JSON.stringify(workspace)}]`  ;
-  const switchB = `button[title=${JSON.stringify(workspaceB)}]` ;
+  const switchA = `[data-project-id=${JSON.stringify(projectIdA)}] .home-project-entry` ;
+  const switchB = `[data-project-id=${JSON.stringify(projectIdB)}] .home-project-entry` ;
   const switchProject = async (selector: string, key: unknown, label: string) => {
     await session!.click('[data-testid="view-page-nav"]');
     await session!.wait("document.querySelector('.home-sidebar')", label + " 프로젝트 목록");
@@ -3148,8 +3180,8 @@ try {
   const projectEvidence = { workspaceA: selectedA.workspaceKey, workspaceB: selectedB.workspaceKey, threadId: "history-a", observationIdsA: idsA, observationIdsB: idsB, staleRequestRejected: true, secondaryExit, duplicateNativeStarted: false, favoritesRestored: true, draftsIsolated: true };
   await fs.writeFile(path.join(directory, "project-isolation.json"), JSON.stringify(projectEvidence, null, 2));
   checks.push("서로 다른 프로젝트의 동일 thread 관측·초안 격리", "재시작 후 즐겨찾기·누적 원장 복원", "동일 userData의 두 번째 main은 Native 시작 없이 종료", "이전 선택 요청과 승인 중 프로젝트 전환 차단");
-  const ledgerFile      = path.join(directory, "profile", "activity-v1", String(selectedB.workspaceKey), createHash("sha256").update("history-a").digest("hex") + ".json") ;
-  const preservedLedger = ledgerFile + ".probe-preserved"                                                                                                                  ;
+  const ledgerFile      = path.join(profile, "activity-v1", String(selectedB.workspaceKey), createHash("sha256").update("history-a").digest("hex") + ".json") ;
+  const preservedLedger = ledgerFile + ".probe-preserved"                                                                                                     ;
   await fs.rename(ledgerFile, preservedLedger);
   await fs.mkdir(ledgerFile);
   try {

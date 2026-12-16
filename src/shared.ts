@@ -2,6 +2,9 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
+import type architectureSnapshot from "./architecture.generated.json";
+
+export type WwwMapSnapshot = typeof architectureSnapshot;
 export type RpcId = string | number;
 export const MAX_CHAT_IMAGES = 8;
 export const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -172,6 +175,9 @@ export interface ScopedAppEvent extends AppEvent, SelectionRef {
 }
 export interface WorkspaceSelection extends WorkspaceInfo, SelectionRef { hasRpaProfile?: boolean; isWww?: boolean; wwwWorkspaceKey?: string }
 export interface ProjectInfo {
+  projectId    : string  ;
+  groupId      : string  ;
+  group        : string  ;
   isWww?       : boolean ;
   workspaceKey : string  ;
   name         : string  ;
@@ -353,17 +359,18 @@ export interface WwwApi {
   openConversation(selection: SelectionRef, threadId: string): Promise<ConversationSelection>;
   newConversation(selection: SelectionRef): Promise<ConversationSelection>;
   openExternal(url: string, sessionId?: string): Promise<void>;
-  chooseWorkspace(selection: SelectionRef): Promise<ConversationSelection | null>;
+  connectProject(selection: SelectionRef, projectId: string): Promise<ConversationSelection | null>;
   workspace(sessionId?: string): Promise<WorkspaceSelection>;
   listProjects(selection: SelectionRef): Promise<readonly ProjectInfo[]>;
   dashboard(selection: SelectionRef): Promise<DashboardSnapshot>;
+  wwwNodeMap(): Promise<WwwMapSnapshot>;
   operations(selection:SelectionRef, command:OperationsCommand):Promise<OperationsSnapshot>;
   ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;
   dashboardWork(selection: SelectionRef, projectKey: string, workId: string): Promise<DashboardWorkDetail>;
   selectWww(selection: SelectionRef): Promise<ConversationSelection>;
   setProjectFavorite(selection: SelectionRef, workspaceKey: string, favorite: boolean): Promise<void>;
-  switchProject(selection: SelectionRef, workspaceKey: string): Promise<ConversationSelection>;
+  switchProject(selection: SelectionRef, projectId: string): Promise<ConversationSelection>;
   startThread(selection: SelectionRef): Promise<{ threadId: string }>;
   startTurn(selection: SelectionRef, threadId: string, text: string, model?: string, image?: string | readonly string[], effort?: string): Promise<{ turnId: string }>;
   listModels(selection: SelectionRef): Promise<NativeModelOption[]>;

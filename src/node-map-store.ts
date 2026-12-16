@@ -13,20 +13,38 @@ export function openMapStore(file: string) {
   catch (error) { db.close(); throw error; }
 }
 
+// 호출자가 연 쓰기 트랜잭션에서 구형 카탈로그와 목록 뷰를 함께 이전한다.
+export function ensureProjectRepositories(db: DatabaseSync, newCatalog = false) {
+  const legacy = !db.prepare("SELECT 1 FROM pragma_table_info('projects') WHERE name='repository_url'").get();
+  if (legacy) {
+    db.exec("ALTER TABLE projects ADD COLUMN repository_url TEXT; DROP VIEW IF EXISTS project_list");
+  }
+  if (newCatalog) {
+    db.exec(`INSERT INTO project_groups(group_id,display_name,sort_order) VALUES ('woo','WOO',1),('rpa','RPA',2);
+      INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('www','woo','www',1),('fta-origin','rpa','FTA원산지',1);`);
+  }
+  if (newCatalog || legacy) {
+    const url = db.prepare("UPDATE projects SET repository_url=? WHERE project_id=? AND repository_url IS NULL");
+    url.run("https://github.com/Woo-JongHo/www", "www");
+    url.run("https://github.com/woo-world/GMBKOREA-FTA", FTA_ID);
+  }
+  db.exec(`CREATE VIEW IF NOT EXISTS project_list AS
+    SELECT g.display_name AS project_group, p.project_id, p.display_name, p.repository_url
+    FROM projects p JOIN project_groups g USING(group_id) ORDER BY g.sort_order, p.sort_order`);
+}
+
 export function initializeMapStore(db: DatabaseSync) {
-    db.exec(`PRAGMA busy_timeout=5000;
-      PRAGMA foreign_keys=ON;
+  db.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE");
+  try {
+    const newCatalog = !db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='projects'").get();
+    db.exec(`
       CREATE TABLE IF NOT EXISTS project_groups (
         group_id TEXT PRIMARY KEY NOT NULL, display_name TEXT NOT NULL, sort_order INTEGER NOT NULL UNIQUE
       );
       CREATE TABLE IF NOT EXISTS projects (
         project_id TEXT PRIMARY KEY NOT NULL, group_id TEXT NOT NULL REFERENCES project_groups(group_id),
-        display_name TEXT NOT NULL, sort_order INTEGER NOT NULL, UNIQUE(group_id,sort_order)
+        display_name TEXT NOT NULL, sort_order INTEGER NOT NULL, repository_url TEXT, UNIQUE(group_id,sort_order)
       );
-      INSERT INTO project_groups VALUES ('woo','WOO',1), ('rpa','RPA',2) ON CONFLICT(group_id) DO NOTHING;
-      INSERT INTO projects VALUES ('www','woo','www',1), ('fta-origin','rpa','FTA원산지',1) ON CONFLICT(project_id) DO NOTHING;
-      CREATE VIEW IF NOT EXISTS project_list AS SELECT g.display_name AS project_group,p.project_id,p.display_name
-        FROM projects p JOIN project_groups g USING(group_id) ORDER BY g.sort_order,p.sort_order;
       CREATE TABLE IF NOT EXISTS node_map_snapshots (
         id INTEGER PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(project_id),
         digest TEXT NOT NULL, captured_at TEXT NOT NULL, UNIQUE(project_id,digest), UNIQUE(project_id,id)
@@ -111,7 +129,9 @@ export function initializeMapStore(db: DatabaseSync) {
         LEFT JOIN node_map_unit_policies p ON p.snapshot_id=c.snapshot_id AND p.node_key=m.node_key
         LEFT JOIN node_map_labels l ON l.project_id=m.project_id AND l.node_key=m.node_key AND l.source_name=m.name
         WHERE m.kind='unit';`);
-    if (!db.prepare("SELECT 1 FROM projects WHERE project_id=?").get(FTA_ID)) throw Error("FTA 프로젝트가 DB에 등록되어 있지 않습니다.");
+    ensureProjectRepositories(db, newCatalog);
+    db.exec("COMMIT");
+  } catch (error) { db.exec("ROLLBACK"); throw error; }
 }
 
 export type CapturedNode = MapNode & { digest: string | null; policy?: RpaStandardUnit };

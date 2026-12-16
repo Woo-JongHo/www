@@ -6,7 +6,7 @@ import { timedPhase, timingEvent, withWorkflowTiming } from "./timing.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
 import { validateRequirementRefs, validateWorkRecord, parseWorkRecord } from "./schema.ts";
 import { findWorkRecord, resolveInside, validateWritePaths, workOutputColumns } from "./preflight.ts";
 import { serializeWorkRecord } from "./work-json.ts";
@@ -819,7 +819,7 @@ async function main() {
   if (result && typeof result === "object" && "recorded" in result && result.recorded === false) process.exitCode = 1;
 }
 
-if (import.meta.url && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) main().catch((error) => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
 
 async function savePending(repo: string, workId: string, kind: "verification" | "review", payload: unknown, commandHash?: string, requestHash?: string, verificationNamespace?: string, reuseGuard?: ReuseRecordGuard, requestId?: string) {
   const root = await fs.realpath(repo);

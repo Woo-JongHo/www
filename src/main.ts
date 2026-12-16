@@ -5,19 +5,22 @@
 import { appBuildInfo } from "./build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { acceptedFeedbackRequest, createFeedbackService } from "./feedback-service";
 import { createNativeSession } from "./native-session";
 import { createSessionRegistry } from "./session-registry";
 import { createActivityLedger, type ActivityLedger } from "./activity-ledger";
 import { createProjectRegistry } from "./projects";
+import { createCatalogProjects } from "./project-catalog";
 import { createNativeReportHarness } from "./native-reports";
 import { judgeNativeReport } from "./report-judge";
 import type { ChatTheme } from "./shared";
 import { commandFrom, operationsService } from "./operations";
 import type { DashboardSnapshot } from "./shared";
 import { openMapStore } from "./node-map-store";
+import { readWwwMap } from "./www-map-store";
 import { localMapPaths } from "./node-map-resources";
 import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map";
 import { DEFAULT_CHAT_THEME, isChatTheme } from "./shared";
@@ -42,7 +45,7 @@ const nativeEntry = process.hrtime.bigint();
 let stopping = false;
 let window: BrowserWindow | null = null;
 let ledger: ActivityLedger;
-let projects: ReturnType<typeof createProjectRegistry>;
+let projects: ReturnType<typeof createCatalogProjects>;
 const sessions = createSessionRegistry<ReturnType<typeof createNativeSession>>();
 const closing = new Set<string>();
 const reports = { enabled: !PROBE_PATH || process.env.WWW_PROBE_NATIVE_REPORTS === "1" };
@@ -93,7 +96,7 @@ let mapTimer: ReturnType<typeof setInterval> | undefined;
 function refreshFtaMap() {
   if (!mapRefresh) mapRefresh = (async () => {
     const registered = await projects.list();
-    const fta = registered.find(project => project.name.toLowerCase() === "fta원산지");
+    const fta = registered.find(project => project.projectId === "fta-origin");
     if (fta && existsSync(fta.path)) {
       const map = await updateFtaNodeMap(fta.path, mapDatabase);
       if (!map.error) return new Date().toISOString();
@@ -102,16 +105,17 @@ function refreshFtaMap() {
   return mapRefresh;
 }
 
-function addSession(workspace: string, registrationError: string | null = null) {
+function addSession(workspace: string, projectId: string | null) {
   const session = createNativeSession({
     id: randomUUID(), workspace, processEpoch, appVersion: appBuildInfo.version, ledger, projects, wwwRoot: WWW_ROOT, dist: DIST, reports, reportHarness, ownership: sessions,
-    registrationError, allowDevelopmentTools: !ARCHIVED_APP,
+    projectId,
+    allowDevelopmentTools: !ARCHIVED_APP,
     async ftaNodeMap() {
       const liveCheckedAt = await refreshFtaMap();
-      const fta=(await projects.list()).find(project=>project.name.toLowerCase()==="fta원산지");
-      const localPaths=fta ? await localMapPaths(fta.path) : {};
+      const fta=(await projects.list()).find(project => project.projectId === "fta-origin");
+      const localPaths=fta?.path ? await localMapPaths(fta.path) : {};
       const map=loadFtaNodeMap(mapDatabase);
-      if(!fta && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
+      if(!fta?.path && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
         const bundled=loadFtaNodeMap(join(DIST,"projects.sqlite3"));
         if(bundled.nodes.some(n=>n.detail?.contract)) return {...bundled,localPaths,error:map.error};
       }
@@ -171,6 +175,23 @@ function registerChatTheme(): void {
   });
 }
 
+function loadWwwNodeMap() {
+  const bundled = app.isPackaged || !!PROBE_PATH;
+  const source = bundled ? join(DIST, "projects.sqlite3") : join(WWW_ROOT, "data", "projects.sqlite3");
+  // SQLite는 ASAR 내부 파일을 직접 열 수 없어 현재 번들의 사본을 조회 동안만 유지한다.
+  const archived = bundled && extname(app.getAppPath()) === ".asar";
+  const directory = archived ? mkdtempSync(join(app.getPath("temp"), "www-node-map-")) : undefined;
+  try {
+    const file = directory ? join(directory, "projects.sqlite3") : source;
+    if (directory) copyFileSync(source, file);
+    const db = new DatabaseSync(file, { readOnly: true });
+    try { return readWwwMap(db); }
+    finally { db.close(); }
+  } finally {
+    if (directory) rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 function registerIpc(): void {
   const operations=operationsService(app.getPath("userData"));
   ipcMain.handle("operations:run", (_event, expected:unknown, value:unknown) => {
@@ -184,7 +205,11 @@ function registerIpc(): void {
       }
     });
   });
-  const scopedChannels = ["dashboard:get", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "workspace:choose", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
+  ipcMain.handle("www:node-map", event => {
+    if (!window || event.senderFrame !== window.webContents.mainFrame) throw new Error("WWW 창에서만 지도를 조회할 수 있습니다.");
+    return loadWwwNodeMap();
+  });
+  const scopedChannels = ["dashboard:get", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
     const { session, selection } = selectedSession(args[0]);
     const payload = args.slice(1);
@@ -226,12 +251,13 @@ function registerIpc(): void {
     });
   }
   ipcMain.handle("sessions:list", () => sessions.list().map(session => session.summary()));
-  ipcMain.handle("sessions:create", (_event, expected: unknown) => {
+  ipcMain.handle("sessions:create", async (_event, expected: unknown) => {
     if (stopping) throw new Error("앱 종료 중");
     const source = expected === undefined ? sessions.get() : selectedSession(expected).session;
     if (closing.has(source.id)) throw new Error("대화 탭을 닫고 있습니다.");
-    const context = source.cloneContext();
-    return addSession(context.workspace, context.registrationError).summary();
+    const context = await source.cloneContext();
+    if (stopping || closing.has(source.id)) throw new Error("대화 탭을 닫고 있습니다.");
+    return addSession(context.workspace, context.projectId).summary();
   });
   ipcMain.handle("sessions:close", async (_event, value: unknown) => {
     const id = sessionId(value);
@@ -423,17 +449,19 @@ if (ownsInstance) void app.whenReady().then(async () => {
   const userData = realpathSync(app.getPath("userData"));
   app.setPath("userData", userData);
   const workspace = realpathSync(PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? resolve(process.env.WWW_PROBE_WORKSPACE) : app.getPath("home"));
-  projects = createProjectRegistry({ userData });
   mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : join(WWW_ROOT,"data","projects.sqlite3");
   if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase);
   openMapStore(mapDatabase).close();
+  projects = createCatalogProjects({ database: mapDatabase, local: createProjectRegistry({ userData }), wwwRoot: WWW_ROOT });
   const refresh = () => { void refreshFtaMap().catch(error => console.warn("Node Map 갱신 실패", error)); };
   refresh();
   mapTimer = setInterval(refresh, 10000);
   mapTimer.unref();
   ledger = createActivityLedger({ userData, processEpoch, onSnapshot: snapshot => { for (const session of sessions.list()) session.acceptResourceSnapshot(snapshot); } });
-  let registrationError: string | null = null;
-  if (PROBE_PATH && process.env.WWW_PROBE_WORKSPACE) await projects.register(workspace).catch((error: unknown) => { registrationError = String(error); console.warn("현재 프로젝트 등록 실패", error); });
+  const initial = PROBE_PATH && process.env.WWW_PROBE_WORKSPACE
+    ? (await projects.list()).find(project => project.path === workspace)
+    : undefined;
+  if (PROBE_PATH && process.env.WWW_PROBE_WORKSPACE && !initial) throw Error("초기 검증 폴더가 프로젝트 카탈로그에 연결되지 않았습니다.");
   if (!stopping) {
     if (process.platform === "darwin" && !PROBE_PATH) feedback = createFeedbackService({
       userData,
@@ -443,7 +471,7 @@ if (ownsInstance) void app.whenReady().then(async () => {
       canApply: feedbackCanApply,
       quit: () => app.quit(),
     });
-    addSession(workspace, registrationError);
+    addSession(workspace, initial?.projectId ?? null);
     registerChatTheme();
     registerIpc();
     createWindow();

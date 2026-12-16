@@ -24,6 +24,8 @@
     "check:environment"   : "node scripts/check-environment.ts",
     "start"               : "npm run build && electron .",
     "node-map"            : "node src/node-map-cli.ts",
+    "www-map:publish"     : "node scripts/generate-architecture.ts && node src/www-map-cli.ts publish",
+    "check:www-map"       : "node scripts/generate-architecture.ts --check && node src/www-map-cli.ts check",
     "check:source"        : "node scripts/source-policy.ts",
     "version:info"        : "node scripts/release.ts build-info",
     "release:verify"      : "node scripts/release.ts verify",

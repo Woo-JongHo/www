@@ -12,7 +12,7 @@ WWW는 Electron의 권한 있는 main, 제한된 preload, React renderer와 로�
 
 `import type`, named type-only import, type-only export와 `import("...")` 타입 표현은 타입 전용 점선이다. 값과 타입이 섞인 import는 혼합 참조로 표시한다. 정적 import·re-export, 문자열 dynamic import·require·import-equals를 추출한다. 외부 패키지, 생성 JSON, 분석 범위 밖 참조는 사유를 남기고 노드에서 제외한다. 해석하지 못한 로컬 참조나 계산된 모듈 참조가 있으면 생성을 실패시킨다.
 
-동일한 소스는 동일한 JSON과 digest를 만든다. 생성 시각을 넣지 않아 매 실행마다 변경되지 않는다. 전체 snapshot은 [architecture.generated.json](../src/architecture.generated.json), 분석 구현은 [generate-architecture.ts](../scripts/generate-architecture.ts)다.
+동일한 소스는 동일한 JSON과 digest를 만든다. 생성 시각을 넣지 않아 매 실행마다 변경되지 않는다. 소스와 대조할 snapshot은 [architecture.generated.json](../src/architecture.generated.json)에 생성한다. Electron은 배포된 SQLite의 현재 WWW snapshot을 읽는다. [추출 구현](../scripts/generate-architecture.ts)
 
 ```sh
 node scripts/generate-architecture.ts
@@ -20,7 +20,7 @@ node scripts/generate-architecture.ts --check
 npm run build
 ```
 
-빌드는 번들 전에 snapshot을 생성한다. 생성 실패는 빌드 실패이며 이전 snapshot으로 계속 빌드하지 않는다. `--check`는 생성 파일을 덮어쓰지 않고 현재성과 결정성을 검사한다. 소스 편집 후 집중 테스트 전에는 생성 명령을 실행한다.
+지도에 포함되는 소스가 바뀌면 `npm run www-map:publish`로 진단 JSON과 SQLite를 갱신한다. 빌드는 소스와 진단 JSON의 일치 여부를 확인하고, 배포 DB에서 지도를 복원해 JSON과 대조한다.
 
 ## 계층과 책임
 
@@ -58,7 +58,7 @@ flowchart LR
 
 집중 검사는 `bun test test/architecture.test.ts test/architecture-tree.test.ts test/architecture-contract.test.ts test/architecture-harness.test.ts`, 화면 검사는 `node scripts/verify-architecture.ts`, 기존 대화 보존 검사는 `node scripts/verify-ecosystem.ts`와 `node scripts/verify-chat.ts`다. 화면 검사에는 root·중간·leaf·860/760px 캡처, 실제 키보드·포인터 입력, snapshot 수용을 포함한다. 포트 또는 GUI 실행이 제한된 환경의 실패는 GUI 미검증으로 기록한다.
 
-`npm run check:architecture`와 전체 `npm run check`는 stale snapshot을 자동 수정하지 않고 거부한다. build는 생성 후 번들한다. 실제 typed 저작 하네스는 사전 오류를 작성 context로 전달하고 사후 미해결 계약·stale을 실패로 반환한다. BoxBox 검사·설정·승인과 독립 검토는 별도이며 이 구조 검사로 대체하지 않는다.
+`npm run check:architecture`와 전체 `npm run check`는 stale snapshot을 자동 수정하지 않고 거부한다. 빌드는 현재성이 확인된 지도를 번들에 포함한다. 실제 typed 저작 하네스는 사전 오류를 작성 context로 전달하고 사후 미해결 계약·stale을 실패로 반환한다. BoxBox 검사·설정·승인과 독립 검토는 별도이며 이 구조 검사로 대체하지 않는다.
 
 
 ### 현재 단계의 가시성과 이동

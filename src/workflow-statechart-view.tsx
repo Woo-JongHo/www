@@ -78,7 +78,7 @@ export function WorkflowStatechartView({ model, snapshot, onClose, onReadEvidenc
             <code>{transitionId}</code> · 누락 조건 <code>{missingGuards.join(", ")}</code>
           </li>)}</ul>
         </div>}
-        <span>번들의 모델과 생성 검사 식별값을 대조합니다. 선택 프로젝트의 행동 검증 기록은 아래에서 조회합니다.</span>
+        <span>SQLite에 저장된 모델과 번들의 생성 검사 식별값을 대조합니다. 선택 프로젝트의 행동 검증 기록은 아래에서 조회합니다.</span>
         <code>모델 {snapshot.modelDigest?.slice(0, 12) ?? "미제공"} · 소스 {snapshot.sourceDigest?.slice(0, 12) ?? "미제공"}</code>
       </div>
       <ol className="workflow-statechart-states" aria-label="작업 상태">{model.states.map(state => <li key={state.id}><strong>{state.title}</strong><code>{state.id}</code></li>)}</ol>

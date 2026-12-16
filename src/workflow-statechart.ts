@@ -25,6 +25,16 @@ export const workflowEvidenceLabels: Record<WorkflowEvidenceState, string> = {
   missing: "실행 근거 없음", unverified: "검증 미실행 또는 수용 미충족", failed: "검증 실패", stale: "오래된 검증", current: "현재 업무 완료 허용",
 };
 function object(value: unknown): value is Record<string, unknown> { return !!value && typeof value === "object" && !Array.isArray(value); }
+function sameJsonValue(left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  if (Array.isArray(left)) {
+    return Array.isArray(right) && left.length === right.length && left.every((item, index) => sameJsonValue(item, right[index]));
+  }
+  if (!object(left) || !object(right)) return false;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && sameJsonValue(left[key], right[key]));
+}
+
 interface CompletionGuardViolation {
   transitionId: string;
   missingGuards: string[];
@@ -62,15 +72,35 @@ export function statechartSnapshotState(snapshot: unknown, fingerprints?: Statec
     }
     if (violations.length > 0) return { state: "violation", modelDigest, sourceDigest, violations };
   }
-  const matchingModel = JSON.stringify(model) === JSON.stringify(definition);
+  const matchingModel = sameJsonValue(model, definition);
   const matchingFingerprints = expected !== null
     && modelDigest === expected.modelDigest
     && sourceDigest === expected.sourceDigest
-    && JSON.stringify(data.sources) === JSON.stringify(expected.sources);
+    && sameJsonValue(data.sources, expected.sources);
   return { state: matchingModel && matchingFingerprints ? "unverified" : "stale", modelDigest, sourceDigest };
 }
-export function workflowModelFor(structureId: string, models: WorkflowStatechart[] = [definition]): WorkflowStatechart | null {
-  return models.find(model => model.id === definition.id && model.structureId === structureId) ?? null;
+function hasTextFields(value: unknown, fields: string[]): value is Record<string, unknown> {
+  return object(value) && fields.every(key => typeof value[key] === "string");
+}
+function listOf(value: unknown, check: (entry: unknown) => boolean): boolean {
+  return Array.isArray(value) && value.every(check);
+}
+function isReference(value: unknown): boolean { return hasTextFields(value, ["file", "symbol"]); }
+function isText(value: unknown): boolean { return typeof value === "string"; }
+
+function isWorkflowStatechart(value: unknown): value is WorkflowStatechart {
+  return hasTextFields(value, ["id", "structureId", "title", "initial"]) && value.schemaVersion === 1
+    && listOf(value.states, state => hasTextFields(state, ["id", "title"]))
+    && listOf(value.rules, rule => hasTextFields(rule, ["id", "description"]))
+    && listOf(value.transitions, item => hasTextFields(item, ["id", "from", "to", "event", "effect"])
+      && listOf(item.guards, isText) && listOf(item.code, isReference) && listOf(item.tests, isReference))
+    && listOf(value.counterexamples, item => hasTextFields(item, ["id", "rejectedBy"])
+      && listOf(item.events, isText) && isReference(item.test));
+}
+export function workflowModelFor(models: unknown, structureId: string): WorkflowStatechart | null {
+  if (!Array.isArray(models)) return null;
+  const candidate: unknown = models.find(model => object(model) && model.structureId === structureId);
+  return isWorkflowStatechart(candidate) ? candidate : null;
 }
 
 export interface WorkflowReportDocument {

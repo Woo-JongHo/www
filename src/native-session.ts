@@ -6,7 +6,6 @@
 import { spawn, execFileSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
-import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { JsonRpcClient, RpcClosedError, RpcResponseError, type RpcMessage } from "./rpc";
 import { createConversationService, type ConversationEvent } from "./conversations";
@@ -22,7 +21,7 @@ import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMess
 import { createNativeTiming } from "./native-timing";
 import { parseHooksListResponse, parseSkillsListResponse } from "./activity-sidebar";
 import type { ActivityLedger } from "./activity-ledger";
-import { createProjectRegistry } from "./projects";
+import type { createCatalogProjects } from "./project-catalog";
 import { readDashboard, readDashboardPlan, readDashboardWork } from "./dashboard";
 import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from "./work-panel";
 import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from "./work-panel-binding";
@@ -32,16 +31,17 @@ import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservati
 
 
 export interface NativeSessionOptions {
-  id                     : string                                   ;
-  workspace              : string                                   ;
-  processEpoch           : string                                   ;
-  appVersion             : string                                   ;
-  ledger                 : ActivityLedger                           ;
-  projects               : ReturnType<typeof createProjectRegistry> ;
-  wwwRoot                : string                                   ;
-  allowDevelopmentTools? : boolean                                  ;
-  dist                   : string                                   ;
-  reports                : { enabled: boolean }                     ;
+  id: string;
+  workspace: string;
+  processEpoch: string;
+  appVersion: string;
+  ledger: ActivityLedger;
+  projects: ReturnType<typeof createCatalogProjects>;
+  projectId: string | null;
+  wwwRoot: string;
+  allowDevelopmentTools?: boolean;
+  dist: string;
+  reports: { enabled: boolean };
   reportHarness(root: string): ReturnType<typeof createNativeReportHarness>;
   ownership: {
     reserve(sessionId: string, workspaceKey: string, threadId: string): { commit(): void; rollback(): void };
@@ -56,7 +56,6 @@ export interface NativeSessionOptions {
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
   ftaNodeMap?(): Promise<import("./shared").FtaNodeMap>;
-  registrationError?: string | null;
   workspaceMetadata?(workspace: string): { branch: string | null; changes: number };
 }
 
@@ -76,24 +75,23 @@ export function createNativeSession(options: NativeSessionOptions) {
   let title  = "새 대화" ;
   let failed = false     ;
   type Handler = (_event: unknown, ...args: unknown[]) => unknown;
-  const handlers                                                                                             = new Map<string, Handler>()                                                 ;
-  const handle                                                                                               = (channel: string, handler: Handler) => { handlers.set(channel, handler); } ;
-  let selectionEpoch                                                                                         = 0                                                                          ;
-  let stopping                                                                                               = false                                                                      ;
-  let sideRequest  : AbortController | null                                                                  = null                                                                       ;
-  let stopPromise  : Promise<void> | null                                                                    = null                                                                       ;
-  let childProcess : ChildProcessWithoutNullStreams | null                                                   = null                                                                       ;
-  const nativeChildren                                                                                       = new Set<ChildProcessWithoutNullStreams>()                                  ;
-  const childStops                                                                                           = new Map<ChildProcessWithoutNullStreams, Promise<void>>()                   ;
-  let clientToken                                                                                            = 0                                                                          ;
-  let projectRegistrationError                                                                               = options.registrationError ?? null                                          ;
-  const resourceScopes                                                                                       = new Map<string, Promise<ResourceScope>>()                                  ;
-  const resourceLoads                                                                                        = new Map<string, Promise<ResourceScope>>()                                  ;
-  const collections                                                                                          = new Set<Promise<unknown>>()                                                ;
-  const resourceCollections                                                                                  = new Map<string, Promise<void>>()                                           ;
-  const localHome = realpathSync(homedir());
-  let workspace                                                                                              = options.workspace                                                          ;
-  let metadata     : { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null                                                                       ;
+  const handlers = new Map<string, Handler>();
+  const handle = (channel: string, handler: Handler) => { handlers.set(channel, handler); };
+  let selectionEpoch = 0;
+  let stopping = false;
+  let sideRequest: AbortController | null = null;
+  let stopPromise: Promise<void> | null = null;
+  let childProcess: ChildProcessWithoutNullStreams | null = null;
+  const nativeChildren = new Set<ChildProcessWithoutNullStreams>();
+  const childStops = new Map<ChildProcessWithoutNullStreams, Promise<void>>();
+  let clientToken = 0;
+  let projectId = options.projectId;
+  const resourceScopes = new Map<string, Promise<ResourceScope>>();
+  const resourceLoads = new Map<string, Promise<ResourceScope>>();
+  const collections = new Set<Promise<unknown>>();
+  const resourceCollections = new Map<string, Promise<void>>();
+  let workspace = options.workspace;
+  let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
 
   let rpc           : JsonRpcClient | null                                  = null ;
   let accountLimits : { generation: number; buckets: LimitBucket[] } | null = null ;
@@ -708,9 +706,20 @@ export function createNativeSession(options: NativeSessionOptions) {
     }).catch((error: unknown) => { console.warn("단계 관측 응답 전송 실패", String(error)); });
   }
 
+  async function activeProject() {
+    if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
+    const expected = selection();
+    const id = projectId;
+    const path = await projects.resolve(id);
+    assertSelection(expected);
+    if (workspace !== path) throw Error("프로젝트 폴더 연결이 변경됐습니다. 프로젝트를 다시 선택하세요.");
+    return { workspace: path, projectId: id };
+  }
+
   async function connect(trace?: TimingTrace): Promise<JsonRpcClient> {
     trace?.mark("connect", "started");
     try {
+      await activeProject();
       const client = await connectNative(trace);
       trace?.mark("connect", "completed");
       return client;
@@ -1046,25 +1055,24 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (rpc && subagentActivity.count > 0) throw new Error(message);
   }
 
-  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요." ;
-  const reportSelections       = new Map<string, SelectionRef>()                                                      ;
-  async function switchWorkspace(expected: SelectionRef, path: string) {
+  const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요.";
+  const reportSelections = new Map<string, SelectionRef>();
+  async function switchWorkspace(expected: SelectionRef, id: string, selectedPath?: string) {
     assertSelection(expected);
     assertConversationIdle();
     assertSubagentWorkIdle(workspaceSwitchBlocked);
     switchingConversation = true;
     const transition = beginThreadTransition("clear");
     try {
-      const actual = realpathSync(path);
-      // register는 실제 디렉터리와 등록 저장을 검증한다. 실패하면 기존 선택을 보전한다.
-      try { await projects.register(actual); } catch (cause) { throw new Error("프로젝트 등록·저장에 실패했습니다. 기존 선택을 유지합니다.", { cause }); }
+      const actual = selectedPath === undefined ? await projects.resolve(id) : await projects.connect(id, selectedPath);
       assertSelection(expected);
       await drainResources();
       assertSelection(expected);
       const flushed = await ledger.flush();
       assertSelection(expected);
       if (!flushed.clean) console.warn("프로젝트 전환: 열린 리소스 일부의 저장 미확정 · 원장 상태를 보전합니다.");
-      if (realpathSync(actual) !== actual) throw new Error("프로젝트 실제 경로가 변경됐습니다.");
+      if (await projects.resolve(id) !== actual || realpathSync(actual) !== actual) throw new Error("프로젝트 실제 경로가 변경됐습니다.");
+      assertSelection(expected);
       drainPreviousThread(transition);
       assertThreadTransition();
       if (turnStarting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 프로젝트 전환을 취소했습니다.");
@@ -1097,7 +1105,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       endedTurns.clear();
       latestActivityRequests.clear();
       if (previousChild) void terminateChild(previousChild);
-      projectRegistrationError = null;
+      projectId = id;
       nativeReports = options.reportHarness(actual);
       const result = { workspace: workspaceInfo(), threadId: null, events: [...eventLog], resources: null, resourceStorageWarnings: flushed.failedScopes };
       return result;
@@ -1129,10 +1137,9 @@ export function createNativeSession(options: NativeSessionOptions) {
       || typeof (detail as Record<string, unknown>).workId !== "string")) throw new Error("작업 식별자가 올바르지 않습니다.");
     const registered = await projects.list();
     assertSelection(expected);
-    const approvedProjects = [
-      { key: "www", name: "WWW", path: options.wwwRoot, kind: "www" as const },
-      ...registered.filter(project => project.path !== localHome && project.path !== options.wwwRoot).map(project => ({ key: project.workspaceKey, name: project.name, path: project.path, kind: "rpa" as const })),
-    ];
+    const approvedProjects = registered.filter(project => project.path).map(project => ({
+      key: project.projectId, name: project.name, path: project.path, kind: project.isWww ? "www" as const : "rpa" as const,
+    }));
     const result = detail === undefined ? await readDashboard(approvedProjects)
       : await readDashboardWork(approvedProjects, (detail as { projectKey: string }).projectKey, (detail as { workId: string }).workId);
     assertSelection(expected);
@@ -1141,7 +1148,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("projects:www", async (_event, expected: unknown) => {
     assertSelection(expected);
     assertConversationIdle();
-    return switchWorkspace(expected, options.wwwRoot);
+    return switchWorkspace(expected, "www");
   });
   const reports = createReportService({ workspace: () => reportRepository ?? workspace });
   nativeReports = options.reportHarness(workspace);
@@ -1171,7 +1178,10 @@ export function createNativeSession(options: NativeSessionOptions) {
   const development = createDevelopmentService({ policyRoot: options.dist, workspace: () => workspace });
   handle("development:policy", () => development.policy());
   handle("development:status", (_event, workId: unknown) => development.status(workId));
-  handle("development:complete", (_event, workId: unknown) => development.complete(workId));
+  handle("development:complete", async (_event, workId: unknown) => {
+    await activeProject();
+    return development.complete(workId);
+  });
   handle("link:open", async (_event, value: unknown) => {
     if (typeof value !== "string" || value.length > 8192) throw new Error("외부 링크가 올바르지 않습니다.");
     const url = new URL(value);
@@ -1313,14 +1323,9 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("activity:resources", (_event, expected: unknown) => { assertSelection(expected); return currentResources(expected); });
   handle("projects:list", async (_event, expected: unknown) => {
     assertSelection(expected);
-    if (projectRegistrationError) {
-      const root = workspace;
-      try { await projects.register(root); } catch (cause) { throw new Error(`현재 프로젝트 등록·저장 실패: ${projectRegistrationError}`, { cause }); }
-      assertSelection(expected);
-      projectRegistrationError = null;
-    }
-    const result = await projects.list(); assertSelection(expected);
-    return result.filter(project => project.path !== localHome).map(project => project.path === options.wwwRoot ? { ...project, isWww: true } : project);
+    const result = await projects.list();
+    assertSelection(expected);
+    return result;
   });
   handle("projects:favorite", async (_event, expected: unknown, key: unknown, favorite: unknown) => {
     assertSelection(expected);
@@ -1329,19 +1334,16 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
   handle("projects:switch", async (_event, expected: unknown, key: unknown) => {
     assertSelection(expected); assertConversationIdle();
-    const list = await projects.list(); assertSelection(expected);
-    const project = list.find((item) => item.workspaceKey === key);
-    if (!project) throw new Error("등록된 프로젝트가 없습니다.");
-    return switchWorkspace(expected, project.path);
+    if (typeof key !== "string") throw Error("프로젝트 ID가 올바르지 않습니다.");
+    return switchWorkspace(expected, key);
   });
-  handle("workspace:choose", async (_event, expected: unknown) => {
+  handle("projects:connect", async (_event, expected: unknown, key: unknown) => {
     assertSelection(expected); assertConversationIdle();
-    const path = await options.chooseDirectory("프로젝트 폴더 선택", true);
+    const project = projects.requireRow(key);
+    const path = await options.chooseDirectory(project.name + " 폴더 연결", false);
     assertSelection(expected);
     if (!path) return null;
-    const selected = realpathSync(path);
-    if (selected === workspace) return null;
-    return switchWorkspace(expected, selected);
+    return switchWorkspace(expected, project.projectId, path);
   });
   handle("thread:start", async (_event, expected: unknown) => {
     assertSelection(expected);
@@ -1750,13 +1752,10 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("events:get", (_event, expected: unknown) => { assertSelection(expected); return [...eventLog]; });
 
   return {
-    id: options.id ,
-    summary        ,
-    workspaceInfo  ,
-    cloneContext() {
-      if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
-      return { workspace, registrationError: projectRegistrationError };
-    },
+    id: options.id,
+    summary,
+    workspaceInfo,
+    cloneContext: activeProject,
     assertSelection(value: unknown): void { assertSelection(value); },
     readReport: reports.read,
     assertClosable() {

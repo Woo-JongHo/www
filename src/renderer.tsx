@@ -20,7 +20,7 @@ import { NodeMapView } from "./node-map-view";
 import { RpaStandardView } from "./rpa-standard-view";
 import { DashboardView } from "./dashboard-view";
 import { SessionApiProvider, useSessionApi } from "./session-api";
-import { SessionTabs, type SessionTabsProps } from "./session-tabs";
+import { groupCatalogProjects, SessionTabs, type SessionTabsProps } from "./session-tabs";
 import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from "./chat-composer";
 import type { ChatAttachment } from "./chat-state";
 import { chatStatus, isVerificationCommand } from "./chat-status";
@@ -521,7 +521,15 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const [workspace, setWorkspace] = useState<WorkspaceSelection | null>(null);
   const selectionRef = useRef<WorkspaceSelection | null>(null);
   const [projects, setProjects] = useState<readonly ProjectInfo[]>([]);
-  const showRpaStandard = workspace?.hasRpaProfile === true && projects.some(project => project.workspaceKey === workspace.workspaceKey);
+  const projectTabFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const tabId = projectTabFocus.current;
+    projectTabFocus.current = null;
+    if (active && tabId && document.activeElement === document.body) document.getElementById(tabId)?.focus({ preventScroll: true });
+  }, [active, projects]);
+  const projectGeneration = useRef(0);
+  const currentProject = projects.find(project => project.path && project.workspaceKey === workspace?.workspaceKey);
+  const showRpaStandard = workspace?.hasRpaProfile === true && Boolean(currentProject);
   const [projectError, setProjectError] = useState("");
   const [projectStorageWarnings, setProjectStorageWarnings] = useState<readonly ResourceScope[]>([]);
   const projectStorageWarning = projectStorageWarnings.length ? "전환 시점 리소스 저장을 확인하지 못한 대화: " + projectStorageWarnings.map((scope) => `${projects.find((item) => item.workspaceKey === scope.workspaceKey)?.name ?? scope.workspaceKey} · ${scope.threadId}`).join("; ") : "";
@@ -935,13 +943,24 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
 
   const refreshProjects = async () => {
     const selected = requireSelection();
+    const generation = ++projectGeneration.current;
+    const isCurrent = () => generation === projectGeneration.current && matchesSelection(selected);
     setProjectLoading(true);
     setProjectError("");
     try {
       const result = await api.listProjects(selected);
-      if (matchesSelection(selected)) setProjects(result);
-    } catch (failure) { if (matchesSelection(selected)) setProjectError(String(failure)); }
-    finally { if (matchesSelection(selected)) setProjectLoading(false); }
+      if (isCurrent()) {
+        const focused = document.activeElement;
+        projectTabFocus.current = focused?.matches(".session-tab-item [role=tab]")
+          && focused.closest(".session-surface")?.id === `session-panel-${sessionId}` ? focused.id : null;
+        setProjects(result);
+      }
+    } catch (failure) {
+      if (isCurrent()) {
+        setProjects([]);
+        setProjectError(String(failure));
+      }
+    } finally { if (isCurrent()) setProjectLoading(false); }
   };
   const refreshDashboard = async () => {
     if (!selectionRef.current) return;
@@ -970,9 +989,9 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     const timer = window.setInterval(() => { void refreshDashboard(); }, 15_000);
     return () => { window.clearInterval(timer); dashboardGeneration.current++; };
   }, [workspace?.workspaceKey, workspace?.selectionEpoch, view === "home", view === "dashboard"]);
-  useEffect(() => { if (workspace) void refreshProjects(); }, [workspace?.workspaceKey, workspace?.selectionEpoch]);
-  const changeProject = async (key?: string, destination: "chat" | "dashboard" = "chat") => {
-    if (!selectionRef.current || selectionBlocked || switchingRef.current || key === selectionRef.current.workspaceKey) return;
+  useEffect(() => { if (active && workspace) void refreshProjects(); }, [workspace?.workspaceKey, workspace?.selectionEpoch, active, projectListOpen]);
+  const changeProject = async (project: ProjectInfo, destination: "dashboard" | "chat" = "chat") => {
+    if (!selectionRef.current || selectionBlocked || switchingRef.current || (project.path && project.workspaceKey === selectionRef.current.workspaceKey)) return;
     rememberReading();
     const selected = requireSelection();
     switchingRef.current = true;
@@ -980,9 +999,9 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     setProjectError("");
     queuedEvents.current = [];
     try {
-      const result: ConversationSelection | null = key
-        ? key === "www" ? await api.selectWww(selected) : await api.switchProject(selected, key)
-        : await api.chooseWorkspace(selected);
+      const result = project.path
+        ? await api.switchProject(selected, project.projectId)
+        : await api.connectProject(selected, project.projectId);
       if (!result) return;
       if (result.resourceStorageWarnings?.length) setProjectStorageWarnings(result.resourceStorageWarnings);
       liveConnection.current = 0;
@@ -1004,7 +1023,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       const arrived = queuedEvents.current.filter((event) => matchesSelection(event) && belongsToConversation(event, null));
       consumeEvents(result.events, arrived, true, true);
       setError("");
-      setTargetKey(result.workspace.isWww ? "www" : result.workspace.workspaceKey);
+      setProjectError("");
+      setTargetKey(project.projectId);
       setView(destination);
       setProjectListOpen(false);
     } catch (failure) {
@@ -1022,14 +1042,16 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       resourceQueue.current = [];
     }
   };
-  const openDashboardProject = (key: string, destination: "chat" | "dashboard" = "dashboard") => {
+  const openDashboardProject = (project: ProjectInfo) => {
     if (!workspace || !selectionRef.current) return;
-    const project = dashboard?.projects.find(item => item.project.key === key)?.project;
-    if (key === workspace.workspaceKey || (key === "www" && workspace.isWww) || (project !== undefined && project.path === workspace.path)) {
-      setTargetKey(workspace.isWww ? "www" : key);
-      setView(destination);
+    if (project.workspaceKey === workspace.workspaceKey) {
+      if (view === "home" || view === "start") {
+        setTargetKey(project.projectId);
+        setView("dashboard");
+        if (view === "home") void refreshDashboard();
+      }
       closeProjectList();
-    } else { void changeProject(key, destination); }
+    } else { void changeProject(project, "dashboard"); }
   };
   const toggleFavorite = async (item: ProjectInfo) => {
     if (favoritePending) return;
@@ -1361,7 +1383,6 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     failedImageRef.current = [];
     setFailedDraft(null);
   };
-  const choose = () => changeProject();
   const decide = useCallback(async (id: string | number, decision: string, approvalToken: string | null) => {
     if (approvalToken === null) return;
     const selected = requireSelection();
@@ -1768,18 +1789,18 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     ? `실제 검사 ${verificationCommands.length}개 · 성공 ${verificationCommands.filter((block) => block.status === "completed").length} · 실패 ${verificationCommands.filter((block) => block.status === "failed").length} · 미확인 ${verificationCommands.filter((block) => block.status === "unknown" || block.running).length}`
     : "검사로 식별할 실행 근거 없음 · 미검증");
 
-  const wwwSelected = workspace?.isWww === true;
-  const wwwPath = wwwSelected ? workspace.path : dashboard?.projects.find(entry => entry.project.kind === "www")?.project.path;
-  const rpaProjects = projects.filter(item => !item.isWww && item.workspaceKey !== workspace?.wwwWorkspaceKey && item.path !== wwwPath);
+  const ftaProject = projects.find(project => project.projectId === "fta-origin");
   const projectTabs = {
-    projects: rpaProjects,
+    projects,
     selectionBlocked: !workspace || selectionBlocked || hasDraft,
-    onOpenProject: (key: string) => {
-      if (key === workspace?.workspaceKey || (key === "www" && wwwSelected)) {
+    onOpenProject: (id: string) => {
+      const project = projects.find(item => item.projectId === id);
+      if (!project?.path) return;
+      if (project.workspaceKey === workspace?.workspaceKey) {
         setView("chat");
         setProjectListOpen(false);
       } else {
-        void changeProject(key, "chat");
+        void changeProject(project, "chat");
       }
     },
   };
@@ -1802,25 +1823,30 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         <button className="secondary" data-testid="global-dashboard-nav" onClick={() => { setView("home"); setProjectListOpen(true); }}>전체 대시보드</button>
       </div>
       {sessionSwitcher}
-      <div className="home-project-heading"><strong>WOO</strong></div>
-      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={wwwSelected && view !== "start" && view !== "home" ? closeProjectList : () => openDashboardProject("www")}>WWW</button>
-      <div className="home-project-heading"><strong>RPA</strong><button className="secondary" aria-label="RPA 프로젝트 추가" onClick={choose} disabled={selectionBlocked || !workspace}>+</button></div>
-      <ul className="home-project-list" aria-label="RPA 프로젝트">
-        {rpaProjects.map(item => {
-          const selected = item.workspaceKey === workspace?.workspaceKey;
-          return <li className="home-project-row" key={item.workspaceKey}>
-            <button type="button" className="home-project-entry" aria-current={selected || undefined} data-testid={selected ? "open-current-workspace" : undefined} disabled={selectionBlocked && !selected} onClick={() => openDashboardProject(item.workspaceKey)} title={item.path}>{item.name}</button>
-            <button type="button" className="home-project-favorite" aria-label={`${item.name} 즐겨찾기 ${item.favorite ? "해제" : "추가"}`} aria-pressed={item.favorite} onClick={() => { void toggleFavorite(item); }} disabled={favoritePending}>{item.favorite ? "★" : "☆"}</button>
-          </li>;
-        })}
-        {!projectLoading && rpaProjects.length === 0 && <li className="muted home-project-empty">등록된 RPA 프로젝트가 없습니다.</li>}
-      </ul>
-      <button className="secondary" onClick={()=>{setOperationFocus("");setView("fta-operations");}}>FTA 원산지 운영</button>
-      <button className="secondary" type="button" data-testid="fta-map-saved" onClick={() => {setMapUnit("");setView("node-map");}}>FTA원산지 Node Map</button>
+      <div className="home-project-groups">
+        {groupCatalogProjects(projects).map(group => <section key={group.id} data-group-id={group.id}>
+          <div className="home-project-heading"><strong>{group.label}</strong></div>
+          <ul className="home-project-list" aria-label={`${group.label} 프로젝트`}>
+            {group.projects.map(item => {
+              const selected = Boolean(item.path && item.workspaceKey === workspace?.workspaceKey);
+              return <li className="home-project-row" key={item.projectId} data-project-id={item.projectId}>
+                <button type="button" className={item.isWww ? "home-project-entry home-www" : "home-project-entry"} aria-current={selected || undefined} data-testid={selected ? "open-current-workspace" : item.isWww ? "open-www" : undefined}
+                  disabled={!item.path || !workspace || (selectionBlocked && !selected)} onClick={() => openDashboardProject(item)} title={item.path || undefined}>{item.name}</button>
+                {item.path
+                  ? <button type="button" className="home-project-favorite" aria-label={`${item.name} 즐겨찾기 ${item.favorite ? "해제" : "추가"}`} aria-pressed={item.favorite} onClick={() => { void toggleFavorite(item); }} disabled={favoritePending}>{item.favorite ? "★" : "☆"}</button>
+                  : <button type="button" className="secondary" data-testid="connect-project" aria-label={`${item.name} 폴더 연결`} onClick={() => { void changeProject(item, "dashboard"); }} disabled={!workspace || selectionBlocked}>폴더 연결</button>}
+              </li>;
+            })}
+          </ul>
+        </section>)}
+        {workspace && !projectError && !projectLoading && projects.length === 0 && <p className="muted home-project-empty">등록된 프로젝트가 없습니다.</p>}
+      </div>
+      <button className="secondary" onClick={() => { setOperationFocus(""); setView("fta-operations"); }}>FTA 원산지 운영</button>
+      {ftaProject && <button className="secondary" type="button" data-testid="fta-map-saved" onClick={() => { setMapUnit(""); setView("node-map"); }}>{ftaProject.name} Node Map</button>}
       {projectError && <p role="alert">{projectError}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
     </aside>}
-    <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button><button className="icon" aria-label="프로젝트 폴더 선택" onClick={choose} disabled={selectionBlocked || !workspace}><LineIcon kind="folder"/></button></div>{!projectListOpen && sessionSwitcher}<div><div className="srow active"><span className="avatar">W</span><span className="name">{workspace?.name ?? "선택 중"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-describedby={failedDraft !== null && view !== "chat" ? `failed-request-nav-${sessionId}` : undefined} aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && view !== "chat" && <span className="nav-failure" id={`failed-request-nav-${sessionId}`}>실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations("reset"); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations("more"); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span><button data-testid="node-map-nav" aria-current={view === "node-map" ? "page" : undefined} onClick={() => {setMapUnit("");setView("node-map");}}><LineIcon kind="map"/><span className="nav-label">Node Map</span></button></div></aside>
+    <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button></div>{!projectListOpen && sessionSwitcher}<div><div className="srow active"><span className="avatar">W</span><span className="name">{currentProject?.name ?? "프로젝트 선택"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}{currentProject?.projectId === "fta-origin" && <button data-testid="node-map-nav" aria-current={view === "node-map" ? "page" : undefined} onClick={() => setView("node-map")}><LineIcon kind="map"/><span className="nav-label">Node Map</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && <span className="nav-hint">실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations(); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations("more"); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span></div></aside>
     {view === "start" && <main className="workbench-start" aria-label="대화 시작" data-testid="workbench-start">
       <header><span>Codex Native</span><h1>새 대화</h1></header>
       <p>왼쪽에서 작업할 프로젝트를 선택하세요.</p>
@@ -1832,7 +1858,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       {view === "dashboard" && targetKey !== "www" && <p className="dashboard-scope-note">생태계는 현재 WWW 빌드의 구조를 표시합니다. 선택 프로젝트의 자동 분석은 제공하지 않습니다.</p>}</section>
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs} {...projectTabs}/>}
-      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span>{finalAnswer && activeBlocks.some((block) => block.kind === "command" || block.kind === "explanation" || block.kind === "files") && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
+      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{currentProject?.name ?? workspace?.name}</span>{finalAnswer && activeBlocks.some((block) => block.kind === "command" || block.kind === "explanation" || block.kind === "files") && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
         const answer = document.getElementById(answerId);
         answer?.scrollIntoView({ block: "start", inline: "nearest" });
         answer?.focus({ preventScroll: true });

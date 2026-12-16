@@ -5,13 +5,13 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { ecosystemEdges, ecosystemGroups, ecosystemNodes, matchingNodes, nodeConnections, type EcosystemGroup, type EcosystemNode } from "./ecosystem";
 
-import { architecture } from "./architecture";
+import type { WwwMapSnapshot } from "./shared";
 import { useSessionApi } from "./session-api";
 import { developmentStatechart, readWorkflowReport, statechartSnapshotState, workflowModelFor } from "./workflow-statechart";
 import { WorkflowStatechartView } from "./workflow-statechart-view";
 import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from "./architecture-tree";
 
-const structureTree = createArchitectureTree(architecture);
+type StructureTree = ReturnType<typeof createArchitectureTree>;
 
 const WIDTH       = 1180 ;
 const HEIGHT      = 940  ;
@@ -34,7 +34,7 @@ function edgePath(from: EcosystemNode, to: EcosystemNode): string {
   return `M ${startX} ${startY} C ${startX} ${middleY}, ${endX} ${middleY}, ${endX} ${endY}`;
 }
 
-function EcosystemGuide({ onLocate, active, namespace }: { onLocate: (id: string) => void; active: boolean; namespace: string }) {
+function EcosystemGuide({ tree, onLocate, active, namespace }: { tree: StructureTree | null; onLocate: (id: string) => void; active: boolean; namespace: string }) {
   const arrowId = `${namespace}-eco-arrow`;
   const [selectedId, setSelectedId] = useState("chat")                        ;
   const [query     , setQuery     ] = useState("")                            ;
@@ -117,8 +117,8 @@ function EcosystemGuide({ onLocate, active, namespace }: { onLocate: (id: string
         <h3>연결 관계 <span>{connections.length}</span></h3>
         <div className="ecosystem-connections">{connections.map(({ edge, node, outgoing }) => <button key={`${edge.from}-${edge.to}`} onClick={() => selectNode(node, true)}><span className="ecosystem-direction">{outgoing ? "나가는 연결 ↗" : "들어오는 연결 ↙"}{edge.planned ? " · 후속" : ""}</span><strong>{node.title}</strong><span>{edge.label}</span></button>)}</div>
         <h3>구조의 근거와 담당 코드</h3><ul className="ecosystem-sources">{selected.sources.map((source) => {
-          const matches = structureTree.search(source);
-          return <li key={source}><code>{source}</code>{matches.length ? matches.map((entry) => <button key={entry.id} className="blueprint-source-link" onClick={() => onLocate(entry.id)}>{entry.title} · <code>{entry.id}</code> 보기</button>) : <span>이 근거에 연결된 구조 ID 미제공</span>}</li>;
+          const matches = tree?.search(source) ?? [];
+          return <li key={source}><code>{source}</code>{matches.length ? matches.map((entry) => <button key={entry.id} className="blueprint-source-link" onClick={() => onLocate(entry.id)}>{entry.title} · <code>{entry.id}</code> 보기</button>) : tree && <span>이 근거에 연결된 구조 ID 미제공</span>}</li>;
         })}</ul>
       </div>
       <p className="ecosystem-note">번들에 포함된 구조 안내입니다. 실시간 실행 상태나 자동 소스 분석 결과가 아닙니다. 근거 경로는 저장소 기준입니다.</p>
@@ -127,6 +127,21 @@ function EcosystemGuide({ onLocate, active, namespace }: { onLocate: (id: string
 }
 
 export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "default", onNavigationChange }: { hidden: boolean; namespace?: string; onNavigationChange?: (open: boolean) => void }) {
+  const api = useSessionApi();
+  const [map, setMap] = useState<{ architecture: WwwMapSnapshot; tree: StructureTree } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const loadMap = !hidden && !map && error === null;
+  useEffect(() => {
+    if (!loadMap) return;
+    let current = true;
+    api.wwwNodeMap().then(architecture => {
+      if (current) setMap({ architecture, tree: createArchitectureTree(architecture) });
+    }).catch((cause: unknown) => {
+      if (current) setError(cause instanceof Error ? cause.message : String(cause));
+    });
+    return () => { current = false; };
+  }, [api, loadMap]);
+
   const [guide, setGuide] = useState(false);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [requested, setRequested] = useState<{ id: string; revision: number } | null>(null);
@@ -141,20 +156,25 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
       <button aria-pressed={guide} onClick={() => setGuide(true)} data-testid="ecosystem-guide-tab">개념 처리 관계</button>
       <span>{guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
     </nav>
-    <div className="ecosystem-page" hidden={guide}><CodeBlueprintView requested={requested} namespace={namespace}/></div>
-    <div className="ecosystem-page" hidden={!guide}><EcosystemGuide onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>
+    <div className="ecosystem-page" hidden={guide}>
+      {map ? <CodeBlueprintView architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
+        : error !== null ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={() => setError(null)}>다시 시도</button></div>
+        : <p role="status">WWW 구조 지도를 불러오는 중입니다.</p>}
+    </div>
+    <div className="ecosystem-page" hidden={!guide}><EcosystemGuide tree={map?.tree ?? null} onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>
   </section>;
 });
 
-function CodeBlueprintView({ requested, namespace }: { requested: { id: string; revision: number } | null; namespace: string }) {
+function CodeBlueprintView({ architecture, tree, requested, namespace }: { architecture: WwwMapSnapshot; tree: StructureTree; requested: { id: string; revision: number } | null; namespace: string }) {
   const api = useSessionApi();
   const [statechartOpen, setStatechartOpen] = useState(false);
-  const statechartSnapshot = statechartSnapshotState(architecture);
   const arrowId = `${namespace}-blueprint-arrow`;
-  const tree = structureTree;
   const [currentId, setCurrentId] = useState(architecture.structure.rootId);
   const [selectedId, setSelectedId] = useState(architecture.structure.rootId);
-  const statechartModel = workflowModelFor(selectedId, architecture.statecharts.models);
+  const storedModels = architecture.statecharts?.models;
+  const selectedModel = workflowModelFor(storedModels, selectedId);
+  const developmentModel = workflowModelFor(storedModels, developmentStatechart.structureId);
+  const statechartSnapshot = statechartSnapshotState(architecture);
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -197,7 +217,7 @@ function CodeBlueprintView({ requested, namespace }: { requested: { id: string; 
     observer.observe(element, { box: "border-box" });
     return () => { observer.disconnect(); window.removeEventListener("resize", resized); };
   }, []);
-  const layout = useMemo(() => layoutResponsibilityGraph(tree.node(currentId), tree.children(currentId), viewportSize.width, drawnDependencies.length), [currentId, viewportSize.width, drawnDependencies.length]) ;
+  const layout = useMemo(() => layoutResponsibilityGraph(tree.node(currentId), tree.children(currentId), viewportSize.width, drawnDependencies.length), [tree, currentId, viewportSize.width, drawnDependencies.length]) ;
   const placed = new Map(layout.nodes.map((entry) => [entry.id, entry]))                                                                       ;
 
   function fit() {
@@ -316,13 +336,13 @@ function CodeBlueprintView({ requested, namespace }: { requested: { id: string; 
       </div>}
       <section className="blueprint-selection-summary" aria-label="선택한 노드 요약" data-selected-id={selectedId}>
         <div><strong>{selected.title}</strong><p>{selected.description}</p><span>하위 구성 {overview.components.length}개 · 담당 코드 {overview.declarations.length}개</span></div>
-        <div className="blueprint-selection-actions">{selectedId !== developmentStatechart.structureId && <button data-testid="architecture-workflow-locate" onClick={() => { navigate(developmentStatechart.structureId); setStatechartOpen(true); }}>개발 작업의 검증·수용·완료 상태도</button>}<button id={`${namespace}-statechart-open`} data-testid="architecture-statechart-open" onClick={() => setStatechartOpen(true)}>상태 전이 보기{statechartModel ? "" : " · 모델 없음"}</button>
+        <div className="blueprint-selection-actions">{developmentModel && selectedId !== developmentModel.structureId && <button data-testid="architecture-workflow-locate" onClick={() => { navigate(developmentModel.structureId); setStatechartOpen(true); }}>{developmentModel.title} 상태도</button>}<button id={`${namespace}-statechart-open`} data-testid="architecture-statechart-open" onClick={() => setStatechartOpen(true)}>상태 전이 보기{selectedModel ? "" : " · 모델 없음"}</button>
         <button data-testid="architecture-detail-toggle" aria-expanded={detailOpen} aria-controls={`${namespace}-architecture-detail`} onClick={() => detailOpen ? closeDetail() : setDetailOpen(true)}>{detailOpen ? '상세 접기' : '자세히 보기'}</button></div>
       </section>
 
       <footer className="ecosystem-legend"><span>배경 드래그로 이동 · 노드를 눌러 내부 구성 탐색</span><span>포함 관계와 코드 참조 · 실행 추적 아님</span></footer>
     </main>
-    {statechartOpen && <WorkflowStatechartView key={selectedId} model={statechartModel} snapshot={statechartSnapshot} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
+    {statechartOpen && <WorkflowStatechartView key={selectedId} model={selectedModel} snapshot={statechartSnapshot} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
     <aside id={`${namespace}-architecture-detail`} className="ecosystem-detail blueprint-detail" hidden={!detailOpen || statechartOpen} aria-label="선택한 책임 상세" data-selected-id={selectedId} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); closeDetail(); } }}>
       <div className="ecosystem-detail-heading"><button data-testid="architecture-detail-close" aria-label="지도 선택 상세 닫기" onClick={closeDetail}>닫기</button>선택한 책임 <code>{selectedId}</code></div>
       <div className="ecosystem-detail-content"><h2>{selected.title}</h2>
@@ -340,7 +360,7 @@ function CodeBlueprintView({ requested, namespace }: { requested: { id: string; 
         {!refs.declarations.length && <p>이 책임의 직접 구현 근거 미제공입니다. 하위 책임 또는 등록된 명세를 확인하세요.</p>}
         <h3>검증 참조 / 선언</h3><ul className="ecosystem-sources blueprint-tests">{refs.tests.map((ref) => <li key={ref.file}><code>{ref.file}:{ref.line}</code><span>{ref.requirementIds.filter((id) => refs.requirements.some((req) => req.id === id)).join(', ')}</span></li>)}</ul><p>테스트 등록은 현재 테스트 실행 결과나 통과 판정이 아닙니다.</p>
         </details>
-        <details className="blueprint-scope"><summary>분석 범위와 한계</summary><p>구조와 단일 부모는 정본 계약의 선언입니다. 파일 경로는 이동할 수 있고 책임 ID는 유지합니다. 선은 정적 import를 현재 하위 책임으로 축약한 실제 참조이며 IPC·함수 호출·실행 추적이 아닙니다. 같은 책임을 공유하는 파일 사이 참조는 경계선으로 표시하지 않습니다.</p><p>외부 패키지·생성물 등 제외 {architecture.excluded.length}개. 선택한 저장소의 실시간 분석이 아닌 번들 snapshot입니다.</p></details>
+        <details className="blueprint-scope"><summary>분석 범위와 한계</summary><p>구조와 단일 부모는 정본 계약의 선언입니다. 파일 경로는 이동할 수 있고 책임 ID는 유지합니다. 선은 정적 import를 현재 하위 책임으로 축약한 실제 참조이며 IPC·함수 호출·실행 추적이 아닙니다. 같은 책임을 공유하는 파일 사이 참조는 경계선으로 표시하지 않습니다.</p><p>외부 패키지·생성물 등 제외 {architecture.excluded.length}개. 현재 빌드의 WWW 구조를 SQLite에서 읽었습니다.</p></details>
       </div><p className="ecosystem-note">명세·파일·테스트의 행은 snapshot의 선언 위치입니다. 등록 검사는 요구 충족의 의미를 증명하지 않습니다.</p>
     </aside>
   </>;
