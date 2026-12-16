@@ -1,6 +1,6 @@
-/** @verifies RESP-CHAT-MESSAGES-PROJECTION */
+/** @verifies RESP-VERIFICATION-OBSERVATION */
 import { expect, test } from "bun:test";
-import { createTestOutputReader, groupTestCases, readTestOutput } from "../src/test-observation";
+import { createTestOutputReader, groupTestCases, readTestOutput } from "../src/test-observation.mts";
 
 test("TAP 출력에 보고된 이름과 성공·실패·건너뜀·TODO를 읽는다", () => {
   const observation = readTestOutput([

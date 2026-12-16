@@ -11,7 +11,8 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { dashboardApplicability, dashboardObservations } from "./dashboard-evidence";
 import { parseGitHubIssueConfig, parseGitHubIssueSnapshot } from "./dashboard-github.mts";
-import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus } from "./shared";
+import type { TestCaseObservation } from "./test-observation.mts";
+import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus, WorkVerification, WorkVerificationRun } from "./shared";
 
 export const DASHBOARD_LIMITS = {
   projects: 100, files: 500, entries: 5000, depth: 5,
@@ -367,6 +368,112 @@ export async function readDashboardPlan(project: DashboardProject, workId: strin
 }
 
 /** 프로젝트 snapshot에서 UUID 유일성을 확인하고 같은 작업 폴더의 문서만 읽는다. */
+const ATTEMPT_ID = /^attempt-[0-9a-f-]{36}$/i;
+const SHA256 = /^[0-9a-f]{64}$/;
+const ARTIFACT_LIMIT = 2 * 1024 * 1024;
+
+function verificationArtifactPath(value: unknown): value is string {
+  if (!text(value, 512) || !/\.(?:log|txt|tap|json|xml|md)$/i.test(value) || /[\\:\x00-\x1f]/.test(value)) return false;
+  const parts = value.split("/");
+  return parts.every((part, index) => !!part && (!part.startsWith(".") || (part === ".www" && index === 0 && parts[1] === "evidence")));
+}
+
+function verificationAttempts(value: Record<string, unknown>): Record<string, unknown>[] {
+  if (value.schemaVersion !== 2 || !object(value.workflow) || !Array.isArray(value.workflow.verifications)) return [];
+  return value.workflow.verifications.filter((attempt): attempt is Record<string, unknown> =>
+    object(attempt) && attempt.executor === "process" && typeof attempt.id === "string" && ATTEMPT_ID.test(attempt.id)
+    && typeof attempt.startedAt === "string" && Number.isFinite(Date.parse(attempt.startedAt))
+    && object(attempt.source) && typeof attempt.source.digest === "string" && SHA256.test(attempt.source.digest));
+}
+
+function verificationArtifacts(attempt: Record<string, unknown>) {
+  const read = (files: unknown, kind: "generated" | "registered") => Array.isArray(files)
+    ? files.filter((item): item is { path: string; digest: string; size: number } =>
+      object(item) && verificationArtifactPath(item.path) && typeof item.digest === "string" && SHA256.test(item.digest)
+      && typeof item.size === "number" && Number.isSafeInteger(item.size) && item.size >= 0).map(file => ({ ...file, kind }))
+    : [];
+  return [...read(attempt.outputArtifacts, "generated"), ...read(attempt.artifacts, "registered")];
+}
+
+function attemptReport(content: string | null, id: string): string | null {
+  if (!content) return null;
+  const anchor = `<a id="${id}"></a>`;
+  const start = content.indexOf(anchor);
+  if (start < 0) return null;
+  const tail = content.slice(start + anchor.length);
+  const end = tail.indexOf('<a id="attempt-');
+  return (end < 0 ? tail : tail.slice(0, end)).trim() || null;
+}
+
+function workVerification(value: Record<string, unknown>, current: Set<string>, report: string | null): WorkVerification | undefined {
+  const entered = verificationAttempts(value).reverse();
+  if (!entered.length) return undefined;
+  const recent = entered.filter((attempt, index) => current.has(String(attempt.id)) || index < 32);
+  const runs: WorkVerificationRun[] = [];
+  const known = new Set<string>();
+  for (const attempt of recent) {
+    if (typeof attempt.id !== "string" || known.has(attempt.id) || !object(attempt.source)
+      || typeof attempt.source.digest !== "string" || typeof attempt.startedAt !== "string"
+      || (attempt.result !== "passed" && attempt.result !== "failed")) continue;
+    known.add(attempt.id);
+    const reportPath = `verification.md#${attempt.id}`;
+    const artifacts = verificationArtifacts(attempt).slice(0, 12).map(artifact => ({ path: artifact.path, available: artifact.size <= ARTIFACT_LIMIT, kind: artifact.kind }));
+    const hasReport = attemptReport(report, attempt.id) !== null;
+    const args = Array.isArray(attempt.args) ? attempt.args.filter((arg): arg is string => typeof arg === "string").slice(0, 24).map(arg => arg.slice(0, 512)) : [];
+    const observation = object(attempt.testObservation) ? attempt.testObservation : null;
+    const cases = observation && Array.isArray(observation.cases) ? observation.cases.flatMap((item): TestCaseObservation[] => {
+      if (!object(item) || !text(item.name, 2048) || (item.status !== "passed" && item.status !== "failed" && item.status !== "skipped" && item.status !== "todo")) return [];
+      return [{ name: item.name, status: item.status, ...(text(item.file, 1024) ? { file: item.file } : {}), ...(text(item.suite, 1024) ? { suite: item.suite } : {}) }];
+    }) : [];
+    const omitted = observation && typeof observation.omitted === "number" && Number.isSafeInteger(observation.omitted) && observation.omitted >= 0 ? observation.omitted : 0;
+    const testSource = attempt.testObservationSource;
+    runs.push({
+      id: attempt.id, name: text(attempt.requestedCommand, 2048) ? attempt.requestedCommand : "검증 실행",
+      args, result: attempt.result,
+      exitCode: typeof attempt.exitCode === "number" && Number.isInteger(attempt.exitCode) ? attempt.exitCode : null,
+      signal: text(attempt.signal, 64) ? attempt.signal : null,
+      executionError: text(attempt.error, 64) ? attempt.error : null,
+      evidenceIssues: [
+        ...(attempt.sourceStable === false ? ["실행 중 검증 입력이 변경됨"] : []),
+        ...(attempt.environmentStable === false ? ["실행 중 검증 환경이 변경됨"] : []),
+        ...(attempt.artifactsStable === false ? ["등록 자료의 지문이 변경됨"] : []),
+      ],
+      startedAt: attempt.startedAt,
+      sourceHead: text(attempt.source.head, 64) ? attempt.source.head : null, sourceDigest: attempt.source.digest,
+      criterionIds: Array.isArray(attempt.criterionIds) ? attempt.criterionIds.filter((id): id is string => text(id, 128)).slice(0, 500) : [],
+      ...(observation?.recognized === true ? { tests: { recognized: true, cases, omitted } } : {}),
+      ...(testSource === "process-output" || testSource === "registered-artifact" ? { testSource } : {}),
+      artifacts,
+      ...(hasReport ? { reportPath } : {}),
+    });
+  }
+  return { currentRunIds: runs.filter(run => current.has(run.id)).map(run => run.id), historyOmitted: entered.length - recent.length, runs };
+}
+
+export async function readWorkVerificationArtifact(project: DashboardProject, workId: string, attemptId: string, path: string): Promise<string> {
+  if (!ATTEMPT_ID.test(attemptId)) throw new Error("검증 실행 식별자가 올바르지 않습니다.");
+  const detail = await readDashboardWork([project], project.key, workId);
+  const run = detail.verification?.runs.find(item => item.id === attemptId);
+  if (run?.reportPath === path) {
+    const report = detail.documents.find(document => document.kind === "verification")?.content ?? null;
+    const section = attemptReport(report, attemptId);
+    if (section !== null) return section;
+    throw new Error("작업 검증 기록을 찾을 수 없습니다.");
+  }
+  if (!run?.artifacts.some(item => item.path === path && item.available)) throw new Error("이 실행에 등록된 원문을 찾을 수 없습니다.");
+  const record = await readBytes(project.path, join(project.path, detail.sourcePath), { bytes: DASHBOARD_LIMITS.fileBytes }, DASHBOARD_LIMITS.fileBytes);
+  const { card, value } = parseWork(record, project.key, detail.sourcePath);
+  if (card.id !== detail.workId) throw new Error("작업이 변경되어 검증 원문을 다시 확인해 주세요.");
+  const attempt = verificationAttempts(value).find(item => item.id === attemptId);
+  const artifact = attempt && verificationArtifacts(attempt).find(item => item.path === path);
+  if (!artifact) throw new Error("원문 등록이 변경됐습니다.");
+  const bytes = await readBytes(project.path, join(project.path, artifact.path), { bytes: ARTIFACT_LIMIT }, ARTIFACT_LIMIT);
+  if (bytes.length !== artifact.size || createHash("sha256").update(bytes).digest("hex") !== artifact.digest) throw new Error("원문 파일이 실행 당시 기록과 다릅니다.");
+  const output = bytes.toString("utf8");
+  if (!bytes.equals(Buffer.from(output)) || output.includes("\0")) throw new Error("텍스트 원문을 읽을 수 없습니다.");
+  return output.length <= 120_000 ? output : output.slice(0, 120_000) + "\n… 원문 표시 한도";
+}
+
 export async function readDashboardWork(projects: readonly DashboardProject[], projectKey: string, workId: string): Promise<DashboardWorkDetail> {
   const matches = projects.filter(project => project.key === projectKey);
   if (matches.length !== 1 || !WORK_ID.test(workId)) throw new Error("프로젝트 또는 작업 식별자가 올바르지 않습니다.");
@@ -388,7 +495,8 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   const { card: current, value } = parseWork(bytes, project.key, card.sourcePath);
   if (current.id !== card.id) throw new Error("작업 기록이 수집 중 변경되었습니다.");
   if (!Array.isArray(value.criteria)) throw new Error("작업 기준이 올바르지 않습니다.");
-  const states = await dashboardApplicability(project.path, value, observations(project, budgetFor(project)));
+  const currentRuns = new Set<string>();
+  const states = await dashboardApplicability(project.path, value, observations(project, budgetFor(project)), currentRuns);
   const criteria: DashboardWorkDetail["criteria"] = value.criteria.map((criterion: Record<string, unknown>) => ({
     id: criterion.id as string, description: criterion.description as string, required: criterion.required as boolean,
     result: criterion.result as DashboardWorkDetail["criteria"][number]["result"],
@@ -421,13 +529,16 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   const finalBytes = await readBytes(project.path, file, { bytes: DASHBOARD_LIMITS.fileBytes }, DASHBOARD_LIMITS.fileBytes);
   if (!finalBytes.equals(bytes)) throw new Error("작업 기록이 수집 중 변경되었습니다.");
   const tasks = documents.find(document => document.kind === "tasks");
+  const verificationDocument = documents.find(document => document.kind === "verification");
   const digest = createHash("sha256").update(JSON.stringify({
     value,
     planDocument: [tasks?.status, tasks?.content],
+    verificationDocument: [verificationDocument?.status, verificationDocument?.content],
     criteria: criteria.map(item => [item.id, item.applicability?.status, item.applicability?.reasons]),
   })).digest("hex");
   return { projectKey: project.key, workId: current.id, title: current.title, sourcePath: current.sourcePath, status: current.status,
     owner: current.owner, areas: current.areas,
     blockedReason: current.blockedReason, nextAction: current.nextAction ?? null, legacyKind: current.legacyKind,
-    currentTaskId, plan, digest, capturedAt: new Date().toISOString(), criteria, documents };
+    currentTaskId, plan, digest, capturedAt: new Date().toISOString(), criteria, documents,
+    verification: workVerification(value, currentRuns, verificationDocument?.content ?? null) };
 }

@@ -6,6 +6,13 @@
   ],
   "nodes": [
     {
+      "id"         : "arch.verification.observation",
+      "parent"     : "arch.www",
+      "title"      : "테스트 출력 관측",
+      "description": "대화와 검증 실행이 공유하는 테스트 리포터 출력에서 관측한 사례와 판정을 추출하고 표시 그룹으로 묶는다.",
+      "allowedDependencies": []
+    },
+    {
       "id"         : "arch.development.artifacts",
       "parent"     : "arch.development",
       "title"      : "산출물 검토와 개발 도구 출처",
@@ -79,7 +86,8 @@
       "allowedDependencies": [
         "arch.native.protocol",
         "arch.development.evidence.verification",
-        "arch.development.records.protocol"
+        "arch.development.records.protocol",
+        "arch.verification.observation"
       ]
     },
     {
@@ -246,7 +254,9 @@
       "parent"     : "arch.development.evidence",
       "title"      : "검증 시도와 소스 식별",
       "description": "검사 입력·기준·환경을 식별하고 실제 검증 명령의 결과·산출물·현재 적용성을 기록한다.",
-      "allowedDependencies": []
+      "allowedDependencies": [
+        "arch.verification.observation"
+      ]
     },
     {
       "id"         : "arch.development.records.lock",
@@ -447,7 +457,9 @@
       "allowedDependencies": [
         "arch.chat.messages.preview",
         "arch.chat.messages.projection",
-        "arch.chat.messages.reading"
+        "arch.chat.messages.reading",
+        "arch.verification.observation",
+        "arch.native.protocol"
       ]
     },
     {
@@ -619,7 +631,8 @@
       "title"      : "대화 사건을 블록으로 투영",
       "description": "공개 대화 사건을 메시지·명령·파일 변경·승인 블록으로 바꾸고 보관 한도와 종료 상태를 관리한다.",
       "allowedDependencies": [
-        "arch.native.protocol"
+        "arch.native.protocol",
+        "arch.verification.observation"
       ]
     },
     {
@@ -640,7 +653,8 @@
         "arch.chat.sessions.reading",
         "arch.native.protocol",
         "arch.reports.view",
-        "arch.native.build-info"
+        "arch.native.build-info",
+        "arch.chat.work.panel"
       ]
     },
     {
@@ -687,7 +701,9 @@
       "parent"     : "arch.native",
       "title"      : "프로세스 간 공용 계약",
       "description": "main·preload·renderer가 공유하는 사건·요청·응답과 제한된 WwwApi 타입을 정의한다.",
-      "allowedDependencies": []
+      "allowedDependencies": [
+        "arch.verification.observation"
+      ]
     },
     {
       "id"         : "arch.chat.activity.artifacts",

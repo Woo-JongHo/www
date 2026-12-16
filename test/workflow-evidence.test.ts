@@ -125,6 +125,123 @@ test("실제 Node 검증 성공과 실패를 구분하고 원문 출력을 보�
   assert.match(renderAttempt(output), new RegExp(`id="${output.id}"`));
 });
 
+test("실제 Bun 실행의 분리된 stdout 배너와 stderr 사례를 함께 보존한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  await writeFile(path.join(repo, "sample.test.ts"), [
+    'import { test } from "bun:test";',
+    'test("한글 검증 사례", () => console.error("원문으로만 읽을 사례 출력"));',
+  ].join("\n"));
+  const attempt = await verify(options(repo, { command: "bun", args: ["test", "sample.test.ts"], inputs: ["sample.test.ts"] }));
+  assert.equal(attempt.result, "passed");
+  assert.equal(attempt.testObservationSource, "process-output");
+  assert.deepEqual(attempt.testObservation, {
+    recognized: true, cases: [{ name: "한글 검증 사례", status: "passed", file: "sample.test.ts" }], omitted: 0
+  });
+  assert.doesNotMatch(JSON.stringify(attempt), /원문으로만 읽을 사례 출력/);
+});
+
+test("실제 분할 출력의 UTF-8·실패 우선순위와 저장 상한을 보존한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  await writeFile(path.join(repo, "split.ts"), [
+    'const bytes = Buffer.from("TAP version 13\\nok 1 한글 사례 token=private-value\\n");',
+    'const offset = bytes.indexOf(Buffer.from("한")) + 1;',
+    'process.stdout.write(bytes.subarray(0, offset));',
+    'await new Promise(resolve => setTimeout(resolve, 20));',
+    'process.stdout.write(bytes.subarray(offset));',
+    'process.stdout.write(Array.from({ length: 2400 }, (_, i) => "ok " + (i + 2) + " 제한 사례 " + i + " " + "한".repeat(40)).join("\\n") + "\\n");',
+    'process.stdout.write("not ok 2402 늦은 실패\\n");',
+    'process.stderr.write("ok 1 리포터 없는 stderr 문장\\n");',
+    'process.exitCode = 1;',
+  ].join("\n"));
+  const attempt = await verify(options(repo, { args: ["split.ts"], inputs: ["split.ts"] }));
+  assert.equal(attempt.result, "failed");
+  assert.equal(attempt.output?.stdout.truncated, true);
+  assert.equal(attempt.testObservationSource, "process-output");
+  const observation = attempt.testObservation;
+  assert.ok(observation);
+  assert.deepEqual(observation.cases[0], { name: "늦은 실패", status: "failed" });
+  assert.equal(observation.cases[1].name, "한글 사례 token=[REDACTED]");
+  assert.equal(observation.cases.length + observation.omitted, 2402);
+  assert.ok(observation.omitted > 0);
+  assert.ok(Buffer.byteLength(JSON.stringify(observation)) <= 65_536);
+  assert.doesNotMatch(JSON.stringify(attempt), /private-value|리포터 없는 stderr 문장/);
+});
+
+test("등록한 TAP 로그의 안정된 원문만 같은 시도의 관측에 연결한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  await mkdir(path.join(repo, ".www"));
+  const log = ".www/results.tap";
+  const duplicate = ".www/copy.log";
+  const content = "TAP version 13\nok 1 파일에 기록된 테스트\nnot ok 2 파일의 건너뜀 # SKIP\n1..2\n";
+  await writeFile(path.join(repo, log), content);
+  await writeFile(path.join(repo, duplicate), content);
+  const attempt = await verify(options(repo, { artifactPaths: [log, duplicate] }));
+  assert.equal(attempt.testObservationSource, "registered-artifact");
+  assert.deepEqual(attempt.testObservation?.cases, [
+    { name: "파일에 기록된 테스트", status: "passed" }, { name: "파일의 건너뜀", status: "skipped" }
+  ]);
+  assert.equal(attempt.artifacts?.[0].digest, attempt.artifacts?.[1].digest);
+  await writeFile(path.join(repo, "mutate.ts"), 'import { appendFileSync } from "node:fs";\nappendFileSync(".www/results.tap", "\\n");');
+  const mutated = await verify(options(repo, { args: ["mutate.ts"], inputs: ["mutate.ts"], artifactPaths: [log] }));
+  assert.equal(mutated.exitCode, 0);
+  assert.equal(mutated.result, "failed");
+  assert.equal(mutated.artifactsStable, false);
+  assert.equal(mutated.testObservation, undefined);
+});
+
+test("하네스가 받은 출력만 원문으로 저장하고 기존 파일과 외부 작성 파일은 등록하지 않는다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  await mkdir(path.join(repo, ".www/evidence"), { recursive: true });
+  const log = ".www/evidence/from-child.log";
+  const previous = ".www/evidence/older.log";
+  const content = "TAP version 13\nok 1 새 출력으로 읽은 테스트\n1..1\n";
+  await writeFile(path.join(repo, "redirect.ts"), 'import { writeFileSync } from "node:fs";\nwriteFileSync(' + JSON.stringify(previous) + ', "TAP version 13\\nok 1 다른 출력의 테스트\\n1..1\\n");\nprocess.stdout.write(' + JSON.stringify(content) + ');\nprocess.stderr.write("stored stderr");\n');
+  await writeFile(path.join(repo, "docs/work/INDEX.md"), "# 작업 목차\n");
+  const command = process.execPath;
+  const args = ["redirect.ts"];
+  const work = await openWork({
+    repo, role: "www-dev", direct: true, requestId: "generated-test-log", request: "실제 생성한 로그를 검증 실행과 함께 확인",
+    decision: { intent: "verify", area: "Verification", title: "검증 출력 원문 연결", criteria: [{ id: "AC-1", description: "리다이렉트 결과의 실행을 확인한다", required: true }] },
+    approval: { verifierCommands: [JSON.stringify([command, ...args])] }, inputs: ["redirect.ts"],
+  });
+  const { createVerificationSession } = await import("../scripts/workflow/evidence.ts");
+  const reuseSession = createVerificationSession({ checkId: "fresh-log", scenario: "새로 생성한 로그", phase: "focused", maxAgeMs: 60_000, tools: [command], environmentPaths: [], environmentObserved: true });
+  const verifyOptions = { repo, workId: work.record.id, record: work.record, command, args, criterionIds: ["AC-1"], outputArtifactPaths: [log, previous], reuseSession };
+  const attempt = await verifyWork(verifyOptions);
+  assert.equal(attempt.result, "passed");
+  assert.equal(attempt.output?.stdout.bytes, Buffer.byteLength(content));
+  assert.deepEqual(attempt.outputArtifacts?.map(item => item.path), [log]);
+  assert.equal(attempt.testObservationSource, "process-output");
+  assert.deepEqual(attempt.testObservation?.cases, [{ name: "새 출력으로 읽은 테스트", status: "passed" }]);
+  assert.doesNotMatch(JSON.stringify(attempt), /다른 출력의 테스트/);
+  assert.equal(await readFile(path.join(repo, log), "utf8"), content);
+  const persisted = await readWork({ repo, workId: work.record.id });
+  const stored = persisted.record.workflow?.verifications.at(-1);
+  assert.deepEqual(stored?.outputArtifacts, attempt.outputArtifacts);
+  assert.deepEqual(stored?.testObservation, attempt.testObservation);
+  const retry = await verifyWork(verifyOptions);
+  assert.equal(retry.reuse?.action, "executed");
+  assert.equal(retry.result, "passed");
+  assert.notEqual(retry.id, attempt.id);
+  assert.equal(retry.outputArtifacts, undefined);
+  assert.deepEqual(retry.testObservation, attempt.testObservation);
+  await assert.rejects(verifyWork({ ...verifyOptions, outputArtifactPaths: [".www/evidence/../escape.log"] }), /출력 아티팩트/);
+});
+
+test("정본 채팅 Electron 검사기의 완료 관찰명만 사례로 연결한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  await mkdir(path.join(repo, "scripts"));
+  const script = 'console.log(JSON.stringify({result: "passed", checks: ["Electron에서 근거 열기", "대화 복원"]}));';
+  await writeFile(path.join(repo, "scripts/verify-chat.ts"), script);
+  await writeFile(path.join(repo, "unrelated.ts"), script);
+  const scenario = await verify(options(repo, { args: ["scripts/verify-chat.ts"], inputs: ["scripts/verify-chat.ts"] }));
+  assert.equal(scenario.result, "passed");
+  assert.equal(scenario.testObservationSource, "process-output");
+  assert.deepEqual(scenario.testObservation?.cases.map(item => item.name), ["Electron에서 근거 열기", "대화 복원"]);
+  const unrelated = await verify(options(repo, { args: ["unrelated.ts"], inputs: ["unrelated.ts"] }));
+  assert.equal(unrelated.testObservation, undefined);
+});
+
 test("제한된 대시보드 관찰은 선언 환경을 순회하지 않고 확인한 source stale은 보존한다", async t => {
   const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
   await writeFile(path.join(repo, "declared.env"), "처음 선언 환경");

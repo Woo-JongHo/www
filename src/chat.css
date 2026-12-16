@@ -680,3 +680,11 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .feedback-panel form{display:grid;gap:7px}.feedback-panel :is(input,textarea){width:100%;border:1px solid var(--border);border-radius:4px;padding:7px 8px;background:var(--bg);color:var(--text);font:inherit}.feedback-panel textarea{resize:vertical;min-height:54px}
 .feedback-panel label{font-size:11px;color:var(--muted)}.feedback-panel p{margin:6px 0;color:var(--muted);overflow-wrap:anywhere}.feedback-panel [role=alert]{color:var(--error)}
 .feedback-job{display:grid;gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}.feedback-job strong{font-size:11px}.feedback-job p{white-space:pre-wrap}.feedback-actions{display:flex;gap:6px}
+
+.work-verification-run{overflow-wrap:anywhere}
+.work-verification-run header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.work-verification-run header [data-test-outcome="failed"]{color:var(--na-warm)}
+.work-verification-run header [data-test-outcome="passed"]{color:var(--na-accent)}
+.work-verification-history{margin-top:16px;padding-top:12px;border-top:1px solid var(--na-border)}
+.work-verification-history>summary{cursor:pointer}
+.work-verification-artifact-text{max-height:22rem;overflow:auto;padding:8px;border:1px solid var(--na-border);white-space:pre-wrap;overflow-wrap:anywhere}

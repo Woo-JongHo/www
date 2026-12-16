@@ -1,6 +1,6 @@
 /**
- * @architecture arch.chat.messages.projection
- * @implements RESP-CHAT-MESSAGES-PROJECTION
+ * @architecture arch.verification.observation
+ * @implements RESP-VERIFICATION-OBSERVATION
  */
 export type TestCaseStatus = "passed" | "failed" | "skipped" | "todo";
 

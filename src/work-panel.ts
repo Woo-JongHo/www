@@ -7,14 +7,14 @@ import type { AppEvent, DashboardWorkDetail } from "./shared";
 
 export type WorkPanelState = "available" | "unavailable" | "ambiguous" | "failed";
 export type WorkPanelDetail = Pick<DashboardWorkDetail,
-  "workId" | "title" | "status" | "blockedReason" | "nextAction" | "currentTaskId" | "plan" | "digest" | "capturedAt" | "criteria">
+  "workId" | "title" | "status" | "blockedReason" | "nextAction" | "currentTaskId" | "plan" | "digest" | "capturedAt" | "criteria" | "verification">
   & { planExcerpt?: string };
 
 export function workPanelDetail(work: DashboardWorkDetail): WorkPanelDetail {
-  const { workId, title, status, blockedReason, nextAction, currentTaskId, plan, digest, capturedAt, criteria } = work;
+  const { workId, title, status, blockedReason, nextAction, currentTaskId, plan, digest, capturedAt, criteria, verification } = work;
   const notes = work.documents.find(document => document.kind === "tasks" && document.status === "available");
   const planExcerpt = notes?.content ? excerpt(notes.content, 2_200) : undefined;
-  return { workId, title, status, blockedReason, nextAction, currentTaskId, plan, digest, capturedAt, criteria, planExcerpt };
+  return { workId, title, status, blockedReason, nextAction, currentTaskId, plan, digest, capturedAt, criteria, verification, planExcerpt };
 }
 
 function excerpt(value: string, limit: number): string {
@@ -23,6 +23,7 @@ function excerpt(value: string, limit: number): string {
 
 export interface WorkPanelSnapshot {
   threadId: string;
+  verificationPending?: boolean;
   state: WorkPanelState;
   workId: string | null;
   detail: WorkPanelDetail | null;
@@ -53,7 +54,7 @@ export function projectWorkPanel(events: readonly AppEvent[], threadId: string |
     const snapshot = detail(value.detail);
     if (value.state === "available" && (!snapshot || snapshot.workId !== value.workId)) continue;
     if (value.state !== "available" && snapshot !== null) continue;
-    return { threadId, state: value.state as WorkPanelState, workId: typeof value.workId === "string" ? value.workId : null,
+    return { threadId, verificationPending: value.verificationPending === true, state: value.state as WorkPanelState, workId: typeof value.workId === "string" ? value.workId : null,
       detail: snapshot, reason: typeof value.reason === "string" ? value.reason : null, capturedAt: value.capturedAt };
   }
   return null;

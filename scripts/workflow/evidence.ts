@@ -5,6 +5,8 @@
 import { monitorContract, monitorCriterion, previousMonitorCriterion, monitorInputs, monitorSourceInputs, validMonitorTrace, type MonitorTrace } from "../verification/chat007-contract.ts";
 import { observeTimedChild, timedPhase, timingEvent } from "./timing.ts";
 import { parseGitHubCompletion } from "./github-completion.ts";
+import { createTestOutputReader, readTestOutput, type TestObservation } from "../../src/test-observation.mts";
+import { StringDecoder } from "node:string_decoder";
 import { createHash, randomUUID }    from "node:crypto";
 import { spawn, execFile }           from "node:child_process";
 import { constants, promises as fs } from "node:fs";
@@ -63,6 +65,8 @@ export interface CommandResult {
   stderr?          : string                                           ;
   outputTruncated? : boolean                                          ;
   output?          : { stdout: OutputSummary; stderr: OutputSummary } ;
+  testObservation?: TestObservation;
+  capturedOutput?: Partial<Record<"stdout" | "stderr", Buffer>>;
 }
 export type VerificationRunner = (invocation: CommandInvocation, options: { cwd: string; captureOutput?: boolean }) => Promise<CommandResult> | CommandResult;
 export interface VerificationEnvironmentObservation {
@@ -100,6 +104,9 @@ export interface VerificationAttempt {
   declaredEnvironment?: VerificationEnvironmentObservation;
   executor          : 'injected' | 'process'  ;
   output?           : CommandResult['output'] ;
+  testObservation?: TestObservation;
+  testObservationSource?: "process-output" | "registered-artifact";
+  outputArtifacts?: Artifact[];
 }
 export interface EvidenceEvaluation {
   usable  : boolean  ;
@@ -127,6 +134,11 @@ const EXCLUDED     = new Set([".git", ".www", "node_modules", "dist"]) ;
 const BOXBOX_TEMPORARY = /^\.(?:boxbox-stage\.\d+\.[0-9a-f-]{36}\..+|.+\.boxbox-write\.lock)$/i;
 const HASH         = /^[a-f0-9]{64}$/                                  ;
 const OUTPUT_LIMIT = 65_536                                            ;
+const TEST_OBSERVATION_BYTES = 65_536;
+const TEST_CASE_LIMIT = 2_000;
+const TEST_FIELD_UNITS = 512;
+const ARTIFACT_LOG_LIMIT = 2 * 1024 * 1024;
+const bunBanner = /^bun test v\d+\.\d+\.\d+(?:[-+]\S+)?(?: \([^\r\n]*\))?\r?$/m;
 
 function digest(value: string | Uint8Array) { return createHash("sha256").update(value).digest("hex"); }
 export async function resolveExecutionEnvironment(root: string, command: string, searchPath = process.env.PATH ?? ""): Promise<ExecutionEnvironment> {
@@ -198,7 +210,7 @@ async function assertParents(root: string, relative: string) {
   }
 }
 
-async function captureArtifacts(root: string, artifactPaths: unknown): Promise<Artifact[]> {
+async function captureArtifacts(root: string, artifactPaths: unknown, inspect?: (artifact: Artifact, content: Buffer) => void, byteLimit?: number): Promise<Artifact[]> {
   if (!Array.isArray(artifactPaths)) throw new Error("원문 아티팩트 경로는 배열이어야 합니다.");
   const selected = [...new Set(artifactPaths.map((value) => {
     if (typeof value !== "string" || !value.trim() || path.isAbsolute(value) || /^[A-Za-z]:/.test(value) || /[\\\x00]/.test(value) || value.split("/").includes("..")) {
@@ -214,12 +226,56 @@ async function captureArtifacts(root: string, artifactPaths: unknown): Promise<A
     if (!(await fs.lstat(target)).isFile()) throw new Error("원문 아티팩트는 일반 파일이어야 합니다.");
     const handle = await fs.open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
     try {
-      if (!(await handle.stat()).isFile()) throw new Error("원문 아티팩트는 일반 파일이어야 합니다.");
-      const content = await handle.readFile();
-      artifacts.push({ path: relative, size: content.length, digest: digest(content) });
+      const info = await handle.stat();
+      if (!info.isFile()) throw new Error("원문 아티팩트는 일반 파일이어야 합니다.");
+      let content: Buffer;
+      if (byteLimit === undefined) content = await handle.readFile();
+      else {
+        if (info.size > byteLimit) throw new Error("출력 원문 크기 제한을 넘었습니다.");
+        const buffer = Buffer.alloc(info.size + 1);
+        let offset = 0;
+        while (offset < buffer.length) {
+          const { bytesRead } = await handle.read(buffer, offset, buffer.length - offset, null);
+          if (!bytesRead) break;
+          offset += bytesRead;
+        }
+        if (offset !== info.size) throw new Error("출력 원문 크기가 읽는 중 변경됐습니다.");
+        content = buffer.subarray(0, offset);
+      }
+      const artifact = { path: relative, size: content.length, digest: digest(content) };
+      artifacts.push(artifact);
+      inspect?.(artifact, content);
     } finally { await handle.close(); }
   }
   return artifacts;
+}
+
+function normalizeOutputArtifactPaths(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 2 || new Set(value).size !== value.length || value.some(item => typeof item !== "string" || item.length > 512
+    || !item.startsWith(".www/evidence/") || item.endsWith("/") || /[:\\\x00-\x1f\x7f]/.test(item)
+    || path.posix.normalize(item) !== item || item.split("/").includes(".."))) {
+    throw new Error("출력 아티팩트는 .www/evidence 아래의 새 상대 파일을 stdout, stderr 순서로 지정합니다.");
+  }
+  return value;
+}
+
+async function preserveVerificationOutput(root: string, relative: string, bytes: Buffer): Promise<Artifact> {
+  await assertParents(root, relative);
+  const handle = await fs.open(path.join(root, relative),
+    constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o600);
+  try {
+    await handle.writeFile(bytes);
+    return { path: relative, size: bytes.length, digest: digest(bytes) };
+  } finally { await handle.close(); }
+}
+
+export function validVerificationOutputArtifacts(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!Array.isArray(value) || !value.every(item => object(item) && typeof item.path === "string"
+    && typeof item.size === "number" && Number.isSafeInteger(item.size) && item.size >= 0 && item.size <= ARTIFACT_LOG_LIMIT
+    && typeof item.digest === "string" && HASH.test(item.digest))) return false;
+  try { return normalizeOutputArtifactPaths(value.map(item => item.path)).length === value.length; }
+  catch { return false; }
 }
 
 function artifactIdentity(artifacts: Artifact[]) {
@@ -407,7 +463,7 @@ function declaredProcessEnvironment(root: string): NodeJS.ProcessEnv {
   return environment;
 }
 
-export async function runVerificationCommand(invocation: CommandInvocation, { cwd, env, captureMonitor = false }: { cwd: string; env?: NodeJS.ProcessEnv; captureMonitor?: boolean }): Promise<CommandResult> {
+export async function runVerificationCommand(invocation: CommandInvocation, { cwd, env, captureMonitor = false, captureTests = false, captureOutputs = 0 }: { cwd: string; env?: NodeJS.ProcessEnv; captureMonitor?: boolean; captureTests?: boolean; captureOutputs?: number }): Promise<CommandResult> {
   return new Promise((resolve) => {
     const streams = Object.fromEntries(["stdout", "stderr"].map((name) => [
       name,
@@ -418,6 +474,14 @@ export async function runVerificationCommand(invocation: CommandInvocation, { cw
       }
     ]));
     const observedStdout: Buffer[] = [];
+    const recordedStdout: Buffer[] = [];
+    const recordedStderr: Buffer[] = [];
+    const readers = captureTests ? {
+      stdout: createTestOutputReader(), stderr: createTestOutputReader(), bunStderr: createTestOutputReader()
+    } : undefined;
+    const decoders = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
+    // Bun의 배너가 stdout, 사례가 stderr에 있을 때만 이 해석 결과를 택한다.
+    readers?.bunStderr.push("bun test v1.0.0\n");
     let spawnError: string | null = null;
     const child = spawn(invocation.command, invocation.args, {
       cwd,
@@ -430,17 +494,49 @@ export async function runVerificationCommand(invocation: CommandInvocation, { cw
     for (const name of ["stdout", "stderr"] as const) child[name].on("data", (chunk) => {
       const value  = Buffer.from    (chunk                                                ) ;
       const sample = value .subarray(0, Math.max(0, OUTPUT_LIMIT - streams[name].captured)) ;
-      if (captureMonitor && name === "stdout" && sample.length) observedStdout.push(sample);
+      if ((captureMonitor || captureTests) && name === "stdout" && sample.length) observedStdout.push(sample);
+      if (streams[name].bytes + value.length <= ARTIFACT_LOG_LIMIT) {
+        if (name === "stdout" && captureOutputs > 0) recordedStdout.push(value);
+        if (name === "stderr" && captureOutputs > 1) recordedStderr.push(value);
+      }
+      if (readers) {
+        const text = decoders[name].write(value);
+        readers[name].push(text);
+        if (name === "stderr") readers.bunStderr.push(text);
+      }
       streams[name].bytes += value.length;
       streams[name].captured += sample.length;
       streams[name].hash.update(sample);
     });
     child.once("error", (error) => { spawnError = String(errorCode(error) ?? "spawn_error"); });
-    child.once("close", (code, signal) => resolve({
-      code, signal, error: spawnError,
-      ...(captureMonitor && streams.stdout.bytes <= OUTPUT_LIMIT ? { stdout: Buffer.concat(observedStdout).toString("utf8") } : {}),
-      output: { stdout: streamSummary(streams.stdout), stderr: streamSummary(streams.stderr) },
-    }));
+    child.once("close", (code, signal) => {
+      const stdout = Buffer.concat(observedStdout).toString("utf8");
+      let testObservation: TestObservation | undefined;
+      if (readers) {
+        readers.stdout.push(decoders.stdout.end());
+        const stderrEnd = decoders.stderr.end();
+        readers.stderr.push(stderrEnd);
+        readers.bunStderr.push(stderrEnd);
+        const stderr = readers.stderr.finish();
+        testObservation = observedTestCases([
+          readers.stdout.finish(),
+          !stderr.recognized && bunBanner.test(stdout.replace(/\x1b\[[0-9;]*m/g, "")) ? readers.bunStderr.finish() : stderr
+        ]);
+        if (!testObservation && code === 0 && !signal && !spawnError && streams.stdout.bytes <= OUTPUT_LIMIT) {
+          testObservation = electronScenarioCases(invocation, stdout);
+        }
+      }
+      resolve({
+        code, signal, error: spawnError,
+        ...(captureMonitor && streams.stdout.bytes <= OUTPUT_LIMIT ? { stdout } : {}),
+        ...(testObservation ? { testObservation } : {}),
+        ...(captureOutputs && !spawnError ? { capturedOutput: {
+          ...(recordedStdout.length && streams.stdout.bytes <= ARTIFACT_LOG_LIMIT ? { stdout: Buffer.concat(recordedStdout) } : {}),
+          ...(recordedStderr.length && streams.stderr.bytes <= ARTIFACT_LOG_LIMIT ? { stderr: Buffer.concat(recordedStderr) } : {}),
+        } } : {}),
+        output: { stdout: streamSummary(streams.stdout), stderr: streamSummary(streams.stderr) },
+      });
+    });
   });
 }
 
@@ -450,6 +546,68 @@ function redactArgument(value: string) {
     .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9_-]{8,})\b/g, "[REDACTED]")
     .replace(/\b(Bearer\s+)\S+/gi, "$1[REDACTED]")
     .replace(/((?:password|secret|token|api[-_]?key)\s*[=:]\s*)[^\s,;]+/gi, "$1[REDACTED]");
+}
+
+function publicTestLabel(value: string) {
+  return redactArgument(value)
+    .replace(/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bxox[baprs]-[A-Za-z0-9-]+/g, "[REDACTED]")
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, " ")
+    .slice(0, TEST_FIELD_UNITS);
+}
+
+function observedTestCases(observations: readonly TestObservation[]): TestObservation | undefined {
+  const distinct = new Map<string, TestObservation>();
+  for (const observation of observations) {
+    if (observation.recognized && (observation.cases.length || observation.omitted)) {
+      distinct.set(JSON.stringify(observation), observation);
+    }
+  }
+  if (!distinct.size) return undefined;
+  const sources = [...distinct.values()];
+  const cases = sources.flatMap(observation => observation.cases);
+  const retained: TestObservation["cases"] = [];
+  let remaining = TEST_OBSERVATION_BYTES - 256;
+  // 저장 한도가 있어도 실패 사례를 먼저 남긴다.
+  for (const item of [...cases.filter(item => item.status === "failed"), ...cases.filter(item => item.status !== "failed")]) {
+    if (retained.length === TEST_CASE_LIMIT) break;
+    const name = publicTestLabel(item.name);
+    const file = item.file && publicTestLabel(item.file);
+    const suite = item.suite && publicTestLabel(item.suite);
+    const safe = { name, status: item.status, ...(file ? { file } : {}), ...(suite ? { suite } : {}) };
+    const size = Buffer.byteLength(JSON.stringify(safe)) + 1;
+    if (size > remaining) continue;
+    remaining -= size;
+    retained.push(safe);
+  }
+  return { recognized: true, cases: retained, omitted: sources.reduce((total, item) => total + item.omitted, cases.length - retained.length) };
+}
+
+export function validVerificationTestObservation(attempt: Record<string, unknown>): boolean {
+  const value = attempt.testObservation;
+  const source = attempt.testObservationSource;
+  if (value === undefined) return source === undefined;
+  if (source !== "process-output" && source !== "registered-artifact") return false;
+  if (source === "registered-artifact" && (!Array.isArray(attempt.artifacts) || !attempt.artifacts.length || attempt.artifactsStable !== true)) return false;
+  if (!object(value) || value.recognized !== true || !Array.isArray(value.cases)
+    || value.cases.length > TEST_CASE_LIMIT || typeof value.omitted !== "number" || !Number.isSafeInteger(value.omitted) || value.omitted < 0) return false;
+  const label = (field: unknown) => typeof field === "string" && field.length > 0 && field.length <= TEST_FIELD_UNITS;
+  return value.cases.every(item => object(item) && label(item.name) && typeof item.status === "string"
+    && ["passed", "failed", "skipped", "todo"].includes(item.status)
+    && (item.file === undefined || label(item.file)) && (item.suite === undefined || label(item.suite)))
+    && Buffer.byteLength(JSON.stringify(value)) <= TEST_OBSERVATION_BYTES;
+}
+
+function electronScenarioCases(invocation: CommandInvocation, stdout: string): TestObservation | undefined {
+  if (!/^node(?:\.exe)?$/i.test(path.basename(invocation.command))
+    || invocation.args[0] !== "scripts/verify-chat.ts") return undefined;
+  const line = stdout.trimEnd().split(/\r?\n/).at(-1);
+  if (!line?.startsWith("{")) return undefined;
+  try {
+    const value: unknown = JSON.parse(line);
+    if (!object(value) || (value.result !== "passed" && value.ok !== true) || !Array.isArray(value.checks)
+      || value.checks.length > TEST_CASE_LIMIT || !value.checks.every(item => typeof item === "string" && item.length > 0)) return undefined;
+    return observedTestCases([{ recognized: true, cases: value.checks.map(name => ({ name, status: "passed", suite: "Electron 시나리오" })), omitted: 0 }]);
+  } catch { return undefined; }
 }
 
 function monitorInvocation(record: unknown, command: unknown, args: unknown, ids: unknown, description = monitorCriterion) {
@@ -480,7 +638,7 @@ function projectMonitorInputs(baseline: CapturedSource, trace: MonitorTrace): Ca
   return { head: baseline.head, inputs, files, digest: digest(JSON.stringify({ inputs, files })) };
 }
 
-export async function verify({ repo, record, inputs, command, args = [], criterionIds, artifactPaths = [], run }: { repo?: string; record?: unknown; inputs?: unknown; command?: string; args?: string[]; criterionIds?: string[]; artifactPaths?: unknown; run?: VerificationRunner } = {}): Promise<VerificationAttempt> {
+export async function verify({ repo, record, inputs, command, args = [], criterionIds, artifactPaths = [], outputArtifactPaths = [], run }: { repo?: string; record?: unknown; inputs?: unknown; command?: string; args?: string[]; criterionIds?: string[]; artifactPaths?: unknown; outputArtifactPaths?: unknown; run?: VerificationRunner } = {}): Promise<VerificationAttempt> {
   if (typeof command !== "string" || !command.trim() || command.includes("\0") || !Array.isArray(args) || args.some((value) => typeof value !== "string" || value.includes("\0"))) throw new Error("실제 검증 명령과 문자열 인자가 필요합니다.");
   if (run !== undefined && typeof run !== "function") throw new Error("테스트 실행기는 함수여야 합니다.");
   const argv                 = [...args]                                        ;
@@ -490,6 +648,7 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
   const sourceInputs = scoped ? monitorInputs : inputs;
   let source                 = await captureSource({ repo: root, inputs: sourceInputs, scope: scoped ? "chat007-monitor" : undefined })      ;
   const artifacts            = await captureArtifacts(root, artifactPaths)      ;
+  const requestedOutputs = normalizeOutputArtifactPaths(outputArtifactPaths);
   const criteriaSnapshot     = coveredCriterionDefinitions(record, covered)     ;
   const criteria             = digest(JSON.stringify(criteriaSnapshot))         ;
   const executionEnvironment = await resolveExecutionEnvironment(root, command) ;
@@ -501,7 +660,7 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
   const invocation = { command: executableCommand, args: argv };
   try {
     result = run ? await timedPhase("injected_runner", () => run(invocation, { cwd: root, captureOutput: true }))
-      : await runVerificationCommand(invocation, { cwd: root, env: declared ? declaredProcessEnvironment(root) : undefined, captureMonitor: !!scoped });
+      : await runVerificationCommand(invocation, { cwd: root, env: declared ? declaredProcessEnvironment(root) : undefined, captureMonitor: !!scoped, captureTests: true, captureOutputs: requestedOutputs.length });
   }
   catch (error) { result = { code: null, signal: null, error: String(errorCode(error) ?? "runner_error") }; }
   const scripts = scoped ? monitorExecutionTrace(result) : undefined;
@@ -511,9 +670,36 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
   catch { /* 실행 후 입력을 읽을 수 없어도 실패 시도 자체는 보존한다. */ }
   const sourceStable                    = source.digest === after?.digest ;
   let artifactsAfter: Artifact[] | null = null                            ;
-  try { artifactsAfter = await captureArtifacts(root, artifacts.map((artifact) => artifact.path)); }
+  const artifactTests = new Map<string, TestObservation>();
+  const inspectLog = (observations: Map<string, TestObservation>) => {
+    let reads = 0;
+    return (artifact: Artifact, content: Buffer) => {
+      if (run || result.testObservation || reads >= 8 || content.length > ARTIFACT_LOG_LIMIT || observations.has(artifact.digest)
+        || !/\.(?:log|txt|tap)$/i.test(artifact.path)) return;
+      reads += 1;
+      try {
+        const observation = readTestOutput(content.toString("utf8"));
+        if (observation.recognized && (observation.cases.length || observation.omitted)) observations.set(artifact.digest, observation);
+      } catch { /* 출력 해석은 원문의 해시 비교와 독립된 관측이다. */ }
+    };
+  };
+  try {
+    artifactsAfter = await captureArtifacts(root, artifacts.map(artifact => artifact.path), inspectLog(artifactTests));
+  }
   catch { /* 원문 삭제·링크 전환도 실패 시도로 보존한다. */ }
   const artifactsStable   = artifactsAfter !== null && artifactIdentity(artifacts) === artifactIdentity(artifactsAfter) ;
+  const processTests = run ? undefined : result.testObservation;
+  const outputArtifacts: Artifact[] = [];
+  if (!run && result.capturedOutput) {
+    for (const [index, stream] of (["stdout", "stderr"] as const).entries()) {
+      const file = requestedOutputs[index];
+      const bytes = result.capturedOutput[stream];
+      if (!file || !bytes) continue;
+      try { outputArtifacts.push(await preserveVerificationOutput(root, file, bytes)); }
+      catch { /* 기존 파일을 덮어쓰지 않으며 보관 실패는 실행 결과와 별개다. */ }
+    }
+  }
+  const testObservation = processTests ?? (artifactsStable ? observedTestCases([...artifactTests.values()]) : undefined);
   const afterDeclared = declared && await captureDeclaredEnvironment(root, declared);
   const environmentStable = sameEnvironment(executionEnvironment, await resolveExecutionEnvironment(root, command))
     && (!declared || (beforeDeclared?.digest != null && beforeDeclared.digest === afterDeclared?.digest));
@@ -555,6 +741,8 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
     ...(beforeDeclared ? { declaredEnvironment: beforeDeclared } : {}),
     environmentStable                          ,
     executor    : run ? "injected" : "process" ,
+    ...(outputArtifacts.length ? { outputArtifacts } : {}),
+    ...(testObservation ? { testObservation, testObservationSource: processTests ? "process-output" : "registered-artifact" } as const : {}),
     output      : run ? {
       stdout : outputSummary(result?.stdout, result?.outputTruncated),
       stderr : outputSummary(result?.stderr, result?.outputTruncated)
@@ -843,10 +1031,12 @@ export async function verifyInSession(session: VerificationSession, options: Par
     const root = await fs.realpath(options.repo ?? process.cwd());
     const paths: unknown = options.artifactPaths ?? [];
     if (!Array.isArray(paths) || paths.some(file => typeof file !== 'string')) throw new Error('아티팩트 경로 배열이 필요합니다.');
-    const signature = digest(JSON.stringify([root, options.command, options.args ?? [], [...(options.criterionIds ?? [])].sort(), [...new Set(paths)].sort()]));
+    const outputs = normalizeOutputArtifactPaths(options.outputArtifactPaths ?? []);
+    const signature = digest(JSON.stringify([root, options.command, options.args ?? [], [...(options.criterionIds ?? [])].sort(), [...new Set(paths)].sort(), outputs]));
     const candidate = [...state.candidates].reverse().find(item => item.signature === signature);
     const reasons: string[] = [];
     if (forceRun) reasons.push('forced_after_record_change');
+    if (outputs.length) reasons.push('fresh_output_requested');
     let observation: string | null = null;
     const observedOptions = { ...state.options, tools: [...state.options.tools, ...(options.command ? [options.command] : [])] };
     if (!state.options.environmentObserved) reasons.push('environment_unobserved');
