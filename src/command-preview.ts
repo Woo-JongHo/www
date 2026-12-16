@@ -4,7 +4,7 @@
  */
 export interface SyntaxToken {
   text: string;
-  kind: 'key' | 'string' | 'number' | 'literal' | 'option' | 'plain';
+  kind: 'executable' | 'key' | 'path' | 'string' | 'number' | 'literal' | 'option' | 'plain';
 }
 
 export function jsonTokens(text: string): SyntaxToken[] {
@@ -16,10 +16,24 @@ export function jsonTokens(text: string): SyntaxToken[] {
 }
 
 export function shellTokens(text: string): SyntaxToken[] {
-  return (text.match(/'(?:[^']*)'|"(?:\\[\s\S]|[^"\\])*"|\s+|[^\s'"]+|./g) ?? []).map(token => ({
-    text: token,
-    kind: /^["']/.test(token) ? 'string' : /^--?[a-zA-Z]/.test(token) ? 'option' : 'plain',
-  }));
+  let executable = true;
+  return (text.match(/'(?:[^']*)'|"(?:\\[\s\S]|[^"\\])*"|\s+|&&|\|\||[|;&()]|[^\s'"|;&()]+|./g) ?? []).map(token => {
+    if (/^\s+$/.test(token)) return { text: token, kind: 'plain' as const };
+    if (/^(?:&&|\|\||[|;&])$/.test(token)) {
+      executable = true;
+      return { text: token, kind: 'plain' as const };
+    }
+    if (/^["']/.test(token)) return { text: token, kind: 'string' as const };
+    if (executable && !/^[A-Za-z_][A-Za-z0-9_]*=/.test(token)) {
+      executable = false;
+      return { text: token, kind: 'executable' as const };
+    }
+    if (/^--?[a-zA-Z]/.test(token)) return { text: token, kind: 'option' as const };
+    if (/(?:^|=)(?:\.{1,2}[\\/]|[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(token) || /\//.test(token)) {
+      return { text: token, kind: 'path' as const };
+    }
+    return { text: token, kind: 'plain' as const };
+  });
 }
 
 function addLogText(tokens: SyntaxToken[], line: string): void {
@@ -44,6 +58,12 @@ function addLogText(tokens: SyntaxToken[], line: string): void {
 
 /** 렌더러에 텍스트 토큰만 전달하고, 혼합 출력의 공백과 구분자를 보존한다. */
 export function commandLogTokens(text: string): SyntaxToken[] {
+  if (text.length <= 32768 && /^[\s]*[\[{]/.test(text)) {
+    try {
+      JSON.parse(text);
+      return jsonTokens(text);
+    } catch { /* 완전한 JSON이 아니면 줄 단위 로그로 계속 처리한다. */ }
+  }
   const tokens: SyntaxToken[] = [];
   for (const line of text.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
     const start = line.search(/[\[{](?=[ \t]*(?:["{[}\]\d-]|true|false|null))/);

@@ -1072,10 +1072,34 @@ test("새 프로젝트 대화의 공개 할 일은 실제 stdio 왕복에서 검
     expect(fixture.events.filter(event => event.method === "fixture/stageResponse").map(event => (event.params as { success: boolean }).success))
       .toEqual([false, false, true, true, true]);
     const todo = fixture.events.filter(event => event.method === "www/todoPublished").map(event => event.params);
+    const active = { threadId, turnId, items: [{ step: "원인 확인", status: "inProgress" }] };
     const completed = { threadId, turnId, items: [{ step: "원인 확인", status: "completed" }] };
-    expect(todo).toEqual([{ threadId, turnId, items: [{ step: "원인 확인", status: "inProgress" }] }, completed]);
+    expect(todo).toEqual([active, completed]);
     expect(session.summary().latestTurnEvents?.filter(event => event.method === "www/todoPublished").map(event => event.params))
       .toEqual([completed]);
+    expect(projectAgentOverview(fixture.events, threadId, undefined, session.summary().latestTurnEvents)).toMatchObject({
+      plan: completed.items,
+      planFromTodo: true,
+    });
+  } finally { await fixture.close(); }
+});
+
+test("새 프로젝트 대화의 계층 공개 할 일은 실제 stdio 왕복에서 마지막 하위 상태를 보존한다", async () => {
+  const fixture = await setup({ stageProbe: true });
+  try {
+    const session = fixture.add("project-hierarchical-todo", fixture.second);
+    const threadId = await start(session);
+    const { turnId } = await session.invoke("turn:start", [selected(session), threadId, "공개 할 일 계층 표본"]) as { turnId: string };
+    await until(() => fixture.events.filter(event => event.method === "fixture/stageResponse").length === 5);
+    await until(() => !session.summary().busy);
+
+    const completed = { threadId, turnId, items: [{ step: "원인 확인", status: "completed", children: [
+      { step: "완료한 하위 확인", status: "completed" },
+      { step: "현재 하위 확인", status: "completed" },
+      { step: "다음 하위 확인", status: "completed" },
+    ] }] };
+    expect(fixture.events.filter(event => event.method === "www/todoPublished").map(event => event.params).at(-1)).toEqual(completed);
+    expect(session.summary().latestTurnEvents?.filter(event => event.method === "www/todoPublished").map(event => event.params)).toEqual([completed]);
     expect(projectAgentOverview(fixture.events, threadId, undefined, session.summary().latestTurnEvents)).toMatchObject({
       plan: completed.items,
       planFromTodo: true,

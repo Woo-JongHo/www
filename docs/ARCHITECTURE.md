@@ -10,7 +10,7 @@ renderer는 프로젝트 선택 전 View Page와 선택 대상의 대시보드·
 
 프로젝트 목록 표시와 중앙 `view`는 별도 상태다. 모니터링은 현재 대화 탭의 기존 관측을 독립 화면으로 보여 주고 대화·보고서·지도는 목록 탐색이나 모니터 왕복만으로 다시 만들지 않는다. 칸반 상세는 기존 `dashboard:get`에 projectKey/workId만 추가하며 main이 같은 승인 범위에서 문서를 읽는다. 같은 작업 재수집은 상세 내용을 유지하고 다른 선택의 늦은 응답은 renderer와 화면의 선택 경계에서 거부한다. 업무 상태를 조회 중 자동 변경하지 않는다.
 
-입력은 `chat-composer.tsx`의 로컬 상태와 명시적인 초안·인용·전송 경계로 관리한다. 대화 본문과 완료 카드는 memo 경계, Working 경과 시간은 별도 작은 컴포넌트로 갱신한다. `chat-status.ts`가 실제 관측 상태에서 고정 Working 문구와 Steer 가능 조건을 판정한다. `turn/steer`는 session/selection/thread/expectedTurnId와 사용자 메시지 ID를 검사하고 같은 턴의 API 접수와 모델의 지시 반영을 구분한다. 전송 실패·접수 미확인에서 자동 새 턴이나 자동 재전송을 만들지 않는다.
+입력은 `chat-composer.tsx`의 로컬 상태와 명시적인 초안·인용·전송 경계로 관리한다. 대화 본문과 실행 카드는 memo 경계, Working 경과 시간은 별도 작은 컴포넌트로 갱신한다. `chat-status.ts`가 실제 관측 상태에서 고정 Working 문구와 Steer 가능 조건을 판정한다. `turn/steer`는 session/selection/thread/expectedTurnId와 사용자 메시지 ID를 검사하고 같은 턴의 API 접수와 모델의 지시 반영을 구분한다. 전송 실패·접수 미확인에서 자동 새 턴이나 자동 재전송을 만들지 않는다.
 
 Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 연결 상태, 활성 턴, 승인·중단·압축 상태를 전달한다. renderer는 세션·선택·대화·연결 세대가 일치할 때 입력창과 제출 판단에 사용한다. 최근 2,000건의 채팅 사건은 별도로 투영한다.
 
@@ -77,7 +77,7 @@ SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로
 
 ## 요청·사건·실패 흐름
 
-기본 사이드바는 `agent-overview.ts`가 투영한 현재 요청·공개 진행·계획·실제 Subagent를 읽는다. 원장 DTO는 기본바의 누락·저장 실패 경고에만 쓰고 누적 리소스·Hook·전체 카탈로그는 상세 모니터에서 표시한다. 다음 목록·pulse 계약은 그 상세 모니터 카탈로그에 적용하며 누적 관측 원장과 구별한다. renderer가 제한된 IPC로 목록 새로고침을 요청하면 main은 같은 app-server 연결에서 `skills/list`와 `hooks/list`를 독립 호출하고 cwd·필수 배열·항목 shape를 검증한 최소 메타데이터를 `activity/skillsListed`·`activity/hooksListed` 사건으로 게시한다. `skills/changed`는 Skills 재조회 신호이며 스레드 시작 뒤에는 선택 환경을 포함한 Hook 목록을 다시 읽는다. workspace·thread별 최신 요청 세대는 요청을 시작할 때 main이 교체하고 응답 게시 전에 다시 대조하므로, 새 요청이 대기하거나 실패한 동안에도 이전 응답을 수용하지 않는다. 선택 thread 목록은 workspace 목록보다 우선한다. 한 목록의 실패가 다른 목록을 숨기지 않고 부분 응답은 전체 목록으로 표현하지 않는다.
+기본 사이드바는 `agent-overview.ts`가 현재 요청에 투영한 공개 할 일·판단과 실제 Subagent를 읽는다. main이 검증한 공개 Todo는 선택적인 하위 목록 한 단계까지 전달된다. 원장 DTO는 기본바의 누락·저장 실패 경고에만 쓰고 누적 리소스·Hook·전체 카탈로그는 상세 모니터에서 표시한다. 다음 목록·pulse 계약은 그 상세 모니터 카탈로그에 적용하며 누적 관측 원장과 구별한다. renderer가 제한된 IPC로 목록 새로고침을 요청하면 main은 같은 app-server 연결에서 `skills/list`와 `hooks/list`를 독립 호출하고 cwd·필수 배열·항목 shape를 검증한 최소 메타데이터를 `activity/skillsListed`·`activity/hooksListed` 사건으로 게시한다. `skills/changed`는 Skills 재조회 신호이며 스레드 시작 뒤에는 선택 환경을 포함한 Hook 목록을 다시 읽는다. workspace·thread별 최신 요청 세대는 요청을 시작할 때 main이 교체하고 응답 게시 전에 다시 대조하므로, 새 요청이 대기하거나 실패한 동안에도 이전 응답을 수용하지 않는다. 선택 thread 목록은 workspace 목록보다 우선한다. 한 목록의 실패가 다른 목록을 숨기지 않고 부분 응답은 전체 목록으로 표현하지 않는다.
 
 실제 app-server 초기화 성공만 transport 연결 세대를 증가시킨다. 대화 복원·새 대화는 `transport/status`로 현재 표시 상태와 같은 연결 세대를 전달하므로 채팅 투영의 연결 표시는 유지하면서 사이드바의 연결 수명주기 중복 방지를 지우지 않는다. 사이드바는 단조 증가 AppEvent seq를 scalar high-water mark로 압축한다. Skill 읽기와 Hook run key는 연결 세대별 실제 문자열 집합으로 정확히 보존하며, 해시는 고정 64개 bucket을 고르는 용도로만 쓴다. reducer update마다 wrapper와 bucket 배열을 한 번 복사하고 변경된 bucket의 `Set`만 copy-on-write하므로 이전 React state를 변경하지 않으면서 전체 집합 복사를 피한다. 이 필수 상태는 연결 세대의 고유 key 수에 비례해 증가하고 실제 새 연결에서만 회수한다. 관측·pulse·thread 목록 cache는 각각 512·512·32개로 제한한다.
 
@@ -209,7 +209,7 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 
 ## Chat 표시 컴포넌트와 디자인 역할
 
-하네스 작업판은 main에서 선택한 WWW 작업 공간과 Native 대화의 연결을 로컬에 저장한다. 기존 대시보드 조회를 통해 작업 원장과 현재 증거 적용성을 읽고, 같은 스냅샷을 오른쪽 패널과 Native 턴 시작·추가 지시에 전달한다. 범위가 확인된 상태만 추가 컨텍스트로 넘기며, 별도 대화의 연결과 공개 이벤트를 격리한다. 검증 영역은 오른쪽 스크롤 바깥에 둔다.
+하네스 작업판은 main에서 선택한 WWW 작업 공간과 Native 대화의 연결을 로컬에 저장한다. 기존 대시보드 조회를 통해 작업 원장과 현재 증거 적용성을 읽고, 같은 스냅샷을 상세 실행 모니터와 Native 턴 시작·추가 지시에 전달한다. 범위가 확인된 상태만 추가 컨텍스트로 넘기며, 별도 대화의 연결과 공개 이벤트를 격리한다. 검증 영역은 상세 모니터의 스크롤 바깥에 둔다.
 
 `src/command-card.tsx`는 투영의 명령 상태와 관측 시각을 읽고 펼침을 기존 대화별 행 메모리에 보존한다. `src/command-preview.ts`가 원문 토큰을 보존하는 제한된 JSON 표시 정렬·구문 토큰·검토 출력 보고값 식별을 소유하며 원본 보관 한도는 `projection.ts`가 계속 소유한다. 카드의 원문 전환·복사는 수신 문자열을 사용하고 JSON 표시는 저장·투영 상태를 변경하지 않는다. `renderer.tsx`는 모니터 접힘과 본문 크기 변경 시 따라가기를 연결한다. `native-activity.ts`는 최신 작업과 과거 선택을 위한 사건 투영·연결·마지막 활동을 제공하고 뷰는 공개 과정과 실시간 상태를 구분한다.
 

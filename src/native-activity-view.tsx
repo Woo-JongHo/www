@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.view
  * @implements RESP-CHAT-ACTIVITY-VIEW
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from "./activity-sidebar";
 import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from "./shared";
 import { projectAgentOverview, type AgentOverviewProjection } from "./agent-overview";
@@ -282,6 +282,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
   const hooks = [...(turn?.entries ?? []), ...projection.sessionEntries].filter((entry) => entry.kind === "hook");
   const hookFailures = hooks.filter((entry) => entry.status === "failed").length;
   const hookTrustRequired = hooks.filter((entry) => entry.status === "failed" && entry.description?.includes("hook approval required")).length;
+  const workPanel = projectWorkPanel(events, threadId);
   const nativeMemoryKey = `native-details:${turn?.id ?? "empty"}`;
   return <aside ref={panelRef} tabIndex={-1} className="native-activity-panel" hidden={hidden} aria-label="상세 실행 모니터" data-testid="activity-panel">
     <header className="na-header">
@@ -291,6 +292,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="활동 기록 스크롤">
       <Monitor projection={projection} session={session} now={now} following={following} onFollow={() => setSelection(null)}/>
+      <WorkPanelView panel={workPanel}/>
       <ActivityInventory activityState={activityState} events={events} threadId={threadId} hidden={hidden}/>
       <WwwFlow key={turn?.id ?? "empty"} turn={turn} expanded={expanded} onToggle={onToggle}/>
       <details className="www-native-details" key={`native-${turn?.id ?? "empty"}`} data-testid="native-activity-details" open={expanded.has(nativeMemoryKey)}>
@@ -314,24 +316,24 @@ export function NativeActivityView({ activityState, events, threadId, session, h
       </details>
       <footer className="na-source-note"><p>등록 문서와 관측한 읽기·요청을 구별합니다. 실제 역할·스킬 적용을 확인한 근거가 없으면 완료로 추정하지 않습니다.</p>{projection.historyTruncated && <p className="na-warning" data-testid="activity-history-truncated">최근 2,000개 사건만 보관하여 이전 이력이 잘렸습니다. 앞선 활동·사용량은 복원할 수 없습니다.</p>}</footer>
     </div>
+    <WorkPanelVerification panel={workPanel}/>
   </aside>;
 }
 
 
 /** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
-export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, testResults, testId = "resource-sidebar" }: {
+export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
   resources: ResourceSnapshot | null;
   projection: AgentOverviewProjection;
   sending: boolean;
   hidden: boolean;
   onOpenMonitor: () => void;
-  testResults?: ReactNode;
+  onOpenTests?: (trigger: HTMLButtonElement) => void;
   testId?: string;
 }) {
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
-  const workPanel = projectWorkPanel(events, projection.threadId);
   return <aside className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header">
       <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
@@ -342,9 +344,10 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
       </ul>
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
-      <WorkPanelView panel={workPanel}/>
-      <AgentOverviewView projection={projection} sending={sending}/>
-      {!sending && testResults}
+      <AgentOverviewView projection={projection} sending={sending} showActivityContext={testId === "monitoring-overview"}/>
+      {onOpenTests && <div className="na-nav">
+        <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>
+      </div>}
       <footer className="na-source-note">
         {resources?.coverage.completeness === "partial" && <p>관측 원장에 부분 이력이 있습니다. 상세 모니터에서 근거를 확인할 수 있습니다.</p>}
         {resources && resources.coverage.gaps.length > 0 && <p className="na-warning" role="status">누락·불완전: {resources.coverage.gaps.join(" · ")}</p>}
@@ -352,6 +355,5 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
         {!resources && unavailable && <p className="na-warning" role="status">관측 원장 복원·수집 실패</p>}
       </footer>
     </div>
-    <WorkPanelVerification panel={workPanel}/>
   </aside>;
 }

@@ -18,7 +18,7 @@ test("Native params는 Bypass와 진행 설명을 적용하고 턴 입력과 det
   expect(thread.developerInstructions                     ).toContain("공개 설명 없이 작업을 이어가지 말고"                                                                                           ) ;
   expect(thread.developerInstructions                     ).toContain("실패하거나 방향을 바꾸면"                                                                                                     ) ;
   expect(thread.developerInstructions                     ).toContain("매 도구 호출마다 상투적인 문장을 반복하지"                                                                                    ) ;
-  expect(thread.developerInstructions                     ).toContain("결론, 실제로 한 일, 확인한 결과, 남은 문제"                                                                                    ) ;
+  expect(thread.developerInstructions                     ).toContain("Markdown 번호 목록으로 정리하세요"                                                                                    ) ;
   expect(nativeTurnStartParams("thread", " 사용자 원문\n")).toEqual  ({ threadId: "thread", input: [{ type: "text", text: " 사용자 원문\n", text_elements: [] }], summary: "detailed" }              ) ;
 });
 
@@ -110,17 +110,25 @@ test("WWW 단계 관측 도구는 명시한 새 WWW 대화에만 제공한다", 
   expect(www.dynamicTools?.[0]?.inputSchema.additionalProperties).toBe(false);
 });
 
-test("공개 할 일은 짧은 단일 행과 하나의 진행 단계만 수용한다", () => {
+test("공개 할 일은 평면 목록 또는 두 계층의 각 한 진행 단계를 수용한다", () => {
   const first = { step: "원인 확인", status: "inProgress" } as const;
   const second = { step: "수정 검증", status: "pending" } as const;
   expect(parseNativeTodo({ items: [first, second] })).toEqual([first, second]);
+  const nested = { step: "개발", status: "inProgress", children: [{ step: "입력 상태 연결", status: "inProgress" }, { step: "회귀 검사", status: "pending" }] } as const;
+  expect(parseNativeTodo({ items: [{ step: "자료 취합", status: "completed" }, nested] })).toEqual([{ step: "자료 취합", status: "completed" }, nested]);
+  const full = { ...first, children: Array.from({ length: 23 }, (_, index) => ({ ...second, step: `하위 ${index + 1}` })) };
+  expect(parseNativeTodo({ items: [full] })).toEqual([full]);
   for (const items of [
     [],
     [first, { ...second, status: "inProgress" }],
     [{ ...first, step: " 비공개 줄\n다음 줄" }],
     [{ ...first, reasoning: "추가 정보" }],
     [{ ...first, status: "unknown" }],
+    [{ ...first, children: [] }],
+    [{ ...first, children: [{ ...second, children: [second] }] }],
+    [{ ...first, children: [{ ...second, status: "inProgress" }, { step: "다른 하위", status: "inProgress" }] }],
     Array.from({ length: 25 }, () => second),
+    [full, second],
   ]) expect(parseNativeTodo({ items })).toBeNull();
 });
 

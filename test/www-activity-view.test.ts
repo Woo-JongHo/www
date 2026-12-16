@@ -212,7 +212,7 @@ test("전송 중에는 과거 요청의 계획을 새 요청으로 표시하지 
   ];
   expect(resourceSidebar(events)).toContain("OLD_PLAN");
   const sending = resourceSidebar(events, true);
-  expect(sending)    .toContain("전송 중") ;
+  expect(sending).not.toContain("전송 중") ;
   expect(sending).not.toContain("OLD_PLAN"                 ) ;
   expect(sending).not.toContain("OLD_CALL"                 ) ;
 });

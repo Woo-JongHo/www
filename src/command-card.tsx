@@ -67,15 +67,30 @@ function Highlight({ tokens }: { tokens: SyntaxToken[] }) {
     : <span className={`syntax-${token.kind}`} key={index}>{token.text}</span>);
 }
 
-/** 텍스트 노드에서 접힌 영역 경계 아래의 첫 문자 위치를 찾는다. */
-function previewBoundary(node: Text, boundary: number): number {
+function textRangeEnd(container: HTMLElement, offset: number): { node: Text; offset: number } | null {
+  let remaining = offset;
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node instanceof Text) {
+    if (remaining <= node.length) return { node, offset: remaining };
+    remaining -= node.length;
+    node = walker.nextNode();
+  }
+  return null;
+}
+
+/** 강조 요소 안팎의 텍스트 노드까지 포함해 접힌 영역 경계의 문자 위치를 찾는다. */
+function previewBoundary(container: HTMLElement, boundary: number): number {
   const range = document.createRange();
   let start = 0;
-  let end = node.length;
+  let end = container.textContent?.length ?? 0;
   while (start < end) {
     const index = Math.floor((start + end) / 2);
-    range.setStart(node, index);
-    range.setEnd(node, index + 1);
+    const first = textRangeEnd(container, index);
+    const last = textRangeEnd(container, index + 1);
+    if (!first || !last) break;
+    range.setStart(first.node, first.offset);
+    range.setEnd(last.node, last.offset);
     const glyph = range.getBoundingClientRect();
     if (glyph.top + glyph.height / 2 < boundary) start = index + 1;
     else end = index;
@@ -83,11 +98,13 @@ function previewBoundary(node: Text, boundary: number): number {
   return start;
 }
 
-function CommandPreview({ section, text }: { section: "command" | "output"; text: string }) {
+function CommandPreview({ section, text, plain = false }: { section: "command" | "output"; text: string; plain?: boolean }) {
   const content = useRef<HTMLPreElement>(null);
   const [preview, setPreview] = useState<{ source: string; width: number; omitted: number; text: string | null } | null>(null);
   const output = section === "output";
   const limit = output ? 10 : 5;
+  const tokens = useMemo(() => section === "command" ? shellTokens(text) : commandLogTokens(text), [section, text]);
+  const highlighted = !plain && tokens.some(token => token.kind !== "plain");
 
   useLayoutEffect(() => {
     const pre = content.current;
@@ -99,8 +116,7 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
       const bounds = pre.getBoundingClientRect();
       if (!Number.isFinite(lineHeight) || bounds.width <= 0 || bounds.height <= 0) return;
       const rows = Math.round(bounds.height / lineHeight);
-      const node = pre.firstChild;
-      if (!(node instanceof Text) || rows <= limit) {
+      if (rows <= limit) {
         setPreview(previous => previous?.source === text && previous.omitted === 0
           ? previous : { source: text, width: bounds.width, omitted: 0, text: null });
         return;
@@ -110,7 +126,7 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
       let visible: string | null = null;
       if (measureText) {
         const clip = viewport.getBoundingClientRect();
-        const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
+        const boundary = previewBoundary(pre, output ? clip.top : clip.bottom);
         visible = output ? text.slice(boundary) : text.slice(0, boundary);
       }
       setPreview(previous => previous?.source === text && previous.width === bounds.width
@@ -137,7 +153,7 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
     {output && <div className="command-preview-label">출력</div>}
     {output && note}
     <div className="command-preview-window">
-      <pre ref={content} aria-hidden={accessibleText !== null ? true : undefined}>{text}</pre>
+      <pre ref={content} aria-hidden={accessibleText !== null ? true : undefined}>{highlighted ? <Highlight tokens={tokens}/> : text}</pre>
       {accessibleText !== null && <span className="sr-only">{accessibleText}</span>}
     </div>
     {!output && note}
@@ -224,7 +240,7 @@ export function CommandView({ block }: { block: CommandBlock }) {
     </button>
     {open ? <CommandDetails block={block}/> : <>
       <CommandPreview section="command" text={command}/>
-      {output && <CommandPreview section="output" text={output}/>}
+      {output && <CommandPreview section="output" text={output} plain={block.running}/>}
     </>}
     {block.earlierOutputOmitted && <div className="command-retention command-note">일부 출력은 보관 범위를 벗어났습니다.</div>}
     {block.outputTruncated && <div className="command-retention command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}

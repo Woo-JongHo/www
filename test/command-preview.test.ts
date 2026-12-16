@@ -47,6 +47,69 @@ test("실패 명령은 상태와 종료 코드를 유지하며 기본 접힘과 
   expect(render(new Map([[`command-card:${block.id}`, true]]))).toContain("실패-10");
 });
 
+test("접힌 카드도 셸·혼합 로그를 강조하고 보관 원문을 바꾸지 않는다", () => {
+  const command = "node --version --trace-warnings";
+  const output = "[ERROR] 검사 실패 {\"code\":42}\nplain output\n";
+  const block = project([{ seq: 1, at: "2026-12-16T00:00:00Z", kind: "notification", method: "item/completed", params: {
+    item: { id: "collapsed-highlight", type: "commandExecution", command, status: "failed", exitCode: 1, aggregatedOutput: output },
+  } }]).blocks[0];
+  if (block?.kind !== "command") throw Error("명령 없음");
+  const html = renderCommand(block, false);
+  expect(html).toContain('class="syntax-option">--version');
+  expect(html).toContain('class="syntax-literal">ERROR');
+  expect(html).toContain('class="syntax-number">42');
+  expect(shellTokens(command).map(token => token.text).join("")).toBe(command);
+  expect(commandLogTokens(output).map(token => token.text).join("")).toBe(output);
+});
+
+test("실행 중 접힌 출력은 원문이고 종료 뒤 같은 출력은 강조한다", () => {
+  const output = '[ERROR] still running {"code":42}\n';
+  const block = project([{ seq: 1, at: "2026-12-16T00:00:00Z", kind: "notification", method: "item/completed", params: {
+    item: { id: "live-output", type: "commandExecution", command: "node inspect", status: "completed", exitCode: 0, aggregatedOutput: output },
+  } }]).blocks[0];
+  if (block?.kind !== "command") throw Error("명령 없음");
+  const live = renderCommand({ ...block, running: true }, false);
+  expect(live).toContain('class="syntax-executable">node');
+  expect(live).not.toContain('class="syntax-literal">ERROR');
+  expect(live).not.toContain('class="syntax-number">42');
+
+  const settled = renderCommand(block, false);
+  expect(settled).toContain('class="syntax-literal">ERROR');
+  expect(settled).toContain('class="syntax-number">42');
+});
+
+test("셸 실행 파일·옵션·경로·문자열과 여러 명령을 구분하면서 heredoc 원문을 보존한다", () => {
+  const shell = "MODE=check ./tools/run --config src/config.json \"두 단어\" && node scripts/check.ts";
+  const tokens = shellTokens(shell);
+  expect(tokens).toContainEqual({ text: "./tools/run", kind: "executable" });
+  expect(tokens).toContainEqual({ text: "--config", kind: "option" });
+  expect(tokens).toContainEqual({ text: "src/config.json", kind: "path" });
+  expect(tokens).toContainEqual({ text: "\"두 단어\"", kind: "string" });
+  expect(tokens).toContainEqual({ text: "node", kind: "executable" });
+  expect(tokens).toContainEqual({ text: "scripts/check.ts", kind: "path" });
+  expect(tokens.map(token => token.text).join("")).toBe(shell);
+
+  const heredoc = "cat <<'EOF'\n--not-an-option $value\nEOF\n";
+  expect(shellTokens(heredoc).map(token => token.text).join("")).toBe(heredoc);
+});
+
+test("접힌 카드의 여러 줄 JSON은 키·문자열·숫자를 강조하고 공백을 보존한다", () => {
+  const output = '{\n  "file": "src/app.ts",\n  "count": 42\n}\n';
+  const tokens = commandLogTokens(output);
+  expect(tokens).toContainEqual({ text: '"file"', kind: "key" });
+  expect(tokens).toContainEqual({ text: '"src/app.ts"', kind: "string" });
+  expect(tokens).toContainEqual({ text: "42", kind: "number" });
+  expect(tokens.map(token => token.text).join("")).toBe(output);
+
+  const block = project([{ seq: 1, at: "2026-12-16T00:00:00Z", kind: "notification", method: "item/completed", params: {
+    item: { id: "collapsed-json", type: "commandExecution", command: "node inspect", status: "completed", exitCode: 0, aggregatedOutput: output },
+  } }]).blocks[0];
+  if (block?.kind !== "command") throw Error("명령 없음");
+  const html = renderCommand(block, false);
+  expect(html).toContain('class="syntax-key">&quot;file&quot;');
+  expect(html).toContain('class="syntax-number">42');
+});
+
 test("HTML과 혼합 로그는 태그·스택·JSON을 색 토큰으로만 구분하며 CRLF와 엔티티를 보존한다", () => {
   const raw = '[ERROR] 검사 실패 {"code":42}\r\n    at check (test.ts:9:2)\r\n<img src=x onerror=alert(1)>&amp;\r\n';
   const tokens = commandLogTokens(raw);

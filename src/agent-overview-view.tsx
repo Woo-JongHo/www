@@ -61,19 +61,20 @@ function PublicJudgment({ judgment, activeStep }: { judgment: NonNullable<AgentO
   </section>;
 }
 
-export function AgentOverviewView({ projection, sending }: { projection: AgentOverviewProjection; sending: boolean }) {
+export function AgentOverviewView({ projection, sending, showActivityContext = false }: { projection: AgentOverviewProjection; sending: boolean; showActivityContext?: boolean }) {
   const current = sending ? null : projection.current;
   const subagents = current ? projection.subagents.filter(agent => projection.currentSubagentIds.has(agent.id)) : [];
   const plan = current ? projection.plan : [];
   const planDocument = current ? projection.planDocument : null;
-  const progress = current ? projection.progress : null;
+  const progress = showActivityContext && current ? projection.progress : null;
   const judgment = current ? projection.judgment : null;
   const active = current && projection.activePlanIndex !== null ? plan[projection.activePlanIndex] : null;
-  const stageJudgment = judgment && active && judgment.planIndex === projection.activePlanIndex ? judgment : null;
+  const stageJudgment = !projection.planFromTodo && judgment && active && judgment.planIndex === projection.activePlanIndex ? judgment : null;
   const next = active && projection.activePlanIndex !== null ? plan.slice(projection.activePlanIndex + 1).find(step => step.status === "pending") : null;
   const showPlan = current && (projection.planState !== "unprovided" || projection.planFromTodo || planDocument || projection.planAmbiguous || projection.planSteerUncertain);
+  const displayedPlanAt = projection.planFromTodo ? projection.todoPublishedAt : projection.nativePlanAt;
   return <section className="ao-overview na-monitor" aria-label="작업 개요" data-testid="agent-overview">
-      <div className="na-section-heading"><h3>현재 요청</h3>
+      {showActivityContext && <><div className="na-section-heading"><h3>현재 요청</h3>
         {current && <span>{current.historical ? "복원된 이력" : requestState(current.status)}</span>}
       </div>
       <p className="ao-request-title">{sending ? "전송 중" : current?.title ?? "요청 대기 중"}</p>
@@ -82,16 +83,21 @@ export function AgentOverviewView({ projection, sending }: { projection: AgentOv
           {progress.planIndex === null && <span>계획 미연결</span>}
         </div>
         <p className="ao-progress-prose">{progress.text}</p>
-      </section>}
+      </section>}</>}
       {!sending && !showPlan && <p className="ao-empty" role="status">아직 받은 할 일이 없습니다.</p>}
       {showPlan && <section className="ao-plan" aria-label="할 일" data-testid="agent-plan">
         <div className="ao-section-title"><h4>할 일</h4>{projection.planFromDocument && <span>연결한 계획 문서</span>}{projection.planFromTodo && <span>공개 할 일</span>}
-          {projection.nativePlanAt && <span>수신 <time dateTime={projection.nativePlanAt}>{projection.nativePlanAt}</time></span>}
+          {displayedPlanAt && <span>수신 <time dateTime={displayedPlanAt}>{displayedPlanAt}</time></span>}
         </div>
         {projection.planState === "empty" && <p className="ao-empty">받은 계획에 항목이 없습니다.</p>}
         {plan.length > 0 && <ol>{plan.map((step, index) => <li key={`${index}:${step.step}`} data-plan-index={index} data-plan-status={step.status} className={`ao-plan-${step.status}`} aria-current={projection.activePlanIndex === index ? "step" : undefined}>
           <span className="ao-plan-mark" aria-hidden="true">{step.status === "completed" ? "✓" : step.status === "inProgress" ? "●" : "○"}</span>
-          <span>{step.step}<small>{step.status === "completed" ? "완료" : step.status === "inProgress" ? "진행 중" : "대기"}</small></span>
+          <div className="ao-plan-copy">{step.step}<small>{step.status === "completed" ? "완료" : step.status === "inProgress" ? "진행 중" : "대기"}</small>
+            {step.children && <ol className="ao-plan-children">{step.children.map((child, childIndex) => <li key={`${index}:${childIndex}:${child.step}`} data-testid="agent-plan-child" data-parent-plan-index={index} data-plan-child-index={childIndex} data-plan-status={child.status} className={`ao-plan-child ao-plan-${child.status}`}>
+              <span className="ao-plan-mark" aria-hidden="true">{child.status === "completed" ? "✓" : child.status === "inProgress" ? "●" : "○"}</span>
+              <span>{child.step}<small>{child.status === "completed" ? "완료" : child.status === "inProgress" ? "진행 중" : "대기"}</small></span>
+            </li>)}</ol>}
+          </div>
         </li>)}</ol>}
         {projection.planState === "invalid" && <p className="ao-empty">계획 자료 해석 실패</p>}
         {current && projection.planAmbiguous && <p className="ao-empty" data-testid="agent-plan-ambiguous">현재 턴에 여러 작업이 연결되어 계획 문서를 특정할 수 없습니다.</p>}

@@ -1,7 +1,7 @@
 /** @verifies RESP-CHAT-ACTIVITY-PROJECTION */
 import { describe, expect, test } from "bun:test";
 import { restoreConversationEvents } from "../src/conversations";
-import { projectAgentOverview } from "../src/agent-overview";
+import { projectAgentOverview, type AgentPlanStep } from "../src/agent-overview";
 import { project } from "../src/projection";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -38,6 +38,83 @@ test("공개 할 일은 현재 턴의 Native 계획을 보완하고 이전 턴�
   expect(projectAgentOverview([start(), todo(2), plan(3, [])], "t")).toMatchObject({ plan: [], planFromTodo: false });
   expect(projectAgentOverview([start(), todo(2), start(3, "b"), todo(4)], "t")).toMatchObject({ plan: [], planFromTodo: false });
   expect(projectAgentOverview([start(), todo(2, "a", true)], "t")).toMatchObject({ plan: [], planFromTodo: false });
+});
+
+test("공개 할 일의 한 단계 하위 항목만 현재 요청에 표시한다", () => {
+  const items: AgentPlanStep[] = [{ step: "자료 취합", status: "completed" }, {
+    step: "개발", status: "inProgress", children: [{ step: "입력 상태 연결", status: "inProgress" }, { step: "회귀 검사", status: "pending" }],
+  }];
+  const todo = (seq: number, turnId = "a") => event(seq, "www/todoPublished", { threadId: "t", turnId, items });
+  const projection = projectAgentOverview([start(), todo(2)], "t");
+  expect(projection.plan).toEqual(items);
+  const sidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), todo(2)], resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
+  expect(sidebar).toContain('data-testid="agent-plan-child"');
+  expect(sidebar).toContain('data-parent-plan-index="1"');
+  expect(sidebar).toContain("입력 상태 연결");
+  expect(sidebar).not.toContain("현재 요청");
+  expect(sidebar).not.toContain("최근 진행");
+  expect(sidebar).not.toContain("하네스 작업");
+  expect(projectAgentOverview([start(), todo(2), start(3, "b"), todo(4, "b")], "t").plan).toEqual(items);
+  expect(projectAgentOverview([start(), todo(2), start(3, "b")], "t").plan).toEqual([]);
+  const nativePlan = plan(3, [{ step: "Native 평면 계획", status: "inProgress" }]);
+  expect(projectAgentOverview([start(), todo(2), nativePlan], "t")).toMatchObject({ plan: items, planFromTodo: true });
+  const documentAmbiguous = event(4, "www/planAmbiguous", { threadId: "t", turnId: "a", source: "work_document" });
+  const steerUncertain = event(4, "www/planAmbiguous", { threadId: "t", turnId: "a", source: "work_document", reason: "steer_uncertain" });
+  for (const [uncertainty, key] of [[documentAmbiguous, "planAmbiguous"], [steerUncertain, "planSteerUncertain"]] as const) {
+    const uncertain = projectAgentOverview([start(), todo(2), uncertainty], "t");
+    expect(uncertain).toMatchObject({ plan: items, planFromTodo: true, [key]: true });
+    const uncertainSidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), todo(2), uncertainty], resources: null, projection: uncertain, sending: false, hidden: false, onOpenMonitor() {} }));
+    expect(uncertainSidebar).toContain('data-testid="agent-plan-child"');
+    expect(uncertainSidebar).toContain(key === "planAmbiguous" ? 'data-testid="agent-plan-ambiguous"' : 'data-testid="agent-plan-uncertain"');
+  }
+  const emptyNative = projectAgentOverview([start(), todo(2), plan(4, [])], "t");
+  expect(emptyNative).toMatchObject({ plan: items, planFromTodo: true, planState: "provided" });
+  const emptyNativeSidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), todo(2), plan(4, [])], resources: null, projection: emptyNative, sending: false, hidden: false, onOpenMonitor() {} }));
+  expect(emptyNativeSidebar).toContain('data-testid="agent-plan-child"');
+  expect(emptyNativeSidebar).not.toContain("받은 계획에 항목이 없습니다.");
+  const invalidNative = projectAgentOverview([start(), todo(2), plan(4, [{ step: "손상", status: "unknown" }])], "t");
+  expect(invalidNative).toMatchObject({ plan: items, planFromTodo: true, planState: "provided" });
+  const linkedDocument = event(5, "www/planLinked", { threadId: "t", turnId: "a", source: "work_document", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f",
+    path: "docs/work/Chat/plan/tasks.md", sha256: "a".repeat(64), status: "available", content: "- [ ] 문서 작업" });
+  const linkedTodo = projectAgentOverview([start(), todo(2), linkedDocument], "t");
+  expect(linkedTodo).toMatchObject({ plan: items, planFromTodo: true, planFromDocument: false, planDocument: { path: "docs/work/Chat/plan/tasks.md" } });
+  const linkedTodoSidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), todo(2), linkedDocument], resources: null, projection: linkedTodo, sending: false, hidden: false, onOpenMonitor() {} }));
+  expect(linkedTodoSidebar).toContain('data-testid="agent-plan-document"');
+  expect(linkedTodoSidebar).not.toContain("연결한 계획 문서");
+  const flatTodo = event(4, "www/todoPublished", { threadId: "t", turnId: "a", items: [{ step: "공개 평면 할 일", status: "inProgress" }] });
+  expect(projectAgentOverview([start(), nativePlan, flatTodo], "t")).toMatchObject({ plan: [{ step: "Native 평면 계획", status: "inProgress" }], planFromTodo: false });
+});
+
+test("공개 할 일은 상위와 하위를 합쳐 24개까지만 표시한다", () => {
+  const full: AgentPlanStep = {
+    step: "상위 작업", status: "inProgress",
+    children: Array.from({ length: 23 }, (_, index) => ({ step: `하위 ${index + 1}`, status: "pending" })),
+  };
+  const projectionFor = (items: AgentPlanStep[]) => projectAgentOverview([
+    start(),
+    event(2, "www/todoPublished", { threadId: "t", turnId: "a", items }),
+  ], "t");
+  expect(projectionFor([full]).plan).toEqual([full]);
+  expect(projectionFor([full, { step: "추가 상위", status: "pending" }]).plan).toEqual([]);
+});
+
+test("Todo가 표시 계획이면 Native 계획의 수신 시각과 단계 귀속을 재사용하지 않는다", () => {
+  const native = plan(2, [{ step: "Native A", status: "inProgress" }]);
+  const commentary = item(3, { id: "native-progress", type: "agentMessage", phase: "commentary", text: "A 단계 설명" }, "item/completed");
+  const summary = item(4, { id: "native-summary", type: "reasoning", summary: ["A 단계 판단"], content: ["비공개 원문"] }, "item/completed");
+  const todo = event(5, "www/todoPublished", { threadId: "t", turnId: "a", items: [{ step: "Todo B", status: "inProgress", children: [{ step: "B 하위", status: "inProgress" }] }] });
+  const events = [start(), native, commentary, summary, todo];
+  const projection = projectAgentOverview(events, "t", undefined, [], project(events).blocks);
+  expect(projection).toMatchObject({ planFromTodo: true, nativePlanAt: "time-2", todoPublishedAt: "time-5", planFromDocument: false });
+  expect(projection.judgment).toMatchObject({ text: "A 단계 판단", planIndex: null });
+  expect(projection.progress).toMatchObject({ text: "A 단계 설명", planIndex: null });
+  const ordinary = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
+  expect(ordinary).toContain('<time dateTime="time-5">time-5</time>');
+  expect(ordinary).not.toContain('<time dateTime="time-2">time-2</time>');
+  expect(ordinary).toContain("요청 전체");
+  const monitor = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {}, testId: "monitoring-overview" }));
+  expect(monitor).toContain("계획 미연결");
+  expect(monitor).toContain("A 단계 설명");
 });
 
 test("종료 뒤 처음 관측한 답변은 사이드바에서 제외하고 기존 답변의 정산을 유지한다", () => {
@@ -669,18 +746,16 @@ describe("기본 오른쪽 바", () => {
   function markup(events: AppEvent[], sending = false) {
     return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection: projectAgentOverview(events, "t", "/repo"), sending, hidden: false, onOpenMonitor: () => {} }));
   }
-  test("현재 요청을 먼저 표시하고 관측 자료가 없는 섹션은 숨긴다", () => {
+  test("관측 자료가 없는 요청은 Agent 할 일 영역을 만들지 않는다", () => {
     const html = markup([
       event(1, "turn/userPrompt", { threadId: "t", clientRequestId: "req", text: "대시보드 수정" }),
       start(2),
       event(3, "turn/startAccepted", { threadId: "t", clientRequestId: "req", turnId: "a" }),
     ]);
-    expect(html).toContain("현재 요청");
-    expect(html).toContain("대시보드 수정");
-    for (const marker of ["data-skill-id=", "미관측", "자료 미제공", 'data-testid="agent-plan"', 'data-testid="agent-progress"', 'data-testid="subagent-list"']) {
+    for (const marker of ["data-skill-id=", "미관측", "자료 미제공", "현재 요청", "대시보드 수정", 'data-testid="agent-plan"', 'data-testid="agent-progress"', 'data-testid="subagent-list"']) {
       expect(html).not.toContain(marker);
     }
-    expect(markup([])).toContain("요청 대기 중");
+    expect(markup([])).not.toContain("요청 대기 중");
   });
   test("모든 계획 항목을 마치면 설명과 완료 항목을 표시하고 현재 항목은 지정하지 않는다", () => {
     const events = [
@@ -696,20 +771,20 @@ describe("기본 오른쪽 바", () => {
     expect(projection.progress?.planIndex).toBeNull();
     expect(projection.activePlanIndex).toBeNull();
     const html = markup(events);
-    expect(html).toMatch(/<h4>계획 설명<[/]h4>.*계획 갱신을 마쳤습니다[.]/);
+    expect(html).not.toContain("계획 갱신을 마쳤습니다.");
     expect({
       completedSteps: html.match(/data-plan-status="completed"/g)?.length,
       activeStep: html.includes('aria-current="step"'),
     }).toEqual({ completedSteps: 2, activeStep: false });
   });
 
-  test("활성 항목의 공개 산문과 같은 Subagent 완료 표시를 유지하고 전송 중 이전 개요를 비운다", () => {
+  test("활성 할 일과 같은 Subagent 완료를 표시하고 전송 중 이전 개요를 비운다", () => {
     const events = [start(), plan(2, [{ step: "로그인 로직 개발", status: "inProgress" }]), item(3, { id: "msg", type: "agentMessage", phase: "commentary", text: "사용자 입력 검증을 확인하고 있습니다." }), call(4, { agentsStates: { child: { status: "completed" } } }, "item/completed")];
     const html = markup(events);
     expect(html.match(/로그인 로직 개발/g)).toHaveLength(1);
     expect(html).toContain('<time dateTime="time-2">time-2</time>');
     expect(html).not.toContain("계획 미연결");
-    expect(html).toContain("사용자 입력 검증을 확인하고 있습니다.");
+    expect(html).not.toContain("사용자 입력 검증을 확인하고 있습니다.");
     expect(html).toContain('data-agent-id="child" data-agent-status="completed"');
     expect(html).toContain('class="ao-agent-light" aria-hidden="true">✓');
     const next = markup([...events, start(5, "next")]);
@@ -717,28 +792,46 @@ describe("기본 오른쪽 바", () => {
     expect(next).not.toContain("로그인 로직 개발");
     expect(next).not.toContain("사용자 입력 검증을 확인하고 있습니다.");
     const sending = markup(events, true);
-    expect(sending).toContain("전송 중");
+    expect(sending).not.toContain("전송 중");
     expect(sending).not.toContain("로그인 로직 개발");
     expect(sending).not.toContain("사용자 입력 검증을 확인하고 있습니다.");
     expect(sending).not.toContain('data-agent-id="child"');
   });
 });
 
-test("계획 없는 공개 진행 설명은 미연결로 표시하고 빈 Native 계획과 미제공을 구별한다", () => {
+test("계획 없는 공개 진행 설명은 Agent 일반 화면에 표시하지 않고 빈 Native 계획과 미제공을 구별한다", () => {
   const prose = item(2, { id: "p", type: "agentMessage", phase: "commentary", text: "계획 없이 확인 중입니다." });
   const projection = projectAgentOverview([start(), prose], "t");
   expect(projection.progress).toMatchObject({ text: "계획 없이 확인 중입니다.", planIndex: null });
   expect(projection.planState).toBe("unprovided");
   expect(projectAgentOverview([start(), plan(2, [])], "t").planState).toBe("empty");
   const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), prose], resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
-  expect(html).toContain("최근 진행");
-  expect(html).toContain("계획 미연결");
+  expect(html).not.toContain("최근 진행");
+  expect(html).not.toContain("계획 미연결");
   expect(html).not.toContain('data-testid="agent-plan"');
   const emptyPlan = { ...plan(2, []), at: "2026-12-01T18:00:00.000Z" };
   const empty = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), emptyPlan], resources: null, projection: projectAgentOverview([start(), emptyPlan], "t"), sending: false, hidden: false, onOpenMonitor() {} }));
   expect(empty).toContain("받은 계획에 항목이 없습니다.");
   expect(empty).toContain('<time dateTime="2026-12-01T18:00:00.000Z">2026-12-01T18:00:00.000Z</time>');
   expect(empty).not.toContain('data-testid="agent-progress"');
+});
+
+test("상세 모니터 개요만 현재 요청과 최근 진행을 유지한다", () => {
+  const events = [
+    event(1, "turn/userPrompt", { threadId: "t", clientRequestId: "req", text: "상세 모니터 확인" }),
+    start(),
+    event(3, "turn/startAccepted", { threadId: "t", clientRequestId: "req", turnId: "a" }),
+    item(4, { id: "progress", type: "agentMessage", phase: "commentary", text: "상세 진행 설명" }),
+  ];
+  const projection = projectAgentOverview(events, "t");
+  const ordinary = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
+  const monitor = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {}, testId: "monitoring-overview" }));
+  expect(ordinary).not.toContain("상세 모니터 확인");
+  expect(ordinary).not.toContain('data-testid="agent-progress"');
+  expect(monitor).toContain("현재 요청");
+  expect(monitor).toContain("상세 모니터 확인");
+  expect(monitor).toContain('data-testid="agent-progress"');
+  expect(monitor).toContain("상세 진행 설명");
 });
 
 test("역할 단계 선언은 문서 읽기와 하네스 실행을 구별하고 종료 뒤 선언을 무시한다", () => {
@@ -798,7 +891,7 @@ test("혼합 손상 계획의 공개 산문은 미연결이며 같은 항목의 
   expect(invalid.progress).toMatchObject({ text: "손상 시점 설명", planIndex: null });
   const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: mixed, resources: null, projection: projectAgentOverview(mixed, "t"), sending: false, hidden: false, onOpenMonitor() {} }));
   expect(html).toContain("계획 자료 해석 실패");
-  expect(html).toContain("최근 진행");
+  expect(html).not.toContain("최근 진행");
   expect(html).not.toContain('data-plan-index="0"');
   const repaired = [...mixed, plan(4, [{ step: "A", status: "inProgress" }]), delta(5, "p", "늦은 추가")];
   expect(projectAgentOverview(repaired, "t").progress).toBeNull();
