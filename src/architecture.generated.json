@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "b0dc3d1e74727e27a10525b3ff3d62b79dd3016e8a5ef8eb11bb95717d06b083",
+  "digest"       : "3276d469c34d966c165fc976e26344c0f82e64882411a997ae607fc0003e7b62",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -609,8 +609,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 219,
-      "digest"     : "c00066d3094fe557595e42bf4925443dacb1e08df42cf531910348f2879910c5",
+      "lines"      : 233,
+      "digest"     : "3959b95b924f11bcf929612620a66e8d4cc5332198b26139f37ef4faea752cba",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -1038,8 +1038,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · test-observation",
       "line"       : 1,
-      "lines"      : 159,
-      "digest"     : "ac93d6c3dcbba0b0ba2952393d630dd86a6aa179971aab5f7a8a5678c898de7d",
+      "lines"      : 241,
+      "digest"     : "bcb2eef5b70e5ec2eedc99eff16388f3b227cbea7c2135cfff25912c1b86800d",
       "structureId": "arch.chat.messages.projection"
     },
     {
@@ -2836,6 +2836,17 @@
       "line"     : 8,
       "endLine"  : 8,
       "statement": "import { MAX_OUTPUT_CODE_UNITS, type Block } from \"./projection\";"
+    },
+    {
+      "id"       : "src/command-card.tsx:430",
+      "from"     : "src/command-card.tsx",
+      "to"       : "src/test-observation.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./test-observation",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import { groupTestCases, type TestCaseObservation, type TestCaseStatus } from \"./test-observation\";"
     },
     {
       "id"       : "src/conversations.ts:143",
@@ -8006,7 +8017,7 @@
         "line": 2
       }
     ],
-    "digest": "caf197f36a805b213260003e32ba54a69a94df588c1b662c3c60596a29653ed8",
+    "digest": "73844643897e5f963091ef77dbe5aca4ee4e158a16f5126f423bdc10864c9b9e",
     "statecharts": {
       "models": [
         {
