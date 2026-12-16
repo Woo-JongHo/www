@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "9921d69ae933b5235159c08c30a88c0926318b3b1a9d65571f21f40cf72268cf",
+  "digest"       : "aaf7ccf9fa365b61ebc72d96d5b348febaf72a1a4968a3ea4455363f57d86cd9",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -477,8 +477,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
-      "lines"      : 123,
-      "digest"     : "671ffbbf1d7f2376eae749917339d8dc6e6322a340c36705f50dae9e8a7349b8",
+      "lines"      : 124,
+      "digest"     : "4e56f0c0c61447ccdc109531c2744f913c6b45223d764a9e1eac996611448730",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 2012,
-      "digest"     : "e173f6568a1ab016cab0484e9c305c8e81c61285287d1d2bdfd547a3f886836e",
+      "lines"      : 1936,
+      "digest"     : "8342736654f64ef3ba458263f4b535556c09e9e5ca9d4298477be3662546d3ff",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -3693,10 +3693,10 @@
       "specifier": "./chat-row-state",
       "line"     : 12,
       "endLine"  : 12,
-      "statement": "import { ChatDetails, ChatRowMemoryContext, CommandExpansion, type ChatRowMemory } from \"./chat-row-state\";"
+      "statement": "import { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle, type ChatRowMemory } from \"./chat-row-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:619",
+      "id"       : "src/renderer.tsx:637",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
@@ -3707,7 +3707,7 @@
       "statement": "import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:939",
+      "id"       : "src/renderer.tsx:957",
       "from"     : "src/renderer.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3718,7 +3718,7 @@
       "statement": "import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/renderer.tsx:1059",
+      "id"       : "src/renderer.tsx:1077",
       "from"     : "src/renderer.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
@@ -3729,7 +3729,7 @@
       "statement": "import { ReportsView } from \"./reports-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1105",
+      "id"       : "src/renderer.tsx:1123",
       "from"     : "src/renderer.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
@@ -3740,7 +3740,7 @@
       "statement": "import { EcosystemView } from \"./ecosystem-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1155",
+      "id"       : "src/renderer.tsx:1173",
       "from"     : "src/renderer.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
@@ -3751,7 +3751,7 @@
       "statement": "import { RpaStandardView } from \"./rpa-standard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1210",
+      "id"       : "src/renderer.tsx:1228",
       "from"     : "src/renderer.tsx",
       "to"       : "src/dashboard-view.tsx",
       "mode"     : "runtime",
@@ -3762,7 +3762,7 @@
       "statement": "import { DashboardView } from \"./dashboard-view\";"
     },
     {
-      "id"       : "src/renderer.tsx:1260",
+      "id"       : "src/renderer.tsx:1278",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
@@ -3773,7 +3773,7 @@
       "statement": "import { SessionApiProvider, useSessionApi } from \"./session-api\";"
     },
     {
-      "id"       : "src/renderer.tsx:1327",
+      "id"       : "src/renderer.tsx:1345",
       "from"     : "src/renderer.tsx",
       "to"       : "src/session-tabs.tsx",
       "mode"     : "mixed",
@@ -3784,7 +3784,7 @@
       "statement": "import { SessionTabs, type SessionTabsProps } from \"./session-tabs\";"
     },
     {
-      "id"       : "src/renderer.tsx:1396",
+      "id"       : "src/renderer.tsx:1414",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-composer.tsx",
       "mode"     : "runtime",
@@ -3795,7 +3795,7 @@
       "statement": "import { ChatAttachmentPreview, ChatComposer, createChatThumbnail } from \"./chat-composer\";"
     },
     {
-      "id"       : "src/renderer.tsx:1488",
+      "id"       : "src/renderer.tsx:1506",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "type",
@@ -3806,7 +3806,7 @@
       "statement": "import type { ChatAttachment } from \"./chat-state\";"
     },
     {
-      "id"       : "src/renderer.tsx:1540",
+      "id"       : "src/renderer.tsx:1558",
       "from"     : "src/renderer.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
@@ -3817,7 +3817,7 @@
       "statement": "import { chatStatus, isVerificationCommand } from \"./chat-status\";"
     },
     {
-      "id"       : "src/renderer.tsx:1775",
+      "id"       : "src/renderer.tsx:1793",
       "from"     : "src/renderer.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
@@ -3828,7 +3828,7 @@
       "statement": "import { executionResultCounts, hasUnresolvedApproval, isProcessBlock, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, sameProcessTurn, type Block, type ProcessBlock, type Projection } from \"./projection\";"
     },
     {
-      "id"       : "src/renderer.tsx:1985",
+      "id"       : "src/renderer.tsx:2003",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -3839,7 +3839,7 @@
       "statement": "import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from \"./shared\";"
     },
     {
-      "id"       : "src/renderer.tsx:2186",
+      "id"       : "src/renderer.tsx:2204",
       "from"     : "src/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
