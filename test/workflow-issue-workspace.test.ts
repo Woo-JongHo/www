@@ -5,7 +5,7 @@ import assert                    from "node:assert/strict";
 import { execFile }              from "node:child_process";
 import { mkdir, mkdtemp, readFile, realpath, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir }                from "node:os";
-import { join }                  from "node:path";
+import { basename, join }        from "node:path";
 import test                      from "node:test";
 import type { TestContext }      from "node:test";
 import { promisify }             from "node:util";
@@ -124,6 +124,7 @@ test("같은 요청도 검증된 배포 커밋이 바뀌면 새 격리 slot을 �
   await git(repo, "update-ref", trackingRef, initial);
   const initialBase = { commit: initial, remote, ref };
   const initialCheckout = await prepareIssueWorkspace(repo, request(first), initialBase);
+  assert.match(basename(initialCheckout), /^b-[a-f0-9]{64}$/);
   await writeFile(join(initialCheckout, ".www/checkpoint.json"), "첫 기준선");
   assert.equal(await prepareIssueWorkspace(repo, request(first), initialBase), initialCheckout);
 

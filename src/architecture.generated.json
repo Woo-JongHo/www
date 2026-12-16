@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "8db08aee56f164609245de0ef937fbff72e24a7a5680a6fe819149c56511f4bc",
+  "digest"       : "c040704561efa984acfd0a06a92e2f46197aa38302c542db49275b6344a1c542",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -268,8 +268,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · issue-workspace",
       "line"       : 1,
-      "lines"      : 212,
-      "digest"     : "1190f863434828d75b1b1216b25b141244657186a7d05fa2b109c649ab22cbe0",
+      "lines"      : 218,
+      "digest"     : "ac6d5c93d8f5bc04072c96177c1f2e7d69f0c110ab62eac2f0857dea4103573c",
       "structureId": "arch.development.authoring"
     },
     {
@@ -5434,24 +5434,30 @@
     {
       "file"     : "scripts/workflow/issue-workspace.ts",
       "line"     : 6,
-      "specifier": "node:fs",
+      "specifier": "node:crypto",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/issue-workspace.ts",
       "line"     : 7,
-      "specifier": "node:os",
+      "specifier": "node:fs",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/issue-workspace.ts",
       "line"     : 8,
-      "specifier": "node:path",
+      "specifier": "node:os",
       "reason"   : "external"
     },
     {
       "file"     : "scripts/workflow/issue-workspace.ts",
       "line"     : 9,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "scripts/workflow/issue-workspace.ts",
+      "line"     : 10,
       "specifier": "node:util",
       "reason"   : "external"
     },
@@ -9245,7 +9251,7 @@
         "line": 1
       }
     ],
-    "digest": "5091f75a5c6067200b69bb89c78a43e145dd0a94c6f0b760b8fc781c57123560",
+    "digest": "8d92ae4157dfb0b9a5dcfc304d6e15d946d6a951db03492db6791c2bc10a59d0",
     "statecharts": {
       "models": [
         {
