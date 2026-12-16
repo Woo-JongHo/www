@@ -1006,6 +1006,81 @@ async function writeStageWork(root: string, folder = "one", id = STAGE_WORK_ID):
   await writeFile(join(path, "work.json"), JSON.stringify({ schemaVersion: 2, id, title: "단계 관측", status: "in_progress", blockedReason: null, areas: ["ui"], owner: "ui", criteria: [{ id: "STAGE", description: "관측", required: true, result: "unverified" }] }));
 }
 
+test("새 프로젝트 대화의 공개 할 일은 실제 stdio 왕복에서 검증하고 마지막 목록만 보존한다", async () => {
+  const fixture = await setup({ stageProbe: true });
+  try {
+    const session = fixture.add("project-todo", fixture.second);
+    const threadId = await start(session);
+    const { turnId } = await session.invoke("turn:start", [selected(session), threadId, "공개 할 일 표본"]) as { turnId: string };
+    await until(() => fixture.events.filter(event => event.method === "fixture/stageResponse").length === 5);
+    await until(() => !session.summary().busy);
+
+    expect(fixture.events.filter(event => event.method === "fixture/stageResponse").map(event => (event.params as { success: boolean }).success))
+      .toEqual([false, false, true, true, true]);
+    const todo = fixture.events.filter(event => event.method === "www/todoPublished").map(event => event.params);
+    const completed = { threadId, turnId, items: [{ step: "원인 확인", status: "completed" }] };
+    expect(todo).toEqual([{ threadId, turnId, items: [{ step: "원인 확인", status: "inProgress" }] }, completed]);
+    expect(session.summary().latestTurnEvents?.filter(event => event.method === "www/todoPublished").map(event => event.params))
+      .toEqual([completed]);
+    expect(projectAgentOverview(fixture.events, threadId, undefined, session.summary().latestTurnEvents)).toMatchObject({
+      plan: completed.items,
+      planFromTodo: true,
+    });
+  } finally { await fixture.close(); }
+});
+
+for (const recovery of ["수동 재개", "자동 재연결"] as const) {
+  test(`${recovery} 뒤 저장된 공개 할 일 도구는 새 턴에서만 받는다`, async () => {
+    const fixture = await setup({ stageProbe: true });
+    try {
+      const session = fixture.add("todo-recovery", fixture.second);
+      const threadId = await start(session);
+      const { turnId: previous } = await session.invoke("turn:start", [selected(session), threadId, "공개 할 일 표본"]) as { turnId: string };
+      await until(() => fixture.events.filter(event => event.method === "fixture/stageResponse").length === 5);
+      await until(() => !session.summary().busy);
+
+      if (recovery === "수동 재개") {
+        await session.invoke("conversations:open", [selected(session), threadId]);
+        const restored = await session.invoke("events:get", [selected(session)]) as ScopedAppEvent[];
+        expect(projectAgentOverview(restored, threadId)).toMatchObject({ plan: [], planFromTodo: false });
+      } else {
+        fixture.children[0]!.kill();
+        await until(() => fixture.events.some(event => event.method === "transport/closed"));
+      }
+      const boundary = fixture.events.length;
+      const { turnId } = await session.invoke("turn:start", [selected(session), threadId, "공개 할 일 표본"]) as { turnId: string };
+      await until(() => fixture.events.slice(boundary).filter(event => event.method === "fixture/stageResponse").length === 5);
+      await until(() => !session.summary().busy);
+      expect(turnId).not.toBe(previous);
+
+      const published = fixture.events.slice(boundary);
+      if (recovery === "자동 재연결") {
+        expect(fixture.children).toHaveLength(2);
+        expect(published.some(event => event.method === "conversation/reconnected")).toBe(true);
+        expect(published.find(event => event.method === "fixture/todoResumed")?.params).toEqual({ threadId, registered: true });
+      }
+      expect(published.filter(event => event.method === "fixture/stageResponse").map(event => (event.params as { success: boolean }).success))
+        .toEqual([false, false, true, true, true]);
+      expect(published.filter(event => event.method === "www/todoPublished").map(event => event.params))
+        .toEqual(["inProgress", "completed"].map(status => ({ threadId, turnId, items: [{ step: "원인 확인", status }] })));
+    } finally { await fixture.close(); }
+  });
+}
+
+test("도구 등록 전에 생성된 저장 대화는 재개만으로 공개 할 일을 표시하지 않는다", async () => {
+  const fixture = await setup({ stageProbe: true });
+  try {
+    const session = fixture.add("old-todo", fixture.second);
+    const threadId = "stage-probe-restored";
+    await session.invoke("conversations:open", [selected(session), threadId]);
+    await session.invoke("turn:start", [selected(session), threadId, "공개 할 일 표본"]);
+    await until(() => !session.summary().busy);
+    const events = await session.invoke("events:get", [selected(session)]) as ScopedAppEvent[];
+    expect(events.some(event => event.method === "www/todoPublished")).toBe(false);
+    expect(projectAgentOverview(events, threadId)).toMatchObject({ plan: [], planFromTodo: false });
+  } finally { await fixture.close(); }
+});
+
 test("실제 stdio 단계 도구의 역할 선언만 수용하며 문서·UUID·턴·중복·종료 경계를 지킨다", async () => {
   const s = await setup({ stageProbe: true });
   try {

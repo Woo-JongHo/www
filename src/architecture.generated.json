@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "ef901f7f8a0c77657fc3945a49bcba3515e9864ef8dc633b60f1957bdf286df8",
+  "digest"       : "8d932790c37b04b0046cccb7d13c53c89d3d670dd312261ae5388984e074c5bb",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -511,7 +511,7 @@
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
       "lines"      : 124,
-      "digest"     : "4e56f0c0c61447ccdc109531c2744f913c6b45223d764a9e1eac996611448730",
+      "digest"     : "a21f59d6ead99dfc7c95a4e14addd2d43498517c2168486bd4d1a08ac11c0dca",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -521,8 +521,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 689,
-      "digest"     : "d3ea216563a305b751c9dca178f2e2e2dac0fcb0af8adbb24e1c1f6e98141d1f",
+      "lines"      : 704,
+      "digest"     : "4613875944ba52c0af6ffa6777f179e7ff5083c25f6ede8cbc47cdb7caf50f9e",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -807,8 +807,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 140,
-      "digest"     : "b0a6120626051a1c4a56fdf0113cd37bf17048e4cb3667c3c11e5d8f0867f67f",
+      "lines"      : 199,
+      "digest"     : "e384dd0dcd7b4322935c71f82b6b0a9aa635910f068594e55496eb84bb0501af",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1783,
-      "digest"     : "ab57c5a64e05de2842134012d72668192570a5711fa69803d45a65bd0b99726c",
+      "lines"      : 1800,
+      "digest"     : "6028e2a98353cfbfdfaa54553707db756ee0e45d326a703d6f556e589bbc7f94",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -3803,10 +3803,10 @@
       "specifier": "./native-chat",
       "line"     : 19,
       "endLine"  : 19,
-      "statement": "import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from \"./native-chat\";"
+      "statement": "import { nativeThreadStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImages, NATIVE_TODO_TOOL, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from \"./native-chat\";"
     },
     {
-      "id"       : "src/native-session.ts:1128",
+      "id"       : "src/native-session.ts:1163",
       "from"     : "src/native-session.ts",
       "to"       : "src/www-activity.ts",
       "mode"     : "runtime",
@@ -3817,7 +3817,7 @@
       "statement": "import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from \"./www-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:1254",
+      "id"       : "src/native-session.ts:1289",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-lifecycle.ts",
       "mode"     : "runtime",
@@ -3828,7 +3828,7 @@
       "statement": "import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from \"./native-lifecycle\";"
     },
     {
-      "id"       : "src/native-session.ts:1373",
+      "id"       : "src/native-session.ts:1408",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-timing.ts",
       "mode"     : "runtime",
@@ -3839,7 +3839,7 @@
       "statement": "import { createNativeTiming } from \"./native-timing\";"
     },
     {
-      "id"       : "src/native-session.ts:1427",
+      "id"       : "src/native-session.ts:1462",
       "from"     : "src/native-session.ts",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
@@ -3850,7 +3850,7 @@
       "statement": "import { parseHooksListResponse, parseSkillsListResponse } from \"./activity-sidebar\";"
     },
     {
-      "id"       : "src/native-session.ts:1513",
+      "id"       : "src/native-session.ts:1548",
       "from"     : "src/native-session.ts",
       "to"       : "src/activity-ledger.ts",
       "mode"     : "type",
@@ -3861,7 +3861,7 @@
       "statement": "import type { ActivityLedger } from \"./activity-ledger\";"
     },
     {
-      "id"       : "src/native-session.ts:1570",
+      "id"       : "src/native-session.ts:1605",
       "from"     : "src/native-session.ts",
       "to"       : "src/projects.ts",
       "mode"     : "runtime",
@@ -3872,7 +3872,7 @@
       "statement": "import { createProjectRegistry } from \"./projects\";"
     },
     {
-      "id"       : "src/native-session.ts:1622",
+      "id"       : "src/native-session.ts:1657",
       "from"     : "src/native-session.ts",
       "to"       : "src/dashboard.ts",
       "mode"     : "runtime",
@@ -3883,7 +3883,7 @@
       "statement": "import { readDashboard, readDashboardPlan, readDashboardWork } from \"./dashboard\";"
     },
     {
-      "id"       : "src/native-session.ts:1705",
+      "id"       : "src/native-session.ts:1740",
       "from"     : "src/native-session.ts",
       "to"       : "src/work-panel.ts",
       "mode"     : "mixed",
@@ -3894,7 +3894,7 @@
       "statement": "import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from \"./work-panel\";"
     },
     {
-      "id"       : "src/native-session.ts:1801",
+      "id"       : "src/native-session.ts:1836",
       "from"     : "src/native-session.ts",
       "to"       : "src/work-panel-binding.ts",
       "mode"     : "mixed",
@@ -3905,7 +3905,7 @@
       "statement": "import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from \"./work-panel-binding\";"
     },
     {
-      "id"       : "src/native-session.ts:1957",
+      "id"       : "src/native-session.ts:1992",
       "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
@@ -3916,7 +3916,7 @@
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:2007",
+      "id"       : "src/native-session.ts:2042",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
@@ -3927,7 +3927,7 @@
       "statement": "import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:2107",
+      "id"       : "src/native-session.ts:2142",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
@@ -3938,7 +3938,7 @@
       "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
     },
     {
-      "id"       : "src/native-session.ts:4047",
+      "id"       : "src/native-session.ts:4082",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -8976,7 +8976,7 @@
         "line": 2
       }
     ],
-    "digest": "fe9de78e19b0ec25338e6572089fe8f26912519fc654b0acaf7b2cfc2d97fbad",
+    "digest": "2bcbf4fa51d298dc5ef7ed26a436607b716c7b0abe071a6599ad49f14e2254c7",
     "statecharts": {
       "models": [
         {

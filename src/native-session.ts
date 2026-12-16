@@ -16,7 +16,7 @@ import type { createNativeReportHarness } from "./native-reports";
 import { NativeCompletionCollector } from "./native-report-input";
 import { nativeCodexEnvironment, resolveNativeCodex } from "./native-command";
 import { runNativeSideQuestion } from "./native-side-question";
-import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
+import { nativeThreadStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImages, NATIVE_TODO_TOOL, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "./native-chat";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink, requestedWwwPlanWorkIds } from "./www-activity";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "./native-lifecycle";
 import { createNativeTiming } from "./native-timing";
@@ -119,7 +119,9 @@ export function createNativeSession(options: NativeSessionOptions) {
   const endedTurns                                                                                              = new Set<string>()                                                                ;
   let terminalSelection    : { client: JsonRpcClient; epoch: number; turns: Set<string> } | null                = null                                                                             ;
   let uncertainSelection   : { threadId: string; epoch: number } | null                                         = null                                                                             ;
-  let developmentBinding   : { client: JsonRpcClient; root: string; threadId: string } | null                   = null                                                                             ;
+  type ThreadBinding = { client: JsonRpcClient; root: string; threadId: string };
+  let developmentBinding: ThreadBinding | null = null;
+  let todoBinding: ThreadBinding | null = null;
   let developmentQueue                                                                                          = Promise.resolve()                                                                ;
   const developmentCalls                                                                                        = new Map<string, { signature: string; message: string }>()                        ;
   const developmentAttempts                                                                                     = new Map<string, { status: string; eventId: string | null; observed: boolean }>() ;
@@ -204,7 +206,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   function rememberMonitorContext(entry: ScopedAppEvent): void {
     const { method } = entry;
     if (method !== "thread/configured" && (entry.historical ||
-      !["turn/userPrompt", "turn/started", "turn/startAccepted", "turn/completed", "turn/plan/updated", "item/started", "item/completed"].includes(method))) return;
+      !["turn/userPrompt", "turn/started", "turn/startAccepted", "turn/completed", "turn/plan/updated", "www/todoPublished", "item/started", "item/completed"].includes(method))) return;
     const params = optionalRecord(entry.params);
     if (typeof params?.threadId !== "string" || params.threadId !== activeThreadId) return;
     const context: NonNullable<typeof monitorContext> = currentMonitorContext() ?? { threadId: params.threadId, selectionEpoch, connectionGeneration };
@@ -223,6 +225,12 @@ export function createNativeSession(options: NativeSessionOptions) {
     const retained = context.retainedTurn        ;
     if (method === "item/completed" && item?.type === "commandExecution") {
       if (retained?.id && retained.id === params.turnId) rememberCommandCompletion(retained, entry, params, item);
+      return;
+    }
+    if (method === "www/todoPublished") {
+      if (!retained?.id || retained.id !== params.turnId || retained.id !== activeTurnId) return;
+      retained.events = retained.events.filter(event => event.method !== method);
+      retained.events.push(entry);
       return;
     }
     if (method === "turn/plan/updated" || method === "item/completed"   ) {
@@ -269,7 +277,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
     if (entry.kind === "transport" || entry.kind === "request" || entry.method.startsWith("approval/")
       || entry.method === "item/started" && optionalRecord(params?.item)?.type === "commandExecution"
-      || (entry.method === "turn/plan/updated" || entry.method === "item/completed")
+      || (entry.method === "turn/plan/updated" || entry.method === "www/todoPublished" || entry.method === "item/completed")
         && currentMonitorContext()?.retainedTurn?.events.at(-1)?.seq === entry.seq
       || ["thread/configured", "turn/started", "turn/completed", "turn/startAccepted", "turn/startFailed", "turn/userPrompt", "turn/interruptRequested"].includes(entry.method)) options.onChanged();
   }
@@ -621,9 +629,10 @@ export function createNativeSession(options: NativeSessionOptions) {
     const stage       = params?.tool === WWW_STAGE_TOOL.name ? parseWwwDevelopmentStage(params.arguments) : null ;
     const plan        = params?.tool === WWW_PLAN_TOOL.name ? parseWwwPlanLink(params.arguments) : null          ;
     const observation = params?.tool === WWW_HARNESS_TOOL.name ? parseWwwHarnessAttempt(params.arguments) : null ;
-    const binding     = developmentBinding                                                                       ;
+    const todo = params?.tool === NATIVE_TODO_TOOL.name ? parseNativeTodo(params.arguments) : null;
+    const binding     = todo ? todoBinding : developmentBinding                                                                       ;
     const turnId      = activeTurnId                                                                             ;
-    const valid = () => isCurrent(expected) && rpc === client && developmentBinding === binding && binding?.client === client
+    const valid = () => isCurrent(expected) && rpc === client && (todo ? todoBinding : developmentBinding) === binding && binding?.client === client
       && binding.root === workspace && binding.threadId === activeThreadId && params?.threadId === activeThreadId
       && !!turnId && params?.turnId === turnId && activeTurnId === turnId && !endedTurns.has(`${activeThreadId}:${turnId}`);
     developmentQueue = developmentQueue.then(async () => {
@@ -631,14 +640,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       let message = "관측 요청을 수용하지 않았습니다. 현재 연결·작업 UUID·공개 입력 형식을 확인하세요." ;
       try {
         if (plan && pendingPlanSteer) await pendingPlanSteer;
-        if (!turnId || (!stage && !plan && !observation) || !valid() || !params || (params.namespace !== undefined && params.namespace !== null)
+        if (!turnId || (!stage && !plan && !observation && !todo) || !valid() || !params || (params.namespace !== undefined && params.namespace !== null)
           || typeof params.callId !== "string" || !params.callId || params.callId.length > 200) throw new Error("invalid_development_observation");
         const callKey   = JSON            .stringify([expected.selectionEpoch, connectionGeneration, params.callId]) ;
-        const signature = JSON            .stringify([turnId, params.tool, stage ?? plan ?? observation]           ) ;
+        const signature = JSON            .stringify([turnId, params.tool, todo ?? stage ?? plan ?? observation]           ) ;
         const priorCall = developmentCalls.get      (callKey                                                       ) ;
         if (priorCall) {
           if (priorCall.signature !== signature) throw new Error("reused_development_call");
           message = priorCall.message;
+        } else if (todo) {
+          publish({ kind: "notification", method: "www/todoPublished", params: { threadId: activeThreadId, turnId, items: todo } });
+          message = "사용자 공개 할 일 목록을 현재 턴에 반영했습니다." ;
         } else if (plan) {
           const conflictingDeclaration = requestedDevelopmentWorks.size > 0
             && ![...declaredDevelopmentWorks].every(id => requestedDevelopmentWorks.has(id));
@@ -733,6 +745,7 @@ export function createNativeSession(options: NativeSessionOptions) {
         rpc                = null     ;
         transport          = "closed" ;
         developmentBinding = null     ;
+        todoBinding = null;
         childProcess       = null     ;
         const interruptedThread = activeTurnId !== null ? activeThreadId : null;
         activeTurnId = null;
@@ -772,7 +785,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           observeDevelopmentCall(client, message.id, message.params);
           return;
         }
-        if (message.method === "www/workPanel") return;
+        if (message.method === "www/workPanel" || message.method === "www/todoPublished") return;
         const threadId = eventThread(message.params);
         if (threadId !== null) {
           if (threadTransition) {
@@ -1211,6 +1224,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       compaction = { state: "idle" };
       const restoredStageEligible = developmentAvailable();
       developmentBinding = null ;
+      // Native가 대화에 저장한 동적 도구는 재개 뒤 새 활성 턴에서만 호출로 확인한다.
+      todoBinding = { client, root, threadId: restored.threadId };
       activeTurnId       = null ;
       threadStarted      = true ;
       const acceptedSelection = selection()                      ;
@@ -1353,6 +1368,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       threadStarted      = true                                                          ;
       activeThreadId     = threadId                                                      ;
       developmentBinding = stageAvailable ? { client, root: workspace, threadId } : null ;
+      todoBinding = { client, root: workspace, threadId };
       developmentCalls.clear();
       developmentAttempts.clear();
       latestDevelopmentAttempts.clear();
@@ -1554,6 +1570,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           if (startedClient) rememberRestoredTerminals(startedClient, restored.threadId, restored.events);
           const restoredStageEligible = startedClient !== null && developmentAvailable();
           developmentBinding = null;
+          todoBinding = startedClient === null ? null : { client: startedClient, root, threadId: restored.threadId };
           const events = replaceConversationEvents([
             { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration }, historical: true },
             { kind: "notification", method: "thread/configured", params: { threadId: restored.threadId, model: restored.model, modelProvider: restored.provider, approvalPolicy: restored.approvalPolicy, sandbox: restored.sandbox, isNew: false, developmentStage: restoredStageEligible ? "resume_unconfirmed" : "other_workspace" }, historical: true },

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 실제 Native 대신 동결된 subprocess에 합성 활동 알림을 덧붙이는 검증 fixture다.
 import { spawn, spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
@@ -24,7 +25,7 @@ const threadId = "thread-fixture";
 const fixtureWorkspace = process.env.WWW_PROBE_WORKSPACE ?? "/fixture";
 
 
-let catalogCwd = process.env.WWW_PROBE_WORKSPACE ?? "/fixture";
+let catalogCwd = process.env.WWW_PROBE_WORKSPACE ?? process.cwd();
 
 
 let skillsListRequests = 0;
@@ -45,11 +46,14 @@ const notify = (method: string, params: Record<string, unknown>): void => send({
 // 별도 관측 시나리오: main의 등록·검증·응답 왕복을 검사한다. 실제 모델은 호출하지 않는다.
 const stageProbe = process.env.WWW_STAGE_PROBE === "1";
 const stageThread = `stage-thread-${process.pid}`;
+const todoCatalog = "fixture-todo-registration.txt";
 const stageRestoredThread = "stage-probe-restored";
 const stageWork = process.env.WWW_STAGE_WORK_ID ?? "work-36d312bc-a767-4e3e-a581-01898b35f75f";
 let stageRegistered = false;
 let planRegistered = false;
+let todoRegistered = false;
 let stageTurn = "";
+let stageActiveThread = stageThread;
 let stagePrompt = "";
 let stageCalls: Record<string, unknown>[] = [];
 let stageCallIndex = 0;
@@ -58,7 +62,7 @@ let harnessEventId: string | undefined;
 function nextStageCall(): void {
   stageCall = stageCalls.shift();
   if (stageCall) send({ jsonrpc: "2.0", id: `stage-request-${++stageCallIndex}`, method: "item/tool/call", params: stageCall });
-  else if (!stagePrompt.includes("유지")) notify("turn/completed", { threadId: stageThread, turn: { id: stageTurn, status: "completed" } });
+  else if (!stagePrompt.includes("유지")) notify("turn/completed", { threadId: stageActiveThread, turn: { id: stageTurn, status: "completed" } });
 }
 function stageMessage(message: Record<string, unknown>): void {
   const params = object(message.params) ? message.params : {};
@@ -69,6 +73,8 @@ function stageMessage(message: Record<string, unknown>): void {
     if (typeof params.cwd === "string") catalogCwd = params.cwd;
     stageRegistered = Array.isArray(params.dynamicTools) && params.dynamicTools.some(tool => object(tool) && tool.name === "www_development_stage");
     planRegistered = Array.isArray(params.dynamicTools) && params.dynamicTools.some(tool => object(tool) && tool.name === "www_link_plan");
+    todoRegistered = Array.isArray(params.dynamicTools) && params.dynamicTools.some(tool => object(tool) && tool.name === "www_publish_todo");
+    if (todoRegistered) appendFileSync(todoCatalog, stageThread + "\n");
     send({ jsonrpc: "2.0", id: message.id, result: { thread: { id: stageThread }, model: "fixture" } });
     notify("fixture/stageRegistered", { threadId: stageThread, registered: stageRegistered });
   } else if (message.method === "thread/list") {
@@ -79,6 +85,11 @@ function stageMessage(message: Record<string, unknown>): void {
   } else if (message.method === "thread/read" || message.method === "thread/resume") {
     stageRegistered = false;
     planRegistered = false;
+    if (message.method === "thread/resume") {
+      todoRegistered = !("dynamicTools" in params) && existsSync(todoCatalog)
+        && readFileSync(todoCatalog, "utf8").split("\n").includes(String(params.threadId));
+      notify("fixture/todoResumed", { threadId: params.threadId, registered: todoRegistered });
+    }
     send({ jsonrpc: "2.0", id: message.id, result: { thread: { id: params.threadId, cwd: catalogCwd, originator: "www", status: { type: "idle" }, turns: [] }, model: "fixture" } });
   } else if (message.method === "thread/turns/list") {
     const data = params.threadId === stageRestoredThread ? [{
@@ -87,10 +98,30 @@ function stageMessage(message: Record<string, unknown>): void {
     send({ jsonrpc: "2.0", id: message.id, result: { data, nextCursor: null } });
   }
   else if (message.method === "turn/start") {
-    stageTurn = `stage-turn-${++turns}`;
+    stageTurn = `stage-turn-${process.pid}-${++turns}`;
+    stageActiveThread = String(params.threadId);
     stagePrompt = Array.isArray(params.input) && object(params.input[0]) ? String(params.input[0].text) : "";
     send({ jsonrpc: "2.0", id: message.id, result: { turn: { id: stageTurn } } });
     notify("turn/started", { threadId: params.threadId, turn: { id: stageTurn } });
+    if (stagePrompt === "공개 할 일 표본") {
+      const scope = { threadId: params.threadId, turnId: stageTurn };
+      if (!todoRegistered) {
+        notify("turn/completed", { threadId: stageActiveThread, turn: { id: stageTurn, status: "completed" } });
+        return;
+      }
+      const items = [{ step: "원인 확인", status: "inProgress" }];
+      const request = { ...scope, tool: "www_publish_todo", arguments: { items } };
+      notify("www/todoPublished", { ...scope, items: [{ step: "검증되지 않은 알림", status: "inProgress" }] });
+      stageCalls = [
+        { ...request, turnId: "other-turn", callId: "foreign-todo" },
+        { ...request, arguments: { items, reasoning: "허용되지 않은 필드" }, callId: "invalid-todo" },
+        { ...request, callId: "todo-start" },
+        { ...request, callId: "todo-start" },
+        { ...request, arguments: { items: [{ step: "원인 확인", status: "completed" }] }, callId: "todo-complete" },
+      ];
+      nextStageCall();
+      return;
+    }
     if (stagePrompt === "사이드바 판단 표시 검증") {
       const scope = { threadId: params.threadId, turnId: stageTurn };
       notify("turn/plan/updated", { ...scope, plan: [{ step: "표시 경계 수정", status: "inProgress" }, { step: "재시작 확인", status: "pending" }] });
@@ -165,7 +196,7 @@ function stageMessage(message: Record<string, unknown>): void {
   } else if (!message.method && typeof message.id === "string" && message.id.startsWith("stage-request-")) {
     const result = object(message.result) ? message.result : {};
     const callId = stageCall?.callId;
-    notify("fixture/stageResponse", { threadId: stageThread, turnId: stageTurn, success: result.success === true, callId });
+    notify("fixture/stageResponse", { threadId: stageActiveThread, turnId: stageTurn, success: result.success === true, callId });
     if (callId === "harness-start") harnessEventId = JSON.stringify(result.contentItems).match(/www-chat-[0-9a-f-]{36}/)?.[0];
     if (callId === "before-process" && harnessEventId && process.env.WWW_HARNESS_PROBE_OPTIONS && process.env.WWW_HARNESS_PROBE_ENTRY) {
       const options = JSON.parse(process.env.WWW_HARNESS_PROBE_OPTIONS);

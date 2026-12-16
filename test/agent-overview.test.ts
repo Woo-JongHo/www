@@ -24,6 +24,22 @@ function call(seq: number, overrides: object = {}, method = "item/started", hist
   return item(seq, { id: `call-${seq}`, type: "collabAgentToolCall", tool: "spawnAgent", senderThreadId: "t", receiverThreadIds: ["child"], agentsStates: {}, ...overrides }, method, "a", historical);
 }
 
+test("공개 할 일은 현재 턴의 Native 계획을 보완하고 이전 턴에서 넘어오지 않는다", () => {
+  const items = [{ step: "원인 확인", status: "inProgress" }];
+  const todo = (seq: number, turnId = "a", historical = false) => event(seq, "www/todoPublished", { threadId: "t", turnId, items }, historical);
+  const events = [start(), todo(2)];
+  const projection = projectAgentOverview(events, "t");
+  expect(projection).toMatchObject({ plan: items, activePlanIndex: 0, planFromTodo: true });
+  const sidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
+  expect(sidebar).toContain("공개 할 일");
+  expect(sidebar).toContain("원인 확인");
+  const native = [{ step: "Native 계획", status: "pending" }];
+  expect(projectAgentOverview([start(), todo(2), plan(3, native), todo(4)], "t")).toMatchObject({ plan: native, planFromTodo: false });
+  expect(projectAgentOverview([start(), todo(2), plan(3, [])], "t")).toMatchObject({ plan: [], planFromTodo: false });
+  expect(projectAgentOverview([start(), todo(2), start(3, "b"), todo(4)], "t")).toMatchObject({ plan: [], planFromTodo: false });
+  expect(projectAgentOverview([start(), todo(2, "a", true)], "t")).toMatchObject({ plan: [], planFromTodo: false });
+});
+
 test("종료 뒤 처음 관측한 답변은 사이드바에서 제외하고 기존 답변의 정산을 유지한다", () => {
   const end = event(3, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
   const late = item(5, { id: "late", type: "agentMessage", phase: "final_answer", text: "종료 뒤 나타난 답변" }, "item/completed");

@@ -5,14 +5,14 @@ import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { nativeModelOption } from "../src/shared";
-import { nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, validateChatImage, validateChatImages } from "../src/native-chat";
+import { nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/native-chat";
 import { project } from "../src/projection";
 import { JsonRpcClient } from "../src/rpc";
 import type { AppEvent } from "../src/shared";
 
 test("Native params는 Bypass와 진행 설명을 적용하고 턴 입력과 detailed 공개 요약을 보존한다", () => {
   const thread = nativeThreadStartParams("/workspace/한글");
-  expect(thread                                           ).toEqual  ({ cwd: "/workspace/한글", approvalPolicy: "never", sandbox: "danger-full-access", developerInstructions: expect.any(String) }) ;
+  expect(thread).toMatchObject({ cwd: "/workspace/한글", approvalPolicy: "never", sandbox: "danger-full-access" });
   expect(thread.developerInstructions                     ).toContain("자연스러운 한국어"                                                                                                            ) ;
   expect(thread.developerInstructions                     ).toContain("첫 도구 호출 전에"                                                                                                            ) ;
   expect(thread.developerInstructions                     ).toContain("공개 설명 없이 작업을 이어가지 말고"                                                                                           ) ;
@@ -101,12 +101,27 @@ test("실제 stdio 사건의 공개 요약과 commentary를 투영하고 비공�
 
 test("WWW 단계 관측 도구는 명시한 새 WWW 대화에만 제공한다", () => {
   const ordinary = nativeThreadStartParams("/workspace");
-  expect("dynamicTools" in ordinary).toBe(false);
+  expect(ordinary.dynamicTools.map(tool => tool.name)).toEqual(["www_publish_todo"]);
   const www = nativeThreadStartParams("/workspace", true);
+  expect(www.dynamicTools.map(tool => tool.name)).toEqual(["www_development_stage", "www_link_plan", "www_observe_harness", "www_publish_todo"]);
   expect(www.dynamicTools?.[0]).toMatchObject({ type: "function", name: "www_development_stage" });
   expect(www.developerInstructions).toContain("도구가 실제 제공된 경우에만");
   expect(www.developerInstructions).toContain("하네스 실행이나 업무 수용");
   expect(www.dynamicTools?.[0]?.inputSchema.additionalProperties).toBe(false);
+});
+
+test("공개 할 일은 짧은 단일 행과 하나의 진행 단계만 수용한다", () => {
+  const first = { step: "원인 확인", status: "inProgress" } as const;
+  const second = { step: "수정 검증", status: "pending" } as const;
+  expect(parseNativeTodo({ items: [first, second] })).toEqual([first, second]);
+  for (const items of [
+    [],
+    [first, { ...second, status: "inProgress" }],
+    [{ ...first, step: " 비공개 줄\n다음 줄" }],
+    [{ ...first, reasoning: "추가 정보" }],
+    [{ ...first, status: "unknown" }],
+    Array.from({ length: 25 }, () => second),
+  ]) expect(parseNativeTodo({ items })).toBeNull();
 });
 
 
