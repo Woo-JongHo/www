@@ -457,3 +457,1144 @@ composer/status/Steer 회귀와 검사 스크립트까지 공식 inputs를 보�
 | 스트리밍 입력 전체 최대 | 39.4ms | 20.9ms |
 
 배포용 번들은 복원과 스트리밍 입력 p95를 여섯 쌍 모두 줄였다. 브라우저 렌더러 번들에만 배포용 React 런타임을 명시하고 Node용 main·preload 번들 경로는 유지했다. 교차 비교에서는 이전 338–364ms 표본이 재현되지 않았으므로 그 지연의 원인은 미확정이다. 원문은 `.www/evidence/work-2d8887e6-0a74-40e4-8dc7-f000f8b3b118/20261201-react-bundle-comparison/`에 보존했다. 이 기록은 표시 Electron의 합성 입력 성능을 검증하며 실제 한국어 키보드와 장시간 개인 대화는 남아 있다.
+
+<a id="attempt-df413b4e-1474-4ee2-be6b-44a44ac615cd"></a>
+## 검증 시도 — 2026-12-15T01:22:00.982Z
+
+- 시도 ID: `attempt-df413b4e-1474-4ee2-be6b-44a44ac615cd`
+- 실행 시각: 2026-12-15T01:21:56.509Z ~ 2026-12-15T01:22:00.982Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `fc6ba6042e0280af1ad1ba70769769fe883e13f39a47e514495f6f7ad4aef0c6`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21408바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-fab221af-1b8a-4a5f-b744-5189528898e4"></a>
+## 검증 시도 — 2026-12-15T01:25:19.470Z
+
+- 시도 ID: `attempt-fab221af-1b8a-4a5f-b744-5189528898e4`
+- 실행 시각: 2026-12-15T01:24:32.849Z ~ 2026-12-15T01:25:19.470Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 실패, 종료 코드 1, 신호 없음
+- 검증 시도 결과: 증거 불충족
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `fc6ba6042e0280af1ad1ba70769769fe883e13f39a47e514495f6f7ad4aef0c6`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 0바이트, stderr 1548바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8"></a>
+## 검증 시도 — 2026-12-15T01:28:36.137Z
+
+- 시도 ID: `attempt-3ad19575-85cd-4f6b-8516-468b51c8fcc8`
+- 실행 시각: 2026-12-15T01:28:01.616Z ~ 2026-12-15T01:28:36.137Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6bcb85bbd5301b97908bff274d541ef2e371af82c0d721727f2a0b194c65cda7`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31335바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-c2227933-0826-451c-963e-c6044a150b05"></a>
+## 검증 시도 — 2026-12-15T01:30:14.438Z
+
+- 시도 ID: `attempt-c2227933-0826-451c-963e-c6044a150b05`
+- 실행 시각: 2026-12-15T01:30:10.006Z ~ 2026-12-15T01:30:14.438Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6bcb85bbd5301b97908bff274d541ef2e371af82c0d721727f2a0b194c65cda7`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21408바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-d8ead5db-8705-47ba-9925-107ceb160938"></a>
+## 검증 시도 — 2026-12-15T01:30:22.263Z
+
+- 시도 ID: `attempt-d8ead5db-8705-47ba-9925-107ceb160938`
+- 실행 시각: 2026-12-15T01:30:15.127Z ~ 2026-12-15T01:30:22.263Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6bcb85bbd5301b97908bff274d541ef2e371af82c0d721727f2a0b194c65cda7`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1596바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-5d0c085c-6757-4e3e-ad71-a60cecff52a4"></a>
+## 검증 시도 — 2026-12-15T01:30:24.705Z
+
+- 시도 ID: `attempt-5d0c085c-6757-4e3e-ad71-a60cecff52a4`
+- 실행 시각: 2026-12-15T01:30:23.115Z ~ 2026-12-15T01:30:24.705Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6bcb85bbd5301b97908bff274d541ef2e371af82c0d721727f2a0b194c65cda7`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-594956b3-7e36-40a0-b9e4-aa3e75c0f1d7"></a>
+## 검증 시도 — 2026-12-15T01:30:28.973Z
+
+- 시도 ID: `attempt-594956b3-7e36-40a0-b9e4-aa3e75c0f1d7`
+- 실행 시각: 2026-12-15T01:30:25.624Z ~ 2026-12-15T01:30:28.973Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6bcb85bbd5301b97908bff274d541ef2e371af82c0d721727f2a0b194c65cda7`
+- 기준 정의 식별: `3992aff2bba00e3327c1af9e43a3a660eb0f6966c20d68f81e65591c4e1076ae`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-bd53744e-6193-4856-b4c4-cad18c05ab19"></a>
+## 검증 시도 — 2026-12-15T01:30:34.172Z
+
+- 시도 ID: `attempt-bd53744e-6193-4856-b4c4-cad18c05ab19`
+- 실행 시각: 2026-12-15T01:30:29.898Z ~ 2026-12-15T01:30:34.172Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `62e6cc894117f67e332eda05b49fba3a64861e12`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `6bcb85bbd5301b97908bff274d541ef2e371af82c0d721727f2a0b194c65cda7`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 2026-12-15 현재 합본
+
+전체 Electron 검사에서 전송 실패 원문과 새 초안이 충돌한 상태로 리포트에 가면 사이드바가 대화 복귀 안내를 숨기는 것을 재현했다. 실패 해결이 필요한 경우에만 다른 화면의 대화 버튼에 안내를 표시하고 접근성 설명을 연결했다. 원문과 새 초안 보존, 명시 복원, 자동 전송 없음까지 다시 검사했다.
+
+공식 원장은 카드 원문과 접기·스크롤, 입력 계측, 전체 Electron, 편집 레이아웃, 테마, Steer의 일곱 시도에 AC-1–AC-14를 연결했다. 최신 화면의 별도 실제 OS 두벌식 두 환경, macOS 클립보드의 한국어 원문, 실제 Codex Steer 종료 답변을 대조했다. 긴 이력 65개 카드 복원에서 화면 밖 문자 경계 조회 865→0회, 수정 후보 마지막 복원 263ms를 관찰했다. 과거 단발 스트리밍 지연의 원인은 확정하지 않았다.
+
+[실제 OS 클립보드와 성능 기록](https://github.com/Woo-JongHo/www/issues/27#issuecomment-7719395054)
+
+<a id="attempt-4797843e-e1c7-4aca-a1b4-8ce4fc1ab9bd"></a>
+## 검증 시도 — 2026-12-15T01:36:53.424Z
+
+- 시도 ID: `attempt-4797843e-e1c7-4aca-a1b4-8ce4fc1ab9bd`
+- 실행 시각: 2026-12-15T01:36:49.165Z ~ 2026-12-15T01:36:53.424Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `4180acc69523eaf291e37b504ad0116200eef7e0`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5045494bab9f27fff4d113e908a4e989f81840a00a4dc83b39744e8172c96862`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21408바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-b94a71a9-6dcf-43a9-9ec0-d47a44ecf366"></a>
+## 검증 시도 — 2026-12-15T01:37:01.393Z
+
+- 시도 ID: `attempt-b94a71a9-6dcf-43a9-9ec0-d47a44ecf366`
+- 실행 시각: 2026-12-15T01:36:54.169Z ~ 2026-12-15T01:37:01.393Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `4180acc69523eaf291e37b504ad0116200eef7e0`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5045494bab9f27fff4d113e908a4e989f81840a00a4dc83b39744e8172c96862`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1584바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-052d1ecf-d997-4a13-aa54-3f531155317d"></a>
+## 검증 시도 — 2026-12-15T01:37:03.727Z
+
+- 시도 ID: `attempt-052d1ecf-d997-4a13-aa54-3f531155317d`
+- 실행 시각: 2026-12-15T01:37:02.131Z ~ 2026-12-15T01:37:03.727Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `4180acc69523eaf291e37b504ad0116200eef7e0`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5045494bab9f27fff4d113e908a4e989f81840a00a4dc83b39744e8172c96862`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-599a7dd7-2c21-457f-874d-36018d5fe23b"></a>
+## 검증 시도 — 2026-12-15T01:37:07.669Z
+
+- 시도 ID: `attempt-599a7dd7-2c21-457f-874d-36018d5fe23b`
+- 실행 시각: 2026-12-15T01:37:04.464Z ~ 2026-12-15T01:37:07.669Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `4180acc69523eaf291e37b504ad0116200eef7e0`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5045494bab9f27fff4d113e908a4e989f81840a00a4dc83b39744e8172c96862`
+- 기준 정의 식별: `3992aff2bba00e3327c1af9e43a3a660eb0f6966c20d68f81e65591c4e1076ae`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-68076d43-739e-4fbb-8264-23d6419c4548"></a>
+## 검증 시도 — 2026-12-15T01:37:12.624Z
+
+- 시도 ID: `attempt-68076d43-739e-4fbb-8264-23d6419c4548`
+- 실행 시각: 2026-12-15T01:37:08.411Z ~ 2026-12-15T01:37:12.624Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `4180acc69523eaf291e37b504ad0116200eef7e0`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5045494bab9f27fff4d113e908a4e989f81840a00a4dc83b39744e8172c96862`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c"></a>
+## 검증 시도 — 2026-12-15T01:37:47.121Z
+
+- 시도 ID: `attempt-0dda3843-cc3d-47f8-86f2-695b840d3e3c`
+- 실행 시각: 2026-12-15T01:37:13.377Z ~ 2026-12-15T01:37:47.121Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `4180acc69523eaf291e37b504ad0116200eef7e0`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5045494bab9f27fff4d113e908a4e989f81840a00a4dc83b39744e8172c96862`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31335바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 결합 후보 독립 감사와 최신 위치 회귀
+
+- 읽기 전용 Codex Terra 검토 `review-d83ecb64`는 화면을 실제로 받는 스크롤 처리기가 자동 위치 이벤트를 구분하지 않는 점과 기본 테마의 명세 충돌을 발견했다.
+- 수정 전 실제 Electron에서 긴 첫 요청이 끝에 있는 동안 출력 영역을 늘리고 직전 위치의 스크롤 이벤트를 보내면, 다음 프레임에서 최신 위치를 따라가지 못했다. 새 회귀는 사용자 스크롤을 구분하는 처리기와 같은 위치의 지연 이벤트를 확인한다.
+- Chat의 현행 기본 테마는 WWW Workbench다. 이 작업의 AC-9 원문은 WWW Mint를 기본안으로 정한다. 두 기준의 처리와 이 작업의 종료 판단은 사용자 결정을 기록한 뒤 진행한다.
+
+<a id="attempt-0c12fd93-ef71-4bcb-840f-c5948e221036"></a>
+## 검증 시도 — 2026-12-15T01:44:19.654Z
+
+- 시도 ID: `attempt-0c12fd93-ef71-4bcb-840f-c5948e221036`
+- 실행 시각: 2026-12-15T01:44:15.674Z ~ 2026-12-15T01:44:19.654Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `d9499fa3ed5002d19db5666b3b54418604412df8`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `c8a1e99ee3e0258aa54efb921de744b86032a910fb5458ac4cfdf5c415c24edb`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21408바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-66e9d92b-d1a1-4c68-aa5b-a91a36c3d003"></a>
+## 검증 시도 — 2026-12-15T01:44:27.598Z
+
+- 시도 ID: `attempt-66e9d92b-d1a1-4c68-aa5b-a91a36c3d003`
+- 실행 시각: 2026-12-15T01:44:20.490Z ~ 2026-12-15T01:44:27.598Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `d9499fa3ed5002d19db5666b3b54418604412df8`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `c8a1e99ee3e0258aa54efb921de744b86032a910fb5458ac4cfdf5c415c24edb`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1583바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-ef1bc346-4247-4859-b985-baf5dd75f81b"></a>
+## 검증 시도 — 2026-12-15T01:44:30.128Z
+
+- 시도 ID: `attempt-ef1bc346-4247-4859-b985-baf5dd75f81b`
+- 실행 시각: 2026-12-15T01:44:28.448Z ~ 2026-12-15T01:44:30.128Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `d9499fa3ed5002d19db5666b3b54418604412df8`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `c8a1e99ee3e0258aa54efb921de744b86032a910fb5458ac4cfdf5c415c24edb`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-443a7403-7128-410a-998e-b7f6c9285b7b"></a>
+## 검증 시도 — 2026-12-15T01:44:34.717Z
+
+- 시도 ID: `attempt-443a7403-7128-410a-998e-b7f6c9285b7b`
+- 실행 시각: 2026-12-15T01:44:31.163Z ~ 2026-12-15T01:44:34.717Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `d9499fa3ed5002d19db5666b3b54418604412df8`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `c8a1e99ee3e0258aa54efb921de744b86032a910fb5458ac4cfdf5c415c24edb`
+- 기준 정의 식별: `3992aff2bba00e3327c1af9e43a3a660eb0f6966c20d68f81e65591c4e1076ae`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-78956a0d-4dff-4e1b-bed2-5f4932925315"></a>
+## 검증 시도 — 2026-12-15T01:44:39.871Z
+
+- 시도 ID: `attempt-78956a0d-4dff-4e1b-bed2-5f4932925315`
+- 실행 시각: 2026-12-15T01:44:35.564Z ~ 2026-12-15T01:44:39.871Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `d9499fa3ed5002d19db5666b3b54418604412df8`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `c8a1e99ee3e0258aa54efb921de744b86032a910fb5458ac4cfdf5c415c24edb`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-44b20091-414c-45fd-93d7-bb4865cca74e"></a>
+## 검증 시도 — 2026-12-15T01:45:14.908Z
+
+- 시도 ID: `attempt-44b20091-414c-45fd-93d7-bb4865cca74e`
+- 실행 시각: 2026-12-15T01:44:40.723Z ~ 2026-12-15T01:45:14.908Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 증거 불충족
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `d9499fa3ed5002d19db5666b3b54418604412df8`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `c8a1e99ee3e0258aa54efb921de744b86032a910fb5458ac4cfdf5c415c24edb`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 변경 감지
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31513바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 2026-12-15 기본 테마 결정
+
+- 사용자는 “아냐 Mint말고 그냥 기본값있잖아 www 그걸로 변경”이라고 답했다. AC-9의 기본값을 WWW Workbench로 명시했으며 과거 시도의 기준과 결과는 원장에 보존했다. 선택한 테마의 복원, 배경별 대비, 색과 문구·아이콘의 구분은 이어서 검증한다.
+
+<a id="attempt-41d5117c-8473-4bcf-af0c-e662424f5ad8"></a>
+## 검증 시도 — 2026-12-15T01:48:07.657Z
+
+- 시도 ID: `attempt-41d5117c-8473-4bcf-af0c-e662424f5ad8`
+- 실행 시각: 2026-12-15T01:48:03.417Z ~ 2026-12-15T01:48:07.657Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `40bfe790e5d5718790a60fae549f04dc1d1ef41a`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5c3176498e9049abd764435ecd8df4d47222e6356e518dfda41c09f4cd336642`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21408바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-9e383029-da88-4172-904c-d703c1c3efd2"></a>
+## 검증 시도 — 2026-12-15T01:48:15.691Z
+
+- 시도 ID: `attempt-9e383029-da88-4172-904c-d703c1c3efd2`
+- 실행 시각: 2026-12-15T01:48:08.470Z ~ 2026-12-15T01:48:15.691Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `40bfe790e5d5718790a60fae549f04dc1d1ef41a`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5c3176498e9049abd764435ecd8df4d47222e6356e518dfda41c09f4cd336642`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1584바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-49ed8709-97ba-44dd-93b7-a005bd620ab8"></a>
+## 검증 시도 — 2026-12-15T01:48:18.116Z
+
+- 시도 ID: `attempt-49ed8709-97ba-44dd-93b7-a005bd620ab8`
+- 실행 시각: 2026-12-15T01:48:16.503Z ~ 2026-12-15T01:48:18.116Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `40bfe790e5d5718790a60fae549f04dc1d1ef41a`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5c3176498e9049abd764435ecd8df4d47222e6356e518dfda41c09f4cd336642`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-81834202-d9fa-4ce1-b270-60d2e3529c96"></a>
+## 검증 시도 — 2026-12-15T01:48:22.892Z
+
+- 시도 ID: `attempt-81834202-d9fa-4ce1-b270-60d2e3529c96`
+- 실행 시각: 2026-12-15T01:48:18.921Z ~ 2026-12-15T01:48:22.892Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `40bfe790e5d5718790a60fae549f04dc1d1ef41a`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5c3176498e9049abd764435ecd8df4d47222e6356e518dfda41c09f4cd336642`
+- 기준 정의 식별: `dade64565371a59b1383799e7c3313b1250ad0092675a28953e9f1aee30a12ed`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-c4619593-64fa-4e86-8945-33a6a728ecb7"></a>
+## 검증 시도 — 2026-12-15T01:48:28.013Z
+
+- 시도 ID: `attempt-c4619593-64fa-4e86-8945-33a6a728ecb7`
+- 실행 시각: 2026-12-15T01:48:23.729Z ~ 2026-12-15T01:48:28.013Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `40bfe790e5d5718790a60fae549f04dc1d1ef41a`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5c3176498e9049abd764435ecd8df4d47222e6356e518dfda41c09f4cd336642`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8"></a>
+## 검증 시도 — 2026-12-15T01:49:02.612Z
+
+- 시도 ID: `attempt-28ca5a04-0997-4710-a69e-bbe184d9d6a8`
+- 실행 시각: 2026-12-15T01:48:28.829Z ~ 2026-12-15T01:49:02.612Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `40bfe790e5d5718790a60fae549f04dc1d1ef41a`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `5c3176498e9049abd764435ecd8df4d47222e6356e518dfda41c09f4cd336642`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31518바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-ba475b50-0dc4-457f-bab5-f5388ffa8705"></a>
+## 검증 시도 — 2026-12-15T01:52:01.513Z
+
+- 시도 ID: `attempt-ba475b50-0dc4-457f-bab5-f5388ffa8705`
+- 실행 시각: 2026-12-15T01:51:57.726Z ~ 2026-12-15T01:52:01.513Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `71af159a22338973e44265b9b9ff81d3f47e73a5`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `3cdb95e9ed65f1f0f2181d5c4f13d35eadc9df91a7385430cd8dacdb08cbf22e`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21484바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-6cca6de0-6a65-4c0c-8730-0df86cf5c1ae"></a>
+## 검증 시도 — 2026-12-15T01:52:09.657Z
+
+- 시도 ID: `attempt-6cca6de0-6a65-4c0c-8730-0df86cf5c1ae`
+- 실행 시각: 2026-12-15T01:52:02.391Z ~ 2026-12-15T01:52:09.657Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `71af159a22338973e44265b9b9ff81d3f47e73a5`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `3cdb95e9ed65f1f0f2181d5c4f13d35eadc9df91a7385430cd8dacdb08cbf22e`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1595바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-37810975-b08c-4a0d-ae2d-99bc6ebfb975"></a>
+## 검증 시도 — 2026-12-15T01:52:12.187Z
+
+- 시도 ID: `attempt-37810975-b08c-4a0d-ae2d-99bc6ebfb975`
+- 실행 시각: 2026-12-15T01:52:10.592Z ~ 2026-12-15T01:52:12.187Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `71af159a22338973e44265b9b9ff81d3f47e73a5`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `3cdb95e9ed65f1f0f2181d5c4f13d35eadc9df91a7385430cd8dacdb08cbf22e`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-b0daeb17-6975-4672-92fd-522531af7d41"></a>
+## 검증 시도 — 2026-12-15T01:52:17.060Z
+
+- 시도 ID: `attempt-b0daeb17-6975-4672-92fd-522531af7d41`
+- 실행 시각: 2026-12-15T01:52:13.029Z ~ 2026-12-15T01:52:17.060Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `71af159a22338973e44265b9b9ff81d3f47e73a5`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `3cdb95e9ed65f1f0f2181d5c4f13d35eadc9df91a7385430cd8dacdb08cbf22e`
+- 기준 정의 식별: `dade64565371a59b1383799e7c3313b1250ad0092675a28953e9f1aee30a12ed`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-a7781731-a8f1-4398-8c0f-3e3a4346cdc2"></a>
+## 검증 시도 — 2026-12-15T01:52:22.244Z
+
+- 시도 ID: `attempt-a7781731-a8f1-4398-8c0f-3e3a4346cdc2`
+- 실행 시각: 2026-12-15T01:52:17.920Z ~ 2026-12-15T01:52:22.244Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `71af159a22338973e44265b9b9ff81d3f47e73a5`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `3cdb95e9ed65f1f0f2181d5c4f13d35eadc9df91a7385430cd8dacdb08cbf22e`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97"></a>
+## 검증 시도 — 2026-12-15T01:52:56.953Z
+
+- 시도 ID: `attempt-2e63e7f5-fb7d-48a9-b472-9cc4ee2b3f97`
+- 실행 시각: 2026-12-15T01:52:23.108Z ~ 2026-12-15T01:52:56.953Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `71af159a22338973e44265b9b9ff81d3f47e73a5`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `3cdb95e9ed65f1f0f2181d5c4f13d35eadc9df91a7385430cd8dacdb08cbf22e`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31594바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 결합 후보의 단축키 표기와 Electron 관찰
+
+- 두 번째 독립 검토 `review-348e22bf`에서 AC-2의 `^T`가 카드의 도움말과 접근성 속성에만 남은 점을 확인했다. 회귀를 먼저 실행해 기존 앱에서 화면 표기 조건이 실패함을 확인했다.
+- 같은 펼침 버튼에 보이는 `^T`를 복원했다. 실제 Electron에서 표기 영역의 크기, `Control+T` 접근성 속성, 표기를 클릭한 실패 카드의 원문, 두 카드 각각의 키보드 펼침·접힘을 확인했다. 집중 관찰 81개와 전체 관찰 262개가 통과했다.
+- 같은 결합의 긴 첫 요청에서 이전 스크롤 이벤트보다 출력 높이가 48px 이상 늘어나는 순서를 재현했다. 변경 전에는 끝 위치를 잃었고 변경 뒤에는 접수 카드와 실제 이력이 바뀐 뒤에도 끝 위치를 유지했다.
+- Workbench는 새 프로필에서 기본이며 선택한 테마를 재시작 뒤 복원한다. 세 테마의 실제 렌더링 대비와 상태 표시를 확인했다.
+- 마지막 실제 Electron 전체 관찰 원문은 `.www/evidence/chat-ui-HHCFe5/summary.json`에 보관했다. SHA-256은 `5e0a239d88e21abac34a8f104af5ef8c9b1632daeca18a7b2fe55b495ee38135`다. 원문은 합성 Native를 사용한 GUI 검사다.
+
+- 위 수용 기준과 별도로 읽기 전용 Terra 검토 `review-d23c9549`는 실패 카드의 자동 펼침 및 숨긴 내용 없는 카드의 제어 요구가 현재 GJC 카드 규칙과 다름을 발견했다. 제품은 현재 GJC 카드 규칙을 사용한다. 승인된 카드 정책과 현행 근거를 확인할 때까지 작업을 종료하지 않는다.
+
+## 2026-12-15 카드 펼침 규칙 결정
+
+- 사용자는 “현재 GJC 방식 유지, 모든 카드는 접혀 시작하고 상세에 접근”을 선택했다. 최초 제안의 실패 자동 펼침과 짧은 카드 조작 숨김 대신, 업무에 필요한 경로·보관 원문·복사 접근을 모든 카드에서 제공하는 현재 계약을 명세의 해당 항목에 반영했다.
+- 실제 Electron에서 실패 카드도 접혀 시작하고 짧은 실패 카드의 보관 원문을 `^T`가 표시된 버튼으로 열 수 있음을 확인했다. 긴 카드의 시각행, 수동 접힘 보존, Control+T 대상 격리 검사도 함께 통과했다. 제품 소스와 검증 명령에 변동이 없어 기존 14개 공식 결과의 현재 적용성을 다시 대조한다.
+
+<a id="attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46"></a>
+## 검증 시도 — 2026-12-15T02:02:19.393Z
+
+- 시도 ID: `attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46`
+- 실행 시각: 2026-12-15T02:02:15.160Z ~ 2026-12-15T02:02:19.393Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `783d2bf17f0e9739c2002b5759679498b9abef22`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21477바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-7d689a30-486c-44e2-affb-feb108eded2b"></a>
+## 검증 시도 — 2026-12-15T02:02:27.462Z
+
+- 시도 ID: `attempt-7d689a30-486c-44e2-affb-feb108eded2b`
+- 실행 시각: 2026-12-15T02:02:20.277Z ~ 2026-12-15T02:02:27.462Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `783d2bf17f0e9739c2002b5759679498b9abef22`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1583바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-3553ba40-fe4a-49c6-91c9-4b3003747f45"></a>
+## 검증 시도 — 2026-12-15T02:02:29.948Z
+
+- 시도 ID: `attempt-3553ba40-fe4a-49c6-91c9-4b3003747f45`
+- 실행 시각: 2026-12-15T02:02:28.341Z ~ 2026-12-15T02:02:29.948Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `783d2bf17f0e9739c2002b5759679498b9abef22`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-7cdb1182-e410-4b9e-ba8b-c077e3c67829"></a>
+## 검증 시도 — 2026-12-15T02:02:34.873Z
+
+- 시도 ID: `attempt-7cdb1182-e410-4b9e-ba8b-c077e3c67829`
+- 실행 시각: 2026-12-15T02:02:30.831Z ~ 2026-12-15T02:02:34.873Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `783d2bf17f0e9739c2002b5759679498b9abef22`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2`
+- 기준 정의 식별: `dade64565371a59b1383799e7c3313b1250ad0092675a28953e9f1aee30a12ed`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-38326df0-fd0e-4899-8073-362eba251be9"></a>
+## 검증 시도 — 2026-12-15T02:02:40.009Z
+
+- 시도 ID: `attempt-38326df0-fd0e-4899-8073-362eba251be9`
+- 실행 시각: 2026-12-15T02:02:35.773Z ~ 2026-12-15T02:02:40.009Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `783d2bf17f0e9739c2002b5759679498b9abef22`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0"></a>
+## 검증 시도 — 2026-12-15T02:03:14.785Z
+
+- 시도 ID: `attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0`
+- 실행 시각: 2026-12-15T02:02:40.892Z ~ 2026-12-15T02:03:14.785Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `783d2bf17f0e9739c2002b5759679498b9abef22`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31830바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 결합 후보의 과거 문장 위치와 마지막 공식 검사
+
+독립 검토 review-38659c96은 전역 스크롤 위치를 사건마다 이전 숫자로 덮는 문제를 찾았다. 최신을 따라가는 상태와 과거를 읽는 상태를 분리하고, 대화·화면을 복원할 때에만 저장 위치를 설정한다. 과거를 읽을 때는 실제 문장을 기준으로 브라우저가 위치를 유지한다.
+
+실제 Electron에서 문장 앞의 답변 높이를 160px 늘렸다. 본문의 scrollTop이 150px 이상 보정됐고, 이어서 새 Native 응답이 끝난 뒤에도 같은 문장이 최초 화면 위치의 2px 이내에 있었다. 수정 전에는 새 사건 뒤 문장 위치 확인이 실패했다. 전체 확인 267개가 통과했다.
+
+실행 원문 .www/evidence/chat-ui-vCBdHB/summary.json의 SHA-256은 a22e67dca35abe428129db46142f55ff3ba29ee5a364067b18925f9721755a1f이다.
+
+아래 소스 식별은 공식 검증 명령의 입력이다. 독립 검토는 문서 영향 검토 입력을 추가하며 전체 식별은 1b20d0b67e3e2b009dfebbc3d4e7132602a39623ca81860a6700298e1f17bcb1이다. 원장은 14개 수용 기준을 현재 적용 가능으로 판정했다.
+
+- AC-1, AC-2, AC-3, AC-4 · attempt-a3035cd2-dd3f-4798-91ec-c5235212ec46 · 소스 d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2
+- AC-5 · attempt-7d689a30-486c-44e2-affb-feb108eded2b · 소스 d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2
+- AC-10, AC-7 · attempt-3553ba40-fe4a-49c6-91c9-4b3003747f45 · 소스 d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2
+- AC-9 · attempt-7cdb1182-e410-4b9e-ba8b-c077e3c67829 · 소스 d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2
+- AC-14 · attempt-38326df0-fd0e-4899-8073-362eba251be9 · 소스 d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2
+- AC-11, AC-12, AC-13, AC-6, AC-8 · attempt-64122d0e-ff4d-489b-9fdc-fae573d662b0 · 소스 d72cee9de447096a95211d17426fbdb7771e70683886d8c813f676399efa6cb2
+
+<a id="attempt-a8f62201-0ffa-466f-a644-542a3af29da8"></a>
+## 검증 시도 — 2026-12-15T02:06:27.567Z
+
+- 시도 ID: `attempt-a8f62201-0ffa-466f-a644-542a3af29da8`
+- 실행 시각: 2026-12-15T02:06:23.696Z ~ 2026-12-15T02:06:27.567Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21477바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-e47c24f3-e1e6-4ca9-b2d8-fd2d5375c390"></a>
+## 검증 시도 — 2026-12-15T02:06:36.066Z
+
+- 시도 ID: `attempt-e47c24f3-e1e6-4ca9-b2d8-fd2d5375c390`
+- 실행 시각: 2026-12-15T02:06:28.482Z ~ 2026-12-15T02:06:36.066Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1598바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-6dec8347-c066-44f2-86d4-939d354b6850"></a>
+## 검증 시도 — 2026-12-15T02:06:38.682Z
+
+- 시도 ID: `attempt-6dec8347-c066-44f2-86d4-939d354b6850`
+- 실행 시각: 2026-12-15T02:06:36.977Z ~ 2026-12-15T02:06:38.682Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-19ed9517-a7e0-4770-b21b-462adc5fd46d"></a>
+## 검증 시도 — 2026-12-15T02:06:44.267Z
+
+- 시도 ID: `attempt-19ed9517-a7e0-4770-b21b-462adc5fd46d`
+- 실행 시각: 2026-12-15T02:06:39.596Z ~ 2026-12-15T02:06:44.267Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e`
+- 기준 정의 식별: `dade64565371a59b1383799e7c3313b1250ad0092675a28953e9f1aee30a12ed`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-f3c39daa-fc23-4f80-8e96-cabd3d2f7e89"></a>
+## 검증 시도 — 2026-12-15T02:06:49.472Z
+
+- 시도 ID: `attempt-f3c39daa-fc23-4f80-8e96-cabd3d2f7e89`
+- 실행 시각: 2026-12-15T02:06:45.198Z ~ 2026-12-15T02:06:49.472Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2"></a>
+## 검증 시도 — 2026-12-15T02:07:24.523Z
+
+- 시도 ID: `attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2`
+- 실행 시각: 2026-12-15T02:06:50.386Z ~ 2026-12-15T02:07:24.523Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31836바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 명령 출력의 마지막 경계 검사
+
+- 검토 review-243fc3a1의 두 반례를 집중 검사에서 재현했다. 완료 출력의 앞부분이 보관 범위 밖으로 사라진 경우 남은 조각에 검토 모양의 유효한 JSON이 있어도 정렬된 전체 JSON과 판정을 표시하지 않는다. 원문과 보관 경고는 그대로 읽을 수 있다.
+- 원문이 완전하고 들여쓴 결과만 32,768 UTF-16 코드 단위를 넘으면 원문을 유지한다. 이 경우 검토 판정은 완전한 원문의 구조에서 읽고, 업무 완료 판정과 구분한다.
+- 두 반례 모두 수정 전 실패했고 수정 뒤 명령 카드 집중 검사 13개, 구조·타입·소스·빌드를 통과했다. 마지막 Electron 범위와 14개 공식 기준을 다시 확인했다.
+- 아래 명령들은 공식 검증 범위에 고정했다. 독립 검토는 문서 영향 입력까지 포함하며 소스 식별은 0d6010ba2425298af094f81e8b18351a3b7b24e3e3a855c6bd70c101a4072202이다.
+
+- AC-1, AC-2, AC-3, AC-4 · attempt-a8f62201-0ffa-466f-a644-542a3af29da8 · 소스 d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e
+- AC-5 · attempt-e47c24f3-e1e6-4ca9-b2d8-fd2d5375c390 · 소스 d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e
+- AC-10, AC-7 · attempt-6dec8347-c066-44f2-86d4-939d354b6850 · 소스 d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e
+- AC-9 · attempt-19ed9517-a7e0-4770-b21b-462adc5fd46d · 소스 d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e
+- AC-14 · attempt-f3c39daa-fc23-4f80-8e96-cabd3d2f7e89 · 소스 d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e
+- AC-11, AC-12, AC-13, AC-6, AC-8 · attempt-f5d7bd8f-d340-4d90-85e9-3ae2442b54d2 · 소스 d07a3a5158515906d2f7ae705af085486e1a290eb5aa68065504b29213c79b3e
+
+<a id="attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af"></a>
+## 검증 시도 — 2026-12-15T02:10:59.752Z
+
+- 시도 ID: `attempt-d9595332-ce1d-4dd0-b0b9-00700b7042af`
+- 실행 시각: 2026-12-15T02:10:55.470Z ~ 2026-12-15T02:10:59.752Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 증거 불충족
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `0307ec0a464bd5e801062e5fc60679a5b311b5404661977f21a223ab0175de2a`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 변경 감지
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21554바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-41a387b8-4082-470f-8146-631d69d51da3"></a>
+## 검증 시도 — 2026-12-15T02:11:07.987Z
+
+- 시도 ID: `attempt-41a387b8-4082-470f-8146-631d69d51da3`
+- 실행 시각: 2026-12-15T02:11:00.754Z ~ 2026-12-15T02:11:07.987Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `a8af87deda378c1547e26895bde9d0adaf3e6049a26f5168a1c463f8ccb0a2dc`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1566바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-f38157e5-abc2-4904-9052-0bf38588590c"></a>
+## 검증 시도 — 2026-12-15T02:11:10.614Z
+
+- 시도 ID: `attempt-f38157e5-abc2-4904-9052-0bf38588590c`
+- 실행 시각: 2026-12-15T02:11:08.918Z ~ 2026-12-15T02:11:10.614Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `a8af87deda378c1547e26895bde9d0adaf3e6049a26f5168a1c463f8ccb0a2dc`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-08c39f20-37bf-4c4e-9b9d-860533b45dcc"></a>
+## 검증 시도 — 2026-12-15T02:11:15.750Z
+
+- 시도 ID: `attempt-08c39f20-37bf-4c4e-9b9d-860533b45dcc`
+- 실행 시각: 2026-12-15T02:11:11.559Z ~ 2026-12-15T02:11:15.750Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `a8af87deda378c1547e26895bde9d0adaf3e6049a26f5168a1c463f8ccb0a2dc`
+- 기준 정의 식별: `dade64565371a59b1383799e7c3313b1250ad0092675a28953e9f1aee30a12ed`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-eb703b5c-e184-45a1-b73e-9288f9d9e95e"></a>
+## 검증 시도 — 2026-12-15T02:11:21.059Z
+
+- 시도 ID: `attempt-eb703b5c-e184-45a1-b73e-9288f9d9e95e`
+- 실행 시각: 2026-12-15T02:11:16.782Z ~ 2026-12-15T02:11:21.059Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `a8af87deda378c1547e26895bde9d0adaf3e6049a26f5168a1c463f8ccb0a2dc`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654"></a>
+## 검증 시도 — 2026-12-15T02:11:53.282Z
+
+- 시도 ID: `attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654`
+- 실행 시각: 2026-12-15T02:11:49.358Z ~ 2026-12-15T02:11:53.282Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--command-cards"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`, `AC-4`
+- 소스 HEAD: `e6627822b32c07cb0dbb1ec5255205dadf2e3acf`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64`
+- 기준 정의 식별: `2dd4b7cd23c0a4add18a61f2d5aceee36e004752e16fba436c2d5431d0c342c8`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 21554바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-e36c78e1-7ed5-4116-9935-e56b1890d325"></a>
+## 검증 시도 — 2026-12-15T02:11:56.252Z
+
+- 시도 ID: `attempt-e36c78e1-7ed5-4116-9935-e56b1890d325`
+- 실행 시각: 2026-12-15T02:11:22.003Z ~ 2026-12-15T02:11:56.252Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 증거 불충족
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `e583a9efcd438aa95c87f3eed9535b543f6b7d49`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `a8af87deda378c1547e26895bde9d0adaf3e6049a26f5168a1c463f8ccb0a2dc`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 변경 감지
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31829바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-1680d69e-6405-4397-b38b-f397abfa0623"></a>
+## 검증 시도 — 2026-12-15T02:12:01.452Z
+
+- 시도 ID: `attempt-1680d69e-6405-4397-b38b-f397abfa0623`
+- 실행 시각: 2026-12-15T02:11:54.263Z ~ 2026-12-15T02:12:01.452Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--performance-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-5`
+- 소스 HEAD: `e6627822b32c07cb0dbb1ec5255205dadf2e3acf`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64`
+- 기준 정의 식별: `850e7684c4fc248263db87a3efeb7ac8ba3003908d753e296b714449823afee2`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1599바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-85814428-2ae6-400a-ac06-6f328810dcba"></a>
+## 검증 시도 — 2026-12-15T02:12:04.026Z
+
+- 시도 ID: `attempt-85814428-2ae6-400a-ac06-6f328810dcba`
+- 실행 시각: 2026-12-15T02:12:02.420Z ~ 2026-12-15T02:12:04.026Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--editing-layout-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-10`, `AC-7`
+- 소스 HEAD: `e6627822b32c07cb0dbb1ec5255205dadf2e3acf`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64`
+- 기준 정의 식별: `c0b3f9b26a9cd13e0840b524b9aab9519f2d16bd669c2423dcf207fdb79834fd`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 1223바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-81352f51-7a6e-4d65-b35f-7115ce93f3a2"></a>
+## 검증 시도 — 2026-12-15T02:12:08.737Z
+
+- 시도 ID: `attempt-81352f51-7a6e-4d65-b35f-7115ce93f3a2`
+- 실행 시각: 2026-12-15T02:12:04.991Z ~ 2026-12-15T02:12:08.737Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--theme-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-9`
+- 소스 HEAD: `e6627822b32c07cb0dbb1ec5255205dadf2e3acf`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64`
+- 기준 정의 식별: `dade64565371a59b1383799e7c3313b1250ad0092675a28953e9f1aee30a12ed`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 3442바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-21000fe3-9d0b-437f-b9d3-c7cce9a5f45e"></a>
+## 검증 시도 — 2026-12-15T02:12:14.000Z
+
+- 시도 ID: `attempt-21000fe3-9d0b-437f-b9d3-c7cce9a5f45e`
+- 실행 시각: 2026-12-15T02:12:09.727Z ~ 2026-12-15T02:12:14.000Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts","--steer-tabs-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-14`
+- 소스 HEAD: `e6627822b32c07cb0dbb1ec5255205dadf2e3acf`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64`
+- 기준 정의 식별: `fb5a1ef63033b4f7a87c63ac7184ffae759d45088cbeca29279aad4b759a1b09`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 63바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f"></a>
+## 검증 시도 — 2026-12-15T02:12:49.067Z
+
+- 시도 ID: `attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f`
+- 실행 시각: 2026-12-15T02:12:14.983Z ~ 2026-12-15T02:12:49.067Z
+- 명령과 인자: `["/Users/woojongho/.hermes/node/bin/node","scripts/verify-chat.ts"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-11`, `AC-12`, `AC-13`, `AC-6`, `AC-8`
+- 소스 HEAD: `e6627822b32c07cb0dbb1ec5255205dadf2e3acf`
+- 검증 입력: `build.ts`, `docs/architecture`, `docs/specs`, `docs/specs/chat.md`, `package-lock.json`, `package.json`, `scripts`, `scripts/verify-chat.ts`, `source-policy.json`, `spikes/tauri/scripts`, `src`, `src/chat-composer.tsx`, `src/chat-message.tsx`, `src/chat-row-state.tsx`, `src/chat-status.ts`, `src/chat.css`, `src/command-card.tsx`, `src/command-preview.ts`, `src/native-chat.ts`, `src/native-session.ts`, `src/preload.ts`, `src/projection.ts`, `src/renderer.tsx`, `src/session-api.tsx`, `src/shared.ts`, `test`, `test/chat-state.test.ts`, `test/chat-status.test.ts`, `test/command-preview.test.ts`, `test/native-session.test.ts`, `tsconfig.json`, `tsconfig.tools.json`
+- 소스 식별: `b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64`
+- 기준 정의 식별: `753a01e809aac52b9e04e075faccc877a3227a9f7f5fd6a4c93dc4f600465d8a`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력: stdout 31829바이트, stderr 0바이트. 비밀 노출을 피하도록 원문을 보관하지 않음.
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+## 화면 밖 카드의 접근성과 최종 후보
+
+- 검토 review-63325583의 화면 밖 생략 원문 노출을 실제 Electron으로 재현했다. 미리보기의 정확한 경계를 측정하기 전에는 잘린 pre 전체를 접근성 트리에서 숨기고, 보관 원문은 같은 카드의 펼침 조작으로 읽을 수 있다고 안내한다. 짧은 카드와 화면에 들어온 미리보기는 실제 표시 범위를 읽을 수 있다.
+- 새 검사에서 화면 밖 긴 카드가 생략한 앞부분을 읽지 않음을 확인했다. 카드를 화면 안으로 가져오면 두 표시 영역의 접근성 텍스트가 앞 5개와 뒤 10개 시각행의 좌표 경계와 일치한다. 창 폭이 바뀔 때 이전 경계는 재사용하지 않는다. 긴 대화 복원 중 화면 밖 Range 호출은 0회였다.
+- Electron 전체 관찰 267개와 여섯 공식 범위를 실행했고 원장은 14개 전부를 적용 가능으로 판정했다. 공식 검사 소스는 b357521ba0c730fca6c3e401b93d44e0c0917e978af46a1ba2eb77861ec3ef64다. 독립 검토 범위는 문서 영향 입력을 추가한 9e8f1df2408d2671ba17d3e4d60e060c3aab7fb07e60300d47ff32f99ee9d4d0다.
+
+- AC-1, AC-2, AC-3, AC-4 · attempt-5afdf3e0-9d2a-46ca-975e-72844f5c4654
+- AC-5 · attempt-1680d69e-6405-4397-b38b-f397abfa0623
+- AC-10, AC-7 · attempt-85814428-2ae6-400a-ac06-6f328810dcba
+- AC-9 · attempt-81352f51-7a6e-4d65-b35f-7115ce93f3a2
+- AC-14 · attempt-21000fe3-9d0b-437f-b9d3-c7cce9a5f45e
+- AC-11, AC-12, AC-13, AC-6, AC-8 · attempt-ce0c7c2a-2bee-4908-a2a2-cfe945060f2f

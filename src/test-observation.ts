@@ -7,6 +7,8 @@ export type TestCaseStatus = "passed" | "failed" | "skipped" | "todo";
 export interface TestCaseObservation {
   name: string;
   status: TestCaseStatus;
+  file?: string;
+  suite?: string;
 }
 
 export interface TestObservation {
@@ -18,6 +20,45 @@ export interface TestObservation {
 const BUN_STATUS: Readonly<Record<string, TestCaseStatus | undefined>> = { pass: "passed", fail: "failed", skip: "skipped", todo: "todo" };
 const MAX_LINE_UNITS = 32_768;
 const MAX_CASE_UNITS = 262_144;
+const TEST_FILE = /^(?:[^:\r\n]*[/\\]|[A-Za-z]:[/\\][^:\r\n]*[/\\]?)?[^:/\\\r\n]+\.(?:[cm]?[jt]s|[jt]sx)$/;
+
+const verificationTargets = new Map([
+  ["test/test-observation.test.ts", "테스트 출력 해석"],
+  ["test/workflow-windows-command.test.ts", "Windows 실행 파일 선택"],
+]);
+
+function groupIdentity({ file, suite }: TestCaseObservation) {
+  if (file) {
+    const path = file.replace(/\\/g, "/").replace(/^\.\//, "");
+    return { key: `file:${path}`, name: verificationTargets.get(path) ?? file };
+  }
+  if (suite) return { key: `suite:${suite}`, name: suite };
+  return { key: "unknown", name: "분류 미확인" };
+}
+
+export function groupTestCases(cases: readonly TestCaseObservation[]) {
+  const groups = new Map<string, {
+    key: string;
+    name: string;
+    cases: TestCaseObservation[];
+    counts: Record<TestCaseStatus, number>;
+  }>();
+  for (const result of cases) {
+    const identity = groupIdentity(result);
+    let group = groups.get(identity.key);
+    if (!group) {
+      group = { ...identity, cases: [], counts: { passed: 0, failed: 0, skipped: 0, todo: 0 } };
+      groups.set(group.key, group);
+    }
+    group.cases.push(result);
+    group.counts[result.status] += 1;
+  }
+  return [...groups.values()].sort((a, b) => Number(b.counts.failed > 0) - Number(a.counts.failed > 0));
+}
+
+function caseUnits({ name, file, suite }: TestCaseObservation) {
+  return name.length + (file?.length ?? 0) + (suite?.length ?? 0) + 16;
+}
 
 function tapCase(line: string): TestCaseObservation | null {
   const point = /^(not ok|ok)(?=\s|$)\s*(.*)$/.exec(line.trimStart());
@@ -37,34 +78,57 @@ function bunCase(line: string): TestCaseObservation | null {
   const name = match[2].replace(/\s+\[\d+(?:\.\d+)?(?:ms|s)\]$/, "").trim();
   const status = BUN_STATUS[match[1]];
   if (!name || !status) return null;
-  return { name, status };
+  const separator = name.indexOf(" > ");
+  return separator > 0 ? { name, status, suite: name.slice(0, separator) } : { name, status };
 }
 
 export function createTestOutputReader() {
   const observation: TestObservation = { recognized: false, cases: [], omitted: 0 };
   let reporter: "tap" | "bun" | null = null;
   let tapResultsSeen = false;
-  const tapScopes: { indent: number; name: string }[] = [];
-  let pendingTapCase: TestCaseObservation | null = null;
+  const tapScopes: { indent: number; name: string; hasChildren: boolean }[] = [];
+  let pendingTapCase: { result: TestCaseObservation; oversized: boolean } | null = null;
   let yamlIndent: number | null = null;
   let bunFailureSeen = false;
+  let bunFile: string | undefined;
   let retainedUnits = 0;
+  let failureUnits = 0;
+  const otherCaseIndexes: number[] = [];
   let partial = "";
-  let skippingLine = false;
+  let oversizedLine = false;
 
-  const recordCase = (result: TestCaseObservation | null) => {
+  const recordCase = (result: TestCaseObservation | null, oversized: boolean) => {
     if (!result) return;
-    retainedUnits += result.name.length + 16;
-    if (retainedUnits <= MAX_CASE_UNITS) observation.cases.push(result);
-    else observation.omitted += 1;
+    if (oversized) {
+      observation.omitted += 1;
+      return;
+    }
+    const units = caseUnits(result);
+    if (result.status === "failed" && failureUnits + units <= MAX_CASE_UNITS) {
+      while (retainedUnits + units > MAX_CASE_UNITS) {
+        const index = otherCaseIndexes.pop();
+        if (index === undefined) break;
+        retainedUnits -= caseUnits(observation.cases[index]);
+        observation.cases.splice(index, 1);
+        observation.omitted += 1;
+      }
+    }
+    if (retainedUnits + units > MAX_CASE_UNITS) {
+      observation.omitted += 1;
+      return;
+    }
+    retainedUnits += units;
+    if (result.status === "failed") failureUnits += units;
+    else otherCaseIndexes.push(observation.cases.length);
+    observation.cases.push(result);
   };
 
   const finishTapCase = () => {
-    recordCase(pendingTapCase);
+    if (pendingTapCase) recordCase(pendingTapCase.result, pendingTapCase.oversized);
     pendingTapCase = null;
   };
 
-  const acceptLine = (raw: string) => {
+  const acceptLine = (raw: string, oversized: boolean) => {
     const line = raw.replace(/\x1b\[[0-9;]*m/g, "").trimEnd();
     const label = line.trimStart();
     const indent = line.length - label.length;
@@ -89,6 +153,7 @@ export function createTestOutputReader() {
     if (/^bun test v\d+\.\d+\.\d+(?:[-+]\S+)?(?: \([^)]*\))?$/.test(line)) {
       reporter = "bun";
       bunFailureSeen = false;
+      bunFile = undefined;
       observation.recognized = true;
       return;
     }
@@ -103,48 +168,65 @@ export function createTestOutputReader() {
       tapResultsSeen ||= result !== null || /^(?:not ok|ok)(?:\s|$)/.test(label);
       if (!subtest && !result) return;
 
-      const hasSubtestHeader = tapScopes.at(-1)?.indent === indent;
+      const scope = tapScopes.at(-1);
+      const closingScope = scope?.indent === indent ? scope : undefined;
       while ((tapScopes.at(-1)?.indent ?? -1) >= indent) tapScopes.pop();
+      const parent = tapScopes.at(-1);
+      if (parent) parent.hasChildren = true;
       if (subtest) {
-        tapScopes.push({ indent, name: subtest[1] });
+        tapScopes.push({ indent, name: subtest[1], hasChildren: false });
       } else if (result) {
-        if (tapScopes.length) result.name = [...tapScopes.map(scope => scope.name), result.name].join(" > ");
-        if (hasSubtestHeader) pendingTapCase = result;
-        else recordCase(result);
+        if (closingScope?.hasChildren) return;
+        const outer = tapScopes[0]?.name ?? (closingScope?.name === result.name ? closingScope.name : undefined);
+        if (outer && TEST_FILE.test(outer)) result.file = outer;
+        const suite = tapScopes[result.file ? 1 : 0]?.name;
+        if (suite) result.suite = suite;
+        if (!oversized && tapScopes.length) result.name = [...tapScopes.map(scope => scope.name), result.name].join(" > ");
+        if (closingScope) pendingTapCase = { result, oversized };
+        else recordCase(result, oversized);
       }
     } else if (reporter === "bun") {
       if (/^Ran \d+ tests? across\b/.test(line) || (bunFailureSeen && /^\d+ tests? failed:$/.test(line))) {
         reporter = null;
         return;
       }
+      if (line.endsWith(":") && TEST_FILE.test(line.slice(0, -1))) {
+        bunFile = line.slice(0, -1);
+        return;
+      }
+      if (/^\d+ tests? failed:$/.test(line)) bunFile = undefined;
       const result = bunCase(line);
+      if (result && bunFile) result.file = bunFile;
       if (result?.status === "failed") bunFailureSeen = true;
-      recordCase(result);
+      recordCase(result, oversized);
     }
+  };
+
+  // Keep the reporter prefix so oversized case lines still count as omissions.
+  const appendLine = (output: string, from: number, end: number) => {
+    const remaining = MAX_LINE_UNITS - partial.length;
+    partial += output.slice(from, Math.min(end, from + remaining));
+    oversizedLine ||= end - from > remaining;
   };
 
   const push = (output: string) => {
     let from = 0;
     let end: number;
     while ((end = output.indexOf("\n", from)) !== -1) {
-      if (!skippingLine && partial.length + end - from <= MAX_LINE_UNITS) {
-        acceptLine(partial + output.slice(from, end));
-      }
+      appendLine(output, from, end);
+      acceptLine(partial, oversizedLine);
       partial = "";
-      skippingLine = false;
+      oversizedLine = false;
       from = end + 1;
     }
-    if (!skippingLine && partial.length + output.length - from <= MAX_LINE_UNITS) partial += output.slice(from);
-    else {
-      partial = "";
-      skippingLine = true;
-    }
+    appendLine(output, from, output.length);
   };
 
   const finish = () => {
-    if (partial) acceptLine(partial);
+    if (partial) acceptLine(partial, oversizedLine);
     finishTapCase();
     partial = "";
+    oversizedLine = false;
     return observation;
   };
 

@@ -314,6 +314,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Workflow/028-%EA%B8%B0%EC%A1%B4%20%EC%9E%91%EC%97%85%EC%97%90%20%ED%9B%84%EC%86%8D%20%EA%B5%AC%ED%98%84%20%EC%9A%94%EC%B2%AD%20%EC%97%B0%EA%B2%B0/spec.md)
 - [작업 레코드](Workflow/028-%EA%B8%B0%EC%A1%B4%20%EC%9E%91%EC%97%85%EC%97%90%20%ED%9B%84%EC%86%8D%20%EA%B5%AC%ED%98%84%20%EC%9A%94%EC%B2%AD%20%EC%97%B0%EA%B2%B0/work.json)
 
+### 029 — WWW 이슈 14건 통합과 상위 목표 검증
+
+- [명세](Workflow/029-WWW%20%EC%9D%B4%EC%8A%88%2014%EA%B1%B4%20%ED%86%B5%ED%95%A9%EA%B3%BC%20%EC%83%81%EC%9C%84%20%EB%AA%A9%ED%91%9C%20%EA%B2%80%EC%A6%9D/spec.md)
+- [작업 레코드](Workflow/029-WWW%20%EC%9D%B4%EC%8A%88%2014%EA%B1%B4%20%ED%86%B5%ED%95%A9%EA%B3%BC%20%EC%83%81%EC%9C%84%20%EB%AA%A9%ED%91%9C%20%EA%B2%80%EC%A6%9D/work.json)
+
 ## Development
 
 ### 001 — Mac과 Windows 실사용 및 검증 신뢰성 완성

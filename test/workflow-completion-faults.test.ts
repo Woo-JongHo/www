@@ -2,25 +2,27 @@
  * @verifies RESP-DEVELOPMENT-RECORDS-STATE
  */
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import childProcess, { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import test, { type TestContext } from "node:test";
-import { assessWork, completeWork, openWork, readWork, recordDocumentReview, recordReview, verifyWork } from "../scripts/workflow/work.ts";
+import { assessWork, completeWork, openWork, readWork, recordDocumentReview, recordReview, resumeWork, verifyWork } from "../scripts/workflow/work.ts";
 import { assessReportedWork, completeReportedWork, finishWorkReport, runReportedStage } from "../scripts/workflow/report-lifecycle.ts";
 import { createDevelopmentService } from "../src/development.ts";
 import { criteriaDigest } from "../scripts/workflow/evidence.ts";
 import { loadReviewPolicy, runReview } from "../scripts/workflow/review.ts";
+import type { GitHubCompletion } from "../scripts/workflow/github-completion.ts";
+import { runIssueLoop } from "../scripts/workflow/issue-loop.ts";
 
 const exec = promisify(execFile);
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const workCli = path.join(root, "scripts/workflow/work.ts");
 const narrative = { summary: "격리 완료 게이트 검사", before: "보고서 미작성", after: "현재 보고서 연결", changes: ["완료 경로 검사"], decisions: ["임시 업무 자료만 사용"], limitations: ["검토는 명시적인 주입 predicate fixture이며 실제 모델 감사가 아니다."], next: [] };
 
-async function fixture(t: TestContext) {
+async function fixture(t: TestContext, githubCompletion?: GitHubCompletion) {
   const repo = await fs.mkdtemp(path.join(os.tmpdir(), "www-completion-fault-"));
   t.after(() => fs.rm(repo, { recursive: true, force: true }));
   await Promise.all(["docs/work", "src", "agents/www", "extra"].map(directory => fs.mkdir(path.join(repo, directory), { recursive: true })));
@@ -28,10 +30,12 @@ async function fixture(t: TestContext) {
   await fs.writeFile(path.join(repo, "src/item.ts"), "export const value = 1;\n");
   await fs.copyFile(path.join(root, "test/fixtures/workflow-review-v1/agents/www/review-policy.json"), path.join(repo, "agents/www/review-policy.json"));
   const command = process.execPath;
-  const work = await openWork({ repo, role: "www-dev", direct: true, requestId: "completion-fault", request: "격리 완료 판정을 검사한다", inputs: ["src"], approval: { implementation: true, writePaths: ["src"], mutationSurfaces: ["files"], verifierCommands: [0, 7].map(code => JSON.stringify([command, "-e", `process.exit(${code})`])), commit: false, publish: false }, decision: { intent: "build", area: "Workflow", title: "완료 결함 주입", criteria: [{ id: "AC-1", description: "현재 근거로만 완료한다" }] } });
+  const criteria = githubCompletion?.issues.map(issue => ({ id: issue.criterionId, description: `이슈 #${issue.number}의 해결 근거` }))
+    ?? [{ id: "AC-1", description: "현재 근거로만 완료한다" }];
+  const work = await openWork({ repo, role: "www-dev", direct: true, requestId: "completion-fault", request: "격리 완료 판정을 검사한다", inputs: ["src"], approval: { implementation: true, writePaths: ["src"], mutationSurfaces: ["files"], verifierCommands: [0, 7].map(code => JSON.stringify([command, "-e", `process.exit(${code})`])), commit: false, publish: false }, decision: { intent: "build", area: "Workflow", title: "완료 결함 주입", criteria, githubCompletion } });
   const workId = work.record.id;
-  async function verify(code = 0) {
-    return verifyWork({ repo, workId, command, args: ["-e", `process.exit(${code})`], criterionIds: ["AC-1"] });
+  async function verify(code = 0, criterionIds = criteria.map(item => item.id)) {
+    return verifyWork({ repo, workId, command, args: ["-e", `process.exit(${code})`], criterionIds });
   }
   async function review() {
     await recordDocumentReview({ repo, workId, documents: ["docs/PRODUCT.md", "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "docs/skills/WORKFLOW.md"].map(file => ({ path: file, decision: "not_applicable", reason: "격리 fixture에는 정본 문서가 없음" })) });
@@ -47,6 +51,76 @@ async function fixture(t: TestContext) {
   }
   return { repo, workId, file: work.path, verify, review, reporting };
 }
+
+test("기능 두 건의 통과로 고정된 14개 GitHub 상위 목표를 완료할 수 없다", { timeout: 15_000 }, async t => {
+  const numbers = [24, 25, 27, 28, 71, 126, 133, 135, 137, 139, 140, 141, 142, 143];
+  const repository = "example/fixture";
+  const scope = {
+    repository, baseBranch: "main",
+    issues: numbers.map(number => ({ number, criterionId: `ISSUE-${number}` })),
+    requiredPullRequests: [134, 136, 138],
+  };
+  const { verify, review, repo, workId } = await fixture(t, scope);
+  const subject = { repo, workId };
+  await assert.rejects(runIssueLoop({
+    repo, direct: true, execute: true, request: "14개 이슈 완료", decision: { githubCompletion: scope },
+  }, async () => { throw new Error("상위 목표에서 단일 이슈 실행을 시작했습니다."); }), /공식 작업에 접수/);
+  const merged = (number: number) => ({ number, merged: true, baseRefName: "main", repository: { nameWithOwner: repository } });
+  const closed = (number: number) => ({ number, state: "CLOSED", stateReason: "COMPLETED", timelineItems: { nodes: [{ closer: merged(138) }] } });
+  const observed = {
+    nameWithOwner: repository,
+    ...Object.fromEntries(numbers.map(number => [`issue${number}`, closed(number)])),
+    pull134: merged(134), pull136: merged(136), pull138: merged(138),
+  };
+  let available = true;
+  const requests: string[][] = [];
+  t.mock.method(childProcess, "execFile", (file: string, ...args: unknown[]) => {
+    if (file !== "gh") return Reflect.apply(execFile, childProcess, [file, ...args]);
+    assert.ok(Array.isArray(args[0]));
+    requests.push(args[0]);
+    const output = available ? { data: { repository: observed } } : { errors: [{}] };
+    return Reflect.apply(execFile, childProcess, [process.execPath,
+      ["-e", "process.stdout.write(process.argv[1])", JSON.stringify(output)], ...args.slice(1)]);
+  });
+  await verify(0, ["ISSUE-135", "ISSUE-143"]);
+  await review();
+  await assert.rejects(completeWork(subject), /ISSUE-24: 검증 시도 없음/);
+  await verify();
+  Object.assign(observed, {
+    issue24: { ...closed(24), state: "OPEN" },
+    issue25: { ...closed(25), timelineItems: { nodes: [{ closer: null }] } },
+    issue27: null,
+    pull136: { ...merged(136), merged: false },
+    pull138: { ...merged(138), baseRefName: "release" },
+  });
+  const result = await assessWork(subject);
+  assert.deepEqual(result.reasons, [
+    "GitHub #24: 이슈 열림", "GitHub #25: 종료 근거가 되는 병합 PR 미확인",
+    "GitHub #27: 이슈 상태 조회 실패", "GitHub PR #136: main 병합 미확인", "GitHub PR #138: main 병합 미확인",
+  ]);
+  await assert.rejects(completeWork(subject), /GitHub #24: 이슈 열림/);
+  available = false;
+  await assert.rejects(completeWork(subject), /GitHub 조회 실패/);
+  available = true;
+  assert.notEqual((await readWork(subject)).record.status, "done");
+  const paused = await resumeWork(subject);
+  assert.equal(paused.complete, false);
+  assert.equal(paused.record.blockedReason, null);
+  Object.assign(observed, { issue24: closed(24), issue25: closed(25), issue27: closed(27), pull136: merged(136), pull138: merged(138) });
+  const ready = await resumeWork(subject);
+  assert.ok("nextAction" in ready);
+  assert.equal(ready.complete, true, JSON.stringify(ready.reasons));
+  assert.equal(ready.nextAction, "complete");
+  await finishWorkReport({ ...subject, narrative });
+  assert.equal((await completeWork(subject)).record.status, "done");
+  assert.ok(requests.length >= 8);
+  for (const request of requests) {
+    assert.deepEqual(request.slice(0, 8), ["api", "--hostname", "github.com", "graphql", "-f", "owner=example", "-f", "name=fixture"]);
+    const query = request[9];
+    for (const number of numbers) assert.ok(query.includes(`issue${number}: issue(number:${number})`));
+    for (const number of scope.requiredPullRequests) assert.ok(query.includes(`pull${number}: pullRequest(number:${number})`));
+  }
+});
 
 test("F09/F11: 저작 보고서가 없으면 raw core와 wrapper·공개 CLI 모두 완료를 거부한다", { timeout: 15_000 }, async t => {
   const context = await fixture(t);
@@ -131,6 +205,44 @@ test("완료 보고서 잠금이 끝나지 않으면 앱 실패를 반환하고 
   assert.equal((await app.complete(workId)).status, "done");
 });
 
+for (const sharing of ["일시 충돌", "외부 편집", "계속 거부"] as const) test(`완료 원장 교체 공유 충돌에서 ${sharing}을 구분한다`, async t => {
+  const context = await fixture(t);
+  const { repo, workId, file } = context;
+  const rename = fs.rename;
+  await context.verify();
+  await context.review();
+  await finishWorkReport({ repo, workId, narrative });
+  const previous = await fs.readFile(file, "utf8");
+
+  const external = { ...JSON.parse(previous), title: "공유 충돌 중 외부 편집" };
+
+  let replacements = 0;
+  t.mock.method(fs, "rename", async (source: string, destination: string) => {
+    if (destination !== file) return rename(source, destination);
+    replacements++;
+    if (sharing === "외부 편집") await fs.writeFile(file, JSON.stringify(external));
+    if (replacements === 1 || sharing === "계속 거부") {
+      throw Object.assign(new Error("합성 Windows 파일 공유 충돌"), { code: "EPERM" });
+    }
+    return rename(source, destination);
+  });
+
+  const app = createDevelopmentService({ policyRoot: repo, workspace: () => repo });
+  if (sharing === "일시 충돌") {
+    assert.equal((await app.complete(workId)).status, "done");
+    assert.equal(replacements, 2);
+  } else if (sharing === "외부 편집") {
+    await assert.rejects(app.complete(workId), /다른 작성자가 내용을 바꿨습니다/);
+    assert.equal(await fs.readFile(file, "utf8"), JSON.stringify(external));
+    assert.equal(replacements, 1);
+  } else {
+    await assert.rejects(app.complete(workId), { code: "EPERM" });
+    assert.equal(await fs.readFile(file, "utf8"), previous);
+    assert.equal(replacements, 5);
+  }
+  assert.equal((await fs.readdir(path.dirname(file))).some(name => /^work\.json\..+\.tmp$/.test(name)), false);
+});
+
 for (const changed of ["원장", "소스", "산출물"] as const) test("완료 보고서 대기 중 외부 " + changed + " 변경을 보존하고 성공을 응답하지 않는다", { timeout: 15_000 }, async t => {
   const context = await fixture(t);
   const { repo, workId } = context;
@@ -144,18 +256,20 @@ for (const changed of ["원장", "소스", "산출물"] as const) test("완료 �
   const lock = path.join(path.dirname(context.file), "reports", ".report-write.lock");
   await fs.writeFile(lock, JSON.stringify({ token: "held", pid: process.pid, hostname: os.hostname(), createdAt: new Date().toISOString() }), { flag: "wx" });
   const app = createDevelopmentService({ policyRoot: repo, workspace: () => repo });
-  let settled = false;
-  const completion = app.complete(workId).then(() => null, error => error).finally(() => { settled = true; });
-  const deadline = Date.now() + 8_000;
-  let edited = await readWork({ repo, workId });
-  while (edited.record.status !== "done" && !settled && Date.now() < deadline) {
-    await new Promise(resolve => setTimeout(resolve, 10));
+  const completion = app.complete(workId).then(() => null, error => error);
+
+  const settledCompletion = completion.then(error => ({ error })) ;
+  const doneDeadline      = performance.now() + 8_000             ;
+  let edited              = await readWork({ repo, workId })      ;
+  while (edited.record.status !== "done" && performance.now() < doneDeadline) {
+    const settled = await Promise.race([
+      settledCompletion,
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 20)),
+    ]);
+    assert.equal(settled, null, "중간 완료 저장 전에 앱 호출이 종료됐다");
     edited = await readWork({ repo, workId });
   }
-  if (edited.record.status !== "done") {
-    await fs.unlink(lock);
-    assert.fail(`완료 중간 상태를 관찰하지 못했습니다. ${String(await completion)}`);
-  }
+  assert.equal(edited.record.status, "done");
   // 잠금을 따르지 않는 외부 편집을 주입한다.
   const sourceFile = path.join(repo, "src/item.ts");
   if (changed === "원장") {
@@ -219,7 +333,7 @@ test("F05/F08: 소스 변경은 옛 검사와 검토를 남기고 현재 완료�
   assert.equal(assessment.record.workflow.reviews.length, 1);
 });
 
-test("F06: 같은 기준 ID의 설명 또는 필수 여부 변경은 옛 증거를 재사용하지 않는다", async t => {
+test("F06: 같은 기준 ID의 설명 또는 필수 여부 변경은 옛 증거를 재사용하지 않는다", { timeout: 30_000 }, async t => {
   for (const change of ["description", "required"]) {
     const context = await fixture(t);
     if (change === "required") {

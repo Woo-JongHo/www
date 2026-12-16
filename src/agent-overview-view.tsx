@@ -83,8 +83,9 @@ export function AgentOverviewView({ projection, sending }: { projection: AgentOv
         </div>
         <p className="ao-progress-prose">{progress.text}</p>
       </section>}
-      {showPlan && <section className="ao-plan" aria-label="계획" data-testid="agent-plan">
-        <div className="ao-section-title"><h4>계획</h4>{projection.planFromDocument && <span>연결한 계획 문서</span>}
+      {!sending && !showPlan && <p className="ao-empty" role="status">아직 받은 할 일이 없습니다.</p>}
+      {showPlan && <section className="ao-plan" aria-label="할 일" data-testid="agent-plan">
+        <div className="ao-section-title"><h4>할 일</h4>{projection.planFromDocument && <span>연결한 계획 문서</span>}
           {projection.nativePlanAt && <span>수신 <time dateTime={projection.nativePlanAt}>{projection.nativePlanAt}</time></span>}
         </div>
         {projection.planState === "empty" && <p className="ao-empty">받은 계획에 항목이 없습니다.</p>}

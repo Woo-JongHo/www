@@ -174,6 +174,20 @@ test("같은 HEAD와 dirty 상태에서도 내용 변경을 감지하고 무관�
   assert.ok((await evaluateEvidence({ repo, record: record(), attempt })).reasons.includes("source_changed"));
 });
 
+test("BoxBox 임시 파일과 잠금은 현재 검증 근거를 바꾸지 않는다", async (t) => {
+  const repo = await fixture();
+  t.after(() => rm(repo, { recursive: true, force: true }));
+  const attempt = await verify(options(repo));
+  await writeFile(path.join(repo, "src", ".boxbox-stage.123.77ea2a2c-d2dd-4740-b2ec-3f3ce80eb4f8.value.ts"), "export {};");
+  await writeFile(path.join(repo, "src", ".value.ts.boxbox-write.lock"), "");
+  assert.equal((await captureSource({ repo, inputs: attempt.source.inputs })).digest, attempt.source.digest);
+  assert.equal((await evaluateEvidence({ repo, record: record(), attempt })).usable, true);
+
+  await writeFile(path.join(repo, "src", ".boxbox-stage.fixture.ts"), "export {};");
+  assert.notEqual((await captureSource({ repo, inputs: attempt.source.inputs })).digest, attempt.source.digest);
+  assert.ok((await evaluateEvidence({ repo, record: record(), attempt })).reasons.includes("source_changed"));
+});
+
 test("새 미추적 파일과 파일 삭제, 누락 입력의 생성을 식별한다", async (t) => {
   const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
   const first = await captureSource({ repo, inputs: ["src", "future.ts"] });

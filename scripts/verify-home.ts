@@ -137,6 +137,17 @@ try {
     if (calls.length || fixtures.length) throw Error(`${label}: Native가 시작됐습니다: ${JSON.stringify({ calls, fixtures })}`);
     checks.push(label + " 실제 자손 fixture 프로세스 0·fixture 호출 0");
   };
+  await command("Emulation.setFocusEmulationEnabled", { enabled: true });
+  if (mode === "empty") {
+    await wait("Boolean(document.querySelector('.home-www:not(:disabled)'))", "SQLite의 WWW 첫 선택 준비");
+    await click('.home-www');
+    await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.dashboard-captured')`, "시작 화면의 첫 WWW 선택은 대상 대시보드");
+    await noNative("처음 선택한 WWW 보드 조회");
+    await click('[data-testid="view-page-nav"]');
+  }
+  const globalNav = '[data-testid="global-dashboard-nav"]';
+  await wait("Boolean(document.querySelector(" + JSON.stringify(globalNav) + "))", "전체 대시보드 버튼 표시");
+  await evalPage("document.querySelector(" + JSON.stringify(globalNav) + ").click()");
   await wait(visible('[data-testid="view-page"]'), "전체 대시보드 표시");
   const expectedCatalog = JSON.stringify(catalog);
   await wait(`JSON.stringify(Array.from(document.querySelectorAll('.home-project-row'), row => ({

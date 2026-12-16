@@ -229,11 +229,31 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     if (startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
     result(message.id, { turn: { id: turnId } });
     if (!startedBeforeResponse) notify("turn/started", { threadId, turn: { id: turnId } });
+    if (prompt === "요약 검증 첫째" || prompt === "요약 검증 둘째") {
+      const failing = prompt === "요약 검증 첫째";
+      const tool = { id: "summary-shared-tool", type: "mcpToolCall", server: "fixture", tool: "read",
+        status: failing ? "failed" : "completed" };
+      const observed: Data[] = [tool];
+      if (failing) {
+        notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "첫째 계획", status: "completed" }] });
+        const child = { id: turnId + "-spawn", type: "collabAgentToolCall", tool: "spawnAgent", status: "completed", senderThreadId: threadId,
+          receiverThreadIds: ["summary-child"], agentsStates: { "summary-child": { status: "errored", message: "합성 하위 작업 실패" } } };
+        observed.push(child);
+      }
+      for (const item of observed) notify("item/completed", { threadId, turnId, item });
+      finish("completed", failing ? "첫째 결과 확인" : "둘째 결과 확인", observed);
+      continue;
+    }
     if (prompt === "테스트 사례 관측 확인") {
       const id = turnId + "-tests";
-      const item = { id, type: "commandExecution", command: "/bin/zsh -lc 'node --test cases.test.mjs'", cwd };
-      const first = "TAP version 13\nok 1 - 원장 읽기 유지 사례\nnot ok 2 - ";
-      const rest = "의도적인 오류 표시 사례\n1..2\n";
+      const item = { id, type: "commandExecution", command: "bun test test/test-observation.test.ts test/workflow-windows-command.test.ts; node --test cases.test.mjs", cwd };
+      const first = "bun test v1.4.0\ntest/test-observation.test.ts:\n(pass) 출력 조각 복원 사례\n(fail) 의도적인 ";
+      const rest = [
+        "오류 표시 사례", "(skip) 실행 환경 제약", "(todo) 보류한 조건",
+        "test/workflow-windows-command.test.ts:", "(pass) 실제 Windows 실행 파일 선택",
+        "1 tests failed:", "(fail) 의도적인 오류 표시 사례", "Ran 5 tests across 2 files.",
+        "TAP version 13", "ok 1 - 원장 읽기 유지 사례", "1..1", "",
+      ].join("\n");
       notify("item/started", { threadId, turnId, item: { ...item, status: "inProgress" } });
       notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: id, delta: first });
       releaseAfter("fixture-test-cases-release", () => {
@@ -276,6 +296,43 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     else if (prompt === "경계 승인 해소 대기" || prompt === "경계 해소 ID 후속 승인") {
       send({ jsonrpc: "2.0", id: "boundary-resolved", method: "item/commandExecution/requestApproval", params: { threadId, turnId, command: prompt === "경계 승인 해소 대기" ? "printf boundary-resolved-first" : "printf boundary-resolved-next" } });
+    }
+    else if (prompt === "접힌 공개 요약 확인") {
+      const scope = { threadId, turnId };
+      notify("item/reasoning/textDelta", { ...scope, itemId: "private-summary", delta: "fixture-private-summary-sentinel" });
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "public-summary", summaryIndex: 0, delta: "첫 공개 요약만 수신" });
+      releaseAfter("fixture-visible-summary-continue", () => {
+        notify("item/agentMessage/delta", { ...scope, itemId: "public-commentary", phase: "commentary", delta: "뒤이어 온 공개 설명" });
+        notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "public-summary", summaryIndex: 0, delta: " 뒤 요약 조각" });
+        releaseAfter("fixture-visible-summary-reconcile", () => {
+          notify("item/completed", { ...scope, item: { id: "public-summary", type: "reasoning", summary: ["교차 도착한 공개 요약 전체"] } });
+          releaseAfter("fixture-visible-summary-finish", () => finish("completed", "공개 요약 검사를 마쳤습니다."));
+        });
+      });
+    }
+    else if (prompt === "접힌 공개 요약 승인 경계 확인") {
+      const scope = { threadId, turnId };
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "summary-across-approval", summaryIndex: 0, delta: "승인 이전 공개 조각" });
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "summary-across-approval", summaryIndex: 1, delta: "승인 이전 둘째 문단" });
+      send({ jsonrpc: "2.0", id: "fixture-summary-approval", method: "item/commandExecution/requestApproval",
+        params: { ...scope, command: "printf fixture-summary-approval" } });
+      releaseAfter("fixture-visible-summary-approval", () => {
+        notify("serverRequest/resolved", { threadId, requestId: "fixture-summary-approval" });
+        notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "summary-across-approval", summaryIndex: 1, delta: " 승인 이후 공개 조각" });
+        releaseAfter("fixture-visible-summary-approval-reconcile", () => {
+          notify("item/completed", { ...scope, item: { id: "summary-across-approval", type: "reasoning",
+            summary: ["승인 이전 공개 조각", "승인 이전 둘째 문단 승인 이후 공개 조각"] } });
+          releaseAfter("fixture-visible-summary-approval-finish", () => {
+            notify("item/completed", { ...scope, item: { id: "summary-across-approval", type: "reasoning", summary: ["짧게 정정"] } });
+            finish("completed", "요약 승인 경계 검사 완료");
+          });
+        });
+      });
+    }
+    else if (prompt === "접힌 공개 요약 보관 한도 확인") {
+      const scope = { threadId, turnId };
+      notify("item/reasoning/summaryTextDelta", { ...scope, itemId: "truncated-preview", summaryIndex: 0, delta: "공개 요약 ".repeat(6000) });
+      releaseAfter("fixture-visible-summary-limit-finish", () => finish("completed", "요약 보관 한도 검사 완료"));
     }
     else if (prompt === "경계 공개 설명 교차 순서") {
       const scope = { threadId, turnId };

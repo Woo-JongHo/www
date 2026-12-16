@@ -13,7 +13,7 @@ import { serializeWorkRecord } from "./work-json.ts";
 import { hashRequest, normalizeApproval } from "./route.ts";
 import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
 import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from "./review.ts";
-import { withWorkLock, inspectWorkLock, recoverWorkLock, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
+import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
 import type { WorkExecutionHost } from "./lock.ts";
 import { checkRepository, assessRepositoryCheck } from "./consistency.ts";
 import { createDocumentationReview, assessDocumentation } from "./documentation.ts";
@@ -21,6 +21,7 @@ import { createArtifactReview } from "./artifacts.ts";
 import { assessCompletionReport } from "./completion-report.ts";
 import { publishWorkReport, readWorkReport, type ReportNarrative } from "./reports.ts";
 import { assessDecompositionCompletion, validateWorkDecomposition } from "./decomposition.ts";
+import { assessGitHubCompletion, parseGitHubCompletion } from "./github-completion.ts";
 import { currentVerifications, latestVerificationGroup } from "./types.ts";
 import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';
 import type { VerificationAttempt, VerificationSession } from './evidence.ts';
@@ -50,10 +51,22 @@ function segment(value: unknown): value is string {
     && ![".", ".."].includes(value);
 }
 
-async function atomicWrite(file: string, text: string) {
+async function atomicWrite(file: string, text: string, expectedDigest?: string) {
   const temporary = `${file}.${randomUUID()}.tmp`;
   await fs.writeFile(temporary, text, { flag: "wx", mode: 0o600 });
-  await fs.rename(temporary, file);
+  try {
+    if (expectedDigest === undefined) {
+      await fs.rename(temporary, file);
+      return;
+    }
+    await retryFileSharing(async () => {
+      if (hash(await fs.readFile(file)) !== expectedDigest) throw new Error("작업 갱신 중 다른 작성자가 내용을 바꿨습니다.");
+      await fs.rename(temporary, file);
+    });
+  } catch (error) {
+    await fs.rm(temporary, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 
@@ -132,8 +145,12 @@ export async function openWork(options: NewWorkOptions = {}): Promise<WorkLocati
   const { repo = process.cwd(), role, direct, approval } = options;
   const existingDecision = options.decision;
   assertRole(role, direct);
+  const githubCompletion = existingDecision?.githubCompletion === undefined ? undefined : parseGitHubCompletion(existingDecision.githubCompletion);
   if (existingDecision?.workId) {
     const work = await readWork({ repo, workId: existingDecision.workId });
+    if (githubCompletion && JSON.stringify(work.record.workflow?.githubCompletion) !== JSON.stringify(githubCompletion)) {
+      throw new Error("기존 작업과 GitHub 목표 범위가 일치하지 않습니다.");
+    }
     if (work.record.schemaVersion === 1 && existingDecision.adoptLegacy === true) return adoptWork({ repo, role, direct, requestId: options.requestId, request: options.request, workId: existingDecision.workId, approval, inputs: options.inputs, intent: existingDecision.intent });
     return { ...work, created: false, legacy: work.record.schemaVersion === 1 };
   }
@@ -151,7 +168,11 @@ export async function openWork(options: NewWorkOptions = {}): Promise<WorkLocati
     if (existing.length > 1) throw new Error("접수 ID가 둘 이상의 작업에 연결돼 있습니다.");
     if (existing.length) {
       if (existing[0].requestHash !== hashRequest(request)) throw new Error("같은 접수 ID의 요청 내용이 달라졌습니다.");
-      return { ...await readWork({ repo: root, workId: existing[0].location.record.id }), created: false };
+      const prior = await readWork({ repo: root, workId: existing[0].location.record.id });
+      if (githubCompletion && JSON.stringify(prior.record.workflow?.githubCompletion) !== JSON.stringify(githubCompletion)) {
+        throw new Error("같은 접수 ID의 GitHub 목표 범위가 달라졌습니다.");
+      }
+      return { ...prior, created: false };
     }
     if (all.some(({ record }) => record.workflow?.verifierIds?.includes(requestId))) throw new Error("검증 요청에 사용한 requestId를 접수에 재사용할 수 없습니다.");
     const columns = await workOutputColumns(root);
@@ -182,6 +203,7 @@ export async function openWork(options: NewWorkOptions = {}): Promise<WorkLocati
         ...(requirementRefs ? { requirementRefs } : {}),
       })),
       workflow : {
+        ...(githubCompletion ? { githubCompletion } : {}),
         role: "www-dev" ,
         requestId       ,
         requestHash   : hashRequest(request)                                                                                 ,
@@ -264,8 +286,7 @@ async function mutateWork(repo: string, workId: string, change: (record: Current
     if (errors.length) throw new Error(errors.join("; "));
     if (JSON.stringify(record) === JSON.stringify(work.record)) return { ...work, record };
     const source = serializeWorkRecord(record, columns);
-    if (hash(await fs.readFile(work.path)) !== before) throw new Error("작업 갱신 중 다른 작성자가 내용을 바꿨습니다.");
-    await atomicWrite(work.path, source);
+    await atomicWrite(work.path, source, before);
     return { ...work, record, rawSource: source };
     };
     return guard ? guard(mutate) : mutate();
@@ -641,10 +662,13 @@ async function assessRecord(repo: string, work: WorkLocation, policyRoot?: strin
   const primaryProcess = isPrimaryProcessReview(review, policyInfo.policy);
   if (policyInfo.policy.required && !reviewState.usable) reasons.push(...reviewState.reasons);
   if (record.workflow.decomposition) reasons.push(...(await assessDecompositionCompletion(repo, record)).reasons);
+  const githubReasons = record.workflow.githubCompletion
+    ? await assessGitHubCompletion(parseGitHubCompletion(record.workflow.githubCompletion)) : undefined;
+  if (githubReasons) reasons.push(...githubReasons);
   const report = await assessCompletionReport(repo, record);
   if (report && !report.usable) reasons.push(...report.reasons);
   if (record.blockedReason && reasons.length === 0) reasons.push(record.blockedReason);
-  return { ...work, record, source, criteria, documentation, review: { ...reviewState, primaryProcess }, repositoryConsistency: await assessRepositoryCheck({ repo }), ...(report ? { report } : {}), complete: reasons.length === 0, reasons };
+  return { ...work, record, source, criteria, documentation, review: { ...reviewState, primaryProcess }, repositoryConsistency: await assessRepositoryCheck({ repo }), ...(report ? { report } : {}), ...(githubReasons ? { githubReasons } : {}), complete: reasons.length === 0, reasons };
 }
 
 export async function assessWork({ repo = process.cwd(), workId, policyRoot }: WorkOptions) {
@@ -712,7 +736,8 @@ export async function resumeWork({ repo = process.cwd(), workId }: WorkOptions) 
       if (nextAction === "review" && record.workflow.reviews.at(-1)?.verdict === "fail" && record.workflow.authorization.implementation) nextAction = "build";
     }
     record.workflow.nextAction = nextAction;
-    record.blockedReason = assessment.reasons.length ? assessment.reasons.join("; ") : null;
+    const localReasons = assessment.reasons.filter(reason => !assessment.githubReasons?.includes(reason));
+    record.blockedReason = localReasons.length ? localReasons.join("; ") : null;
   });
   const assessment = observed.assessment;
   if (!assessment || assessment.legacy) throw new Error("현재 증거를 확인하지 못했습니다.");
@@ -753,7 +778,7 @@ export async function completeWork({ repo = process.cwd(), workId, policyRoot }:
     } catch (error) {
       // 작업 잠금 아래에서 이 호출이 저장한 상태만 되돌린다.
       if (completion.previous !== undefined && completed.rawSource !== undefined
-        && await fs.readFile(completed.path, "utf8") === completed.rawSource) await atomicWrite(completed.path, completion.previous);
+        && await fs.readFile(completed.path, "utf8") === completed.rawSource) await atomicWrite(completed.path, completion.previous, hash(completed.rawSource));
       throw new Error(`완료 보고서 저장 실패: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
   });

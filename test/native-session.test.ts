@@ -721,6 +721,8 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
   const beforeQuit = main.slice(main.indexOf("let quitFinished = false;"));
   const callbacks: ((response: { response: number }) => void)[] = [];
   const options: unknown[] = [];
+  const mapTimer = Symbol("FTA 운영 지도 새로고침");
+  let timerStops = 0;
   let stops = 0;
   let closes = 0;
   let confirm!: (event: { preventDefault(): void }) => void;
@@ -730,7 +732,8 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
     return prevented;
   };
   runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(beforeQuit), {
-    stopping: false, ownsInstance: true, window: null, console, setTimeout, clearTimeout, clearInterval, mapTimer: undefined,
+    stopping: false, ownsInstance: true, window: null, console, setTimeout, clearTimeout, mapTimer,
+    clearInterval(timer: unknown) { expect(timer).toBe(mapTimer); timerStops++; },
     app: { on(name: string, listener: typeof confirm) { if (name === "before-quit") confirm = listener; }, quit: closeEvent },
     dialog: { showMessageBox(input: unknown) {
       options.push(input);
@@ -748,12 +751,68 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
   callbacks[0]!({ response: 0 });
   await new Promise(resolve => setTimeout(resolve, 0));
   expect(stops).toBe(0);
+  expect(timerStops).toBe(0);
   expect(closeEvent()).toBe(true);
   expect(options).toHaveLength(2);
   callbacks[1]!({ response: 1 });
   await until(() => closes === 1);
   expect(stops).toBe(1);
+  expect(timerStops).toBe(1);
   expect(options).toHaveLength(2);
+});
+
+test("main 종료는 실행·승인별 오류 뒤에도 확인을 복구하고 비활성 세션을 한 번만 정리한다", async () => {
+  const main = await readFile(join(import.meta.dir, "../src/main.ts"), "utf8");
+  const closeHandlers = main.slice(main.indexOf("let quitFinished = false;"));
+  for (const initiallyBusy of [true, false]) {
+    const state = { busy: initiallyBusy, approvalCount: initiallyBusy ? 0 : 1, activeSubagentCount: 0 };
+    const owner = { isDestroyed: () => false };
+    const warnings: unknown[] = [];
+    const mapTimer = Symbol("FTA 운영 지도 새로고침");
+    let timerStops = 0;
+    let dialogs = 0;
+    let stops = 0;
+    let appQuits = 0;
+    let quit!: (event: { preventDefault(): void }) => void;
+    const appQuit = () => {
+      appQuits++;
+      let prevented = false;
+      quit({ preventDefault: () => { prevented = true; } });
+      return prevented;
+    };
+    runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(closeHandlers), {
+      stopping: false, ownsInstance: true, window: owner, setTimeout, clearTimeout, mapTimer,
+      clearInterval(timer: unknown) { expect(timer).toBe(mapTimer); timerStops++; },
+      console: { warn: (...args: unknown[]) => warnings.push(args) },
+      app: { on: (_name: string, handler: typeof quit) => { quit = handler; }, quit: appQuit },
+      dialog: { showMessageBox(window: unknown) {
+        expect(window).toBe(owner);
+        dialogs++;
+        if (dialogs === 1 && initiallyBusy) throw Error("동기 대화상자 오류");
+        if (dialogs === 1) return Promise.reject(Error("비동기 대화상자 오류"));
+        return Promise.resolve({ response: 0 });
+      } },
+      sessions: { list: () => [{ summary: () => state, async stop() { stops++; } }] },
+      reportAbort: new AbortController(),
+      ledger: { async close() { return { clean: true }; } },
+    });
+    expect(appQuit()).toBe(true);
+    await until(() => warnings.length === 1);
+    expect(stops).toBe(0);
+    expect(appQuit()).toBe(true);
+    expect(appQuit()).toBe(true);
+    expect(dialogs).toBe(2);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    state.busy = false;
+    state.approvalCount = 0;
+    expect(appQuit()).toBe(true);
+    expect(appQuit()).toBe(true);
+    await until(() => appQuits === 6);
+    expect(stops).toBe(1);
+    expect(timerStops).toBe(1);
+    expect(dialogs).toBe(2);
+    expect(appQuit()).toBe(false);
+  }
 });
 
 

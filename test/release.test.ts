@@ -136,10 +136,14 @@ test("빌드 뒤 dirty 변경과 새 커밋, 다른 번들 식별을 거부한�
 });
 
 test("macOS 배포 앱의 실제 ASAR에 담긴 빌드 식별과 Ovis 고지를 비교한다", async () => {
-  const f = fixture();
   const stage = mkdtempSync(join(tmpdir(), "www-release-asar-test-"));
   try {
-    const info = buildInfo(f.root);
+    const version = "0.1.1";
+    const commit = "a".repeat(40);
+    const sourceDigest = "b".repeat(64);
+    const label = `${version} · ${commit.slice(0, 7)} · ${sourceDigest.slice(0, 12)}`;
+
+    const info = { version, commit, dirty: false, sourceDigest, label } satisfies ReturnType<typeof buildInfo>;
     const payload = join(stage, "payload");
     const appBundle = join(stage, "WWW.app");
     const resources = join(appBundle, "Contents", "Resources");
@@ -154,7 +158,6 @@ test("macOS 배포 앱의 실제 ASAR에 담긴 빌드 식별과 Ovis 고지를 
     expect(() => assertPackagedBuild(appBundle, { ...info, sourceDigest: "0".repeat(64) }, notice)).toThrow("패키지 빌드 식별이 다릅니다.");
     expect(() => assertPackagedBuild(appBundle, info, Buffer.from("다른 고지"))).toThrow("Ovis 사용 고지가 원문과 다릅니다.");
   } finally {
-    f.dispose();
     rmSync(stage, { recursive: true, force: true });
   }
 });

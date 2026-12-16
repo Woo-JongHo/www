@@ -6,19 +6,40 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
+import { groupTestCases, type TestCaseObservation, type TestCaseStatus } from "./test-observation";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
 
-const testPreviewLimit = 8;
-
 const testStatusLabels = { passed: "통과", failed: "실패", skipped: "건너뜀", todo: "TODO" };
+const testStatuses: readonly TestCaseStatus[] = ["passed", "failed", "skipped", "todo"];
 
-function TestCaseRows({ cases }: { cases: NonNullable<CommandBlock["testObservation"]>["cases"] }) {
+function TestCaseRows({ cases }: { cases: TestCaseObservation[] }) {
   return <ul className="na-test-cases">{cases.map(({ name, status }, index) =>
     <li key={index} data-testid="observed-test-case" data-test-outcome={status}>
       <span>{name}</span><span className="na-test-status">{testStatusLabels[status]}</span>
     </li>
   )}</ul>;
+}
+
+function TestGroup({ group }: { group: ReturnType<typeof groupTestCases>[number] }) {
+  const failures = group.cases.filter(result => result.status === "failed");
+  const otherCases = group.cases.filter(result => result.status !== "failed");
+  const conditions = [...new Set([...failures, ...otherCases.filter(result => result.status === "passed")]
+    .map(result => result.name))];
+  const preview = conditions.slice(0, 4).map(name => name.length > 120 ? `${name.slice(0, 119)}…` : name);
+  return <details className="na-test-group" data-testid="observed-test-group" data-test-group={group.key}
+    data-test-failed={failures.length > 0} open={failures.length > 0}>
+    <summary>
+      <strong>{group.name}</strong>
+      <span className="na-test-counts">{testStatuses.map(status =>
+        <span key={status} data-test-outcome={status}>{testStatusLabels[status]} {group.counts[status]}개</span>
+      )}</span>
+      <span className="na-test-conditions">확인한 조건 · {preview.length > 0 ? preview.join(" · ") : "실행된 사례 없음"}
+        {conditions.length > preview.length && ` 외 ${conditions.length - preview.length}개`}
+      </span>
+    </summary>
+    <TestCaseRows cases={[...failures, ...otherCases]}/>
+  </details>;
 }
 
 export function ObservedTests({ commands, onOpenOutput }: {
@@ -32,16 +53,9 @@ export function ObservedTests({ commands, onOpenOutput }: {
     {commands.map(({ id, testObservation }) => {
       if (!testObservation) return null;
       const { cases, omitted } = testObservation;
-      const orderedCases = cases.length > testPreviewLimit
-        ? [...cases.filter(({ status }) => status === "failed"), ...cases.filter(({ status }) => status !== "failed")]
-        : cases;
       return <div key={id} className="na-test-run">
-        <TestCaseRows cases={orderedCases.slice(0, testPreviewLimit)}/>
-        {orderedCases.length > testPreviewLimit && <details>
-          <summary>나머지 {orderedCases.length - testPreviewLimit}개 보기</summary>
-          <TestCaseRows cases={orderedCases.slice(testPreviewLimit)}/>
-        </details>}
-        {omitted > 0 && <p>표시 한도 초과 {omitted}개</p>}
+        {groupTestCases(cases).map(group => <TestGroup key={group.key} group={group}/>)}
+        {omitted > 0 && <p>보관 한도로 그룹 집계에서 생략된 사례 {omitted}개</p>}
         <button type="button" className="na-test-output" onClick={() => onOpenOutput(id)}>명령 출력 보기</button>
       </div>;
     })}
@@ -71,7 +85,7 @@ function previewBoundary(node: Text, boundary: number): number {
 
 function CommandPreview({ section, text }: { section: "command" | "output"; text: string }) {
   const content = useRef<HTMLPreElement>(null);
-  const [preview, setPreview] = useState<{ omitted: number; text: string } | null>(null);
+  const [preview, setPreview] = useState<{ source: string; width: number; omitted: number; text: string | null } | null>(null);
   const output = section === "output";
   const limit = output ? 10 : 5;
 
@@ -79,35 +93,52 @@ function CommandPreview({ section, text }: { section: "command" | "output"; text
     const pre = content.current;
     const viewport = pre?.parentElement;
     if (!pre || !viewport) return;
+    let nearViewport = false;
     const measure = () => {
       const lineHeight = Number.parseFloat(getComputedStyle(pre).lineHeight);
-      const rows = Math.round(pre.getBoundingClientRect().height / lineHeight);
+      const bounds = pre.getBoundingClientRect();
+      if (!Number.isFinite(lineHeight) || bounds.width <= 0 || bounds.height <= 0) return;
+      const rows = Math.round(bounds.height / lineHeight);
       const node = pre.firstChild;
       if (!(node instanceof Text) || rows <= limit) {
-        setPreview(null);
+        setPreview(previous => previous?.source === text && previous.omitted === 0
+          ? previous : { source: text, width: bounds.width, omitted: 0, text: null });
         return;
       }
-      const clip = viewport.getBoundingClientRect();
-      const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
-      const visible = output ? text.slice(boundary) : text.slice(0, boundary);
       const omitted = rows - limit;
-      setPreview(previous => previous?.omitted === omitted && previous.text === visible ? previous : { omitted, text: visible });
+      const measureText = nearViewport;
+      let visible: string | null = null;
+      if (measureText) {
+        const clip = viewport.getBoundingClientRect();
+        const boundary = previewBoundary(node, output ? clip.top : clip.bottom);
+        visible = output ? text.slice(boundary) : text.slice(0, boundary);
+      }
+      setPreview(previous => previous?.source === text && previous.width === bounds.width
+        && previous.omitted === omitted && (!measureText || previous.text === visible)
+        ? previous : { source: text, width: bounds.width, omitted, text: visible });
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(pre);
-    measure();
-    return () => observer.disconnect();
+    const resize = new ResizeObserver(measure);
+    const visibility = new IntersectionObserver(([entry]) => {
+      nearViewport = entry?.isIntersecting === true;
+      if (nearViewport) measure();
+    }, { rootMargin: "160px" });
+    resize.observe(pre);
+    visibility.observe(viewport);
+    return () => { resize.disconnect(); visibility.disconnect(); };
   }, [limit, output, text]);
 
-  const note = preview && <div className="command-preview-note">{output
-    ? `… 앞 ${preview.omitted}행 생략 · 뒤 ${limit}행 표시`
-    : `… 명령 ${preview.omitted}행 생략`}</div>;
+  const current = preview?.source === text ? preview : null;
+  const note = current && current.omitted > 0 && <div className="command-preview-note">{output
+    ? `… 앞 ${current.omitted}행 생략 · 뒤 ${limit}행 표시`
+    : `… 명령 ${current.omitted}행 생략`}</div>;
+  const accessibleText = current?.omitted === 0 ? null
+    : current?.text ?? (output ? "보관 출력을 읽으려면 카드를 펼치세요." : "보관 명령을 읽으려면 카드를 펼치세요.");
   return <div className={`command-preview-section command-preview-${section}`} data-testid={`command-${section}-sample`}>
     {output && <div className="command-preview-label">출력</div>}
     {output && note}
     <div className="command-preview-window">
-      <pre ref={content} aria-hidden={preview ? true : undefined}>{text}</pre>
-      {preview && <span className="sr-only">{preview.text}</span>}
+      <pre ref={content} aria-hidden={accessibleText !== null ? true : undefined}>{text}</pre>
+      {accessibleText !== null && <span className="sr-only">{accessibleText}</span>}
     </div>
     {!output && note}
   </div>;
@@ -118,8 +149,8 @@ function CommandDetails({ block }: { block: CommandBlock }) {
   const [copyStatus, setCopyStatus] = useState('');
   useEffect(() => { setCopyStatus(''); }, [block.output]);
   const display = useMemo(
-    () => commandOutput(block.output, block.running, block.outputTruncated),
-    [block.output, block.running, block.outputTruncated],
+    () => commandOutput(block.output, block.running, block.outputTruncated || block.earlierOutputOmitted === true),
+    [block.output, block.running, block.outputTruncated, block.earlierOutputOmitted],
   );
   const text = raw ? block.output : display.text;
 
@@ -189,6 +220,7 @@ export function CommandView({ block }: { block: CommandBlock }) {
       <span className="command-state">{state}</span>
       <span className="command-summary" aria-hidden="true">{command.trimStart().split(/[\r\n]/, 1)[0]}</span>
       <span className="command-duration">{detail}</span>
+      <kbd className="command-shortcut" aria-hidden="true">^T</kbd>
     </button>
     {open ? <CommandDetails block={block}/> : <>
       <CommandPreview section="command" text={command}/>

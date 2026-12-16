@@ -95,9 +95,9 @@ function addSession(workspace: string, projectId: string | null) {
     async ftaNodeMap() {
       const liveCheckedAt = await refreshFtaMap();
       const fta=(await projects.list()).find(project => project.projectId === "fta-origin");
-      const localPaths=fta ? await localMapPaths(fta.path) : {};
+      const localPaths=fta?.path ? await localMapPaths(fta.path) : {};
       const map=loadFtaNodeMap(mapDatabase);
-      if(!fta && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
+      if(!fta?.path && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
         const bundled=loadFtaNodeMap(join(DIST,"projects.sqlite3"));
         if(bundled.nodes.some(n=>n.detail?.contract)) return {...bundled,localPaths,error:map.error};
       }
@@ -429,19 +429,23 @@ function confirmActiveQuit(event: { preventDefault(): void }): boolean {
     noLink: true,
   };
   confirmingQuit = true;
-  const owner = window && !window.isDestroyed() ? window : null;
-  const choice = owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options);
-  void choice.then(({ response }) => {
-    confirmingQuit = false;
+  void showQuitConfirmation(options);
+  return true;
+}
+
+async function showQuitConfirmation(options: MessageBoxOptions): Promise<void> {
+  try {
+    const owner = window && !window.isDestroyed() ? window : null;
+    const { response } = await (owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options));
     if (response === 1) {
       quitConfirmed = true;
       app.quit();
     }
-  }).catch((error: unknown) => {
-    confirmingQuit = false;
+  } catch (error: unknown) {
     console.warn("앱 종료 확인을 표시할 수 없습니다.", error);
-  });
-  return true;
+  } finally {
+    confirmingQuit = false;
+  }
 }
 
 app.on("before-quit", event => {

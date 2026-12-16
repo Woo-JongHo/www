@@ -356,6 +356,7 @@
       "description": "작업 레코드의 버전·필드·수용 기준·요구 참조·증거 연결 형식을 검사한다.",
       "allowedDependencies": [
         "arch.development.artifacts",
+        "arch.development.evidence.verification",
         "arch.development.records.protocol",
         "arch.development.execution"
       ]
