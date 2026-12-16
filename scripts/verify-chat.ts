@@ -1143,32 +1143,56 @@ try {
     const sidebar = '[data-testid="resource-sidebar"]:not([hidden])';
     const panel = '[data-testid="monitoring-overview"]:not([hidden])';
     const caseRows = (scope: string) => `Array.from(document.querySelectorAll(${JSON.stringify(scope + ' [data-testid="observed-test-case"]')}))`;
-    const firstCase = (scope: string) => `${caseRows(scope)}.some(row=>row.dataset.testOutcome==='passed' && row.innerText.includes('원장 읽기 유지 사례'))`;
-    const bothCases = (scope: string) => `${firstCase(scope)} && ${caseRows(scope)}.length===2 && ${caseRows(scope)}.some(row=>row.dataset.testOutcome==='failed' && row.innerText.includes('의도적인 오류 표시 사례'))`;
+    const group = (scope: string, key: string) => scope + ` [data-test-group="${key}"]`;
+    const parsingKey = "file:test/test-observation.test.ts";
+    const windowsKey = "file:test/workflow-windows-command.test.ts";
+    const observedGroups = (scope: string) => `(() => {
+      const read = key => document.querySelector(${JSON.stringify(scope)} + ' [data-test-group="' + key + '"]');
+      const parsing = read(${JSON.stringify(parsingKey)});
+      const windows = read(${JSON.stringify(windowsKey)});
+      const unknown = read('unknown');
+      const summary = group => group?.querySelector('summary')?.innerText ?? '';
+      return ${caseRows(scope)}.length === 6
+        && parsing?.open === true && parsing.querySelector('li')?.dataset.testOutcome === 'failed'
+        && ['테스트 출력 해석', '출력 조각 복원 사례', '통과 1개', '실패 1개', '건너뜀 1개', 'TODO 1개'].every(text => summary(parsing).includes(text))
+        && ['Windows 실행 파일 선택', '실제 Windows 실행 파일 선택', '통과 1개'].every(text => summary(windows).includes(text))
+        && ['분류 미확인', '원장 읽기 유지 사례', '통과 1개'].every(text => summary(unknown).includes(text));
+    })()`;
     await session.click(historyA);
     await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "같은 대화의 기존 응답 로드");
     await session.input("테스트 사례 관측 확인");
     await session.click('[data-testid="send-button"]');
-    await session.wait(firstCase(sidebar) + " && " + caseRows(sidebar) + ".length===1", "출력 중 완료된 테스트 줄만 오른쪽에 표시");
+    await session.wait(`${caseRows(sidebar)}.length===1 && document.querySelector(${JSON.stringify(group(sidebar, parsingKey) + ' summary')})?.innerText.includes('출력 조각 복원 사례')`, "Bun 출력 중 완료된 테스트 줄과 파일 그룹만 오른쪽에 표시");
     await fs.writeFile(path.join(workspace, "fixture-test-cases-release"), "release");
-    await session.wait(bothCases(sidebar), "합쳐진 명령 출력의 두 사례명과 통과·실패, 중복 없음");
+    await session.wait(observedGroups(sidebar), "한 명령의 두 대상과 분류 미확인 그룹에 Bun·TAP 사례 및 네 가지 판정 표시");
     await session.wait(`(() => {
       const summaries = [...document.querySelectorAll('[data-testid="result-summary"]')];
-      const result = '테스트 결과 통과 1개 · 실패 1개';
+      const result = '테스트 결과 통과 3개 · 실패 1개 · 건너뜀 1개 · TODO 1개';
       return summaries.some(summary => summary.hasAttribute('data-current-turn') && summary.innerText.includes(result)) &&
         summaries.some(summary => !summary.hasAttribute('data-current-turn') && !summary.innerText.includes(result));
-    })()`, "현재 턴만 실제 명령 출력의 통과와 실패를 집계");
+    })()`, "현재 턴의 전체 통과와 실패가 그룹 수치의 합과 일치");
+    const windows = group(sidebar, windowsKey);
+    const windowsGroup = `document.querySelector(${JSON.stringify(windows)})`;
+    await session.wait(`${windowsGroup}?.open === false`, "통과한 그룹은 접힌 상태에서 요약을 표시");
+    await session.command("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await session.evaluate(`${windowsGroup}.querySelector('summary').focus()`);
+    const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+    await session.command("Input.dispatchKeyEvent", { type: "keyDown", ...enter, text: "\r", unmodifiedText: "\r" });
+    await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+    await session.wait(`${windowsGroup}.open && ${caseRows(windows)}.some(row => row.dataset.testOutcome === 'passed' && row.innerText.includes('실제 Windows 실행 파일 선택'))`, "Enter로 그룹을 펼쳐 사례명과 판정을 읽음");
     await session.screenshot("named-tests");
     await session.toggleMonitor();
-    await session.wait(bothCases(panel), "상세 모니터에도 같은 사례명과 상태 표시");
+    await session.wait(observedGroups(panel), "상세 모니터에도 같은 그룹과 상태 표시");
     await session.click(panel + " .na-test-output");
     await session.wait("document.activeElement?.getAttribute('data-testid')==='command-preview' && document.activeElement.innerText.includes('의도적인 오류 표시 사례')", "상세 모니터에서 같은 명령의 출력으로 이동");
     await session.click(historyB);
     await session.wait("document.querySelector('.transcript').innerText.includes('두 번째 저장 대화') && " + caseRows(sidebar) + ".length===0", "다른 대화는 앞 턴의 테스트 목록을 표시하지 않음");
+    await session.click(historyA);
+    await session.wait(observedGroups(sidebar), "원래 대화로 돌아오면 같은 그룹과 판정을 표시");
     await session.terminate();
     session = await start(2);
     await session.click(historyA);
-    await session.wait(bothCases(sidebar), "재실행 후 명령 원장에서 사례명과 상태 복원");
+    await session.wait(observedGroups(sidebar), "재실행 후 명령 원장에서 그룹과 상태 복원");
     await session.screenshot("named-tests-restored");
     await session.terminate();
     session = null;

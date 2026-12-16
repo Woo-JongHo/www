@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { projectAgentOverview } from "../src/agent-overview";
 import { NativeActivityView, ResourceActivitySidebar } from "../src/native-activity-view";
 import { ObservedTests } from "../src/command-card";
+import { restoreConversationEvents } from "../src/conversations";
 import { projectNativeActivity } from "../src/native-activity";
 import { project } from "../src/projection";
 import type { AppEvent } from "../src/shared";
@@ -229,23 +230,44 @@ test("대화 경계가 있거나 없는 Hook 모두 기본 Agent 개요에 표�
   }
 });
 
-test("긴 테스트 목록의 접힌 상태에서 뒤쪽 실패를 찾을 수 있다", () => {
-  const renderCases = (lines: string[]) => {
-    const item    = { id: "test-run", type: "commandExecution", status: "failed", exitCode: 1, aggregatedOutput: ["TAP version 13", ...lines].join("\n") } ;
-    const command = project([begin, event(2, "item/completed", { threadId: "t", turnId: "a", item })]).blocks[0]                                           ;
-    if (command?.kind !== "command") throw new Error("테스트 명령을 투영하지 못했습니다.");
-    return renderToStaticMarkup(createElement(ObservedTests, { commands: [command], onOpenOutput: () => {} }));
+test("같은 명령의 그룹 요약은 상태와 조건을 보여주고 실패 그룹부터 펼친다", () => {
+  const lines = [
+    "bun test v1.4.0", "test/workflow-windows-command.test.ts:",
+    "(pass) npm shim 대신 실제 exe를 선택한다", "test/test-observation.test.ts:",
+    "(pass) 출력 조각을 이어 읽는다", "(fail) Bun 종료 요약 중복",
+    "(skip) 환경 제약", "(todo) 보류한 조건",
+  ];
+  const output = lines.join("\n");
+  const item = { id: "test-run", type: "commandExecution", status: "failed", exitCode: 1, aggregatedOutput: output };
+  const scope = { threadId: "t", turnId: "a", itemId: item.id };
+  const splitAt = output.indexOf("Bun 종료");
+  const streamed = [
+    begin,
+    event(2, "item/commandExecution/outputDelta", { ...scope, delta: output.slice(0, splitAt) }),
+    event(3, "item/commandExecution/outputDelta", { ...scope, delta: output.slice(splitAt) + "\n" }),
+  ];
+  const restored = restoreConversationEvents("t", [{ id: "a", status: "completed", items: [item] }], true)
+    .map((row, index) => ({ ...event(index + 1, row.method, row.params), ...row }));
+  const render = (events: readonly AppEvent[]) => {
+    const commands = project(events).blocks.filter(block => block.kind === "command").filter(block => block.testObservation);
+    return renderToStaticMarkup(createElement(ObservedTests, { commands, onOpenOutput: () => {} }));
   };
-  const earlier     = Array.from({ length: 10 }, (_, index) => `ok ${index + 1} - 먼저 확인한 사례 ${index + 1}`) ;
-  const lateFailure = "not ok 11 - 열한 번째에서 발견한 실패"                                                     ;
-  const [preview, remainder] = renderCases([...earlier, lateFailure]).split("<details>");
-  expect(preview                                                   )    .toContain("열한 번째에서 발견한 실패") ;
-  expect(preview.match(/data-testid="observed-test-case"/g)?.length)    .toBe     (8                          ) ;
-  expect(remainder                                                 )    .toContain("나머지 3개 보기"          ) ;
-  expect(remainder                                                 )    .toContain("먼저 확인한 사례 10"      ) ;
-  expect(remainder                                                 ).not.toContain("열한 번째에서 발견한 실패") ;
-
-  const short = renderCases([earlier[0], lateFailure]);
-  expect(short).not.toContain("<details>");
-  expect(short.indexOf("먼저 확인한 사례 1")).toBeLessThan(short.indexOf("열한 번째에서 발견한 실패"));
+  const markup = render([...streamed, event(4, "item/completed", { ...scope, item })]);
+  expect(render(streamed)).toBe(markup);
+  expect(render(restored)).toBe(markup);
+  expect(render([event(1, "turn/started", { threadId: "other", turn: { id: "a" } })])).toBe("");
+  const [, failed, passed] = markup.split("<details ");
+  expect(failed).toContain('open=""');
+  expect(failed).toContain("테스트 출력 해석");
+  expect(failed).toContain("확인한 조건 · Bun 종료 요약 중복 · 출력 조각을 이어 읽는다");
+  expect(failed).toContain("건너뜀 1개");
+  expect(failed).toContain("TODO 1개");
+  expect(failed.indexOf('data-test-outcome="failed"', failed.indexOf("</summary>"))).toBeLessThan(
+    failed.indexOf('data-test-outcome="passed"', failed.indexOf("</summary>")),
+  );
+  expect(passed).not.toContain('open=""');
+  expect(passed).toContain("Windows 실행 파일 선택");
+  expect(passed).toContain("npm shim 대신 실제 exe를 선택한다");
+  expect(passed).toContain("통과 1개");
+  expect(markup.match(/명령 출력 보기/g)).toHaveLength(1);
 });

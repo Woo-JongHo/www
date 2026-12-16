@@ -246,9 +246,14 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     if (prompt === "테스트 사례 관측 확인") {
       const id = turnId + "-tests";
-      const item = { id, type: "commandExecution", command: "/bin/zsh -lc 'node --test cases.test.mjs'", cwd };
-      const first = "TAP version 13\nok 1 - 원장 읽기 유지 사례\nnot ok 2 - ";
-      const rest = "의도적인 오류 표시 사례\n1..2\n";
+      const item = { id, type: "commandExecution", command: "bun test test/test-observation.test.ts test/workflow-windows-command.test.ts; node --test cases.test.mjs", cwd };
+      const first = "bun test v1.4.0\ntest/test-observation.test.ts:\n(pass) 출력 조각 복원 사례\n(fail) 의도적인 ";
+      const rest = [
+        "오류 표시 사례", "(skip) 실행 환경 제약", "(todo) 보류한 조건",
+        "test/workflow-windows-command.test.ts:", "(pass) 실제 Windows 실행 파일 선택",
+        "1 tests failed:", "(fail) 의도적인 오류 표시 사례", "Ran 5 tests across 2 files.",
+        "TAP version 13", "ok 1 - 원장 읽기 유지 사례", "1..1", "",
+      ].join("\n");
       notify("item/started", { threadId, turnId, item: { ...item, status: "inProgress" } });
       notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: id, delta: first });
       releaseAfter("fixture-test-cases-release", () => {
