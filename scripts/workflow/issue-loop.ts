@@ -159,6 +159,9 @@ async function authorWithCodex(input: AuthorInput): Promise<unknown> {
 
 export async function runIssueLoop(options: JsonObject, runStage: StageRunner, author: Author = authorWithCodex) {
   if (options.direct !== true || options.execute !== true) throw new Error("이슈 실행에는 직접 요청과 실행 지정이 필요합니다.");
+  if (options.githubCompletion !== undefined || object(options.decision) && options.decision.githubCompletion !== undefined) {
+    throw new Error("GitHub 상위 목표는 필수 기준별로 공식 작업에 접수해야 합니다.");
+  }
   const request = text(options.request, "이슈");
   if (Buffer.byteLength(request) > 12_000) throw new Error("이슈 입력은 12 KiB 이하여야 합니다.");
   if (options.isolated !== undefined && typeof options.isolated !== "boolean") throw new Error("isolated는 boolean이어야 합니다.");

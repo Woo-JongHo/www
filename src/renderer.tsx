@@ -5,11 +5,11 @@
 import { appBuildInfo } from "./build-info";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, DEFAULT_CHAT_THEME } from "./shared";
 import { projectAgentOverview } from "./agent-overview";
-import { countFailedMcpCalls, projectNativeActivity } from "./native-activity";
+import { projectNativeActivity } from "./native-activity";
 import { CommandView, ObservedTests } from "./command-card";
 import { NativeActivityView, ResourceActivitySidebar } from "./native-activity-view";
 import { ChatMessage } from "./chat-message";
-import { ChatDetails, ChatRowMemoryContext, CommandExpansion, type ChatRowMemory } from "./chat-row-state";
+import { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle, type ChatRowMemory } from "./chat-row-state";
 import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
 import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from "./activity-sidebar";
 import { ReportsView } from "./reports-view";
@@ -25,7 +25,7 @@ import type { ChatAttachment } from "./chat-state";
 import { chatStatus, isVerificationCommand } from "./chat-status";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, type Block, type Projection } from "./projection";
+import { executionResultCounts, hasUnresolvedApproval, isProcessBlock, isTranscriptUpdate, MAX_OUTPUT_CODE_UNITS, project, sameProcessTurn, type Block, type ProcessBlock, type Projection } from "./projection";
 import type { AppEvent, ConversationSummary, TurnState, WorkspaceSelection, SelectionRef, ScopedAppEvent, ResourceSnapshot, ResourceScope, ProjectInfo, ConversationSelection, WwwApi } from "./shared";
 import type { NativeTimingEvent, ChatTheme, DashboardSnapshot, DashboardWork, NativeGoalStatus, NativeModelOption, NativeSessionSummary, SideQuestionContext } from "./shared";
 
@@ -79,9 +79,10 @@ function BlockView({ block, decide, quote }: { block: Exclude<Block, { kind: "co
   }
   if (block.kind === "explanation") {
     if (!block.text) return null;
-    return <div aria-label={block.source === "reasoningSummary" ? "Native 공개 추론 요약" : block.source === "commentary" ? "Native 공개 설명" : "Native 공개 계획"} className={`explanation ${block.streaming ? "streaming" : ""}`} data-testid="public-explanation"><ChatMessage text={block.text} streaming={block.streaming} label="Native 공개 설명"/>{block.summaryTruncated && <div className="muted">공개 요약은 앞 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위까지만 표시합니다. 나머지는 생략됐습니다.</div>}</div>;
+    const label = block.source === "reasoningSummary" ? "Thinking" : block.source === "commentary" ? "진행 설명" : "공개 계획";
+    return <section aria-label={block.source === "reasoningSummary" ? "Native 공개 추론 요약" : block.source === "commentary" ? "Native 공개 설명" : "Native 공개 계획"} className={`explanation explanation-${block.source} ${block.streaming ? "streaming" : ""}`} data-testid="public-explanation"><div className="explanation-heading"><span>{label}</span><span>{block.streaming ? "작성 중" : "공개됨"}</span></div><ChatMessage text={block.text} streaming={block.streaming} label={label}/>{block.summaryTruncated && <div className="muted">공개 요약은 앞 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위까지만 표시합니다. 나머지는 생략됐습니다.</div>}</section>;
   }
-  if (block.kind === "answer" ) return <div className={`agent ${block.streaming ? "streaming" : ""}`}><span className="chat-role chat-role-answer">Codex 답변</span><ChatMessage text={block.text} streaming={block.streaming} onQuote={quote}/></div>;
+  if (block.kind === "answer" ) return <section className={`agent final-answer ${block.streaming ? "streaming" : ""}`} aria-label="Codex 답변"><div className="final-answer-heading"><span className="chat-role chat-role-answer">Codex 답변</span><span>{block.streaming ? "응답 작성 중" : "최종 답변"}</span></div><ChatMessage text={block.text} streaming={block.streaming} onQuote={quote}/></section>;
   if (block.kind === "files"  ) return <div className={`files item-${block.status}`} data-testid="file-change"><div>파일 변경 · {fileStatus(block)}</div>{block.changes.length ? block.changes.map((change) => <ChatDetails key={change.path} memoryKey={`${block.id}:${change.path}`}><summary>{change.path}</summary>{change.diff === null ? <div className="muted">변경 내용 미제공</div> : <pre data-testid="file-diff">{change.diff || "제공된 변경 내용이 비어 있습니다."}</pre>}{change.truncated && <div className="muted">변경 내용의 최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 앞부분은 복원할 수 없습니다.</div>}</ChatDetails>) : "파일 정보 미제공"}</div>;
   const approvalToken = "approvalToken" in block && typeof block.approvalToken === "string" ? block.approvalToken : null;
   return <div className={`approval ${block.open ? "open" : ""}`} data-testid="approval-card"><div className="ahead">{!block.supported ? "지원하지 않는 요청" : block.state === "open" && block.open && approvalToken !== null ? "승인 필요" : block.state === "responding" ? "응답 전송 중" : block.resolvedByServer ? "승인 요청 종료" : block.state === "responded" ? "응답 전송됨" : "응답 결과 미확인"}</div><div className="abody">{block.summary}{block.resolvedByServer && <p>승인 요청이 더 이상 활성 상태가 아닙니다. 작업 상태를 확인하고 필요하면 다시 요청해 주세요.</p>}</div>{block.supported && block.open && approvalToken !== null && <div className="aact"><button data-decision="accept" onClick={() => decide(block.requestId, "accept", approvalToken)}>허용</button><button data-decision="acceptForSession" onClick={() => decide(block.requestId, "acceptForSession", approvalToken)}>세션 허용</button><button data-decision="decline" onClick={() => decide(block.requestId, "decline", approvalToken)}>거절</button><button data-decision="cancel" onClick={() => decide(block.requestId, "cancel", approvalToken)}>중단</button></div>}</div>;
@@ -124,7 +125,7 @@ function NativePreparation({ events, sinceSeq }: { events: readonly AppEvent[]; 
   };
   const stage = labels[latest.phase] ?? "요청 준비";
   const state = latest.status === "started" ? "진행 중" : latest.status === "failed" ? "실패" : latest.status === "cancelled" ? "취소" : "확인됨";
-  return <section className="work-flow" data-testid="native-preparation" aria-label="Native 요청 준비">
+  return <section className="native-preparation" data-testid="native-preparation" aria-label="Native 요청 준비">
     <p role="status">앱 관측 · {stage} {state}</p>
     <details><summary>준비 시간 확인</summary><p className="muted">main 프로세스의 요청 시작부터 경과한 시간입니다. 첫 작업 소식 수신과 업무 완료는 다릅니다.</p>
       <ol>{trace.map((item, index) => <li key={index}>{labels[item.phase] ?? item.phase} · {item.status === "started" ? "시작" : item.status === "completed" ? "확인" : item.status === "failed" ? "실패" : "취소"} · {(item.elapsedMs / 1000).toFixed(2)}초</li>)}</ol>
@@ -132,17 +133,14 @@ function NativePreparation({ events, sinceSeq }: { events: readonly AppEvent[]; 
   </section>;
 }
 
-type ProcessBlock = Extract<Block, { kind: "explanation" | "command" | "files" }>;
-
 type TranscriptRow = { block: Block; process?: ProcessBlock[] };
 
 function transcriptProcessRows(blocks: readonly Block[]): TranscriptRow[] {
   const rows: TranscriptRow[] = [];
   for (const block of blocks) {
-    const process = block.kind === "explanation" || block.kind === "command" || block.kind === "files";
     const previous = rows.at(-1);
-    if (process && block.threadId && block.turnId) {
-      if (previous?.process && previous.block.threadId === block.threadId && previous.block.turnId === block.turnId) {
+    if (isProcessBlock(block) && block.threadId && block.turnId) {
+      if (previous?.process && sameProcessTurn(previous.block, block)) {
         previous.process.push(block);
       } else {
         rows.push({ block, process: [block] });
@@ -154,103 +152,44 @@ function transcriptProcessRows(blocks: readonly Block[]): TranscriptRow[] {
   return rows;
 }
 
-function TurnProcess({ blocks, elapsed, children }: {
+function TurnProcess({ blocks, memoryKey, live, elapsed, children }: {
   blocks: readonly ProcessBlock[];
+  memoryKey: string;
+  live: boolean;
   elapsed?: string;
   children: ReactNode;
 }) {
+  const [open, setOpen, hasPreference] = useChatRowToggle(memoryKey, false);
+  const expanded = hasPreference ? open : live;
   const progress = blocks.filter(block => block.kind === "explanation" && block.source === "commentary" && block.text.trim()).at(-1);
-  return <div className="turn-process" data-testid="turn-process">
-    <details>
+
+  const reasoningBlocks = blocks.filter((block): block is Extract<ProcessBlock, { kind: "explanation" }> =>
+    block.kind === "explanation" && block.source === "reasoningSummary");
+  const latestReasoning = reasoningBlocks.at(-1);
+
+  const fragments = reasoningBlocks.filter(block => block.summaryItemId === latestReasoning?.summaryItemId);
+  // 승인 등으로 작업 과정이 나뉘면 각 구간에서 도착한 조각만 미리 본다.
+  const completeSummary = latestReasoning?.summarySpanCount === fragments.length ? latestReasoning.summaryText : undefined;
+  const hasReceivedFragments = completeSummary === undefined && fragments.some(block => block.summaryReceived !== undefined);
+  const reasoningText = completeSummary ?? fragments.map((block, index) => {
+    const text = block.summaryReceived ?? block.text;
+    return index && block.summaryPartStart ? "\n\n" + text : text;
+  }).join("");
+  return <div className="turn-process" data-testid="turn-process" data-live={live || undefined}>
+    <details open={expanded} onToggle={(event) => {
+      if (event.currentTarget.open !== expanded) setOpen(event.currentTarget.open);
+    }}>
       <summary>{elapsed ? `${elapsed} 작업함` : "작업 과정"}</summary>
       <div className="turn-process-items">{children}</div>
     </details>
-    {progress?.kind === "explanation" && <p className="turn-process-preview">{progress.text}</p>}
+    {progress?.kind === "explanation" && <p className="turn-process-preview turn-process-preview-commentary">{progress.text}</p>}
+    {reasoningText && <p className="turn-process-preview" data-testid="public-summary-preview">
+      <span className="muted">{hasReceivedFragments ? "Native 공개 추론 요약 수신 조각" : "Native 공개 추론 요약"} · </span>{reasoningText}
+    </p>}
+    {reasoningText && latestReasoning?.summaryTruncated && <p className="turn-process-preview muted" data-testid="public-summary-preview-truncated">
+      공개 요약의 보관 한도를 넘어 일부 내용을 생략했습니다.
+    </p>}
   </div>;
-}
-
-function WorkFlow({ turn, blocks, events, transport, interrupt, compact = false, answerTarget = null }: {
-  turn      : TurnState               ;
-  blocks    : readonly Block[]         ;
-  events    : readonly AppEvent[]      ;
-  transport : Projection["transport"] ;
-  interrupt : Projection["interrupt"] ;
-  compact?  : boolean                  ;
-  answerTarget?: string | null;
-}) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (turn !== 'running' && turn !== 'starting') return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [turn]);
-  const explanations = blocks.filter((block): block is Extract<Block, { kind: "explanation" }> => block.kind === "explanation");
-
-  const commands = blocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command");
-
-  const files = blocks.filter((block): block is Extract<Block, { kind: "files" }> => block.kind === "files");
-
-  const answers = blocks.filter((block): block is Extract<Block, { kind: "answer" }> => block.kind === "answer");
-
-  const active = turn === "starting" || turn === "running";
-  const finished = turn === "completed" || turn === "interrupted" || turn === "failed";
-  const approvals = blocks.filter((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open);
-  const answerAction = (finished || turn === "unknown") && answerTarget && <button type="button" className="work-flow-answer" aria-controls={answerTarget} onClick={() => {
-    const answer = document.getElementById(answerTarget);
-    answer?.scrollIntoView({ block: "start", inline: "nearest" });
-    answer?.focus({ preventScroll: true });
-  }}>최종 답변으로 이동</button>;
-  if (compact) return <section className="work-flow is-compact" aria-label="작업 흐름" data-testid="work-flow">
-    <p role="status"><strong>응답 종료</strong></p>
-    <p className="work-flow-counts">공개 설명 {explanations.length}개 · 명령 {commands.length}개 · 파일 변경 {files.length}개</p>
-    {answerAction}
-  </section>;
-  const currentTurnId = blocks.find((block) => block.turnId !== null)?.turnId ?? null;
-  const observed = currentTurnEvents(events, currentTurnId).filter((event) =>
-    !event.historical
-    && Number.isFinite(Date.parse(event.at))
-  );
-  const startedAt = observed.find((event) => event.method === "turn/userPrompt" || event.method === "turn/startAccepted" || event.method === "turn/started");
-  const lastActivity = observed.at(-1);
-  const elapsed = startedAt ? elapsedLabel(now - Date.parse(startedAt.at)) : null;
-  const quiet = active && lastActivity ? Math.max(0, now - Date.parse(lastActivity.at)) : null;
-  const latestCommand = commands.at(-1);
-  const observedProgress = latestCommand
-    ? latestCommand.running ? "명령을 실행하고 출력을 받고 있습니다."
-      : latestCommand.status === "failed" ? "명령 실패를 관측했습니다. 후속 설명과 실행 결과를 확인할 수 있습니다."
-        : latestCommand.status === "completed" ? "명령 실행이 종료됐습니다. 제공된 결과를 아래에서 확인할 수 있습니다."
-          : "명령은 관측됐지만 최종 결과는 아직 확인되지 않았습니다."
-    : files.length ? "파일 변경 사건을 받았습니다. 제공된 변경 내역을 아래에서 확인할 수 있습니다."
-      : null;
-  if (turn === "idle" && blocks.length === 0) return null;
-  let label = "작업 상태를 확인하는 중";
-  if (turn === "starting"   ) label = "작업 시작을 기다리는 중";
-  if (turn === "running") {
-    if (explanations.length > 0) label = "설명과 실행이 이어지고 있습니다";
-    else if (observed.some(isSubagentStateEvent)) label = "하위 작업 상태를 받았습니다";
-    else label = "첫 작업 소식을 기다리는 중";
-  }
-  if (turn === "completed"  ) label = "응답이 끝났습니다";
-  if (turn === "interrupted") label = "중단 결과를 확인했습니다";
-  if (turn === "failed"     ) label = "작업이 실패했습니다";
-  if (active && quiet !== null && quiet >= 15_000) label = "새 활동을 기다리는 중";
-  if (approvals.length > 0) label = "사용자 결정을 기다리는 중";
-  if (interrupt === "requested" || interrupt === "accepted") label = "중단 결과를 기다리는 중";
-  if (transport === "disconnected" || transport === "error") label = "Native 연결을 확인할 수 없습니다";
-  return <section className={`work-flow ${active ? "is-active" : ""}`} aria-label="작업 흐름" data-testid="work-flow">
-    <div className="work-flow-heading"><strong>작업 흐름</strong><span>{active ? `진행 중${elapsed ? ` · ${elapsed}` : ""}` : finished ? "종료" : "결과 확인 필요"}</span></div>
-    <p role="status" aria-live="polite">{label}</p>
-    {observedProgress && <p data-testid="observed-progress">앱 관측 · {observedProgress}</p>}
-    {active && lastActivity && <p className="work-flow-time">마지막 활동 {elapsedLabel(now - Date.parse(lastActivity.at))} 전</p>}
-    <div className="work-flow-facts">
-      <span>공개 설명 {explanations.length}개</span>
-      <span>명령 {commands.length}개</span>
-      <span>파일 변경 {files.length}개</span>
-      <span>답변 {answers.some((answer) => answer.text.trim()) ? "수신" : finished || turn === "unknown" ? "미제공" : "대기"}</span>
-    </div>
-    {answerAction}
-    {active && explanations.length === 0 && <p className="work-flow-note">Native의 공개 설명을 기다리고 있습니다. 관측되는 실행은 아래에 즉시 표시합니다.</p>}
-  </section>;
 }
 
 function ResultSummary({ blocks, turn, compact, current, authenticationFailed = false, testSummary, subagentIssue, mcpToolFailures = 0 }: { blocks: readonly Block[]; turn: TurnState; compact: boolean; current: boolean; authenticationFailed?: boolean; testSummary?: string; subagentIssue?: string | null; mcpToolFailures?: number }) {
@@ -306,7 +245,7 @@ function setTextareaValue(textarea: HTMLTextAreaElement, value: string): void {
 }
 
 async function verifyNativeActivity(textarea: HTMLTextAreaElement, send: HTMLButtonElement) {
-  const openMonitor = document.querySelector('[aria-label="상세 실행 모니터 열기"]');
+  const openMonitor = document.querySelector('[data-testid="monitoring-nav"]');
   if (openMonitor instanceof HTMLButtonElement) { openMonitor.click(); await afterTwoFrames(); }
   await waitForEvent("fixture/inventoryRaceComplete");
   const inventoryDeadline = performance.now() + 5_000;
@@ -404,7 +343,9 @@ async function verifyNativeActivity(textarea: HTMLTextAreaElement, send: HTMLBut
   const wwwSkillsObserved = wwwFlow?.querySelector('[data-artifact-id="www-design"]')?.textContent?.includes("읽기 완료") === true;
   const generic = panel.querySelector('[data-testid="native-activity-details"]');
   const generalHooksSecondary = generic instanceof HTMLDetailsElement && !generic.open;
-  const hookFailureExplained = generic?.textContent?.includes("신뢰 검토 필요") === true;
+  const hookFailureExplained = generic?.querySelector("summary")?.textContent?.includes("신뢰 검토 필요") === true
+    && generic.querySelector('[data-testid="native-hook-failure-records"]')?.textContent === "보존한 Hook 실패 기록 2개"
+    && !wwwFlow?.querySelector('[data-testid="native-hook-failure-records"]');
   const historyNotReplayed = panel.querySelector(".is-reacting") === null;
   const completionBaseline = Math.max(0, ...(await window.www.workspace().then((selected) => window.www.events(selected))).filter((event) => event.method === "turn/completed").map((event) => event.seq));
   const finishButton = document.querySelector<HTMLElement>("[data-testid=interrupt-button]");
@@ -488,6 +429,7 @@ function ChatOptionPicker<Value extends string>({ heading, theme, options, curre
   useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
+    node?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
     return () => { node?.close(); };
   }, []);
   return <dialog className="chat-model-picker" data-chat-theme={theme} ref={dialog} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); if (!saving) onCancel(); }}>
@@ -495,7 +437,7 @@ function ChatOptionPicker<Value extends string>({ heading, theme, options, curre
     {current !== null && !options.some(({ value }) => value === current) && <p className="muted" data-testid="unavailable-current-option">현재 선택 · {current} (선택 목록에 없음)</p>}
     <div className="chat-model-options">
       {options.map(({ value, label }) => <button type="button" className="secondary" key={value}
-        disabled={saving} autoFocus={value === current} aria-pressed={value === current} onClick={() => onChoose(value)}>{label}</button>)}
+        disabled={saving} aria-pressed={value === current} onClick={() => onChoose(value)}>{label}</button>)}
     </div>
     {children}
     <button type="button" className="secondary" disabled={saving} onClick={onCancel}>취소</button>
@@ -714,6 +656,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const transcriptScrollTop = useRef(0)                                ;
   const followTail          = useRef(true)                             ;
   const automaticScrollTop = useRef<number | null>(null);
+  const [readingEarlier, setReadingEarlier] = useState(false);
 
   const sendGeneration = useRef(0);
   const sendingRef          = useRef(false)                            ;
@@ -825,6 +768,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     automaticScrollTop.current = null;
     transcriptScrollTop.current = remembered.scrollTop;
     followTail.current = remembered.followTail;
+    setReadingEarlier(!remembered.followTail);
     promptRef.current = remembered.draft;
     setImage(remembered.image);
     setPrompt(remembered.draft);
@@ -1104,30 +1048,39 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   };
 
   const handleTranscriptScroll = (element: HTMLDivElement) => {
-    if (switchingRef.current) return;
+    if (!active || view !== "chat" || switchingRef.current) return;
     transcriptScrollTop.current = element.scrollTop;
     // 요청 카드가 교체될 때 브라우저가 앞서 지정한 위치를 뒤늦게 알릴 수 있다.
     if (followTail.current && automaticScrollTop.current === element.scrollTop) return;
     automaticScrollTop.current = null;
     followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+    setReadingEarlier(!followTail.current);
     if (followTail.current) setNewContent(false);
-    readingStates.current.set(currentKey, {
-      draft: promptRef.current,
-      scrollTop: element.scrollTop,
-      followTail: followTail.current,
-      newContent: newContentRef.current
-    });
+    rememberReading();
   };
+
+  const resumeTranscriptTail = () => {
+    followTail.current = true;
+    setReadingEarlier(false);
+    const element = transcriptRef.current;
+    if (element) {
+      scrollToTranscriptTail(element);
+      transcriptScrollTop.current = element.scrollTop;
+    }
+    setNewContent(false);
+    rememberReading();
+  };
+
+  useLayoutEffect(() => {
+    const element = transcriptRef.current;
+    if (element && active && view === "chat" && !followTail.current) element.scrollTop = transcriptScrollTop.current;
+  }, [currentKey, view, active]);
 
   useEffect(() => {
     const element = transcriptRef.current;
-    if (!element || !active || view !== "chat") return;
-    if (followTail.current) {
-      scrollToTranscriptTail(element);
-      setNewContent(false);
-    } else {
-      element.scrollTop = transcriptScrollTop.current;
-    }
+    if (!element || !active || view !== "chat" || !followTail.current) return;
+    scrollToTranscriptTail(element);
+    setNewContent(false);
   }, [events, view, active]);
 
   useEffect(() => {
@@ -1522,8 +1475,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       const command     = document.querySelector('[data-testid="command-card"] button[aria-expanded]') ;
       const userRequest = document.querySelector('[data-testid="user-request"]') ;
       if (!(command instanceof HTMLButtonElement) || !userRequest) throw new Error("Probe did not render request and command");
-      const workFlow = document.querySelector('[data-testid="work-flow"]');
-      if (!(workFlow instanceof HTMLElement) || !workFlow.textContent?.includes("작업 흐름") || !userRequest.textContent?.includes("요청을 받았습니다")) throw new Error("Probe did not connect request acceptance to the work flow");
+      if (!userRequest.textContent?.includes("요청을 받았습니다") || !command.closest(".transcript")) throw new Error("Probe did not render the accepted request and command in the transcript");
       const resultSummary = document.querySelector('[data-testid="result-summary"][data-current-turn]');
       if (!(resultSummary instanceof HTMLElement) || !resultSummary.textContent?.includes("결과 요약") || !resultSummary.textContent?.includes("실패 1개")) throw new Error("Probe did not render the observed result summary");
       if (textarea.value !== "보존할 입력 초안" || textarea.selectionStart !== 3 || textarea.selectionEnd !== 7) throw new Error("Probe lost draft or selection");
@@ -1699,11 +1651,10 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   ].filter(Boolean).join(" · ") : undefined;
   const answerId = useId();
   const finalAnswer = visibleTurnId === null ? undefined : activeBlocks.filter((block) => block.kind === "answer" && !block.streaming && block.text.trim()).at(-1);
-  const answerTarget = finalAnswer ? answerId : null;
   const visibleTurnEvents = currentTurnEvents(events, visibleTurnId);
-  const mcpToolFailures = visibleTurnId === null ? 0 : countFailedMcpCalls(visibleTurnEvents);
+  const mcpToolFailures = visibleTurnId === null ? 0 : agentOverview.turnResultIssues.get(visibleTurnId)?.mcpToolFailures ?? 0;
   const observedResults = executionResultCounts(activeBlocks);
-  const compactFlow = chatInput.turn === "completed" && answerTarget !== null
+  const compactFlow = chatInput.turn === "completed" && finalAnswer !== undefined
     && chatInput.transport !== "disconnected" && chatInput.transport !== "closed" && chatInput.transport !== "error"
     && chatInput.interrupt === "idle" && chatInput.approvals === 0
     && !hasUnresolvedApproval(activeBlocks) && !subagentIssue && mcpToolFailures === 0
@@ -1749,31 +1700,32 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       ? <MemoCommandView {...block}/> : <MemoBlockView block={block} decide={decide} quote={quote}/>;
     return processRows.map(({ block, process }) => {
       const turn = process && block.threadId && block.turnId ? conversationKey(block.threadId, block.turnId) : null;
+      const liveProcess = chatInput.working && block.turnId === visibleTurnId && block.threadId === projection.threadId;
       const workTime = turn && !shownTimes.has(turn) ? workTimes.get(turn) : undefined;
       if (workTime && turn) shownTimes.add(turn);
       return <div className="chat-flow-item" key={`${currentKey}:${blockKey(block)}`} {...(block === finalAnswer ? {
       id: answerId, tabIndex: -1, role: "group", "aria-label": "Codex 최종 답변"
     } : {})}>
-      {process ? <TurnProcess blocks={process} elapsed={workTime}>
+      {process ? <TurnProcess blocks={process} memoryKey={`process:${blockKey(block)}`} live={liveProcess} elapsed={workTime}>
         {process.map(item => <div className="chat-flow-item" key={blockKey(item)}>{renderBlock(item)}</div>)}
       </TurnProcess> : renderBlock(block)}
-      {block.kind === "user" && !block.steerStatus && (block.turnId === visibleTurnId || block.state !== "accepted")
-        && <WorkFlow turn={chatInput.turn} blocks={activeBlocks} events={events} transport={chatInput.transport} interrupt={chatInput.interrupt} compact={compactFlow && block.state === "accepted"} answerTarget={block.state === "accepted" ? answerTarget : null}/>}
       {(() => {
         const resultBlock = process?.find(item => resultAnchors.has(item)) ?? block;
         const result = resultAnchors.get(resultBlock);
         if (!result) return null;
-        const current = block.turnId === visibleTurnId && block.threadId === projection.threadId;
+        const current = resultBlock.turnId === visibleTurnId && resultBlock.threadId === projection.threadId;
         const counts = executionResultCounts(result.blocks);
+        const issues = resultBlock.threadId === agentOverview.threadId && resultBlock.turnId
+          ? agentOverview.turnResultIssues.get(resultBlock.turnId) : undefined;
         const compact = current ? compactFlow : result.turn === "completed" && Boolean(result.answer) && !hasUnresolvedApproval(result.blocks)
-          && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0;
+          && counts.failed === 0 && counts.declined === 0 && counts.unresolved === 0 && !issues?.subagentIssue && !issues?.mcpToolFailures;
         return <ResultSummary blocks={result.blocks} turn={result.turn} compact={compact} current={current}
           authenticationFailed={current && projection.authenticationFailed} testSummary={current ? testSummary : undefined}
-          subagentIssue={current ? subagentIssue : undefined} mcpToolFailures={current ? mcpToolFailures : undefined}/>;
+          subagentIssue={issues?.subagentIssue} mcpToolFailures={issues?.mcpToolFailures}/>;
       })()}
     </div>;
     });
-  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.turn, activeBlocks, events, chatInput.transport, chatInput.interrupt, compactFlow, finalAnswer, answerTarget, answerId, resultAnchors, projection.authenticationFailed, testSummary, subagentIssue, mcpToolFailures]);
+  }, [processRows, workTimes, projection.threadId, currentKey, decide, quote, visibleTurnId, chatInput.working, compactFlow, finalAnswer, answerId, resultAnchors, projection.authenticationFailed, testSummary, agentOverview.threadId, agentOverview.turnResultIssues]);
   const approvals    = activeBlocks.filter((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open) ;
   const commands     = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command"                ) ;
   const files        = activeBlocks.filter((block): block is Extract<Block, { kind: "files" }> => block.kind === "files"                    ) ;
@@ -1812,9 +1764,9 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     ? `실제 검사 ${verificationCommands.length}개 · 성공 ${verificationCommands.filter((block) => block.status === "completed").length} · 실패 ${verificationCommands.filter((block) => block.status === "failed").length} · 미확인 ${verificationCommands.filter((block) => block.status === "unknown" || block.running).length}`
     : "검사로 식별할 실행 근거 없음 · 미검증");
 
-  const wwwProject = dashboard?.projects.find(entry => entry.project.kind === "www")?.project;
-  const wwwSelected = workspace?.isWww === true || Boolean(wwwProject && wwwProject.path === workspace?.path);
-  const rpaProjects = projects.filter(item => !item.isWww && item.path !== wwwProject?.path);
+  const wwwSelected = workspace?.isWww === true;
+  const wwwPath = wwwSelected ? workspace.path : dashboard?.projects.find(entry => entry.project.kind === "www")?.project.path;
+  const rpaProjects = projects.filter(item => !item.isWww && item.workspaceKey !== workspace?.wwwWorkspaceKey && item.path !== wwwPath);
   const projectTabs = {
     projects: rpaProjects,
     selectionBlocked: !workspace || selectionBlocked || hasDraft,
@@ -1847,7 +1799,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       </div>
       {sessionSwitcher}
       <div className="home-project-heading"><strong>WOO</strong></div>
-      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={() => openDashboardProject("www")}>www</button>
+      <button type="button" className="home-project-entry home-www" aria-current={wwwSelected || undefined} data-testid={wwwSelected ? "open-current-workspace" : "open-www"} disabled={!workspace || (selectionBlocked && !wwwSelected)} onClick={wwwSelected && view !== "start" && view !== "home" ? closeProjectList : () => openDashboardProject("www")}>WWW</button>
       <div className="home-project-heading"><strong>RPA</strong><button className="secondary" aria-label="RPA 프로젝트 추가" onClick={choose} disabled={selectionBlocked || !workspace}>+</button></div>
       <ul className="home-project-list" aria-label="RPA 프로젝트">
         {rpaProjects.map(item => {
@@ -1864,7 +1816,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       {projectError && <p role="alert">{projectError}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
     </aside>}
-    <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button><button className="icon" aria-label="프로젝트 폴더 선택" onClick={choose} disabled={selectionBlocked || !workspace}><LineIcon kind="folder"/></button></div>{!projectListOpen && sessionSwitcher}<div><div className="srow active"><span className="avatar">W</span><span className="name">{workspace?.name ?? "선택 중"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}{workspace?.name.toLowerCase() === "fta원산지" && <button data-testid="node-map-nav" aria-current={view === "node-map" ? "page" : undefined} onClick={() => {setMapUnit("");setView("node-map");}}><LineIcon kind="map"/><span className="nav-label">Node Map</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && <span className="nav-hint">실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations("reset"); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations("more"); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span></div></aside>
+    <aside id={`workspace-sidebar-${sessionId}`} className="sidebar target-sidebar" hidden={projectListOpen}><div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`} >WWW <small data-testid="build-version">{appBuildInfo.label}</small></div><div className="sec"><button className="secondary" ref={projectListButton} data-testid="view-page-nav" onClick={() => setProjectListOpen(true)}>← 프로젝트 목록</button><button className="icon" aria-label="프로젝트 폴더 선택" onClick={choose} disabled={selectionBlocked || !workspace}><LineIcon kind="folder"/></button></div>{!projectListOpen && sessionSwitcher}<div><div className="srow active"><span className="avatar">W</span><span className="name">{workspace?.name ?? "선택 중"}</span><span className="right">{workspace?.branch ?? "git 아님"}</span></div><nav className="workspace-nav" aria-label="화면 선택"><button aria-current={view === "dashboard" ? "page" : undefined} onClick={() => setView("dashboard")} data-testid="dashboard-nav"><LineIcon kind="map"/><span className="nav-label">대시보드</span></button>{showRpaStandard && <button data-testid="rpa-standard-nav" aria-current={view === "rpa-standard" ? "page" : undefined} onClick={() => setView("rpa-standard")}><LineIcon kind="map"/><span className="nav-label">RPA 표준</span></button>}<button data-testid="chat-nav" aria-label="대화" title="대화" aria-describedby={failedDraft !== null && view !== "chat" ? `failed-request-nav-${sessionId}` : undefined} aria-current={view === "chat" ? "page" : undefined} onClick={() => setView("chat")}><LineIcon kind="chat"/><span className="nav-label">대화</span>{failedDraft !== null && view !== "chat" && <span className="nav-failure" id={`failed-request-nav-${sessionId}`}>실패한 요청 확인</span>}</button><button aria-label="생태계 구조 지도" title="생태계 구조 지도" aria-current={view === "ecosystem" ? "page" : undefined} onClick={() => setView("ecosystem")} data-testid="ecosystem-nav"><LineIcon kind="map"/><span className="nav-label">생태계</span><span className="nav-hint">구조 지도</span></button><button aria-label="리포트" title="리포트" aria-current={view === "reports" ? "page" : undefined} onClick={() => { setView("reports"); setAutoReportHint(""); }} data-testid="reports-nav"><LineIcon kind="report"/><span className="nav-label">리포트</span><span className="nav-hint">{autoReportHint || "작업 이야기"}</span></button><button ref={monitorButton} aria-label="세션 모니터링" title="세션 모니터링" aria-current={view === 'monitoring' ? 'page' : undefined} onClick={() => { setView('monitoring'); setPanel('activity'); }} data-testid="monitoring-nav"><LineIcon kind="map"/><span className="nav-label">모니터링</span></button></nav></div><div className="agents"><div className="group">CODEX</div><div className="srow"><span className="agentmark"/><span>{statusText}</span></div><section className="chat-conversations" aria-label="저장된 대화" hidden={view !== "chat" && view !== "ecosystem"}><div className="chat-conversation-heading"><strong>대화</strong><button type="button" data-testid="new-conversation" disabled={selectionBlocked} onClick={() => { void selectConversation(null); }}>새 대화</button></div><label className="chat-search"><span className="sr-only">불러온 대화 검색</span><input data-testid="conversation-search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="불러온 대화 검색"/></label><div className="chat-list-tools"><span>{listLoading ? "불러오는 중…" : `불러온 대화 ${conversations.length}개`}</span><button type="button" disabled={listLoading || switching} onClick={() => { void refreshConversations("reset"); }} aria-label="대화 목록 새로고침">새로고침</button></div>{listError && <div role="status" className="chat-list-error">{listError}</div>}<div className="chat-conversation-list" data-testid="conversation-list">{conversations.filter((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))).map((item) => <button type="button" key={item.id} data-testid="conversation-item" data-thread-id={item.id} className={item.id === threadId ? "is-current" : ""} aria-current={item.id === threadId ? "true" : undefined} disabled={selectionBlocked} onClick={() => { void selectConversation(item.id); }}><strong>{item.title || item.preview || "제목 없는 대화"}</strong><span>{item.preview || "내용 미제공"}</span>{item.updatedAt !== null && Number.isFinite(new Date(item.updatedAt * 1000).getTime()) && <time dateTime={new Date(item.updatedAt * 1000).toISOString()}>{new Date(item.updatedAt * 1000).toLocaleDateString("ko-KR")}</time>}</button>)}</div>{!listLoading && conversations.length === 0 && !listError && <p className="muted">이 작업 폴더에 저장된 대화가 없습니다.</p>}{conversations.length > 0 && conversationSearch && !conversations.some((item) => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(conversationSearch.toLocaleLowerCase("ko-KR"))) && <p className="muted">불러온 대화 중 일치하는 항목이 없습니다.</p>}{listCursor && <button type="button" className="chat-load-more" data-testid="load-more-conversations" disabled={listLoading || switching} onClick={() => { void refreshConversations("more"); }}>이전 대화 더 불러오기</button>}</section></div><div className="footer"><span className="muted">{workspace?.path}</span><span>{workspace?.changes ?? 0} changes</span><button data-testid="node-map-nav" aria-current={view === "node-map" ? "page" : undefined} onClick={() => {setMapUnit("");setView("node-map");}}><LineIcon kind="map"/><span className="nav-label">Node Map</span></button></div></aside>
     {view === "start" && <main className="workbench-start" aria-label="대화 시작" data-testid="workbench-start">
       <header><span>Codex Native</span><h1>새 대화</h1></header>
       <p>왼쪽에서 작업할 프로젝트를 선택하세요.</p>
@@ -1876,7 +1828,11 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       {view === "dashboard" && targetKey !== "www" && <p className="dashboard-scope-note">생태계는 현재 WWW 빌드의 구조를 표시합니다. 선택 프로젝트의 자동 분석은 제공하지 않습니다.</p>}</section>
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs} {...projectTabs}/>}
-      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span></div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} onScroll={(event) => { if (view !== "chat") return; const element = event.currentTarget; transcriptScrollTop.current = element.scrollTop; followTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48; readingStates.current.set(currentKey, { draft: promptRef.current, image: imageRef.current, scrollTop: element.scrollTop, followTail: followTail.current, newContent: newContentRef.current }); if (followTail.current) setNewContent(false); }}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div><WorkFlow turn="starting" blocks={[]} events={[]} transport={chatInput.transport} interrupt={chatInput.interrupt} /></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current authenticationFailed={projection.authenticationFailed} testSummary={testSummary} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={() => { followTail.current = true; transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" }); setNewContent(false); }}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
+      <section className="stage"><div className="pane focused"><div className="title"><span className="name">Codex</span><span className="path">{workspace?.name}</span>{finalAnswer && activeBlocks.some((block) => block.kind === "command" || block.kind === "explanation" || block.kind === "files") && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
+        const answer = document.getElementById(answerId);
+        answer?.scrollIntoView({ block: "start", inline: "nearest" });
+        answer?.focus({ preventScroll: true });
+      }}>최종 답변으로 이동</button>}</div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} data-reading-earlier={readingEarlier} onScroll={(event) => handleTranscriptScroll(event.currentTarget)}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current authenticationFailed={projection.authenticationFailed} testSummary={testSummary} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
     <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} testResults={testResults} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat"} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
       <header className="monitoring-identity"><h1>세션 모니터링</h1><p>{workspace?.name ?? '프로젝트 준비 중'} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? '새 대화 · 아직 생성하지 않음'}</code></p><p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p><button className="secondary" data-testid="monitoring-return-chat" onClick={() => { setView('chat'); requestAnimationFrame(() => promptInput.current?.focus()); }}>대화로 돌아가기{approvals.length ? ` · 승인 ${approvals.length}건 처리` : ''}</button></header>

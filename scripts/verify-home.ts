@@ -104,6 +104,17 @@ try {
     if (calls.length || fixtures.length) throw Error(`${label}: Native가 시작됐습니다: ${JSON.stringify({ calls, fixtures })}`);
     checks.push(label + " 실제 자손 fixture 프로세스 0·fixture 호출 0");
   };
+  await command("Emulation.setFocusEmulationEnabled", { enabled: true });
+  await wait("Boolean(document.querySelector('.home-www:not(:disabled)'))", "등록 프로젝트와 WWW 초기 선택 준비");
+  if (mode === "empty") {
+    await click('.home-www');
+    await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.dashboard-captured')`, "시작 화면에서 현재 WWW를 처음 선택하면 대상 대시보드 진입");
+    await noNative("처음 선택한 WWW 보드 조회");
+    await click('[data-testid="view-page-nav"]');
+  }
+  const globalNav = '[data-testid="global-dashboard-nav"]';
+  await wait("Boolean(document.querySelector(" + JSON.stringify(globalNav) + "))", "전체 대시보드 버튼 표시");
+  await evalPage("document.querySelector(" + JSON.stringify(globalNav) + ").click()");
   await wait(`${visible('[data-testid="view-page"]')} && ${visible('[aria-label="RPA 프로젝트 추가"]')}`, "전체 보기와 RPA 추가 버튼 표시");
   await wait("document.querySelector('[aria-label=\"RPA 프로젝트 추가\"]')?.disabled===false", "RPA 추가 버튼 활성");
   if (mode === "empty") {

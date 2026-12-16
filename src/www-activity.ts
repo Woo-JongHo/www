@@ -104,30 +104,32 @@ function normalize(value: string): string | null {
   return prefix + segments.join("/");
 }
 
-function canonicalRelative(path: string, workspacePath?: string, commandCwd?: string): string | null {
+function canonicalRelative(path: string, workspacePath?: string, commandCwd?: string): { relative: string; windows: boolean } | null {
   const source = path.replace(/\\/g, "/");
   if (!workspacePath) return null;
   const root = normalize(workspacePath);
   if (!root || !absolute(root)) return null;
+  const rootPrefix = root.endsWith("/") ? root : root + "/";
   const rawCwd = commandCwd?.replace(/\\/g, "/") || root;
-  const cwd = normalize(absolute(rawCwd) ? rawCwd : `${root}/${rawCwd}`);
+  const cwd = normalize(absolute(rawCwd) ? rawCwd : rootPrefix + rawCwd);
   if (!cwd) return null;
-  const resolved = normalize(absolute(source) ? source : `${cwd}/${source}`);
+  const cwdPrefix = cwd.endsWith("/") ? cwd : cwd + "/";
+  const resolved = normalize(absolute(source) ? source : cwdPrefix + source);
   if (!resolved) return null;
   const windows = /^[A-Za-z]:\//.test(root) || root.startsWith("//");
-  const comparedRoot = windows ? root.toLowerCase() : root;
+  const comparedRoot = windows ? rootPrefix.toLowerCase() : rootPrefix;
   const comparedPath = windows ? resolved.toLowerCase() : resolved;
-  return comparedPath.startsWith(`${comparedRoot}/`) ? resolved.slice(root.length + 1) : null;
+  if (!comparedPath.startsWith(comparedRoot)) return null;
+  return { relative: comparedPath.slice(comparedRoot.length), windows };
 }
 
 /** 선택 저장소의 정본 경로를 식별한다. 문서 읽기와 실제 역할·스킬 적용은 구별한다. */
 export function identifyWwwArtifact(path: string, workspacePath?: string, commandCwd?: string): WwwArtifact | null {
-  const relative = canonicalRelative(path, workspacePath, commandCwd);
-  if (!relative) return null;
-  const windows = /^[A-Za-z]:[\\/]/.test(workspacePath ?? "") || (workspacePath ?? "").startsWith("\\\\");
-  const comparable = windows ? relative.toLowerCase() : relative;
-  return WWW_ARTIFACTS.find((artifact) => (windows ? artifact.path.toLowerCase() : artifact.path) === comparable ||
-    (artifact.kind === "skill" && comparable === (windows ? `.agents/skills/${artifact.id}/skill.md` : `.agents/skills/${artifact.id}/SKILL.md`))) ?? null;
+  const canonical = canonicalRelative(path, workspacePath, commandCwd);
+  if (!canonical?.relative) return null;
+  const { relative, windows } = canonical;
+  return WWW_ARTIFACTS.find((artifact) => (windows ? artifact.path.toLowerCase() : artifact.path) === relative ||
+    (artifact.kind === "skill" && relative === (windows ? `.agents/skills/${artifact.id}/skill.md` : `.agents/skills/${artifact.id}/SKILL.md`))) ?? null;
 }
 
 /** 셸 구문을 실행하지 않고 확장 없는 리터럴 인자만 허용한다. */

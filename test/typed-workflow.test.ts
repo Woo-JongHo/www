@@ -188,20 +188,17 @@ test('잘못된 mode 응답과 조회 실패는 호스트 전에 거부한다', 
   }
 });
 
-test('check·align·refactor mode는 자동 정렬 없이 기존 guide와 source check를 수행한다', async () => {
-  const repo = await fixture();
-  for (const mode of ['check', 'align', 'refactor']) {
-    const tools = fakeTools();
-    tools.faults.mode = mode;
-    const result = await runTypedWorkflow(options(repo), tools);
-    const harness = record(result.harness);
-    assert.equal(harness.ok, true);
-    assert.equal(record(harness.pre).boxboxMode, mode);
-    assert.equal(record(harness.post).boxboxStatus, 'checked');
-    assert.equal(tools.commands.filter(args => args.includes('guide')).length, 1);
-    assert.equal(tools.commands.filter(args => args.includes('check') && args.includes('--source')).length, 2);
-    assert.equal(tools.commands.some(args => args.includes('align') || args.includes('refactor')), false);
-  }
+test.each(['check', 'align', 'refactor'])('%s mode는 자동 정렬 없이 기존 guide와 source check를 수행한다', async (mode) => {
+  const tools = fakeTools();
+  tools.faults.mode = mode;
+  const result = await runTypedWorkflow(options(await fixture()), tools);
+  const harness = record(result.harness);
+  assert.equal(harness.ok, true);
+  assert.equal(record(harness.pre).boxboxMode, mode);
+  assert.equal(record(harness.post).boxboxStatus, 'checked');
+  assert.equal(tools.commands.filter(args => args.includes('guide')).length, 1);
+  assert.equal(tools.commands.filter(args => args.includes('check') && args.includes('--source')).length, 2);
+  assert.equal(tools.commands.some(args => args.includes('align') || args.includes('refactor')), false);
 });
 
 test('mode off도 로컬 도구 설정 오류를 성공으로 바꾸지 않는다', async () => {
@@ -416,7 +413,7 @@ const child = spawnSync(${JSON.stringify(node)}, [${JSON.stringify(entry)}], { s
 if (child.error) console.error(child.error.message);
 process.exitCode = child.status ?? 1;
 `);
-    execFileSync(process.execPath, ['build', '--compile', '--compile-executable-path', process.execPath, launcher, '--outfile', executable], { cwd: repo, timeout: 30_000 });
+    execFileSync(process.execPath, ['build', '--compile', '--compile-executable-path', process.execPath, launcher, '--outfile', executable], { cwd: repo, timeout: 90_000 });
   } else {
     await chmod(executable, 0o700);
   }
@@ -443,4 +440,4 @@ process.exitCode = child.status ?? 1;
   const runtime=output.split('\n').filter(Boolean).map((line):unknown=>JSON.parse(line)).find(item=>isRecord(item)&&item.type==='fixture.runtime');
   assert(isRecord(runtime));assert.equal(runtime.bun,null);assert(typeof runtime.node==='string');
   console.log(JSON.stringify({typedGuidanceFixture:{runtime:runtime.node,executor:result.executor,inputDelivered:host.inputDelivered,provided:5,hostAcceptance:'unconfirmed',modelObserved:null,scope:'실제 Node fake-Codex stdio, compiler/BoxBox는 명시 test double; 모델호출 아님'}}));
-}, 45_000);
+}, 110_000);

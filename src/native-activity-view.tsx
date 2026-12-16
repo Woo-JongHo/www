@@ -296,6 +296,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
       <details className="www-native-details" key={`native-${turn?.id ?? "empty"}`} data-testid="native-activity-details" open={expanded.has(nativeMemoryKey)}>
         <summary onClick={(event) => { event.preventDefault(); onToggle(nativeMemoryKey); }}><strong>일반 Native 활동</strong><span>{hooks.length ? "Hook 관측 · 호출 횟수 미제공" : "명령·공개 과정"}{hookFailures > 0 ? " · 실패 관측" : ""}{hookTrustRequired > 0 ? " · 신뢰 검토 필요" : ""}</span></summary>
         <p className="www-detail-note">범용 Hook과 전체 도구 기록입니다. Hook 실패는 WWW 에이전트·스킬 적용 실패와 별개입니다. 턴에 귀속되지 않은 Hook은 세션 기록으로 표시합니다.</p>
+        {hookFailures > 0 && <p className="www-detail-note" data-testid="native-hook-failure-records">보존한 Hook 실패 기록 {hookFailures}개</p>}
         {turn ? <TurnBody key={turn.id} turn={turn} expanded={expanded} onToggle={onToggle}/> : <p className="na-empty">선택한 질문의 활동이 아직 없습니다.</p>}
         {projection.sessionEntries.length > 0 && <section className="na-session"><h3>턴 연결이 없는 세션 사건</h3><ol className="na-track">{projection.sessionEntries.map((entry) => <EntryView key={entry.id} entry={entry} expanded={expanded} onToggle={onToggle}/>)}</ol></section>}
       </details>
@@ -332,7 +333,14 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
   const workPanel = projectWorkPanel(events, projection.threadId);
   return <aside className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
-    <header className="na-header"><div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div></header>
+    <header className="na-header">
+      <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
+      <ul className="ao-skills" aria-label="WWW 개발 스킬">
+        {projection.skills.map(skill => <li key={skill.id} aria-current={!sending && skill.selected ? "true" : undefined}>
+          <strong>{skill.name}</strong><small>{skill.label}</small>
+        </li>)}
+      </ul>
+    </header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
       <WorkPanelView panel={workPanel}/>
       <AgentOverviewView projection={projection} sending={sending}/>

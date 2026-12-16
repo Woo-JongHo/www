@@ -208,7 +208,9 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
         return;
       }
       if (composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
-        if (!event.repeat && !enterGesture.current) enterGesture.current = { released: false, koreanCommitted: false };
+        if (!event.repeat && (!enterGesture.current || enterGesture.current.released)) {
+          enterGesture.current = { released: false, koreanCommitted: false };
+        }
         return;
       }
       if (enterGesture.current || event.repeat) { event.preventDefault(); return; }
@@ -224,9 +226,7 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
       gesture.released = true;
       if (gesture.koreanCommitted) sendCommitted(event.currentTarget);
       else if (!composing.current) enterGesture.current = null;
-      else window.setTimeout(() => {
-        if (enterGesture.current === gesture) enterGesture.current = null;
-      }, 0);
+      // OS에서 compositionend를 나중에 전달할 수 있다. 취소·새 입력·포커스 이동에서 이 제스처를 지운다.
     }} placeholder={props.status.steer ? '현재 작업에 추가 지시' : 'Codex에게 작업 요청'}/>
       <div className="actions"><button type="button" className="secondary" disabled={props.disabled || props.blocked || props.imageReading} onClick={() => fileInput.current?.click()}>이미지 첨부</button><input ref={fileInput} type="file" data-testid="image-file-input" accept="image/png,image/jpeg,image/webp" multiple disabled={props.disabled || props.blocked || props.imageReading} style={{ display: 'none' }} onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void addImages(files); }}/>{props.working && <button data-testid="interrupt-button" className="secondary" onClick={props.onInterrupt} disabled={props.interruptPending}>중단{props.interruptPending ? ' 확인 중' : ''}</button>}<button data-testid="send-button" className="primary" onClick={props.onSubmit} disabled={actionBlocked}>{sideCommand ? '사이드 질문' : props.sending ? '전송 중' : props.status.steer ? 'Steer · 추가 지시' : '보내기'}</button></div>
     </div>{slashOpen && <div id={slashListId} className="slash-command-list" data-testid="slash-command-list" role="listbox" aria-label="슬래시 명령 목록">{slashOptions.map((value, index) => <button key={value} type="button" role="option" aria-selected={index === selectedSlash} data-testid="slash-command-option" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSlash(value)}>{value}</button>)}</div>}</div><div className="chat-compose-note" role="status">{notice || props.notice}</div>

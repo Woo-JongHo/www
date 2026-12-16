@@ -479,8 +479,11 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     if (start < 0 || end < 0) throw new Error(`main seam을 찾을 수 없습니다: ${from}`);
     return main.slice(start, end);
   };
-  const restored = part("restored: (restored) => {", "\n        },\n        beforeStart:").replace("restored: ", "const restore = ") + "\n};";
-  const beforeStart = part("beforeStart: () => {", "\n        }\n      }));").replace("beforeStart: ", "const beforeStart = ") + "\n};";
+  const callbacks = main.match(
+    /restored[ \t]*:[ \t]*(\(restored\) => \{[\s\S]*?)\r?\n        \},\r?\n        beforeStart[ \t]*:[ \t]*(\(\) => \{[\s\S]*?)\r?\n        \}\r?\n      \}\)\);/,
+  );
+  if (!callbacks) throw new Error("main의 대화 복원 콜백을 찾을 수 없습니다.");
+  const [, restored, beforeStart] = callbacks;
   const source = `
     let seq = 0;
     let selectionEpoch = 3;
@@ -517,8 +520,10 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     ${part('function wire(', 'function loadResourceScope(')}
     ${part('function publish(', 'async function connect(')}
     ${part('function replaceConversationEvents(', 'function workspaceInfo(')}
-    ${restored}
-    ${beforeStart}
+    const restore = ${restored}
+    };
+    const beforeStart = ${beforeStart}
+    };
     const setAccountGeneration = (generation) => {
       accountLimits = { generation, buckets: [{
         id: "fixture-account", name: "시험 계정", model: null,

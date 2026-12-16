@@ -201,12 +201,20 @@ function hook(id: string, eventName: string, scoped: boolean): void {
 
   const params = scoped ? { threadId, turnId } : { threadId };
   notify("hook/started", { ...params, run: { ...run, status: "running" } });
-  notify("hook/completed", { ...params, run: { ...run, status: eventName === "preToolUse" ? "failed" : "completed", entries: eventName === "preToolUse" ? [{ kind: "error", text: "plugin contents changed; hook approval required" }] : [], completedAt: startedAt, durationMs: 12 } });
+  const completed = { ...params, run: { ...run, status: eventName === "preToolUse" ? "failed" : "completed", entries: eventName === "preToolUse" ? [{ kind: "error", text: "plugin contents changed; hook approval required" }] : [], completedAt: startedAt, durationMs: 12 } };
+  notify("hook/completed", completed);
+  if (eventName === "preToolUse") notify("hook/completed", completed);
+  if (eventName === "preToolUse" && turns > 1) {
+    const reopened = { ...run, startedAt: startedAt + 1 };
+    notify("hook/started", { ...params, run: { ...reopened, status: "running" } });
+    notify("hook/completed", { ...params, run: { ...reopened, status: "completed", completedAt: startedAt + 1 } });
+  }
 }
 
 function injectActivity(): void {
   notify("turn/plan/updated", { threadId, turnId, plan: [{ step: "자료 확인", status: "completed" }, { step: "구현·검사", status: "inProgress" }, { step: "답변 정리", status: "pending" }] });
   hook(`hook-${turnId}`, "preToolUse", true);
+  if (turns > 1) hook(`hook-secondary-${turnId}`, "preToolUse", true);
   const command = `cat ${fixtureWorkspace}/skills/www/www-design/SKILL.md`;
 
 
