@@ -85,9 +85,9 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .chat-side-question [role=status]{white-space:pre-wrap}
 .compose-shell{position:relative;flex-shrink:0;padding-bottom:8px}
 .slash-command-list{position:absolute;z-index:3;left:14px;bottom:calc(100% + 4px);display:grid;min-width:180px;padding:5px;border:1px solid var(--border);border-radius:7px;background:var(--surface);box-shadow:0 8px 24px #0006}
-.slash-command-list button{padding:7px 9px;border:0;border-radius:4px;background:transparent;color:var(--text);font:12px/1.4 var(--chat-font-mono);text-align:left;cursor:pointer}
-.slash-command-list button[aria-selected=true],.slash-command-list button:hover{background:var(--raised);color:var(--accent)}
-.slash-command-list button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.slash-command-list [role=option]{padding:7px 9px;border:0;border-radius:4px;background:transparent;color:var(--text);font:12px/1.4 var(--chat-font-mono);text-align:left;cursor:pointer}
+.slash-command-list [role=option][aria-selected=true],.slash-command-list [role=option]:hover{background:var(--raised);color:var(--accent)}
+.slash-command-list [role=option]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media(max-width:1000px){.chat-conversations{padding:0 8px}.chat-conversation-heading{flex-wrap:wrap}.chat-message{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.chat-message *{scroll-behavior:auto!important;animation:none!important}}
 
@@ -104,28 +104,25 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .transcript :is(.user,.agent,.explanation,.files){min-width:0;max-width:100%;overflow-wrap:anywhere}
 .transcript:focus-visible,.command-card :is(summary,pre):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .compose{
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:end;
+  grid-template-columns:minmax(0,1fr);
   min-width:0;
   padding:4px 6px;
   border:1px solid var(--border);
   border-radius:8px;
   background:var(--surface);
 }
-.compose .prompt{display:none}
 .compose textarea{
   field-sizing:content;
   min-width:0;
   min-height:30px;
-  max-height:160px;
+  max-height:min(45dvh, 24rem);
+  resize:none;
   padding:4px 6px;
   line-height:1.6;
 }
 .compose textarea::placeholder{color:var(--muted)}
-.compose .actions{justify-content:flex-end;align-items:center}
-.compose .actions button{min-height:30px;padding:3px 8px;white-space:nowrap}
 .compose:has(textarea:focus-visible){outline:2px solid var(--muted);outline-offset:-1px}
-.compose button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chat-attachments .chat-attachment:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .chat-answer-jump{margin-inline-start:auto;padding:4px 5px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;white-space:nowrap}
 .chat-answer-jump:hover{color:var(--text);text-decoration:underline}
 .chat-answer-jump:focus-visible,.chat-flow-item[tabindex="-1"]:focus,.result-summary summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -335,7 +332,6 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   --terminal-header:var(--surface);
   --terminal-command:var(--raised);
   --terminal-text:var(--text);
-  --send-text:#fff;
   --surface:#fffefd;
   --raised:#e9e8e3;
   --row:#e3e2dc;
@@ -387,7 +383,6 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   --terminal-header:var(--raised);
   --terminal-command:var(--bg);
   --terminal-text:var(--text);
-  --send-text:var(--bg);
 }
 
 /* 승인된 대화 작업 화면의 색상과 구획 */
@@ -411,7 +406,6 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   --terminal-header: #1c1e22;
   --terminal-command: #17171d;
   --terminal-text: #e7ded7;
-  --send-text: #291a15;
 }
 
 .workbench-mark {
@@ -667,13 +661,6 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .command-preview-label { color: var(--text); }
 .command-preview-note { color: var(--muted); }
 .command-retention { margin: 4px 10px 6px; }
-
-.work .compose [data-testid="send-button"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--send-text);
-  font-weight: 700;
-}
 
 @media (min-width: 1041px) {
   .session-surface:has(> .work:not([hidden])) {

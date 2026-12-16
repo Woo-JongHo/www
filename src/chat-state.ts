@@ -8,6 +8,62 @@
 import type { AppEvent, InterruptState, NativeGoalAction, NativeSessionSummary, ScopedAppEvent, SelectionRef, TransportState, TurnState } from "./shared";
 
 export const MAX_PROMPT_CHARS = 100_000;
+export const FOLD_PASTE_AFTER = 1000;
+
+export interface FoldedPaste {
+  start: number;
+  end: number;
+  original: string;
+}
+
+export interface FoldedDraft {
+  text: string;
+  folds: readonly FoldedPaste[];
+}
+
+export function expandComposerText(text: string, folds: readonly FoldedPaste[]): string {
+  let start = 0;
+  let result = '';
+  for (const fold of folds) {
+    result += text.slice(start, fold.start) + fold.original;
+    start = fold.end;
+  }
+  return result + text.slice(start);
+}
+
+export function replaceComposerText(text: string, folds: readonly FoldedPaste[], start: number, end: number, inserted: string, original?: string) {
+  for (const fold of folds) {
+    if (fold.start < start && start < fold.end) start = fold.end;
+    if (fold.start < end && end < fold.end) end = fold.start;
+  }
+  end = Math.max(start, end);
+  const before: FoldedPaste[] = [];
+  const after: FoldedPaste[] = [];
+  for (const fold of folds) {
+    if (fold.end <= start) before.push(fold);
+    else if (fold.start >= end) after.push(fold);
+  }
+  const caret = start + inserted.length;
+  const delta = caret - end;
+  if (original !== undefined) before.push({ start, end: caret, original });
+  return {
+    text: text.slice(0, start) + inserted + text.slice(end),
+    folds: [...before, ...after.map((fold) => ({ ...fold, start: fold.start + delta, end: fold.end + delta }))],
+    caret,
+  };
+}
+
+export function editComposerText(previous: string, folds: readonly FoldedPaste[], next: string, caret: number) {
+  let start = 0;
+  while (start < caret && start < previous.length && previous[start] === next[start]) start++;
+  let end = previous.length;
+  let insertedEnd = next.length;
+  while (end > start && insertedEnd > caret && previous[end - 1] === next[insertedEnd - 1]) {
+    end--;
+    insertedEnd--;
+  }
+  return replaceComposerText(previous, folds, start, end, next.slice(start, insertedEnd));
+}
 
 export function slashCommand(text: string): "model" | "compact" | "theme" | "btw" | "goal" | null {
   const value = text.trim();
@@ -105,6 +161,7 @@ export interface ChatAttachment {
 }
 
 export interface ConversationReadingState {
+  foldedDraft?: FoldedDraft;
   draft     : string  ;
   image?    : readonly ChatAttachment[];
   scrollTop : number  ;

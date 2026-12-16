@@ -3,16 +3,16 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { MAX_PROMPT_CHARS, composerFull, pasteOverflow, slashCommand } from './chat-state';
+import { FOLD_PASTE_AFTER, MAX_PROMPT_CHARS, composerFull, editComposerText, expandComposerText, pasteOverflow, replaceComposerText, slashCommand } from './chat-state';
 import { handlePromptKeyDown, normalizeCompositionEnd } from './input';
 import { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from './shared';
-import type { ChatAttachment } from './chat-state';
+import type { ChatAttachment, FoldedDraft, FoldedPaste } from './chat-state';
 import type { chatStatus } from './chat-status';
 
 interface ComposerProps {
-  snapshot: { text: string; revision: number };
+  snapshot: { text: string; revision: number; foldedDraft?: FoldedDraft };
   inputRef: RefObject<HTMLTextAreaElement | null>;
-  onDraft: (text: string) => void;
+  onDraft: (text: string, foldedDraft?: FoldedDraft) => void;
   images: readonly ChatAttachment[];
   imageReading: boolean;
   onImage: (file: File) => Promise<boolean>;
@@ -78,7 +78,9 @@ function WorkingIndicator({ status, startedAt, lastActivityAt }: Pick<ComposerPr
 
 // 입력값은 이 경계 안에서 즉시 갱신한다. 부모에는 ref와 빈 초안 여부만 전달한다.
 export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
-  const [draft, setDraft] = useState(props.snapshot.text);
+  const [draft, setDraft] = useState(props.snapshot.foldedDraft?.text ?? props.snapshot.text);
+  const [folds, setFolds] = useState<readonly FoldedPaste[]>(props.snapshot.foldedDraft?.folds ?? []);
+  const selection = useRef<number | null>(null);
   const [notice, setNotice] = useState('');
   const [dismissedSlash, setDismissedSlash] = useState('');
   const [selectedSlash, setSelectedSlash] = useState(0);
@@ -91,14 +93,35 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
   useLayoutEffect(() => {
     enterGesture.current = null;
     endedInHangul.current = false;
-    setDraft(props.snapshot.text);
+    setDraft(props.snapshot.foldedDraft?.text ?? props.snapshot.text);
+    setFolds(props.snapshot.foldedDraft?.folds ?? []);
     setNotice('');
     setDismissedSlash('');
     setSelectedSlash(0);
   }, [props.snapshot]);
+  useLayoutEffect(() => {
+    if (selection.current === null) return;
+    props.inputRef.current?.setSelectionRange(selection.current, selection.current);
+    selection.current = null;
+  }, [draft, folds, props.inputRef]);
+  const original = expandComposerText(draft, folds);
+  const updateDraft = (next: string, nextFolds: readonly FoldedPaste[], caret?: number) => {
+    const text = expandComposerText(next, nextFolds);
+    if (text.length > MAX_PROMPT_CHARS) {
+      setNotice('입력 한도에 도달했습니다.');
+      return;
+    }
+    if (caret !== undefined) selection.current = caret;
+    setDraft(next);
+    setFolds(nextFolds);
+    setDismissedSlash('');
+    setSelectedSlash(0);
+    props.onDraft(text, nextFolds.length ? { text: next, folds: nextFolds } : undefined);
+    setNotice(composerFull(text.length, MAX_PROMPT_CHARS) ? '입력 한도에 도달했습니다.' : '');
+  };
   const sideCommand = props.images.length === 0 && slashCommand(draft) === 'btw';
   const actionBlocked = props.blocked || props.disabled || props.sending || props.imageReading
-    || (!draft.trim() && props.images.length === 0) || draft.length > MAX_PROMPT_CHARS || (props.working && !props.status.steer && !sideCommand);
+    || (!original.trim() && props.images.length === 0) || original.length > MAX_PROMPT_CHARS || (props.working && !props.status.steer && !sideCommand);
   const slashOptions = ['/model', '/compact', '/btw', '/goal', '/theme']
     .filter((value) => /^\/\S*$/.test(draft) && value.startsWith(draft) && (!props.working || value === '/btw'));
   const slashOpen = props.images.length === 0 && !actionBlocked && slashOptions.length > 0 && dismissedSlash !== draft;
@@ -108,16 +131,18 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
     if (!command) return;
     setDismissedSlash(value);
     setDraft(value);
+    setFolds([]);
     props.onDraft(value);
     props.onSubmit();
   };
   const sendCommitted = (input: HTMLTextAreaElement) => {
-    const text = input.value;
+    const edit = input.value === draft ? { text: draft, folds } : editComposerText(draft, folds, input.value, input.selectionEnd);
+    const text = expandComposerText(edit.text, edit.folds);
     enterGesture.current = null;
     endedInHangul.current = false;
     if (document.activeElement !== input || props.blocked || props.disabled || props.sending || props.imageReading
       || (!text.trim() && props.images.length === 0) || text.length > MAX_PROMPT_CHARS || (props.working && !props.status.steer && (props.images.length > 0 || slashCommand(text) !== 'btw'))) return;
-    props.onDraft(text);
+    props.onDraft(text, edit.folds.length ? edit : undefined);
     props.onSubmit();
   };
   const attachmentPending = useRef(false);
@@ -142,11 +167,21 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
   return <>
     <WorkingIndicator status={props.status} startedAt={props.startedAt} lastActivityAt={props.lastActivityAt}/>
     {props.working && <div className="chat-steer-notice" data-testid="steer-notice">{props.status.reason}</div>}
-    <div className="chat-attachments">{props.images.map((image, index) => <div key={image.id} className="chat-attachment" data-testid="chat-attachment">
+    <div className="chat-attachments">{props.images.map((image, index) => <div key={image.id} className="chat-attachment" data-testid="chat-attachment" role="group" tabIndex={0} aria-label={`이미지 ${index + 1} · Delete로 제거`} title="Delete로 이미지 제거" onKeyDown={(event) => {
+      if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+      event.preventDefault();
+      props.onRemoveImage(index);
+    }}>
       <ChatAttachmentPreview thumbnail={image.thumbnail} alt={`첨부 이미지 미리보기 ${index + 1}`}/>
-      <button type="button" className="secondary" onClick={() => props.onRemoveImage(index)} aria-label={`이미지 ${index + 1} 제거`}>이미지 제거</button>
     </div>)}</div>
-    <div className="compose-shell"><div className="compose"><span className="prompt" aria-hidden="true">›</span><textarea ref={props.inputRef} data-testid="prompt-input" value={draft} maxLength={MAX_PROMPT_CHARS} disabled={props.disabled} aria-label="Codex에게 작업 요청" aria-expanded={slashOpen} aria-controls={slashOpen ? slashListId : undefined} onChange={(event) => { const text = event.currentTarget.value; setDraft(text); setDismissedSlash(''); setSelectedSlash(0); props.onDraft(text); setNotice(composerFull(text.length, MAX_PROMPT_CHARS) ? '입력 한도에 도달했습니다.' : ''); }} onPaste={(event) => {
+    <div className="compose-shell"><div className="compose"><textarea ref={props.inputRef} data-testid="prompt-input" data-can-submit={!actionBlocked} data-working={props.working} data-interrupt-pending={props.interruptPending} data-steer={props.status.steer} data-sending={props.sending} value={draft} maxLength={MAX_PROMPT_CHARS} disabled={props.disabled} aria-label="Codex에게 작업 요청" aria-keyshortcuts="Enter Shift+Enter Meta+Shift+O Control+Shift+O Escape" aria-expanded={slashOpen} aria-controls={slashOpen ? slashListId : undefined} aria-activedescendant={slashOpen ? `${slashListId}-${selectedSlash}` : undefined} onChange={(event) => {
+      const { value, selectionEnd } = event.currentTarget;
+      if (!folds.length) updateDraft(value, folds);
+      else {
+        const change = editComposerText(draft, folds, value, selectionEnd);
+        updateDraft(change.text, change.folds, change.caret);
+      }
+    }} onPaste={(event) => {
       const files = Array.from(event.clipboardData.files).filter(file => file.type.startsWith('image/'));
       const images = files.length ? files : Array.from(event.clipboardData.items)
         .filter(item => item.kind === 'file' && item.type.startsWith('image/'))
@@ -156,8 +191,30 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
         void addImages(images);
         return;
       }
-      const count = pasteOverflow(draft, event.currentTarget.selectionStart, event.currentTarget.selectionEnd, event.clipboardData.getData('text/plain'), MAX_PROMPT_CHARS);
-      if (count > 0) { event.preventDefault(); setNotice(`붙여넣을 내용이 입력 한도를 ${count.toLocaleString('ko-KR')}자 넘어서 추가하지 않았습니다.`); }
+      const pasted = event.clipboardData.getData('text/plain');
+      if (!pasted) return;
+      const { selectionStart, selectionEnd } = event.currentTarget;
+      const replaced = replaceComposerText(draft, folds, selectionStart, selectionEnd, '');
+      const remaining = expandComposerText(replaced.text, replaced.folds);
+      const pastedLength = Array.from(pasted).length;
+      const fold = pastedLength > FOLD_PASTE_AFTER;
+      const inserted = fold ? pasted : pasted.replace(/\r\n?/g, '\n');
+      const count = pasteOverflow(remaining, 0, 0, inserted, MAX_PROMPT_CHARS);
+      if (count > 0) {
+        event.preventDefault();
+        setNotice(`붙여넣을 내용이 입력 한도를 ${count.toLocaleString('ko-KR')}자 넘어서 추가하지 않았습니다.`);
+      } else if (fold || folds.length > 0) {
+        event.preventDefault();
+        const label = fold ? `[Pasted Content ${pastedLength} chars]` : inserted;
+        const next = replaceComposerText(draft, folds, selectionStart, selectionEnd, label, fold ? pasted : undefined);
+        updateDraft(next.text, next.folds, next.caret);
+      }
+    }} onDragOver={(event) => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    }} onDrop={(event) => {
+      if (!event.dataTransfer.files.length) return;
+      event.preventDefault();
+      void addImages(Array.from(event.dataTransfer.files));
     }} onCompositionStart={() => {
       composing.current = true;
       endedInHangul.current = false;
@@ -182,6 +239,12 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
       composing.current = false;
       enterGesture.current = null;
     }} onKeyDown={(event) => {
+      const composingKey = composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
+      if (!composingKey && event.shiftKey && (event.metaKey || event.ctrlKey) && event.code === 'KeyO') {
+        event.preventDefault();
+        if (!event.repeat && !props.disabled && !props.blocked && !props.imageReading) fileInput.current?.click();
+        return;
+      }
       if (slashOpen && !composing.current && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229 && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
         event.preventDefault();
         setSelectedSlash((current) => (current + (event.key === 'ArrowDown' ? 1 : slashOptions.length - 1)) % slashOptions.length);
@@ -191,6 +254,26 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
         event.preventDefault();
         setDismissedSlash(draft);
         return;
+      }
+      if (!composingKey && event.key === 'Escape' && props.working) {
+        event.preventDefault();
+        if (!event.repeat && !props.interruptPending) props.onInterrupt();
+        return;
+      }
+      if (!composingKey && event.key === 'Backspace' && draft === '' && props.images.length > 0) {
+        event.preventDefault();
+        if (!event.repeat) props.onRemoveImage(props.images.length - 1);
+        return;
+      }
+      const { selectionStart, selectionEnd } = event.currentTarget;
+      if (!composingKey && selectionStart === selectionEnd && (event.key === 'Backspace' || event.key === 'Delete')) {
+        const adjacent = folds.find((fold) => (event.key === 'Backspace' ? fold.end : fold.start) === selectionStart);
+        if (adjacent) {
+          event.preventDefault();
+          const next = replaceComposerText(draft, folds, adjacent.start, adjacent.end, '');
+          updateDraft(next.text, next.folds, next.caret);
+          return;
+        }
       }
       const enter = event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter';
       if (!enter || event.shiftKey) {
@@ -227,8 +310,12 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
       if (gesture.koreanCommitted) sendCommitted(event.currentTarget);
       else if (!composing.current) enterGesture.current = null;
       // OS에서 compositionend를 나중에 전달할 수 있다. 취소·새 입력·포커스 이동에서 이 제스처를 지운다.
-    }} placeholder={props.status.steer ? '현재 작업에 추가 지시' : 'Codex에게 작업 요청'}/>
-      <div className="actions"><button type="button" className="secondary" disabled={props.disabled || props.blocked || props.imageReading} onClick={() => fileInput.current?.click()}>이미지 첨부</button><input ref={fileInput} type="file" data-testid="image-file-input" accept="image/png,image/jpeg,image/webp" multiple disabled={props.disabled || props.blocked || props.imageReading} style={{ display: 'none' }} onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void addImages(files); }}/>{props.working && <button data-testid="interrupt-button" className="secondary" onClick={props.onInterrupt} disabled={props.interruptPending}>중단{props.interruptPending ? ' 확인 중' : ''}</button>}<button data-testid="send-button" className="primary" onClick={props.onSubmit} disabled={actionBlocked}>{sideCommand ? '사이드 질문' : props.sending ? '전송 중' : props.status.steer ? 'Steer · 추가 지시' : '보내기'}</button></div>
-    </div>{slashOpen && <div id={slashListId} className="slash-command-list" data-testid="slash-command-list" role="listbox" aria-label="슬래시 명령 목록">{slashOptions.map((value, index) => <button key={value} type="button" role="option" aria-selected={index === selectedSlash} data-testid="slash-command-option" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSlash(value)}>{value}</button>)}</div>}</div><div className="chat-compose-note" role="status">{notice || props.notice}</div>
+    }} title="Enter로 전송 · Shift+Enter로 줄바꿈 · Ctrl/⌘+Shift+O로 이미지 선택 · Esc로 작업 중단" placeholder={props.status.steer ? '현재 작업에 추가 지시' : 'Codex에게 작업 요청'}/>
+      <input ref={fileInput} type="file" data-testid="image-file-input" accept="image/png,image/jpeg,image/webp" multiple disabled={props.disabled || props.blocked || props.imageReading} hidden onChange={(event) => {
+        const files = Array.from(event.currentTarget.files ?? []);
+        event.currentTarget.value = '';
+        void addImages(files);
+      }}/>
+    </div>{slashOpen && <div id={slashListId} className="slash-command-list" data-testid="slash-command-list" role="listbox" aria-label="슬래시 명령 목록">{slashOptions.map((value, index) => <div id={`${slashListId}-${index}`} key={value} role="option" aria-selected={index === selectedSlash} data-testid="slash-command-option" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSlash(value)}>{value}</div>)}</div>}</div><div className="chat-compose-note" role="status">{notice || props.notice}</div>
   </>;
 });

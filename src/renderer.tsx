@@ -11,7 +11,7 @@ import { NativeActivityView, ResourceActivitySidebar } from "./native-activity-v
 import { ChatMessage } from "./chat-message";
 import { FeedbackControl } from "./feedback-view";
 import { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle, type ChatRowMemory } from "./chat-row-state";
-import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
+import { reduceConversationEvents, liveChatInput, slashCommand, goalAction, type ConversationEventState, type FoldedDraft, blankReadingState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId, draftWithQuote, eventThreadId, isSubagentStateEvent, MAX_PROMPT_CHARS, type ConversationReadingState } from "./chat-state";
 import { createActivitySidebarState, projectActivitySidebar, updateActivitySidebarSnapshot } from "./activity-sidebar";
 import { ReportsView } from "./reports-view";
 import { EcosystemView } from "./ecosystem-view";
@@ -245,7 +245,7 @@ function setTextareaValue(textarea: HTMLTextAreaElement, value: string): void {
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-async function verifyNativeActivity(textarea: HTMLTextAreaElement, send: HTMLButtonElement) {
+async function verifyNativeActivity(textarea: HTMLTextAreaElement) {
   const openMonitor = document.querySelector('[data-testid="monitoring-nav"]');
   if (openMonitor instanceof HTMLButtonElement) { openMonitor.click(); await afterTwoFrames(); }
   await waitForEvent("fixture/inventoryRaceComplete");
@@ -290,7 +290,7 @@ async function verifyNativeActivity(textarea: HTMLTextAreaElement, send: HTMLBut
   await afterTwoFrames();
   setTextareaValue(textarea, "활동 패널 두 번째 답변 검증");
   await afterTwoFrames();
-  send.click();
+  textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   // 실시간 반응을 관찰할 패널을 다음 IPC 알림 전에 연다. 숨긴 동안의 과거 반응은 재생하지 않는다.
   document.querySelector<HTMLButtonElement>('[data-testid="monitoring-nav"]')?.click();
   await afterTwoFrames();
@@ -349,11 +349,11 @@ async function verifyNativeActivity(textarea: HTMLTextAreaElement, send: HTMLBut
     && !wwwFlow?.querySelector('[data-testid="native-hook-failure-records"]');
   const historyNotReplayed = panel.querySelector(".is-reacting") === null;
   const completionBaseline = Math.max(0, ...(await window.www.workspace().then((selected) => window.www.events(selected))).filter((event) => event.method === "turn/completed").map((event) => event.seq));
-  const finishButton = document.querySelector<HTMLElement>("[data-testid=interrupt-button]");
-  if (!(finishButton instanceof HTMLButtonElement) || finishButton.disabled) throw new Error("Activity probe expected the second running turn");
+  const finishInput = document.querySelector<HTMLTextAreaElement>("[data-testid=prompt-input][data-working=true]");
+  if (!finishInput || finishInput.dataset.interruptPending === "true") throw new Error("Activity probe expected the second running turn");
   document.querySelector<HTMLButtonElement>('[data-testid="chat-nav"]')?.click();
   await afterTwoFrames();
-  finishButton.click();
+  finishInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   const finishDeadline = performance.now() + 5_000;
   let secondTurnFinished = false;
   while (performance.now() < finishDeadline) {
@@ -572,12 +572,13 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const [events, setEvents] = useState<ScopedAppEvent[]>([]);
   const [activityState, setActivityState] = useState(createActivitySidebarState);
   const [threadId, setThreadId] = useState<string | null>(null);
-  const [promptSnapshot, setPromptSnapshot] = useState({ text: "", revision: 0 });
+  const [promptSnapshot, setPromptSnapshot] = useState<{ text: string; revision: number; foldedDraft?: FoldedDraft }>({ text: "", revision: 0 });
   const [hasDraft, setHasDraft] = useState(false);
-  const setPrompt = useCallback((text: string) => {
+  const setPrompt = useCallback((text: string, foldedDraft?: FoldedDraft) => {
     promptRef.current = text;
+    foldedDraftRef.current = foldedDraft;
     setHasDraft(text.length > 0 || imageRef.current.length > 0);
-    setPromptSnapshot((current) => ({ text, revision: current.revision + 1 }));
+    setPromptSnapshot((current) => ({ text, foldedDraft, revision: current.revision + 1 }));
   }, []);
   const [conversationCatalog, setConversationCatalog] = useState<{
     threads: ConversationSummary[];
@@ -593,6 +594,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
 
   const threadRef = useRef<string | null>(null);
   const promptRef = useRef("");
+  const foldedDraftRef = useRef<FoldedDraft | undefined>(undefined);
   const switchingRef = useRef(false);
   const switchGeneration = useRef(0);
   const queuedEvents = useRef<ScopedAppEvent[]>([]);
@@ -655,6 +657,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const timingReceipts = useRef(new Map<string, number | null>());
   const [failedDraft, setFailedDraft] = useState<string | null>(null);
   const failedDraftRef = useRef<string | null>(null);
+  const failedFoldedDraftRef = useRef<FoldedDraft | undefined>(undefined);
   const failedImageRef = useRef<readonly ChatAttachment[]>([]);
   const imageRef = useRef<readonly ChatAttachment[]>([]);
   const imageReader = useRef(false);
@@ -755,6 +758,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   useEffect(() => {
     readingStates.current.set(currentKey, {
       draft: promptRef.current,
+      foldedDraft: foldedDraftRef.current,
       image: imageRef.current,
       scrollTop: transcriptScrollTop.current,
       followTail: followTail.current,
@@ -765,6 +769,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const rememberReading = () => {
     readingStates.current.set(currentKey, {
       draft: promptRef.current,
+      foldedDraft: foldedDraftRef.current,
       image: imageRef.current,
       scrollTop: transcriptRef.current?.scrollTop ?? transcriptScrollTop.current,
       followTail: followTail.current,
@@ -780,7 +785,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     setReadingEarlier(!remembered.followTail);
     promptRef.current = remembered.draft;
     setImage(remembered.image);
-    setPrompt(remembered.draft);
+    setPrompt(remembered.draft, remembered.foldedDraft);
     setNewContent(remembered.newContent);
     setInputNotice("");
   };
@@ -835,11 +840,12 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       setInputNotice("인용문이 입력 한도를 넘어 추가하지 않았습니다.");
       return;
     }
-    promptRef.current = next;
-    setPrompt(next);
+    const folded = foldedDraftRef.current;
+    const display = folded ? folded.text + next.slice(promptRef.current.length) : next;
+    setPrompt(next, folded ? { ...folded, text: display } : undefined);
     requestAnimationFrame(() => {
       promptInput.current?.focus();
-      promptInput.current?.setSelectionRange(next.length, next.length);
+      promptInput.current?.setSelectionRange(display.length, display.length);
     });
   }, []);
 
@@ -1264,9 +1270,10 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
 
   const run = async () => {
     const draft = promptRef.current;
+    const foldedDraft = foldedDraftRef.current;
     const text = draft.trim();
     const image = imageRef.current;
-    if (!selectionRef.current || (!text && image.length === 0) || imageReader.current || failedDraftRef.current !== null || sendingRef.current || switchingRef.current || text.length > MAX_PROMPT_CHARS) return;
+    if (!selectionRef.current || (!text && image.length === 0) || imageReader.current || failedDraftRef.current !== null || sendingRef.current || switchingRef.current || draft.length > MAX_PROMPT_CHARS) return;
     const command = image.length ? null : slashCommand(text);
     if (command) {
       await runSlash(command, text);
@@ -1287,7 +1294,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     performance.clearMarks("www:renderer-send");
     performance.mark("www:renderer-send");
     setSending(true);
-    if (!steerTarget) setPendingPrompt(text || "이미지 첨부");
+    const outgoing = foldedDraft ? draft : text;
+    if (!steerTarget) setPendingPrompt(text ? outgoing : "이미지 첨부");
     setError("");
     promptRef.current = "";
     setImage();
@@ -1325,19 +1333,20 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
           if (snapshot && matchesSelection(selected) && (version === resourceVersion.current || !resourceRef.current || snapshot.revision > resourceRef.current.revision || snapshot.durableRevision > resourceRef.current.durableRevision)) acceptResources(snapshot);
         }).catch((failure: unknown) => { if (matchesSelection(selected)) setError(`리소스 복원 실패: ${String(failure)}`); });
       }
-      await api.startTurn(selected, id, text, chosenModel?.model, payload, chosenModel?.effort);
+      await api.startTurn(selected, id, outgoing, chosenModel?.model, payload, chosenModel?.effort);
       if (!currentRequest()) return;
       void refreshConversations();
     } catch (failure) {
       if (!currentRequest()) return;
       if (promptRef.current !== "" || imageRef.current.length > 0 || imageReader.current) {
         failedDraftRef.current = draft;
+        failedFoldedDraftRef.current = foldedDraft;
         failedImageRef.current = image;
         setFailedDraft(draft);
       } else {
         promptRef.current = draft;
         setImage(image);
-        setPrompt(draft);
+        setPrompt(draft, foldedDraft);
       }
       setError(String(failure));
     } finally {
@@ -1372,15 +1381,17 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
     promptRef.current = draft;
     setImage(failedImageRef.current);
     setHasDraft(draft.length > 0 || failedImageRef.current.length > 0);
-    setPrompt(draft);
+    setPrompt(draft, failedFoldedDraftRef.current);
     failedDraftRef.current = null;
     failedImageRef.current = [];
+    failedFoldedDraftRef.current = undefined;
     setFailedDraft(null);
     promptInput.current?.focus();
   };
   const discardFailedDraft = () => {
     failedDraftRef.current = null;
     failedImageRef.current = [];
+    failedFoldedDraftRef.current = undefined;
     setFailedDraft(null);
   };
   const decide = useCallback(async (id: string | number, decision: string, approvalToken: string | null) => {
@@ -1446,9 +1457,8 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       if (!(textarea instanceof HTMLTextAreaElement)) throw new Error("Probe expected textarea");
       setTextareaValue(textarea, "fixture probe");
       await afterTwoFrames();
-      const send = document.querySelector('[data-testid="send-button"]');
-      if (!(send instanceof HTMLButtonElement)) throw new Error("Probe expected send button");
-      send.click();
+      if (textarea.dataset.canSubmit !== "true") throw new Error("Probe expected a sendable draft");
+      textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
       const approval = await waitForEvent("item/commandExecution/requestApproval");
       if (approval.requestId !== 42) throw new Error("Probe expected numeric approval ID 42");
       setTextareaValue(textarea, "보존할 입력 초안");
@@ -1473,20 +1483,20 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
       if (!(decline instanceof HTMLButtonElement)) throw new Error("Probe expected decline button");
       decline.click();
       await waitForEvent("fixture/approvalResponse");
-      const interruptButton = document.querySelector('[data-testid="interrupt-button"]');
-      if (!(interruptButton instanceof HTMLButtonElement)) throw new Error("Probe expected interrupt button");
-      interruptButton.click();
+      if (textarea.dataset.working !== "true") throw new Error("Probe expected a running turn");
+      const pressInterrupt = () => textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      pressInterrupt();
       let interruptPending: { rpcAccepted: boolean; buttonDisabled: boolean; duplicateClickAttempted: boolean; requestCount: number } | null = null;
       if (ready.checkInterruptPending) {
         await waitForEvent("turn/interruptAcknowledged");
         await afterTwoFrames();
         if ((await api.workspace().then((selected) => api.events(selected))).some((event) => event.method === "turn/completed")) throw new Error("Probe fixture completed before the pending interval could be inspected");
-        if (!interruptButton.isConnected || !interruptButton.disabled) throw new Error("Probe enabled interrupt again before the turn completed");
-        interruptButton.click();
+        if (textarea.dataset.interruptPending !== "true") throw new Error("Probe enabled interrupt again before the turn completed");
+        pressInterrupt();
         await afterTwoFrames();
         const counts = (await api.workspace().then((selected) => api.events(selected))).filter((event) => event.method === "fixture/interruptRequest").map((event) => (event.params as { count?: number }).count);
         if (counts.length !== 1 || counts[0] !== 1) throw new Error("Probe expected one Native fixture interrupt request");
-        interruptPending = { rpcAccepted: true, buttonDisabled: interruptButton.disabled, duplicateClickAttempted: true, requestCount: 1 };
+        interruptPending = { rpcAccepted: true, buttonDisabled: textarea.dataset.interruptPending === "true", duplicateClickAttempted: true, requestCount: 1 };
       }
       const completed = await waitForEvent("turn/completed");
       if (ready.checkInterruptPending) {
@@ -1595,7 +1605,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         if (!detailToggle) throw new Error("Probe detail monitor control missing");
         detailToggle.click();
         await afterTwoFrames();
-        nativeActivity = await verifyNativeActivity(textarea, send);
+        nativeActivity = await verifyNativeActivity(textarea);
         detailToggle.click();
         await afterTwoFrames();
         const visibleActivity = document.querySelector('[data-testid=activity-panel]:not([hidden])');
@@ -1862,7 +1872,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
         const answer = document.getElementById(answerId);
         answer?.scrollIntoView({ block: "start", inline: "nearest" });
         answer?.focus({ preventScroll: true });
-      }}>최종 답변으로 이동</button>}</div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} data-reading-earlier={readingEarlier} onScroll={(event) => handleTranscriptScroll(event.currentTarget)}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current authenticationFailed={projection.authenticationFailed} testSummary={testSummary} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/><ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text) => { promptRef.current = text; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
+      }}>최종 답변으로 이동</button>}</div><div className="body conversation"><div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef} data-reading-earlier={readingEarlier} onScroll={(event) => handleTranscriptScroll(event.currentTarget)}>{projection.historyTruncated && <div className="history-warning">최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.</div>}<div className="transcript-content"><ChatRowMemoryContext.Provider value={rowMemory}><CommandExpansion key={currentKey} memory={rowMemory} active={active && view === "chat"}>{pendingPrompt && !projection.blocks.some((block) => block.kind === "user" && block.text === pendingPrompt && block.state === "sending") && <div className="chat-flow-item"><div className="user request-sending" data-testid="pending-user-request"><span className="chat-role chat-role-question">내 질문</span><div>{pendingPrompt}</div><span className="muted">요청을 보내는 중</span></div></div>}{projection.blocks.length === 0 && !pendingPrompt ? <div className="empty">{switching ? "대화를 불러오는 중입니다." : "작업 폴더를 확인하고 메시지를 입력하거나 저장된 대화를 여세요."}</div> : transcriptRows}<NativePreparation events={events} sinceSeq={sendEventStart}/>{!hasCurrentResult && <ResultSummary key={JSON.stringify([currentKey, visibleTurnId])} blocks={activeBlocks} turn={projection.turn} compact={compactFlow} current authenticationFailed={projection.authenticationFailed} testSummary={testSummary} subagentIssue={subagentIssue} mcpToolFailures={mcpToolFailures}/>}</CommandExpansion></ChatRowMemoryContext.Provider></div></div>{newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}{failedDraft !== null && <section className="history-warning" data-testid="failed-request" aria-label="실패한 요청" style={{ margin: "0 14px", maxHeight: 180, overflow: "auto" }}><strong>실패한 요청</strong><pre data-testid="failed-request-text" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{failedDraft}</pre>{failedImageRef.current.map((image, index) => <div key={image.id} className="chat-attachment"><ChatAttachmentPreview thumbnail={image.thumbnail} alt={`실패한 요청의 첨부 이미지 ${index + 1}`}/></div>)}<p role="status">{hasDraft ? "새 초안이 있습니다. 입력창을 비운 뒤 원문을 복원할 수 있습니다." : "실패한 원문을 복원하거나 버려 주세요."} 해결 전에는 다음 전송과 대화·프로젝트 전환이 일시 중지됩니다.</p><button type="button" className="secondary" data-testid="restore-failed-request" onClick={restoreFailedDraft} disabled={hasDraft}>입력창으로 복원</button><button type="button" className="secondary" data-testid="discard-failed-request" onClick={discardFailedDraft}>실패한 요청 버리기</button></section>}{sideQuestion && sideQuestion.thread === threadId && matchesSelection(sideQuestion.selection) && <section className="chat-side-question" aria-label="사이드 질문" data-testid="side-question"><div className="chat-side-question-heading"><strong>사이드 질문</strong>{(sideQuestion.answer || sideQuestion.error) && <button type="button" className="secondary" onClick={() => setSideQuestion(null)}>닫기</button>}</div><p>{sideQuestion.question}</p><div role="status">{sideQuestion.error || sideQuestion.answer || "사이드 답변을 기다리는 중입니다."}</div></section>}<FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/><ChatComposer snapshot={promptSnapshot} inputRef={promptInput} images={draftImage} imageReading={imageReading} onImage={attachImage} onRemoveImage={(index) => { const images = imageRef.current.filter((_, position) => position !== index); setImage(images); setHasDraft(promptRef.current.length > 0 || images.length > 0); promptInput.current?.focus(); }} onDraft={(text, foldedDraft) => { promptRef.current = text; foldedDraftRef.current = foldedDraft; setHasDraft(text.length > 0 || imageRef.current.length > 0); readingStates.current.set(currentKey, { draft: text, foldedDraft, image: imageRef.current, scrollTop: transcriptScrollTop.current, followTail: followTail.current, newContent: newContentRef.current }); }} onSubmit={() => { void run(); }} onInterrupt={() => { void interrupt(); }} status={chatStatus({ ...chatInput, sending, switching })} disabled={switching || compacting} blocked={!workspace || failedDraft !== null} sending={sending} working={chatInput.working} interruptPending={chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'} notice={inputNotice || compactionNotice} startedAt={startedEvent ? Date.parse(startedEvent.at) : null} lastActivityAt={liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null}/></div></div></section></main>
     <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} testResults={testResults} sending={sending || pendingPrompt !== null} hidden={!active || view !== "chat"} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
       <header className="monitoring-identity"><h1>세션 모니터링</h1><p>{workspace?.name ?? '프로젝트 준비 중'} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? '새 대화 · 아직 생성하지 않음'}</code></p><p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p><button className="secondary" data-testid="monitoring-return-chat" onClick={() => { setView('chat'); requestAnimationFrame(() => promptInput.current?.focus()); }}>대화로 돌아가기{approvals.length ? ` · 승인 ${approvals.length}건 처리` : ''}</button></header>
