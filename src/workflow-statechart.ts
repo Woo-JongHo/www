@@ -3,6 +3,7 @@
  * @implements RESP-BLUEPRINT-LAYOUT
  */
 import definition from "../docs/architecture/statecharts/development-work.json";
+import { missingCompletionGuards } from "../scripts/workflow/statechart-guards";
 
 export const developmentStatechart = definition;
 export type WorkflowStatechart = typeof definition;
@@ -34,17 +35,49 @@ function sameJsonValue(left: unknown, right: unknown): boolean {
   return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && sameJsonValue(left[key], right[key]));
 }
 
-/** 번들의 식별 대조이며 선택 저장소의 실시간 소스 검사나 행동 검증 결과가 아니다. */
-export function statechartSnapshotState(snapshot: unknown, structureId = definition.structureId): { state: "missing" | "stale" | "unverified"; modelDigest: string | null; sourceDigest: string | null } {
+interface CompletionGuardViolation {
+  transitionId: string;
+  missingGuards: string[];
+}
+export type StatechartSnapshotStatus =
+  | { state: "missing" | "stale" | "unverified"; modelDigest: string | null; sourceDigest: string | null }
+  | { state: "violation"; modelDigest: string | null; sourceDigest: string | null; violations: CompletionGuardViolation[] };
+
+interface StatechartFingerprints {
+  modelDigest: string;
+  sourceDigest: string;
+  sources: { file: string; digest: string }[];
+}
+declare const __WWW_STATECHART_FINGERPRINTS__: StatechartFingerprints;
+
+/** 번들의 모델과 생성 검사 식별값을 대조한다. */
+export function statechartSnapshotState(snapshot: unknown, fingerprints?: StatechartFingerprints): StatechartSnapshotStatus {
+  const expected = fingerprints ?? (typeof __WWW_STATECHART_FINGERPRINTS__ === "undefined" ? null : __WWW_STATECHART_FINGERPRINTS__);
   if (!object(snapshot) || !object(snapshot.statecharts)) return { state: "missing", modelDigest: null, sourceDigest: null };
   const data = snapshot.statecharts;
+
   const modelDigest = typeof data.modelDigest === "string" ? data.modelDigest : null;
+
   const sourceDigest = typeof data.sourceDigest === "string" ? data.sourceDigest : null;
-  const matchingModel = sameJsonValue(workflowModelFor(data.models, structureId), definition);
-  const sources = data.sources;
-  const nodes = snapshot.nodes;
-  const matchingSources = Array.isArray(sources) && sources.length > 0 && Array.isArray(nodes) && sources.every(source => object(source) && (String(source.file).startsWith("test/") || nodes.some(node => object(node) && node.file === source.file && node.digest === source.digest)));
-  return { state: matchingModel && matchingSources && modelDigest && sourceDigest ? "unverified" : "stale", modelDigest, sourceDigest };
+  const model = Array.isArray(data.models)
+    ? data.models.find((entry: unknown) => object(entry) && entry.id === definition.id && entry.structureId === definition.structureId)
+    : undefined;
+  if (object(model) && Array.isArray(model.transitions)) {
+    const violations: CompletionGuardViolation[] = [];
+    for (const transition of model.transitions) {
+      if (!object(transition) || transition.to !== "work.done" || typeof transition.id !== "string") continue;
+      const guards = Array.isArray(transition.guards) ? transition.guards.filter((guard: unknown): guard is string => typeof guard === "string") : [];
+      const missingGuards = missingCompletionGuards(guards);
+      if (missingGuards.length > 0) violations.push({ transitionId: transition.id, missingGuards });
+    }
+    if (violations.length > 0) return { state: "violation", modelDigest, sourceDigest, violations };
+  }
+  const matchingModel = sameJsonValue(model, definition);
+  const matchingFingerprints = expected !== null
+    && modelDigest === expected.modelDigest
+    && sourceDigest === expected.sourceDigest
+    && sameJsonValue(data.sources, expected.sources);
+  return { state: matchingModel && matchingFingerprints ? "unverified" : "stale", modelDigest, sourceDigest };
 }
 function hasTextFields(value: unknown, fields: string[]): value is Record<string, unknown> {
   return object(value) && fields.every(key => typeof value[key] === "string");

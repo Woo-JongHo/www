@@ -3,20 +3,18 @@
  * @implements RESP-BLUEPRINT-LAYOUT
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { workflowEvidenceLabels, workflowEvidenceState, type WorkflowEvidence, type WorkflowStatechart, type WorkflowReportDocument } from "./workflow-statechart";
+import { workflowEvidenceLabels, workflowEvidenceState, type WorkflowEvidence, type WorkflowStatechart, type WorkflowReportDocument, type StatechartSnapshotStatus } from "./workflow-statechart";
 
 interface Props {
   model: WorkflowStatechart | null;
-  snapshotState: "missing" | "stale" | "unverified";
-  modelDigest: string | null;
-  sourceDigest: string | null;
+  snapshot: StatechartSnapshotStatus;
   onClose(): void;
   onReadEvidence(workId: string): Promise<WorkflowEvidence>;
   initialEvidence?: WorkflowEvidence;
   onReadReport(workId: string): Promise<{ document: WorkflowReportDocument | null; repository: string; warnings: string[] }>;
   initialReport?: WorkflowReportDocument;
 }
-export function WorkflowStatechartView({ model, snapshotState, modelDigest, sourceDigest, onClose, onReadEvidence, initialEvidence, onReadReport, initialReport }: Props) {
+export function WorkflowStatechartView({ model, snapshot, onClose, onReadEvidence, initialEvidence, onReadReport, initialReport }: Props) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const evidenceButton = useRef<HTMLButtonElement>(null);
   const reportButton = useRef<HTMLButtonElement>(null);
@@ -40,6 +38,7 @@ export function WorkflowStatechartView({ model, snapshotState, modelDigest, sour
     }
   }, [loading, readingReport]);
   const transition = model?.transitions.find(entry => entry.id === selected);
+  const violation = snapshot.state === "violation" ? snapshot.violations.find(entry => entry.transitionId === selected) : undefined;
   const evidenceState = workflowEvidenceState(evidence);
   async function readEvidence() {
     setLoading(true); setError(""); setEvidence(null);
@@ -71,10 +70,20 @@ export function WorkflowStatechartView({ model, snapshotState, modelDigest, sour
     <header><div><span>상태 전이</span><h2>{model?.title ?? "상태 모델 없음"}</h2></div><button ref={closeButton} data-testid="workflow-statechart-close" onClick={onClose}>원래 지도로 돌아가기</button></header>
     <p className="workflow-statechart-note">정적인 개발 작업의 대표 흐름입니다. 실시간 실행 상태나 형식 증명이 아닙니다.</p>
     {!model ? <p data-testid="workflow-statechart-empty">이 책임에는 상태 모델이 등록되지 않았습니다.</p> : <>
-      <div className="workflow-statechart-status" data-testid="workflow-statechart-model-status" data-status={snapshotState}><strong>{snapshotState === "stale" ? "오래된 모델·소스 식별" : snapshotState === "missing" ? "모델 검사 정보 없음" : "검증 미실행"}</strong><span>정의·참조 연결은 행동 검사 통과를 뜻하지 않습니다. SQLite에 저장된 모델을 표시합니다. 모델 정의와 기록된 소스 식별을 대조하며 테스트 파일의 현재 내용은 앱에서 다시 읽지 않습니다.</span><code>모델 {modelDigest?.slice(0, 12) ?? "미제공"} · 소스 {sourceDigest?.slice(0, 12) ?? "미제공"}</code></div>
+      <div className="workflow-statechart-status" data-testid="workflow-statechart-model-status" data-status={snapshot.state}>
+        <strong>{snapshot.state === "violation" ? "모델 위반 발견" : snapshot.state === "stale" ? "오래된 모델·소스 식별" : snapshot.state === "missing" ? "모델 검사 정보 없음" : "검증 미실행"}</strong>
+        {snapshot.state === "violation" && <div aria-label="완료 전이 위반">
+          <p>번들 스냅샷에서 필수 완료 조건이 빠진 전이를 찾았습니다.</p>
+          <ul>{snapshot.violations.map(({ transitionId, missingGuards }, index) => <li key={index}>
+            <code>{transitionId}</code> · 누락 조건 <code>{missingGuards.join(", ")}</code>
+          </li>)}</ul>
+        </div>}
+        <span>SQLite에 저장된 모델과 번들의 생성 검사 식별값을 대조합니다. 선택 프로젝트의 행동 검증 기록은 아래에서 조회합니다.</span>
+        <code>모델 {snapshot.modelDigest?.slice(0, 12) ?? "미제공"} · 소스 {snapshot.sourceDigest?.slice(0, 12) ?? "미제공"}</code>
+      </div>
       <ol className="workflow-statechart-states" aria-label="작업 상태">{model.states.map(state => <li key={state.id}><strong>{state.title}</strong><code>{state.id}</code></li>)}</ol>
       <div className="workflow-statechart-body"><nav aria-label="상태 전이 목록">{model.transitions.map(entry => <button key={entry.id} data-transition-id={entry.id} aria-pressed={entry.id === selected} onClick={() => setSelected(entry.id)}><strong>{entry.event}</strong><span>{model.states.find(state => state.id === entry.from)?.title} → {model.states.find(state => state.id === entry.to)?.title}</span></button>)}</nav>
-        {transition && <article data-testid="workflow-statechart-transition"><code>{transition.id}</code><h3>{transition.event}</h3><h4>조건과 규칙</h4><ul>{transition.guards.map(id => <li key={id}><code>{id}</code><p>{model.rules.find(rule => rule.id === id)?.description}</p></li>)}</ul><h4>효과</h4><p>{transition.effect}</p><h4>담당 코드</h4>{transition.code.map(ref => <p key={ref.file + ref.symbol}><code>{ref.file}</code><br/><code>{ref.symbol}</code></p>)}<h4>검사 선언</h4>{transition.tests.map(ref => <p key={ref.file + ref.symbol}><code>{ref.file}</code><br/>{ref.symbol}</p>)}<p>연결 선언입니다. 실제 실행 결과는 아래 작업 기록에서 확인합니다.</p></article>}
+        {transition && <article data-testid="workflow-statechart-transition"><code>{transition.id}</code><h3>{transition.event}</h3><h4>{violation ? "번들 스냅샷의 조건과 규칙" : "조건과 규칙"}</h4><ul aria-label="전이 조건과 규칙">{transition.guards.map(id => <li key={id}><code>{id}</code><p>{model.rules.find(rule => rule.id === id)?.description}</p></li>)}</ul><h4>효과</h4><p>{transition.effect}</p><h4>담당 코드</h4>{transition.code.map(ref => <p key={ref.file + ref.symbol}><code>{ref.file}</code><br/><code>{ref.symbol}</code></p>)}<h4>검사 선언</h4>{transition.tests.map(ref => <p key={ref.file + ref.symbol}><code>{ref.file}</code><br/>{ref.symbol}</p>)}<p>연결 선언입니다. 실제 실행 결과는 아래 작업 기록에서 확인합니다.</p></article>}
       </div>
       <section className="workflow-counterexamples" aria-label="반례와 재현 근거"><h3>반례와 재현 근거</h3>{model.counterexamples.map(entry => <details key={entry.id} data-counterexample-id={entry.id}><summary>{entry.events.join(" → ")}</summary><code>{entry.id}</code><p>거부 규칙: <code>{entry.rejectedBy}</code></p><code>{entry.test.file}</code><p>{entry.test.symbol}</p><p>재현 테스트의 참조입니다. 이 화면에서 반례를 실행하지 않았습니다.</p></details>)}</section>
     </>}

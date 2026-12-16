@@ -1,10 +1,12 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { promises as fs } from "node:fs";
+import { createHash } from "node:crypto";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { writeArchitecture } from "./generate-architecture.ts";
+import { parseWorkflowStatechart, type StatechartModel } from "./workflow/statechart.ts";
 import { openWork, verifyWork } from "./workflow/work.ts";
 import { finishWorkReport } from "./workflow/report-lifecycle.ts";
 import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
@@ -70,7 +72,52 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-try {
+const checkViolation = process.argv.includes("--statechart-violation");
+
+async function prepareViolationApp(model: StatechartModel, structureIds: string[]): Promise<string> {
+  const changed = structuredClone(model);
+
+  const completion = changed.transitions.find(transition => transition.id === "transition.complete");
+  if (!completion || !completion.guards.includes("rule.criteria-current")) throw Error("F14 시험의 완료 전이와 조건이 없습니다.");
+  completion.guards = completion.guards.filter(guard => guard !== "rule.criteria-current");
+  try {
+    parseWorkflowStatechart(changed, structureIds);
+    throw Error("F14 변형이 모델 검사를 통과했습니다.");
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes("완료 전이의 현재성 조건 누락 transition.complete")
+      || !error.message.includes("반례: 검증 통과 → 대상 소스 변경 → 완료 요청")) throw error;
+    checks.push("F14 변형을 공식 상태도 검사가 반례와 함께 거부");
+  }
+
+  changed.transitions.push({
+    ...completion,
+    id: "transition.injected-complete",
+    event: "변형 모델의 추가 완료 전이",
+    effect: "번들 변형에서 정의한 완료 효과",
+  });
+
+  const fixtureRoot = path.join(directory, "violation-app");
+  await fs.mkdir(fixtureRoot);
+  await fs.copyFile(path.join(root, "package.json"), path.join(fixtureRoot, "package.json"));
+  await fs.cp(path.join(root, "dist"), path.join(fixtureRoot, "dist"), { recursive: true });
+  const { id, structureId, ...payload } = changed;
+  const digest = createHash("sha256").update(JSON.stringify(changed)).digest("hex");
+  const database = new DatabaseSync(path.join(fixtureRoot, "dist/projects.sqlite3"));
+  try {
+    database.exec("BEGIN IMMEDIATE");
+    const current = database.prepare("SELECT snapshot_id FROM node_map_current WHERE project_id='www'").get();
+    if (!current) throw Error("F14 시험용 게시 WWW 지도가 없습니다.");
+    const body = database.prepare("UPDATE www_map_statecharts SET model_json=? WHERE snapshot_id=? AND model_id=? AND owner_node_key=?")
+      .run(JSON.stringify(payload), current.snapshot_id, id, structureId);
+    const metadata = database.prepare("UPDATE www_map_metadata SET statechart_metadata_json=json_set(statechart_metadata_json,'$.modelDigest',?) WHERE snapshot_id=?")
+      .run(digest, current.snapshot_id);
+    if (body.changes !== 1 || metadata.changes !== 1) throw Error("F14 시험의 SQLite 모델이나 식별값을 바꾸지 못했습니다.");
+    database.exec("COMMIT");
+  } finally { database.close(); }
+  return fixtureRoot;
+}
+
+verification: try {
   const snapshot = writeArchitecture(root, true);
   checks.push(`현재 소스 snapshot 일치: ${snapshot.digest}`);
   const profile = path.join(directory, "profile");
@@ -88,6 +135,11 @@ try {
   const workspace   = path.join(directory, "workspace") ;
   const { staleWorkId, failedWorkId } = await prepareWorkEvidence(workspace);
   await seedProbeProjects(root, profile, [workspace]);
+  const developmentModel = snapshot.structure.statecharts?.models.find(model => model.structureId === "arch.development.records.state");
+  if (checkViolation && !developmentModel) throw Error("F14 시험할 개발 작업 상태도가 없습니다.");
+  const appRoot = checkViolation && developmentModel
+    ? await prepareViolationApp(developmentModel, snapshot.structure.nodes.map(node => node.id))
+    : root;
   const port        = await freePort()                  ;
 
   const env         = { ...process.env }                ;
@@ -95,7 +147,7 @@ try {
   const binary = process.platform === "darwin" ? path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron") : path.join(root, "node_modules/electron/dist", process.platform === "win32" ? "electron.exe" : "electron") ;
   const output = await fs.open(path.join(directory, "electron.log"), "w")                                                                                                                                                                       ;
   try {
-    child = spawn(binary, [root, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], {
+    child = spawn(binary, [appRoot, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], {
       cwd: root, stdio: ["ignore", output.fd, output.fd],
       env: { ...env, WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: workspace, WWW_CODEX_BIN: path.join(root, "test/fixtures/sessions-app-server.ts"), WWW_SESSION_FIXTURE_DIR: directory },
     });
@@ -205,6 +257,42 @@ try {
     await assert("document.querySelector('[data-testid=target-dashboard]:not([hidden])')", "현재 프로젝트 대시보드 진입");
     await click('[data-testid="ecosystem-nav"]');
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    if (checkViolation) {
+      await click('[data-testid="architecture-workflow-locate"]');
+      await assert(`(() => {
+        const status = document.querySelector('[data-testid=workflow-statechart-model-status]');
+        const evidence = document.querySelector('[data-testid=workflow-evidence-status]');
+        return status?.dataset.status === 'violation' && status.textContent.includes('모델 위반 발견')
+          && status.textContent.includes('transition.complete') && status.textContent.includes('rule.criteria-current')
+          && evidence?.dataset.status === 'missing';
+      })()`, "F14 모델 위반의 전이와 누락 조건을 작업 실행 근거와 구별");
+      await evaluate("document.querySelector('[data-testid=workflow-statechart-model-status]').scrollIntoView({block:'start'})");
+      await capture("statechart-model-violation");
+      await click('[data-transition-id="transition.complete"]');
+      await assert(`(() => {
+        const transition = document.querySelector('[data-testid=workflow-statechart-transition]');
+        const guards = transition?.querySelector('[aria-label="전이 조건과 규칙"]');
+        return transition?.textContent.includes('번들 스냅샷의 조건과 규칙')
+          && guards?.textContent.includes('rule.report-current') && !guards.textContent.includes('rule.criteria-current');
+      })()`, "완료 전이 상세는 번들에 실제 있는 조건을 표시하고 빠진 조건은 표시하지 않음");
+      await capture("statechart-violation-transition");
+      await click('[data-transition-id="transition.injected-complete"]');
+      await assert(`(() => {
+        const status = document.querySelector('[data-testid=workflow-statechart-model-status]');
+        const detail = document.querySelector('[data-testid=workflow-statechart-transition]');
+        return status?.textContent.includes('transition.injected-complete')
+          && detail?.textContent.includes('transition.injected-complete')
+          && detail.textContent.includes('번들 변형에서 정의한 완료 효과');
+      })()`, "번들에 추가된 위반 전이도 목록에서 선택해 실제 효과를 확인");
+      await capture("statechart-violation-injected-transition");
+      await click('.workflow-counterexamples details summary');
+      await assert("document.querySelector('.workflow-counterexamples details')?.open && document.querySelector('.workflow-counterexamples details')?.textContent.includes('rule.criteria-current')", "F14 위반에 연결된 반례를 펼쳐 확인");
+      await capture("statechart-violation-counterexample");
+      const result = { result: "passed", checks, evidence: path.relative(root, directory), coverage: "격리 F14 모델 변형의 실제 Electron 표시" };
+      await fs.writeFile(path.join(directory, "result.json"), JSON.stringify(result, null, 2) + "\n");
+      console.log(JSON.stringify(result));
+      break verification;
+    }
     const rootId       = snapshot.structure.rootId                                                                                        ;
     const rootChildren = snapshot.structure.nodes.filter((entry) => entry.parent === rootId).map((entry) => entry.id).sort()              ;
     const current      = (id: string) => `document.querySelector('.blueprint-work')?.dataset.currentId===${JSON.stringify(id)}`            ;

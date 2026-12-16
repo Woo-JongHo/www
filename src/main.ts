@@ -6,8 +6,9 @@ import { appBuildInfo } from "./build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { acceptedFeedbackRequest, createFeedbackService } from "./feedback-service";
 import { createNativeSession } from "./native-session";
 import { createSessionRegistry } from "./session-registry";
 import { createActivityLedger, type ActivityLedger } from "./activity-ledger";
@@ -51,6 +52,23 @@ const reports = { enabled: !PROBE_PATH || process.env.WWW_PROBE_NATIVE_REPORTS =
 const reportAbort = new AbortController();
 const reportHarnesses = new Map<string, ReturnType<typeof createNativeReportHarness>>();
 let lastSessions = "";
+let feedback: ReturnType<typeof createFeedbackService> | null = null;
+const feedbackReadiness = new Map<string, boolean>();
+
+function feedbackCanApply(): boolean {
+  const open = sessions.list();
+  return !stopping && open.length > 0 && open.every(session => {
+    const summary = session.summary();
+    return feedbackReadiness.get(session.id) === true && !summary.busy && summary.approvalCount === 0;
+  });
+}
+
+function feedbackThread(value: unknown): string {
+  const threadId = sessions.get(sessionId(value)).summary().threadId;
+  if (!threadId) throw new Error("대화를 시작한 뒤 WWW 수정 요청을 사용하세요.");
+  return threadId;
+}
+
 function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== "object") throw new Error("Invalid app-server response"); return value as Record<string, unknown>; }
 function reportHarness(root: string) {
   let harness = reportHarnesses.get(root);
@@ -194,10 +212,44 @@ function registerIpc(): void {
   const scopedChannels = ["dashboard:get", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
     const { session, selection } = selectedSession(args[0]);
-    return session.invoke(channel, [selection, ...args.slice(1)]);
+    const payload = args.slice(1);
+    const service = feedback;
+    if (!service || (channel !== "turn:start" && channel !== "turn:steer")) return session.invoke(channel, [selection, ...payload]);
+    feedbackReadiness.set(session.id, false);
+    return Promise.resolve(session.invoke(channel, [selection, ...payload])).then(result => {
+      const accepted = acceptedFeedbackRequest(channel, payload, result);
+      if (accepted) {
+        try { service.submit(accepted.threadId, accepted.key, accepted.input); }
+        catch (error) { console.warn("WWW 수정 요청 접수에 실패했습니다.", error); }
+      }
+      return result;
+    });
   });
   const unscopedChannels: Record<string, number> = { "workspace:get": 0, "reports:native-status": 0, "reports:native-enabled": 1, "reports:native-retry": 1, "reports:list": 0, "reports:read": 1, "reports:choose": 0, "reports:export": 1, "development:policy": 0, "development:status": 1, "development:complete": 1, "link:open": 1 };
   for (const [channel, count] of Object.entries(unscopedChannels)) ipcMain.handle(channel, (_event, ...args: unknown[]) => sessions.get(sessionId(args[count])).invoke(channel, args.slice(0, count)));
+  if (feedback) {
+    const service = feedback;
+    ipcMain.handle("feedback:status", (_event, value: unknown) => service.snapshot(sessions.get(sessionId(value)).summary().threadId));
+    ipcMain.handle("feedback:configure", (_event, value: unknown) => service.configure(value));
+    ipcMain.handle("feedback:readiness", (_event, value: unknown, ready: unknown) => {
+      if (typeof ready !== "boolean") throw new Error("앱 교체 가능 상태가 올바르지 않습니다.");
+      const session = sessions.get(sessionId(value));
+      feedbackReadiness.set(session.id, ready);
+      service.maybeApply();
+    });
+    ipcMain.handle("feedback:submit", (_event, value: unknown, input: unknown) => {
+      if (typeof input !== "string" || !service.submit(feedbackThread(value), randomUUID(), input, true)) {
+        throw new Error("자동 수정 설정과 요청 내용을 확인하세요.");
+      }
+    });
+    ipcMain.handle("feedback:decide", (_event, session: unknown, id: unknown, sha: unknown, accepted: unknown) => {
+      service.decide(feedbackThread(session), id, sha, accepted);
+    });
+    ipcMain.handle("feedback:report", async (_event, session: unknown, id: unknown) => {
+      const error = await shell.openPath(service.report(feedbackThread(session), id));
+      if (error) throw new Error(error);
+    });
+  }
   ipcMain.handle("sessions:list", () => sessions.list().map(session => session.summary()));
   ipcMain.handle("sessions:create", async (_event, expected: unknown) => {
     if (stopping) throw new Error("앱 종료 중");
@@ -216,7 +268,7 @@ function registerIpc(): void {
     if (sessions.list().filter(item => !closing.has(item.id)).length <= 1) throw new Error("마지막 대화 탭은 닫을 수 없습니다.");
     closing.add(id);
     try { await session.stop(); sessions.remove(id); }
-    finally { closing.delete(id); publishSessions(); }
+    finally { closing.delete(id); feedbackReadiness.delete(id); publishSessions(); feedback?.maybeApply(); }
   });
   ipcMain.handle("probe:ready", () => ({
     enabled: !!PROBE_PATH && process.env.WWW_NATIVE_PROBE !== "1",
@@ -378,6 +430,15 @@ function createWindow(): void {
   if (PROBE_PATH && process.env.WWW_PROBE_REPORTS === "1") window.webContents.on("console-message", (_event, ...details) => console.log("report-probe-console", ...details));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.webContents.on("did-start-loading", () => feedbackReadiness.clear());
+  window.once("ready-to-show", () => {
+    const health = process.env.WWW_UPDATE_HEALTH_FILE;
+    const updateDirectory = join(app.getPath("userData"), "feedback", "updates");
+    if (health && dirname(resolve(health)) === updateDirectory && /^[0-9a-f-]{36}[.]json$/.test(basename(health))) {
+      try { writeFileSync(health, JSON.stringify({ commit: appBuildInfo.commit }), { flag: "wx", mode: 0o600 }); }
+      catch (error) { console.warn("앱 교체 확인 파일을 쓰지 못했습니다.", error); }
+    }
+  });
   void window.loadFile(join(DIST, "index.html"));
   window.setTitle(`WWW ${appBuildInfo.label}`);
   window.on("page-title-updated", (event) => event.preventDefault());
@@ -401,7 +462,21 @@ if (ownsInstance) void app.whenReady().then(async () => {
     ? (await projects.list()).find(project => project.path === workspace)
     : undefined;
   if (PROBE_PATH && process.env.WWW_PROBE_WORKSPACE && !initial) throw Error("초기 검증 폴더가 프로젝트 카탈로그에 연결되지 않았습니다.");
-  if (!stopping) { addSession(workspace, initial?.projectId ?? null); registerChatTheme(); registerIpc(); createWindow(); }
+  if (!stopping) {
+    if (process.platform === "darwin" && !PROBE_PATH) feedback = createFeedbackService({
+      userData,
+      currentApp: app.isPackaged ? resolve(dirname(process.execPath), "../..") : null,
+      currentBuild: { commit: appBuildInfo.commit, dirty: appBuildInfo.dirty },
+      updater: join(DIST, "app-update.js"),
+      canApply: feedbackCanApply,
+      quit: () => app.quit(),
+    });
+    addSession(workspace, initial?.projectId ?? null);
+    registerChatTheme();
+    registerIpc();
+    createWindow();
+    feedback?.pump();
+  }
 }).catch((error: unknown) => { console.error("WWW 초기화 실패", error); app.quit(); });
 app.on("window-all-closed", () => app.quit());
 let quitFinished = false;

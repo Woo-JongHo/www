@@ -67,9 +67,11 @@ try {
     const globalNav=surface(id)+' [data-testid="global-dashboard-nav"]';
     await wait("document.querySelector("+JSON.stringify(globalNav)+")", "전체 대시보드 선택 준비");
     await click(globalNav);
-    const openWorkspace=surface(id)+' [data-testid="open-current-workspace"]:not(:disabled), '+surface(id)+' [data-testid="open-www"]:not(:disabled)';
-    await wait("document.querySelector("+JSON.stringify(openWorkspace)+")", "현재 프로젝트 준비");
-    await click(openWorkspace);
+    const currentWorkspace = surface(id) + ' [data-testid="open-current-workspace"]:not(:disabled)';
+    const openWww = surface(id) + ' [data-testid="open-www"]:not(:disabled)';
+    const hasCurrent = `Boolean(document.querySelector(${JSON.stringify(currentWorkspace)}))`;
+    await wait(`${hasCurrent} || document.querySelector(${JSON.stringify(openWww)})`, "현재 프로젝트 준비");
+    await click(await evaluate(hasCurrent) ? currentWorkspace : openWww);
     await wait(`document.querySelector(${JSON.stringify(surface(id) + ' [data-testid="target-dashboard"]')})`, "프로젝트 대시보드 진입");
     await click(surface(id) + ' [data-testid="chat-nav"]');
   };
@@ -233,7 +235,7 @@ try {
   await select(c);
   await click(surface(c) + ' [data-testid="view-page-nav"]');
   await wait(`document.querySelector(${JSON.stringify(surface(c) + ' [data-testid="open-www"]')})`, "WWW 프로젝트 선택 준비");
-  const favorite = surface(c) + " .home-project-favorite";
+  const favorite = surface(c) + ' [data-group-id="rpa"] .home-project-favorite';
   await wait(`document.querySelector(${JSON.stringify(favorite)})?.getAttribute('aria-pressed')==='false'`, "프로젝트 이름과 즐겨찾기가 별도 버튼으로 표시");
   await click(favorite);
   await wait(`document.querySelector(${JSON.stringify(favorite)})?.getAttribute('aria-pressed')==='true' && document.querySelector(${JSON.stringify(favorite)})?.textContent==='★'`, "별표에서 즐겨찾기 상태 변경");
@@ -251,8 +253,8 @@ try {
   await wait(`document.querySelector(${JSON.stringify(listButton)})`, "미조회 RPA 탭의 프로젝트 목록 버튼 준비");
   await click(listButton);
   const rpaSidebar   = surface(rpaClone) + ' .home-sidebar'                                                            ;
-  const listedRpa    = rpaSidebar + ' .home-project-list .home-project-entry[title=' + JSON.stringify(workspace) + ']' ;
-  const mislistedWww = rpaSidebar + ' .home-project-list .home-project-entry[title=' + JSON.stringify(root) + ']'      ;
+  const listedRpa    = rpaSidebar + ' [data-group-id="rpa"] .home-project-list .home-project-entry[title=' + JSON.stringify(workspace) + ']' ;
+  const mislistedWww = rpaSidebar + ' [data-group-id="rpa"] .home-project-list .home-project-entry[title=' + JSON.stringify(root) + ']'      ;
   await wait(`document.querySelector(${JSON.stringify(listedRpa)}) && document.querySelector(${JSON.stringify(rpaSidebar + ' .home-www')}) && !document.querySelector(${JSON.stringify(mislistedWww)})`, "대시보드 미조회 RPA 탭에서도 등록한 WWW는 전용 행으로만 표시");
   await evaluate(`window.www.closeSession(${JSON.stringify(rpaClone)})`);
   await wait("window.www.listSessions().then(rows=>rows.length===2)", "미조회 RPA 검증 탭 정리");
@@ -269,7 +271,7 @@ try {
   const beforeWww = obj(await evaluate(active));
   await click(surface(d) + ' [data-testid="view-page-nav"]');
   const wwwButton = surface(d) + ' .home-www';
-  const rpaList = surface(d) + ' .home-project-list [data-testid="open-current-workspace"]';
+  const rpaList = surface(d) + ' [data-group-id="rpa"] .home-project-list [data-testid="open-current-workspace"]';
   await wait(`document.querySelector(${JSON.stringify(wwwButton)}) && !document.querySelector(${JSON.stringify(rpaList)})`, "등록한 현재 WWW는 대시보드 미조회 상태에도 RPA 목록에서 제외");
   await wait(`document.querySelector(${JSON.stringify(wwwButton)})?.disabled===false`, "실행 중에도 현재 WWW는 재선택 가능");
   await click(wwwButton);

@@ -35,3 +35,7 @@ BoxBox는 [공개 npm boxbox-plugin@0.2.9](https://www.npmjs.com/package/boxbox-
 `npm run release:check`는 dirty·shallow·잘못된 태그·태그 HEAD 불일치와 origin/main first-parent 밖 커밋을 거부한다. CI의 full-history checkout은 origin/main을 포함한다. 로컬에서는 먼저 main ref를 fetch해야 한다. tag 없는 clean main CD도 허용한다. `release:verify`는 빌드 전에 구조 snapshot 현재성을 검사하므로 stale clean snapshot을 빌드로 고쳐 통과시키지 않는다. `package:electron`은 기존 개발 패키징 명령으로 dirty 개발 소스를 허용하며 정식 `release:package`와 구분한다. 원격 workflow·artifact 게시·Release는 아직 실행하지 않았다.
 
 현재 작업에서 commit·push·태그 생성·Release 게시는 실행하지 않는다. 검토 후 커밋된 깨끗한 소스에서 로컬 패키지와 설치 실행을 확인하고, main을 게시해 artifact를 확인한 뒤 일치하는 태그로 정식 Release를 실행한다.
+
+## SSH에서 만든 로컬 배포판
+
+`npm run release:preview`로 macOS arm64 로컬 후보를 검사하고 패키징한다. `WWW.app`, ZIP, manifest, 체크섬을 같은 결과 디렉터리에서 읽는다. 검토할 HTML은 앱의 수정 상태에서 이 Mac으로 회수한다. 앱을 교체할 때는 GitHub CI가 확인한 후보 커밋, ZIP 바이트, 앱 내부 빌드 커밋을 대조한다. 앱이 비어 있을 때 교체하고 새 창이 준비되지 않으면 이전 설치를 복원한다.

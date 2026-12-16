@@ -174,7 +174,7 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
   const storedModels = architecture.statecharts?.models;
   const selectedModel = workflowModelFor(storedModels, selectedId);
   const developmentModel = workflowModelFor(storedModels, developmentStatechart.structureId);
-  const statechartSnapshot = statechartSnapshotState(architecture, selectedId);
+  const statechartSnapshot = statechartSnapshotState(architecture);
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -342,7 +342,7 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
 
       <footer className="ecosystem-legend"><span>배경 드래그로 이동 · 노드를 눌러 내부 구성 탐색</span><span>포함 관계와 코드 참조 · 실행 추적 아님</span></footer>
     </main>
-    {statechartOpen && <WorkflowStatechartView key={selectedId} model={selectedModel} snapshotState={statechartSnapshot.state} modelDigest={statechartSnapshot.modelDigest} sourceDigest={statechartSnapshot.sourceDigest} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
+    {statechartOpen && <WorkflowStatechartView key={selectedId} model={selectedModel} snapshot={statechartSnapshot} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
     <aside id={`${namespace}-architecture-detail`} className="ecosystem-detail blueprint-detail" hidden={!detailOpen || statechartOpen} aria-label="선택한 책임 상세" data-selected-id={selectedId} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); closeDetail(); } }}>
       <div className="ecosystem-detail-heading"><button data-testid="architecture-detail-close" aria-label="지도 선택 상세 닫기" onClick={closeDetail}>닫기</button>선택한 책임 <code>{selectedId}</code></div>
       <div className="ecosystem-detail-content"><h2>{selected.title}</h2>

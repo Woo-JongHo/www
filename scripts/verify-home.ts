@@ -266,7 +266,7 @@ try {
     const narrowBounds = async () => object(await evalPage(`(() => {
       const detail=document.querySelector('.dashboard-detail');
       const heading=detail?.querySelector('h2');
-      const container=document.querySelector('.dashboard');
+      const container=detail?.closest('.dashboard-shell');
       if(!detail||!heading||!container)throw Error('좁은 상세 촬영 대상 없음');
       return {detail:detail.getBoundingClientRect().toJSON(),heading:heading.getBoundingClientRect().toJSON(),container:container.getBoundingClientRect().toJSON(),scrollTop:container.scrollTop,viewport:{width:innerWidth,height:innerHeight}};
     })()`));
@@ -276,11 +276,11 @@ try {
       const heading=object(bounds.heading), container=object(bounds.container);
       if(typeof heading.top!=='number'||typeof heading.bottom!=='number'||typeof container.top!=='number'||typeof container.bottom!=='number'||typeof container.right!=='number')throw Error('좁은 상세 위치 정보 없음');
       if(heading.top>=container.top+8&&heading.top<=container.top+120&&heading.bottom<container.bottom)break;
-      const deltaY=Math.max(-600,Math.min(600,heading.top-container.top-24));
+      const deltaY=Math.max(-1200,Math.min(1200,heading.top-container.top-24));
       await command('Input.dispatchMouseEvent',{type:'mouseWheel',x:container.right-12,y:container.top+80,deltaX:0,deltaY});
       await pause(100);
     }
-    await wait("(()=>{const detail=document.querySelector('.dashboard-detail'),heading=detail?.querySelector('h2'),title=detail?.querySelector('h3'),container=document.querySelector('.dashboard');if(!detail||!heading||!title||!container)return false;const d=detail.getBoundingClientRect(),h=heading.getBoundingClientRect(),t=title.getBoundingClientRect(),c=container.getBoundingClientRect();return h.top>=c.top+8&&h.bottom<c.bottom&&t.bottom<c.bottom&&d.bottom>c.top+200&&d.left>=c.left&&d.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1})()", "640px 실제 휠로 상세 제목과 본문을 가시 영역에 배치");
+    await wait("(()=>{const detail=document.querySelector('.dashboard-detail'),heading=detail?.querySelector('h2'),title=detail?.querySelector('h3'),container=detail?.closest('.dashboard-shell');if(!detail||!heading||!title||!container)return false;const d=detail.getBoundingClientRect(),h=heading.getBoundingClientRect(),t=title.getBoundingClientRect(),c=container.getBoundingClientRect();return h.top>=c.top+8&&h.bottom<c.bottom&&t.bottom<c.bottom&&d.bottom>c.top+200&&d.left>=c.left&&d.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1})()", "640px 실제 휠로 상세 제목과 본문을 가시 영역에 배치");
     await fs.writeFile(path.join(evidence,'kanban-detail-narrow-bounds.json'),JSON.stringify({before:narrowBefore,after:await narrowBounds()},null,2));
     await screenshot('kanban-detail-narrow');
     await wait("document.querySelector('.dashboard-detail')?.textContent.includes('현재 미평가') && document.querySelector('.dashboard-detail')?.textContent.includes('외부 프로젝트의 검증 입력은 조회하지 않습니다.') && document.querySelector('.dashboard-detail')?.getBoundingClientRect().width>0 && document.documentElement.scrollWidth<=window.innerWidth+1", "640px 좁은 화면에서 전체 가로 넘침 없이 근거·적용성 표시");

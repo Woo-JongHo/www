@@ -13,7 +13,10 @@ function fixture(run: (isolated: string, source: typeof definition) => void) {
   const isolated = mkdtempSync(join(tmpdir(), "www-statechart-"));
   try {
     const source = structuredClone(definition);
-    const code = source.transitions.flatMap(item => item.code).concat([{ file: "scripts/workflow/statechart.ts", symbol: "parseWorkflowStatechart" }]);
+    const code = source.transitions.flatMap(item => item.code).concat([
+      { file: "scripts/workflow/statechart.ts", symbol: "parseWorkflowStatechart" },
+      { file: "scripts/workflow/statechart-guards.ts", symbol: "missingCompletionGuards" },
+    ]);
     const tests = source.transitions.flatMap(item => item.tests).concat(source.counterexamples.map(item => item.test));
     for (const file of [...new Set([...code, ...tests].map(item => item.file))]) {
       mkdirSync(join(isolated, file, ".."), { recursive: true });

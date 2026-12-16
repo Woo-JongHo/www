@@ -30,6 +30,7 @@
     "version:info"        : "node scripts/release.ts build-info",
     "release:verify"      : "node scripts/release.ts verify",
     "release:package"     : "node scripts/release.ts package",
+    "release:preview"     : "node scripts/release.ts preview",
     "setup:ci"            : "node scripts/setup-ci.ts",
     "release:check"       : "node scripts/release.ts check"
   },
