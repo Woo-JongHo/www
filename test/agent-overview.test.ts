@@ -536,10 +536,13 @@ describe("WWW Agent 개요", () => {
   test("복수 Skill 요청과 읽기를 단일 현재 선택으로 추정하지 않는다", () => {
     const skills = item(2, { id: "u", type: "userMessage", content: ["spec", "build"].map((name) => ({ type: "skill", name: `www-${name}`, path: `/repo/skills/www/www-${name}/SKILL.md` })) });
     expect(projectAgentOverview([start(), skills], "t", "/repo").selectedSkillId).toBeNull();
-    const read = item(2, { id: "r", type: "commandExecution", command: "cat skills/www/www-build/SKILL.md", cwd: "/repo", commandActions: [{ type: "read", path: "skills/www/www-build/SKILL.md" }] });
+    const readItem = { id: "r", type: "commandExecution", command: "cat skills/www/www-build/SKILL.md", cwd: "/repo", commandActions: [{ type: "read", path: "skills/www/www-build/SKILL.md" }] };
+    const read = item(2, readItem);
     const projection = projectAgentOverview([start(), read], "t", "/repo");
     expect(projection.selectedSkillId).toBeNull();
-    expect(projection.skills.find((skill) => skill.id === "www-build")).toMatchObject({ observed: true, selected: false, basis: "구조화된 문서 읽기 관측 · 적용 미확인" });
+    expect(projection.skills.find((skill) => skill.id === "www-build")).toMatchObject({ observed: true, read: false, selected: false, basis: "구조화된 문서 읽기 관측 · 적용 미확인" });
+    const completed = item(3, { ...readItem, status: "completed", exitCode: 0 }, "item/completed");
+    expect(projectAgentOverview([start(), read, completed], "t", "/repo").skills.find(skill => skill.id === "www-build")).toMatchObject({ read: true, selected: false });
   });
   test("Subagent 요청 모델과 시작 근거 없이 끝난 작업의 부모를 단정하지 않는다", () => {
     expect(projectAgentOverview([start(), call(2, { model: "requested-model" })], "t").subagents[0]?.model).toBeNull();

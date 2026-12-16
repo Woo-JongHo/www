@@ -54,7 +54,7 @@ export interface AgentOverviewProjection {
   selectedSkillId: SkillId | null;
   selectionBasis: string | null;
   stageConnection: string;
-  skills: { id: SkillId; name: string; label: string; observed: boolean; selected: boolean; basis: string | null; declaration: WwwDevelopmentStage | null }[];
+  skills: { id: SkillId; name: string; label: string; observed: boolean; read: boolean; selected: boolean; basis: string | null; declaration: WwwDevelopmentStage | null }[];
   subagents: Subagent[];
   currentSubagentIds: ReadonlySet<string>;
   subagentResultIssue: string | null;
@@ -681,12 +681,13 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   const skills = WWW_AGENT_SKILLS.map((skill) => {
     const observations = current?.entries.filter((entry) => entry.wwwArtifact?.id === skill.id && (entry.source === "file_read" || entry.source === "command_reference")) ?? [];
     const declaration = declarations.get(skill.id) ?? null;
+    const read = !current?.historical && observations.some(entry => entry.source === "file_read" && entry.status === "completed" && !entry.historical);
     const reading = observations.some((entry) => entry.source === "file_read") ? "구조화된 문서 읽기 관측 · 적용 미확인" : observations.length ? "명령의 문서 참조 · 읽기·적용 미확인" : null;
     const receipt = declaration ? receiptFor(declaration) : undefined;
     const execution = receipt ? `하네스 실행 확인 · ${receipt.outcome === "passed" ? "성공" : "실패"} · ${receipt.completedAt}` : "하네스 실행 미연결";
     const declared = declaration ? `역할의 단계 선언 · ${declaration.workId} · 시도 ${declaration.attemptId} · ${execution} · 업무 수용 미확인` : null;
     const basis = declared ? [declared, reading].filter(Boolean).join(" · ") : skill.id === selectedSkillId ? selectionBasis : reading;
-    return { ...skill, observed: observations.length > 0, selected: skill.id === selectedSkillId, basis, declaration };
+    return { ...skill, observed: observations.length > 0, read, selected: skill.id === selectedSkillId, basis, declaration };
   });
   const subagentResultIssue = summarizeSubagentIssues([...currentAgentIds].flatMap(id => {
     const agent = agents.get(id);
