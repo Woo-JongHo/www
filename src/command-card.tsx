@@ -6,19 +6,40 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
+import { groupTestCases, type TestCaseObservation, type TestCaseStatus } from "./test-observation";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
 
-const testPreviewLimit = 8;
-
 const testStatusLabels = { passed: "통과", failed: "실패", skipped: "건너뜀", todo: "TODO" };
+const testStatuses: readonly TestCaseStatus[] = ["passed", "failed", "skipped", "todo"];
 
-function TestCaseRows({ cases }: { cases: NonNullable<CommandBlock["testObservation"]>["cases"] }) {
+function TestCaseRows({ cases }: { cases: TestCaseObservation[] }) {
   return <ul className="na-test-cases">{cases.map(({ name, status }, index) =>
     <li key={index} data-testid="observed-test-case" data-test-outcome={status}>
       <span>{name}</span><span className="na-test-status">{testStatusLabels[status]}</span>
     </li>
   )}</ul>;
+}
+
+function TestGroup({ group }: { group: ReturnType<typeof groupTestCases>[number] }) {
+  const failures = group.cases.filter(result => result.status === "failed");
+  const otherCases = group.cases.filter(result => result.status !== "failed");
+  const conditions = [...new Set([...failures, ...otherCases.filter(result => result.status === "passed")]
+    .map(result => result.name))];
+  const preview = conditions.slice(0, 4).map(name => name.length > 120 ? `${name.slice(0, 119)}…` : name);
+  return <details className="na-test-group" data-testid="observed-test-group" data-test-group={group.key}
+    data-test-failed={failures.length > 0} open={failures.length > 0}>
+    <summary>
+      <strong>{group.name}</strong>
+      <span className="na-test-counts">{testStatuses.map(status =>
+        <span key={status} data-test-outcome={status}>{testStatusLabels[status]} {group.counts[status]}개</span>
+      )}</span>
+      <span className="na-test-conditions">확인한 조건 · {preview.length > 0 ? preview.join(" · ") : "실행된 사례 없음"}
+        {conditions.length > preview.length && ` 외 ${conditions.length - preview.length}개`}
+      </span>
+    </summary>
+    <TestCaseRows cases={[...failures, ...otherCases]}/>
+  </details>;
 }
 
 export function ObservedTests({ commands, onOpenOutput }: {
@@ -32,16 +53,9 @@ export function ObservedTests({ commands, onOpenOutput }: {
     {commands.map(({ id, testObservation }) => {
       if (!testObservation) return null;
       const { cases, omitted } = testObservation;
-      const orderedCases = cases.length > testPreviewLimit
-        ? [...cases.filter(({ status }) => status === "failed"), ...cases.filter(({ status }) => status !== "failed")]
-        : cases;
       return <div key={id} className="na-test-run">
-        <TestCaseRows cases={orderedCases.slice(0, testPreviewLimit)}/>
-        {orderedCases.length > testPreviewLimit && <details>
-          <summary>나머지 {orderedCases.length - testPreviewLimit}개 보기</summary>
-          <TestCaseRows cases={orderedCases.slice(testPreviewLimit)}/>
-        </details>}
-        {omitted > 0 && <p>표시 한도 초과 {omitted}개</p>}
+        {groupTestCases(cases).map(group => <TestGroup key={group.key} group={group}/>)}
+        {omitted > 0 && <p>보관 한도로 그룹 집계에서 생략된 사례 {omitted}개</p>}
         <button type="button" className="na-test-output" onClick={() => onOpenOutput(id)}>명령 출력 보기</button>
       </div>;
     })}

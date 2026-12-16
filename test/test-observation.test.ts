@@ -1,6 +1,6 @@
 /** @verifies RESP-CHAT-MESSAGES-PROJECTION */
 import { expect, test } from "bun:test";
-import { createTestOutputReader, readTestOutput } from "../src/test-observation";
+import { createTestOutputReader, groupTestCases, readTestOutput } from "../src/test-observation";
 
 test("TAP 출력에 보고된 이름과 성공·실패·건너뜀·TODO를 읽는다", () => {
   const observation = readTestOutput([
@@ -44,7 +44,7 @@ test("Bun 이름과 상태를 읽고 리포터 밖의 유사 출력을 무시한
     "(pass) 명령 종료 뒤 출력",
   ].join("\n"));
   expect(observation.cases).toEqual([
-    { name: "묶음 > 하위 사례", status: "passed" },
+    { name: "묶음 > 하위 사례", status: "passed", suite: "묶음" },
     { name: "원장 검증", status: "failed" },
     { name: "환경 미제공", status: "skipped" },
     { name: "파일 검사", status: "todo" },
@@ -112,11 +112,101 @@ test("Node TAP 사례에 묶음 경로를 표시하고 묶음 판정을 사례�
   const reader = createTestOutputReader();
   const suiteMarker = tap.indexOf("  type: 'suite'");
   reader.push(tap.slice(0, suiteMarker));
-  expect(reader.observation.cases).toEqual([{ name: "기존 저장 대화 > 현재 턴을 복원한다", status: "passed" }]);
+  expect(reader.observation.cases).toEqual([{ name: "기존 저장 대화 > 현재 턴을 복원한다", status: "passed", suite: "기존 저장 대화" }]);
   reader.push(tap.slice(suiteMarker));
   expect(reader.finish().cases).toEqual([
-    { name: "기존 저장 대화 > 현재 턴을 복원한다", status: "passed" },
-    { name: "앱 재실행 > 설정 읽기 > 현재 턴을 복원한다", status: "failed" },
+    { name: "기존 저장 대화 > 현재 턴을 복원한다", status: "passed", suite: "기존 저장 대화" },
+    { name: "앱 재실행 > 설정 읽기 > 현재 턴을 복원한다", status: "failed", suite: "앱 재실행" },
     { name: "별개의 검사", status: "passed" },
   ]);
+});
+
+test("Bun 파일 헤더가 나뉘어 도착해도 같은 명령의 대상과 네 가지 판정을 보존한다", () => {
+  const reader = createTestOutputReader();
+  const first = "bun test v1.4.0\ntest/test-observ";
+  const middle = "ation.test.ts:\n(pass) TAP 상태\n(fail) Bun 중복\n(skip) 환경 부족\n(todo) 추가 조건\n";
+  const rest = "test\\workflow-windows-command.test.ts:\n(pass) 실행 파일\n1 tests failed:\n(fail) Bun 중복\n";
+  reader.push(first);
+  expect(reader.observation.cases).toEqual([]);
+  reader.push(middle);
+  expect(groupTestCases(reader.observation.cases).map(group => group.name)).toEqual(["테스트 출력 해석"]);
+  reader.push(rest);
+  const observed = reader.finish();
+  expect(observed).toEqual(readTestOutput(first + middle + rest));
+  expect(groupTestCases(observed.cases).map(({ name, counts }) => ({ name, counts }))).toEqual([
+    { name: "테스트 출력 해석", counts: { passed: 1, failed: 1, skipped: 1, todo: 1 } },
+    { name: "Windows 실행 파일 선택", counts: { passed: 1, failed: 0, skipped: 0, todo: 0 } },
+  ]);
+});
+
+test("TAP 부모 판정을 제외하고 파일·스위트·분류 미확인에 사례를 배정한다", () => {
+  const { cases } = readTestOutput([
+    "TAP version 14",
+    "# Subtest: test/other.test.ts",
+    "    # Subtest: 내부 스위트",
+    "        ok 1 - 사례 # SKIP 현재 환경",
+    "        1..1",
+    "    ok 1 - 내부 스위트",
+    "    1..1",
+    "ok 1 - test/other.test.ts",
+    "# Subtest: 이름 있는 스위트",
+    "    not ok 1 - 보류 사례 # TODO 남은 작업",
+    "    1..1",
+    "ok 2 - 이름 있는 스위트",
+    "# Subtest: 독립 사례",
+    "ok 3 - 독립 사례",
+    "# Subtest: /tmp/empty.test.mjs",
+    "ok 4 - /tmp/empty.test.mjs",
+    "  ---",
+    "  type: 'test'",
+    "  ...",
+    "1..4",
+  ].join("\n"));
+  expect(cases).toEqual([
+    { name: "test/other.test.ts > 내부 스위트 > 사례", status: "skipped", file: "test/other.test.ts", suite: "내부 스위트" },
+    { name: "이름 있는 스위트 > 보류 사례", status: "todo", suite: "이름 있는 스위트" },
+    { name: "독립 사례", status: "passed" },
+    { name: "/tmp/empty.test.mjs", status: "passed", file: "/tmp/empty.test.mjs" },
+  ]);
+  expect(groupTestCases(cases).map(group => group.name)).toEqual(["test/other.test.ts", "이름 있는 스위트", "분류 미확인", "/tmp/empty.test.mjs"]);
+});
+
+test("보관 한도 뒤의 실패를 우선 보관하고 생략 건수를 한 번만 센다", () => {
+  const successes = Array.from({ length: 10 }, (_, index) => `ok ${index + 1} - ${"가".repeat(30_000)}`);
+  const failure = "실패".repeat(15_000);
+  const observation = readTestOutput(["TAP version 13", ...successes, `not ok 11 - ${failure}`].join("\n"));
+  const groups = groupTestCases(observation.cases);
+  expect(groups.map(group => group.counts)).toEqual([{ passed: 7, failed: 1, skipped: 0, todo: 0 }]);
+  expect(observation.cases.at(-1)?.name).toBe(failure);
+  expect(observation.cases.length + observation.omitted).toBe(11);
+});
+
+test("긴 TAP 결과 줄을 조각과 EOF에서 한 번씩 생략하고 스위트와 진단 줄은 제외한다", () => {
+  const longName = "가".repeat(40_000);
+  const reader = createTestOutputReader();
+  reader.push(`TAP version 13\n# Subtest: ${longName}\n    not ok 1 - ${longName.slice(0, 32_768)}`);
+  expect(reader.observation.omitted).toBe(0);
+  reader.push(`${longName.slice(32_768)}\n    1..1\nnot ok 1 - ${longName}\n`);
+  reader.push(`ok 2 - 정상 사례\n  ---\n  output: |\n    not ok 99 - ${longName}\n  ...\nnot ok 3 - ${longName}`);
+  expect(reader.finish()).toEqual({
+    recognized: true,
+    cases: [{ name: "정상 사례", status: "passed" }],
+    omitted: 2,
+  });
+});
+
+test("Bun의 긴 실패 줄을 생략해도 종료 요약에서 다시 세지 않는다", () => {
+  const longName = "가".repeat(40_000);
+  expect(readTestOutput([
+    "bun test v1.4.0",
+    "test/test-observation.test.ts:",
+    `(fail) ${longName}`,
+    "(pass) 정상 사례",
+    "1 tests failed:",
+    `(fail) ${longName}`,
+  ].join("\n"))).toEqual({
+    recognized: true,
+    cases: [{ name: "정상 사례", status: "passed", file: "test/test-observation.test.ts" }],
+    omitted: 1,
+  });
 });
