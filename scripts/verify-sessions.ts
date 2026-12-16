@@ -44,6 +44,17 @@ try {
   const command = (method: string, params: Data = {}): Promise<unknown> => new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); socket!.send(JSON.stringify({ id, method, params })); });
   const evaluate = async (expression: string) => { const value = obj(await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true })); if (value.exceptionDetails) throw Error(JSON.stringify(value.exceptionDetails)); return obj(value.result).value; };
   const wait = async (expression: string, label: string) => { for (let i = 0; i < 400; i++) { if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw Error(`${label}: ${String(await evaluate("document.body.innerText"))}`); };
+  const pressPrompt = async (key: "Enter" | "Escape", scope = ".session-surface:not([hidden])") => {
+    const selector = scope + ' [data-testid="prompt-input"]';
+    await evaluate(`(() => {
+      const input = document.querySelector(${JSON.stringify(selector)});
+      if (!(input instanceof HTMLTextAreaElement) || input.closest('[hidden]') || input.disabled) throw Error('입력창을 사용할 수 없습니다.');
+      input.focus();
+    })()`);
+    const code = key === "Enter" ? 13 : 27;
+    await command("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code });
+    await command("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code });
+  };
   const click = async (selector: string) => { await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!(n instanceof HTMLElement)||n.closest('[hidden]')||('disabled' in n&&n.disabled))throw Error('클릭 불가: '+${JSON.stringify(selector)});n.click()})()`); };
   const input = async (id: string, value: string) => { await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(`[data-session-id="${id}"] [data-testid="prompt-input"]`)});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(n,${JSON.stringify(value)});n.dispatchEvent(new Event('input',{bubbles:true}))})()`); };
   const surface = (id: string) => `[data-session-id="${id}"]`;
@@ -93,7 +104,7 @@ try {
   await wait("document.querySelector('main.work:not([hidden]) > .session-tabs-bar [role=tablist][aria-orientation=horizontal]') && !document.querySelector('.session-shell > .session-tabs-bar')", "대화 본문에만 가로 탭 표시");
   await screenshot("chat-tabs");
   await input(a, "session-A");
-  await click(surface(a) + ' [data-testid="send-button"]');
+  await pressPrompt("Enter", surface(a));
   await wait(`window.www.listSessions().then(s=>s.find(x=>x.id===${JSON.stringify(a)})?.approvalCount===1)`, "A 승인과 실행 중");
   const firstSession = (await sessions()).find(item => item.id === a);
   const threadA = String(firstSession?.threadId);
@@ -134,7 +145,7 @@ try {
   if (afterOpen.slice(beforeOpen.length).some(call => call.method === "thread/read" && obj(call.params).threadId === threadA)) throw Error("중복 thread/read가 Native에 전달됐습니다.");
   checks.push("B는 A 소유 thread를 IPC에서 거부하고 Native read 미호출");
   await input(b, "session-B");
-  await click(surface(b) + ' [data-testid="send-button"]');
+  await pressPrompt("Enter", surface(b));
   await wait(`window.www.listSessions().then(s=>s.filter(x=>x.busy&&x.approvalCount===1).length===2)`, "두 세션 동시 실행·동일 ID 승인 대기");
   const live = await sessions();
   const threadB = String(live.find(item => item.id === b)?.threadId);
@@ -172,7 +183,7 @@ try {
   await click(surface(a) + ' [data-testid="monitoring-return-chat"]');
   await click(surface(a) + ' .approval.open [data-decision="accept"]');
   await wait(`window.www.listSessions().then(s=>s.find(x=>x.id===${JSON.stringify(a)})?.approvalCount===0 && s.find(x=>x.id===${JSON.stringify(b)})?.approvalCount===1)`, "A 승인 후 B 승인 대기 유지");
-  await click(surface(a) + ' [data-testid="interrupt-button"]');
+  await pressPrompt("Escape", surface(a));
   await wait(`window.www.listSessions().then(s=>!s.find(x=>x.id===${JSON.stringify(a)})?.busy && s.find(x=>x.id===${JSON.stringify(b)})?.busy)`, "A 중단 후 B 실행 유지");
   await wait(`document.querySelector(${JSON.stringify(tab(a))}).parentElement.querySelector('.session-tab-close').disabled`, "초안 있는 유휴 탭 닫기 UI 제한");
   await input(a, "");
@@ -190,7 +201,7 @@ try {
   await wait(focusedTab(b), "현재 탭을 닫으면 남은 대화 탭으로 초점 복원");
   await wait(`document.querySelector(${JSON.stringify(surface(b) + ' .approval.open')})`, "B 승인 요청 보존");
   await click(surface(b) + ' .approval.open [data-decision="accept"]');
-  await click(surface(b) + ' [data-testid="interrupt-button"]');
+  await pressPrompt("Escape", surface(b));
   await wait(`window.www.listSessions().then(s=>s.length===1&&!s[0].busy)`, "B 종료");
   const lastClose = String(await evaluate(`window.www.closeSession(${JSON.stringify(b)}).then(()=> 'allowed',e=>String(e))`));
   if (lastClose === "allowed") throw Error("마지막 탭 직접 닫기가 허용됐습니다.");
@@ -265,7 +276,7 @@ try {
   const d = String((await sessions()).find(item => item.id !== b && item.id !== c)?.id);
   await chat(d);
   await input(d, "session-WWW");
-  await click(surface(d) + ' [data-testid="send-button"]');
+  await pressPrompt("Enter", surface(d));
   const active = `window.www.listSessions().then(s=>s.find(x=>x.id===${JSON.stringify(d)}))`;
   await wait(`${active}.then(x=>x?.busy&&x.approvalCount===1)`, "대시보드 미조회 WWW 탭의 활성 대화와 승인");
   const beforeWww = obj(await evaluate(active));
@@ -282,7 +293,7 @@ try {
   }
   checks.push("새 WWW 탭의 재선택 뒤 동일 선택·대화·승인 유지");
   await click(surface(d) + ' .approval.open [data-decision="accept"]');
-  await click(surface(d) + ' [data-testid="interrupt-button"]');
+  await pressPrompt("Escape", surface(d));
   await wait(`${active}.then(x=>!x?.busy)`, "WWW 재선택 검사 세션 종료");
   await screenshot("sessions-final");
   const summary = { result: "passed", evidence, checks, threadA, threadB, pidA, pidB, coverage: "실제 Electron·IPC·별도 stdio 자식, 합성 Native fixture. 실제 모델·Windows·OS IME 미검증." };

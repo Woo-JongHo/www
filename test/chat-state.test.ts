@@ -11,7 +11,7 @@ import { runInNewContext } from "node:vm";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChatMessage } from "../src/chat-message";
-import { reduceConversationEvents, liveChatInput, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat-state";
+import { reduceConversationEvents, liveChatInput, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat-state";
 import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../src/activity-sidebar";
 import { project } from "../src/projection";
 import { chatStatus } from "../src/chat-status";
@@ -30,6 +30,17 @@ describe("Ovis에서 개작한 Chat 입력과 대화 경계", () => {
     expect(pasteOverflow("12345", 0, 5, "abcdef", 7)           ).toBe(0    ) ;
     expect(composerFull(MAX_PROMPT_CHARS - 1, MAX_PROMPT_CHARS)).toBe(false) ;
     expect(composerFull(MAX_PROMPT_CHARS, MAX_PROMPT_CHARS)    ).toBe(true ) ;
+  });
+
+  test("같은 길이의 접힌 붙여넣기도 삽입 위치별로 다른 원문을 보존한다", () => {
+    const label = "[Pasted Content 1001 chars]";
+    const first = replaceComposerText("앞뒤", [], 1, 1, label, "a".repeat(1001));
+    const second = replaceComposerText(first.text, first.folds, first.caret, first.caret, label, "b".repeat(1001));
+    expect(expandComposerText(second.text, second.folds)).toBe("앞" + "a".repeat(1001) + "b".repeat(1001) + "뒤");
+    const edited = editComposerText(second.text, second.folds, "앞" + label + "뒤", 1);
+    expect(expandComposerText(edited.text, edited.folds)).toBe("앞" + "b".repeat(1001) + "뒤");
+    const partial = replaceComposerText(second.text, second.folds, 2, 3, "!");
+    expect(expandComposerText(partial.text, partial.folds)).toBe("앞" + "a".repeat(1001) + "!" + "b".repeat(1001) + "뒤");
   });
 
   test("사이드 질문 슬래시 명령은 질문 인자와 함께만 인식한다", () => {
@@ -246,6 +257,8 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       const promptRef = { get current() { return state.prompt; }, set current(value) { state.prompt = value; } };
       const failedDraftRef = { get current() { return state.failed; }, set current(value) { state.failed = value; } };
       const imageRef = { get current() { return state.images; }, set current(value) { state.images = value; } };
+      const foldedDraftRef = { current: undefined };
+      const failedFoldedDraftRef = { current: undefined };
       const failedImageRef = { get current() { return state.failedImages; }, set current(value) { state.failedImages = value; } };
       const imageReader = { current: null };
       const setImage = value => { imageRef.current = value ?? []; };

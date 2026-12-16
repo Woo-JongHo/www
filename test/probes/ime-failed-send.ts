@@ -83,8 +83,8 @@ try {
   const field = 'document.querySelector(\'[data-testid="prompt-input"]\')';
   await wait(field + " && !" + field + ".disabled", "입력 준비");
   await evaluate("(()=>{const e=" + field + ";Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e," + JSON.stringify(draft) + ");e.dispatchEvent(new Event('input',{bubbles:true}))})()");
-  await wait('!document.querySelector(\'[data-testid="send-button"]\').disabled', "초안 수용");
-  await evaluate("(()=>{const e=" + field + ";e.focus();for(const repeat of [false,true]) e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',repeat,bubbles:true,cancelable:true}));document.querySelector('[data-testid=send-button]').click();e.dispatchEvent(new KeyboardEvent('keyup',{key:'Enter',code:'Enter',bubbles:true}));})()");
+  await wait(field + ".dataset.canSubmit === 'true'", "초안 수용");
+  await evaluate("(()=>{const e=" + field + ";e.focus();for(const repeat of [false,true]) e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',repeat,bubbles:true,cancelable:true}));e.dispatchEvent(new KeyboardEvent('keyup',{key:'Enter',code:'Enter',bubbles:true}));})()");
   await wait(field + ".value===" + JSON.stringify(draft) + " && document.querySelector('.status')?.innerText.includes('합성 전송 실패')", "정확한 초안·오류 복원");
   async function starts() {
     const lines = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n");

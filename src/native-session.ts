@@ -1531,7 +1531,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid prompt");
     if (model !== undefined && (typeof model !== "string" || !model.trim() || model.length > 200)) throw new Error("유효한 모델을 선택해 주세요.");
     if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
-    const prompt          = text        .trim   ()                                         ;
+    const prompt = text;
     const clientRequestId = randomUUID          ()                                         ;
     const trace           = nativeTiming.forTurn(validThreadId, () => isCurrent(expected)) ;
     turnStarting = true;

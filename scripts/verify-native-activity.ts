@@ -160,6 +160,17 @@ async function verifyObservability(): Promise<void> {
     const command = (method: string, params: Record<string, unknown> = {}): Promise<unknown> => new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); socket!.send(JSON.stringify({ id, method, params })); });
     const evaluate = async (expression: string): Promise<unknown> => { const result = await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (!object(result) || result.exceptionDetails) throw new Error(JSON.stringify(result)); return object(result.result) ? result.result.value : null; };
     const wait = async (expression: string, label: string) => { for (let attempt = 0; attempt < (usesLiveModel ? 1_800 : 300); attempt++) { if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw new Error(`${label}: ${String(await evaluate("document.body.innerText"))}`); };
+    const pressPrompt = async (key: "Enter" | "Escape", scope = ".session-surface:not([hidden])") => {
+      const selector = scope + ' [data-testid="prompt-input"]';
+      await evaluate(`(() => {
+        const input = document.querySelector(${JSON.stringify(selector)});
+        if (!(input instanceof HTMLTextAreaElement) || input.closest('[hidden]') || input.disabled) throw Error('입력창을 사용할 수 없습니다.');
+        input.focus();
+      })()`);
+      const code = key === "Enter" ? 13 : 27;
+      await command("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code });
+      await command("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code });
+    };
     const click = async (selector: string) => { await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!(e instanceof HTMLElement)||e.closest('[hidden]')||e.disabled)throw Error('클릭 불가');e.click()})()`); };
     const screenshot = async (name: string) => { const result = await command("Page.captureScreenshot", { format: "png" }); if (!object(result) || typeof result.data !== "string") throw new Error("화면 캡처 실패"); await fs.writeFile(path.join(directory, name), Buffer.from(result.data, "base64")); };
 
@@ -194,8 +205,8 @@ async function verifyObservability(): Promise<void> {
       checks.push("앞서 완료한 실제 대화 다시 열기");
     } else {
       await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(surface + ' [data-testid="prompt-input"]')});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,${JSON.stringify(prompt)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
-      await wait(`!document.querySelector(${JSON.stringify(surface + ' [data-testid="send-button"]')})?.disabled`, "입력 수용");
-      await click(surface + ' [data-testid="send-button"]');
+      await wait(`document.querySelector(${JSON.stringify(surface + ' [data-testid=prompt-input]')})?.dataset.canSubmit === 'true'`, "입력 수용");
+      await pressPrompt("Enter", surface);
     }
     if (sidebarJudgment) {
       const sidebar = surface + ' [data-testid="resource-sidebar"]';
@@ -310,8 +321,8 @@ async function verifyObservability(): Promise<void> {
         await click(other + ' [data-testid="chat-nav"]');
         const sendPrompt = async (text: string) => {
           await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(other + ' [data-testid="prompt-input"]')});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,${JSON.stringify(text)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
-          await wait(`!document.querySelector(${JSON.stringify(other + ' [data-testid="send-button"]')})?.disabled`, "현재 요청 입력 수용");
-          await click(other + ' [data-testid="send-button"]');
+          await wait(`document.querySelector(${JSON.stringify(other + ' [data-testid=prompt-input]')})?.dataset.canSubmit === 'true'`, "현재 요청 입력 수용");
+          await pressPrompt("Enter", other);
         };
         const events = `window.www.workspace(${JSON.stringify(tab)}).then(scope=>window.www.events(scope))`;
         await sendPrompt(`계획 문서 연결 유지 표본에서 일반 요청의 작업 UUID는 ${workId}입니다. 구현 진행을 유지하세요.`);
@@ -337,8 +348,8 @@ async function verifyObservability(): Promise<void> {
         await wait(`document.querySelector(${JSON.stringify(input)})`, "수집 실패 표본의 대화 준비");
         const missing = "/plan work-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\n없는 작업의 계획 확인 유지";
         await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(input)});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,${JSON.stringify(missing)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
-        await wait(`!document.querySelector(${JSON.stringify(unavailable + ' [data-testid="send-button"]')})?.disabled`, "파일을 찾을 수 없는 계획 연결 요청 수용");
-        await click(unavailable + ' [data-testid="send-button"]');
+        await wait(`document.querySelector(${JSON.stringify(unavailable + ' [data-testid=prompt-input]')})?.dataset.canSubmit === 'true'`, "파일을 찾을 수 없는 계획 연결 요청 수용");
+        await pressPrompt("Enter", unavailable);
         await wait(`window.www.workspace(${JSON.stringify(third)}).then(scope=>window.www.events(scope)).then(events=>events.some(event=>event.method==='www/planLinked'&&event.params.status==='failed'&&event.params.path===null))`, "작업 확인 실패에 가상의 계획 경로를 부여하지 않음");
         await click(unavailable + ' [data-testid="monitoring-nav"]');
         await wait(`document.querySelector(${JSON.stringify(unavailable + ' [data-testid="agent-plan-document"][data-document-status="failed"]')})`, "명시 요청의 수집 실패를 실제 Plan 화면에 표시");
