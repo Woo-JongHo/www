@@ -224,3 +224,7 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 `scripts/release.ts`가 기준 커밋부터 first-parent 버전·저장소 소스 digest를 계산한다. `build.ts`는 공식 구조 생성 후 동일한 식별 객체를 main·renderer와 dist metadata에 주입한다. `src/build-info.ts`는 주입 상수를 공유하고 Electron 제목과 renderer의 버전 표시가 이를 사용한다. 실행 중 작업 폴더의 Git 상태를 실행 바이너리의 버전으로 오인하지 않는다.
 
 릴리즈 CLI는 깨끗한 소스의 검증 전후 식별과 번들 metadata를 대조하고, 번들만 격리해 Electron arm64 앱·zip·manifest·SHA256SUMS를 만든다. GitHub Actions는 main artifact 전달과 태그 Release 게시를 나눈다. BoxBox는 CI/개발 생성 경계에만 있으며 배포 runtime에는 넣지 않는다. 설치 전제·서명과 공증의 한계는 [릴리즈 안내](RELEASING.md)에 있다.
+
+## 채팅 피드백과 원격 수정
+
+Electron main은 직접 입력에 연결된 피드백 작업과 로컬 적용 승인을 앱 데이터에 보존한다. renderer는 고정 IPC로 상태·HTML 열기·후보 확인을 전달한다. 등록한 SSH 대상은 격리된 구현 및 검증 단계와 GitHub CI를 실행한다. 같은 후보의 report·manifest·ZIP만 로컬 앱 데이터로 복사한다. 검증된 쉘 업데이트는 기존 설치를 보관하고 대기 중인 실행이나 입력이 없는 때 수행한다.

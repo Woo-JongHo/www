@@ -61,9 +61,21 @@ async function bundle(entry: string, target: "node" | "browser", format: "cjs" |
   }
   if (!result.success) throw new AggregateError(result.logs, `Failed to build ${entry}`);
 }
+async function bundleTool(entry: string) {
+  const result = await Bun.build({
+    entrypoints: [join(root, "scripts", entry)],
+    outdir: out,
+    target: "node",
+    format: "cjs",
+    minify: false,
+    naming: entry.replace(/\.ts$/, ".js"),
+  });
+  if (!result.success) throw new AggregateError(result.logs, `Failed to build ${entry}`);
+}
 await bundle(  "main.ts"   ,  "node"  , "cjs" );
 await bundle( "preload.ts" ,  "node"  , "cjs" );
 await bundle("renderer.tsx", "browser", "iife");
+await bundleTool("app-update.ts");
 copyFileSync(join(root, "src", "index.html"), join(out, "index.html"));
 copyFileSync(join(root, "src", "native-activity.css"), join(out, "native-activity.css"));
 copyFileSync(join(root, "src", "chat.css"), join(out, "chat.css"));

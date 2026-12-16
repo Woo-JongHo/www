@@ -307,6 +307,7 @@ export function isChatTheme(value: unknown): value is ChatTheme {
 }
 
 export interface WwwApi {
+  feedback?: import("./feedback-contract").FeedbackApi;
   chatTheme(): Promise<ChatTheme>;
   setChatTheme(theme: ChatTheme): Promise<ChatTheme>;
   listSessions(): Promise<NativeSessionSummary[]>;
