@@ -873,6 +873,11 @@ async function verifyWorkEvidence() {
   await session.input(`/plan ${selected.record.id}`);
   await session.pressPrompt("Enter");
   await session.wait("!document.querySelector('[data-testid=new-conversation]')?.disabled", "대화에 검증 작업 연결");
+  await session.click('[data-testid="resource-sidebar"]:not([hidden]) [data-testid="test-view-nav"]');
+  await session.wait(ready(scoped("current", focused)), "최근 요청에 테스트가 없으면 TEST에서 연결된 작업의 집중 검증을 바로 엶");
+  await session.click(surface + " header button:nth-of-type(2)");
+  await session.wait("document.querySelector('[data-test-scope=turn] [role=status]')?.textContent.includes('최근 요청에서 관측한 테스트 항목이 없습니다')", "최근 요청 범위로 바꾸면 관측 없음 안내를 표시");
+  await session.click('[data-testid="test-view"] header button');
   await session.toggleMonitor();
   await session.wait(ready(completion), "공식 적용성 기준을 읽어 완료 문구 표시");
   await checkWork(session);
@@ -1424,7 +1429,7 @@ try {
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");
     await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
     await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
-    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('확인한 테스트 항목이 없습니다')`, "새 요청에 테스트가 없음을 표시");
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('최근 요청에서 관측한 테스트 항목이 없습니다')`, "새 요청에 테스트가 없음을 표시");
     await session.terminate();
     session = null;
     const outcome = { result: "passed", evidence: path.relative(root, directory), checks };

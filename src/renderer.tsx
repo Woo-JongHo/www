@@ -1773,6 +1773,11 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
   const focusTestHeading = () => requestAnimationFrame(() => testHeading.current?.focus());
   const openTests = (trigger: HTMLButtonElement) => {
     testOrigin.current = { view: view === "monitoring" ? "monitoring" : "chat", trigger };
+    const detail = linkedWork?.detail;
+    if (!testCommands.length && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
+      openWorkVerification(detail.workId, trigger);
+      return;
+    }
     setTestWorkScope(null);
     setView("tests");
     focusTestHeading();
@@ -1909,7 +1914,7 @@ function App({ session, active, initial, theme, themeReady, onThemeChange, onClo
           : <p className="na-empty" role="status">선택한 대화에서 작업 검증을 확인할 수 없습니다.</p>
           : pendingPrompt !== null || switching ? <p className="na-empty" role="status">현재 요청을 확인하는 중입니다.</p>
           : testCommands.length ? <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>
-          : <p className="na-empty" role="status">현재 요청에서 확인한 테스트 항목이 없습니다.</p>}
+          : <p className="na-empty" role="status">최근 요청에서 관측한 테스트 항목이 없습니다. 연결한 작업에 공식 검증 실행이 기록되면 작업 검증에서 볼 수 있습니다.</p>}
       </div>
     </section>}
     <section className="monitoring-work" data-chat-theme={theme} hidden={!active || view !== 'monitoring'} data-testid="session-monitoring" aria-label="현재 세션 모니터링">
