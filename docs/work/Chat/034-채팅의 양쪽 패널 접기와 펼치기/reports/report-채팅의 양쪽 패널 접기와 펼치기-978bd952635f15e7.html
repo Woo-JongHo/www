@@ -1,0 +1,2753 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>채팅의 양쪽 패널 접기와 펼치기 — WWW 작업 보고서</title><style>
+:root{color-scheme:light dark;--canvas:#f5f7f4;--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c;--body:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:500 14px/1.7 var(--body)}.page{max-width:1180px;margin:24px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}.book{font-weight:700}.written,.muted,.support,.limit{color:var(--muted)}.layout{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px}.toc{padding-top:32px}.toc ol{list-style:none;margin:0;padding:0;position:sticky;top:16px}.toc a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 10px;color:var(--muted);text-decoration:none;border-radius:6px}.toc a:hover,.toc a:focus-visible{background:var(--soft);color:var(--green)}.toc span{font-size:12px}.document{min-width:0;padding:32px 38px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.chapter+.chapter{border-top:1px solid var(--line);margin-top:27px;padding-top:27px}.chapter h2{font-size:17px;line-height:1.4;margin:0 0 16px}.number{color:var(--green);margin-right:8px}h1{font-size:28px;line-height:1.3;margin:8px 0 14px;overflow-wrap:anywhere}h3{font-size:14px;margin:16px 0 8px}h4{font-size:13px;margin:12px 0 6px}p{margin:8px 0}p,li,dd,dt,td,th{overflow-wrap:anywhere}.lead{font-size:16px}.story{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;background:var(--soft);padding:12px 16px}.state-grid p{margin:0}.state-grid span{display:block;color:var(--muted);font-size:12px}.state-grid strong{font-size:14px}.state-note,.top-next,.record-result,.review-state{font-size:13px}.blocker,.omission{border-left:3px solid var(--red);padding:10px 14px;background:var(--warn)}.blocker strong{display:block}.approach{display:grid;grid-template-columns:1fr 1fr;gap:24px}.paper{margin:12px 0}.paper h2{font-size:15px}.results{border-collapse:collapse;width:100%;table-layout:fixed}.results th,.results td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}.results th{color:var(--muted)}.requirement,.decision,.check,.next{padding:8px 0;border-bottom:1px solid var(--line)}dl{margin:8px 0}dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:5px 0}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}.requirements>div{grid-template-columns:minmax(0,1fr) minmax(130px,.45fr)}.applicability{border-left:3px solid var(--green);padding:8px 12px;background:var(--soft)}ul,ol{padding-left:20px}li+li{margin-top:6px}details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:list-item;cursor:pointer;color:var(--green);font-weight:600;padding:10px 0}a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}.raw{color:var(--muted)}code,pre{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:460px;overflow:auto;background:var(--soft);padding:12px}.source{padding:12px 0}.print-note{display:none}@media(max-width:790px){.layout{display:block}.toc{padding:12px 0}.toc ol{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc li{margin:0}.document{padding:27px 28px 20px}}@media(max-width:540px){.page{margin:0;padding:0 12px}header{flex-wrap:wrap}.document{padding:22px 18px 16px}h1{font-size:23px}.chapter h2{font-size:16px}.approach,.state-grid{grid-template-columns:1fr}.results thead{display:none}.results,.results tbody,.results tr,.results td{display:block}.results tr{border-bottom:1px solid var(--line);padding:8px 0}.results td{border:0;padding:3px 0}.results td::before{content:attr(data-label) ": ";font-weight:700}dl>div,.requirements>div{grid-template-columns:1fr;gap:2px}}@media(prefers-color-scheme:dark){:root{--canvas:#141714;--paper:#181c19;--ink:#edf1eb;--muted:#b0b9ad;--line:#343d32;--green:#a7cdb1;--soft:#222821;--amber:#edc77b;--warn:#3a301e;--red:#ffb4a8}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media print{:root{--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c}body{background:white;color:#26312b}.page{max-width:none;margin:0;padding:0}.layout{display:block}.toc{display:none}.document{border:0;padding:0}.chapter+.chapter{break-inside:auto}.state-grid{break-inside:avoid}.check,.requirement,.decision,.next{break-inside:avoid}#report-raw,.history-entry details[id$="-raw"]{display:none!important}.history-entry:not([open]){display:none}.print-note{display:block}.document{color:#26312b}.state-grid,.applicability{background:#f3f6f2}summary{color:#35654a}}
+dd.result-status{font-weight:600}dd.result-passed{color:var(--green)}dd.result-failed{color:var(--red)}dd.result-blocked,dd.result-unverified{color:var(--amber)}
+</style></head><body><main class="page"><header><span class="book">WWW / 작업 보고서</span><span class="written">2026년 12월 18일 오후 2:35 · 한국 시간 · 작성자 보고서</span></header><div class="layout"><nav class="toc" aria-label="읽는 순서"><ol><li><a href="#section-1"><span>01</span> 결론과 상태</a></li><li><a href="#section-2"><span>02</span> 문제와 접근</a></li><li><a href="#section-3"><span>03</span> 변경 결과</a></li><li><a href="#section-4"><span>04</span> 검증과 한계</a></li><li><a href="#section-5"><span>05</span> 남은 일과 완료 조건</a></li><li><a href="#section-6"><span>06</span> 변경 이력과 상세 근거</a></li></ol></nav><article class="document"><section class="chapter" id="section-1"><h2><span class="number">01</span>결론과 상태</h2><h1>채팅의 양쪽 패널 접기와 펼치기</h1><p class="lead">채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.</p><div id="report-story" class="story">대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.
+
+채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>완료로 기록</strong></p></div><p class="top-next"><strong>다음 행동</strong> #193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다.</p></section><section class="chapter" id="section-2"><h2><span class="number">02</span>문제와 접근</h2><div class="approach"><div><h3>시작점</h3><p>대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.</p></div><div><h3>접근과 결과</h3><p>채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.</p></div></div><section class="paper" id="report-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>기존 채팅 구조와 탭을 유지하고 가용 폭만 다시 배치했다.</li><li>구조 지도와 SQLite의 현재 WWW 스냅샷을 다시 만들었다.</li></ul></section></section><section class="chapter" id="section-3"><h2><span class="number">03</span>변경 결과</h2><div class="legacy-changes"><h3>기록된 변경</h3><ul><li>채팅 탭에 좌우 패널 상태와 키보드로 조작할 수 있는 헤더 버튼을 연결했다.</li><li>좁은 창의 기본 접힘을 유지하면서 사용자가 선택한 Agent 상태를 적용한다.</li><li>패널 조작 전 읽던 긴 문단의 텍스트 위치를 잡아 폭이 바뀐 뒤 복원한다.</li></ul></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl></section><section class="chapter" id="section-4"><h2><span class="number">04</span>검증과 한계</h2><section class="paper" id="report-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>화면 검증은 macOS Electron과 합성 Native 입력을 사용했다.</li><li>GitHub 병합과 대상 OS의 배포는 이 보고서의 검증 범위 밖이다.</li></ul></section></section><section class="chapter" id="section-5"><h2><span class="number">05</span>남은 일과 완료 조건</h2><section class="paper" id="report-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>#193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section></section><section class="chapter" id="section-6"><h2><span class="number">06</span>변경 이력과 상세 근거</h2><p>2026년 12월 18일 오후 2:35 · 선택한 발행 기록 · 채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.</p><section class="paper" id="report-history"><h2>같은 제목에 쌓인 기록</h2><p>현재 펼친 기록 외 13개의 기록을 이 파일에 함께 보관합니다.</p><details class="history-entry"><summary>2026년 12월 18일 오후 2:35 · 작성자 보고서 · 채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.
+
+채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><p class="top-next"><strong>다음 행동</strong> #193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다.</p><h3>기록된 변경</h3><ul><li>채팅 탭에 좌우 패널 상태와 키보드로 조작할 수 있는 헤더 버튼을 연결했다.</li><li>좁은 창의 기본 접힘을 유지하면서 사용자가 선택한 Agent 상태를 적용한다.</li><li>패널 조작 전 읽던 긴 문단의 텍스트 위치를 잡아 폭이 바뀐 뒤 복원한다.</li></ul><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-5690e2aa-6cb7-4676-80c7-18bdf60a1119-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>기존 채팅 구조와 탭을 유지하고 가용 폭만 다시 배치했다.</li><li>구조 지도와 SQLite의 현재 WWW 스냅샷을 다시 만들었다.</li></ul></section><section class="paper" id="history-report-5690e2aa-6cb7-4676-80c7-18bdf60a1119-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>화면 검증은 macOS Electron과 합성 Native 입력을 사용했다.</li><li>GitHub 병합과 대상 OS의 배포는 이 보고서의 검증 범위 밖이다.</li></ul></section><section class="paper" id="history-report-5690e2aa-6cb7-4676-80c7-18bdf60a1119-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>#193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-5690e2aa-6cb7-4676-80c7-18bdf60a1119-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-5690e2aa-6cb7-4676-80c7-18bdf60a1119</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>14ea6e50500ce4b9de636f974ec40a7624ba68e75a2f0e40b33d61af727083d4</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:33:59.274Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-25449960-39d5-43a0-ab76-64d6d139e6cd&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-5f48e38f-19cb-4c66-9b30-1635cb5e558d&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b6b9ef67-282e-4990-ae19-a4209e919417&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.&quot;,
+  &quot;before&quot;: &quot;대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.&quot;,
+  &quot;after&quot;: &quot;채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.&quot;,
+  &quot;changes&quot;: [
+    &quot;채팅 탭에 좌우 패널 상태와 키보드로 조작할 수 있는 헤더 버튼을 연결했다.&quot;,
+    &quot;좁은 창의 기본 접힘을 유지하면서 사용자가 선택한 Agent 상태를 적용한다.&quot;,
+    &quot;패널 조작 전 읽던 긴 문단의 텍스트 위치를 잡아 폭이 바뀐 뒤 복원한다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 채팅 구조와 탭을 유지하고 가용 폭만 다시 배치했다.&quot;,
+    &quot;구조 지도와 SQLite의 현재 WWW 스냅샷을 다시 만들었다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;화면 검증은 macOS Electron과 합성 Native 입력을 사용했다.&quot;,
+    &quot;GitHub 병합과 대상 OS의 배포는 이 보고서의 검증 범위 밖이다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;#193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다.&quot;
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:34 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-8eeb188c-0fee-4c2d-9e3c-e0eecaa47145-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p></section><section class="paper" id="history-report-8eeb188c-0fee-4c2d-9e3c-e0eecaa47145-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-8eeb188c-0fee-4c2d-9e3c-e0eecaa47145-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-8eeb188c-0fee-4c2d-9e3c-e0eecaa47145</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>14ea6e50500ce4b9de636f974ec40a7624ba68e75a2f0e40b33d61af727083d4</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:33:59.274Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-25449960-39d5-43a0-ab76-64d6d139e6cd&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-5f48e38f-19cb-4c66-9b30-1635cb5e558d&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b6b9ef67-282e-4990-ae19-a4209e919417&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:34 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 필수 독립 검토가 미실행입니다. 기록된 사유: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-16d927eb-9811-4b47-a837-1d02a284cc7e-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 미실행으로 기록 · 관측 모델 미확인.</p></section><section class="paper" id="history-report-16d927eb-9811-4b47-a837-1d02a284cc7e-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-16d927eb-9811-4b47-a837-1d02a284cc7e-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-16d927eb-9811-4b47-a837-1d02a284cc7e</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>ec2849c68fd7e820165750d3f48b731ab4073e00d8eb4b4350837f65b38e04cd</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 not_run: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:33:59.274Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-25449960-39d5-43a0-ab76-64d6d139e6cd&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-5f48e38f-19cb-4c66-9b30-1635cb5e558d&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json&quot;,
+      &quot;findings&quot;: []
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:33 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-3b5b990c-5b9b-482d-8d18-ada381744399-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 미실행으로 기록 · 관측 모델 미확인.</p></section><section class="paper" id="history-report-3b5b990c-5b9b-482d-8d18-ada381744399-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-3b5b990c-5b9b-482d-8d18-ada381744399-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-3b5b990c-5b9b-482d-8d18-ada381744399</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>8e6c7a0353f0f7d72821859d66f690200b927abc85dbc91b3b06eb2e30c2529d</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:33:59.274Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-25449960-39d5-43a0-ab76-64d6d139e6cd&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json&quot;,
+      &quot;findings&quot;: []
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:32 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 필수 독립 검토가 미실행입니다. 기록된 사유: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-4facd548-633c-4746-af17-21a5428305b4-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 미실행으로 기록 · 관측 모델 미확인.</p></section><section class="paper" id="history-report-4facd548-633c-4746-af17-21a5428305b4-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-4facd548-633c-4746-af17-21a5428305b4-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-4facd548-633c-4746-af17-21a5428305b4</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>0f7e35730399f08f93f5728de09e6986d883ec1426baace366cb48dce0a2b1a5</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 not_run: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-25449960-39d5-43a0-ab76-64d6d139e6cd&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json&quot;,
+      &quot;findings&quot;: []
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:31 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 필수 독립 검토가 미실행입니다. 기록된 사유: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-3746dc36-a1fa-4065-b440-509f68a6ae5a-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 미실행으로 기록 · 관측 모델 미확인.</p></section><section class="paper" id="history-report-3746dc36-a1fa-4065-b440-509f68a6ae5a-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-3746dc36-a1fa-4065-b440-509f68a6ae5a-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-3746dc36-a1fa-4065-b440-509f68a6ae5a</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>b3d8e65d4f5a56688eb293df149f022ebb4cfa07aa895b11c3d45ef4d5bebac2</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 not_run: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:31 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-56d0e6ca-4fd0-43ad-963f-008218e0fff6-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-56d0e6ca-4fd0-43ad-963f-008218e0fff6-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-56d0e6ca-4fd0-43ad-963f-008218e0fff6-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-56d0e6ca-4fd0-43ad-963f-008218e0fff6</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>0f1e42f40b76193ff83813e6ab89c80482603088fa730d62e39f4b0cface8200</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:30 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> AC-PANEL-01: verification_failed; AC-PANEL-02: verification_failed; AC-PANEL-03: verification_failed; AC-PANEL-04: verification_failed</p><p class="state-note">저장 당시 기준 중 4개가 실패·차단·미검증 또는 미확인으로 남았습니다.</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div></dl><section class="paper" id="history-report-4d493d3c-fe1b-4d73-9f20-fd85609c775b-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-4d493d3c-fe1b-4d73-9f20-fd85609c775b-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-4d493d3c-fe1b-4d73-9f20-fd85609c775b-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-4d493d3c-fe1b-4d73-9f20-fd85609c775b</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>8b96f056c805ccb33dc5e9134d16cf74be33db9e0b8d367b22abb4625c0a0b08</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d225151c1e69e980058cd228f3f99d57ddf9a8b3ed5d9c117262319761cc388e</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;AC-PANEL-01: verification_failed; AC-PANEL-02: verification_failed; AC-PANEL-03: verification_failed; AC-PANEL-04: verification_failed&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:29 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-e8a0fce9-6ff8-4aa3-ac69-0906a468447f-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-e8a0fce9-6ff8-4aa3-ac69-0906a468447f-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-e8a0fce9-6ff8-4aa3-ac69-0906a468447f-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-e8a0fce9-6ff8-4aa3-ac69-0906a468447f</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>abcdec5b5f67c62ca12e9093bf2baac845fcc800c320b0207501ce396667e057</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:28 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 필수 독립 검토가 미실행입니다. 기록된 사유: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-5c534e4b-b2bf-4b24-8a92-8b4c9f89aa05-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 미실행으로 기록 · 관측 모델 미확인.</p></section><section class="paper" id="history-report-5c534e4b-b2bf-4b24-8a92-8b4c9f89aa05-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-5c534e4b-b2bf-4b24-8a92-8b4c9f89aa05-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-5c534e4b-b2bf-4b24-8a92-8b4c9f89aa05</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>46478e2293d1467321ba23eb5f222ec9248793a4e400575e2559a978bd757e26</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 not_run: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:28 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-c96fb440-9e58-4658-801f-0a3fe6392593-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-c96fb440-9e58-4658-801f-0a3fe6392593-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-c96fb440-9e58-4658-801f-0a3fe6392593-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-c96fb440-9e58-4658-801f-0a3fe6392593</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>82128f03951cd2558c9d669b23a42ff31c77c215dffa4c974facef735cb409f8</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:27 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 1 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-b10b5551-9425-47db-8dd3-06bba2208515-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-b10b5551-9425-47db-8dd3-06bba2208515-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-b10b5551-9425-47db-8dd3-06bba2208515-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-b10b5551-9425-47db-8dd3-06bba2208515</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>e90493b70e8a2181d3374fa03d09d3df72132917e713d1eb3f22accf2815b852</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 18일 오후 2:26 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>채팅의 양쪽 패널 접기와 펼치기</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 1 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-19fd9aa4-f677-415b-a7d0-126a7125099d-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p></section><section class="paper" id="history-report-19fd9aa4-f677-415b-a7d0-126a7125099d-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-19fd9aa4-f677-415b-a7d0-126a7125099d-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-19fd9aa4-f677-415b-a7d0-126a7125099d</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>6b39705ed70459b60368aa64af30a598307c9f5178e010a6c0de26c13519ccf4</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: []
+}</pre></div></details></article></details></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><div class="source"><p>작업의 기준·실행 기록과 이 보고서의 출처를 대조할 때 확인할 파일입니다.</p><code>docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json</code></div><p class="print-note">인쇄에는 접힌 과거 이력과 원시 상세가 포함되지 않습니다. 전체 근거는 HTML에서 펼쳐 확인하세요.</p><details id="report-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-4f5e37b0-e6d9-4666-96f7-c869eef52d09<br>report-94b9e8ae-4abf-4492-b0b5-54bde1fc7db6</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>da46fc1e01abff6e0da30c351fff917797acb94b1429c5c3ff1247219752dea5</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4</code></dd></div><div><dt>기준 지문</dt><dd><code>18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>done</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-PANEL-01&quot;,
+      &quot;description&quot;: &quot;채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-02&quot;,
+      &quot;description&quot;: &quot;두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-03&quot;,
+      &quot;description&quot;: &quot;키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PANEL-04&quot;,
+      &quot;description&quot;: &quot;패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:26:11.596Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:28:08.291Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:30:25.144Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0501f95e-982c-467f-9a15-f38fad40e738&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:31:13.366Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--chat-panels-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-18T05:33:59.274Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-a23fcdc7-40dc-4f8a-9795-fa144ed11627&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.&quot;,
+        &quot;scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b9588eee-f101-48e9-8182-422adb96b90f&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-9e74ddd4-f096-4cb5-849a-0f8502fce186&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-25449960-39d5-43a0-ab76-64d6d139e6cd&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-5f48e38f-19cb-4c66-9b30-1635cb5e558d&quot;,
+      &quot;verdict&quot;: &quot;not_run&quot;,
+      &quot;model&quot;: null,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json&quot;,
+      &quot;findings&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;review-b6b9ef67-282e-4990-ae19-a4209e919417&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.&quot;,
+  &quot;before&quot;: &quot;대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.&quot;,
+  &quot;after&quot;: &quot;채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.&quot;,
+  &quot;changes&quot;: [
+    &quot;채팅 탭에 좌우 패널 상태와 키보드로 조작할 수 있는 헤더 버튼을 연결했다.&quot;,
+    &quot;좁은 창의 기본 접힘을 유지하면서 사용자가 선택한 Agent 상태를 적용한다.&quot;,
+    &quot;패널 조작 전 읽던 긴 문단의 텍스트 위치를 잡아 폭이 바뀐 뒤 복원한다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 채팅 구조와 탭을 유지하고 가용 폭만 다시 배치했다.&quot;,
+    &quot;구조 지도와 SQLite의 현재 WWW 스냅샷을 다시 만들었다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;화면 검증은 macOS Electron과 합성 Native 입력을 사용했다.&quot;,
+    &quot;GitHub 병합과 대상 OS의 배포는 이 보고서의 검증 범위 밖이다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;#193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다.&quot;
+  ]
+}</pre></div></details></section></article></div></main></body></html>

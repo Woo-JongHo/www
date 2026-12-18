@@ -1,0 +1,1807 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+  "title"        : "채팅의 양쪽 패널 접기와 펼치기",
+  "kind"         : "feature",
+  "areas": [
+    "ui"
+  ],
+  "owner"        : "ui",
+  "status"       : "done",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-PANEL-01",
+      "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "path"     : "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "path"     : "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "path"     : "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "path"     : "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "path"     : "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-PANEL-02",
+      "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "path"     : "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "path"     : "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "path"     : "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "path"     : "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "path"     : "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-PANEL-03",
+      "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "path"     : "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "path"     : "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "path"     : "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "path"     : "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "path"     : "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    },
+    {
+      "id"         : "AC-PANEL-04",
+      "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+      "required"   : true,
+      "result"     : "passed",
+      "evidence": [
+        {
+          "attemptId": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "path"     : "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "path"     : "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "path"     : "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+          "summary"  : "종료 코드 1, 기준 failed"
+        },
+        {
+          "attemptId": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "path"     : "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+          "summary"  : "종료 코드 0, 기준 passed"
+        },
+        {
+          "attemptId": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "path"     : "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+          "summary"  : "종료 코드 0, 기준 passed"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-chat-panels-implementation-20261218",
+    "requestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/renderer.tsx",
+        "src/chat.css",
+        "src/native-activity-view.tsx",
+        "scripts/verify-chat.ts",
+        "docs/specs/chat.md",
+        "src/architecture.generated.json",
+        "data/projects.sqlite3"
+      ],
+      "mutationSurfaces": [
+        "files"
+      ],
+      "verifierCommands": [
+        "[\"node\",\"scripts/verify-chat.ts\",\"--chat-panels-only\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "scripts/verify-chat.ts",
+      "src/chat.css",
+      "src/native-activity-view.tsx",
+      "src/renderer.tsx"
+    ],
+    "nextAction": "complete",
+    "verifications": [
+      {
+        "id"         : "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+        "startedAt"  : "2026-12-18T05:26:07.941Z",
+        "completedAt": "2026-12-18T05:26:11.596Z",
+        "source": {
+          "head": "fd288dc307bfcefe0fda24a6377ecf72e57b5a78",
+          "digest": "3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "3750ef40ba1ab166a4f268b36084d30e93e78f16e125146796d6aaadd04d5115",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "f2a7c8c071ec79df03d50a6bc865ae979486acd6d52bb6135e6cb325dcd419bb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "97bd70d932e6c5b11321115237e434d3217852db9c6a131f426233b5631e0574",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3ccc47218f02c418cfa509c5012438e822b85863c1a6ffe3218c90f147b065f6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "77d0be6a25adb703a38cd1743cf14fd84bd8f6672776bb9e005be2651831b8ae",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "d93f4922fa235fb27e64e9fc3fa0f96322c0d397de2cf9034f454175d87972a6",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--chat-panels-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-PANEL-01",
+          "AC-PANEL-02",
+          "AC-PANEL-03",
+          "AC-PANEL-04"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "긴 저장 대화 열기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 초안과 과거 답변 읽기 위치 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기본 양쪽 패널 열림",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "왼쪽 패널만 접기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 접으면 채팅이 남은 폭 사용",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "본문 읽기 위치와 초안 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "키보드로 왼쪽만 열고 원래 대화 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "좁은 창에서도 양쪽 패널을 열고 입력 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 중 미결 승인 대기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 닫아도 미결 승인 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "채팅만 보이는 상태에서 승인 후 실행 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 933,
+            "digest"         : "098d341ecb2a5684d10c6e9f5700a1d40dfdc4b52ba9bbe8c842fa611a04cdf2",
+            "truncated"      : false,
+            "retainedBytes"  : 933,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 168,
+            "digest"         : "5b4c2e9da710766f95a8a7d96c421972a7c997c683e3ac6f9df9cbab49a5a7f5",
+            "truncated"      : false,
+            "retainedBytes"  : 168,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+        "startedAt"  : "2026-12-18T05:28:04.846Z",
+        "completedAt": "2026-12-18T05:28:08.291Z",
+        "source": {
+          "head": "fd288dc307bfcefe0fda24a6377ecf72e57b5a78",
+          "digest": "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "7eb2199cca5a59c294e8c3ef9d635bc36ade26c465c851400f1c590a180c9c42",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "f939b6f4617949666a990e8a68f0f42e8872952e1875226ed4957d26826c454c",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "97bd70d932e6c5b11321115237e434d3217852db9c6a131f426233b5631e0574",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3ccc47218f02c418cfa509c5012438e822b85863c1a6ffe3218c90f147b065f6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "a09c3b3992c91f72092ce009d855926121c14d662a3da40514007066e2b02b39",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "d93f4922fa235fb27e64e9fc3fa0f96322c0d397de2cf9034f454175d87972a6",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--chat-panels-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-PANEL-01",
+          "AC-PANEL-02",
+          "AC-PANEL-03",
+          "AC-PANEL-04"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "긴 저장 대화 열기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 초안과 과거 답변 읽기 위치 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기본 양쪽 패널 열림",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "왼쪽 패널만 접기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 접으면 채팅이 남은 폭 사용",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "본문 읽기 위치와 초안 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Enter로 왼쪽을 열고 원래 대화 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Space로 왼쪽을 닫고 버튼 초점 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "탐색 버튼 다음의 탭 순서에서 Agent 버튼 접근",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Enter로 오른쪽만 열기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Space로 오른쪽을 닫고 버튼 초점 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "좁은 창에서도 양쪽 패널을 열고 입력 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 중 미결 승인 대기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 닫아도 미결 승인 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "채팅만 보이는 상태에서 승인 후 실행 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 1124,
+            "digest"         : "6fc292eb66e05da15753b7c853ebebe9f3d1fbff47c5136c80243babe9cbaa9e",
+            "truncated"      : false,
+            "retainedBytes"  : 1124,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 168,
+            "digest"         : "76122901e65f325695108a60842ae6dbfb3f53b111662592b49f9b52d1fd3a39",
+            "truncated"      : false,
+            "retainedBytes"  : 168,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+        "startedAt"  : "2026-12-18T05:29:54.843Z",
+        "completedAt": "2026-12-18T05:30:25.144Z",
+        "source": {
+          "head": "fd288dc307bfcefe0fda24a6377ecf72e57b5a78",
+          "digest": "d225151c1e69e980058cd228f3f99d57ddf9a8b3ed5d9c117262319761cc388e",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "7eb2199cca5a59c294e8c3ef9d635bc36ade26c465c851400f1c590a180c9c42",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "9c847996bc89e8bf3a7560293b57f6f416e534010dff9a1aec7582e773992b35",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "97bd70d932e6c5b11321115237e434d3217852db9c6a131f426233b5631e0574",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3ccc47218f02c418cfa509c5012438e822b85863c1a6ffe3218c90f147b065f6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "a09c3b3992c91f72092ce009d855926121c14d662a3da40514007066e2b02b39",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "d93f4922fa235fb27e64e9fc3fa0f96322c0d397de2cf9034f454175d87972a6",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--chat-panels-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 1,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "failed",
+        "criterionIds": [
+          "AC-PANEL-01",
+          "AC-PANEL-02",
+          "AC-PANEL-03",
+          "AC-PANEL-04"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "outputArtifacts": [
+          {
+            "path"  : ".www/evidence/issue-193-panel-verify.stdout.log",
+            "size"  : 292,
+            "digest": "b2673716ec1ab9dd2e042308e8facb71d0faea26d4cac42b10e5c068e973be6d"
+          },
+          {
+            "path"  : ".www/evidence/issue-193-panel-verify.stderr.log",
+            "size"  : 6592,
+            "digest": "e60af741d7af1e6719c3cbe97d2d1a70a25069c706f12e805ef4bdf7a4a3815b"
+          }
+        ],
+        "output": {
+          "stdout": {
+            "bytes"          : 292,
+            "digest"         : "b2673716ec1ab9dd2e042308e8facb71d0faea26d4cac42b10e5c068e973be6d",
+            "truncated"      : false,
+            "retainedBytes"  : 292,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 6592,
+            "digest"         : "e60af741d7af1e6719c3cbe97d2d1a70a25069c706f12e805ef4bdf7a4a3815b",
+            "truncated"      : false,
+            "retainedBytes"  : 6592,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+        "startedAt"  : "2026-12-18T05:31:05.455Z",
+        "completedAt": "2026-12-18T05:31:13.366Z",
+        "source": {
+          "head": "fd288dc307bfcefe0fda24a6377ecf72e57b5a78",
+          "digest": "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "7eb2199cca5a59c294e8c3ef9d635bc36ade26c465c851400f1c590a180c9c42",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "c332784bc2e37bc8201f07219d1f95b93ffec2d51ed8dbafedabf497d83604bb",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "97bd70d932e6c5b11321115237e434d3217852db9c6a131f426233b5631e0574",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3ccc47218f02c418cfa509c5012438e822b85863c1a6ffe3218c90f147b065f6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "a09c3b3992c91f72092ce009d855926121c14d662a3da40514007066e2b02b39",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "d93f4922fa235fb27e64e9fc3fa0f96322c0d397de2cf9034f454175d87972a6",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--chat-panels-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-PANEL-01",
+          "AC-PANEL-02",
+          "AC-PANEL-03",
+          "AC-PANEL-04"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "outputArtifacts": [
+          {
+            "path"  : ".www/evidence/issue-193-final.stdout.log",
+            "size"  : 1725,
+            "digest": "fb28b0e4de30c385262a3b133f125ffc1247b2940a4af6440a86236a48feee8c"
+          },
+          {
+            "path"  : ".www/evidence/issue-193-final.stderr.log",
+            "size"  : 1225,
+            "digest": "8bf4e9580f1b938ca0664e89108b28e8628e5fc5bc43a677c3282684e80a8a53"
+          }
+        ],
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "긴 저장 대화와 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 초안과 과거 답변 읽기 위치 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기본 양쪽 패널 열림",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "왼쪽 패널만 접기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 접으면 채팅이 남은 폭 사용",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "본문 읽기 위치와 초안 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Enter로 왼쪽을 열고 원래 대화 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Space로 왼쪽을 닫고 버튼 초점 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "탐색 버튼 다음의 탭 순서에서 Agent 버튼 접근",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Enter로 오른쪽만 열기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Space로 오른쪽을 닫고 버튼 초점 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "좁은 창에서도 양쪽 패널을 열고 입력 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 중 미결 승인 대기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 닫아도 미결 승인 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "채팅만 보이는 상태에서 승인 후 실행 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 1725,
+            "digest"         : "fb28b0e4de30c385262a3b133f125ffc1247b2940a4af6440a86236a48feee8c",
+            "truncated"      : false,
+            "retainedBytes"  : 1725,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 1225,
+            "digest"         : "8bf4e9580f1b938ca0664e89108b28e8628e5fc5bc43a677c3282684e80a8a53",
+            "truncated"      : false,
+            "retainedBytes"  : 1225,
+            "contentRetained": false
+          }
+        }
+      },
+      {
+        "id"         : "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+        "startedAt"  : "2026-12-18T05:33:52.572Z",
+        "completedAt": "2026-12-18T05:33:59.274Z",
+        "source": {
+          "head": "fd288dc307bfcefe0fda24a6377ecf72e57b5a78",
+          "digest": "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ],
+          "files": [
+            {
+              "path"  : "docs/specs/chat.md",
+              "type"  : "file",
+              "digest": "7eb2199cca5a59c294e8c3ef9d635bc36ade26c465c851400f1c590a180c9c42",
+              "mode"  : 420
+            },
+            {
+              "path"  : "scripts/verify-chat.ts",
+              "type"  : "file",
+              "digest": "c73b9eb6d477200e9ece4b4cc26b26b608f1e2be473ff52ec8b8e9bd1e671495",
+              "mode"  : 493
+            },
+            {
+              "path"  : "src/chat.css",
+              "type"  : "file",
+              "digest": "97bd70d932e6c5b11321115237e434d3217852db9c6a131f426233b5631e0574",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/native-activity-view.tsx",
+              "type"  : "file",
+              "digest": "3ccc47218f02c418cfa509c5012438e822b85863c1a6ffe3218c90f147b065f6",
+              "mode"  : 420
+            },
+            {
+              "path"  : "src/renderer.tsx",
+              "type"  : "file",
+              "digest": "f58a369f79bb5282047c7f1eacbbce8fb9a0acdb17163832ed6804a08249f7f8",
+              "mode"  : 420
+            }
+          ]
+        },
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "criteriaSnapshot": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "requirementRefs": []
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "requirementRefs": []
+          }
+        ],
+        "criteriaScope"   : "covered",
+        "command"         : "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+        "requestedCommand": "node",
+        "commandDigest"   : "d93f4922fa235fb27e64e9fc3fa0f96322c0d397de2cf9034f454175d87972a6",
+        "args": [
+          "scripts/verify-chat.ts",
+          "--chat-panels-only"
+        ],
+        "argumentsRedacted": false,
+        "exitCode"         : 0,
+        "signal"           : null,
+        "error"            : null,
+        "result"           : "passed",
+        "criterionIds": [
+          "AC-PANEL-01",
+          "AC-PANEL-02",
+          "AC-PANEL-03",
+          "AC-PANEL-04"
+        ],
+        "sourceStable": true,
+        "environment": {
+          "platform": "darwin",
+          "arch"    : "arm64",
+          "node"    : "v22.22.3",
+          "executable": {
+            "path": "/opt/homebrew/Cellar/node@22/22.22.3/bin/node",
+            "digest": "e67e9c664f5b3d6d9fc0050ac895d8f30d213ce340c84439750edc9cc449d010"
+          }
+        },
+        "environmentStable": true,
+        "executor": "process",
+        "outputArtifacts": [
+          {
+            "path"  : ".www/evidence/issue-193-release.stdout.log",
+            "size"  : 1832,
+            "digest": "d4c31e8c3150320253847081994ae943a5362e75ce3254fc7ceb0ce7b77a28ab"
+          },
+          {
+            "path"  : ".www/evidence/issue-193-release.stderr.log",
+            "size"  : 1225,
+            "digest": "355569e6f753cef1b4c08328d174402f1466ef7830fc231f9d340baac55e1de8"
+          }
+        ],
+        "testObservation": {
+          "recognized": true,
+          "cases": [
+            {
+              "name"  : "프로젝트 선택 전 시작 화면",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 선택 전 전체 보기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "미등록 폴더 요청 거부 뒤 선택과 SQLite 프로젝트 목록 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "전체 보기에서 Native 자동 실행 없음",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "현재 프로젝트 대시보드 진입",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "프로젝트 저장 대화 목록",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "긴 저장 대화와 입력 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 초안과 과거 답변 읽기 위치 준비",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "기본 양쪽 패널 열림",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "왼쪽 패널만 접기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 접으면 채팅이 남은 폭 사용",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "본문 읽기 위치와 초안 보존",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "화면보다 긴 문단의 중간 줄로 이동",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "폭이 달라져도 긴 문단의 같은 줄을 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Enter로 왼쪽을 열고 원래 대화 확인",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Space로 왼쪽을 닫고 버튼 초점 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "탐색 버튼 다음의 탭 순서에서 Agent 버튼 접근",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Enter로 오른쪽만 열기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "Space로 오른쪽을 닫고 버튼 초점 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "좁은 창에서도 양쪽 패널을 열고 입력 가능",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "입력 반영",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "실행 중 미결 승인 대기",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "두 패널을 닫아도 미결 승인 유지",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            },
+            {
+              "name"  : "채팅만 보이는 상태에서 승인 후 실행 완료",
+              "status": "passed",
+              "suite" : "Electron 시나리오"
+            }
+          ],
+          "omitted": 0
+        },
+        "testObservationSource": "process-output",
+        "output": {
+          "stdout": {
+            "bytes"          : 1832,
+            "digest"         : "d4c31e8c3150320253847081994ae943a5362e75ce3254fc7ceb0ce7b77a28ab",
+            "truncated"      : false,
+            "retainedBytes"  : 1832,
+            "contentRetained": false
+          },
+          "stderr": {
+            "bytes"          : 1225,
+            "digest"         : "355569e6f753cef1b4c08328d174402f1466ef7830fc231f9d340baac55e1de8",
+            "truncated"      : false,
+            "retainedBytes"  : 1225,
+            "contentRetained": false
+          }
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id"                  : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+        "inputPathsHash"      : "7d2d2d7d927368955d2eb4b699d076f25c0ff91d303c8c03ab53ff2b5b15ef4d",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "0bd8ff5db23895a4f8bd366cadb914a069d7daa75b3c0f3761b079498f6ef187",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "2ec02793887666ca2e889133b68e4c41f4bdd41bbf3506d775190c67e0aa7923"
+        },
+        "failure": null,
+        "findings": [
+          "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+          "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+        "startedAt"      : "2026-12-18T05:26:47.912Z",
+        "completedAt"    : "2026-12-18T05:27:00.601Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+        "inputPathsHash"      : "42d6a8d11cd7bbdc342048be93dc3c1fec0fe8493ffbf73e63bf8c2d030356ef",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "22f1857e4b47327bb0b07ddb6898ae5bed1c6104d8232ab2e69f2051dca510c6",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app_server_receipt_invalid",
+          "receiptHash": "de9a8f7b6d245de90599f40acd9949c235a7f1b156bcdfd61961f6943c273ee2"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+        "startedAt"      : "2026-12-18T05:28:19.369Z",
+        "completedAt"    : "2026-12-18T05:28:35.872Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id"                  : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+        "inputPathsHash"      : "42d6a8d11cd7bbdc342048be93dc3c1fec0fe8493ffbf73e63bf8c2d030356ef",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "fail",
+        "readOnly"            : true,
+        "sourceDigest"        : "22f1857e4b47327bb0b07ddb6898ae5bed1c6104d8232ab2e69f2051dca510c6",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "14124885c4f528ae85c55c6e522d0a96a7282eb5dd91a5c90370923bc622135a"
+        },
+        "failure": null,
+        "findings": [
+          "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+        "startedAt"      : "2026-12-18T05:28:54.939Z",
+        "completedAt"    : "2026-12-18T05:29:14.054Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+        "recordingRejection": [
+          "review_not_passed"
+        ]
+      },
+      {
+        "id"                  : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+        "inputPathsHash"      : "9a55743d7eb65c38e186a42474fe35f6110ed86c165bb2e5128835df3ebb3012",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "9c6c7a0b7d7ccb6eb36344d6e5b71af0c4943f85e2b8ed6df90c5cd24a65ca10",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app_server_receipt_invalid",
+          "receiptHash": "46094f63657d82b9a54d96475dd891559e6853a2ab21bf71259fda153e7edbf9"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+        "startedAt"      : "2026-12-18T05:31:24.352Z",
+        "completedAt"    : "2026-12-18T05:31:38.969Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id"                  : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+        "inputPathsHash"      : "9a55743d7eb65c38e186a42474fe35f6110ed86c165bb2e5128835df3ebb3012",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "9c6c7a0b7d7ccb6eb36344d6e5b71af0c4943f85e2b8ed6df90c5cd24a65ca10",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app_server_receipt_invalid",
+          "receiptHash": "b649ae601e073d6db264967b9f0c75a81e5bd6a0906c241d657ed2e2b2743a93"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+        "startedAt"      : "2026-12-18T05:31:47.457Z",
+        "completedAt"    : "2026-12-18T05:32:09.585Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id"                  : "review-5f48e38f-19cb-4c66-9b30-1635cb5e558d",
+        "inputPathsHash"      : "0aea738d8e2948ebde431c3eb072ac17d7fd3ac9a2d80533320be5c6da6d449b",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : null,
+        "verdict"             : "not_run",
+        "readOnly"            : true,
+        "sourceDigest"        : "1c08c47e7a701c7be39438009ebcbaf116cfdee7ea9932acbb18d35f06ce642e",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : null,
+          "signal"     : null,
+          "error"      : "app_server_receipt_invalid",
+          "receiptHash": "17673f2bbb15dfa6165316c33c65033ad83e4e9012b4ba1a0d30a225c49f84c0"
+        },
+        "failure": null,
+        "findings": [],
+        "receiptPath"    : ".www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json",
+        "startedAt"      : "2026-12-18T05:34:01.296Z",
+        "completedAt"    : "2026-12-18T05:34:15.346Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4",
+        "recordingRejection": [
+          "review_not_passed",
+          "observed_model_missing",
+          "receipt_unavailable"
+        ]
+      },
+      {
+        "id"                  : "review-b6b9ef67-282e-4990-ae19-a4209e919417",
+        "inputPathsHash"      : "0acc5c1ac339712de496bf1631e140a2d06b873ca74de877d3fa8fa0f7c868dd",
+        "observedModelMeaning": "server-selected",
+        "provider"            : "openai",
+        "model"               : "gpt-6.1-terra",
+        "observedModel"       : "gpt-6.1-terra",
+        "verdict"             : "pass",
+        "readOnly"            : true,
+        "sourceDigest"        : "1c08c47e7a701c7be39438009ebcbaf116cfdee7ea9932acbb18d35f06ce642e",
+        "criteriaDigest"      : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "policyHash"          : "2a8b4fdfc496af3741301684e993150f107f9e34c9f379078fd385c9282cb136",
+        "executor"            : "process",
+        "fallbackReason"      : null,
+        "execution": {
+          "exitCode"   : 0,
+          "signal"     : null,
+          "error"      : null,
+          "receiptHash": "4f6a8d33ddad676a4bc94a905fe51b71a87955e4f8efb9eeaf0ce02646ad3060"
+        },
+        "failure": null,
+        "findings": [
+          "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+          "제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다."
+        ],
+        "receiptPath"    : ".www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json",
+        "startedAt"      : "2026-12-18T05:34:47.074Z",
+        "completedAt"    : "2026-12-18T05:34:58.675Z",
+        "workId"         : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+        "workRequestId"  : "www-chat-panels-implementation-20261218",
+        "workRequestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4"
+      }
+    ],
+    "artifactReviews": [
+      {
+        "id"        : "artifact-5321d8ca-8045-43d5-9657-780063d0f5e1",
+        "version"   : 1,
+        "reviewedAt": "2026-12-18T05:12:53.777Z",
+        "kind"      : "spec",
+        "depth"     : "brief",
+        "summary"   : "좌우 패널의 독립 조작, 채팅 전용 배치, 좁은 화면과 대화 상태 보존을 재현할 수 있는 명세다.",
+        "digest"    : "5bd8caed50c7620c52fd175919a3061b354f9e3ee38351f7d9d27fea243196f7",
+        "checks": [
+          {
+            "id"    : "purpose",
+            "result": "satisfied",
+            "reason": "채팅에 가용 폭을 돌려주는 목적과 게시 이슈가 일치한다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/spec.md",
+                "line": 5
+              }
+            ]
+          },
+          {
+            "id"    : "journeys",
+            "result": "satisfied",
+            "reason": "조합별 조작과 상태 보존을 수용 기준별로 검사한다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/spec.md",
+                "line": 15
+              }
+            ]
+          },
+          {
+            "id"    : "boundaries",
+            "result": "satisfied",
+            "reason": "대상 화면, 초기 상태, 탭 상태 및 제외 범위가 명시돼 있다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/spec.md",
+                "line": 9
+              }
+            ]
+          },
+          {
+            "id"    : "outcomes",
+            "result": "satisfied",
+            "reason": "키보드 접근, 폭 사용, 초안과 읽기 상태를 관찰할 수 있다.",
+            "references": [
+              {
+                "path": "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/spec.md",
+                "line": 17
+              }
+            ]
+          }
+        ],
+        "coverage": []
+      }
+    ],
+    "continuations": [
+      {
+        "version"          : 2,
+        "authorizedAt"     : "2026-12-18T05:22:23.146Z",
+        "payloadDigest"    : "fb347543e37d8b019cd5736cd9c3dc0eef6f54b6697e84fe28721a584b7125bd",
+        "verificationStart": 0,
+        "before": {
+          "requestId": "www-chat-both-panels-prep-20261218",
+          "authorization": {
+            "implementation": false,
+            "writePaths": [],
+            "mutationSurfaces": [],
+            "verifierCommands": [],
+            "commit"     : false,
+            "publish"    : false,
+            "source"     : "direct_user_request",
+            "requestHash": "6481abb062f3ac43fc4686de15e17543867e1d1aa73902eed2eb4a2a0d1cf1e6"
+          },
+          "inputs": [
+            "docs/specs/chat.md",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ]
+        },
+        "after": {
+          "requestId": "www-chat-panels-implementation-20261218",
+          "authorization": {
+            "implementation": true,
+            "writePaths": [
+              "src/renderer.tsx",
+              "src/chat.css",
+              "src/native-activity-view.tsx",
+              "scripts/verify-chat.ts",
+              "docs/specs/chat.md",
+              "src/architecture.generated.json",
+              "data/projects.sqlite3"
+            ],
+            "mutationSurfaces": [
+              "files"
+            ],
+            "verifierCommands": [
+              "[\"node\",\"scripts/verify-chat.ts\",\"--chat-panels-only\"]"
+            ],
+            "commit"     : false,
+            "publish"    : false,
+            "source"     : "direct_user_request",
+            "requestHash": "92edc97914808744b096328d0d21bb69be319e343ff60cc7cd1c233b5e5f02d4"
+          },
+          "inputs": [
+            "docs/specs/chat.md",
+            "scripts/verify-chat.ts",
+            "src/chat.css",
+            "src/native-activity-view.tsx",
+            "src/renderer.tsx"
+          ]
+        }
+      }
+    ],
+    "reportingRequired": true,
+    "documentationReviews": [
+      {
+        "id"             : "documentation-70d89110-b2ad-41f4-a3d3-bbb7b959b991",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-18T05:26:46.865Z",
+        "sourceDigest"   : "3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5",
+        "criteriaDigest" : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "documentsDigest": "98de52e2da4df2e2b91610fd486f7e8f9997e8cdfb391a98e272af8c471f6e29",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "채팅 화면 내부 상태이며 프로세스 책임은 동일하다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 검증 흐름의 집중 검사 옵션이다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 채팅 기능의 표시 배치를 조절한다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 기록과 검증 계약에 변경이 없다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "좌우 패널 동작과 대화 상태 보존을 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-4b7d4f50-ba62-4f75-9fdb-972cc5544ebe",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-18T05:28:18.098Z",
+        "sourceDigest"   : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+        "criteriaDigest" : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "documentsDigest": "c1555578753962a3959e814cb54f3be4bdd389762cea2c75ed01ab31870a2ffa",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "채팅 화면 내부 상태이며 프로세스 책임은 동일하다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 검증 흐름의 집중 검사 옵션이다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 채팅 기능의 표시 배치를 조절한다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 기록과 검증 계약에 변경이 없다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "좌우 패널 독립 조작과 좁은 창의 기본 배치를 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-87ca27f9-fef3-401a-8d5e-c354fa895017",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-18T05:31:23.393Z",
+        "sourceDigest"   : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+        "criteriaDigest" : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "documentsDigest": "c1555578753962a3959e814cb54f3be4bdd389762cea2c75ed01ab31870a2ffa",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "채팅 화면 내부 상태이며 프로세스 책임은 동일하다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 검증 흐름의 집중 검사 옵션이다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 채팅 기능의 표시 배치를 조절한다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 기록과 검증 계약에 변경이 없다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "좌우 패널 독립 조작과 좁은 창의 기본 배치를 명시했다."
+          }
+        ]
+      },
+      {
+        "id"             : "documentation-f1224777-c1ba-44bc-913f-740411a8858e",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-18T05:34:00.101Z",
+        "sourceDigest"   : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+        "criteriaDigest" : "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+        "documentsDigest": "c1555578753962a3959e814cb54f3be4bdd389762cea2c75ed01ab31870a2ffa",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "채팅 화면 내부 상태이며 프로세스 책임은 동일하다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 Electron 검증 흐름의 집중 검사 옵션이다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 채팅 기능의 표시 배치를 조절한다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 기록과 검증 계약에 변경이 없다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "좌우 패널 조작과 좁은 창의 기본 배치를 기록했다."
+          }
+        ]
+      }
+    ]
+  }
+}

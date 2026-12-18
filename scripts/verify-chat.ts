@@ -106,7 +106,7 @@ async function seedHistory() {
           ? answer + "\n\n### 셸 명령\n\n```bash\n" + bashCommand + "\n```\n\n" +
             promptParagraph +
             "\n\n문장 속 `git status`는 인라인 코드로 읽습니다.\n\n$ 100.00은 비용입니다.\n\n$ git is a version control system.\n$ cat is a pet."
-          : answer
+          : answer + (process.argv.includes("--chat-panels-only") ? "\n\n" + "긴 문단의 현재 읽는 줄을 확인합니다. ".repeat(180) + Array.from({ length: 35 }, (_, index) => `\n\n후속 문단 ${index}`).join("") : "")
       }
     ] }],
     "history-b": [{ id: "saved-turn-b", status: "completed", items: [
@@ -1271,6 +1271,11 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
 
 async function verifyChat() {
 try {
+  const panelProbe = process.argv.includes("--chat-panels-only");
+  const panelBuild = panelProbe ? ["npm", "run", "build", "--", "--verification"] : null;
+  if (panelBuild) {
+    execFileSync(panelBuild[0], panelBuild.slice(1), { cwd: root, stdio: "inherit" });
+  }
   await seedProbeProjects(root, profile, [workspace]);
   if (!nativeProbe) await seedHistory();
   if (workVerificationProbe) return await verifyWorkEvidence();
@@ -1581,6 +1586,106 @@ try {
     }
     await session.screenshot("bash-reading-860");
     const summary = { result: "passed", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    await session.terminate();
+    session = null;
+    console.log(JSON.stringify(summary));
+    return;
+  }
+  if (panelBuild) {
+    const left = '[aria-label="왼쪽 탐색 패널"]';
+    const right = '[aria-label="오른쪽 Agent 패널"]';
+    const panelState = (navigation: boolean, agent: boolean) => `[[${JSON.stringify(left)}, ${navigation}], [${JSON.stringify(right)}, ${agent}]].every(([selector, open]) => {
+      const button = document.querySelector(selector);
+      const panel = document.getElementById(button?.getAttribute('aria-controls'));
+      return button?.checkVisibility() && button.getAttribute('aria-expanded') === String(open) && panel?.checkVisibility() === open;
+    })`;
+    await session.command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await session.click('[data-thread-id="history-a"]');
+    await session.wait("document.querySelector('.transcript')?.textContent.includes('기록 문단 20') && !document.querySelector('[data-testid=prompt-input]').disabled", "긴 저장 대화와 입력 준비");
+    await session.input("패널 전환 뒤 보존할 초안");
+    await session.wait(`(() => {
+      const transcript = document.querySelector('.transcript');
+      const answer = transcript.querySelector('.final-answer');
+      const offset = answer.getBoundingClientRect().top - transcript.getBoundingClientRect().top;
+      if (transcript.dataset.readingEarlier === 'true' && Math.abs(offset + 40) <= 2) return true;
+      transcript.scrollTop += offset + 40;
+      return false;
+    })()`, "입력 초안과 과거 답변 읽기 위치 준비");
+    const anchor = `(() => {
+      const answer = document.querySelector('.transcript .final-answer');
+      const top = document.querySelector('.transcript').getBoundingClientRect().top;
+      return [...answer.querySelectorAll('p, pre, li, h1, h2, h3, h4, h5, h6, tr')]
+        .find(block => block.getBoundingClientRect().bottom > top)?.getBoundingClientRect().top - top;
+    })()`;
+    const readingOffset = await session.evaluate(anchor);
+    if (typeof readingOffset !== "number") throw Error("읽기 위치를 측정하지 못했습니다.");
+    const width = "document.querySelector('main.work:not([hidden])').getBoundingClientRect().width";
+    const initialWidth = await session.evaluate(width);
+    if (typeof initialWidth !== "number") throw Error("초기 채팅 폭을 측정하지 못했습니다.");
+    await session.wait(panelState(true, true), "기본 양쪽 패널 열림");
+    await session.click(left);
+    await session.wait(panelState(false, true), "왼쪽 패널만 접기");
+    await session.click(right);
+    await session.wait(panelState(false, false) + ` && ${width} > ${initialWidth}`, "두 패널을 접으면 채팅이 남은 폭 사용");
+    await session.wait(`Math.abs((${anchor}) - ${readingOffset}) <= 2 && document.querySelector('[data-testid="prompt-input"]').value === '패널 전환 뒤 보존할 초안'`, "본문 읽기 위치와 초안 보존");
+    await session.screenshot("chat-panels-closed");
+    await session.wait(`(() => {
+      const transcript = document.querySelector('.transcript');
+      const paragraph = [...transcript.querySelectorAll('.final-answer p')].find(row => row.textContent.startsWith('긴 문단의 현재 읽는 줄'));
+      if (!paragraph) return false;
+      const range = document.createRange();
+      range.setStart(paragraph.firstChild, 900);
+      range.collapse(true);
+      const top = transcript.getBoundingClientRect().top;
+      const offset = range.getBoundingClientRect().top - top;
+      if (Math.abs(offset - 10) <= 2 && transcript.dataset.readingEarlier === 'true') {
+        const caret = document.caretRangeFromPoint(paragraph.getBoundingClientRect().left + 2, top + 2);
+        if (!caret || !paragraph.contains(caret.startContainer)) return false;
+        window.__chatPanelReadingRange = caret;
+        window.__chatPanelReadingTop = caret.getBoundingClientRect().top - top;
+        return true;
+      }
+      transcript.scrollTop += offset - 10;
+      return false;
+    })()`, "화면보다 긴 문단의 중간 줄로 이동");
+    await session.click(right);
+    await session.wait(panelState(false, true) + ` && Math.abs(window.__chatPanelReadingRange.getBoundingClientRect().top - document.querySelector('.transcript').getBoundingClientRect().top - window.__chatPanelReadingTop) <= 2`,
+    "폭이 달라져도 긴 문단의 같은 줄을 유지");
+    await session.click(right);
+    const pressPanelKey = async (key: "Enter" | " " | "Tab") => {
+      const code = key === " " ? "Space" : key;
+      const windowsVirtualKeyCode = key === "Enter" ? 13 : key === "Tab" ? 9 : 32;
+      const text = key === "Enter" ? "\r" : key === " " ? " " : undefined;
+      await session!.command("Input.dispatchKeyEvent", { type: "keyDown", key, code, text, unmodifiedText: text, windowsVirtualKeyCode });
+      await session!.command("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode });
+    };
+    const focused = (selector: string) => `document.activeElement?.matches(${JSON.stringify(selector)})`;
+    await session.evaluate(`document.querySelector(${JSON.stringify(left)}).focus()`);
+    await pressPanelKey("Enter");
+    await session.wait(panelState(true, false) + " && document.querySelector('[data-thread-id=history-a]')?.getAttribute('aria-current') === 'true'", "Enter로 왼쪽을 열고 원래 대화 확인");
+    await pressPanelKey(" ");
+    await session.wait(panelState(false, false) + ` && ${focused(left)}`, "Space로 왼쪽을 닫고 버튼 초점 유지");
+    for (let index = 0; index < 3 && !await session.evaluate(focused(right)); index++) await pressPanelKey("Tab");
+    await session.wait(focused(right), "탐색 버튼 다음의 탭 순서에서 Agent 버튼 접근");
+    await pressPanelKey("Enter");
+    await session.wait(panelState(false, true), "Enter로 오른쪽만 열기");
+    await pressPanelKey(" ");
+    await session.wait(panelState(false, false) + ` && ${focused(right)}`, "Space로 오른쪽을 닫고 버튼 초점 유지");
+    await session.command("Emulation.setDeviceMetricsOverride", { width: 680, height: 680, deviceScaleFactor: 1, mobile: false });
+    await session.click(left);
+    await session.click(right);
+    await session.wait(panelState(true, true) + " && document.querySelector('[data-testid=prompt-input]').getBoundingClientRect().width > 180", "좁은 창에서도 양쪽 패널을 열고 입력 가능");
+    await session.input("승인 확인");
+    await session.pressPrompt("Enter");
+    await session.wait("document.querySelector('.approval.open [data-decision=accept]')?.checkVisibility()", "실행 중 미결 승인 대기");
+    await session.click(left);
+    await session.click(right);
+    await session.wait(panelState(false, false) + " && document.querySelector('.approval.open [data-decision=accept]')?.checkVisibility()", "두 패널을 닫아도 미결 승인 유지");
+    await session.click('.approval.open [data-decision="accept"]');
+    await session.wait("document.querySelector('.transcript')?.textContent.includes('같은 대화에서 이어졌습니다.')", "채팅만 보이는 상태에서 승인 후 실행 완료");
+    const buildInfo = JSON.parse(await fs.readFile(path.join(root, "dist/build-info.json"), "utf8"));
+    const summary = { result: "passed", scope: "chat-panels-only", evidence: directory, checks, build: { command: panelBuild, info: buildInfo } };
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
     await session.terminate();
     session = null;
