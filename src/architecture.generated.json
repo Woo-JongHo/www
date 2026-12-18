@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "abbdf367d2f83f596b17e9720b39ce24e976030eb48395b0fe2a57f16c6a85dc",
+  "digest"       : "4e88e3bd7e9d8d80c938211289eaca99f349db53596154439f98aa348934df67",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -708,8 +708,8 @@
       "layer"      : "presentation",
       "role"       : "코드 설계도와 생태계 안내 탐색",
       "line"       : 1,
-      "lines"      : 368,
-      "digest"     : "46ed9bfe3aa93bc9038ce358d3c0da2a10de93bb52a2d891a3328e6a63d7468c",
+      "lines"      : 366,
+      "digest"     : "441fb257e1267d589620bf5bfc64cdc1c6d96d1bd81fdaf1b1e4b63447af0e8c",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -1082,8 +1082,8 @@
       "layer"      : "presentation",
       "role"       : "화면 전환과 대화 상태 통합",
       "line"       : 1,
-      "lines"      : 2098,
-      "digest"     : "f58a369f79bb5282047c7f1eacbbce8fb9a0acdb17163832ed6804a08249f7f8",
+      "lines"      : 2136,
+      "digest"     : "074dc245530fdb05a0f29f1116e74d675f8d25ad21164c7b68067211fe899ab3",
       "structureId": "arch.chat.workspace"
     },
     {

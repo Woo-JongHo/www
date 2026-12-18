@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-5e762db9-b6c2-483e-890c-dea90f4dc5e4",
+  "title"        : "전역 사이드바 아이콘 레일",
+  "kind"         : "feature",
+  "areas": [
+    "ui",
+    "dev"
+  ],
+  "owner"        : "ui",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-RAIL-01",
+      "description": "대시보드와 채팅에서 왼쪽 상단 버튼으로 사이드바를 아이콘 레일로 접고 다시 펼칠 수 있다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-RAIL-02",
+      "description": "접힌 상태가 화면과 대화 탭을 전환해도 유지되고 아이콘으로 화면을 이동할 수 있다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-RAIL-03",
+      "description": "다시 펼쳤을 때 프로젝트·대화 탐색과 입력 초안이 유지되고 버튼을 키보드로 조작할 수 있다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-global-sidebar-rail-20261218",
+    "requestHash": "f13432fe0e2cb78bc5d452fcb033c55e498cbe652f7afa1dd385fab36f0c7f26",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/renderer.tsx",
+        "src/chat.css",
+        "src/ecosystem-view.tsx",
+        "src/ecosystem.css",
+        "docs/specs/chat.md",
+        "docs/specs/ecosystem.md",
+        "scripts/verify-chat.ts",
+        "scripts/verify-architecture.ts",
+        "src/architecture.generated.json"
+      ],
+      "mutationSurfaces": [
+        "workspace_files"
+      ],
+      "verifierCommands": [],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "f13432fe0e2cb78bc5d452fcb033c55e498cbe652f7afa1dd385fab36f0c7f26"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "docs/specs/ecosystem.md",
+      "src/chat.css",
+      "src/ecosystem-view.tsx",
+      "src/ecosystem.css",
+      "src/renderer.tsx"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}
