@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-5e8aefdc-0c25-4e37-b1f5-565d2c202818",
+  "title"        : "오른쪽 전역 Agent 사이드바",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-99821cb3-ec32-4b3b-8900-29795952dcb1",
+      "workId"        : "work-5e8aefdc-0c25-4e37-b1f5-565d2c202818",
+      "title"         : "오른쪽 전역 Agent 사이드바",
+      "summary"       : "WWW 오른쪽에 전역 Agent 레일을 추가했다. 대시보드에서 열어 둔 패널은 채팅과 새 대화 탭에서도 열리고 현재 탭의 정보를 보여 준다. Electron 기능 검사와 별도 읽기 전용 코드 검토가 통과했다.",
+      "kind"          : "authored",
+      "outcome"       : "in_progress",
+      "createdAt"     : "2026-12-18T06:45:38.246Z",
+      "event"         : "finish",
+      "workRecordHash": "6362614d730c32f9a549d722b2243d17bd48d759249802314100a80c2d404181",
+      "sourceDigest"  : "338135d2e2582eba0042a224cabd958525d6e0886862f78a4864064b6d60a9a9",
+      "criteriaDigest": "8ef03900fb63cfe4528dd141c4c64a1e96de39eea7f933c4ae594fe5e2495d1c",
+      "semanticHash"  : "a0180a11b857fd8274c62914d74ea1aa4271fd53f0929c7d95c6b4d12bc96370",
+      "narrative": {
+        "summary": "WWW 오른쪽에 전역 Agent 레일을 추가했다. 대시보드에서 열어 둔 패널은 채팅과 새 대화 탭에서도 열리고 현재 탭의 정보를 보여 준다. Electron 기능 검사와 별도 읽기 전용 코드 검토가 통과했다.",
+        "before" : "오른쪽 Agent 전환은 채팅 헤더에 있었으며 상태는 각 대화 탭에서 관리했다.",
+        "after"  : "모든 화면의 오른쪽 아이콘으로 현재 탭의 Agent를 열고 닫는다. 수동으로 선택한 상태는 창에서 공유한다.",
+        "changes": [
+          "채팅·대시보드·생태계와 오른쪽 Agent의 배치를 연결했다.",
+          "Agent의 TEST에서 나올 때 시작 화면과 버튼 초점을 복원한다."
+        ],
+        "decisions": [
+          "넓은 채팅의 기존 기본 열림 상태를 유지했다. 다른 화면과 좁은 채팅에서는 첫 표시를 접었다."
+        ],
+        "limitations": [
+          "BoxBox 정렬 검사는 비성공으로 종료되어 작업의 공식 수용은 보류했다.",
+          "사용자의 기존 실행 창은 교체하지 않았다."
+        ],
+        "next": [
+          "공식 수용에 필요한 정렬 지적과 증거 연결을 정리한다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-AGENT-01",
+            "description": "채팅과 대시보드에서 오른쪽의 Agent 버튼을 키보드와 포인터로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "AC-AGENT-02",
+            "description": "사용자가 선택한 Agent 표시 상태가 화면과 대화 탭 전환에서 유지되며 패널 내용은 현재 탭을 따른다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "AC-AGENT-03",
+            "description": "왼쪽 레일과 오른쪽 Agent를 독립적으로 조작하고 채팅의 초안과 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Home/008-오른쪽 전역 Agent 사이드바/work.json",
+        "workRecordHash": "6362614d730c32f9a549d722b2243d17bd48d759249802314100a80c2d404181",
+        "sourceDigest"  : "338135d2e2582eba0042a224cabd958525d6e0886862f78a4864064b6d60a9a9",
+        "criteriaDigest": "8ef03900fb63cfe4528dd141c4c64a1e96de39eea7f933c4ae594fe5e2495d1c"
+      }
+    }
+  ]
+}

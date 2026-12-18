@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-5e8aefdc-0c25-4e37-b1f5-565d2c202818",
+  "title"        : "오른쪽 전역 Agent 사이드바",
+  "kind"         : "feature",
+  "areas": [
+    "ui",
+    "dev"
+  ],
+  "owner"        : "ui",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-AGENT-01",
+      "description": "채팅과 대시보드에서 오른쪽의 Agent 버튼을 키보드와 포인터로 열고 닫을 수 있다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-AGENT-02",
+      "description": "사용자가 선택한 Agent 표시 상태가 화면과 대화 탭 전환에서 유지되며 패널 내용은 현재 탭을 따른다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-AGENT-03",
+      "description": "왼쪽 레일과 오른쪽 Agent를 독립적으로 조작하고 채팅의 초안과 읽기 위치를 유지한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-right-agent-rail-20261218",
+    "requestHash": "da0f0c502f67e519f1cb42de4578a45b5183d3de20faff2fbcdd50203d3156e6",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/renderer.tsx",
+        "src/chat.css",
+        "scripts/verify-chat.ts",
+        "docs/specs/chat.md",
+        "src/architecture.generated.json",
+        "data/projects.sqlite3"
+      ],
+      "mutationSurfaces": [
+        "workspace_files"
+      ],
+      "verifierCommands": [],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "da0f0c502f67e519f1cb42de4578a45b5183d3de20faff2fbcdd50203d3156e6"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "scripts/verify-chat.ts",
+      "src/chat.css",
+      "src/renderer.tsx"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "documentationReviews": [
+      {
+        "id"             : "documentation-3aee0758-9465-4687-8f9b-d7fa2036cd5f",
+        "version"        : 1,
+        "reviewedAt"     : "2026-12-18T06:45:37.569Z",
+        "sourceDigest"   : "338135d2e2582eba0042a224cabd958525d6e0886862f78a4864064b6d60a9a9",
+        "criteriaDigest" : "8ef03900fb63cfe4528dd141c4c64a1e96de39eea7f933c4ae594fe5e2495d1c",
+        "documentsDigest": "0f24283752dc966608264a504afa3a9c0f65a230d4af2508e14128e743a6e5a4",
+        "documents": [
+          {
+            "path"    : "docs/ARCHITECTURE.md",
+            "decision": "unchanged",
+            "reason"  : "기존 대화 투영, Native 연결과 처리 경계는 동일하다."
+          },
+          {
+            "path"    : "docs/DEVELOPMENT.md",
+            "decision": "unchanged",
+            "reason"  : "기존 빌드와 Electron 검증 진입점을 사용한다."
+          },
+          {
+            "path"    : "docs/PRODUCT.md",
+            "decision": "unchanged",
+            "reason"  : "Agent에서 읽을 수 있는 정보와 제품 범위는 유지된다."
+          },
+          {
+            "path"    : "docs/skills/WORKFLOW.md",
+            "decision": "unchanged",
+            "reason"  : "작업 원장과 검토 절차에 영향을 주지 않는다."
+          },
+          {
+            "path"    : "docs/specs/chat.md",
+            "decision": "updated",
+            "reason"  : "Agent 레일의 기본 표시와 전역 모드 유지를 명세에 반영했다."
+          }
+        ]
+      }
+    ],
+    "reportingRequired": true
+  }
+}

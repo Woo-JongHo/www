@@ -461,6 +461,17 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Home/006-SQLite%20%EC%B9%B4%ED%83%88%EB%A1%9C%EA%B7%B8%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%84%A0%ED%83%9D/spec.md)
 - [작업 레코드](Home/006-SQLite%20%EC%B9%B4%ED%83%88%EB%A1%9C%EA%B7%B8%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%84%A0%ED%83%9D/work.json)
 
+### 007 — 전역 사이드바 아이콘 레일
+
+- [명세](Home/007-%EC%A0%84%EC%97%AD%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EC%95%84%EC%9D%B4%EC%BD%98%20%EB%A0%88%EC%9D%BC/spec.md)
+- [작업 레코드](Home/007-%EC%A0%84%EC%97%AD%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EC%95%84%EC%9D%B4%EC%BD%98%20%EB%A0%88%EC%9D%BC/work.json)
+- [설계](Home/007-%EC%A0%84%EC%97%AD%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EC%95%84%EC%9D%B4%EC%BD%98%20%EB%A0%88%EC%9D%BC/design.md)
+
+### 008 — 오른쪽 전역 Agent 사이드바
+
+- [명세](Home/008-%EC%98%A4%EB%A5%B8%EC%AA%BD%20%EC%A0%84%EC%97%AD%20Agent%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94/spec.md)
+- [작업 레코드](Home/008-%EC%98%A4%EB%A5%B8%EC%AA%BD%20%EC%A0%84%EC%97%AD%20Agent%20%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94/work.json)
+
 ## Release
 
 ### 001 — 커밋 버전과 릴리즈 및 CI CD 구축

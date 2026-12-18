@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-5e762db9-b6c2-483e-890c-dea90f4dc5e4",
+  "title"        : "전역 사이드바 아이콘 레일",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-735cfe1e-6b2e-44d9-badd-b49ae9a69468",
+      "workId"        : "work-5e762db9-b6c2-483e-890c-dea90f4dc5e4",
+      "title"         : "전역 사이드바 아이콘 레일",
+      "summary"       : "WWW 왼쪽 전역 사이드바를 64px 아이콘 레일로 접고 다시 펼칠 수 있게 구현했다. Electron의 대시보드·채팅·생태계 검사가 통과했다. BoxBox 정렬 지적과 공식 수용은 남아 있다.",
+      "kind"          : "authored",
+      "outcome"       : "in_progress",
+      "createdAt"     : "2026-12-18T06:38:34.987Z",
+      "event"         : "finish",
+      "workRecordHash": "2760f93db5232d6d1d9c62e98b645067a81c54409e0735bd6ee96f5c3b6e3373",
+      "sourceDigest"  : "83864a828134e31f07fc16cc2fd47b5a27b497c3c2fac77b78f3d97cbbf4de15",
+      "criteriaDigest": "00e4bfdd1085a8a48650a2a008111f646121f606f9ccf8a1cd161b5d957122af",
+      "semanticHash"  : "9f1300747effcccfe0f6a6e112c270c876cfa132683347693dfef4908d71182c",
+      "narrative": {
+        "summary": "WWW 왼쪽 전역 사이드바를 64px 아이콘 레일로 접고 다시 펼칠 수 있게 구현했다. Electron의 대시보드·채팅·생태계 검사가 통과했다. BoxBox 정렬 지적과 공식 수용은 남아 있다.",
+        "before" : "채팅 헤더에서만 왼쪽 탐색을 숨길 수 있었고 생태계의 탐색 모드는 별도 상태였다.",
+        "after"  : "사이드바 상단 버튼에서 64px 아이콘 레일로 전환한다. 화면·대화 탭이 창의 상태를 공유하고, 펼치면 프로젝트 및 대화 목록을 다시 사용할 수 있다.",
+        "changes": [
+          "사이드바 모드를 창에서 관리하고 기존 화면 이동 동작과 채팅 읽기 위치 복원을 연결했다.",
+          "합성 Native를 사용하는 Electron에서 화면·탭 전환, 키보드 조작 및 목록·초안 보존을 확인했다.",
+          "SQLite의 WWW 구조 지도와 소스 스냅샷을 동기화했다."
+        ],
+        "decisions": [
+          "첫 창은 펼친 상태로 시작하도록 했다.",
+          "생태계에 적용됐던 64px 폭을 전역 공통 폭으로 사용했다."
+        ],
+        "limitations": [
+          "별도 읽기 전용 코드 검토는 승인됐으나 공유 검토 core의 정식 수용 기록은 없다.",
+          "BoxBox 파일별 정렬 검사는 비성공으로 종료됐다. 현재 렌더러에서 기준선보다 정렬 지적이 한 묶음 늘었다.",
+          "이미 열려 있던 사용자 창은 새 번들 실행으로 교체하지 않았다."
+        ],
+        "next": [
+          "공식 작성·검토 기록과 남은 BoxBox 정렬 지적을 확인한 뒤 수용 여부를 판정한다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-RAIL-01",
+            "description": "대시보드와 채팅에서 왼쪽 상단 버튼으로 사이드바를 아이콘 레일로 접고 다시 펼칠 수 있다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "AC-RAIL-02",
+            "description": "접힌 상태가 화면과 대화 탭을 전환해도 유지되고 아이콘으로 화면을 이동할 수 있다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "AC-RAIL-03",
+            "description": "다시 펼쳤을 때 프로젝트·대화 탐색과 입력 초안이 유지되고 버튼을 키보드로 조작할 수 있다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Home/007-전역 사이드바 아이콘 레일/work.json",
+        "workRecordHash": "2760f93db5232d6d1d9c62e98b645067a81c54409e0735bd6ee96f5c3b6e3373",
+        "sourceDigest"  : "83864a828134e31f07fc16cc2fd47b5a27b497c3c2fac77b78f3d97cbbf4de15",
+        "criteriaDigest": "00e4bfdd1085a8a48650a2a008111f646121f606f9ccf8a1cd161b5d957122af"
+      }
+    }
+  ]
+}
