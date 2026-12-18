@@ -1,0 +1,3074 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+  "title"        : "채팅의 양쪽 패널 접기와 펼치기",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-19fd9aa4-f677-415b-a7d0-126a7125099d",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-18T05:26:12.294Z",
+      "event"         : "verify",
+      "workRecordHash": "6b39705ed70459b60368aa64af30a598307c9f5178e010a6c0de26c13519ccf4",
+      "sourceDigest"  : "3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "61209f41d79b7a5d682d81642cbe089d5276610e7d2048215347d1eeceb154a3",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          }
+        ],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "6b39705ed70459b60368aa64af30a598307c9f5178e010a6c0de26c13519ccf4",
+        "sourceDigest"  : "3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-b10b5551-9425-47db-8dd3-06bba2208515",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:27:01.162Z",
+      "event"         : "review",
+      "workRecordHash": "e90493b70e8a2181d3374fa03d09d3df72132917e713d1eb3f22accf2815b852",
+      "sourceDigest"  : "3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "23553ecf5c4111f426bfc42ed9e365b6f0392360213799bfe8b4ba8f045aaa6b",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "e90493b70e8a2181d3374fa03d09d3df72132917e713d1eb3f22accf2815b852",
+        "sourceDigest"  : "3a5c71425f4ab6243a52ede1c8067cd3aef297351844854051d6380dbc77e4b5",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-c96fb440-9e58-4658-801f-0a3fe6392593",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-18T05:28:08.773Z",
+      "event"         : "verify",
+      "workRecordHash": "82128f03951cd2558c9d669b23a42ff31c77c215dffa4c974facef735cb409f8",
+      "sourceDigest"  : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "ed13ac415a74a02320b78c1d58215e21f985ee2bcbac5c79095df7971b17e752",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "82128f03951cd2558c9d669b23a42ff31c77c215dffa4c974facef735cb409f8",
+        "sourceDigest"  : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-5c534e4b-b2bf-4b24-8a92-8b4c9f89aa05",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:28:37.118Z",
+      "event"         : "review",
+      "workRecordHash": "46478e2293d1467321ba23eb5f222ec9248793a4e400575e2559a978bd757e26",
+      "sourceDigest"  : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "cef0ae6ff8934a626d853d98f2a46d66e7e8e4becd1ba296188f4dabd9b9dfae",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "46478e2293d1467321ba23eb5f222ec9248793a4e400575e2559a978bd757e26",
+        "sourceDigest"  : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-e8a0fce9-6ff8-4aa3-ac69-0906a468447f",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:29:15.018Z",
+      "event"         : "review",
+      "workRecordHash": "abcdec5b5f67c62ca12e9093bf2baac845fcc800c320b0207501ce396667e057",
+      "sourceDigest"  : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "53ad8751d5868c1cc727b962f8b71375dfac1015e3df417366d2cdb6afea4bd3",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "abcdec5b5f67c62ca12e9093bf2baac845fcc800c320b0207501ce396667e057",
+        "sourceDigest"  : "e4335a56d3bce22de5bea3bb16a45977facc92c50dd808cc6da18a55e3306a5e",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-4d493d3c-fe1b-4d73-9f20-fd85609c775b",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:30:25.631Z",
+      "event"         : "verify",
+      "workRecordHash": "8b96f056c805ccb33dc5e9134d16cf74be33db9e0b8d367b22abb4625c0a0b08",
+      "sourceDigest"  : "d225151c1e69e980058cd228f3f99d57ddf9a8b3ed5d9c117262319761cc388e",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "1b313a691f925ebe3bb073ce9c3bccebb0a2292ac51502ad5fb63f97044e97f3",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "AC-PANEL-01: verification_failed; AC-PANEL-02: verification_failed; AC-PANEL-03: verification_failed; AC-PANEL-04: verification_failed",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "failed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "failed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "failed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "failed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "8b96f056c805ccb33dc5e9134d16cf74be33db9e0b8d367b22abb4625c0a0b08",
+        "sourceDigest"  : "d225151c1e69e980058cd228f3f99d57ddf9a8b3ed5d9c117262319761cc388e",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-56d0e6ca-4fd0-43ad-963f-008218e0fff6",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-18T05:31:13.846Z",
+      "event"         : "verify",
+      "workRecordHash": "0f1e42f40b76193ff83813e6ab89c80482603088fa730d62e39f4b0cface8200",
+      "sourceDigest"  : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "39fefe3cdc7527b6a1681899efeca8f132d65e4eaa516e235131fc7fbc6cb9d2",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "0f1e42f40b76193ff83813e6ab89c80482603088fa730d62e39f4b0cface8200",
+        "sourceDigest"  : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3746dc36-a1fa-4065-b440-509f68a6ae5a",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:31:39.478Z",
+      "event"         : "review",
+      "workRecordHash": "b3d8e65d4f5a56688eb293df149f022ebb4cfa07aa895b11c3d45ef4d5bebac2",
+      "sourceDigest"  : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "d696ee7b201e441c478bfdc100b510534037e10c438d2b6da13220368304ea58",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "b3d8e65d4f5a56688eb293df149f022ebb4cfa07aa895b11c3d45ef4d5bebac2",
+        "sourceDigest"  : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-4facd548-633c-4746-af17-21a5428305b4",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:32:10.097Z",
+      "event"         : "review",
+      "workRecordHash": "0f7e35730399f08f93f5728de09e6986d883ec1426baace366cb48dce0a2b1a5",
+      "sourceDigest"  : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "77cb735cee73ab1a38fa3ee48819a0aaf9773b1a12e905530dd9898d822a1c60",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "0f7e35730399f08f93f5728de09e6986d883ec1426baace366cb48dce0a2b1a5",
+        "sourceDigest"  : "8601345e6062251dd31c8e3de006c49f1dc1f24b36f140e3d64af431162d0270",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3b5b990c-5b9b-482d-8d18-ada381744399",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-18T05:33:59.722Z",
+      "event"         : "verify",
+      "workRecordHash": "8e6c7a0353f0f7d72821859d66f690200b927abc85dbc91b3b06eb2e30c2529d",
+      "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "88677005aa60167b0e0af8cafd3aedabf9c9022f656e078c092a4e56cb36148f",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          },
+          {
+            "id": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:33:59.274Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "8e6c7a0353f0f7d72821859d66f690200b927abc85dbc91b3b06eb2e30c2529d",
+        "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-16d927eb-9811-4b47-a837-1d02a284cc7e",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-18T05:34:15.856Z",
+      "event"         : "review",
+      "workRecordHash": "ec2849c68fd7e820165750d3f48b731ab4073e00d8eb4b4350837f65b38e04cd",
+      "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "edba066352712a67b896067684b61b1e9afaffa670aac2caefbcb64de154dfe5",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          },
+          {
+            "id": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:33:59.274Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-5f48e38f-19cb-4c66-9b30-1635cb5e558d",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "ec2849c68fd7e820165750d3f48b731ab4073e00d8eb4b4350837f65b38e04cd",
+        "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-8eeb188c-0fee-4c2d-9e3c-e0eecaa47145",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-18T05:34:59.242Z",
+      "event"         : "review",
+      "workRecordHash": "14ea6e50500ce4b9de636f974ec40a7624ba68e75a2f0e40b33d61af727083d4",
+      "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "54a17171df04b167674bfaf6c2df0613d314dcfda646034b4a2e772a987caa0f",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          },
+          {
+            "id": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:33:59.274Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-5f48e38f-19cb-4c66-9b30-1635cb5e558d",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b6b9ef67-282e-4990-ae19-a4209e919417",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "14ea6e50500ce4b9de636f974ec40a7624ba68e75a2f0e40b33d61af727083d4",
+        "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-5690e2aa-6cb7-4676-80c7-18bdf60a1119",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-18T05:35:33.224Z",
+      "event"         : "finish",
+      "workRecordHash": "14ea6e50500ce4b9de636f974ec40a7624ba68e75a2f0e40b33d61af727083d4",
+      "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "2f56b2591702bc15b3377d0a0739e2b0558795e0bdbbbe3b303edaa3383bac07",
+      "narrative": {
+        "summary": "채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.",
+        "before" : "대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.",
+        "after"  : "채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.",
+        "changes": [
+          "채팅 탭에 좌우 패널 상태와 키보드로 조작할 수 있는 헤더 버튼을 연결했다.",
+          "좁은 창의 기본 접힘을 유지하면서 사용자가 선택한 Agent 상태를 적용한다.",
+          "패널 조작 전 읽던 긴 문단의 텍스트 위치를 잡아 폭이 바뀐 뒤 복원한다."
+        ],
+        "decisions": [
+          "기존 채팅 구조와 탭을 유지하고 가용 폭만 다시 배치했다.",
+          "구조 지도와 SQLite의 현재 WWW 스냅샷을 다시 만들었다."
+        ],
+        "limitations": [
+          "화면 검증은 macOS Electron과 합성 Native 입력을 사용했다.",
+          "GitHub 병합과 대상 OS의 배포는 이 보고서의 검증 범위 밖이다."
+        ],
+        "next": [
+          "#193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다."
+        ]
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          },
+          {
+            "id": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:33:59.274Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-5f48e38f-19cb-4c66-9b30-1635cb5e558d",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b6b9ef67-282e-4990-ae19-a4209e919417",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "14ea6e50500ce4b9de636f974ec40a7624ba68e75a2f0e40b33d61af727083d4",
+        "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-94b9e8ae-4abf-4492-b0b5-54bde1fc7db6",
+      "workId"        : "work-4f5e37b0-e6d9-4666-96f7-c869eef52d09",
+      "title"         : "채팅의 양쪽 패널 접기와 펼치기",
+      "summary"       : "채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.",
+      "kind"          : "authored",
+      "outcome"       : "completed",
+      "createdAt"     : "2026-12-18T05:35:35.259Z",
+      "event"         : "complete",
+      "workRecordHash": "da46fc1e01abff6e0da30c351fff917797acb94b1429c5c3ff1247219752dea5",
+      "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+      "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec",
+      "semanticHash"  : "1ff6c5d3ec39f93e6916a29ae5d057e38c22b254d81aae4bb3345ca25a75e6a8",
+      "narrative": {
+        "summary": "채팅 화면에서 왼쪽 탐색과 오른쪽 Agent를 독립적으로 열고 닫을 수 있다. 두 패널이 닫히면 대화와 입력창에 가용 폭을 사용한다. 합성 Native를 사용하는 Electron에서 키보드, 좁은 창, 긴 문단의 읽기 위치와 승인 대기를 확인했다.",
+        "before" : "대화를 넓게 읽으려 해도 기본 채팅 화면에서 양쪽 패널을 독립적으로 닫을 수 없었다.",
+        "after"  : "채팅 헤더의 두 버튼으로 양쪽 패널을 조작하고 접힌 패널을 다시 열 수 있다.",
+        "changes": [
+          "채팅 탭에 좌우 패널 상태와 키보드로 조작할 수 있는 헤더 버튼을 연결했다.",
+          "좁은 창의 기본 접힘을 유지하면서 사용자가 선택한 Agent 상태를 적용한다.",
+          "패널 조작 전 읽던 긴 문단의 텍스트 위치를 잡아 폭이 바뀐 뒤 복원한다."
+        ],
+        "decisions": [
+          "기존 채팅 구조와 탭을 유지하고 가용 폭만 다시 배치했다.",
+          "구조 지도와 SQLite의 현재 WWW 스냅샷을 다시 만들었다."
+        ],
+        "limitations": [
+          "화면 검증은 macOS Electron과 합성 Native 입력을 사용했다.",
+          "GitHub 병합과 대상 OS의 배포는 이 보고서의 검증 범위 밖이다."
+        ],
+        "next": [
+          "#193을 닫는 PR의 결합 트리를 확인하고 기본 브랜치에 반영한다."
+        ]
+      },
+      "work": {
+        "status": "done",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-PANEL-01",
+            "description": "채팅에서 왼쪽 탐색 패널과 오른쪽 Agent 패널을 독립적으로 열고 닫을 수 있다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-02",
+            "description": "두 패널을 닫으면 채팅 본문과 입력창이 가용 폭을 쓰며 각 패널의 다시 열기 버튼이 남는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-03",
+            "description": "키보드로 두 버튼을 조작할 수 있고 펼침 상태를 읽을 수 있다. 좁은 창에서도 패널을 다시 열 수 있고 입력창이 가려지지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PANEL-04",
+            "description": "패널을 여닫아도 선택한 대화, 입력 초안, 실행과 승인 상태, 본문 읽기 위치를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-d567babd-e9cb-4e2b-9c3d-5a05f02f0d66",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:26:11.596Z"
+          },
+          {
+            "id": "attempt-ae642f73-2a42-420a-9a73-72d5b9c0dca4",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:28:08.291Z"
+          },
+          {
+            "id": "attempt-10edb0ea-7e56-42e9-b811-32c1d708f3b8",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:30:25.144Z"
+          },
+          {
+            "id": "attempt-0501f95e-982c-467f-9a15-f38fad40e738",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:31:13.366Z"
+          },
+          {
+            "id": "attempt-5ef9a14e-fcdf-4f3e-bf74-2ac054c6bdb1",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--chat-panels-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-18T05:33:59.274Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-a23fcdc7-40dc-4f8a-9795-fa144ed11627",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a23fcdc7-40dc-4f8a-9795-fa144ed11627/terra.json",
+            "findings": [
+              "scripts/verify-chat.ts의 `--reading-colors-only` 검사는 1040px에서 Agent 패널의 너비가 0이고 대화 본문 너비가 700px을 초과해야 한다고 단언한다. 반면 src/chat.css는 기존 1040px 이하 Agent 숨김 규칙을 삭제하고 열린 패널에 최대 300px을 할당하므로 해당 기존 검사가 실패하는 회귀가 있다. 이번 `--chat-panels-only` 검증은 이 경로를 실행하지 않았다.",
+              "scripts/verify-chat.ts의 패널 집중 검사는 왼쪽 버튼의 Enter만 확인한다. 오른쪽 버튼의 키보드 조작, 두 버튼의 Space 조작과 Tab 순서는 검사하지 않으므로 verification.md의 AC-PANEL-03 전체 통과를 뒷받침하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-4f3e600b-4706-4ea2-83c6-7a42f4f4f594/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b9588eee-f101-48e9-8182-422adb96b90f",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9588eee-f101-48e9-8182-422adb96b90f/terra.json",
+            "findings": [
+              "검증 근거의 적용 범위: scripts/verify-chat.ts의 start()는 저장소의 빌드된 Electron 앱을 실행하지만 검증 전에 빌드하거나 dist가 현재 src/renderer.tsx·src/chat.css와 일치하는지 확인하지 않는다. verification.md의 두 통과 기록에도 빌드 일치 근거가 없으므로, 기록된 종료 코드 0만으로 현재 수정에 대한 AC-PANEL-01~04 통과를 판정할 수 없다."
+            ]
+          },
+          {
+            "id"         : "review-9e74ddd4-f096-4cb5-849a-0f8502fce186",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e74ddd4-f096-4cb5-849a-0f8502fce186/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-25449960-39d5-43a0-ab76-64d6d139e6cd",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-25449960-39d5-43a0-ab76-64d6d139e6cd/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-5f48e38f-19cb-4c66-9b30-1635cb5e558d",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5f48e38f-19cb-4c66-9b30-1635cb5e558d/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-b6b9ef67-282e-4990-ae19-a4209e919417",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b6b9ef67-282e-4990-ae19-a4209e919417/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "제공된 검증 기록과 실행 원문을 대조했으며, 이번 검토에서 테스트를 직접 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/034-채팅의 양쪽 패널 접기와 펼치기/work.json",
+        "workRecordHash": "da46fc1e01abff6e0da30c351fff917797acb94b1429c5c3ff1247219752dea5",
+        "sourceDigest"  : "2f311d86b82663bccabc1292e5acb13a34bcf833f84b6a8b411a492d082991f4",
+        "criteriaDigest": "18d3670626ab35dc4dd9969fdf30d6d5dd3249f91010c1a58bd98377e76188ec"
+      }
+    }
+  ]
+}

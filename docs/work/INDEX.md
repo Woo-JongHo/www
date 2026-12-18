@@ -162,6 +162,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [구현 작업](Chat/032-%EC%9E%91%EC%97%85%EB%B3%84%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EA%B2%80%EC%A6%9D%20%EA%B7%BC%EA%B1%B0%20%EC%97%B0%EA%B2%B0/tasks.md)
 - [검증 기록](Chat/032-%EC%9E%91%EC%97%85%EB%B3%84%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EA%B2%80%EC%A6%9D%20%EA%B7%BC%EA%B1%B0%20%EC%97%B0%EA%B2%B0/verification.md)
 
+### 034 — 채팅의 양쪽 패널 접기와 펼치기
+
+- [명세](Chat/034-%EC%B1%84%ED%8C%85%EC%9D%98%20%EC%96%91%EC%AA%BD%20%ED%8C%A8%EB%84%90%20%EC%A0%91%EA%B8%B0%EC%99%80%20%ED%8E%BC%EC%B9%98%EA%B8%B0/spec.md)
+- [작업 레코드](Chat/034-%EC%B1%84%ED%8C%85%EC%9D%98%20%EC%96%91%EC%AA%BD%20%ED%8C%A8%EB%84%90%20%EC%A0%91%EA%B8%B0%EC%99%80%20%ED%8E%BC%EC%B9%98%EA%B8%B0/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화

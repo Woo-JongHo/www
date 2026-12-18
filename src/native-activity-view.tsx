@@ -323,7 +323,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
 
 /** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
-export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, testId = "resource-sidebar" }: {
+export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, id, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
   resources: ResourceSnapshot | null;
   projection: AgentOverviewProjection;
@@ -331,10 +331,11 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   hidden: boolean;
   onOpenMonitor: () => void;
   onOpenTests?: (trigger: HTMLButtonElement) => void;
+  id?: string;
   testId?: string;
 }) {
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
-  return <aside className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
+  return <aside id={id} className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header">
       <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
       <ul className="ao-skills" aria-label="WWW 개발 스킬">
