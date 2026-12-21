@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "abbdf367d2f83f596b17e9720b39ce24e976030eb48395b0fe2a57f16c6a85dc",
+  "digest"       : "20248a00c867be310264b74317b2526d88e7df9d16c46df0cced499b540c3788",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -785,8 +785,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 361,
-      "digest"     : "3ccc47218f02c418cfa509c5012438e822b85863c1a6ffe3218c90f147b065f6",
+      "lines"      : 375,
+      "digest"     : "b4fb427d32706e3d9faea6fc17997d71122ea5ef176493d591871465cf085a02",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -797,7 +797,7 @@
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
       "lines"      : 834,
-      "digest"     : "c866e02312745865779a22dc5d053bb7f5c622df78a1c1098b64a6855acce7a0",
+      "digest"     : "38e79fb39856f54501cf915449ad1d66c332c40bcebd1d6ec10871028d0be305",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -3572,10 +3572,10 @@
       "specifier": "./shared",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from \"./shared\";"
+      "statement": "import type { AppEvent, NativeSessionSummary, ResourceGap, ResourceSnapshot } from \"./shared\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:404",
+      "id"       : "src/native-activity-view.tsx:417",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/agent-overview.ts",
       "mode"     : "mixed",
@@ -3586,7 +3586,7 @@
       "statement": "import { projectAgentOverview, type AgentOverviewProjection } from \"./agent-overview\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:491",
+      "id"       : "src/native-activity-view.tsx:504",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/agent-overview-view.tsx",
       "mode"     : "runtime",
@@ -3597,7 +3597,7 @@
       "statement": "import { AgentOverviewView, AgentStageEvidence } from \"./agent-overview-view\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:570",
+      "id"       : "src/native-activity-view.tsx:583",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/work-panel-view.tsx",
       "mode"     : "runtime",
@@ -3608,7 +3608,7 @@
       "statement": "import { WorkPanelVerification, WorkPanelView } from \"./work-panel-view\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:644",
+      "id"       : "src/native-activity-view.tsx:657",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/work-panel.ts",
       "mode"     : "runtime",
@@ -3619,7 +3619,7 @@
       "statement": "import { projectWorkPanel } from \"./work-panel\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:693",
+      "id"       : "src/native-activity-view.tsx:706",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
@@ -3630,7 +3630,7 @@
       "statement": "import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-activity-view.tsx:864",
+      "id"       : "src/native-activity-view.tsx:877",
       "from"     : "src/native-activity-view.tsx",
       "to"       : "src/www-activity.ts",
       "mode"     : "mixed",
@@ -9348,7 +9348,7 @@
         "line": 1
       }
     ],
-    "digest": "ef366c884837b4730236884ccf2737287c02c43c8322e6ffd05f37fa7c27080e",
+    "digest": "a4704828f0fb07827ff4cf34b7a9006446bbee9648b5254890cec199afdd10bf",
     "statecharts": {
       "models": [
         {
