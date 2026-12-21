@@ -167,6 +167,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/034-%EC%B1%84%ED%8C%85%EC%9D%98%20%EC%96%91%EC%AA%BD%20%ED%8C%A8%EB%84%90%20%EC%A0%91%EA%B8%B0%EC%99%80%20%ED%8E%BC%EC%B9%98%EA%B8%B0/spec.md)
 - [작업 레코드](Chat/034-%EC%B1%84%ED%8C%85%EC%9D%98%20%EC%96%91%EC%AA%BD%20%ED%8C%A8%EB%84%90%20%EC%A0%91%EA%B8%B0%EC%99%80%20%ED%8E%BC%EC%B9%98%EA%B8%B0/work.json)
 
+### 036 — 기본 Agent의 공개 판단 카드 제거
+
+- [명세](Chat/036-%EA%B8%B0%EB%B3%B8%20Agent%EC%9D%98%20%EA%B3%B5%EA%B0%9C%20%ED%8C%90%EB%8B%A8%20%EC%B9%B4%EB%93%9C%20%EC%A0%9C%EA%B1%B0/spec.md)
+- [작업 레코드](Chat/036-%EA%B8%B0%EB%B3%B8%20Agent%EC%9D%98%20%EA%B3%B5%EA%B0%9C%20%ED%8C%90%EB%8B%A8%20%EC%B9%B4%EB%93%9C%20%EC%A0%9C%EA%B1%B0/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화

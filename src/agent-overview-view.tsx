@@ -67,7 +67,7 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
   const plan = current ? projection.plan : [];
   const planDocument = current ? projection.planDocument : null;
   const progress = showActivityContext && current ? projection.progress : null;
-  const judgment = current ? projection.judgment : null;
+  const judgment = showActivityContext && current ? projection.judgment : null;
   const active = current && projection.activePlanIndex !== null ? plan[projection.activePlanIndex] : null;
   const stageJudgment = !projection.planFromTodo && judgment && active && judgment.planIndex === projection.activePlanIndex ? judgment : null;
   const next = active && projection.activePlanIndex !== null ? plan.slice(projection.activePlanIndex + 1).find(step => step.status === "pending") : null;
