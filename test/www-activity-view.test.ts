@@ -49,9 +49,13 @@ test("WWW 역할·스킬이 먼저 보이고 범용 실패 목록과 모델은 �
   expect(html                         ).not.toContain   ("PRIVATE_CONTEXT_DO_NOT_RENDER"                                                 ) ;
 });
 
-function resourceSidebar(events: readonly AppEvent[], sending = false, threadId: string | null = "t") {
+function resourceSidebar(events: readonly AppEvent[], sending = false, threadId: string | null = "t", testId?: string) {
   const projection = projectAgentOverview(events, threadId, "/repo", [], project(events).blocks);
-  return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending, hidden: false, onOpenMonitor: () => {} }));
+  return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending, hidden: false, onOpenMonitor: () => {}, testId }));
+}
+
+function monitoringOverview(events: readonly AppEvent[], sending = false) {
+  return resourceSidebar(events, sending, "t", "monitoring-overview");
 }
 
 test("대기 호출의 대상만으로 새 Subagent를 표시하지 않는다", () => {
@@ -62,7 +66,7 @@ test("대기 호출의 대상만으로 새 Subagent를 표시하지 않는다", 
   expect(resourceSidebar(events)).not.toContain("unobserved-child");
 });
 
-test("사이드바는 선택한 요청의 공개 판단과 명시된 다음 계획 항목을 함께 보여 준다", () => {
+test("기본 Agent에는 다음 계획을 표시하고 공개 판단 요약은 모니터에서 읽는다", () => {
   const summary = event(3, "item/completed", { threadId: "t", turnId: "a", item: {
     id: "summary", type: "reasoning", summary: ["원인을 확인해 표시 경계부터 수정합니다."], content: ["비공개 원문"],
   } });
@@ -71,22 +75,26 @@ test("사이드바는 선택한 요청의 공개 판단과 명시된 다음 계�
   ] }), summary, event(4, "item/completed", { threadId: "other", turnId: "b", item: {
     id: "other-summary", type: "reasoning", summary: ["다른 대화의 공개 요약"],
   } })];
-  const sidebar = resourceSidebar(events);
+  const agent = resourceSidebar(events);
+  expect(agent).not.toContain('data-testid="agent-judgment"');
+  expect(agent).not.toContain("원인을 확인해 표시 경계부터 수정합니다.");
+  expect(agent).toContain('<strong>다음 계획 항목</strong> 재시작 확인');
+  const sidebar = monitoringOverview(events);
   expect(sidebar                      )    .toContain('data-testid="agent-judgment"'               ) ;
   expect(sidebar                      )    .toContain("원인을 확인해 표시 경계부터 수정합니다."    ) ;
   expect(sidebar                      )    .toContain('<strong>다음 계획 항목</strong> 재시작 확인') ;
   expect(sidebar                      ).not.toContain("비공개 원문"                                ) ;
   expect(sidebar                      ).not.toContain("다른 대화의 공개 요약"                      ) ;
-  expect(resourceSidebar(events, true)).not.toContain('data-testid="agent-judgment"'               ) ;
+  expect(monitoringOverview(events, true)).not.toContain('data-testid="agent-judgment"'               ) ;
   expect(sidebar                      )    .toContain("활성 단계 중 수신"                          ) ;
   const changedPlan = event(5, "turn/plan/updated", { threadId: "t", turnId: "a", plan: [
     { step: "표시 경계 수정", status: "completed" }, { step: "재시작 확인", status: "inProgress" },
   ] });
-  const changedSidebar = resourceSidebar([...events, changedPlan]);
+  const changedSidebar = monitoringOverview([...events, changedPlan]);
   expect(changedSidebar).not.toContain("활성 단계 중 수신");
   expect(changedSidebar).toContain("요청 전체");
   const nextTurn = event(5, "turn/started", { threadId: "t", turn: { id: "c" } });
-  expect(resourceSidebar([...events, nextTurn])).not.toContain('data-testid="agent-judgment"');
+  expect(monitoringOverview([...events, nextTurn])).not.toContain('data-testid="agent-judgment"');
 });
 
 test("공개 판단 요약을 받지 않은 요청은 해당 요청의 공개 답변을 보여 준다", () => {
@@ -94,23 +102,24 @@ test("공개 판단 요약을 받지 않은 요청은 해당 요청의 공개 �
     item: { id: `${turnId}-answer`, type: "agentMessage", phase: "final", text },
   });
   const events  = [begin, answer(2, "t", "a", "데이터 손실부터 확인합니다."), answer(3, "other", "b", "다른 대화 답변")] ;
-  const sidebar = resourceSidebar(events)                                                                                ;
+  expect(resourceSidebar(events)).not.toContain('data-testid="agent-judgment"');
+  const sidebar = monitoringOverview(events)                                                                                ;
   expect(sidebar)    .toContain('data-source="answer"'       ) ;
   expect(sidebar)    .toContain("데이터 손실부터 확인합니다.") ;
   expect(sidebar).not.toContain("공개 판단 요약"             ) ;
   expect(sidebar).not.toContain("다른 대화 답변"             ) ;
   const late = [...events, event(4, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } }),
     event(5, "item/completed", { threadId: "t", turnId: "a", item: { id: "new-summary", type: "reasoning", summary: ["늦게 시작한 요약"] } })];
-  expect(resourceSidebar(late)).toContain("데이터 손실부터 확인합니다.");
-  expect(resourceSidebar(late)).not.toContain("늦게 시작한 요약");
+  expect(monitoringOverview(late)).toContain("데이터 손실부터 확인합니다.");
+  expect(monitoringOverview(late)).not.toContain("늦게 시작한 요약");
   const scope        = { threadId: "t", turnId: "a" }                                                                                           ;
   const completed    = event(6, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } })                                    ;
   const finalSummary = event(7, "item/completed", { ...scope, item: { id: "known-summary", type: "reasoning", summary: ["최종 공개 요약"] } })  ;
   const startSummary = (summary: string[]) => event(4, "item/started", { ...scope, item: { id: "known-summary", type: "reasoning", summary } }) ;
   for (const empty of [[], [" "]]) {
-    expect(resourceSidebar([...events, startSummary(empty), completed, finalSummary])).not.toContain("최종 공개 요약");
+    expect(monitoringOverview([...events, startSummary(empty), completed, finalSummary])).not.toContain("최종 공개 요약");
   }
-  expect(resourceSidebar([...events, startSummary(["진행 중 요약"]), completed, finalSummary])).toContain("최종 공개 요약");
+  expect(monitoringOverview([...events, startSummary(["진행 중 요약"]), completed, finalSummary])).toContain("최종 공개 요약");
 });
 
 test("턴이 같아도 다른 Native 연결의 공개 요약과 답변은 작업 요약에 섞이지 않는다", () => {
@@ -126,24 +135,24 @@ test("턴이 같아도 다른 Native 연결의 공개 요약과 답변은 작업
   });
   const rows = [sameConnection(begin), running, sameConnection(answer(3, "현재 연결의 답변")),
     otherConnection(answer(4, "다른 연결의 답변")), otherConnection(summary(5, "다른 연결의 요약"))];
-  expect(resourceSidebar(rows)).toContain("현재 연결의 답변");
-  expect(resourceSidebar(rows)).not.toContain("다른 연결의");
+  expect(monitoringOverview(rows)).toContain("현재 연결의 답변");
+  expect(monitoringOverview(rows)).not.toContain("다른 연결의");
   const updated = [...rows, sameConnection(summary(6, "현재 연결의 요약")), otherConnection(summary(7, "다른 연결의 정정"))];
-  expect(resourceSidebar(updated)).toContain("현재 연결의 요약");
-  expect(resourceSidebar(updated)).not.toContain("다른 연결의");
+  expect(monitoringOverview(updated)).toContain("현재 연결의 요약");
+  expect(monitoringOverview(updated)).not.toContain("다른 연결의");
   const ending       = (seq: number) => event(seq, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } })             ;
   const plan         = (seq: number, step: string) => event(seq, "turn/plan/updated", { ...scope, plan: [{ step, status: "inProgress" }] }) ;
   const stillRunning = [...updated, otherConnection(ending(8)), sameConnection(plan(9, "소유 연결의 다음 계획"))]                           ;
   expect(projectNativeActivity(stillRunning, "t").turns.at(-1)?.status).toBe     ("running"              ) ;
   expect(project(stillRunning).working                                ).toBe     (true                   ) ;
-  expect(resourceSidebar(stillRunning)                                ).toContain("소유 연결의 다음 계획") ;
+  expect(monitoringOverview(stillRunning)                                ).toContain("소유 연결의 다음 계획") ;
   const finished = [...stillRunning, sameConnection(ending(10)), sameConnection(plan(11, "종료 뒤 도착한 계획"))];
   expect(projectNativeActivity(finished, "t").turns.at(-1)?.endedSeq)    .toBe     (10                   ) ;
   expect(project(finished).working                                  )    .toBe     (false                ) ;
-  expect(resourceSidebar(finished)                                  ).not.toContain("종료 뒤 도착한 계획") ;
+  expect(monitoringOverview(finished)                                  ).not.toContain("종료 뒤 도착한 계획") ;
 });
 
-test("다른 설명 사이에 들어온 같은 판단 요약의 조각을 사이드바에서 이어 읽는다", () => {
+test("다른 설명 사이에 들어온 같은 판단 요약의 조각을 모니터에서 이어 읽는다", () => {
   const scope = { threadId: "t", turnId: "a" };
   const events = [begin,
     event(2, "item/started", { ...scope, item: { id: "split", type: "reasoning", summary: [] } }),
@@ -153,7 +162,7 @@ test("다른 설명 사이에 들어온 같은 판단 요약의 조각을 사이
   ];
   const selected = projectAgentOverview(events, "t", "/repo", [], project(events).blocks);
   expect(selected.judgment?.text).toBe("먼저 원인을 확인했습니다. 이어서 수정 범위를 정했습니다.");
-  expect(resourceSidebar(events)).toContain(selected.judgment?.text ?? "찾을 수 없는 요약");
+  expect(monitoringOverview(events)).toContain(selected.judgment?.text ?? "찾을 수 없는 요약");
 
   const corrected = [...events,
     event(6, "item/reasoning/summaryTextDelta", { ...scope, itemId: "split", summaryIndex: 1, delta: "후속" }),
@@ -166,7 +175,7 @@ test("다른 설명 사이에 들어온 같은 판단 요약의 조각을 사이
   ];
   const trailingSummary = projectAgentOverview(trailing, "t", "/repo", [], project(trailing).blocks).judgment;
   expect(trailingSummary?.text.trim()).toBe("먼저 원인을 확인했습니다. 이어서 수정 범위를 정했습니다.");
-  expect(resourceSidebar(trailing)).toContain("요청 전체");
+  expect(monitoringOverview(trailing)).toContain("요청 전체");
 });
 
 test("연결한 계획 문서의 체크리스트를 그대로 표시하고 진행 중으로 추정하지 않는다", () => {

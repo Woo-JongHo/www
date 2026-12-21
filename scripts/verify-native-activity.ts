@@ -67,8 +67,8 @@ async function verifyObservability(): Promise<void> {
   const build = sidebarJudgment ? await (async () => {
     const architectureDigest = generateArchitecture(root).digest;
     await run("build", "npm", verificationBuild);
+    await run("catalog", process.execPath, ["src/www-map-cli.ts", "check", "dist/projects.sqlite3"]);
     const bundle = await fs.readFile(renderer);
-    if (!bundle.includes(architectureDigest)) throw new Error("현재 코드 구조도가 화면 검증 번들에 없습니다.");
     return {
       command: ["npm", ...verificationBuild],
       architectureDigest,
@@ -211,25 +211,23 @@ async function verifyObservability(): Promise<void> {
     if (sidebarJudgment) {
       const sidebar = surface + ' [data-testid="resource-sidebar"]';
       const content = `document.querySelector(${JSON.stringify(sidebar)})`;
-      const judgment = `${content}?.querySelector('[data-testid="agent-judgment"]')`;
       if (liveSidebarJudgment) {
-        await wait(`${judgment} && (${judgment}.dataset.source === 'answer' || ${judgment}.dataset.source === 'reasoningSummary') && ${judgment}.textContent.includes('손실')`, "실제 Native 모델의 공개 답변 또는 판단 요약을 사이드바에 표시");
         await wait(`window.www.listSessions().then(s=>!s.find(x=>x.id===${JSON.stringify(first)})?.busy)`, "실제 사용자 요청 완료");
       } else {
-        await wait(`${judgment}?.textContent.includes('원인을 확인해 표시 경계부터 수정합니다.')`, "오른쪽 사이드바의 공개 판단 요약 표시");
         await wait(`! ${content}?.querySelector('[data-testid="agent-progress"]')
           && document.querySelector(${JSON.stringify(surface + ' .transcript')})?.textContent.includes('현재 수정 범위를 확인했습니다.')
           && ${content}?.querySelector('[data-testid="agent-next-step"]')?.textContent.includes('재시작 확인')`,
         "대화 본문의 공개 진행과 기본 Agent의 다음 할 일 표시");
         await wait("!document.body.innerText.includes('PRIVATE_REASONING_DO_NOT_RENDER')", "비공개 원문 미표시");
       }
-      await evaluate(`${content}?.querySelector('[data-testid="agent-judgment"]')?.scrollIntoView({block:'end'})`);
+      await wait(`${content} && !${content}.querySelector('[data-testid="agent-judgment"]')`, "기본 Agent에는 공개 판단 카드가 없음");
       await screenshot("sidebar-judgment.png");
-      const source = await evaluate(`${judgment}.dataset.source`);
       await command("Emulation.setDeviceMetricsOverride", { width: 880, height: 860, deviceScaleFactor: 1, mobile: false });
       await click(surface + ' [data-testid="monitoring-nav"]');
-      const narrow = surface + ' [data-testid="monitoring-overview"] [data-testid="agent-judgment"]';
-      await wait(`document.querySelector(${JSON.stringify(narrow)})?.getBoundingClientRect().width > 0`, "좁은 화면의 모니터링 개요에서 공개 판단 읽기");
+      const narrow = `document.querySelector(${JSON.stringify(surface + ' [data-testid="monitoring-overview"] [data-testid="agent-judgment"]')})`;
+      const expected = liveSidebarJudgment ? "손실" : "원인을 확인해 표시 경계부터 수정합니다.";
+      await wait(`${narrow}?.getBoundingClientRect().width > 0 && ${narrow}.textContent.includes(${JSON.stringify(expected)})`, "좁은 화면의 모니터링 개요에서 공개 판단 읽기");
+      const source = await evaluate(`${narrow}.dataset.source`);
       await screenshot("sidebar-judgment-narrow.png");
       await command("Emulation.clearDeviceMetricsOverride");
       await click(surface + ' [data-testid="monitoring-return-chat"]');

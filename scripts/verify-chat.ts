@@ -1177,9 +1177,8 @@ async function verifyCurrentTodos(session: Awaited<ReturnType<typeof start>>) {
     const sidebar = ${todo};
     const judgment = sidebar?.querySelector('[data-testid="agent-judgment"]');
     const time = sidebar?.querySelector('[data-testid="agent-plan"] time');
-    return !!update && !!time && update.at === time.dateTime && judgment?.textContent.includes('평면 계획을 먼저 확인했습니다.')
-      && !judgment.textContent.includes('활성 단계 중 수신');
-  })()`, "표시한 공개 할 일의 실제 수신 시각과 요청 전체의 공개 요약을 유지");
+    return !!update && !!time && update.at === time.dateTime && !judgment;
+  })()`, "공개 할 일의 실제 수신 시각을 표시하고 기본 Agent에서 공개 판단 요약을 숨김");
   await session.wait(`[...(${children} ?? [])].filter(row => row.dataset.planStatus === 'completed').length === 3`, "하위 항목의 완료 갱신을 표시");
   await session.screenshot("chat-todo");
   await session.wait("!document.querySelector('[data-testid=new-conversation]').disabled", "계획 첫 요청 종료");

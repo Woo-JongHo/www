@@ -111,10 +111,12 @@ test("Todo가 표시 계획이면 Native 계획의 수신 시각과 단계 귀�
   const ordinary = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
   expect(ordinary).toContain('<time dateTime="time-5">time-5</time>');
   expect(ordinary).not.toContain('<time dateTime="time-2">time-2</time>');
-  expect(ordinary).toContain("요청 전체");
+  expect(ordinary).not.toContain('data-testid="agent-judgment"');
   const monitor = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {}, testId: "monitoring-overview" }));
   expect(monitor).toContain("계획 미연결");
   expect(monitor).toContain("A 단계 설명");
+  expect(monitor).toContain("A 단계 판단");
+  expect(monitor).toContain("요청 전체");
 });
 
 test("종료 뒤 처음 관측한 답변은 사이드바에서 제외하고 기존 답변의 정산을 유지한다", () => {

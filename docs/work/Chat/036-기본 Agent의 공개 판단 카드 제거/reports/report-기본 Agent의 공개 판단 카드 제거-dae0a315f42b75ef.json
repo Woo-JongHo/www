@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-675b9188-71f5-4457-90f1-90e990ea601f",
+  "title"        : "기본 Agent의 공개 판단 카드 제거",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-ce886675-ed5f-4f48-861f-39625453a9e7",
+      "workId"        : "work-675b9188-71f5-4457-90f1-90e990ea601f",
+      "title"         : "기본 Agent의 공개 판단 카드 제거",
+      "summary"       : "기본 Agent의 공개 판단 카드가 남아 있어 표시 범위를 상세 모니터 개요로 좁혔다. 실제 Electron에서 기본 화면의 카드 제거와 모니터의 표시를 확인했다.",
+      "kind"          : "authored",
+      "outcome"       : "in_progress",
+      "createdAt"     : "2026-12-21T06:02:44.766Z",
+      "event"         : "finish",
+      "workRecordHash": "8250aef72876012758292f068511b8f035559efa1da720c3e09ac93834a1da0f",
+      "sourceDigest"  : "1f559a5fedfd1f683f4cb3e1cb09853c6408046208ea0b9c3df5fbf40194dc80",
+      "criteriaDigest": "e24004a6d1713a4a8da3933bf1d542caef4094230b2fa340ce22d3642914db8d",
+      "semanticHash"  : "26f180a0292c2875109d3816eefa399723c94da26cae47e7010dc7f58b3076ad",
+      "narrative": {
+        "summary": "기본 Agent의 공개 판단 카드가 남아 있어 표시 범위를 상세 모니터 개요로 좁혔다. 실제 Electron에서 기본 화면의 카드 제거와 모니터의 표시를 확인했다.",
+        "before" : "공개 판단 요약과 대체 공개 답변 카드를 기본 Agent와 상세 모니터에 함께 표시했다.",
+        "after"  : "기본 Agent에서 해당 카드를 제거하고 상세 모니터 개요에서 읽는다.",
+        "changes": [
+          "기존 모니터 표시 조건을 공개 판단 카드에도 적용했다.",
+          "단위 테스트와 Electron 회귀 검사를 현재 표시 범위에 맞췄다."
+        ],
+        "decisions": [
+          "화면 범위만 바꾸고 기존 판단 투영과 할 일 표시는 유지했다."
+        ],
+        "limitations": [
+          "BoxBox 정렬 지적이 남아 공식 수용은 미완료다.",
+          "기존 사용자 창을 교체하지 않았다."
+        ],
+        "next": []
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-01",
+            "description": "기본 Agent에서 공개 판단·답변 카드가 사라지고 상세 모니터 개요에서 읽을 수 있다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/036-기본 Agent의 공개 판단 카드 제거/work.json",
+        "workRecordHash": "8250aef72876012758292f068511b8f035559efa1da720c3e09ac93834a1da0f",
+        "sourceDigest"  : "1f559a5fedfd1f683f4cb3e1cb09853c6408046208ea0b9c3df5fbf40194dc80",
+        "criteriaDigest": "e24004a6d1713a4a8da3933bf1d542caef4094230b2fa340ce22d3642914db8d"
+      }
+    }
+  ]
+}
