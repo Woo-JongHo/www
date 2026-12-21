@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from "./activity-sidebar";
-import type { AppEvent, NativeSessionSummary, ResourceSnapshot } from "./shared";
+import type { AppEvent, NativeSessionSummary, ResourceGap, ResourceSnapshot } from "./shared";
 import { projectAgentOverview, type AgentOverviewProjection } from "./agent-overview";
 import { AgentOverviewView, AgentStageEvidence } from "./agent-overview-view";
 import { WorkPanelVerification, WorkPanelView } from "./work-panel-view";
@@ -321,7 +321,17 @@ export function NativeActivityView({ activityState, events, threadId, session, h
 }
 
 
-/** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
+const resourceGapLabels: Record<Exclude<ResourceGap, "unstable-id">, string> = {
+  "native-missing": "Native 활동 정보 미제공",
+  disconnect: "연결 중단",
+  "unclean-exit": "이전 실행 비정상 종료",
+  "retention-limit": "보관 한도 도달",
+  corrupt: "저장 기록 손상",
+  "unsupported-version": "지원하지 않는 원장 형식",
+  "read-failed": "원장 읽기 실패",
+  "write-failed": "원장 저장 실패",
+};
+
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
 export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, id, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
@@ -335,6 +345,9 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   testId?: string;
 }) {
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
+  const monitoring = testId === "monitoring-overview";
+  const gaps = resources?.coverage.gaps ?? [];
+  const missing = gaps.flatMap(gap => gap === "unstable-id" ? [] : [resourceGapLabels[gap]]);
   return <aside id={id} className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header">
       <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
@@ -345,13 +358,14 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
       </ul>
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
-      <AgentOverviewView projection={projection} sending={sending} showActivityContext={testId === "monitoring-overview"}/>
+      <AgentOverviewView projection={projection} sending={sending} showActivityContext={monitoring}/>
       {onOpenTests && <div className="na-nav">
         <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>
       </div>}
       <footer className="na-source-note">
-        {resources?.coverage.completeness === "partial" && <p>관측 원장에 부분 이력이 있습니다. 상세 모니터에서 근거를 확인할 수 있습니다.</p>}
-        {resources && resources.coverage.gaps.length > 0 && <p className="na-warning" role="status">누락·불완전: {resources.coverage.gaps.join(" · ")}</p>}
+        {monitoring && gaps.includes("unstable-id") && <p>호출별 식별자가 제공되지 않아 일부 활동의 정확한 호출 횟수는 확인할 수 없습니다.</p>}
+        {missing.length > 0 && <p className="na-warning" role="status">관측 이력 일부 확인 불가 · {missing.join(" · ")}</p>}
+        {resources?.coverage.completeness === "partial" && gaps.length === 0 && <p>관측 이력 일부를 확인할 수 없습니다.</p>}
         {resources && resources.storage !== "saved" && resources.storage !== "saving" && <p className="na-warning" role="status">관측 원장 {resources.storage === "volatile" ? "임시 보관 · 저장 실패" : resources.storage === "full" ? "저장 한도 도달" : resources.storage === "corrupt" ? "저장 손상 · 원본 보전" : "저장소 사용 불가"}</p>}
         {!resources && unavailable && <p className="na-warning" role="status">관측 원장 복원·수집 실패</p>}
       </footer>

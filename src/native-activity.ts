@@ -301,12 +301,12 @@ export function normalizeNativeResources(event: AppEvent, workspacePath: string,
   if (hookEvent) {
     const run = nativeHookRun(data);
     if (!run) { result.gaps.push("native-missing"); return result; }
-    // codex-cli 0.167.2의 run.id는 eventName:displayOrder:sourcePath로 재사용된다.
-    const namespace = metadataName(options.providerRunNamespace);
-    if (!namespace) { result.gaps.push("unstable-id"); return result; }
     if (["pending", "declined", "blocked"].includes(text(run.status))) return result;
     const name = metadataName(run.eventName);
     if (!name) { result.gaps.push("native-missing"); return result; }
+    // codex-cli 0.167.2의 run.id는 eventName:displayOrder:sourcePath로 재사용된다.
+    const namespace = metadataName(options.providerRunNamespace);
+    if (!namespace) { result.gaps.push("unstable-id"); return result; }
     result.observations.push({
       source: { kind: "hook", hookRunId: text(run.id), providerRunNamespace: namespace, turnId },
       resource: { kind: "hook", identity: name, label: name },

@@ -548,6 +548,20 @@ describe("Native 원장 입력 정규화", () => {
     expect(normalizeNativeResources(event(2, "hook/completed", { turnId: "a", run }), root)).toEqual({ threadId: null, observations: [], gaps: ["native-missing"] });
   });
 
+  test("대기·거절·차단 Hook은 호출별 식별 제한으로 기록하지 않는다", () => {
+    for (const status of ["pending", "declined", "blocked"]) {
+      const run = { id: "Stop:0:hook.sh", executionMode: "sync", eventName: "Stop", status };
+      const result = normalizeNativeResources(event(1, "hook/completed", { threadId: "t", turnId: "a", run }), root);
+      expect(result).toEqual({ threadId: "t", observations: [], gaps: [] });
+    }
+  });
+
+  test("실행된 Hook의 이름 누락은 호출 식별 제한에 가려지지 않는다", () => {
+    const run = { id: "Stop:0:hook.sh", executionMode: "sync", status: "completed" };
+    const result = normalizeNativeResources(event(1, "hook/completed", { threadId: "t", turnId: "a", run }), root);
+    expect(result).toEqual({ threadId: "t", observations: [], gaps: ["native-missing"] });
+  });
+
   test("유일성을 보증한 fixture namespace만 Hook을 받으며 null→명시 turn source를 보존한다", () => {
     const options = { providerRunNamespace: "fixture-unique-runs" }                                                                                           ;
     const run     = { id: "fixture-call-1", executionMode: "sync", eventName: "Stop", status: "running" }                                                     ;
