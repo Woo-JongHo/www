@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "6a7328a8924930b5de23d8ea71a4a67a481b162d1b0ca4c0fd5bf85a50e527a4",
+  "digest"       : "c7f588045ce645c08e87202c7fd2c59b9dae64e097e6084d66a1f8d09326b973",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -11495,6 +11495,13 @@
         "line": 2
       },
       {
+        "file": "test/remove-sqlite-fixture.test.ts",
+        "requirementIds": [
+          "RESP-NATIVE-LIFECYCLE"
+        ],
+        "line": 1
+      },
+      {
         "file": "test/report-judge.test.ts",
         "requirementIds": [
           "RESP-REPORTS-JUDGEMENT"
@@ -11774,7 +11781,7 @@
         "line": 1
       }
     ],
-    "digest": "ef464ab2cea9225fbf2ac04cc9cb2128943aaf962d82218b6eba5225e96caf1e",
+    "digest": "96e74e0a14a9a327e38d830bf32ba758e0620a4489bafedf8be461d72afceda1",
     "statecharts": {
       "models": [
         {

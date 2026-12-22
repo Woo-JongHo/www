@@ -1,6 +1,7 @@
+import { removeSqliteFixture } from "./remove-sqlite-fixture";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, mkdir, realpath, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createActivityLedger } from "../../src/activity-ledger";
@@ -72,7 +73,7 @@ export async function setup(hooks: { beforeUpsert?: () => Promise<void>; project
   async function close() {
     await Promise.all(sessions.list().map(session => session.stop()));
     await ledger.close();
-    await rm(root, { recursive: true, force: true });
+    await removeSqliteFixture(root);
   }
   return { root, first, second, database, add, close, sessions, events, resources, children, interruptSnapshots, latestSummaries: () => publishedSummaries, changes: () => changes, choose(path: string | null) { directory = path; } };
 }
