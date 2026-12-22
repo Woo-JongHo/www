@@ -103,11 +103,11 @@ export function feedbackPreset(request: string): JsonObject | null {
         && /(실시간|진행|스트리밍|중단|추가 ?지시|working|stream)/.test(normalized)
         && /(안 ?보|안 ?됨|못|멈|사라|틀|불편|실패|느리)/.test(normalized),
       inputs: [
-        "scripts/verify-chat.ts", "src/input.ts", "src/projection.ts", "src/renderer.tsx",
+        "scripts/verify-chat.ts", "src/chat/composer/input.ts", "src/projection.ts", "src/renderer.tsx",
         "src/native-activity-view.tsx", "test/input.test.ts", "test/projection.test.ts", "test/native-activity.test.ts",
       ],
       writes: [
-        "src/input.ts", "src/projection.ts", "src/renderer.tsx", "src/native-activity-view.tsx", "src/chat.css",
+        "src/chat/composer/input.ts", "src/projection.ts", "src/renderer.tsx", "src/native-activity-view.tsx", "src/chat.css",
         "test/input.test.ts", "test/projection.test.ts", "test/native-activity.test.ts", "src/architecture.generated.json",
       ],
     },

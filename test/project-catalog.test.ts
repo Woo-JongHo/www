@@ -1,7 +1,8 @@
 /** @verifies RESP-NATIVE-PROJECTS */
+import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -22,7 +23,7 @@ async function fixture() {
   db.close();
   const local = createProjectRegistry({ userData: profile });
   const catalog = createCatalogProjects({ database, wwwRoot, local });
-  return { catalog, local, localPath, checkout, database, close: () => rm(root, { recursive: true, force: true }) };
+  return { catalog, local, localPath, checkout, database, close: () => removeSqliteFixture(root) };
 }
 
 test("SQLite 목록을 순서대로 반환하고 이전 폴더 이름과 키로 미등록 프로젝트를 열 수 없다", async () => {

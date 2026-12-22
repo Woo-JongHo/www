@@ -85,7 +85,9 @@ try {
     await command("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", buttons: 1, clickCount: 1 });
     await command("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", buttons: 0, clickCount: 1 });
   };
-  await wait("Boolean(window.www && document.querySelector('[data-testid=view-page]'))", "실제 Electron 및 preload 준비");
+  await wait("Boolean(window.www && document.querySelector('[data-testid=global-dashboard-nav]')?.checkVisibility())", "실제 Electron 및 프로젝트 목록 준비");
+  await click('[data-testid="global-dashboard-nav"]');
+  await wait("document.querySelector('[data-testid=view-page]')?.checkVisibility()", "전체 대시보드 진입");
   await evaluate(await fs.readFile(bundle, "utf8"));
   await wait("document.querySelectorAll('#race-probe .dashboard-card').length===2", "실제 목록 IPC를 사용한 컴포넌트 mount");
   const card = (index: number) => `#race-probe [data-work-id="${ids[index]}"]`;

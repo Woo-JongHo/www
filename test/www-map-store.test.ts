@@ -1,14 +1,15 @@
 /** @verifies RESP-NATIVE-LIFECYCLE */
+import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 import { expect, test } from "bun:test";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import snapshot from "../src/architecture.generated.json";
 import { initializeMapStore, publishMap, readStoredMap } from "../src/node-map-store";
 import { checkWwwMap, publishWwwMap, readWwwMap } from "../src/www-map-store";
 
-test("WWW 지도 전체를 관계·근거·상태 모델로 보존해 읽기 전용 파일에서 복원한다", () => {
+test("WWW 지도 전체를 관계·근거·상태 모델로 보존해 읽기 전용 파일에서 복원한다", async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "www-map-"));
   const file = path.join(directory,"portable.sqlite");
   try {
@@ -28,7 +29,7 @@ test("WWW 지도 전체를 관계·근거·상태 모델로 보존해 읽기 전
     const portable = new DatabaseSync(file,{readOnly:true});
     try { expect(readWwwMap(portable)).toEqual(snapshot); }
     finally { portable.close(); }
-  } finally { rmSync(directory,{recursive:true,force:true}); }
+  } finally { await removeSqliteFixture(directory); }
 });
 
 test("누락된 참조와 digest 충돌은 롤백하고 선택한 WWW 버전과 FTA 지도를 유지한다", () => {

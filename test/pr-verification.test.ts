@@ -30,7 +30,7 @@ function candidate(change: Change, inspect: (candidate: Candidate) => void, tran
     writeFileSync(file(note), "과거 관측\n");
     const row = { localPath: archive, originalSha256: "fixed", language: "ko", sha256: "previous", bytes: 20 };
     writeFileSync(file(manifest), JSON.stringify({ files: [row] }));
-    for (const name of ["src/chat-composer.tsx", "src/architecture.generated.json", "scripts/verify-chat.ts", "package-lock.json", "test/input.test.ts", ".github/workflows/ci.yml"]) {
+    for (const name of ["src/chat/composer/composer.tsx", "src/architecture.generated.json", "scripts/verify-chat.ts", "package-lock.json", "test/input.test.ts", ".github/workflows/ci.yml"]) {
       mkdirSync(path.dirname(file(name)), { recursive: true });
       writeFileSync(file(name), "original\n");
     }
@@ -147,7 +147,7 @@ test("일반 번역과 ready·결합 브랜치·후보 dispatch를 파일 내용
 test("앱 경로와 생성 지도만 매핑하고 테스트·설치·하네스·CI·미분류는 전체로 승격한다", () => {
   const update = (root: string, file: string) => writeFileSync(path.join(root, file), "changed\n");
   const app = (root: string) => {
-    update(root, "src/chat-composer.tsx");
+    update(root, "src/chat/composer/composer.tsx");
     update(root, "src/architecture.generated.json");
   };
   candidate(app, ({ repo, base, head, merge }) => {

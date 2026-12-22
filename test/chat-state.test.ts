@@ -6,16 +6,19 @@
  */
 import type { ChatAttachment } from '../src/chat-state';
 import { describe, expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
-import { runInNewContext } from "node:vm";
+import { createChatDraft } from "../src/chat-draft";
+import type { SendDraft } from "../src/chat-draft";
+import { sendChat } from "../src/chat-send";
+import type { ChatSendContext } from "../src/chat-send";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChatMessage } from "../src/chat-message";
-import { reduceConversationEvents, liveChatInput, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat-state";
+import { reduceConversationEvents, type FoldedDraft, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat-state";
 import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../src/activity-sidebar";
-import { project } from "../src/projection";
-import { chatStatus } from "../src/chat-status";
-import type { AppEvent, ScopedAppEvent } from "../src/shared";
+import { project, type Block, type Projection } from "../src/projection";
+import { ChatTranscript } from "../src/chat/transcript/transcript";
+import type { ComponentProps } from "react";
+import type { AppEvent, ScopedAppEvent, SelectionRef } from "../src/shared";
 
 describe("Ovis에서 개작한 Chat 입력과 대화 경계", () => {
   test("인용은 기존 초안을 보존하고 모든 줄을 인용한 뒤 전송 없이 결합한다", () => {
@@ -33,9 +36,9 @@ describe("Ovis에서 개작한 Chat 입력과 대화 경계", () => {
   });
 
   test("같은 길이의 접힌 붙여넣기도 삽입 위치별로 다른 원문을 보존한다", () => {
-    const label = "[Pasted Content 1001 chars]";
-    const first = replaceComposerText("앞뒤", [], 1, 1, label, "a".repeat(1001));
-    const second = replaceComposerText(first.text, first.folds, first.caret, first.caret, label, "b".repeat(1001));
+    const label  = "[Pasted Content 1001 chars]"                                                                   ;
+    const first  = replaceComposerText("앞뒤", [], 1, 1, label, "a".repeat(1001))                                  ;
+    const second = replaceComposerText(first.text, first.folds, first.caret, first.caret, label, "b".repeat(1001)) ;
     expect(expandComposerText(second.text, second.folds)).toBe("앞" + "a".repeat(1001) + "b".repeat(1001) + "뒤");
     const edited = editComposerText(second.text, second.folds, "앞" + label + "뒤", 1);
     expect(expandComposerText(edited.text, edited.folds)).toBe("앞" + "b".repeat(1001) + "뒤");
@@ -67,11 +70,11 @@ describe("Ovis에서 개작한 Chat 입력과 대화 경계", () => {
 
   test("현재 턴의 경과 시간 입력은 바로 앞 요청부터 격리한다", () => {
     const events: AppEvent[] = [
-      { seq: 1, at: "2026-11-14T00:00:00Z", kind: "notification", method: "turn/userPrompt", params: { threadId: "thread", text: "첫 요청" } },
-      { seq: 2, at: "2026-11-14T00:00:01Z", kind: "notification", method: "turn/started", params: { threadId: "thread", turn: { id: "turn-1" } } },
-      { seq: 3, at: "2026-11-14T00:01:00Z", kind: "notification", method: "turn/userPrompt", params: { threadId: "thread", text: "둘째 요청" } },
-      { seq: 4, at: "2026-11-14T00:01:01Z", kind: "notification", method: "turn/started", params: { threadId: "thread", turn: { id: "turn-2" } } },
-      { seq: 5, at: "2026-11-14T00:01:02Z", kind: "notification", method: "item/started", params: { threadId: "thread", turnId: "turn-2", item: { id: "item" } } }
+      { seq : 1 , at : "2026-11-14T00:00:00Z" , kind : "notification" , method : "turn/userPrompt" , params : { threadId: "thread", text: "첫 요청" }                        },
+      { seq : 2 , at : "2026-11-14T00:00:01Z" , kind : "notification" , method : "turn/started"    , params : { threadId: "thread", turn: { id: "turn-1" } }                 },
+      { seq : 3 , at : "2026-11-14T00:01:00Z" , kind : "notification" , method : "turn/userPrompt" , params : { threadId: "thread", text: "둘째 요청" }                      },
+      { seq : 4 , at : "2026-11-14T00:01:01Z" , kind : "notification" , method : "turn/started"    , params : { threadId: "thread", turn: { id: "turn-2" } }                 },
+      { seq : 5 , at : "2026-11-14T00:01:02Z" , kind : "notification" , method : "item/started"    , params : { threadId: "thread", turnId: "turn-2", item: { id: "item" } } }
     ];
     expect(eventTurnId(events[1]!)).toBe("turn-1");
     expect(currentTurnEvents(events, "turn-2").map((event) => event.seq)).toEqual([3, 4, 5]);
@@ -110,17 +113,17 @@ describe("실제 Markdown/GFM 메시지 렌더러", () => {
 
 
 describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
-  const selection = { sessionId: "session", workspaceKey: "repo", selectionEpoch: 2, processEpoch: "process" };
-  const event = (seq: number, method: string, params: unknown = { threadId: "thread" }, generation = 2): ScopedAppEvent => ({ ...selection, seq, method, params, at: "2026-11-15", kind: "notification", connectionGeneration: generation });
+  const selection = { sessionId: "session", workspaceKey: "repo", selectionEpoch: 2, processEpoch: "process" }                                                                                                                                   ;
+  const event     = (seq: number, method: string, params: unknown = { threadId: "thread" }, generation = 2): ScopedAppEvent => ({ ...selection, seq, method, params, at: "2026-11-15", kind: "notification", connectionGeneration: generation }) ;
   const history = () => [
     { ...event(10, "transport/status", { state: "connected", connectionGeneration: 2 }), historical: true },
     { ...event(11, "thread/configured"), historical: true },
     { ...event(12, "item/completed", { threadId: "thread", turnId: "old", item: { id: "answer", type: "agentMessage", text: "복원 답변" } }), historical: true },
   ];
-  const marker = (seq = 20, events: unknown = history()) => event(seq, "conversation/reconnected", { threadId: "thread", events });
-  const empty = (): ConversationEventState => ({ events: [], reconnect: null });
-  const reduce = (current: ConversationEventState, incoming: ScopedAppEvent[], snapshot: ScopedAppEvent[] = []) => reduceConversationEvents(current, snapshot, incoming, selection, "thread");
-  const fresh = () => event(21, "turn/userPrompt", { threadId: "thread", text: "새 요청" });
+  const marker = (seq = 20, events: unknown = history()) => event(seq, "conversation/reconnected", { threadId: "thread", events })                                                            ;
+  const empty  = (): ConversationEventState => ({ events: [], reconnect: null })                                                                                                              ;
+  const reduce = (current: ConversationEventState, incoming: ScopedAppEvent[], snapshot: ScopedAppEvent[] = []) => reduceConversationEvents(current, snapshot, incoming, selection, "thread") ;
+  const fresh  = () => event(21, "turn/userPrompt", { threadId: "thread", text: "새 요청" })                                                                                                  ;
 
   test("이전 연결의 미결 승인·진행 명령·턴을 원자 교체하고 새 live만 유지한다", () => {
     const old: ConversationEventState = { reconnect: null, events: [
@@ -143,9 +146,9 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
 
   test("marker보다 먼저 받은 freshlive와 순서가 뒤섞인 외부 큐도 같은 reducer로 보존한다", () => {
     for (const queued of [[marker(), fresh()], [fresh(), marker()]]) {
-      const success = reduce(empty(), queued, [event(1, "turn/started", {}, 1)]);
-      const failed = reduce({ events: [event(1, "turn/started", {}, 1)], reconnect: null }, queued);
-      const waiting = reduce(reduce(empty(), [fresh()]), [marker()], [event(1, "turn/started", {}, 1)]);
+      const success = reduce(empty(), queued, [event(1, "turn/started", {}, 1)]                       ) ;
+      const failed  = reduce({ events: [event(1, "turn/started", {}, 1)], reconnect: null }, queued   ) ;
+      const waiting = reduce(reduce(empty(), [fresh()]), [marker()], [event(1, "turn/started", {}, 1)]) ;
       expect(success.events                          ).toEqual(failed.events   ) ;
       expect(waiting.events                          ).toEqual(success.events  ) ;
       expect(success.events.map((value) => value.seq)).toEqual([10, 11, 12, 21]) ;
@@ -153,11 +156,11 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
   });
 
   test("main의 복원 큐가 marker 뒤에 배출한 live만 보존하며 임의 pre-marker·옛 세대 승인을 되살리지 않는다", () => {
-    const params = { threadId: "thread", turnId: "window", item: { id: "window-item", type: "agentMessage", text: "복원 중 live" } };
-    const rawBeforeMarker = event(15, "item/completed", params);
-    const drained = event(21, "item/completed", params);
-    const oldApproval = { ...event(19, "item/commandExecution/requestApproval", { threadId: "thread", turnId: "window" }, 1), kind: "request" as const, requestId: 42, approvalToken: "old", supported: true };
-    const result = reduce({ events: [rawBeforeMarker, oldApproval], reconnect: null }, [drained, marker(), drained]);
+    const params          = { threadId: "thread", turnId: "window", item: { id: "window-item", type: "agentMessage", text: "복원 중 live" } }                                                                      ;
+    const rawBeforeMarker = event(15, "item/completed", params)                                                                                                                                                    ;
+    const drained         = event(21, "item/completed", params)                                                                                                                                                    ;
+    const oldApproval     = { ...event(19, "item/commandExecution/requestApproval", { threadId: "thread", turnId: "window" }, 1), kind: "request" as const, requestId: 42, approvalToken: "old", supported: true } ;
+    const result          = reduce({ events: [rawBeforeMarker, oldApproval], reconnect: null }, [drained, marker(), drained])                                                                                      ;
     expect(result.events.filter(value => (value.params as { item?: { id?: string } })?.item?.id === "window-item")).toHaveLength(1    ) ;
     expect(result.events.some(value => value.seq === 15 || value.kind === "request")                              ).toBe        (false) ;
     expect(project(result.events).blocks.filter(block => block.kind === "answer" && block.text === "복원 중 live")).toHaveLength(1    ) ;
@@ -171,12 +174,12 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
       expect(next.replaced ).toBe   (false            ) ;
       expect(next.reconnect).toBe   (current.reconnect) ;
     }
-    const many = Array.from({ length: 2_100 }, (_, index) => event(index + 22, "account/updated", {}));
-    const capped = reduce(current, many);
+    const many   = Array.from({ length: 2_100 }, (_, index) => event(index + 22, "account/updated", {})) ;
+    const capped = reduce    (current, many                                                            ) ;
     expect(capped.events).toHaveLength(2_000);
     expect(reduce(capped, [marker()]).events).toEqual(capped.events);
-    const nextGeneration = { ...fresh(), seq: 41, connectionGeneration: 3 };
-    const newer = reduce(current, [nextGeneration]);
+    const nextGeneration = { ...fresh(), seq: 41, connectionGeneration: 3 } ;
+    const newer          = reduce(current, [nextGeneration])                ;
     expect(newer.events.at(-1)).toEqual(nextGeneration);
     expect(reduce(newer, [fresh(), marker()]).events).toEqual(newer.events);
   });
@@ -187,9 +190,9 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
       { ...event(13, "hook/started", { threadId: "thread", turnId: "old", run }), historical: true },
       { ...event(14, "hook/completed", { threadId: "thread", turnId: "old", run }), historical: true },
     ];
-    const live = event(22, "hook/started", { threadId: "thread", turnId: "new", run });
-    const batch = reduce(empty(), [live, marker(20, snapshot)]);
-    const activity = updateActivitySidebarSnapshot(createActivitySidebarState(), batch);
+    const live     = event                        (22, "hook/started", { threadId: "thread", turnId: "new", run }) ;
+    const batch    = reduce                       (empty(), [live, marker(20, snapshot)]                         ) ;
+    const activity = updateActivitySidebarSnapshot(createActivitySidebarState(), batch                           ) ;
     expect(activity.pulses.map((pulse) => pulse.seq)).toEqual([22]);
     expect(batch.events.map((value) => value.seq)).toEqual([10, 11, 12, 13, 14, 22]);
   });
@@ -217,9 +220,9 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
   });
 
   test("scope 전환은 이전 marker를 버리고 scoped seq 키는 충돌하지 않는다", () => {
-    const current = reduce(empty(), [marker(), fresh()]);
-    const nextSelection = { ...selection, selectionEpoch: 3 };
-    const next = reduceConversationEvents(current, [], [{ ...fresh(), ...nextSelection, seq: 1 }], nextSelection, "thread");
+    const current       = reduce(empty(), [marker(), fresh()])                                                                       ;
+    const nextSelection = { ...selection, selectionEpoch: 3 }                                                                        ;
+    const next          = reduceConversationEvents(current, [], [{ ...fresh(), ...nextSelection, seq: 1 }], nextSelection, "thread") ;
     expect(next.reconnect).toBeNull();
     expect(next.events.map((value) => value.seq)).toEqual([1]);
     const colliding = reduce(empty(), [event(1, "account/updated", {}, 2)], [event(1, "account/updated", {}, 1)]);
@@ -228,95 +231,274 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
 });
 
 
-describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
-  async function sending(draft = "재연결 뒤 실패해도 보존할 초안", images: ChatAttachment[] = []) {
-    const source = await readFile(new URL("../src/renderer.tsx", import.meta.url), "utf8");
-    const part = (from: string, to: string) => {
-      const start = source.indexOf(from);
-      const end = source.indexOf(to, start);
-      if (start < 0 || end < 0) throw new Error(`renderer 경계 없음: ${from}`);
-      return source.slice(start, end);
-    };
+describe("세션별 초안과 첨부 관리", () => {
+  const file      = new File(["image"], "image.png", { type: "image/png" }) ;
+  const thumbnail = async () => file                                        ;
+
+  test("직접 입력과 이미지 변경은 입력창을 재설정하지 않고 마지막 이미지 삭제는 빈 초안으로 반영한다", async () => {
+    const snapshots : object[]  = [] ;
+    const occupied  : boolean[] = [] ;
+    const draft = createChatDraft(view => {
+      snapshots.push(view.promptSnapshot);
+      occupied.push(view.hasDraft);
+    });
+    draft.edit("ㅎ");
+    draft.edit("하");
+    expect(draft.read().text).toBe("하");
+    await draft.attach(file, thumbnail, () => true);
+    draft.edit("");
+    expect(occupied.at(-1)).toBe(true);
+    draft.removeImage(0);
+    expect(occupied.at(-1)).toBe(false);
+    expect(new Set(snapshots).size).toBe(1);
+  });
+
+  test("대화 복원 후 인용해도 본문·접힘·첨부와 화면의 커서 위치를 보존한다", async () => {
+    const draft = createChatDraft(() => {})                      ;
+    const folds = [{ start: 0, end: 3, original: "원문입니다" }] ;
+    draft.edit("원문입니다", { text: "접힌글", folds });
+    await draft.attach(file, thumbnail, () => true);
+    const saved = draft.save();
+    draft.restore({ draft: "다른 대화" });
+    expect(draft.read().images).toHaveLength(0);
+    draft.restore(saved);
+    const caret = draft.quote("인용");
+    expect(draft.read().text           ).toBe   ("원문입니다\n\n> 인용\n\n"             ) ;
+    expect(draft.read().folded         ).toEqual({ text: "접힌글\n\n> 인용\n\n", folds }) ;
+    expect(draft.read().images[0]?.file).toBe   (file                                   ) ;
+    expect(caret                       ).toBe   (draft.read().folded?.text.length ?? -1 ) ;
+  });
+
+  test("인용 한도를 초과하면 입력 원문을 바꾸지 않는다", () => {
+    const draft = createChatDraft(() => {});
+    draft.edit("a".repeat(MAX_PROMPT_CHARS));
+    const original = draft.read();
+    expect(draft.quote("추가")).toBeNull();
+    expect(draft.read()).toBe(original);
+  });
+
+  test("전환 중 끝난 썸네일은 버리고 새 이미지 처리 중에는 실패한 초안을 덮어쓰지 않는다", async () => {
+    const draft   = createChatDraft(() => {})                    ;
+    let current   = true                                         ;
+    const pending = draft.attach(file, thumbnail, () => current) ;
+    current = false;
+    draft.recover({ text: "이전 요청", images: [] });
+    expect(draft.restoreFailed()                          ).toBe        (false      ) ;
+    expect(await draft.attach(file, thumbnail, () => true)).toBe        (false      ) ;
+    expect(await pending                                  ).toBe        (false      ) ;
+    expect(draft.read().images                            ).toHaveLength(0          ) ;
+    expect(draft.restoreFailed()                          ).toBe        (true       ) ;
+    expect(draft.read().text                              ).toBe        ("이전 요청") ;
+    expect(draft.blocked()                                ).toBe        (false      ) ;
+  });
+
+  test("이미지 변환에 실패해도 잠금이 풀리고 삭제한 첨부가 되살아나지 않는다", async () => {
+    const draft = createChatDraft(() => {});
+    await expect(draft.attach(file, async () => { throw new Error("변환 실패"); }, () => true)).rejects.toThrow("변환 실패");
+    expect(draft.blocked()).toBe(false);
+    await draft.attach(file, thumbnail, () => true);
+    const pending = draft.attach(file, thumbnail, () => true);
+    draft.removeImage(0);
+    await pending;
+    expect(draft.read().images).toHaveLength(1);
+  });
+});
+
+describe("메시지 전송과 재연결 실패 초안 복구", () => {
+  async function sending(draft = "재연결 뒤 실패해도 보존할 초안", images: readonly ChatAttachment[] = []) {
     let reject!: (failure: Error) => void;
-    const request = new Promise<void>((_resolve, fail) => { reject = fail; });
+    let finish!: (result: { turnId: string }) => void;
+    const request = new Promise<{ turnId: string }>((resolve, fail) => { finish = resolve; reject = fail; });
     let markStarted!: () => void;
-    const started = new Promise<void>(resolve => { markStarted = resolve; });
-    const selected = { workspaceKey: "workspace", selectionEpoch: 1, processEpoch: "process" };
-    const state = { images, failedImages: [] as ChatAttachment[], lastPayload: [] as string[], prompt: draft, pending: null as string | null, sending: false, error: "", calls: 0, sent: [] as string[], failed: null as string | null };
-    const code = `
-      const selectionRef = { current: selected };
-      const requireSelection = () => selectionRef.current;
-      ${part("  const matchesSelection =", "\n  const acceptResources =")}
-      const threadRef = { current: "thread" };
-      const threadId = "thread";
-      const latestSession = { current: { workspace: selected, threadId, connectionGeneration: 1, transport: "connected", activeTurnId: null, turnStarting: false, interrupting: false, approvalCount: 0, compaction: { state: "idle" } } };
-      const modelChoice = { current: undefined };
-      const projection = { working: false, turn: "idle", turnId: null, transport: "connected", interrupt: "idle", blocks: [] };
-      const setInputNotice = () => {};
-      const prompt = state.prompt;
-      const promptRef = { get current() { return state.prompt; }, set current(value) { state.prompt = value; } };
-      const failedDraftRef = { get current() { return state.failed; }, set current(value) { state.failed = value; } };
-      const imageRef = { get current() { return state.images; }, set current(value) { state.images = value; } };
-      const foldedDraftRef = { current: undefined };
-      const failedFoldedDraftRef = { current: undefined };
-      const failedImageRef = { get current() { return state.failedImages; }, set current(value) { state.failedImages = value; } };
-      const imageReader = { current: null };
-      const setImage = value => { imageRef.current = value ?? []; };
-      const setImageReading = () => {};
-      const setHasDraft = () => {};
-      const setFailedDraft = value => { state.failed = value; };
-      const sendingRef = { current: false };
-      const switchingRef = { current: false };
-      const sendGeneration = { current: 0 };
-      const transcriptState = { current: { events: [], reconnect: null } };
-      const liveConnection = { current: 1 };
-      const followTail = { current: true };
-      const setEvents = () => {};
-      const setActivityState = () => {};
-      const setPrompt = value => { state.prompt = typeof value === "function" ? value(state.prompt) : value; };
-      const setPendingPrompt = value => { state.pending = value; };
-      const setSending = value => { state.sending = value; };
-      const setSendEventStart = () => {};
-      const setError = value => { state.error = value; };
-      const window = { www: { startTurn(_selection, _threadId, text, _model, files) { state.lastPayload = files; markStarted(); state.calls++; state.sent.push(text); return request; } } };
-      const api = window.www;
-      const refreshConversations = () => {};
-      const promptInput = { current: null };
-      ${part("  const consumeEvents =", "\n  const listGeneration =")}
-      ${part("  const run = async () =>", "\n  const decide =")}
-      globalThis.rendererSend = { run, consumeEvents, restoreFailedDraft, discardFailedDraft, select(value) { selectionRef.current = value; }, transcriptState };
-    `;
-    const renderer: {
-      run(): Promise<void>;
-      restoreFailedDraft(): void;
-      discardFailedDraft(): void;
-      consumeEvents(snapshot: ScopedAppEvent[], live: ScopedAppEvent[]): void;
-      select(selection: typeof selected): void;
-      transcriptState: { current: ConversationEventState };
-    } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(code), { state, selected, request, markStarted, reduceConversationEvents, liveChatInput, slashCommand, MAX_PROMPT_CHARS, performance, chatStatus, readAttachmentDataUrl: (file: File) => file.text() });
+    const started                                               = new Promise<void>(resolve => { markStarted = resolve; })                  ;
+    const selected                                              = { workspaceKey: "workspace", selectionEpoch: 1, processEpoch: "process" } ;
+    let active            : SelectionRef                        = selected                                                                  ;
+    const transcriptState : { current: ConversationEventState } = { current: { events: [], reconnect: null } }                              ;
+    let failedDraft       : SendDraft | null                    = null                                                                      ;
+    const composer                                              = createChatDraft(view => { failedDraft = view.failedDraft; })              ;
+    composer.write({ text: draft, images });
+    const state = {
+      get prompt() { return composer.read().text; },
+      set prompt(text: string) { composer.edit(text); },
+      get images() { return composer.read().images; },
+      set images(value: readonly ChatAttachment[]) { composer.write({ ...composer.read(), images: value }); },
+      get folded() { return composer.read().folded; },
+      set folded(value: FoldedDraft | undefined) { composer.edit(composer.read().text, value); },
+      pending: null as string | null, sending: false, error: "", notice: "", calls: 0,
+      sent: [] as string[], lastPayload: [] as readonly string[], events: [] as string[],
+      get failed() { return failedDraft?.text ?? null; },
+      get failedImages() { return failedDraft?.images ?? []; },
+    };
+    const ctx: ChatSendContext = {
+      api   : {
+        async listModels() { state.events.push("models"); return []; },
+        async startThread() { state.events.push("thread"); return { threadId: "new" }; },
+        startTurn(_selection, id, text, _model, files) {
+          state.events.push("turn:" + id);
+          state.lastPayload = typeof files === "string" ? [files] : files ?? [];
+          state.calls++;
+          state.sent.push(text);
+          markStarted();
+          return request;
+        },
+        async steerTurn(_selection, id, turnId, text) {
+          state.events.push("steer:" + id + ":" + turnId);
+          state.sent.push(text);
+          return { turnId };
+        },
+      },
+      state : { generation: 0, sending: false } ,
+      composer                                  ,
+      selection  : () => active                                                                                            ,
+      threadId   : "thread"                                                                                                ,
+      input      : { working: false, turn: "idle", turnId: null, transport: "connected", interrupt: "idle", approvals: 0 } ,
+      switching  : false                                                                                                   ,
+      compacting : false                                                                                                   ,
+      readImage  : file => file.text()                                                                                     ,
+      async runSlash(command) { state.events.push(command); },
+      view: {
+        onStart(pending) { state.sending = true; state.pending = pending; state.error = ""; },
+        onThread(id) { state.events.push("selected:" + id); },
+        onSent() { state.events.push("refresh"); },
+        onFinish() { state.sending = false; state.pending = null; },
+        setError(message) { state.error = message; },
+        setInputNotice(message) { state.notice = message; },
+      },
+    };
+    const renderer = {
+      run                : () => sendChat(ctx)    ,
+      restoreFailedDraft : composer.restoreFailed ,
+      discardFailedDraft : composer.discardFailed ,
+      select(value: SelectionRef) { active = value; },
+      consumeEvents(snapshot: ScopedAppEvent[], live: ScopedAppEvent[]) {
+        transcriptState.current = reduceConversationEvents(transcriptState.current, snapshot, live, active, ctx.threadId);
+      },
+      transcriptState,
+    };
     const snapshot: ScopedAppEvent[] = [
       { ...selected, connectionGeneration: 2, seq: 10, at: "", kind: "transport", method: "transport/status", params: { state: "connected" }, historical: true },
       { ...selected, connectionGeneration: 2, seq: 11, at: "", kind: "notification", method: "thread/configured", params: { threadId: "thread" }, historical: true }
     ];
     const marker: ScopedAppEvent = { ...selected, connectionGeneration: 2, seq: 12, at: "", kind: "notification", method: "conversation/reconnected", params: { threadId: "thread", events: snapshot } };
-    return { renderer, state, selected, marker, reject, started };
+    return { renderer, state, selected, marker, reject, started, ctx, finish };
   }
 
-  test("이미지 단독 요청의 실패도 순서를 보존하고 새 첨부와 충돌하면 별도 복원한다", async () => {
-    const payload = ["data:image/png;base64,first", "data:image/png;base64,second"];
-    const makeImage = (id: string, content: string): ChatAttachment => ({ id, file: new File([content], id), thumbnail: new Blob() });
-    const images = payload.map((url, index) => makeImage(String(index), url));
-    const newImage = makeImage("new", "new-image");
-    const s = await sending("", images);
+  test("새 대화를 선택한 뒤 한 번만 전송하고 성공 후 목록을 갱신한다", async () => {
+    const s = await sending();
+    s.ctx.threadId = null;
     const pending = s.renderer.run();
+    s.state.prompt = "다음 초안";
+    await s.renderer.run();
+    await s.started;
+    s.finish({ turnId: "first" });
+    await pending;
+    expect(s.state.events ).toEqual(["thread", "selected:new", "turn:new", "refresh"]) ;
+    expect(s.state.prompt ).toBe   ("다음 초안"                                      ) ;
+    expect(s.state.sending).toBe   (false                                            ) ;
+  });
+
+  test("추론 수준을 더 이상 지원하지 않으면 빈 대화도 만들지 않고 접힌 원문을 복구한다", async () => {
+    const s      = await sending("  원문  ")   ;
+    const folded = { text: "원문", folds: [] } ;
+    s.state.folded = folded                            ;
+    s.ctx.model    = { model: "gone", effort: "high" } ;
+    s.ctx.threadId = null                              ;
+    await s.renderer.run();
+    expect(s.state.events).toEqual  (["models"]) ;
+    expect(s.state.error ).toContain("/model"  ) ;
+    expect(s.state.folded).toBe     (folded    ) ;
+    expect(s.state.prompt).toBe     ("  원문  ") ;
+  });
+
+  test("모델 목록을 기다리다 세션이 바뀌면 대화 생성과 실패 복구를 건너뛴다", async () => {
+    const s = await sending();
+    s.ctx.model = { model: "selected", effort: "high" };
+    s.ctx.threadId = null;
+    const pending = s.renderer.run();
+    s.renderer.select({ ...s.selected, sessionId: "next" });
+    s.state.prompt = "새 입력";
+    await pending;
+    expect(s.state.events).toEqual(["models"]) ;
+    expect(s.state.prompt).toBe   ("새 입력" ) ;
+    expect(s.state.error ).toBe   (""        ) ;
+  });
+
+  test("대화 생성 응답 전에 선택이 바뀌면 이전 대화를 화면에 연결하거나 턴을 시작하지 않는다", async () => {
+    const s = await sending();
+    s.ctx.threadId = null;
+    const pending = s.renderer.run();
+    s.renderer.select({ ...s.selected, selectionEpoch: 2 });
+    s.finish({ turnId: "unused" });
+    await pending;
+    expect(s.state.events).toEqual(["thread"]);
+    expect(s.state.sending).toBe(false);
+  });
+
+  test("추가 지시는 원문 그대로 대상 턴에만 보내고 접수 턴이 달라도 재시도하지 않는다", async () => {
+    const s = await sending("  추가 지시  ");
+    s.ctx.input = { ...s.ctx.input, working: true, turn: "running", turnId: "active" };
+    const steer = s.ctx.api.steerTurn;
+    s.ctx.api.steerTurn = async (...args) => {
+      await steer(...args);
+      return { turnId: "other" };
+    };
+    await s.renderer.run();
+    expect(s.state.events).toEqual  (["steer:thread:active"]) ;
+    expect(s.state.sent  ).toEqual  (["  추가 지시  "]      ) ;
+    expect(s.state.error ).toContain("접수 여부 미확인"     ) ;
+    expect(s.state.prompt).toBe     ("  추가 지시  "        ) ;
+  });
+
+  test("첨부를 읽는 사이 세션이 바뀌면 이전 요청을 보내지 않는다", async () => {
+    const s       = await sending("", [{ id: "1", file: new File(["x"], "one"), thumbnail: new Blob() }]) ;
+    const pending = s.renderer.run()                                                                      ;
+    s.renderer.select({ ...s.selected, sessionId: "next" });
+    s.state.prompt = "새 세션";
+    await pending;
+    expect(s.state.events     ).toEqual([]       ) ;
+    expect(s.state.prompt     ).toBe   ("새 세션") ;
+    expect(s.ctx.state.sending).toBe   (false    ) ;
+    expect(s.state.sending    ).toBe   (false    ) ;
+  });
+
+  test("이전 전송의 늦은 실패가 이후 요청의 잠금과 대기 표시를 해제하지 않는다", async () => {
+    const s       = await sending()  ;
+    const pending = s.renderer.run() ;
+    s.ctx.state.generation++;
+    s.state.pending = "다음 요청";
+    s.reject(new Error("이전 실패"));
+    await pending;
+    expect(s.ctx.state.sending).toBe(true       ) ;
+    expect(s.state.pending    ).toBe("다음 요청") ;
+    expect(s.state.error      ).toBe(""         ) ;
+  });
+
+  test("명령은 전송에서 분리하고 승인 대기 중에는 입력을 보존한다", async () => {
+    const s = await sending("/model");
+    await s.renderer.run();
+    s.ctx.input.approvals = 1;
+    s.state.prompt = "대기";
+    await s.renderer.run();
+    expect(s.state.events).toEqual  (["model"]) ;
+    expect(s.state.notice).toContain("승인"   ) ;
+    expect(s.state.prompt).toBe     ("대기"   ) ;
+  });
+
+  test("이미지 단독 요청의 실패도 순서를 보존하고 새 첨부와 충돌하면 별도 복원한다", async () => {
+    const payload   = ["data:image/png;base64,first", "data:image/png;base64,second"]                                                 ;
+    const makeImage = (id: string, content: string): ChatAttachment => ({ id, file: new File([content], id), thumbnail: new Blob() }) ;
+    const images    = payload.map((url, index) => makeImage(String(index), url))                                                      ;
+    const newImage  = makeImage("new", "new-image")                                                                                   ;
+    const s         = await sending("", images)                                                                                       ;
+    const pending   = s.renderer.run()                                                                                                ;
     expect(s.state.images).toEqual([]);
     s.state.images = [newImage];
     await s.started;
     s.reject(new Error("이미지 전송 실패"));
     await pending;
-    expect(s.state.images).toEqual([newImage]);
-    expect(s.state.failed).toBe("");
-    expect(s.state.failedImages).toEqual(images);
+    expect(s.state.images      ).toEqual([newImage]) ;
+    expect(s.state.failed      ).toBe   (""        ) ;
+    expect(s.state.failedImages).toEqual(images    ) ;
     s.renderer.restoreFailedDraft();
     expect(s.state.images).toEqual([newImage]);
     s.state.images = [];
@@ -329,8 +511,8 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
   });
 
   test("같은 전송의 resume snapshot 수용 뒤 turn/start 실패도 초안을 복구하고 재전송하지 않는다", async () => {
-    const s = await sending();
-    const pending = s.renderer.run();
+    const s       = await sending()  ;
+    const pending = s.renderer.run() ;
     expect(s.state.prompt).toBe("");
     s.renderer.consumeEvents([], [s.marker]);
     expect(s.renderer.transcriptState.current.reconnect?.seq).toBe(12                              ) ;
@@ -346,9 +528,9 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
   });
 
   test("전송은 trim하되 같은 재연결 실패는 앞뒤 공백과 줄바꿈을 원문 그대로 복원한다", async () => {
-    const draft = "  공백과 줄바꿈도 보존할 초안\n";
-    const s = await sending(draft);
-    const pending = s.renderer.run();
+    const draft   = "  공백과 줄바꿈도 보존할 초안\n" ;
+    const s       = await sending(draft)              ;
+    const pending = s.renderer.run()                  ;
     s.renderer.consumeEvents([], [s.marker]);
     expect(s.state.sent).toEqual([draft.trim()]);
     expect(s.state.pending).toBe(draft.trim());
@@ -361,8 +543,8 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
   });
 
   test("복구 대기 중 작성한 새 초안은 늦은 같은 전송 실패로 덮지 않는다", async () => {
-    const s = await sending();
-    const pending = s.renderer.run();
+    const s       = await sending()  ;
+    const pending = s.renderer.run() ;
     s.renderer.consumeEvents([], [s.marker]);
     s.state.prompt = "  사용자가 새로 작성한 초안\n";
     s.reject(new Error("늦은 실패"));
@@ -372,9 +554,9 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
   });
 
   test("새 초안과 충돌한 실패 원문은 공백·줄바꿈 그대로 별도로 보존한다", async () => {
-    const draft = "  실패한 원문\n";
-    const s = await sending(draft);
-    const pending = s.renderer.run();
+    const draft   = "  실패한 원문\n"    ;
+    const s       = await sending(draft) ;
+    const pending = s.renderer.run()     ;
     s.renderer.consumeEvents([], [s.marker]);
     s.state.prompt = "  새 초안\n";
     s.reject(new Error("충돌 실패"));
@@ -394,8 +576,8 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
   });
 
   test("실패한 원문을 명시적으로 버려도 새 초안은 유지하고 자동 전송하지 않는다", async () => {
-    const s = await sending("  실패 원문\n");
-    const pending = s.renderer.run();
+    const s       = await sending("  실패 원문\n") ;
+    const pending = s.renderer.run()               ;
     s.state.prompt = "새 초안";
     s.reject(new Error("충돌 실패"));
     await pending;
@@ -405,10 +587,10 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
     expect(s.state.calls).toBe(1);
   });
 
-  for (const changed of [{ selectionEpoch: 2 }, { workspaceKey: "other" }, { processEpoch: "other" }]) {
+  for (const changed of [{ sessionId: "other" }, { selectionEpoch: 2 }, { workspaceKey: "other" }, { processEpoch: "other" }]) {
     test(`선택이 바뀐 뒤 이전 전송 실패는 새 초안을 덮지 않는다: ${JSON.stringify(changed)}`, async () => {
-      const s = await sending();
-      const pending = s.renderer.run();
+      const s       = await sending()  ;
+      const pending = s.renderer.run() ;
       s.renderer.consumeEvents([], [s.marker]);
       s.renderer.select({ ...s.selected, ...changed });
       s.state.prompt = "다른 선택의 초안";
@@ -420,4 +602,97 @@ describe("실제 renderer 전송의 재연결 실패 초안 복구", () => {
       expect(s.state.calls).toBe(1);
     });
   }
+});
+
+describe("대화 기록 표시", () => {
+  type TranscriptProps = ComponentProps<typeof ChatTranscript>;
+  const scope            = { threadId: "thread", turnId: "turn" }                                              ;
+  const question : Block = { ...scope, kind: "user", id: "user", text: "질문", state: "sending", error: null } ;
+  const answer   : Block = { ...scope, kind: "answer", id: "answer", text: "최종 본문", streaming: false }     ;
+  const approval: Block = {
+    ...scope, kind: "approval", id: "approve", requestId: 1, supported: true, open: true,
+    approvalToken: "token", method: "requestApproval", state: "open", summary: "승인 요청",
+  };
+  const process = (id: string): Block => ({
+    ...scope, id, kind: "explanation", source: "commentary", text: id, streaming: false,
+  });
+
+  function render(blocks: Block[], options: Partial<TranscriptProps> = {}) {
+    const projection: Projection = {
+      ...project([]), ...scope, blocks, turn: "failed",
+      terminalTurns: new Map([[conversationKey(scope.threadId, scope.turnId), "failed"]]),
+    };
+    const props: TranscriptProps = {
+      projection, events: [], activeBlocks: blocks, visibleTurnId: scope.turnId, working: false,
+      agentOverview: { current: null, threadId: scope.threadId, turnResultIssues: new Map(), subagentResultIssue: null },
+      finalAnswer: answer, answerId: "answer-target", currentKey: "session", rowMemory: new Map(),
+      active: true, switching: false, pendingPrompt: null, sendEventStart: Infinity,
+      decide: () => {}, quote: () => {}, ...options,
+    };
+    return renderToStaticMarkup(createElement(ChatTranscript, props));
+  }
+
+  test("빈 화면과 전환 안내는 전송 대기 질문과 동시에 나타나지 않는다", () => {
+    const empty   = render([]                                            ) ;
+    const loading = render([], { switching: true }                       ) ;
+    const pending = render([], { switching: true, pendingPrompt: "질문" }) ;
+
+    expect(empty  )    .toContain("저장된 대화를 여세요."             ) ;
+    expect(loading)    .toContain("대화를 불러오는 중입니다."         ) ;
+    expect(loading).not.toContain("저장된 대화를 여세요."             ) ;
+    expect(pending).not.toContain('class="empty"'                     ) ;
+    expect(pending)    .toContain('data-testid="pending-user-request"') ;
+  });
+
+  test("실제 전송 행을 받으면 같은 질문의 임시 행을 표시하지 않는다", () => {
+    const pending = { pendingPrompt: "질문" };
+    expect(render([], pending)).toContain('data-testid="pending-user-request"');
+    const html = render([question], pending);
+    expect(html).toContain('data-testid="user-request"');
+    expect(html).not.toContain('data-testid="pending-user-request"');
+  });
+
+  test("작업을 승인 전후로 나누고 같은 턴의 작업 시간과 결과는 한 번만 표시한다", () => {
+    const events: AppEvent[] = ["turn/started", "turn/completed"].map((method, index) => ({
+      method, seq: index + 1, at: new Date(65_000 * index).toISOString(), kind: "notification", params: scope,
+    }));
+    const html = render([process("첫 작업"), process("다음 작업"), approval, process("승인 뒤")], { events });
+    expect(html.match(/data-testid="turn-process"/g)).toHaveLength(2                                           ) ;
+    expect(html.match(/1분 5초 작업함/g)            ).toHaveLength(1                                           ) ;
+    expect(html.match(/data-testid="turn-status"/g) ).toHaveLength(1                                           ) ;
+    expect(html.indexOf("승인 뒤")                  ).toBeLessThan(html.indexOf("최종 답변을 받지 못했습니다.")) ;
+    expect(html                                     ).toContain   ('data-decision="acceptForSession"'          ) ;
+  });
+
+  test("최종 답변을 이동 대상으로 지정하고 뒤에 작업이 와도 결과를 답변 옆에 둔다", () => {
+    const html = render([answer, process("후속 작업")]);
+    expect(html                                    )    .toContain   ('id="answer-target"'                ) ;
+    expect(html                                    )    .toContain   ('aria-label="Codex 최종 답변"'      ) ;
+    expect(html.match(/data-testid="turn-status"/g))    .toHaveLength(1                                   ) ;
+    expect(html.indexOf("최종 본문")               )    .toBeLessThan(html.indexOf("요청이 실패했습니다.")) ;
+    expect(html.indexOf("요청이 실패했습니다.")    )    .toBeLessThan(html.indexOf("후속 작업")           ) ;
+    expect(html                                    ).not.toContain   ("최종 답변을 받지 못했습니다."      ) ;
+  });
+
+  test("턴 ID가 같아도 다른 대화의 작업과 종료 상태를 합치지 않는다", () => {
+    const other = { ...process("다른 대화"), threadId: "other" } ;
+    const html  = render([process("현재 대화"), other])          ;
+    expect(html.match(/data-testid="turn-process"/g)).toHaveLength(2                        ) ;
+    expect(html.match(/data-testid="turn-status"/g) ).toHaveLength(1                        ) ;
+    expect(html.indexOf("요청이 실패했습니다.")     ).toBeLessThan(html.indexOf("다른 대화")) ;
+  });
+
+  test("종료 사건이 잘렸어도 현재 턴의 실패 안내를 한 번만 표시한다", () => {
+    const projection: Projection = { ...project([]), ...scope, blocks: [question], historyTruncated: true, turn: "failed" } ;
+    const html                   = render([question], { projection })                                                       ;
+    expect(html                                    ).toContain   ("이전 흐름은 완전히 복원할 수 없습니다.") ;
+    expect(html.match(/data-testid="turn-status"/g)).toHaveLength(1                                       ) ;
+    expect(html                                    ).toContain   ('data-current-turn="true"'              ) ;
+  });
+
+  test("승인 토큰이 없는 저장 이력은 결정 버튼을 노출하지 않는다", () => {
+    const html = render([{ ...approval, approvalToken: null }]);
+    expect(html).toContain('data-testid="approval-card"');
+    expect(html).not.toContain("data-decision=");
+  });
 });
