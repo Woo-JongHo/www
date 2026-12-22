@@ -200,7 +200,7 @@ export interface ConversationEventBatch extends ConversationEventState {
   replaced: boolean;
 }
 
-function sameSelection(left: SelectionRef, right: SelectionRef): boolean {
+export function sameSelection(left: SelectionRef, right: SelectionRef): boolean {
   return left.sessionId === right.sessionId && left.workspaceKey === right.workspaceKey
     && left.selectionEpoch === right.selectionEpoch && left.processEpoch === right.processEpoch;
 }
