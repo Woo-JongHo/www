@@ -368,6 +368,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/spec.md)
 - [작업 레코드](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/work.json)
 
+### 004 — RPA 관리 종료와 대화 실행 책임 분리
+
+- [명세](Development/004-RPA%20%EA%B4%80%EB%A6%AC%20%EC%A2%85%EB%A3%8C%EC%99%80%20%EB%8C%80%ED%99%94%20%EC%8B%A4%ED%96%89%20%EC%B1%85%EC%9E%84%20%EB%B6%84%EB%A6%AC/spec.md)
+- [작업 레코드](Development/004-RPA%20%EA%B4%80%EB%A6%AC%20%EC%A2%85%EB%A3%8C%EC%99%80%20%EB%8C%80%ED%99%94%20%EC%8B%A4%ED%96%89%20%EC%B1%85%EC%9E%84%20%EB%B6%84%EB%A6%AC/work.json)
+
 ## Ecosystem
 
 ### 001 — WWW 생태계 노드 탐색
