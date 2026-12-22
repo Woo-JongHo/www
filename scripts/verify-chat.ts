@@ -662,6 +662,8 @@ async function verifyClipboardImage(session: Awaited<ReturnType<typeof start>>) 
   await session.input("");
   await session.pressPrompt("Enter");
   await session.wait(`!${preview} && ${input}.value===''`, "이미지만 보내고 초안 비우기");
+  // 초안은 전송 직전에 비워진다. 응답이 끝난 뒤 수신 측의 요청 기록을 확인한다.
+  await session.wait("document.querySelector('[data-testid=working-status]')?.textContent.includes('응답 종료')", "단독 이미지 요청 응답 종료");
   const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
   const turns = calls.filter(call => call.method === "turn/start").map(call => object(call.params).input);
   const url = "data:image/png;base64," + png;
@@ -670,7 +672,6 @@ async function verifyClipboardImage(session: Awaited<ReturnType<typeof start>>) 
       || !Array.isArray(turns[1]) || turns[1].length !== 1 || object(turns[1][0]).type !== "image" || object(turns[1][0]).url !== url) {
     throw Error("텍스트와 이미지의 Native stdio 요청이 일치하지 않습니다.");
   }
-  await session.wait("document.querySelector('[data-testid=working-status]')?.textContent.includes('응답 종료')", "단독 이미지 요청 응답 종료");
   await pasteFixtureImage();
   await session.wait(`!!${preview}`, "명령 접두어와 함께 보낼 이미지 첨부");
   await session.input("/model");
@@ -2190,10 +2191,13 @@ try {
         const element = surface.querySelector(selector);
         const minimum = focus ? 3 : 4.5;
         if (!element || !element.checkVisibility({opacityProperty:true, visibilityProperty:true})) return {selector, ratio: 0, minimum, reason: element ? 'hidden' : 'absent'};
-        let node = element;
+        // 포커스는 입력창에 있고 테두리는 해당 입력창을 감싸는 작성 영역에 그려진다.
+        const painted = focus ? element.closest('.compose') : element;
+        if (!painted) return {selector, ratio: 0, minimum, reason: 'missing focus surface'};
+        let node = painted;
         while (node && getComputedStyle(node).backgroundColor === "rgba(0, 0, 0, 0)") node = node.parentElement;
         if (!node) return {selector, ratio: 0, minimum};
-        const style = getComputedStyle(element);
+        const style = getComputedStyle(painted);
         if (focus && (document.activeElement !== element || style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 2)) return {selector, ratio: 0, minimum};
         const ink = focus ? style.outlineColor : style.color;
         if (!ink.startsWith("rgb(") || !getComputedStyle(node).backgroundColor.startsWith("rgb(")) return {selector, ratio: 0, minimum, ink, background: getComputedStyle(node).backgroundColor};
