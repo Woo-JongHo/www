@@ -75,8 +75,8 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
     data:{folder:"00_원산지기초자료",format:cfg.origin+" · "+cfg.originSheet+" 시트",owner:humanOwner},
     co:{folder:inputFolders+"01_면장",format:"수출신고필증 PDF · 예: 예시번호.pdf",owner:humanOwner},
     invoice:{folder:inputFolders+"02_인보이스",format:"인보이스·포장명세 Excel · 예: 예시번호.xlsx",owner:humanOwner},
-    bl:{folder:inputFolders+"03_BL",format:"BL이 있는 건만 · 예: 2026-1184_PANCON VICTORY 2620W.pdf",owner:humanOwner},
-    extra:{folder:inputFolders+"04_첨부파일",format:"기초자료에 내장된 증빙 PDF · 예: WB151000000900.pdf",owner:"RPA가 기초자료에서 추출해 저장"}
+    bl:{folder:inputFolders+"03_BL",format:"BL이 있는 건만 · 예: 예시번호_선박명 항차.pdf",owner:humanOwner},
+    extra:{folder:inputFolders+"04_첨부파일",format:"기초자료에 내장된 증빙 PDF · 예: 예시품목번호.pdf",owner:"RPA가 기초자료에서 추출해 저장"}
   };
   const mapped=(resource:Resource,role:keyof ResourceConfig["inputs"]):Resource=>({...resource,pathKey:cfg.inputs[role],guide:guides[role]});
   const master=mapped(source.master,"data"), co=mapped(source.co,"co"), invoice=mapped(source.invoice,"invoice");
@@ -85,8 +85,8 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
   const invoiceFile={...invoice,kind:"file" as const,label:"신고 건 인보이스 파일",boundary:false};
   const coFile={...co,kind:"file" as const,label:"신고 건 면장 PDF",boundary:false};
   const blFile={...bl,kind:"file" as const,label:"신고 건 BL 파일",boundary:false};
-  const origin:Resource={id:"origin_xlsx",label:"원산지증명 기초자료",kind:"file",pathKey:"DataDir",relative:cfg.origin};
-  const pdf:Resource={id:"origin_pdf",label:"기초자료에서 추출한 첨부 PDF",kind:"file",condition:"내장 PDF가 있는 품목",pathKey:"Input_Extra",boundary:true};
+  const origin:Resource={id:"origin_xlsx",label:"원산지증명 기초자료",kind:"file",pathKey:cfg.inputs.data,relative:cfg.origin};
+  const pdf:Resource={id:"origin_pdf",label:"기초자료에서 추출한 첨부 PDF",kind:"file",condition:"내장 PDF가 있는 품목",pathKey:cfg.inputs.extra,boundary:true};
   const portal=external("portal","UNI-PASS FTA 신청 화면");
   const overview=external("overview","UNI-PASS 신청개요");
   const common=external("common","UNI-PASS 공통사항");
@@ -125,7 +125,7 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
     "p1.t7.u7.transport":[[common,invoiceFields,{...blFields,condition:"BL이 있는 신고 건"}],[external("transport","포장기호·운송 정보 입력")]],
     "p1.t7.u8.invoice_no":[[common,invoiceFields],[external("invoice_no","송품장번호·발행일 입력")]],
     "p1.t7.u9.signature":[[common],[external("signature","등록 서명이미지 선택")]],
-    "p1.t7.u10.attachment":[[common,invoiceFile,blFile,ref,extra],[{...pdf,pathKey:cfg.inputs.extra},attachmentPlan,external("attachments","UNI-PASS 첨부서류 입력")]],
+    "p1.t7.u10.attachment":[[common,invoiceFile,blFile,ref,extra],[pdf,attachmentPlan,external("attachments","UNI-PASS 첨부서류 입력")]],
     "p1.t7.u11.save":[[common],[external("saved_common","UNI-PASS 공통사항 임시저장",true)]],
     "p1.t8.u1.codes":[[invoiceFile],[codes]],
     "p1.t8.u2.origin":[[origin,codes],[matches]],

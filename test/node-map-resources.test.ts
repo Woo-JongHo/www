@@ -61,3 +61,14 @@ test("분할 폴더가 없는 설정에서는 분할 보관을 표시하지 않�
   expect(resourcesForUnit("p1.t10.u1.archive", inputs).some(item => item.id === "split_archive")).toBe(false);
   expect(() => mapResourceConfig(settings("완료", "../escape"))).toThrow();
 });
+
+test("기초자료와 추출 PDF는 모든 작업에서 연결한 폴더의 경로 키를 사용한다",()=>{
+  const yaml=settings("완료").toString().replace("DataDir","Input_Master").replace("Input_Extra","Input_Attach");
+  const config=mapResourceConfig(Buffer.from(yaml));
+  for(const unit of ["p1.t8.u2.origin","p1.t8.u3.pdf"]){
+    expect(resourcesForUnit(unit,config).find(row=>row.id==="origin_xlsx")?.pathKey).toBe("Input_Master");
+  }
+  for(const unit of ["p1.t7.u10.attachment","p1.t8.u3.pdf"]){
+    expect(resourcesForUnit(unit,config).find(row=>row.id==="origin_pdf")?.pathKey).toBe("Input_Attach");
+  }
+});
