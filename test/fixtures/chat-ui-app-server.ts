@@ -382,7 +382,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
           id: callId,
           method: "item/tool/call",
           params: { threadId, turnId, callId, tool: "www_publish_todo", arguments: { items: [
-            { step: "첫 요청 전용 단계", status, children: [
+            { step: "첫 요청 전용 단계", status, description: "공개 상세 확인", children: [
               { step: "완료한 하위 확인", status: "completed" },
               { step: "현재 하위 확인", status },
               { step: "다음 하위 확인", status: completed ? "completed" : "pending" },
@@ -405,7 +405,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
         notify("item/completed", { threadId, turnId, item: { ...item, status: "completed", exitCode: 0 } });
         publishTodo(true);
         setTimeout(() => finish(), 600);
-      }, 500);
+      }, 2500);
     }
     else if (prompt === "사이드바 두 번째 요청 확인") {
       setTimeout(() => {

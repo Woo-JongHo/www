@@ -272,11 +272,29 @@ try {
   await wait(`document.querySelector(${JSON.stringify(listedRpa)}) && document.querySelector(${JSON.stringify(rpaSidebar + ' .home-www')}) && !document.querySelector(${JSON.stringify(mislistedWww)})`, "대시보드 미조회 RPA 탭에서도 등록한 WWW는 전용 행으로만 표시");
   await evaluate(`window.www.closeSession(${JSON.stringify(rpaClone)})`);
   await wait("window.www.listSessions().then(rows=>rows.length===2)", "미조회 RPA 검증 탭 정리");
+  await wait(`document.querySelector(${JSON.stringify(surface(b))})?.hidden === false
+    && !document.querySelector(${JSON.stringify(tab(c))})
+    && !document.querySelector('main.work .tab-project-group')
+    && document.querySelector(${JSON.stringify(tab(b) + " + .session-tab-close")})?.disabled`, "RPA의 마지막 탭을 유지하고 WWW 탭과 프로젝트 그룹을 상단에서 제외");
+  await click(surface(b) + ' [data-testid="dashboard-nav"]');
+  await wait(`document.querySelector(${JSON.stringify(switcher)})`, "다른 프로젝트는 수직 전환 메뉴에서 선택");
+  await click(switcher + " > summary");
   await select(c);
 
   await click('[aria-label="새 대화 탭 추가"]');
-  await wait("document.querySelectorAll('[role=tab]').length===3", "현재 WWW를 복제한 새 대화 탭 생성");
+  await wait(`document.querySelectorAll('main.work [role=tab]').length===2
+    && !document.querySelector(${JSON.stringify(tab(b))})
+    && !document.querySelector('main.work .tab-project-name')
+    && document.querySelector('main.work .session-tab-create')`, "WWW 세션 두 개와 추가 버튼만 상단에 표시");
   const d = String((await sessions()).find(item => item.id !== b && item.id !== c)?.id);
+  await evaluate(`document.querySelector(${JSON.stringify(tab(d))}).focus()`);
+  await key("ArrowLeft");
+  await wait(focusedTab(c), "왼쪽 화살표는 다른 프로젝트를 건너뛰고 같은 프로젝트의 이전 탭 선택");
+  await click(surface(c) + ' [data-testid="chat-nav"]');
+  await wait(`document.querySelector(${JSON.stringify(surface(c) + ' main.work [role=tab]')})`, "기존 WWW 탭을 대화 화면으로 전환");
+  await evaluate(`document.querySelector(${JSON.stringify(tab(c))}).focus()`);
+  await key("ArrowRight");
+  await wait(focusedTab(d), "오른쪽 화살표로 새 WWW 대화 복귀");
   await chat(d);
   await input(d, "session-WWW");
   await pressPrompt("Enter", surface(d));

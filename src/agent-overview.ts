@@ -74,7 +74,7 @@ export interface AgentOverviewProjection {
   judgment: { id: string; source: "reasoningSummary" | "answer"; text: string; streaming: boolean; truncated: boolean; planIndex: number | null } | null;
 }
 
-export type AgentPlanStep = PlanStep & { children?: PlanStep[] };
+export type AgentPlanStep = PlanStep & { description?: string; children?: PlanStep[] };
 
 function record(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {};
@@ -111,8 +111,9 @@ function publishedTodoRows(items: unknown[]): AgentPlanStep[] {
   for (const value of items) {
     const row = record(value);
     const keys = Object.keys(row);
-    if ((keys.length !== 2 && keys.length !== 3) || !keys.every(key => key === "step" || key === "status" || key === "children")
+    if (keys.length < 2 || keys.length > 4 || !keys.every(key => key === "step" || key === "status" || key === "description" || key === "children")
       || !text(row.step) || !["pending", "inProgress", "completed"].includes(text(row.status))) return [];
+    if (row.description !== undefined && !text(row.description)) return [];
     if (row.status === "inProgress" && ++active > 1) return [];
     if (++rowCount > 24) return [];
     const children = row.children;
@@ -126,9 +127,9 @@ function publishedTodoRows(items: unknown[]): AgentPlanStep[] {
       if (++rowCount > 24) return [];
       parsedChildren.push({ step: text(nested.step), status: nested.status as PlanStep["status"] });
     }
-    rows.push(parsedChildren.length > 0
-      ? { step: text(row.step), status: row.status as PlanStep["status"], children: parsedChildren }
-      : { step: text(row.step), status: row.status as PlanStep["status"] });
+    const parsed = { step: text(row.step), status: row.status as PlanStep["status"],
+      ...(row.description === undefined ? {} : { description: text(row.description) }) };
+    rows.push(parsedChildren.length > 0 ? { ...parsed, children: parsedChildren } : parsed);
   }
   return rows;
 }
@@ -695,9 +696,9 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   if (planDocument && (stageWorks.size > 1 || (stageWorks.size === 1 && !stageWorks.has(planDocument.workId)))) planAmbiguous = true;
   const connectedPlan = planAmbiguous || planSteerUncertain ? null : planDocument;
   const documentPlan = planState === "unprovided" ? documentChecklist(connectedPlan) : [];
-  const publishedHierarchy = publishedTodo.some(item => item.children?.length);
-  // 실제 하위 항목은 문서 연결의 모호성과 독립된 현재 턴 공개 상태다.
-  const planFromTodo = publishedHierarchy || (!planAmbiguous && !planSteerUncertain && publishedTodo.length > 0
+  const publishedDetail = publishedTodo.some(item => item.description || item.children?.length);
+  // 공개 설명과 하위 항목은 문서 연결의 모호성과 독립된 현재 턴 공개 상태다.
+  const planFromTodo = publishedDetail || (!planAmbiguous && !planSteerUncertain && publishedTodo.length > 0
     && planState === "unprovided" && !connectedPlan);
   const finalPlan = planFromTodo ? publishedTodo : plan.length ? plan : documentPlan;
   const effectivePlanState = planFromTodo ? "provided" : planState;

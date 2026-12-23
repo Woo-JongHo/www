@@ -203,7 +203,7 @@ export function inspectAppServer(value: unknown, cwd: string) {
   return { verdict: final.verdict as 'pass' | 'fail', findings: final.findings as string[], observedModel: selectedModel };
 }
 
-export async function executeAppServer({ cwd, input, timeoutMs = 180_000 }: { cwd: string; input: string; timeoutMs?: number }) {
+export async function executeAppServer({ cwd, input, timeoutMs = 180_000, startupTimeoutMs }: { cwd: string; input: string; timeoutMs?: number; startupTimeoutMs?: number }) {
   const actualInvocation = actualAppServerCommand();
   const receipt: AppServerReceipt = { frames: [], cwd, threadId: null, turnId: null, selectedModelMeaning: 'server-selected', finalResponse: null, actualInvocation };
   const child = spawn(actualInvocation.command, actualInvocation.args, { cwd, shell: false, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
@@ -214,7 +214,7 @@ export async function executeAppServer({ cwd, input, timeoutMs = 180_000 }: { cw
   const done = new Promise<void>((resolve, reject) => { finish = resolve; fail = reject; });
   // 모든 listener를 initialize 전 설치한다. 빠른 완료·EOF도 놓치지 않는다.
   const stop = (e: Error) => { error ??= e.message; for (const p of pending.values()) p.reject(e); pending.clear(); fail(e); };
-  const timer = setTimeout(() => stop(new Error('app-server timeout')), timeoutMs);
+  let timer = setTimeout(() => stop(new Error(startupTimeoutMs === undefined ? 'app-server timeout' : 'app-server startup timeout')), startupTimeoutMs ?? timeoutMs);
   child.stdin.on('error', stop);
   child.on('error', stop);
   child.on('exit', (code, signal) => { if (!stopping && (code !== 0 || signal || !turnCompleted)) stop(new Error('app-server 비정상 종료')); });
@@ -230,6 +230,12 @@ export async function executeAppServer({ cwd, input, timeoutMs = 180_000 }: { cw
       receipt.frames.push({ direction: 'response', raw });
       try {
         const message: unknown = JSON.parse(raw); if (!object(message)) throw new Error('RPC protocol 오류');
+        const params = object(message.params) ? message.params : {};
+        const item = object(params.item) ? params.item : null;
+        if (message.method === 'item/completed' && item?.type === 'commandExecution') {
+          const words = literalReadWords(item.command);
+          if (!words || !readonlyWords(words) || !completedReadResult(item, words)) throw new Error('읽기 명령 실패 또는 금지 명령');
+        }
         if ('id' in message && typeof message.method === 'string') throw new Error('server 요청 거절');
         if ('error' in message) throw new Error('RPC 오류');
         if (typeof message.id === 'number') { const p = pending.get(message.id); if (!p) throw new Error('RPC 응답 id 불일치'); pending.delete(message.id); p.resolve(message.result); }
@@ -252,6 +258,10 @@ export async function executeAppServer({ cwd, input, timeoutMs = 180_000 }: { cw
     receipt.threadId = thread.thread.id;
     // 잘못된 sandbox로 turn을 시작하지 않는다.
     if (thread.approvalPolicy !== 'never' || thread.model !== 'gpt-6.1-terra' || thread.modelProvider !== 'openai' || !sameCwd(thread.cwd, cwd) || !object(thread.sandbox) || thread.sandbox.type !== 'readOnly' || thread.sandbox.networkAccess !== false) throw new Error('thread 정책 불일치');
+    if (startupTimeoutMs !== undefined) {
+      clearTimeout(timer);
+      timer = setTimeout(() => stop(new Error('app-server timeout')), timeoutMs);
+    }
     const turn = await request('turn/start', { threadId: receipt.threadId, input: [{ type: 'text', text: input }] });
     if (!object(turn) || !object(turn.turn) || typeof turn.turn.id !== 'string') throw new Error('turn id 누락');
     if (receipt.turnId && receipt.turnId !== turn.turn.id) throw new Error('turn id 불일치');

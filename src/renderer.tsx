@@ -18,6 +18,8 @@ declare global { interface Window { www: WwwApi } }
 document.title = `WWW ${appBuildInfo.label}`;
 
 function SessionShell() {
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [agentOverride, setAgentOverride] = useState<boolean | null>(null);
   const [theme, setTheme] = useState<ChatTheme | null>(null);
   useEffect(() => {
     let disposed = false;
@@ -52,6 +54,10 @@ function SessionShell() {
             >
               <SessionApiProvider id={session.id}>
                 <WorkspaceApp
+                  sidebarExpanded = {sidebarExpanded}
+                  onSidebarToggle = {() => setSidebarExpanded(open => !open)}
+                  agentOverride   = {agentOverride}
+                  onAgentChange   = {setAgentOverride}
                   session       = {session                         }
                   theme         = {currentTheme                    }
                   themeReady    = {theme !== null                  }

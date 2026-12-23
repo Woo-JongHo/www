@@ -8,6 +8,8 @@ import type { ReactNode, Ref       } from "react"          ;
 import type { ProjectInfo          } from "../../shared"   ;
 import type { groupCatalogProjects } from "./session-tabs" ;
 
+import { LineIcon } from "../line-icon";
+
 interface ProjectActions {
   workspaceKey?    : string  ;
   selectionBlocked : boolean ;
@@ -20,6 +22,8 @@ interface ProjectActions {
 export interface ProjectListViewProps extends ProjectActions {
   id              : string                                  ;
   hidden          : boolean                                 ;
+  sidebarToggle? : ReactNode;
+  sidebarMode? : string;
   panelRef        : Ref<HTMLElement>                        ;
   buildLabel      : string                                  ;
   canClose        : boolean                                 ;
@@ -38,6 +42,7 @@ export function ProjectListView(props: ProjectListViewProps) {
   const {
     id              ,
     hidden          ,
+    sidebarMode, sidebarToggle,
     panelRef        ,
     buildLabel      ,
     canClose        ,
@@ -59,13 +64,14 @@ export function ProjectListView(props: ProjectListViewProps) {
       hidden     = {hidden                                                         }
       ref        = {panelRef                                                       }
       onKeyDown  = {event => { if (event.key === "Escape" && canClose) onClose(); }}
+      data-sidebar-mode={sidebarMode}
       className  = "sidebar home-sidebar"
       aria-label = "프로젝트 선택"
     >
-      <div className="brand">WWW <small>{buildLabel}</small></div>
+      <div className="brand"><span>WWW <small>{buildLabel}</small></span>{sidebarToggle}</div>
       <div className="home-list-actions">
         {canClose && <button className="secondary" data-testid="project-list-close" onClick={onClose}>현재 화면으로 돌아가기</button>}
-        <button className="secondary" data-testid="global-dashboard-nav" onClick={onHome}>전체 대시보드</button>
+        <button className="secondary" data-testid="global-dashboard-nav" onClick={onHome} title="전체 대시보드" aria-label="전체 대시보드"><LineIcon kind="dashboard"/><span>전체 대시보드</span></button>
       </div>
       {sessionSwitcher}
       <div className="home-project-groups">

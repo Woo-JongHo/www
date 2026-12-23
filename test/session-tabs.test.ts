@@ -1,7 +1,8 @@
 import      { expect, test                       } from "bun:test"                               ;
 import      { createElement                      } from "react"                                  ;
 import      { renderToStaticMarkup               } from "react-dom/server"                       ;
-import      { SessionTabs, sessionTabDestination } from "../src/workspace/switcher/session-tabs" ;
+import      { SessionTabs, sessionTabDestination, sessionsInWorkspace } from "../src/workspace/switcher/session-tabs" ;
+import      { retainedSessionId                  } from "../src/workspace/switcher/use-sessions"  ;
 import type { NativeSessionSummary               } from "../src/shared"                          ;
 
 const workspace = { name: "프로젝트", path: "/repo", branch: null, changes: 0, workspaceKey: "repo", selectionEpoch: 1, processEpoch: "p" };
@@ -36,7 +37,7 @@ test("마지막 탭은 닫을 수 없고 방향키는 목록 끝에서 순환한
   expect(sessionTabDestination("ArrowLeft", 0, 0)).toBeNull();
 });
 
-test("카탈로그 그룹과 표시명 순서를 보존하고 연결된 경로의 세션만 배치한다", () => {
+test("세로 전환기는 카탈로그 그룹과 표시명 순서를 보존하고 연결된 경로의 세션만 배치한다", () => {
   const catalogRoot   = { projectId: "catalog-root", groupId: "alpha", group: "개발 도구", name: "개발 환경", workspaceKey: "www-local", path: "/www", favorite: false }                        ;
   const catalogTarget = { projectId: "catalog-target", groupId: "beta", group: "팀 프로젝트", name: "원산지 업무", workspaceKey: workspace.workspaceKey, path: workspace.path, favorite: true } ;
   const unlinked      = { ...catalogTarget, projectId: "catalog-unlinked", name: "통계", workspaceKey: "", path: "", favorite: false }                                                          ;
@@ -44,12 +45,49 @@ test("카탈로그 그룹과 표시명 순서를 보존하고 연결된 경로�
   const targetTab     = tab("target")                                                                                                                                                           ;
   const oldTab        = tab("old", { workspace: { ...workspace, workspaceKey: "old-local", name: "디스크 폴더" } })                                                                             ;
   const html = renderToStaticMarkup(createElement(SessionTabs, {
-    tabs: [targetTab, oldTab, rootTab], activeId: targetTab.id, creating: false,
+    tabs: [targetTab, oldTab, rootTab], activeId: targetTab.id, creating: false, orientation: "vertical",
     projects: [catalogRoot, catalogTarget, unlinked],
     onSelect() {}, onCreate() {}, onClose() {}, onOpenProject() {},
   }));
   expect(html).toMatch(/aria-label="개발 도구".*?>개발 환경<.*?id="session-tab-root".*?aria-label="팀 프로젝트".*?>원산지 업무<.*?id="session-tab-target".*?disabled="">통계<.*?id="session-tab-old"/);
   expect(html).not.toContain("디스크 폴더");
+});
+
+test("가로 탭은 현재 프로젝트의 열린 세션과 추가 버튼만 표시한다", () => {
+  const current = tab("www-1", { workspace: { ...workspace, name: "WWW", workspaceKey: "www" } });
+  const sibling = tab("www-2", { workspace: { ...workspace, name: "WWW", workspaceKey: "www" } });
+  const other   = tab("woo-1", { workspace: { ...workspace, name: "WOO", workspaceKey: "woo" } });
+  const html = renderToStaticMarkup(createElement(SessionTabs, {
+    tabs: [other, current, sibling], activeId: current.id, creating: false,
+    projects: [
+      { projectId: "woo", groupId: "tools", group: "도구", name: "WOO", workspaceKey: "woo", path: "/woo", favorite: false },
+      { projectId: "www", groupId: "tools", group: "도구", name: "WWW", workspaceKey: "www", path: "/www", favorite: false },
+      { projectId: "empty", groupId: "work", group: "업무", name: "RPA", workspaceKey: "rpa", path: "/rpa", favorite: false },
+    ],
+    onSelect() {}, onCreate() {}, onClose() {}, onOpenProject() {},
+  }));
+  expect(html)    .toContain   ('id="session-tab-www-1"')      ;
+  expect(html)    .toContain   ('id="session-tab-www-2"')      ;
+  expect(html)    .toContain   ('class="session-tab-create"')  ;
+  expect(html)    .not.toContain('id="session-tab-woo-1"')      ;
+  expect(html)    .not.toContain("tab-project-group")           ;
+  expect(html)    .not.toContain("tab-project-name")            ;
+  expect(html)    .not.toContain(">RPA<")                       ;
+});
+
+test("마지막 탭 보호는 다른 프로젝트의 세션 수와 무관하다", () => {
+  const current = tab("www", { workspace: { ...workspace, workspaceKey: "www" } });
+  const other   = tab("woo", { workspace: { ...workspace, workspaceKey: "woo" } });
+  const html    = render([current, other], current.id);
+  expect(sessionsInWorkspace([current, other], current.id)).toEqual([current]);
+  expect(html).toMatch(/aria-label="www 탭 닫기: 마지막 탭은 닫을 수 없습니다\."[^>]*disabled/);
+});
+
+test("활성 탭을 닫으면 같은 프로젝트의 남은 세션을 선택한다", () => {
+  const current = tab("www-1", { workspace: { ...workspace, workspaceKey: "www" } });
+  const sibling = tab("www-2", { workspace: { ...workspace, workspaceKey: "www" } });
+  const other   = tab("woo", { workspace: { ...workspace, workspaceKey: "woo" } });
+  expect(retainedSessionId([other, current, sibling], [other, sibling], current.id)).toBe(sibling.id);
 });
 
 test("빈 카탈로그에서는 프로젝트를 생성하지 않고 열린 대화 탭만 유지한다", () => {

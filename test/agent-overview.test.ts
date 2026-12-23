@@ -81,8 +81,35 @@ test("공개 할 일의 한 단계 하위 항목만 현재 요청에 표시한�
   const linkedTodoSidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), todo(2), linkedDocument], resources: null, projection: linkedTodo, sending: false, hidden: false, onOpenMonitor() {} }));
   expect(linkedTodoSidebar).toContain('data-testid="agent-plan-document"');
   expect(linkedTodoSidebar).not.toContain("연결한 계획 문서");
+  const detail = { step: "공개 설명만 있는 할 일", status: "inProgress", description: "입력 계약 확인" };
+  const detailedTodo = event(4, "www/todoPublished", { threadId: "t", turnId: "a", items: [detail] });
+  expect(projectAgentOverview([start(), nativePlan, detailedTodo], "t")).toMatchObject({ plan: [detail], planFromTodo: true });
   const flatTodo = event(4, "www/todoPublished", { threadId: "t", turnId: "a", items: [{ step: "공개 평면 할 일", status: "inProgress" }] });
   expect(projectAgentOverview([start(), nativePlan, flatTodo], "t")).toMatchObject({ plan: [{ step: "Native 평면 계획", status: "inProgress" }], planFromTodo: false });
+});
+
+test("공개 상세와 하위 작업이 있는 진행 항목은 요청과 게시 내용에 귀속된 펼침으로 표시한다", () => {
+  const items: AgentPlanStep[] = [{
+    step: "구현", status: "inProgress", description: "입력 계약과 화면을 연결합니다.",
+    children: [{ step: "계약", status: "completed" }, { step: "화면", status: "inProgress" }],
+  }, { step: "검증", status: "pending" }];
+  const todo = (seq: number, turnId = "a", nextItems: AgentPlanStep[] = items) =>
+    event(seq, "www/todoPublished", { threadId: "t", turnId, items: nextItems });
+  const projection = projectAgentOverview([start(), todo(2)], "t");
+  expect(projection.plan).toEqual(items);
+  const render = (rows: AppEvent[], selected = projectAgentOverview(rows, "t")) => renderToStaticMarkup(createElement(ResourceActivitySidebar, {
+    events: rows, resources: null, projection: selected, sending: false, hidden: false, onOpenMonitor() {},
+  }));
+  const sidebar = render([start(), todo(2)], projection);
+  expect(sidebar).toContain('data-testid="agent-plan-toggle"');
+  expect(sidebar).toContain('data-testid="agent-plan-detail"');
+  expect(sidebar).toContain("입력 계약과 화면을 연결합니다.");
+  expect(sidebar).toContain('data-todo-scope="t:a:time-2');
+  expect(sidebar).not.toContain('data-plan-index="1" data-plan-status="pending"><span class="ao-plan-mark" aria-hidden="true">○</span><div class="ao-plan-copy"><details');
+
+  const updated: AgentPlanStep[] = [{ ...items[0]!, children: [{ step: "계약", status: "completed" }, { step: "화면", status: "completed" }] }];
+  expect(render([start(), todo(2), todo(3, "a", updated)])).toContain('data-todo-scope="t:a:time-3');
+  expect(render([start(), start(3, "b"), todo(4, "b")])).toContain('data-todo-scope="t:b:time-4');
 });
 
 test("공개 할 일은 상위와 하위를 합쳐 24개까지만 표시한다", () => {

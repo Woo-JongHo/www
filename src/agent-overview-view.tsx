@@ -35,6 +35,17 @@ const planDocumentStates = {
   changed: "문서 버전 변경 · 다시 연결 필요",
 };
 
+function planState(status: AgentOverviewProjection["plan"][number]["status"]): string {
+  return status === "completed" ? "완료" : status === "inProgress" ? "진행 중" : "대기";
+}
+
+function PlanChildren({ children, parentIndex }: { children: NonNullable<AgentOverviewProjection["plan"][number]["children"]>; parentIndex: number }) {
+  return <ol className="ao-plan-children">{children.map((child, childIndex) => <li key={`${parentIndex}:${childIndex}:${child.step}`} data-testid="agent-plan-child" data-parent-plan-index={parentIndex} data-plan-child-index={childIndex} data-plan-status={child.status} className={`ao-plan-child ao-plan-${child.status}`}>
+    <span className="ao-plan-mark" aria-hidden="true">{child.status === "completed" ? "✓" : child.status === "inProgress" ? "●" : "○"}</span>
+    <span>{child.step}<small>{planState(child.status)}</small></span>
+  </li>)}</ol>;
+}
+
 /** 상세 모니터에서만 공개된 단계 관측 근거를 확인한다. */
 export function AgentStageEvidence({ projection }: { projection: AgentOverviewProjection }) {
   const observed = projection.skills.filter(skill => skill.basis);
@@ -90,15 +101,19 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
           {displayedPlanAt && <span>수신 <time dateTime={displayedPlanAt}>{displayedPlanAt}</time></span>}
         </div>
         {projection.planState === "empty" && <p className="ao-empty">받은 계획에 항목이 없습니다.</p>}
-        {plan.length > 0 && <ol>{plan.map((step, index) => <li key={`${index}:${step.step}`} data-plan-index={index} data-plan-status={step.status} className={`ao-plan-${step.status}`} aria-current={projection.activePlanIndex === index ? "step" : undefined}>
-          <span className="ao-plan-mark" aria-hidden="true">{step.status === "completed" ? "✓" : step.status === "inProgress" ? "●" : "○"}</span>
-          <div className="ao-plan-copy">{step.step}<small>{step.status === "completed" ? "완료" : step.status === "inProgress" ? "진행 중" : "대기"}</small>
-            {step.children && <ol className="ao-plan-children">{step.children.map((child, childIndex) => <li key={`${index}:${childIndex}:${child.step}`} data-testid="agent-plan-child" data-parent-plan-index={index} data-plan-child-index={childIndex} data-plan-status={child.status} className={`ao-plan-child ao-plan-${child.status}`}>
-              <span className="ao-plan-mark" aria-hidden="true">{child.status === "completed" ? "✓" : child.status === "inProgress" ? "●" : "○"}</span>
-              <span>{child.step}<small>{child.status === "completed" ? "완료" : child.status === "inProgress" ? "진행 중" : "대기"}</small></span>
-            </li>)}</ol>}
-          </div>
-        </li>)}</ol>}
+        {plan.length > 0 && <ol>{plan.map((step, index) => {
+          const expandable = projection.planFromTodo && (!!step.description || !!step.children?.length);
+          const todoScope = `${projection.threadId ?? ""}:${current?.turnId ?? ""}:${projection.todoPublishedAt ?? ""}:${index}:${JSON.stringify([step.description ?? null, step.children ?? null])}`;
+          return <li key={`${index}:${step.step}`} data-plan-index={index} data-plan-status={step.status} className={`ao-plan-${step.status}`} aria-current={projection.activePlanIndex === index ? "step" : undefined}>
+            <span className="ao-plan-mark" aria-hidden="true">{step.status === "completed" ? "✓" : step.status === "inProgress" ? "●" : "○"}</span>
+            <div className="ao-plan-copy">{expandable ? <details key={todoScope} className="ao-plan-details" data-todo-scope={todoScope}>
+              <summary data-testid="agent-plan-toggle"><span>{step.step}</span><small>{planState(step.status)}</small></summary>
+              {step.description && <p className="ao-plan-detail" data-testid="agent-plan-detail">{step.description}</p>}
+              {step.children && <PlanChildren children={step.children} parentIndex={index}/>}
+            </details> : <>{step.step}<small>{planState(step.status)}</small>{step.children && <PlanChildren children={step.children} parentIndex={index}/>}</>}
+            </div>
+          </li>;
+        })}</ol>}
         {projection.planState === "invalid" && <p className="ao-empty">계획 자료 해석 실패</p>}
         {current && projection.planAmbiguous && <p className="ao-empty" data-testid="agent-plan-ambiguous">현재 턴에 여러 작업이 연결되어 계획 문서를 특정할 수 없습니다.</p>}
         {current && projection.planSteerUncertain && !projection.planAmbiguous && <p className="ao-empty" data-testid="agent-plan-uncertain">추가 지시가 접수됐는지 확인할 수 없어 현재 계획 문서를 특정할 수 없습니다.</p>}

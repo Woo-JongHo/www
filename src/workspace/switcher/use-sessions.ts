@@ -7,7 +7,14 @@
 import      { useCallback, useEffect, useRef, useState } from "react"          ;
 import      { ACTIVE_SUBAGENT_CLOSE_REASON             } from "../../shared"   ;
 import type { NativeSessionSummary                     } from "../../shared"   ;
+import      { sessionsInWorkspace                     } from "./session-tabs" ;
 import type { SessionCloseState, SessionTabsProps      } from "./session-tabs" ;
+
+export function retainedSessionId(previous: readonly NativeSessionSummary[], next: readonly NativeSessionSummary[], activeId: string | null) {
+  if (next.some(session => session.id === activeId)) return activeId;
+  const workspaceKey = previous.find(session => session.id === activeId)?.workspace.workspaceKey;
+  return next.find(session => session.workspace.workspaceKey === workspaceKey)?.id ?? next[0]?.id ?? null;
+}
 
 export function useSessions() {
   const [sessions, setSessions] = useState<NativeSessionSummary[]>([]);
@@ -16,6 +23,7 @@ export function useSessions() {
   const [error, setError] = useState("");
   const [closeStates, setCloseStates] = useState(new Map<string, SessionCloseState>());
   const defaultId    = useRef<string | null>(null) ;
+  const sessionsRef  = useRef<NativeSessionSummary[]>([]) ;
   const updateSerial = useRef(0)                   ;
 
   // 구독으로 더 최신 목록을 받았다면 늦게 도착한 초기 조회는 버린다.
@@ -24,8 +32,10 @@ export function useSessions() {
     const accept = (next: NativeSessionSummary[]) => {
       if (disposed) return;
       if (!defaultId.current) defaultId.current = next[0]?.id ?? null;
+      const previous = sessionsRef.current;
+      sessionsRef.current = next;
       setSessions(next);
-      setActiveId(previous => next.some(session => session.id === previous) ? previous : next[0]?.id ?? null);
+      setActiveId(active => retainedSessionId(previous, next, active));
     };
     const unsubscribe = window.www.onSessions((next) => { updateSerial.current++; accept(next); }) ;
     const serial      = updateSerial.current                                                       ;
@@ -44,9 +54,9 @@ export function useSessions() {
     });
   }, []);
   const canClose = (id: string): SessionCloseState => {
-    if (sessions.length <= 1) return { allowed: false, reason: "마지막 대화 탭은 유지합니다." };
     const session = sessions.find(item => item.id === id);
     if (!session                                 ) return { allowed: false, reason: "이미 닫힌 탭입니다." };
+    if (sessionsInWorkspace(sessions, id).length <= 1) return { allowed: false, reason: "현재 프로젝트의 마지막 대화 탭은 유지합니다." };
     if ((session.activeSubagentCount ?? 0) > 0   ) return { allowed: false, reason: ACTIVE_SUBAGENT_CLOSE_REASON };
     if (session.busy || session.approvalCount > 0) return { allowed: false, reason: "실행·승인 처리가 끝난 뒤 닫아 주세요." };
     return closeStates.get(id) ?? { allowed: false, reason: "대화 상태를 확인하고 있습니다." };
@@ -70,7 +80,11 @@ export function useSessions() {
     try {
       const selection = await window.www.workspace(activeId)      ;
       const session   = await window.www.createSession(selection) ;
-      setSessions(previous => previous.some(item => item.id === session.id) ? previous : [...previous, session]);
+      const previous = sessionsRef.current;
+      if (!previous.some(item => item.id === session.id)) {
+        sessionsRef.current = [...previous, session];
+        setSessions(sessionsRef.current);
+      }
       select(session.id);
     } catch (failure) { setError(String(failure)); }
     finally { setCreating(false); }
@@ -82,7 +96,11 @@ export function useSessions() {
     setError("");
     try {
       await window.www.closeSession(id);
-      setSessions(previous => previous.filter(item => item.id !== id));
+      const previous = sessionsRef.current;
+      const next = previous.filter(item => item.id !== id);
+      sessionsRef.current = next;
+      setSessions(next);
+      setActiveId(active => retainedSessionId(previous, next, active));
       setCloseStates(previous => { const next = new Map(previous); next.delete(id); return next; });
       focusActiveTab();
     } catch (failure) { setError(String(failure)); }

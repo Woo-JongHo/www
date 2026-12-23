@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "c7f588045ce645c08e87202c7fd2c59b9dae64e097e6084d66a1f8d09326b973",
+  "digest"       : "e343acf11fa56c0e8ec16ee3d9c196ea3c039f594be2060716a8458d6bf56323",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -367,8 +367,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · review-app-server",
       "line"       : 1,
-      "lines"      : 291,
-      "digest"     : "8b1d37ea16e6c559d1bcd2ccb6094f00db6b073736ad717a7b7acbe8c5857b84",
+      "lines"      : 301,
+      "digest"     : "6b4efeca75bde238b135811feaed6ee98b77615dfab949ec09a3397d240cdaf2",
       "structureId": "arch.development.review"
     },
     {
@@ -510,8 +510,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · agent-overview-view",
       "line"       : 1,
-      "lines"      : 130,
-      "digest"     : "76dfbd24a355006590f930a3309a2c216b2231000610a815a3037cb3cb9246e2",
+      "lines"      : 145,
+      "digest"     : "ecdaf4e1560fb8f22562223c89b3b56c303a557998a4262f6493f188d836270f",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -521,8 +521,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · agent-overview",
       "line"       : 1,
-      "lines"      : 747,
-      "digest"     : "bf5327a997197d8cfc0913f88312ebeab795e03a9e1c7aaf095f65d05ed09948",
+      "lines"      : 748,
+      "digest"     : "fb9b055f054d9dfa04537f254168ca079d360745791f185a017609fa4fd55727",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -895,8 +895,8 @@
       "layer"      : "presentation",
       "role"       : "코드 설계도와 생태계 안내 탐색",
       "line"       : 1,
-      "lines"      : 368,
-      "digest"     : "46ed9bfe3aa93bc9038ce358d3c0da2a10de93bb52a2d891a3328e6a63d7468c",
+      "lines"      : 366,
+      "digest"     : "441fb257e1267d589620bf5bfc64cdc1c6d96d1bd81fdaf1b1e4b63447af0e8c",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -983,8 +983,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 239,
-      "digest"     : "34cdb470cce97510d2d7759550dd41e8e132e38d79821b1033a6817843de1618",
+      "lines"      : 244,
+      "digest"     : "2ef11989bb5790a9518c277a28fff4e4329b38dd06069146994ddf0bd34c2ab1",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -1269,8 +1269,8 @@
       "layer"      : "presentation",
       "role"       : "창 초기화와 테마·세션 탭 연결",
       "line"       : 1,
-      "lines"      : 74,
-      "digest"     : "9d2d162ce70c6624440d95873e2f66670c5326e7c115f90ea256d59064ee8ac8",
+      "lines"      : 80,
+      "digest"     : "84da152b95b2efb113dc289b2020a275378b7a6c6b59916624e071de3fef97f7",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1478,8 +1478,8 @@
       "layer"      : "presentation",
       "role"       : "탐색과 채팅 패널 공용 아이콘",
       "line"       : 1,
-      "lines"      : 34,
-      "digest"     : "61c99b62b523f617dfcfad85b18667808a80033149b6e7b05c4b27739e244c24",
+      "lines"      : 36,
+      "digest"     : "016c9df671787b32ba58228304ea71f21e1785feee60beaef3c76c7fb6d338c8",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1489,8 +1489,8 @@
       "layer"      : "presentation",
       "role"       : "세션 활동·요약·이벤트와 모니터 탐색",
       "line"       : 1,
-      "lines"      : 184,
-      "digest"     : "9e418ece8a9d46f1ba8020378ecd84a3aec49e35972fafcd5610e181cf48c7dc",
+      "lines"      : 190,
+      "digest"     : "1879d0a8992667e7d64a50c7eac143535428da1dfcb8e4e812dd3819c5bf9a7e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1556,7 +1556,7 @@
       "role"       : "프로젝트별 메뉴 노출과 안내 결정",
       "line"       : 1,
       "lines"      : 45,
-      "digest"     : "3e036b400decd84a8940d4cdd4e8bce1329305966b100a99c58a66d11009c0c0",
+      "digest"     : "8aef546f46da64af87c65d3ac7fa6f178d4b1693d558f81930921dcbcdd7ba1d",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1566,8 +1566,8 @@
       "layer"      : "presentation",
       "role"       : "탐색 메뉴와 작업 공간 표시",
       "line"       : 1,
-      "lines"      : 175,
-      "digest"     : "e393023597a83a66664172b6ce050613bcb61dabda806332a95576a2f84091e1",
+      "lines"      : 177,
+      "digest"     : "897ebc8419cfffc2b865ab9c819fe0a9b881a8d55e41ba4d7989b4ea946822dd",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1577,8 +1577,8 @@
       "layer"      : "presentation",
       "role"       : "작업 공간 상태와 탐색 화면 연결",
       "line"       : 1,
-      "lines"      : 40,
-      "digest"     : "9ec4610e95a9d0fe65d8513e9ee5becb21aebe4bf5e07c9cfeb4e108e6d27ccb",
+      "lines"      : 41,
+      "digest"     : "ef6dbd961b08db4b314e7d619a83dfa4733c92541f298e6ad205c3e3deac45b7",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1599,8 +1599,8 @@
       "layer"      : "presentation",
       "role"       : "프로젝트 선택 화면과 즐겨찾기 표시",
       "line"       : 1,
-      "lines"      : 136,
-      "digest"     : "2438c0a793cfe17975471da5b3d59e266d80b9a24637b0ed2eed9d24da1a8a8e",
+      "lines"      : 142,
+      "digest"     : "925f263271b91c37115180ff014f883b6220999cb1207a40c3e51469e345ffad",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1621,8 +1621,8 @@
       "layer"      : "presentation",
       "role"       : "프로젝트별 대화 탭과 키보드 탐색",
       "line"       : 1,
-      "lines"      : 161,
-      "digest"     : "3fbe4f45f72127b675a3b851182dd922e57dcc5d029c4da085ab2b7a9dc89114",
+      "lines"      : 168,
+      "digest"     : "ee72c1137d30a14ea13cdd7fc43654a14d22ca2367bf1894a5c4d95f71a1bf02",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1632,8 +1632,8 @@
       "layer"      : "presentation",
       "role"       : "세션 동기화·생성·선택·닫기",
       "line"       : 1,
-      "lines"      : 105,
-      "digest"     : "d2634a3d18a61cb5d233e11b9d1dcaf510913076ea3a40ef6973a8fea4145501",
+      "lines"      : 123,
+      "digest"     : "8081eb93866b4910a51ea99bc05f88d15a604ab432a535ca02a762aacc7fe0e3",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1643,8 +1643,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 739,
-      "digest"     : "50d68e2d4cdf41b83ffbd0d2afb6847919fa9d14b65d2471223b1ce72e89cc6d",
+      "lines"      : 768,
+      "digest"     : "a6264228b0ba6e79254070e1145eb85061d5d018a999ce64cdd87b26a03d2ff8",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -6028,6 +6028,17 @@
       "statement": "import type { ScopedAppEvent                              } from \"../../shared\"               ;"
     },
     {
+      "id"       : "src/workspace/monitoring/monitoring-view.tsx:849",
+      "from"     : "src/workspace/monitoring/monitoring-view.tsx",
+      "to"       : "src/workspace/sidebar/navigation.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../sidebar/navigation",
+      "line"     : 14,
+      "endLine"  : 14,
+      "statement": "import type { WorkspaceView } from \"../sidebar/navigation\";"
+    },
+    {
       "id"       : "src/workspace/selection/catalog.ts:126",
       "from"     : "src/workspace/selection/catalog.ts",
       "to"       : "src/shared.ts",
@@ -6325,6 +6336,17 @@
       "statement": "import type { groupCatalogProjects } from \"./session-tabs\" ;"
     },
     {
+      "id"       : "src/workspace/switcher/project-list-view.tsx:311",
+      "from"     : "src/workspace/switcher/project-list-view.tsx",
+      "to"       : "src/workspace/line-icon.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../line-icon",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import { LineIcon } from \"../line-icon\";"
+    },
+    {
       "id"       : "src/workspace/switcher/project-list.tsx:205",
       "from"     : "src/workspace/switcher/project-list.tsx",
       "to"       : "src/shared.ts",
@@ -6427,11 +6449,22 @@
       "id"       : "src/workspace/switcher/use-sessions.ts:369",
       "from"     : "src/workspace/switcher/use-sessions.ts",
       "to"       : "src/workspace/switcher/session-tabs.tsx",
-      "mode"     : "type",
+      "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./session-tabs",
       "line"     : 10,
       "endLine"  : 10,
+      "statement": "import      { sessionsInWorkspace                     } from \"./session-tabs\" ;"
+    },
+    {
+      "id"       : "src/workspace/switcher/use-sessions.ts:449",
+      "from"     : "src/workspace/switcher/use-sessions.ts",
+      "to"       : "src/workspace/switcher/session-tabs.tsx",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./session-tabs",
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import type { SessionCloseState, SessionTabsProps      } from \"./session-tabs\" ;"
     },
     {
@@ -6591,302 +6624,302 @@
     {
       "id"       : "src/workspace/workspace-app.tsx:994",
       "from"     : "src/workspace/workspace-app.tsx",
-      "to"       : "src/workspace/line-icon.tsx",
-      "mode"     : "runtime",
-      "syntax"   : "import",
-      "specifier": "./line-icon",
-      "line"     : 21,
-      "endLine"  : 21,
-      "statement": "import { LineIcon } from \"./line-icon\";"
-    },
-    {
-      "id"       : "src/workspace/workspace-app.tsx:1034",
-      "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/selection/use-selection.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./selection/use-selection",
-      "line"     : 22,
-      "endLine"  : 22,
+      "line"     : 21,
+      "endLine"  : 21,
       "statement": "import { useSelection } from \"./selection/use-selection\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1092",
+      "id"       : "src/workspace/workspace-app.tsx:1052",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/selection/transitions.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./selection/transitions",
-      "line"     : 23,
-      "endLine"  : 23,
+      "line"     : 22,
+      "endLine"  : 22,
       "statement": "import { createTransitions } from \"./selection/transitions\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1153",
+      "id"       : "src/workspace/workspace-app.tsx:1113",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/selection/use-conversation-catalog.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./selection/use-conversation-catalog",
-      "line"     : 24,
-      "endLine"  : 24,
+      "line"     : 23,
+      "endLine"  : 23,
       "statement": "import { useConversationCatalog } from \"./selection/use-conversation-catalog\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1232",
+      "id"       : "src/workspace/workspace-app.tsx:1192",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/feedback-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../feedback-view",
-      "line"     : 25,
-      "endLine"  : 25,
+      "line"     : 24,
+      "endLine"  : 24,
       "statement": "import { FeedbackControl } from \"../feedback-view\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1284",
+      "id"       : "src/workspace/workspace-app.tsx:1244",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat/events/session-events.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat/events/session-events",
-      "line"     : 26,
-      "endLine"  : 26,
+      "line"     : 25,
+      "endLine"  : 25,
       "statement": "import { subscribeSessionEvents } from \"../chat/events/session-events\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1356",
+      "id"       : "src/workspace/workspace-app.tsx:1316",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat/commands/command-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat/commands/command-view",
-      "line"     : 27,
-      "endLine"  : 27,
+      "line"     : 26,
+      "endLine"  : 26,
       "statement": "import { CommandPickers, SideQuestionView } from \"../chat/commands/command-view\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1438",
+      "id"       : "src/workspace/workspace-app.tsx:1398",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat/commands/use-commands.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat/commands/use-commands",
-      "line"     : 28,
-      "endLine"  : 28,
+      "line"     : 27,
+      "endLine"  : 27,
       "statement": "import { useCommands } from \"../chat/commands/use-commands\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1499",
+      "id"       : "src/workspace/workspace-app.tsx:1459",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat/reading/use-reading.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat/reading/use-reading",
-      "line"     : 29,
-      "endLine"  : 29,
+      "line"     : 28,
+      "endLine"  : 28,
       "statement": "import { useReading } from \"../chat/reading/use-reading\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1557",
+      "id"       : "src/workspace/workspace-app.tsx:1517",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat-state.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "../chat-state",
-      "line"     : 30,
-      "endLine"  : 30,
+      "line"     : 29,
+      "endLine"  : 29,
       "statement": "import { reduceConversationEvents, liveChatInput, type ConversationEventState, currentTurnEvents, isSubagentStateEvent } from \"../chat-state\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1700",
+      "id"       : "src/workspace/workspace-app.tsx:1660",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/activity-sidebar.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../activity-sidebar",
-      "line"     : 31,
-      "endLine"  : 31,
+      "line"     : 30,
+      "endLine"  : 30,
       "statement": "import { createActivitySidebarState, updateActivitySidebarSnapshot } from \"../activity-sidebar\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1797",
+      "id"       : "src/workspace/workspace-app.tsx:1757",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/reports-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../reports-view",
-      "line"     : 32,
-      "endLine"  : 32,
+      "line"     : 31,
+      "endLine"  : 31,
       "statement": "import { ReportsView } from \"../reports-view\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1844",
+      "id"       : "src/workspace/workspace-app.tsx:1804",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/ecosystem-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../ecosystem-view",
-      "line"     : 33,
-      "endLine"  : 33,
+      "line"     : 32,
+      "endLine"  : 32,
       "statement": "import { EcosystemView } from \"../ecosystem-view\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1895",
+      "id"       : "src/workspace/workspace-app.tsx:1855",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/node-map-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../node-map-view",
-      "line"     : 34,
-      "endLine"  : 34,
+      "line"     : 33,
+      "endLine"  : 33,
       "statement": "import { NodeMapView } from \"../node-map-view\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1943",
+      "id"       : "src/workspace/workspace-app.tsx:1903",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/rpa-standard-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../rpa-standard-view",
-      "line"     : 35,
-      "endLine"  : 35,
+      "line"     : 34,
+      "endLine"  : 34,
       "statement": "import { RpaStandardView } from \"../rpa-standard-view\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:1999",
+      "id"       : "src/workspace/workspace-app.tsx:1959",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/dashboard/dashboard-surface.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./dashboard/dashboard-surface",
-      "line"     : 36,
-      "endLine"  : 36,
+      "line"     : 35,
+      "endLine"  : 35,
       "statement": "import { DashboardSurface } from \"./dashboard/dashboard-surface\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2065",
+      "id"       : "src/workspace/workspace-app.tsx:2025",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/dashboard/use-dashboard.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./dashboard/use-dashboard",
-      "line"     : 37,
-      "endLine"  : 37,
+      "line"     : 36,
+      "endLine"  : 36,
       "statement": "import { useDashboard } from \"./dashboard/use-dashboard\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2123",
+      "id"       : "src/workspace/workspace-app.tsx:2083",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/session-api.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../session-api",
-      "line"     : 38,
-      "endLine"  : 38,
+      "line"     : 37,
+      "endLine"  : 37,
       "statement": "import { useSessionApi } from \"../session-api\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2171",
+      "id"       : "src/workspace/workspace-app.tsx:2131",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/switcher/project-list.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./switcher/project-list",
-      "line"     : 39,
-      "endLine"  : 39,
+      "line"     : 38,
+      "endLine"  : 38,
       "statement": "import { ProjectList, projectTabsFor, useProjectList } from \"./switcher/project-list\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2258",
+      "id"       : "src/workspace/workspace-app.tsx:2218",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/switcher/session-tabs.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./switcher/session-tabs",
-      "line"     : 40,
-      "endLine"  : 40,
+      "line"     : 39,
+      "endLine"  : 39,
       "statement": "import { SessionSwitcher, SessionTabs } from \"./switcher/session-tabs\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2330",
+      "id"       : "src/workspace/workspace-app.tsx:2290",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/workspace/switcher/session-tabs.tsx",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./switcher/session-tabs",
-      "line"     : 41,
-      "endLine"  : 41,
+      "line"     : 40,
+      "endLine"  : 40,
       "statement": "import type { SessionCloseState, SessionTabsProps } from \"./switcher/session-tabs\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2414",
+      "id"       : "src/workspace/workspace-app.tsx:2374",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat/composer/composer.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat/composer/composer",
-      "line"     : 42,
-      "endLine"  : 42,
+      "line"     : 41,
+      "endLine"  : 41,
       "statement": "import { ChatComposer, createChatThumbnail } from \"../chat/composer/composer\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2493",
+      "id"       : "src/workspace/workspace-app.tsx:2453",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat-draft.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat-draft",
-      "line"     : 43,
-      "endLine"  : 43,
+      "line"     : 42,
+      "endLine"  : 42,
       "statement": "import { useChatDraft } from \"../chat-draft\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2539",
+      "id"       : "src/workspace/workspace-app.tsx:2499",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat-send.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat-send",
-      "line"     : 44,
-      "endLine"  : 44,
+      "line"     : 43,
+      "endLine"  : 43,
       "statement": "import { sendChat } from \"../chat-send\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2580",
+      "id"       : "src/workspace/workspace-app.tsx:2540",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat-send.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../chat-send",
-      "line"     : 45,
-      "endLine"  : 45,
+      "line"     : 44,
+      "endLine"  : 44,
       "statement": "import type { ChatSendState } from \"../chat-send\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2631",
+      "id"       : "src/workspace/workspace-app.tsx:2591",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/chat-status.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../chat-status",
-      "line"     : 46,
-      "endLine"  : 46,
+      "line"     : 45,
+      "endLine"  : 45,
       "statement": "import { chatStatus } from \"../chat-status\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2775",
+      "id"       : "src/workspace/workspace-app.tsx:2735",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/projection.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "../projection",
-      "line"     : 48,
-      "endLine"  : 48,
+      "line"     : 47,
+      "endLine"  : 47,
       "statement": "import { isTranscriptUpdate, project, type Block } from \"../projection\";"
     },
     {
-      "id"       : "src/workspace/workspace-app.tsx:2848",
+      "id"       : "src/workspace/workspace-app.tsx:2808",
+      "from"     : "src/workspace/workspace-app.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../shared",
+      "line"     : 48,
+      "endLine"  : 48,
+      "statement": "import type { TurnState, SelectionRef, ScopedAppEvent, ResourceScope, ProjectInfo } from \"../shared\";"
+    },
+    {
+      "id"       : "src/workspace/workspace-app.tsx:2910",
       "from"     : "src/workspace/workspace-app.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -6894,17 +6927,6 @@
       "specifier": "../shared",
       "line"     : 49,
       "endLine"  : 49,
-      "statement": "import type { TurnState, SelectionRef, ScopedAppEvent, ResourceScope, ProjectInfo } from \"../shared\";"
-    },
-    {
-      "id"       : "src/workspace/workspace-app.tsx:2950",
-      "from"     : "src/workspace/workspace-app.tsx",
-      "to"       : "src/shared.ts",
-      "mode"     : "type",
-      "syntax"   : "import",
-      "specifier": "../shared",
-      "line"     : 50,
-      "endLine"  : 50,
       "statement": "import type { ChatTheme, NativeSessionSummary } from \"../shared\";"
     },
     {
@@ -8731,7 +8753,7 @@
     },
     {
       "file"     : "src/workspace/workspace-app.tsx",
-      "line"     : 47,
+      "line"     : 46,
       "specifier": "react",
       "reason"   : "external"
     },
@@ -11781,7 +11803,7 @@
         "line": 1
       }
     ],
-    "digest": "96e74e0a14a9a327e38d830bf32ba758e0620a4489bafedf8be461d72afceda1",
+    "digest": "ea62f5c5f3479b0d249c30fa1bed0f9aeec66c40b30ebe34651a493daa40a6c3",
     "statecharts": {
       "models": [
         {
@@ -12031,7 +12053,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "8ea5a7b7add703d149a93f172700d2c35497fa449dbbdbccc96e840dbaacfc8a",
+      "sourceDigest": "b4030a2a50ac5d861b6ae88daec5daaac88e940e10624cd157b9b2b725857159",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -12067,7 +12089,7 @@
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
-          "digest": "564229dc961d605bd588cc81cee205df65a1adf5eec26adef3d724623442d386"
+          "digest": "ccca8694a0e659538c3a0681ae8d6af12c99daa92f5d07ec19041a0a2205ea8c"
         },
         {
           "file": "test/workflow-development.test.ts",
@@ -12337,7 +12359,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "8ea5a7b7add703d149a93f172700d2c35497fa449dbbdbccc96e840dbaacfc8a",
+    "sourceDigest": "b4030a2a50ac5d861b6ae88daec5daaac88e940e10624cd157b9b2b725857159",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -12373,7 +12395,7 @@
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
-        "digest": "564229dc961d605bd588cc81cee205df65a1adf5eec26adef3d724623442d386"
+        "digest": "ccca8694a0e659538c3a0681ae8d6af12c99daa92f5d07ec19041a0a2205ea8c"
       },
       {
         "file": "test/workflow-development.test.ts",

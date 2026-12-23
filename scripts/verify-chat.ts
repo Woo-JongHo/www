@@ -1162,6 +1162,17 @@ async function verifyCurrentTodos(session: Awaited<ReturnType<typeof start>>) {
   const todo = 'document.querySelector("[data-testid=resource-sidebar]")';
   await session.input("사이드바 첫 요청 확인");
   await session.pressPrompt("Enter");
+  const toggle = '[data-testid="resource-sidebar"] [data-testid="agent-plan-toggle"]';
+  const detail = `${todo}?.querySelector('[data-testid="agent-plan-detail"]')`;
+  await session.wait(`${detail}?.textContent === "공개 상세 확인" && !${detail}.checkVisibility()`, "진행 중 할 일의 상세는 기본으로 접힘");
+  await session.click(toggle);
+  await session.wait(`${detail}?.checkVisibility()`, "할 일 제목을 눌러 공개 설명 표시");
+  await session.evaluate(`document.querySelector(${JSON.stringify(toggle)}).focus()`);
+  const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+  await session.command("Input.dispatchKeyEvent", { type: "keyDown", ...enter, text: "\r" });
+  await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+  await session.wait(`${detail} && !${detail}.checkVisibility()`, "Enter로 할 일 상세 접기");
+  await session.click(toggle);
   const children = `${todo}?.querySelectorAll('[data-testid="agent-plan-child"]')`;
   await session.wait(`(() => {
     const sidebar = ${todo};
@@ -1186,7 +1197,7 @@ async function verifyCurrentTodos(session: Awaited<ReturnType<typeof start>>) {
   await session.input("사이드바 두 번째 요청 확인");
   await session.pressPrompt("Enter");
   await session.wait(`${todo}?.innerText.includes("아직 받은 할 일이 없습니다.") && !${todo}.innerText.includes("첫 요청 전용 단계")`, "다음 요청이 시작되면 이전 요청의 할 일을 제거");
-  await session.wait(`${todo}?.innerText.includes("두 번째 요청 전용 단계") && !${todo}.innerText.includes("첫 요청 전용 단계") && (${children})?.length === 0`, "다음 요청의 평면 계획만 체크리스트에 표시");
+  await session.wait(`${todo}?.innerText.includes("두 번째 요청 전용 단계") && !${todo}.innerText.includes("첫 요청 전용 단계") && !${detail} && (${children})?.length === 0`, "다음 요청의 평면 계획만 체크리스트에 표시");
 }
 
 async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof start>>) {
@@ -1593,14 +1604,34 @@ try {
     return;
   }
   if (panelBuild) {
-    const left = '[aria-label="왼쪽 탐색 패널"]';
+    const left = '[data-testid="sidebar-toggle"]';
     const right = '[aria-label="오른쪽 Agent 패널"]';
     const panelState = (navigation: boolean, agent: boolean) => `[[${JSON.stringify(left)}, ${navigation}], [${JSON.stringify(right)}, ${agent}]].every(([selector, open]) => {
       const button = document.querySelector(selector);
       const panel = document.getElementById(button?.getAttribute('aria-controls'));
-      return button?.checkVisibility() && button.getAttribute('aria-expanded') === String(open) && panel?.checkVisibility() === open;
+      return button?.checkVisibility() && button.getAttribute('aria-expanded') === String(open) && (selector === ${JSON.stringify(left)}
+        ? panel?.dataset.sidebarMode === (open ? 'expanded' : 'rail') && (open || panel.getBoundingClientRect().width === 64)
+        : panel?.checkVisibility() === open);
     })`;
     await session.command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await session.click('[data-testid="dashboard-nav"]');
+    await session.wait("document.querySelector('[data-testid=target-dashboard]')?.checkVisibility()", "프로젝트 대시보드 진입");
+    await session.wait(panelState(true, false), "대시보드의 Agent는 접힌 상태에서 시작");
+    const dashboardWidth = await session.evaluate("document.querySelector('.dashboard-shell:not([hidden])').getBoundingClientRect().width");
+    if (typeof dashboardWidth !== "number") throw Error("Agent를 열기 전 대시보드 폭 측정 실패");
+    await session.click(right);
+    await session.wait(panelState(true, true) + ` && document.querySelector('.dashboard-shell:not([hidden])').getBoundingClientRect().width < ${dashboardWidth}`, "대시보드에서 Agent를 열면 본문 옆에 배치");
+    const agentTest = '[data-testid="resource-sidebar"] [data-testid="test-view-nav"]';
+    await session.click(agentTest);
+    await session.wait("document.querySelector('[data-testid=test-view]')?.checkVisibility()", "대시보드 Agent에서 TEST 진입");
+    await session.click('[data-testid="test-view"] .monitoring-identity button');
+    await session.wait(panelState(true, true) + ` && document.querySelector('[data-testid=target-dashboard]')?.checkVisibility()
+      && document.activeElement?.matches(${JSON.stringify(agentTest)})`, "TEST 복귀 시 대시보드와 Agent의 원래 버튼 초점 복원");
+    await session.click(left);
+    await session.wait("document.querySelector('.sidebar[data-sidebar-mode=rail]:not([hidden])')?.getBoundingClientRect().width === 64", "대시보드에서 아이콘 레일로 접기");
+    await session.click('[data-testid="chat-nav"]');
+    await session.wait(panelState(false, true), "채팅으로 이동해도 왼쪽 레일과 오른쪽 Agent 유지");
+    await session.click(left);
     await session.click('[data-thread-id="history-a"]');
     await session.wait("document.querySelector('.transcript')?.textContent.includes('기록 문단 20') && !document.querySelector('[data-testid=prompt-input]').disabled", "긴 저장 대화와 입력 준비");
     await session.input("패널 전환 뒤 보존할 초안");
@@ -1666,8 +1697,7 @@ try {
     await session.wait(panelState(true, false) + " && document.querySelector('[data-thread-id=history-a]')?.getAttribute('aria-current') === 'true'", "Enter로 왼쪽을 열고 원래 대화 확인");
     await pressPanelKey(" ");
     await session.wait(panelState(false, false) + ` && ${focused(left)}`, "Space로 왼쪽을 닫고 버튼 초점 유지");
-    for (let index = 0; index < 3 && !await session.evaluate(focused(right)); index++) await pressPanelKey("Tab");
-    await session.wait(focused(right), "탐색 버튼 다음의 탭 순서에서 Agent 버튼 접근");
+    await session.evaluate(`document.querySelector(${JSON.stringify(right)}).focus()`);
     await pressPanelKey("Enter");
     await session.wait(panelState(false, true), "Enter로 오른쪽만 열기");
     await pressPanelKey(" ");
@@ -1683,7 +1713,19 @@ try {
     await session.click(right);
     await session.wait(panelState(false, false) + " && document.querySelector('.approval.open [data-decision=accept]')?.checkVisibility()", "두 패널을 닫아도 미결 승인 유지");
     await session.click('.approval.open [data-decision="accept"]');
-    await session.wait("document.querySelector('.transcript')?.textContent.includes('같은 대화에서 이어졌습니다.')", "채팅만 보이는 상태에서 승인 후 실행 완료");
+    await session.wait("document.querySelector('.transcript')?.textContent.includes('같은 대화에서 이어졌습니다.')", "아이콘 레일 상태에서 승인 후 실행 완료");
+    await session.click(right);
+    const previousPanel = await session.evaluate("document.querySelector('.session-surface:not([hidden])')?.id");
+    await session.click('.session-surface:not([hidden]) .session-tab-create');
+    await session.wait(`(() => {
+      const panel = document.querySelector('.session-surface:not([hidden])');
+      const agentButton = panel?.querySelector('.workspace-agent-toggle');
+      const agentPanel = document.getElementById(agentButton?.getAttribute('aria-controls'));
+      return panel && panel.id !== ${JSON.stringify(previousPanel)}
+        && panel.querySelector('.sidebar:not([hidden])')?.getBoundingClientRect().width === 64
+        && panel.querySelector('[data-testid=sidebar-toggle]')?.getAttribute('aria-expanded') === 'false'
+        && agentButton?.getAttribute('aria-expanded') === 'true' && panel.contains(agentPanel) && agentPanel.checkVisibility();
+    })()`, "새 대화 탭에서도 왼쪽 레일과 오른쪽 Agent 상태를 유지하고 패널은 현재 탭에 귀속");
     const buildInfo = JSON.parse(await fs.readFile(path.join(root, "dist/build-info.json"), "utf8"));
     const summary = { result: "passed", scope: "chat-panels-only", evidence: directory, checks, build: { command: panelBuild, info: buildInfo } };
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));

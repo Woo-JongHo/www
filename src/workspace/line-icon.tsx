@@ -5,6 +5,8 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 const iconPaths = {
+  monitor : "M2 12h5l3-8 4 16 3-8h5",
+  dashboard : "M3 4h18v16H3zM3 10h18M10 10v10",
   folder  : "M3 7V5h6l2 2h10v13H3V7Z"                                                    ,
   star    : "m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9L12 3Z" ,
   chat    : "M4 4h16v12H9l-5 4V4Z"                                                       ,

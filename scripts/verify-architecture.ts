@@ -255,6 +255,7 @@ verification: try {
     await fs.writeFile(path.join(directory, "home-entry.json"), JSON.stringify(homeEntry, null, 2));
     await click('[data-testid="open-current-workspace"]');
     await assert("document.querySelector('[data-testid=target-dashboard]:not([hidden])')", "현재 프로젝트 대시보드 진입");
+    await click('[data-testid="sidebar-toggle"]');
     await click('[data-testid="ecosystem-nav"]');
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     if (checkViolation) {
@@ -306,17 +307,17 @@ verification: try {
     const fta = object(await evaluate("(async () => { const map = await window.www.ftaNodeMap(await window.www.workspace()); return { digest: map.fingerprint, count: map.nodes.length }; })()"));
     if (fta.digest !== localFta || typeof fta.count !== "number" || fta.count < 1) throw Error("이전 프로필의 FTA 지도가 보존되지 않았습니다.");
     checks.push("WWW 번들을 사용하는 동안 기존 프로필에만 있는 FTA 지도 조회");
-    await assert("document.querySelector('.blueprint-detail').hidden && document.querySelector('.sidebar').getBoundingClientRect().width===64", '기본 지도는 64px rail과 접힌 상세로 시작');
+    await assert("document.querySelector('.blueprint-detail').hidden && document.querySelector('.sidebar').getBoundingClientRect().width===64", '지도도 전환 전에 접은 64px 레일을 유지하고 상세는 접힌 상태로 시작');
     await assert("document.querySelector('.blueprint-viewport').clientWidth>=innerWidth*.9 && document.querySelector('.blueprint-viewport').clientHeight>=document.querySelector('.blueprint-work').clientHeight*.6", '중앙 지도가 가로 90%·main 높이 60% 이상 차지');
-    await assert("getComputedStyle(document.querySelector('.sidebar>.agents')).display==='none'", '지도에서 프로젝트·대화 목록 기본 접힘');
+    await assert("getComputedStyle(document.querySelector('.sidebar>.agents')).display==='none'", '레일에서 프로젝트·대화 목록 접힘');
     const callsBefore = await fs.readFile(path.join(directory, "calls.jsonl"), "utf8").catch((error: NodeJS.ErrnoException) => { if (error.code === "ENOENT") return ""; throw error; });
     if (callsBefore.trim()) throw Error("접힌 지도 진입만으로 합성 Native가 시작됐습니다.");
     const seeded = object(await evaluate("(async()=>window.www.startThread(await window.www.workspace()))()"));
     if (typeof seeded.threadId !== "string") throw Error("목록 관측용 합성 thread 사전 준비 실패");
     await fs.writeFile(path.join(directory, "navigation-fixture.json"), JSON.stringify({ threadId: seeded.threadId, modelCalls: 0, scope: "실제 IPC와 합성 Native의 thread/list. 실제 계정 저장 대화/모델 결과가 아님." }, null, 2));
-    await evaluate("document.querySelector('[data-testid=architecture-navigation-toggle]').focus()");
+    await evaluate("document.querySelector('[data-testid=sidebar-toggle]').focus()");
     await key('Enter');
-    await assert("document.querySelector('[data-testid=architecture-navigation-toggle]').getAttribute('aria-expanded')==='true' && document.querySelector('.sidebar').getBoundingClientRect().width>64 && getComputedStyle(document.querySelector('.sidebar>.agents')).display!=='none'", '명시적으로 탐색을 열어 기존 목록 접근');
+    await assert("document.querySelector('[data-testid=sidebar-toggle]').getAttribute('aria-expanded')==='true' && document.querySelector('.sidebar').getBoundingClientRect().width>64 && getComputedStyle(document.querySelector('.sidebar>.agents')).display!=='none'", '명시적으로 탐색을 열어 기존 목록 접근');
     const listVisible = await evaluate("(()=>{const panel=document.querySelector('.chat-conversations');const search=document.querySelector('[data-testid=conversation-search]');return panel instanceof HTMLElement && !panel.closest('[hidden]') && panel.getBoundingClientRect().height>0 && search instanceof HTMLInputElement && search.getBoundingClientRect().width>0})()");
     await capture("navigation-conversation-panel");
     if (listVisible !== true) throw Error("탐색을 펼친 지도에서 저장 대화 구획·검색이 실제 보이지 않습니다.");
@@ -324,7 +325,7 @@ verification: try {
     await evaluate("document.querySelector('[data-testid=conversation-search]').focus()");
     await command("Input.insertText", { text: seeded.threadId });
     await assert("document.activeElement===document.querySelector('[data-testid=conversation-search]') && document.activeElement.value===" + JSON.stringify(seeded.threadId), '지도 대화 검색 키보드 초점·실제 입력');
-    await evaluate("document.querySelector('[data-testid=architecture-navigation-toggle]').focus()");
+    await evaluate("document.querySelector('[data-testid=sidebar-toggle]').focus()");
     await key(' ', 'Space');
     await assert("document.querySelector('.sidebar').getBoundingClientRect().width===64 && document.querySelector('.chat-conversations').getBoundingClientRect().height===0", '탐색 접기 후 지도 폭 복구와 대화 목록 비가시');
     await key('Enter');
@@ -337,8 +338,9 @@ verification: try {
     await assert("[...document.querySelectorAll('.blueprint-hierarchy title')].every(node=>node.textContent.includes('계층') && node.textContent.includes('실행 순서 아님'))", '계층 관계를 실행 추적으로 위장하지 않음');
     await assert(`document.querySelector('.blueprint-summary>code').title===${JSON.stringify(snapshot.digest)}`, '구조 지도 화면이 SQLite에서 조회한 빌드 digest 표시');
     const readable = "[...document.querySelectorAll('.blueprint-node text')].every(t=>{const r=t.getBoundingClientRect();const v=document.querySelector('.blueprint-viewport').getBoundingClientRect();return r.left>=v.left && r.right<=v.right && r.width>0 && r.height>=11})" ;
-    const overview = "document.querySelectorAll('.blueprint-node').length===6 && [...document.querySelectorAll('.blueprint-node rect')].every(n=>{const r=n.getBBox();return r.width===360 && r.height===112})"                                                                  ;
-    await assert(overview, '1440×900 root 6개가 같은 360×112 규격으로 표시');
+    const overview = `document.querySelectorAll('.blueprint-node').length===${rootChildren.length}
+      && [...document.querySelectorAll('.blueprint-node rect')].every(n=>{const r=n.getBBox();return r.width===360 && r.height===112})`;
+    await assert(overview, `1440×900 root ${rootChildren.length}개가 같은 360×112 규격으로 표시`);
     await assert("[...document.querySelectorAll('.blueprint-edge')].every(edge=>{const nodes=[...document.querySelectorAll('.blueprint-node')].map(n=>{const r=n.querySelector('rect').getBBox();const m=n.transform.baseVal.consolidate().matrix;return {x:m.e,y:m.f,w:r.width,h:r.height}});for(let d=0;d<=edge.getTotalLength();d+=2){const p=edge.getPointAtLength(d);if(nodes.some(n=>p.x>n.x && p.x<n.x+n.w && p.y>n.y && p.y<n.y+n.h))return false}const marker=edge.closest('svg').querySelector('marker');return marker && edge.getAttribute('marker-end')==='url(#'+marker.id+')'})", '실제 모든 SVG 간선의 노드 비관통·방향 화살표 유지');
     await assert(readable, 'root 모든 제목·역할 가독 크기와 수평 범위');
     await assert("document.querySelectorAll('.blueprint-edge').length===0", '기본 구성 보기에는 계층만 표시');
@@ -543,7 +545,10 @@ verification: try {
     const savedMapState = await evaluate(mapState)                                                                                                                                                                                                                                                                               ;
     await click('[data-testid="chat-nav"]');
     await assert("document.querySelector('.ecosystem-shell').hidden && !document.querySelector('main.work').hidden", '지도 숨김이 채팅 레이아웃을 점유하지 않음');
-    await assert("document.querySelector('.sidebar').getBoundingClientRect().width>64 && getComputedStyle(document.querySelector('.sidebar>.agents')).display!=='none'", 'Chat 복귀 시 원래 탐색과 목록 복구');
+    await assert("document.querySelector('.sidebar').getBoundingClientRect().width===64 && !document.querySelector('.chat-conversations').checkVisibility()", '생태계에서 접은 레일 상태를 채팅에서도 유지');
+    await click('[data-testid="sidebar-toggle"]');
+    await assert("document.querySelector('.sidebar').getBoundingClientRect().width>64 && document.querySelector('.chat-conversations').checkVisibility()", '채팅에서 레일을 펼쳐 저장 대화 목록 복구');
+    await click('[data-testid="sidebar-toggle"]');
 
     await evaluate("(() => { const input=document.querySelector('[data-testid=prompt-input]'); const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set; setter.call(input,'지도 왕복 초안'); input.dispatchEvent(new Event('input',{bubbles:true})); })()");
     await click('[data-testid="ecosystem-nav"]');
