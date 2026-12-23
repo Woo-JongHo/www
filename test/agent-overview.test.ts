@@ -901,12 +901,12 @@ test("단계 선언의 시도·다른 턴·복수 작업·종료 및 복원 경�
   expect(restored.selectedSkillId).toBeNull();
 });
 
-test("사건 절단 뒤 계획 없는 새 산문을 보여 주며 과거 계획을 합성하지 않는다", () => {
+test("2,000개가 넘는 사건에서도 앞선 계획과 최신 산문을 함께 유지한다", () => {
   const events = [start(), plan(2, [{ step: "잘린 계획", status: "inProgress" }]), ...Array.from({ length: 2000 }, (_, index) => event(index + 3, "fixture/noise", { threadId: "t", turnId: "a" })), item(2003, { id: "new", type: "agentMessage", phase: "commentary", text: "남아 있는 공개 설명" })];
   const projection = projectAgentOverview(events, "t");
-  expect(projection.historyTruncated).toBe(true);
-  expect(projection.plan).toEqual([]);
-  expect(projection.progress).toMatchObject({ planIndex: null, text: "남아 있는 공개 설명" });
+  expect(projection.historyTruncated).toBe(false);
+  expect(projection.plan).toEqual([{ step: "잘린 계획", status: "inProgress" }]);
+  expect(projection.progress).toMatchObject({ planIndex: 0, text: "남아 있는 공개 설명" });
   expect(projectAgentOverview([start(), plan(2, [{ step: "손상", status: "unknown" }])], "t").planState).toBe("invalid");
 });
 

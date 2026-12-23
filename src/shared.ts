@@ -142,6 +142,7 @@ export interface WorkVerificationRun {
   sourceDigest: string;
   criterionIds: string[];
   tests?: TestObservation;
+  registeredTests?: TestObservation;
   testSource?: "process-output" | "registered-artifact";
   artifacts: { path: string; available: boolean; kind: "generated" | "registered" }[];
   reportPath?: string;
@@ -342,7 +343,20 @@ export type SideQuestionContext = { role: "user" | "assistant"; text: string };
 
 export type NativeCompaction =
   | { state: "idle" | "pending" | "running" | "completed" }
-  | { state: "failed"; message: string };
+  | { state: "failed" | "unknown" | "timed_out"; message: string };
+
+export interface NativeCompactionRecord {
+  id                  : string                                  ;
+  threadId            : string                                  ;
+  observedAt          : string                                  ;
+  startedAt           : string | null                           ;
+  completedAt         : string | null                           ;
+  cause               : "manual" | "auto" | "unknown"        ;
+  outcome             : "completed" | "failed" | "timed_out" | "unknown" ;
+  beforeContextTokens : number | null                           ;
+  afterContextTokens  : number | null                           ;
+  message?            : string                                  ;
+}
 
 export const ACTIVE_SUBAGENT_CLOSE_REASON = "하위 작업이 진행 중입니다. 종료된 뒤 탭을 닫아 주세요.";
 
@@ -365,6 +379,7 @@ export interface NativeSessionSummary {
   turnStarting           : boolean                                                       ;
   interrupting           : boolean                                                       ;
   compaction             : NativeCompaction                                              ;
+  compactionHistory?     : NativeCompactionRecord[]                                      ;
 }
 
 export type ChatTheme = "www-workbench" | "terminal-basic" | "www-mint";
@@ -383,6 +398,7 @@ export interface WwwApi {
   closeSession(sessionId: string): Promise<void>;
   onSessions(listener: (sessions: NativeSessionSummary[]) => void): () => void;
   listConversations(selection: SelectionRef, cursor?: string): Promise<ConversationCatalog>;
+  olderConversation(selection: SelectionRef, threadId: string, cursor: string | null): Promise<{ events: ScopedAppEvent[]; nextCursor: string | null }>;
   openConversation(selection: SelectionRef, threadId: string): Promise<ConversationSelection>;
   newConversation(selection: SelectionRef): Promise<ConversationSelection>;
   openExternal(url: string, sessionId?: string): Promise<void>;

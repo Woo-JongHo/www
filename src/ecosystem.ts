@@ -52,7 +52,7 @@ export const ecosystemNodes: EcosystemNode[] = [
   },
   {
     id: "projection", title: "사건 투영", subtitle: "관찰 사건 → 읽을 수 있는 블록", group: "app", x: 620, y: 230,
-    description: "thread / turn / item / request 사건을 대화·명령·파일·승인 블록과 실행 상태로 바꾸는 순수 함수입니다. 사건은 최근 2,000개를 보관하며 실행 종료와 업무 완료를 구분합니다.",
+    description: "thread / turn / item / request 사건을 대화·명령·파일·승인 블록과 실행 상태로 바꾸는 순수 함수입니다. 저장 대화는 이전 페이지까지 차례로 복원하며 실행 종료와 업무 완료를 구분합니다.",
     sources: ["src/projection.ts", "test/projection.test.ts"],
   },
   {

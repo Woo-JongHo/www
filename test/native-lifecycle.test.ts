@@ -490,6 +490,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     const connectionGeneration = 8;
     const rpc = {};
     let accountLimits = null;
+    ${part("const MAX_LIVE_EVENTS =", ";")};
     const eventLog = [];
     const delivered = [];
     const stopping = false;

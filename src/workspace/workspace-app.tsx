@@ -11,7 +11,7 @@ import { afterTwoFrames, useFrameTiming } from "../chat/events/use-frame-timing"
 import { appBuildInfo } from "../build-info";
 import { projectAgentOverview } from "../agent-overview";
 import { useRendererProbe } from "../renderer-probe";
-import { ObservedTests, WorkVerificationResults } from "../command-card";
+import { summarizeTestRuns, ObservedTests, WorkVerificationResults } from "../command-card";
 import { projectWorkPanel } from "../work-panel";
 import { workVerificationComplete } from "../work-panel-view";
 import { ResourceActivitySidebar } from "../native-activity-view";
@@ -34,6 +34,7 @@ import { NodeMapView } from "../node-map-view";
 import { RpaStandardView } from "../rpa-standard-view";
 import { DashboardSurface } from "./dashboard/dashboard-surface";
 import { useDashboard } from "./dashboard/use-dashboard";
+import { useHistoryPage } from "./use-history-page";
 import { useSessionApi } from "../session-api";
 import { ProjectList, projectTabsFor, useProjectList } from "./switcher/project-list";
 import { SessionSwitcher, SessionTabs } from "./switcher/session-tabs";
@@ -47,6 +48,12 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { isTranscriptUpdate, project, type Block } from "../projection";
 import type { TurnState, SelectionRef, ScopedAppEvent, ResourceScope, ProjectInfo } from "../shared";
 import type { ChatTheme, NativeSessionSummary } from "../shared";
+
+function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
+  if (block.kind !== "command") return false;
+  if (block.testObservation?.recognized) return true;
+  return /(?:^|[;&|\n]|\s-c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(block.command);
+}
 
 function turnLabel(turn: TurnState): string {
   if (turn === "idle"       ) return "요청 전";
@@ -116,11 +123,14 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const testHeading          = useRef<HTMLHeadingElement>(null) ;
   const [testWorkScope, setTestWorkScope] = useState<{ selection: SelectionRef; threadId: string; workId: string } | null>(null);
+  const [testTurnId, setTestTurnId] = useState<string | null>(null);
+  useEffect(() => setTestTurnId(null), [threadId]);
   const agentToggleRef = useRef<HTMLButtonElement>(null);
   const testOrigin = useRef<{ view: WorkspaceView; trigger: HTMLButtonElement } | null>(null)               ;
   const monitoring = useMonitoring(active && view === "monitoring", projectListOpen, setView, agentToggleRef, chatNavigationToggle) ;
   const { monitorButton, setPanel } = monitoring;
-  const [events        , setEvents       ] = useState<ScopedAppEvent[]>([]);
+  const [latestEvents, setEvents] = useState<ScopedAppEvent[]>([]);
+  const { events, historyControls, viewedPage } = useHistoryPage(api, workspace, threadId, latestEvents);
   const [activityState , setActivityState] = useState(createActivitySidebarState);
   const draft = useChatDraft();
   const { composer, promptSnapshot, draftImage, imageReading, failedDraft, hasDraft } = draft;
@@ -146,6 +156,18 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     resumeTranscriptTail   ,
   } = scroll;
 
+  const previousPage = useRef({ page: viewedPage, key: currentKey });
+  useLayoutEffect(() => {
+    const element = transcriptRef.current;
+    if (viewedPage && element) {
+      element.scrollTop = 0;
+      handleTranscriptScroll(element);
+    } else if (previousPage.current.page && previousPage.current.key === currentKey && !switchingRef.current) {
+      resumeTranscriptTail();
+    }
+    previousPage.current = { page: viewedPage, key: currentKey };
+  }, [viewedPage]);
+
   const transcriptState = useRef<ConversationEventState>({ events: [], reconnect: null });
   const consumeEvents = (snapshot: readonly ScopedAppEvent[], live: readonly ScopedAppEvent[], reset = false, resetActivity = false) => {
     const selected = selectionRef.current;
@@ -161,7 +183,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
       scroll.markNewContent();
     }
     // 같은 선택의 재연결은 진행 중 전송의 성공·실패 처리를 취소하지 않는다.
-    liveConnection.current = Math.max(0, batch.reconnect?.connectionGeneration ?? 0, ...batch.events.map((event) => event.connectionGeneration));
+    liveConnection.current = batch.events.reduce((max, event) => Math.max(max, event.connectionGeneration), batch.reconnect?.connectionGeneration ?? 0);
     setEvents(batch.events);
     setActivityState((current) => updateActivitySidebarSnapshot(resetActivity || batch.replaced ? createActivitySidebarState() : current, batch));
   };
@@ -187,7 +209,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const chatInput  = liveChatInput(session, workspace, threadId, liveConnection.current, projection)                             ;
   const compaction = matchesSelection(session.workspace, workspace) && session.threadId === threadId ? session.compaction : null ;
   const compacting = compaction?.state === "pending" || compaction?.state === "running"                                          ;
-  const compactionNotice = compaction?.state === "failed" ? compaction.message
+  const compactionNotice = compaction && "message" in compaction ? compaction.message
     : compaction?.state === "completed" ? "대화 압축 완료"
       : compaction?.state === "pending" ? "대화 압축 접수 대기"
         : compaction?.state === "running" ? "대화 압축 중" : "";
@@ -381,6 +403,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
           performance.mark("www:renderer-send");
           setSending(true);
           setPendingPrompt(pending);
+          setTestTurnId(null);
           setError("");
         },
         onThread: adoptThread,
@@ -445,21 +468,40 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const testWorkDetail = testWorkScope && !switching && testWorkScope.threadId === threadId
     && matchesSelection(testWorkScope.selection) && linkedWork?.detail?.workId === testWorkScope.workId
     ? linkedWork.detail : null;
-  const testCommands = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command").filter(({ testObservation }) => testObservation && (testObservation.cases.length > 0 || testObservation.omitted > 0));
+  const testRequests = useMemo(() => {
+    const currentTurnId = pendingPrompt === null ? visibleTurnId : null;
+    const requests = new Map<string, { turnId: string; label: string; commands: Extract<Block, { kind: "command" }>[] }>();
+    const prompts = new Map(projection.blocks.filter((block): block is Extract<Block, { kind: "user" }> => block.kind === "user" && Boolean(block.turnId))
+      .map(block => [block.turnId!, block.text.trim()]));
+    for (const block of projection.blocks) {
+      if (!isTestRun(block) || !block.turnId) continue;
+      let request = requests.get(block.turnId);
+      if (!request) {
+        const prompt = prompts.get(block.turnId);
+        request = { turnId: block.turnId, label: prompt ? (prompt.length > 80 ? `${prompt.slice(0, 79)}…` : prompt) : `요청 ${requests.size + 1}`, commands: [] };
+        requests.set(block.turnId, request);
+      }
+      request.commands.push(block);
+    }
+    const observed = [...requests.values()].reverse().map(request => ({
+      ...request,
+      label: `${request.turnId === currentTurnId ? "최근 요청" : "이전 요청"} · ${request.label}`,
+    }));
+    if (pendingPrompt !== null) observed.unshift({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
+    else if (currentTurnId && !requests.has(currentTurnId)) observed.unshift({
+      turnId: currentTurnId,
+      label: "최근 요청 · 관측 결과 없음",
+      commands: [],
+    });
+    return observed;
+  }, [pendingPrompt, projection.blocks, visibleTurnId]);
+  const selectedTestRequest = pendingPrompt !== null ? testRequests[0] : testRequests.find(request => request.turnId === testTurnId)
+    ?? testRequests.find(request => request.turnId === visibleTurnId) ?? testRequests[0];
+  const testCommands = selectedTestRequest?.commands ?? [];
+  const recentTestCommands = activeBlocks.filter(isTestRun);
 
-  const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
-  for (const { testObservation } of testCommands) {
-    if (!testObservation) continue;
-    for (const { status } of testObservation.cases) testCounts[status] += 1;
-    testCounts.omitted += testObservation.omitted;
-  }
-  const testSummary = testCommands.length > 0 ? [
-    `테스트 결과 통과 ${testCounts.passed}개`,
-    `실패 ${testCounts.failed}개`,
-    testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
-    testCounts.todo > 0 ? `TODO ${testCounts.todo}개` : "",
-    testCounts.omitted > 0 ? `표시 한도 초과 ${testCounts.omitted}개` : ""
-  ].filter(Boolean).join(" · ") : undefined;
+  const testSummary = pendingPrompt !== null ? undefined
+    : summarizeTestRuns(recentTestCommands.map(command => command.testObservation));
 
   const answerId = useId();
   const finalAnswer = visibleTurnId === null
@@ -492,11 +534,12 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const openTests = (trigger: HTMLButtonElement) => {
     testOrigin.current = { view, trigger };
     const detail = linkedWork?.detail;
-    if (!testCommands.length && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
+    if (!recentTestCommands.length && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
       openWorkVerification(detail.workId, trigger);
       return;
     }
     setTestWorkScope(null);
+    setTestTurnId(null);
     setView("tests");
     focusTestHeading();
   };
@@ -636,6 +679,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
         answer?.scrollIntoView({ block: "start", inline: "nearest" });
         answer?.focus({ preventScroll: true });
       }}>최종 답변으로 이동</button>}
+        {historyControls}
       </div>
       <div className="body conversation">
         <div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef}
@@ -709,16 +753,23 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
         setPanel("activity");
       }}/>
     {active && view === "tests" && <section className="monitoring-work" data-chat-theme={theme} data-testid="test-view"
-      data-test-scope={testWorkScope ? "work" : "turn"} aria-label="TEST" onKeyDown={event => { if (event.key === "Escape") closeTests(); }}>
+      data-test-scope={testWorkScope ? "work" : "turn"} data-test-request={testWorkScope ? undefined : selectedTestRequest?.turnId}
+      aria-label="TEST" onKeyDown={event => { if (event.key === "Escape") closeTests(); }}>
       <header className="monitoring-identity">
         <h1 ref={testHeading} tabIndex={-1}>TEST</h1>
-        <p>{testWorkScope ? testWorkDetail?.title ?? "작업 검증" : "선택한 대화의 최근 요청에서 관측한 테스트"}</p>
+        <p>{testWorkScope ? testWorkDetail?.title ?? "작업 검증" : "선택한 대화에서 요청별로 관측한 테스트"}</p>
         <button type="button" className="secondary" onClick={closeTests}>돌아가기</button>
         {testWorkScope ? <button type="button" className="secondary" onClick={() => { setTestWorkScope(null); focusTestHeading(); }}>최근 요청</button>
           : linkedWork?.detail?.verification?.runs.length && !switching ? <button type="button" className="secondary"
             onClick={event => linkedWork.detail && openWorkVerification(linkedWork.detail.workId, event.currentTarget)}>작업 검증</button> : null}
       </header>
       <div className="native-activity-panel">
+        {!testWorkScope && testRequests.length > 0 && <label>요청
+          <select data-testid="observed-test-request-select" disabled={pendingPrompt !== null} value={selectedTestRequest?.turnId ?? ""}
+            onChange={event => setTestTurnId(event.currentTarget.value)}>
+            {testRequests.map(request => <option key={request.turnId} value={request.turnId}>{request.label}</option>)}
+          </select>
+        </label>}
         {testWorkScope ? testWorkDetail?.verification
           ? <WorkVerificationResults key={testWorkDetail.digest} verification={verificationPending ? { ...testWorkDetail.verification, currentRunIds: [] } : testWorkDetail.verification}
             pending={verificationPending} complete={!verificationPending && workVerificationComplete(linkedWork)} readArtifact={async (attemptId, path) => {

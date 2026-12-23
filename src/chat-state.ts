@@ -308,5 +308,16 @@ export function reduceConversationEvents(
   const key = (event: ScopedAppEvent) => JSON.stringify([event.processEpoch, event.connectionGeneration, event.seq]);
   const unique = (values: ScopedAppEvent[]) => [...new Map(values.map((event) => [key(event), event])).values()]
     .sort((a, b) => a.connectionGeneration - b.connectionGeneration || a.seq - b.seq);
-  return { events: unique(events).slice(-2_000), reconnect, snapshot: unique(restored), live: unique(live), replaced };
+  const merged = unique(events);
+  if (merged.length > 2_000) {
+    const tail = merged.slice(-1_999).filter(event => event.method !== "conversation/restored");
+    const prior = merged.find(event => event.method === "conversation/restored" && event.historical);
+    const anchor = tail[0] ?? merged.at(-1)!;
+    const priorParams = prior?.params !== null && typeof prior?.params === "object" && !Array.isArray(prior.params) ? prior.params : {};
+    const marker: ScopedAppEvent = prior
+      ? { ...prior, params: { ...priorParams, nextCursor: null, reload: true, complete: false } }
+      : { ...anchor, seq: anchor.seq - 1, kind: "notification", method: "conversation/restored", params: { threadId, complete: false, gaps: [], nextCursor: null, reload: true }, historical: true };
+    events = [marker, ...tail.slice(-1_999)];
+  } else events = merged;
+  return { events, reconnect, snapshot: unique(restored), live: unique(live), replaced };
 }

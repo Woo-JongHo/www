@@ -164,6 +164,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     if (existsSync(join(cwd, "fixture-compact-no-completion"))) continue;
     setTimeout(() => {
       const failed = existsSync(join(cwd, "fixture-compact-fail"));
+      const itemFailed = existsSync(join(cwd, "fixture-compact-item-fail"));
+      if (itemFailed) notify("item/completed", { threadId, turnId, item: { ...item, success: false, error: "합성 압축 항목 실패" } });
+      // 같은 항목이 실패 필드 없이 재전달되어도 처음 받은 실패를 유지한다.
       if (!failed) notify("item/completed", { threadId, turnId, item });
       notify("turn/completed", { threadId, turn: { id: turnId, status: failed ? "failed" : "completed", items: [] } });
     }, 450);
@@ -187,7 +190,19 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   }
   else if (message.method === "thread/turns/list") {
     histories = JSON.parse(readFileSync(storePath, "utf8"));
-    result(message.id, { data: [...(histories[String(params.threadId)] ?? [])].reverse(), nextCursor: null });
+    const turns = [...(histories[String(params.threadId)] ?? [])].reverse();
+    const offset = Number(params.cursor ?? 0);
+    const limit = existsSync(join(cwd, "fixture-paged-turns")) ? Number(params.limit ?? 20) : turns.length;
+    const end = offset + limit;
+    const respond = () => result(message.id, { data: turns.slice(offset, end), nextCursor: end < turns.length ? String(end) : null });
+    if (offset === 20 && existsSync(join(cwd, "fixture-hold-history")) && !existsSync(join(cwd, "fixture-release-history"))) {
+      const threadId = params.threadId;
+      const turnId = "live-while-reading";
+      notify("turn/started", { threadId, turn: { id: turnId, status: "inProgress", items: [] } });
+      notify("item/completed", { threadId, turnId, item: { type: "agentMessage", id: "live-answer", phase: "final_answer", text: "이전 페이지 대기 중 도착" } });
+      notify("turn/completed", { threadId, turn: { id: turnId, status: "completed", items: [] } });
+      releaseAfter("fixture-release-history", respond);
+    } else respond();
   }
   else if (message.method === "thread/start") {
     loadedThreads.add("thread-new");

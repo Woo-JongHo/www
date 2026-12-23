@@ -5,7 +5,7 @@
 import { monitorContract, monitorCriterion, previousMonitorCriterion, monitorInputs, monitorSourceInputs, validMonitorTrace, type MonitorTrace } from "../verification/chat007-contract.ts";
 import { observeTimedChild, timedPhase, timingEvent } from "./timing.ts";
 import { parseGitHubCompletion } from "./github-completion.ts";
-import { createTestOutputReader, readTestOutput, type TestObservation } from "../../src/test-observation.mts";
+import { createTestOutputReader, isTestSummary, readTestOutput, type TestObservation } from "../../src/test-observation.mts";
 import { StringDecoder } from "node:string_decoder";
 import { createHash, randomUUID }    from "node:crypto";
 import { spawn, execFile }           from "node:child_process";
@@ -106,6 +106,7 @@ export interface VerificationAttempt {
   output?           : CommandResult['output'] ;
   testObservation?: TestObservation;
   testObservationSource?: "process-output" | "registered-artifact";
+  registeredTests?: TestObservation;
   outputArtifacts?: Artifact[];
 }
 export interface EvidenceEvaluation {
@@ -518,9 +519,11 @@ export async function runVerificationCommand(invocation: CommandInvocation, { cw
         readers.stderr.push(stderrEnd);
         readers.bunStderr.push(stderrEnd);
         const stderr = readers.stderr.finish();
+        // stderr에서 합계만 인식해도 stdout의 Bun 배너를 이용한 사례 판독은 필요하다.
+        const needsBanner = !stderr.recognized || (stderr.summary && stderr.cases.length === 0 && stderr.omitted === 0);
         testObservation = observedTestCases([
           readers.stdout.finish(),
-          !stderr.recognized && bunBanner.test(stdout.replace(/\x1b\[[0-9;]*m/g, "")) ? readers.bunStderr.finish() : stderr
+          needsBanner && bunBanner.test(stdout.replace(/\x1b\[[0-9;]*m/g, "")) ? readers.bunStderr.finish() : stderr
         ]);
         if (!testObservation && code === 0 && !signal && !spawnError && streams.stdout.bytes <= OUTPUT_LIMIT) {
           testObservation = electronScenarioCases(invocation, stdout);
@@ -556,7 +559,7 @@ function publicTestLabel(value: string) {
 }
 
 function observedTestCases(observations: readonly TestObservation[]): TestObservation | undefined {
-  const sources = observations.filter(observation => observation.recognized && (observation.cases.length || observation.omitted));
+  const sources = observations.filter(observation => observation.recognized && (observation.cases.length || observation.omitted || observation.summary));
   if (!sources.length) return undefined;
   const cases = sources.flatMap(observation => observation.cases);
   const retained: TestObservation["cases"] = [];
@@ -573,17 +576,26 @@ function observedTestCases(observations: readonly TestObservation[]): TestObserv
     remaining -= size;
     retained.push(safe);
   }
-  return { recognized: true, cases: retained, omitted: sources.reduce((total, item) => total + item.omitted, cases.length - retained.length) };
+  // 여러 스트림의 합계가 같은 실행인지 구분할 수 없으면 합산하지 않는다.
+  const summary = sources.length === 1 ? sources[0].summary : undefined;
+  return { recognized: true, ...(summary ? { summary } : {}), cases: retained, omitted: sources.reduce((total, item) => total + item.omitted, cases.length - retained.length) };
 }
 
 export function validVerificationTestObservation(attempt: Record<string, unknown>): boolean {
+  if (attempt.registeredTests !== undefined && (!Array.isArray(attempt.artifacts) || !attempt.artifacts.length
+    || attempt.artifactsStable !== true || !validStoredTests(attempt.registeredTests))) return false;
   const value = attempt.testObservation;
   const source = attempt.testObservationSource;
   if (value === undefined) return source === undefined;
   if (source !== "process-output" && source !== "registered-artifact") return false;
   if (source === "registered-artifact" && (!Array.isArray(attempt.artifacts) || !attempt.artifacts.length || attempt.artifactsStable !== true)) return false;
+  return validStoredTests(value);
+}
+
+function validStoredTests(value: unknown) {
   if (!object(value) || value.recognized !== true || !Array.isArray(value.cases)
     || value.cases.length > TEST_CASE_LIMIT || typeof value.omitted !== "number" || !Number.isSafeInteger(value.omitted) || value.omitted < 0) return false;
+  if (value.summary !== undefined && !isTestSummary(value.summary)) return false;
   const label = (field: unknown) => typeof field === "string" && field.length > 0 && field.length <= TEST_FIELD_UNITS;
   return value.cases.every(item => object(item) && label(item.name) && typeof item.status === "string"
     && ["passed", "failed", "skipped", "todo"].includes(item.status)
@@ -668,12 +680,12 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
   const inspectLog = (observations: Map<string, TestObservation>) => {
     let reads = 0;
     return (artifact: Artifact, content: Buffer) => {
-      if (run || result.testObservation || reads >= 8 || content.length > ARTIFACT_LOG_LIMIT || observations.has(artifact.digest)
+      if (run || reads >= 8 || content.length > ARTIFACT_LOG_LIMIT || observations.has(artifact.digest)
         || !/\.(?:log|txt|tap)$/i.test(artifact.path)) return;
       reads += 1;
       try {
         const observation = readTestOutput(content.toString("utf8"));
-        if (observation.recognized && (observation.cases.length || observation.omitted)) observations.set(artifact.digest, observation);
+        if (observation.recognized && (observation.cases.length || observation.omitted || observation.summary)) observations.set(artifact.digest, observation);
       } catch { /* 출력 해석은 원문의 해시 비교와 독립된 관측이다. */ }
     };
   };
@@ -693,7 +705,8 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
       catch { /* 기존 파일을 덮어쓰지 않으며 보관 실패는 실행 결과와 별개다. */ }
     }
   }
-  const testObservation = processTests ?? (artifactsStable ? observedTestCases([...artifactTests.values()]) : undefined);
+  const registeredTests = artifactsStable ? observedTestCases([...artifactTests.values()]) : undefined;
+
   const afterDeclared = declared && await captureDeclaredEnvironment(root, declared);
   const environmentStable = sameEnvironment(executionEnvironment, await resolveExecutionEnvironment(root, command))
     && (!declared || (beforeDeclared?.digest != null && beforeDeclared.digest === afterDeclared?.digest));
@@ -736,7 +749,8 @@ export async function verify({ repo, record, inputs, command, args = [], criteri
     environmentStable                          ,
     executor    : run ? "injected" : "process" ,
     ...(outputArtifacts.length ? { outputArtifacts } : {}),
-    ...(testObservation ? { testObservation, testObservationSource: processTests ? "process-output" : "registered-artifact" } as const : {}),
+    ...(processTests ? { testObservation: processTests, testObservationSource: "process-output" } as const : {}),
+    ...(registeredTests ? { registeredTests } : {}),
     output      : run ? {
       stdout : outputSummary(result?.stdout, result?.outputTruncated),
       stderr : outputSummary(result?.stderr, result?.outputTruncated)

@@ -183,8 +183,8 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     return [fields.sessionId, fields.workspaceKey, fields.selectionEpoch, fields.processEpoch, fields.connectionGeneration];
   };
   const operationScope = (event: AppEvent, turnId: unknown): string => JSON.stringify([threadId, turnId, ...connectionParts(event)]);
-  const recent = [...events].sort((a, b) => a.seq - b.seq).slice(-2_000);
-  const timeline = mergeRetainedEvents(recent, retainedEvents);
+  const ordered = [...events].sort((a, b) => a.seq - b.seq);
+  const timeline = mergeRetainedEvents(ordered, retainedEvents);
   const turnScopes = new Map<string, string>();
   const foreignTransport = new Set<number>();
   let connection: string | null = null;

@@ -548,6 +548,15 @@ describe("Native 원장 입력 정규화", () => {
     expect(normalizeNativeResources(event(2, "hook/completed", { turnId: "a", run }), root)).toEqual({ threadId: null, observations: [], gaps: ["native-missing"] });
   });
 
+  test("대기·거절·차단 Hook과 이름 없는 Hook은 호출 식별 제한으로 기록하지 않는다", () => {
+    for (const status of ["pending", "declined", "blocked"]) {
+      const run = { id: "Stop:0:hook.sh", executionMode: "sync", eventName: "Stop", status };
+      expect(normalizeNativeResources(event(1, "hook/completed", { threadId: "t", turnId: "a", run }), root)).toEqual({ threadId: "t", observations: [], gaps: [] });
+    }
+    const missingName = { id: "Stop:0:hook.sh", executionMode: "sync", status: "completed" };
+    expect(normalizeNativeResources(event(2, "hook/completed", { threadId: "t", turnId: "a", run: missingName }), root)).toEqual({ threadId: "t", observations: [], gaps: ["native-missing"] });
+  });
+
   test("유일성을 보증한 fixture namespace만 Hook을 받으며 null→명시 turn source를 보존한다", () => {
     const options = { providerRunNamespace: "fixture-unique-runs" }                                                                                           ;
     const run     = { id: "fixture-call-1", executionMode: "sync", eventName: "Stop", status: "running" }                                                     ;
@@ -711,12 +720,12 @@ describe("실시간 Native 활동 투영", () => {
     expect(result.limits[0]?.primary?.windowDurationMins).toBe        (300                                                    ) ;
   });
 
-  test("2,000건 경계를 넘긴 이력은 보존 범위를 명시하고 baseline을 재사용하지 않는다", () => {
+  test("2,000건을 넘긴 이력도 절단으로 표시하지 않고 현재 턴의 사용량을 유지한다", () => {
     const filler = Array.from           ({ length: 2_001 }, (_, index) => event(index + 2, "irrelevant", {})) ;
     const result = projectNativeActivity([configured, ...filler, started(2_003), update(2_004, "a", 30)]    ) ;
-    expect(result.historyTruncated).toBe(true);
-    expect(result.turns[0]?.usage).toBeNull();
-    expect(result.turns[0]?.model).toBeNull();
+    expect(result.historyTruncated).toBe(false);
+    expect(result.turns[0]?.usage?.totalTokens).toBe(30);
+    expect(result.turns[0]?.model).toMatchObject({ name: "gpt", provider: "openai", basis: "configured" });
   });
 
   test("연결 종료는 진행 중 턴과 도구 타이머를 확정 종료한다", () => {
@@ -982,7 +991,7 @@ describe("실시간 Native 활동 투영", () => {
     expect(html).toContain("Native 연결됨"                                     ) ;
     expect(html).toContain("gpt-observed"                                      ) ;
     expect(html).toContain('<time aria-label="현재 작업 경과 시간">47초</time>') ;
-    expect(html).toContain("이전 이력이 잘렸습니다"                            ) ;
+    expect(html).toContain("이전 이력 일부가 제공되지 않아"                    ) ;
   });
 
   test("완전 복원 표식은 전역 seq 간격을 절단으로 오인하지 않고 불완전 복원은 알린다", () => {
@@ -993,10 +1002,14 @@ describe("실시간 Native 활동 투영", () => {
     expect(projectNativeActivity([started(21)]).historyTruncated).toBe(true);
   });
 
-  test("완전 복원 표식도 실제 2000건 보관 경계에서 제거되면 절단을 숨기지 않는다", () => {
+  test("완전 복원 이력은 2000건을 넘어도 앞선 턴을 버리거나 절단으로 표시하지 않는다", () => {
     const complete = { ...event(20, "conversation/restored", { threadId: "t", complete: true }), historical: true } ;
-    const after    = Array.from({ length: 2_000 }, (_, index) => event(21 + index, "irrelevant", {}))               ;
-    expect(projectNativeActivity([complete, ...after]).historyTruncated).toBe(true);
+    const first    = started(21, "first")                                                                              ;
+    const between  = Array.from({ length: 2_000 }, (_, index) => event(22 + index, "irrelevant", {}))                 ;
+    const last     = started(2_022, "last")                                                                            ;
+    const result   = projectNativeActivity([complete, first, ...between, last], "t")                                   ;
+    expect(result.historyTruncated).toBe(false);
+    expect(result.turns.map(turn => turn.turnId)).toEqual(["first", "last"]);
   });
 
 });

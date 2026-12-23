@@ -183,7 +183,7 @@ test("실제 분할 출력의 UTF-8·실패 우선순위와 저장 상한을 보
   assert.doesNotMatch(JSON.stringify(attempt), /private-value|리포터 없는 stderr 문장/);
 });
 
-test("등록한 TAP 로그의 안정된 원문만 같은 시도의 관측에 연결한다", async t => {
+test("실행 전 등록한 TAP 로그는 이번 실행 결과와 분리하여 참고 자료로만 보존한다", async t => {
   const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
   await mkdir(path.join(repo, ".www"));
   const log = ".www/results.tap";
@@ -192,8 +192,9 @@ test("등록한 TAP 로그의 안정된 원문만 같은 시도의 관측에 연
   await writeFile(path.join(repo, log), content);
   await writeFile(path.join(repo, duplicate), content);
   const attempt = await verify(options(repo, { artifactPaths: [log, duplicate] }));
-  assert.equal(attempt.testObservationSource, "registered-artifact");
-  assert.deepEqual(attempt.testObservation?.cases, [
+  assert.equal(attempt.testObservationSource, undefined);
+  assert.equal(attempt.testObservation, undefined);
+  assert.deepEqual(attempt.registeredTests?.cases, [
     { name: "파일에 기록된 테스트", status: "passed" }, { name: "파일의 건너뜀", status: "skipped" }
   ]);
   assert.equal(attempt.artifacts?.[0].digest, attempt.artifacts?.[1].digest);
@@ -203,6 +204,7 @@ test("등록한 TAP 로그의 안정된 원문만 같은 시도의 관측에 연
   assert.equal(mutated.result, "failed");
   assert.equal(mutated.artifactsStable, false);
   assert.equal(mutated.testObservation, undefined);
+  assert.equal(mutated.registeredTests, undefined);
 });
 
 test("하네스가 받은 출력만 원문으로 저장하고 기존 파일과 외부 작성 파일은 등록하지 않는다", async t => {
@@ -915,3 +917,22 @@ for (const mode of ['environment', 'session-failure', 'session-failure-pending',
     }
   });
 }
+
+test("Bun 합계만 받은 검증은 개별 사례를 만들지 않고 근거와 92개 합계를 보존한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  const tail = " 92 pass\n 0 fail\nRan 92 tests across 4 files.\n";
+  await writeFile(path.join(repo, "summary.ts"), "process.stdout.write(" + JSON.stringify(tail) + ");");
+  const attempt = await verify(options(repo, { command: process.execPath, args: ["summary.ts"], inputs: ["summary.ts"] }));
+  const summary = { passed: 92, failed: 0, skipped: 0, todo: 0, total: 92 };
+  assert.equal(attempt.testObservationSource, "process-output");
+  assert.deepEqual(attempt.testObservation, { recognized: true, summary, cases: [], omitted: 0 });
+  assert.equal((await evaluateEvidence({ repo, record: record(), attempt })).usable, true);
+  await writeFile(path.join(repo, "summary.log"), tail);
+  const log = await verify(options(repo, { artifactPaths: ["summary.log"] }));
+  assert.equal(log.testObservation, undefined);
+  assert.deepEqual(log.registeredTests, attempt.testObservation);
+  await writeFile(path.join(repo, "unrelated.log"), "TAP version 13\nok 1 - 오래된 자료\n1..1\n");
+  const both = await verify(options(repo, { command: process.execPath, args: ["summary.ts"], inputs: ["summary.ts"], artifactPaths: ["unrelated.log"] }));
+  assert.deepEqual(both.testObservation, attempt.testObservation);
+  assert.equal(both.registeredTests?.cases[0]?.name, "오래된 자료");
+});
