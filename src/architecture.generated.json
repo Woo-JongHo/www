@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "7a422d628a818bd1c484f27699b208df9d75534eac5c56b891df95834b9a8535",
+  "digest"       : "2100080bbc98d9a5a496ad614692f925ec2e1300bdda86024a9bb648cb2f2622",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1116,7 +1116,7 @@
       "role"       : "앱 모듈 · node-map-resources",
       "line"       : 1,
       "lines"      : 205,
-      "digest"     : "2293808979dfc200a2bf6b21c0922499308dab180f1f4f4b07d3c4b053c17bec",
+      "digest"     : "d89084098b99ee5080855ff8cc45f0dfeb09323b15d0de08fd8a37e161eda3fe",
       "structureId": "arch.native.lifecycle"
     },
     {
