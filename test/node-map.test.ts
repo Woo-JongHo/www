@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
@@ -81,14 +81,27 @@ test("기존 체크아웃에서 추적 DB 삭제 후 기기별 지도와 연결�
   const backup = join(root, ".www/catalog-backup/projects.sqlite3");
   const bindings = join(root, "projects-v1.json");
   const git = (...args: string[]) => execFileSync("git", args, {
-    cwd: root, env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
+    cwd: root, stdio: "pipe", env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
   });
   try {
-    git("init", "-q");
+    git("init", "-q", "-b", "old");
+    git("config", "user.name", "Fixture");
+    git("config", "user.email", "fixture@example.invalid");
+    git("config", "commit.gpgSign", "false");
+    git("config", "core.hooksPath", ".disabled-hooks");
     mkdirSync(join(root, "data"));
     mkdirSync(join(root, ".www/catalog-backup"), { recursive: true });
     const local = JSON.stringify({ projects: [{ projectId: "fta-origin", path: root }] });
     writeFileSync(bindings, local);
+    const initial = new DatabaseSync(file);
+    try { initializeMapStore(initial); } finally { initial.close(); }
+    if (process.platform === "win32") Bun.gc(true);
+    git("add", "-f", "data/projects.sqlite3");
+    git("commit", "-qm", "fixture baseline");
+    git("checkout", "-qb", "updated");
+    git("rm", "data/projects.sqlite3");
+    git("commit", "-qm", "fixture remove tracked database");
+    git("checkout", "-q", "old");
     const db = new DatabaseSync(file);
     try {
       initializeMapStore(db);
@@ -96,8 +109,13 @@ test("기존 체크아웃에서 추적 DB 삭제 후 기기별 지도와 연결�
         path: null, symbol: null, line: null, endLine: null, digest: null }]);
       db.prepare("VACUUM INTO ?").run(backup);
     } finally { db.close(); }
-    git("add", "-f", "data/projects.sqlite3");
-    git("rm", "-f", "data/projects.sqlite3");
+    if (process.platform === "win32") Bun.gc(true);
+    expect(() => git("merge", "--ff-only", "updated")).toThrow();
+    const saved = join(root, ".www/catalog-backup/original.sqlite3");
+    const original = readFileSync(file);
+    renameSync(file, saved);
+    git("merge", "--ff-only", "updated");
+    expect(readFileSync(saved).equals(original)).toBe(true);
     expect(prepareDevelopmentCatalog(root)).toBe(file);
     expect(readFileSync(file).equals(readFileSync(backup))).toBe(true);
     const restored = new DatabaseSync(file);

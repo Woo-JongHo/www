@@ -28,7 +28,7 @@
 
 SQLite 파일과 잠금·저널 파일은 Git에 넣지 않는다. 빌드는 기본 프로젝트 목록과 현재 구조도로 `dist/projects.sqlite3`을 새로 만들며, 기기별 DB·FTA 원문·실행 이력은 읽거나 복사하지 않는다. 개발 실행은 `data/projects.sqlite3`, 설치 앱은 사용자 프로필의 DB를 최초 한 번만 초기화한다. FTA 폴더를 연결하면 해당 기기에서 지도를 생성한다. 새 기기에서는 폴더 연결을 안내하고, 기존 로컬 지도와 프로젝트 연결은 보존한다.
 
-기존 개발 체크아웃은 각 기기에서 앱을 종료하고 **업데이트 전에** 아래 명령으로 DB를 한 번 보관한다. 이미 백업이 있다면 덮어쓰지 말고 최신 사본인지 확인한다. Git이 로컬 변경으로 업데이트를 거부하면 백업과 원본을 먼저 대조한다. 기존 파일이 없을 때만 개발 앱이 백업에서 복원한다. 설치 앱은 프로필 DB를 계속 사용한다.
+기존 개발 체크아웃은 각 기기에서 앱을 종료하고 **업데이트 전에** 아래 명령으로 DB를 한 번 보관한다. 이미 백업이 있다면 덮어쓰지 말고 최신 사본인지 확인한다. 백업 결과가 `ok`이고 앱이 종료된 상태에서 아래 두 번째 절차로 원본도 따로 보관한다. 수정된 추적 DB가 남아 있으면 Git이 업데이트를 거부할 수 있다. 기존 파일이 없을 때만 개발 앱이 백업에서 복원한다. 설치 앱은 프로필 DB를 계속 사용한다.
 
 ```sh
 (umask 077 && mkdir -p .www/catalog-backup &&
@@ -36,6 +36,21 @@ SQLite 파일과 잠금·저널 파일은 Git에 넣지 않는다. 빌드는 기
   sqlite3 -readonly data/projects.sqlite3 '.backup .www/catalog-backup/projects.sqlite3' &&
   sqlite3 -readonly .www/catalog-backup/projects.sqlite3 'PRAGMA integrity_check;')
 ```
+
+백업이 최신이고 무결성 검사를 통과했을 때만 실행한다. 스테이징한 DB 변경이 있거나 보관 폴더가 이미 있으면 중단한다. 다른 변경이 있으면 별도로 보존하며 강제 초기화하지 않는다.
+
+```sh
+(umask 077 && git diff --cached --quiet -- data/projects.sqlite3 &&
+  test "$(sqlite3 -readonly .www/catalog-backup/projects.sqlite3 'PRAGMA integrity_check;')" = ok &&
+  mkdir .www/catalog-backup/original &&
+  mv data/projects.sqlite3 .www/catalog-backup/original/ &&
+  for suffix in -wal -shm -journal; do
+    file="data/projects.sqlite3$suffix"
+    if test -e "$file"; then mv "$file" .www/catalog-backup/original/ || exit 1; fi
+  done)
+```
+
+성공하면 앱을 다시 열기 전에 업데이트한다. 예를 들어 main에서 `git pull --ff-only`를 실행한다. 업데이트 실패 시 원본과 백업을 그대로 두고 충돌부터 해결한다. 업데이트 후 개발 앱을 실행하고 이전 프로젝트와 지도를 확인한다.
 
 배포 단위는 SQLite 파일 하나다. 사용자 FTA 지도를 저장한 DB와 앱이 읽는 WWW 배포본의 수명은 서로 독립적이다. 앱 업데이트 후에는 새 버전에 포함된 지도를 읽는다. 읽기 실패 시 기능·책임 지도에서 재시도할 수 있다.
 
