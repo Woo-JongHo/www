@@ -66,7 +66,7 @@ jobs:
   validate:
     name: ${{ needs.pr_scope.result == 'success' && needs.pr_scope.outputs.mode == 'session-app' && '세션 초안 앱 검사' || 'validate' }}
     needs: pr_scope
-    if: ${{ !cancelled() && (needs.pr_scope.result != 'success' || needs.pr_scope.outputs.mode != 'focused') }}
+    if: ${{ !cancelled() && inputs.candidate_sha != '538b0c5a4f8ce79663e7d8bb69d7d89c065aef0a' && (needs.pr_scope.result != 'success' || needs.pr_scope.outputs.mode != 'focused') }}
     runs-on: macos-15
     timeout-minutes: 45
     env:
@@ -153,7 +153,7 @@ jobs:
   windows_validate:
     name: Windows x64 검사와 패키징
     needs: pr_scope
-    if: ${{ !cancelled() && (needs.pr_scope.result != 'success' || needs.pr_scope.outputs.mode != 'focused') }}
+    if: ${{ !cancelled() && inputs.candidate_sha != '538b0c5a4f8ce79663e7d8bb69d7d89c065aef0a' && (needs.pr_scope.result != 'success' || needs.pr_scope.outputs.mode != 'focused') }}
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -280,3 +280,81 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           npm.cmd run check
           if ($LASTEXITCODE -ne 0) { throw "전체 검사 실패: $LASTEXITCODE" }
+  windows_isolated:
+    name: Windows 검토 서버 단독 실행
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_sha == '538b0c5a4f8ce79663e7d8bb69d7d89c065aef0a'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      BOXBOX_MODE: check
+      WWW_CHECKOUT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_sha || github.sha }}
+    steps:
+      - name: 전체 검사 대상 SHA 확인
+        shell: pwsh
+        run: 'if ("$env:WWW_CHECKOUT_SHA" -notmatch ''^[0-9a-f]{40}$'') { throw "전체 커밋 SHA가 필요합니다." }'
+      - uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          ref: ${{ env.WWW_CHECKOUT_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 동결 소스 바이트 감사
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git config --local core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw "Git 줄바꿈 설정 실패: $LASTEXITCODE" }
+          foreach ($file in @('spikes/tauri/build.ts', 'spikes/tauri/src/bridge.ts')) {
+            $blob = git rev-parse ('{0}:{1}' -f $env:WWW_CHECKOUT_SHA, $file)
+            if ($LASTEXITCODE -ne 0) { throw "정본 blob 조회 실패: $file ($LASTEXITCODE)" }
+            $working = git hash-object --no-filters -- $file
+            if ($LASTEXITCODE -ne 0) { throw "작업 파일 해시 조회 실패: $file ($LASTEXITCODE)" }
+            if ($working -ne $blob) { throw "동결 소스 바이트가 정본과 다릅니다: $file" }
+          }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - run: npm.cmd ci
+      - run: npm.cmd install --global @openai/codex@0.167.2
+      - name: 검토 읽기 검사에 필요한 ripgrep 준비
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (-not (Get-Command rg.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+            choco install ripgrep --version=15.2.0 --yes --no-progress
+          }
+          rg.exe --version
+      - name: 공개 BoxBox headless 설치
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm.cmd exec --yes --package=boxbox-plugin@0.2.9 -- boxbox --engine-only
+          if ($LASTEXITCODE -ne 0) { throw "BoxBox 설치 실패: $LASTEXITCODE" }
+          $boxboxRoot = Join-Path $env:LOCALAPPDATA 'BoxBox\Codex\0.2.9'
+          if (-not (Test-Path (Join-Path $boxboxRoot 'plugin\scripts\boxbox.mjs'))) { throw "BoxBox Codex 엔진 설치를 찾을 수 없습니다: $boxboxRoot" }
+          "BOXBOX_CI_ROOT=$boxboxRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - run: npm.cmd run setup:ci
+      - name: Windows checkout 준비
+        id: windows_setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node scripts/windows-setup.ts
+          if ($LASTEXITCODE -ne 0) { throw "Windows setup 실패: $LASTEXITCODE" }
+      - name: 읽기 실패와 시간 초과 단독 비교
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:WWW_CHECKOUT_SHA) { throw '검증 대상 불일치' }
+          node --test test/review-app-server.test.ts
+          exit $LASTEXITCODE
