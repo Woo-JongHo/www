@@ -696,9 +696,9 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   if (planDocument && (stageWorks.size > 1 || (stageWorks.size === 1 && !stageWorks.has(planDocument.workId)))) planAmbiguous = true;
   const connectedPlan = planAmbiguous || planSteerUncertain ? null : planDocument;
   const documentPlan = planState === "unprovided" ? documentChecklist(connectedPlan) : [];
-  const publishedHierarchy = publishedTodo.some(item => item.children?.length);
-  // 실제 하위 항목은 문서 연결의 모호성과 독립된 현재 턴 공개 상태다.
-  const planFromTodo = publishedHierarchy || (!planAmbiguous && !planSteerUncertain && publishedTodo.length > 0
+  const publishedDetail = publishedTodo.some(item => item.description || item.children?.length);
+  // 공개 설명과 하위 항목은 문서 연결의 모호성과 독립된 현재 턴 공개 상태다.
+  const planFromTodo = publishedDetail || (!planAmbiguous && !planSteerUncertain && publishedTodo.length > 0
     && planState === "unprovided" && !connectedPlan);
   const finalPlan = planFromTodo ? publishedTodo : plan.length ? plan : documentPlan;
   const effectivePlanState = planFromTodo ? "provided" : planState;

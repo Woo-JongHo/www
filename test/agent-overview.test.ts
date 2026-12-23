@@ -81,6 +81,9 @@ test("공개 할 일의 한 단계 하위 항목만 현재 요청에 표시한�
   const linkedTodoSidebar = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: [start(), todo(2), linkedDocument], resources: null, projection: linkedTodo, sending: false, hidden: false, onOpenMonitor() {} }));
   expect(linkedTodoSidebar).toContain('data-testid="agent-plan-document"');
   expect(linkedTodoSidebar).not.toContain("연결한 계획 문서");
+  const detail = { step: "공개 설명만 있는 할 일", status: "inProgress", description: "입력 계약 확인" };
+  const detailedTodo = event(4, "www/todoPublished", { threadId: "t", turnId: "a", items: [detail] });
+  expect(projectAgentOverview([start(), nativePlan, detailedTodo], "t")).toMatchObject({ plan: [detail], planFromTodo: true });
   const flatTodo = event(4, "www/todoPublished", { threadId: "t", turnId: "a", items: [{ step: "공개 평면 할 일", status: "inProgress" }] });
   expect(projectAgentOverview([start(), nativePlan, flatTodo], "t")).toMatchObject({ plan: [{ step: "Native 평면 계획", status: "inProgress" }], planFromTodo: false });
 });
