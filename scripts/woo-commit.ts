@@ -22,7 +22,8 @@ function language(value: string) {
 function validate(text: string, labels: string[]) {
   const closing = /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\s+(?:(?:[\w.-]+\/[\w.-]+)?#|https?:\/\/github\.com\/[^/]+\/[^/]+\/issues\/)\d+/i;
   if (closing.test(text)) throw new Error("이슈 종료 지시어는 승인된 PR 본문에만 사용하세요.");
-  const [title, blank, ...body] = text.replaceAll("\r\n", "\n").trimEnd().split("\n");
+  const cleaned = execFileSync("git", ["stripspace", "--strip-comments"], { input: text, encoding: "utf8" });
+  const [title, blank, ...body] = cleaned.replaceAll("\r\n", "\n").trimEnd().split("\n");
   if (!title.trim() || blank !== "") throw new Error("제목 다음 빈 줄과 본문이 필요합니다.");
   let index  = -1    ;
   let filled = false ;

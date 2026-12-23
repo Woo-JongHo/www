@@ -142,3 +142,16 @@ test("로컬 병합도 기본 제목만으로 통과하지 않고 작성한 본�
   exec(["git", "commit", "-m", plan.message]);
   exec(cli("range", plan.head, exec(["git", "rev-parse", "HEAD"])));
 }), 30000);
+
+test("편집기 주석만 있는 항목은 저장 전과 PR에서 모두 거부한다", () => fixture(exec => {
+  exec(cli("install"));
+  const base = exec(["git", "rev-parse", "HEAD"]);
+  for (const marker of ["#", "!"]) {
+    exec(["git", "config", "core.commentChar", marker]);
+    const body = ["제목", "", "문제", marker + " 설명", "판단", "근거", "해결", "방법", "검증", "결과"].join("\n");
+    expect(exec(["git", "-c", "core.editor=true", "commit", "-e", "-m", body], "", true)).toContain("문제 내용 누락");
+    expect(exec(["git", "rev-parse", "HEAD"])).toBe(base);
+    const id = exec(["git", "commit-tree", exec(["git", "write-tree"]), "-p", base], body);
+    expect(exec(cli("range", base, id), "", true)).toContain("문제 내용 누락");
+  }
+}), 30000);
