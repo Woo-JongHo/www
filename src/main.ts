@@ -5,7 +5,7 @@
 import { appBuildInfo } from "./build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { acceptedFeedbackRequest, createFeedbackService } from "./feedback-service";
@@ -19,7 +19,7 @@ import { judgeNativeReport } from "./report-judge";
 import type { ChatTheme } from "./shared";
 import { commandFrom, operationsService } from "./operations";
 import type { DashboardSnapshot } from "./shared";
-import { openMapStore } from "./node-map-store";
+import { openMapStore, prepareDevelopmentCatalog } from "./node-map-store";
 import { readWwwMap } from "./www-map-store";
 import { localMapPaths } from "./node-map-resources";
 import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map";
@@ -115,10 +115,6 @@ function addSession(workspace: string, projectId: string | null) {
       const fta=(await projects.list()).find(project => project.projectId === "fta-origin");
       const localPaths=fta?.path ? await localMapPaths(fta.path) : {};
       const map=loadFtaNodeMap(mapDatabase);
-      if(!fta?.path && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
-        const bundled=loadFtaNodeMap(join(DIST,"projects.sqlite3"));
-        if(bundled.nodes.some(n=>n.detail?.contract)) return {...bundled,localPaths,error:map.error};
-      }
       return { ...map,liveCheckedAt,localPaths };
     },
     onEvent: event => window?.webContents.send("app:event", event),
@@ -177,7 +173,7 @@ function registerChatTheme(): void {
 
 function loadWwwNodeMap() {
   const bundled = app.isPackaged || !!PROBE_PATH;
-  const source = bundled ? join(DIST, "projects.sqlite3") : join(WWW_ROOT, "data", "projects.sqlite3");
+  const source = join(DIST, "projects.sqlite3");
   // SQLite는 ASAR 내부 파일을 직접 열 수 없어 현재 번들의 사본을 조회 동안만 유지한다.
   const archived = bundled && extname(app.getAppPath()) === ".asar";
   const directory = archived ? mkdtempSync(join(app.getPath("temp"), "www-node-map-")) : undefined;
@@ -449,8 +445,8 @@ if (ownsInstance) void app.whenReady().then(async () => {
   const userData = realpathSync(app.getPath("userData"));
   app.setPath("userData", userData);
   const workspace = realpathSync(PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? resolve(process.env.WWW_PROBE_WORKSPACE) : app.getPath("home"));
-  mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : join(WWW_ROOT,"data","projects.sqlite3");
-  if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase);
+  mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : prepareDevelopmentCatalog(WWW_ROOT);
+  if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase, constants.COPYFILE_EXCL);
   openMapStore(mapDatabase).close();
   projects = createCatalogProjects({ database: mapDatabase, local: createProjectRegistry({ userData }), wwwRoot: WWW_ROOT });
   const refresh = () => { void refreshFtaMap().catch(error => console.warn("Node Map 갱신 실패", error)); };

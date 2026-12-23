@@ -16,27 +16,62 @@ declare const __WWW_NODE_INSPECTOR__:string;
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 const schema = "fta-python-map-v4";
 
-// 설치된 RPA 검사기와 Python 표준 AST만 사용한다. 프로젝트 모듈은 import하지 않는다.
+// 외부 검사기가 없는 기기에서는 Python AST로 선언과 구현을 대조한다. 프로젝트 모듈은 import하지 않는다.
 const inspector = String.raw`
 import ast, contextlib, io, json, os, re, subprocess, sys
 from pathlib import Path
 root = Path(sys.argv[1])
 tools = Path.home() / ".codex" / "skills" / "woo-rpa-code"
-sys.path.insert(0, str(tools))
-import scaffold, yaml
+def local_labels(definition, spine):
+    # 프로젝트 모듈을 실행하지 않고 생성된 생성자 인수만 읽는다.
+    def calls(node, name, count):
+        if not isinstance(node, ast.Tuple):
+            raise ValueError(name + " 목록 형식 오류")
+        for item in node.elts:
+            if not (isinstance(item, ast.Call) and isinstance(item.func, ast.Name)
+                    and item.func.id == name and len(item.args) == count):
+                raise ValueError(name + " 선언 형식 오류")
+        return node.elts
+
+    labels = {}
+    items = [stmt for stmt in ast.parse(spine).body if isinstance(stmt, ast.Assign)]
+    processes = [stmt.value for stmt in items if isinstance(stmt.value, ast.Call)
+                 and isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "Process"]
+    for proc, p in zip(processes, definition["processes"], strict=True):
+        pid, name, tasks = proc.args
+        if ast.literal_eval(pid) != p["id"] or ast.literal_eval(name) != p["name"]:
+            raise ValueError("Process 선언 불일치")
+        for index, (task, t) in enumerate(zip(calls(tasks,"Task",4), p["tasks"], strict=True), 1):
+            if [ast.literal_eval(x) for x in task.args[:3]] != [t["id"], index, t["label"]]:
+                raise ValueError("Task 순서 또는 이름 불일치")
+            for unit, u in zip(calls(task.args[3],"Unit",2), t["units"], strict=True):
+                key = ".".join([p["id"], t["id"], u["key"]])
+                policy = {kw.arg:ast.literal_eval(kw.value) for kw in unit.keywords}
+                if ast.literal_eval(unit.args[0]) != key or policy != {k:u[k] for k in ("abort_on_fail","side_effect","rerun_safe")}:
+                    raise ValueError("Unit 주소 또는 정책 불일치")
+                label = ast.literal_eval(unit.args[1])
+                if not isinstance(label, str) or not label.strip() or key in labels:
+                    raise ValueError("Unit 이름 또는 중복 주소 확인 필요")
+                labels[key] = label
+    return labels
+
 def check():
-    gate = subprocess.run([sys.executable, "-P", "-X", "utf8", str(tools / "check_rpa_map.py"), str(root)],
-                          capture_output=True, encoding="utf-8", timeout=20)
-    if gate.returncode:
-        findings = [s.strip()[:220] for s in gate.stdout.splitlines() if "[M]" in s][:4]
-        raise ValueError("rpa-map.yaml 검사 실패 " + " / ".join(findings))
-    definition = yaml.safe_load((root / "rpa-map.yaml").read_text(encoding="utf-8-sig"))
-    labels, errors = scaffold.load_unit_labels(root, definition)
-    if errors: raise ValueError(str(errors[0]))
-    generated = scaffold.gen_spine(definition, labels)
     spine = (root / "core/util/rpa_map.py").read_text(encoding="utf-8-sig")
-    if ast.dump(ast.parse(generated)) != ast.dump(ast.parse(spine)):
-        raise ValueError("core/util/rpa_map.py와 YAML의 구조 또는 Unit 표시명이 다릅니다.")
+    if tools.exists():
+        sys.path.insert(0, str(tools))
+        import scaffold
+        gate = subprocess.run([sys.executable, "-P", "-X", "utf8", str(tools / "check_rpa_map.py"), str(root)],
+                              capture_output=True, encoding="utf-8", timeout=20)
+        if gate.returncode:
+            findings = [s.strip()[:220] for s in gate.stdout.splitlines() if "[M]" in s][:4]
+            raise ValueError("rpa-map.yaml 검사 실패 " + " / ".join(findings))
+        labels, errors = scaffold.load_unit_labels(root, definition)
+        if errors: raise ValueError(str(errors[0]))
+        generated = scaffold.gen_spine(definition, labels)
+        if ast.dump(ast.parse(generated)) != ast.dump(ast.parse(spine)):
+            raise ValueError("core/util/rpa_map.py와 YAML의 구조 또는 Unit 표시명이 다릅니다.")
+    else:
+        labels = local_labels(definition, spine)
     rows = []
     for file in sorted((root / "task").rglob("*.py")):
         path = file.relative_to(root).as_posix()
@@ -124,10 +159,11 @@ async function inputs(root: string, helper:string) {
     catch(error) { if(!(error instanceof Error && "code" in error && error.code==="ENOENT")) throw error; }
   }
   const config=mapResourceConfig(inputs.get("config/internal.yaml")??inputs.get("config/process1.yaml"));
-  const processes=parseMap(parseRpaYaml(inputs.get("rpa-map.yaml")!),"FTA원산지");
+  const definition = parseRpaYaml(inputs.get("rpa-map.yaml")!);
+  const processes = parseMap(definition, "FTA원산지");
   const inventory=processes.flatMap(p=>p.tasks.flatMap(t=>t.units.map(u=>resourcesForUnit(u.id,config))));
   const digest = hash(JSON.stringify([schema,hash(helper),hash(inspector),inventory, ...Array.from(inputs, ([path,data]) => [path,hash(data)])]));
-  return { inputs, digest, config,processes };
+  return { inputs, digest, config, processes, definition };
 }
 
 type Logic = Omit<UnitMapDetail,"io">;
@@ -192,7 +228,8 @@ export async function updateFtaNodeMap(root: string, database: string) {
         {timeout:60000,maxBuffer:32_000_000,windowsHide:true,cwd:dirname(process.execPath),encoding:"utf8"},
         (error,out,stderr)=>error?reject(Error("Python 지도 검사 실패 · "+(stderr.trim().split("\n").at(-1)||error.code))):resolve(out));
       child.stdin?.on("error",reject);
-      child.stdin?.end(helper+"\n"+inspector,"utf8");
+      const definition = JSON.stringify(JSON.stringify(first.definition));
+      child.stdin?.end(helper + "\nimport json\ndefinition = json.loads(" + definition + ")\n" + inspector,"utf8");
     });
     const bindings = anchors(stdout);
     const nodes: CapturedNode[] = [];

@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { localMapPaths, mapResourceConfig, resourcesForUnit } from "../src/node-map-resources";
 
-function settings(archive:string) {
+function settings(archive:string, split: string | null = "분할면장") {
   const tasks={
-    setting:{values:{split_folder:"분할면장"},mappings:{input_path_keys:{DataDir:"data",Input_CO:"co",Input_MainInvoice:"invoice",Input_BL:"bl",Input_Extra:"extra"}}},
+    setting:{values:{split_folder:split ?? undefined},mappings:{input_path_keys:{DataDir:"data",Input_CO:"co",Input_MainInvoice:"invoice",Input_BL:"bl",Input_Extra:"extra"}}},
     items:{values:{origin_filename:"원산지기초자료.xlsx",origin_sheet:"품목대장"}},
     cleanup:{values:{archive_folder:archive,fallback_temp_folder:"임시자료"},
       mappings:{archive_specs:{co_path:"신고",invoice_path:"송장",bl_path:"선적"}}}
@@ -54,4 +54,21 @@ test("프로젝트 입력은 휴대 가능한 폴더와 양식, 제출 담당 �
   expect(rows.find(r=>r.pathKey==="Input_MainInvoice")?.guide?.folder).toBe("01_원산지입력데이터/02_인보이스");
   expect(rows.find(r=>r.id==="Input_BL")?.guide?.format).toContain("BL이 있는 건만");
   expect(rows.find(r=>r.id==="Input_Extra")?.guide?.owner).toContain("RPA");
+});
+
+test("분할 폴더가 없는 설정에서는 분할 보관을 표시하지 않고 잘못된 이름은 거부한다", () => {
+  const inputs = mapResourceConfig(settings("완료", null));
+  expect(resourcesForUnit("p1.t10.u1.archive", inputs).some(item => item.id === "split_archive")).toBe(false);
+  expect(() => mapResourceConfig(settings("완료", "../escape"))).toThrow();
+});
+
+test("기초자료와 추출 PDF는 모든 작업에서 연결한 폴더의 경로 키를 사용한다",()=>{
+  const yaml=settings("완료").toString().replace("DataDir","Input_Master").replace("Input_Extra","Input_Attach");
+  const config=mapResourceConfig(Buffer.from(yaml));
+  for(const unit of ["p1.t8.u2.origin","p1.t8.u3.pdf"]){
+    expect(resourcesForUnit(unit,config).find(row=>row.id==="origin_xlsx")?.pathKey).toBe("Input_Master");
+  }
+  for(const unit of ["p1.t7.u10.attachment","p1.t8.u3.pdf"]){
+    expect(resourcesForUnit(unit,config).find(row=>row.id==="origin_pdf")?.pathKey).toBe("Input_Attach");
+  }
 });

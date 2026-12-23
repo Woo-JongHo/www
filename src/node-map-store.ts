@@ -2,10 +2,22 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
+import { constants, copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { FtaNodeMap, MapNode, RpaStandardUnit } from "./shared";
 
 export const FTA_ID = "fta-origin";
+
+// 이전 버전에서 Git 업데이트 전에 보관한 SQLite 백업만 복원한다.
+export function prepareDevelopmentCatalog(root: string) {
+  const file = join(root, "data", "projects.sqlite3");
+  if (existsSync(file)) return file;
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  const saved = join(root, ".www", "catalog-backup", "projects.sqlite3");
+  if (existsSync(saved)) copyFileSync(saved, file, constants.COPYFILE_EXCL);
+  return file;
+}
 
 export function openMapStore(file: string) {
   const db = new DatabaseSync(file);

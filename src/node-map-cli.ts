@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
+import { prepareDevelopmentCatalog } from "./node-map-store.ts";
 import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map.ts";
 
 const cli = fileURLToPath(import.meta.url);
@@ -42,6 +43,7 @@ function installHooks(root: string) {
 }
 
 async function check(root: string) {
+  if (!process.env.WWW_NODE_MAP_DB) prepareDevelopmentCatalog(resolve(dirname(cli), ".."));
   const map = await updateFtaNodeMap(root,database);
   return {nodes:map.nodes.length, capturedAt:map.capturedAt, fingerprint:map.fingerprint, error:map.error};
 }

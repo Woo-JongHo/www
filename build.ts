@@ -4,17 +4,13 @@
  */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { dirname, join, resolve } from "node:path";
 import { architectureCanonicalTool, canonicalArchitectureJson, generateArchitecture, writeArchitecture } from "./scripts/generate-architecture.ts";
 import { buildInfo, ovisNoticePath } from "./scripts/release.ts";
 import { verifyMonitorBundle } from "./scripts/verification/chat007-inputs.ts";
 const root = import.meta.dir    ;
 const out  = join(root, "dist") ;
-function checkCatalog(file: string) {
-  execFileSync("node", [join(root, "src", "www-map-cli.ts"), "check", file], { stdio: "inherit" });
-}
-const sourceCatalog = join(root, "data", "projects.sqlite3");
+let catalogSnapshot: string | undefined;
 const verification = process.argv.includes("--verification");
 const inlineArchitecture = process.argv.includes("--inline-architecture");
 const plugins: Bun.BunPlugin[] = [];
@@ -28,6 +24,7 @@ if (verification || inlineArchitecture) {
   if (verification) verificationArchitectureDigest = snapshot.digest;
   const snapshotPath = join(root, "src", "architecture.generated.json");
   const contents = canonicalArchitectureJson(root, snapshot, architectureCanonicalTool(root));
+  catalogSnapshot = contents;
   // inline 산출물은 write 뒤의 동일 bytes를 식별에 넣되, 추적 snapshot은 바꾸지 않는다.
   if (inlineArchitecture) inlineFiles = new Map([["src/architecture.generated.json", contents]]);
   plugins.push({
@@ -44,7 +41,6 @@ if (verification || inlineArchitecture) {
 } else {
   statechart = writeArchitecture(root).statecharts;
 }
-checkCatalog(sourceCatalog);
 if (!statechart) throw new Error("번들에 개발 작업 상태도가 없습니다.");
 const { modelDigest, sourceDigest, sources } = statechart;
 const info = buildInfo(root, { verificationArchitectureDigest, inlineFiles });
@@ -96,11 +92,10 @@ copyFileSync(join(root, "src", "native-activity.css"), join(out, "native-activit
 copyFileSync(join(root, "src", "chat.css"), join(out, "chat.css"));
 copyFileSync(join(root, "src", "agent-overview.css"), join(out, "agent-overview.css"));
 copyFileSync(join(root, "src", "dashboard.css"), join(out, "dashboard.css"));
-const distributableCatalog = join(out, "projects.sqlite3")                       ;
-const mapCatalog           = new DatabaseSync(sourceCatalog, { readOnly: true }) ;
-try { mapCatalog.prepare("VACUUM INTO ?").run(distributableCatalog); }
-finally { mapCatalog.close(); }
-checkCatalog(distributableCatalog);
+// 개인 프로젝트와 FTA 이력이 있는 개발 DB를 배포 입력으로 사용하지 않는다.
+const catalogArgs = [join(root, "src", "www-map-cli.ts"), "create", join(out, "projects.sqlite3")];
+if (catalogSnapshot) catalogArgs.push("--stdin");
+execFileSync("node", catalogArgs, { input: catalogSnapshot, stdio: ["pipe", "inherit", "inherit"] });
 copyFileSync(join(root, "src", "node-map.css"), join(out, "node-map.css"));
 copyFileSync(join(root, "src", "rpa-node-map-theme.css"), join(out, "rpa-node-map-theme.css"));
 copyFileSync(join(root, "src", "session-tabs.css"), join(out, "session-tabs.css"));

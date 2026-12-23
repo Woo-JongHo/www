@@ -128,9 +128,14 @@ verification: try {
   const localFta = "probe-user-fta";
   try {
     ftaProfile.exec("DELETE FROM node_map_current WHERE project_id='www'");
-    const changed = ftaProfile.prepare(`UPDATE node_map_snapshots SET digest=? WHERE project_id='fta-origin'
-      AND id=(SELECT snapshot_id FROM node_map_current WHERE project_id='fta-origin')`).run(localFta);
-    if (changed.changes !== 1) throw Error("프로필 검증용 FTA 지도를 준비할 수 없습니다.");
+    if (ftaProfile.prepare("SELECT 1 FROM node_map_snapshots WHERE project_id='fta-origin'").get()) {
+      throw Error("배포 DB에 기기별 FTA 지도가 포함되어 있습니다.");
+    }
+    const { lastInsertRowid } = ftaProfile.prepare(
+      "INSERT INTO node_map_snapshots(project_id,digest,captured_at) VALUES('fta-origin',?,?)"
+    ).run(localFta, new Date().toISOString());
+    ftaProfile.prepare("INSERT INTO node_map_nodes(snapshot_id,node_key,kind,name,position) VALUES(?,'p1','process','프로필 전용 프로세스',0)").run(lastInsertRowid);
+    ftaProfile.prepare("INSERT INTO node_map_current(project_id,snapshot_id) VALUES('fta-origin',?)").run(lastInsertRowid);
   } finally { ftaProfile.close(); }
   const workspace   = path.join(directory, "workspace") ;
   const { staleWorkId, failedWorkId } = await prepareWorkEvidence(workspace);

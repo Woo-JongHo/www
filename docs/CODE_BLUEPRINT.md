@@ -20,7 +20,7 @@ node scripts/generate-architecture.ts --check
 npm run build
 ```
 
-지도에 포함되는 소스가 바뀌면 `npm run www-map:publish`로 진단 JSON과 SQLite를 갱신한다. 빌드는 소스와 진단 JSON의 일치 여부를 확인하고, 배포 DB에서 지도를 복원해 JSON과 대조한다.
+지도에 포함되는 소스가 바뀌면 `node scripts/generate-architecture.ts`로 진단 JSON을 갱신한다. 빌드는 소스와 진단 JSON의 일치 여부를 확인하고 새 배포 DB를 만든 뒤 지도를 복원해 JSON과 대조한다.
 
 ## 계층과 책임
 

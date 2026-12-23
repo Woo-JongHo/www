@@ -170,7 +170,7 @@ try {
     await wait("document.querySelector('.dashboard-captured') && document.querySelectorAll('.dashboard-card').length>0", "RPA 0개 전체 WWW 보드 수집");
     await noNative("RPA 0개 전체 보드 조회");
     await click('[data-testid="fta-map-saved"]');
-    await wait("Number(document.querySelector('[data-testid=fta-node-map]')?.shadowRoot?.querySelector('.map-count')?.textContent.match(/Unit (\\d+)/)?.[1])>0", "미연결 FTA 저장 지도에서 Unit 수 확인");
+    await wait("document.querySelector('[data-testid=fta-node-map]')?.shadowRoot?.querySelector('.map-message')?.textContent.includes('FTA 폴더를 연결')", "새 프로필의 FTA 폴더 연결 안내");
     await screenshot("unlinked-fta-map");
     await click('[data-testid="global-dashboard-nav"]');
     await wait(visible('[data-testid="view-page"]'), "저장 지도에서 전체 대시보드 복귀");
