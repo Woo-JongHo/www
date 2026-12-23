@@ -24,7 +24,18 @@
 
 ## ECOSYSTEM-4 발행과 이동
 
-구조 ID와 부모, 허용 의존은 구조 계약에서 편집하고 import와 선언 위치는 소스에서 추출한다. `npm run www-map:publish`로 현재 지도를 `data/projects.sqlite3`에 발행한다. `npm run check:www-map`은 생성 자료와 복원한 지도를 대조한다. 발행은 노드·간선·근거·상태도와 현재 포인터를 하나의 트랜잭션에 담는다. 같은 지도를 다시 발행해도 SQLite 파일이 바뀌지 않는다.
+구조 ID와 부모, 허용 의존은 구조 계약에서 편집하고 import와 선언 위치는 소스에서 추출한다. `npm run www-map:publish`로 현재 지도를 `data/projects.sqlite3`에 발행한다. `npm run check:www-map`은 빌드한 DB를 생성 자료와 대조한다. 개발 DB는 `node src/www-map-cli.ts check data/projects.sqlite3`로 검사한다. FTA 지도 생성에는 Python 3.11 이상이 필요하다. 발행은 노드·간선·근거·상태도와 현재 포인터를 하나의 트랜잭션에 담는다. 같은 지도를 다시 발행해도 SQLite 파일이 바뀌지 않는다.
+
+SQLite 파일과 잠금·저널 파일은 Git에 넣지 않는다. 빌드는 기본 프로젝트 목록과 현재 구조도로 `dist/projects.sqlite3`을 새로 만들며, 기기별 DB·FTA 원문·실행 이력은 읽거나 복사하지 않는다. 개발 실행은 `data/projects.sqlite3`, 설치 앱은 사용자 프로필의 DB를 최초 한 번만 초기화한다. FTA 폴더를 연결하면 해당 기기에서 지도를 생성한다. 새 기기에서는 폴더 연결을 안내하고, 기존 로컬 지도와 프로젝트 연결은 보존한다.
+
+기존 개발 체크아웃은 각 기기에서 앱을 종료하고 **업데이트 전에** 아래 명령으로 DB를 한 번 보관한다. 이미 백업이 있다면 덮어쓰지 말고 최신 사본인지 확인한다. Git이 로컬 변경으로 업데이트를 거부하면 백업과 원본을 먼저 대조한다. 기존 파일이 없을 때만 개발 앱이 백업에서 복원한다. 설치 앱은 프로필 DB를 계속 사용한다.
+
+```sh
+(umask 077 && mkdir -p .www/catalog-backup &&
+  test ! -e .www/catalog-backup/projects.sqlite3 &&
+  sqlite3 -readonly data/projects.sqlite3 '.backup .www/catalog-backup/projects.sqlite3' &&
+  sqlite3 -readonly .www/catalog-backup/projects.sqlite3 'PRAGMA integrity_check;')
+```
 
 배포 단위는 SQLite 파일 하나다. 사용자 FTA 지도를 저장한 DB와 앱이 읽는 WWW 배포본의 수명은 서로 독립적이다. 앱 업데이트 후에는 새 버전에 포함된 지도를 읽는다. 읽기 실패 시 기능·책임 지도에서 재시도할 수 있다.
 

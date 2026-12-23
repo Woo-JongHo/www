@@ -8,7 +8,7 @@
     "setup"               : "npm install",
     "build"               : "bun run build.ts",
     "build:tauri-ui"      : "bun run spikes/tauri/build.ts",
-    "package:electron"    : "npm run build && electron-packager . WWW-Electron --platform=darwin --arch=arm64 --out=.www/packages --overwrite --prune --ignore='^/(spikes|skill-library|test|docs|\\.git|\\.www|scripts/check-skill-library\\.ts)'",
+    "package:electron"    : "npm run build && electron-packager . WWW-Electron --platform=darwin --arch=arm64 --out=.www/packages --overwrite --prune --ignore='^/(data/|spikes|skill-library|test|docs|\\.git|\\.www|scripts/check-skill-library\\.ts)'",
     "package:tauri"       : "PATH=\"$HOME/.cargo/bin:$PATH\" npm --prefix spikes/tauri run tauri -- build",
     "benchmark:comparison": "node spikes/tauri/scripts/compare.ts",
     "workflow"            : "node scripts/workflow.ts",
