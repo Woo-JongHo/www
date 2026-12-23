@@ -142,20 +142,8 @@
 }
 @media(max-width:700px){.blueprint-relation-toolbar{padding-inline:12px}.blueprint-relation-toolbar select{max-width:200px}}
 
-/* 지도에서는 화면 전환만 남기고 프로젝트·대화 탐색은 사용자가 펼친다. */
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false]){grid-template-columns:64px minmax(0,1fr)}
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false])>.sidebar{grid-template-rows:44px 1fr}
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false])>.sidebar>.sec,
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false])>.sidebar>.agents,
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false])>.sidebar>.footer,
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false])>.sidebar>div:has(.workspace-nav)>.srow{display:none}
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false]) .workspace-nav{margin:8px}
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false]) .workspace-nav button{justify-content:center;padding:12px 8px}
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false]) .workspace-nav :is(.nav-label,.nav-hint){display:none}
-.session-surface:has(.ecosystem-shell:not([hidden])[data-navigation-open=false]) .brand{justify-content:center;padding:0;font-size:12px}
 .blueprint-tabs{padding:6px 16px;gap:6px}
 .blueprint-tabs>span{display:none}
-.blueprint-tabs [data-testid=architecture-navigation-toggle]{border-color:var(--border);margin-right:8px;font-size:12px}
 .blueprint-work .blueprint-header{padding:8px 16px 4px}
 .blueprint-work .blueprint-header h1{font-size:16px;letter-spacing:-.3px;margin:0}
 .blueprint-header p,.blueprint-summary{display:none}

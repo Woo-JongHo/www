@@ -11,22 +11,28 @@ import      { executionResultCounts                       } from "../../projecti
 import type { Block, Projection, ExecutionResultCounts    } from "../../projection"           ;
 import type { ScopedAppEvent                              } from "../../shared"               ;
 
+import type { WorkspaceView } from "../sidebar/navigation";
+
 export function useMonitoring(
   visible              : boolean                             ,
   projectListOpen      : boolean                             ,
-  setView              : (view: "chat") => void              ,
+  setView              : (view: WorkspaceView) => void              ,
+  agentToggleRef       : RefObject<HTMLButtonElement | null> ,
   chatNavigationToggle : RefObject<HTMLButtonElement | null> ,
 ) {
+  const origin = useRef<WorkspaceView | null>(null);
   const monitorButton = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<"activity" | "overview" | "events">("activity");
   const closeMonitor = useCallback(() => {
-    setView("chat");
+    const previous = origin.current;
+    origin.current = null;
+    setView(previous ?? "chat");
     requestAnimationFrame(() => {
-      const trigger = monitorButton.current;
+      const trigger = previous && previous !== "chat" ? agentToggleRef.current : monitorButton.current;
       if (trigger?.checkVisibility()) trigger.focus();
       else chatNavigationToggle.current?.focus();
     });
-  }, [setView, chatNavigationToggle]);
+  }, [setView, chatNavigationToggle, agentToggleRef]);
   useEffect(() => {
     if (!visible || projectListOpen) return;
     const handleEscape = (event: KeyboardEvent) => {
@@ -37,10 +43,10 @@ export function useMonitoring(
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [visible, projectListOpen, closeMonitor]);
-  return { visible, monitorButton, panel, setPanel, closeMonitor };
+  return { origin, visible, monitorButton, panel, setPanel, closeMonitor };
 }
 
-type Monitoring = ReturnType<typeof useMonitoring>;
+type Monitoring = Omit<ReturnType<typeof useMonitoring>, "origin">;
 type Activity = ComponentProps<typeof NativeActivityView>;
 
 interface OverviewProps {

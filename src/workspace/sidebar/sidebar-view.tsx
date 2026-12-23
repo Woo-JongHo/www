@@ -17,7 +17,7 @@ import type {
                                     } from "./navigation"        ;
 
 interface SidebarViewProps {
-  layout     : { id: string; hidden: boolean }                          ;
+  layout     : { id: string; hidden: boolean; mode: string }                          ;
   header     : HeaderProps                                              ;
   navigation : NavigationProps                                          ;
   agents     : { status: string; conversations: ConversationListProps } ;
@@ -39,9 +39,9 @@ export function SidebarView(props: SidebarViewProps) {
 
 type LayoutProps = SidebarViewProps["layout"] & { children: ReactNode };
 
-function WorkspaceLayout({ id, hidden, children }: LayoutProps) {
+function WorkspaceLayout({ id, hidden, mode, children }: LayoutProps) {
   return (
-    <aside id={id} className="sidebar target-sidebar" hidden={hidden}>
+    <aside data-sidebar-mode={mode} id={id} className="sidebar target-sidebar" hidden={hidden}>
       {children}
     </aside>
   );
@@ -50,24 +50,26 @@ function WorkspaceLayout({ id, hidden, children }: LayoutProps) {
 // ── 프로젝트와 세션 전환 ──────────────────────────────────
 
 export interface HeaderProps {
+  sidebarToggle: ReactNode;
   projectButton: Ref<HTMLButtonElement>;
   openProjects(): void;
   sessionSwitcher: ReactNode;
 }
 
-function WorkspaceHeader({ projectButton, openProjects, sessionSwitcher }: HeaderProps) {
+function WorkspaceHeader({ sidebarToggle, projectButton, openProjects, sessionSwitcher }: HeaderProps) {
   const version = `커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`;
   return (
     <>
-      <div className="brand" title={version}>WWW <small data-testid="build-version">{appBuildInfo.label}</small></div>
+      <div className="brand" title={version}><span>WWW <small data-testid="build-version">{appBuildInfo.label}</small></span>{sidebarToggle}</div>
       <div className="sec">
         <button
           className   = "secondary"
+          title="프로젝트 목록" aria-label="프로젝트 목록"
           ref         = {projectButton}
           data-testid = "view-page-nav"
           onClick     = {openProjects}
         >
-          ← 프로젝트 목록
+          <LineIcon kind="folder"/><span>← 프로젝트 목록</span>
         </button>
       </div>
       {sessionSwitcher}
@@ -133,8 +135,8 @@ function NavigationButton(props: NavigationButtonProps) {
       ref          = {buttonRef                   }
       data-testid  = {`${id}-nav`                 }
       aria-current = {current ? "page" : undefined}
-      aria-label   = {title                       }
-      title        = {title                       }
+      aria-label   = {title ?? label              }
+      title        = {title ?? label              }
       onClick      = {() => navigate(id)          }
     >
       <LineIcon kind={icon}/>

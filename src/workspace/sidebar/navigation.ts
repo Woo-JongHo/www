@@ -5,13 +5,13 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 const pages = [
-  { id : "dashboard"    , icon : "map"    , label : "대시보드" , title : undefined          },
+  { id : "dashboard"    , icon : "dashboard"    , label : "대시보드" , title : undefined          },
   { id : "rpa-standard" , icon : "map"    , label : "RPA 표준" , title : undefined          },
   { id : "node-map"     , icon : "map"    , label : "Node Map" , title : undefined          },
   { id : "chat"         , icon : "chat"   , label : "대화"     , title : "대화"             },
   { id : "ecosystem"    , icon : "map"    , label : "생태계"   , title : "생태계 구조 지도" },
   { id : "reports"      , icon : "report" , label : "리포트"   , title : "리포트"           },
-  { id : "monitoring"   , icon : "map"    , label : "모니터링" , title : "세션 모니터링"    },
+  { id : "monitoring"   , icon : "monitor"    , label : "모니터링" , title : "세션 모니터링"    },
 ] as const;
 
 export type SidebarPage = typeof pages[number]["id"];

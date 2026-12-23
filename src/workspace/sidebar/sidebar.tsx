@@ -12,6 +12,7 @@ import      { SidebarView                     } from "./sidebar-view"      ;
 import type { HeaderProps, NavigationControls } from "./sidebar-view"      ;
 
 interface SidebarProps {
+  sidebarMode : string;
   id            : string                                ;
   hidden        : boolean                               ;
   header        : HeaderProps                           ;
@@ -28,7 +29,7 @@ export function WorkspaceSidebar(props: SidebarProps) {
   const list = { ...conversations, hidden: view !== "chat" && view !== "ecosystem" } ;
 
   const sidebar = {
-    layout     : { id, hidden }                                                  ,
+    layout     : { id, hidden, mode: props.sidebarMode }                                                  ,
     header     : props.header                                                    ,
     navigation : { projectName, branch, view, monitorButton, navigate, ...menu } ,
     agents     : { status, conversations: list }                                 ,

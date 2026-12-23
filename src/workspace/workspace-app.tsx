@@ -18,7 +18,6 @@ import { ResourceActivitySidebar } from "../native-activity-view";
 import { ChatTranscript } from "../chat/transcript/transcript";
 import type { SidebarPage, WorkspaceView } from "./sidebar/navigation";
 import { WorkspaceSidebar } from "./sidebar/sidebar";
-import { LineIcon } from "./line-icon";
 import { useSelection } from "./selection/use-selection";
 import { createTransitions } from "./selection/transitions";
 import { useConversationCatalog } from "./selection/use-conversation-catalog";
@@ -59,7 +58,11 @@ function turnLabel(turn: TurnState): string {
   return "실행 결과 미확인";
 }
 
-export function WorkspaceApp({ session, active, initial, theme, themeReady, onThemeChange, onCloseState, sessionTabs }: {
+export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarToggle, agentOverride, onAgentChange, session, active, initial, theme, themeReady, onThemeChange, onCloseState, sessionTabs }: {
+  sidebarExpanded: boolean;
+  onSidebarToggle(): void;
+  agentOverride: boolean | null;
+  onAgentChange(open: boolean): void;
   session: NativeSessionSummary; active: boolean; initial: boolean;
   theme: ChatTheme;
   themeReady: boolean;
@@ -72,10 +75,7 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
   const latestSession = useRef(session) ;
   latestSession.current = session;
   const { projectListOpen, setProjectListOpen, projectListButton, listPanel, closeProjectList } = useProjectList(initial);
-  const [chatNavigationOpen , setChatNavigationOpen] = useState(true);
-  const [chatAgentOverride  , setChatAgentOverride ] = useState<boolean | null>(null);
   const [compactChat        , setCompactChat       ] = useState(() => window.matchMedia("(max-width: 1040px)").matches);
-  const chatAgentOpen = chatAgentOverride ?? !compactChat;
   useEffect(() => {
     const media  = window.matchMedia("(max-width: 1040px)") ;
     const update = () => setCompactChat(media.matches)      ;
@@ -84,7 +84,7 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
     return () => media.removeEventListener("change", update);
   }, []);
   const [view              , setView             ] = useState<WorkspaceView>(initial ? "start" : "chat");
-  const [mapNavigationOpen , setMapNavigationOpen] = useState(false);
+  const chatAgentOpen = agentOverride ?? (view === "chat" && !compactChat);
   const [reportsOpened     , setReportsOpened    ] = useState(false);
   useEffect(() => { if (view === "reports") setReportsOpened(true); }, [view]);
   const [operationFocus , setOperationFocus] = useState("");
@@ -116,8 +116,9 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const testHeading          = useRef<HTMLHeadingElement>(null) ;
   const [testWorkScope, setTestWorkScope] = useState<{ selection: SelectionRef; threadId: string; workId: string } | null>(null);
-  const testOrigin = useRef<{ view: "chat" | "monitoring"; trigger: HTMLButtonElement } | null>(null)               ;
-  const monitoring = useMonitoring(active && view === "monitoring", projectListOpen, setView, chatNavigationToggle) ;
+  const agentToggleRef = useRef<HTMLButtonElement>(null);
+  const testOrigin = useRef<{ view: WorkspaceView; trigger: HTMLButtonElement } | null>(null)               ;
+  const monitoring = useMonitoring(active && view === "monitoring", projectListOpen, setView, agentToggleRef, chatNavigationToggle) ;
   const { monitorButton, setPanel } = monitoring;
   const [events        , setEvents       ] = useState<ScopedAppEvent[]>([]);
   const [activityState , setActivityState] = useState(createActivitySidebarState);
@@ -208,7 +209,7 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
     workspace ,
     current     : () => selectionRef.current                ,
     chatVisible : view === "chat"                           ,
-    mapVisible  : view === "ecosystem" && mapNavigationOpen ,
+    mapVisible  : view === "ecosystem" && chatNavigationOpen ,
   });
 
   useEffect(() => {
@@ -329,8 +330,8 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
 
   const toggleChatPanel = (panel: "navigation" | "agent") => {
     scroll.capturePanelAnchor();
-    if (panel === "navigation") setChatNavigationOpen(open => !open);
-    else setChatAgentOverride(open => !(open ?? !compactChat));
+    if (panel === "navigation") onSidebarToggle();
+    else onAgentChange(!chatAgentOpen);
   };
 
   const adoptThread = (id: string, selected: SelectionRef) => {
@@ -489,7 +490,7 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
   };
   const focusTestHeading = () => requestAnimationFrame(() => testHeading.current?.focus());
   const openTests = (trigger: HTMLButtonElement) => {
-    testOrigin.current = { view: view === "monitoring" ? "monitoring" : "chat", trigger };
+    testOrigin.current = { view, trigger };
     const detail = linkedWork?.detail;
     if (!testCommands.length && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
       openWorkVerification(detail.workId, trigger);
@@ -502,7 +503,7 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
   const openWorkVerification = (workId: string, trigger: HTMLButtonElement) => {
     const selection = selectionRef.current;
     if (!selection || !threadId || switching || linkedWork?.detail?.workId !== workId) return;
-    if (view !== "tests") testOrigin.current = { view: view === "monitoring" ? "monitoring" : "chat", trigger };
+    if (view !== "tests") testOrigin.current = { view, trigger };
     setTestWorkScope({ selection, threadId, workId });
     setView("tests");
     focusTestHeading();
@@ -513,7 +514,8 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
     setTestWorkScope(null);
     setView(origin?.view ?? "chat");
     requestAnimationFrame(() => {
-      if (origin?.trigger.isConnected) origin.trigger.focus();
+      if (origin?.trigger.checkVisibility()) origin.trigger.focus();
+      else if (origin && origin.view !== "chat") agentToggleRef.current?.focus();
       else promptInput.current?.focus();
     });
   };
@@ -534,13 +536,22 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
   });
   const sessionSwitcher = sessionTabs && view !== "chat" && <SessionSwitcher {...sessionTabs} {...projectTabs}/>;
 
-  const chatNavigationHidden = view === "chat" && !chatNavigationOpen                                   ;
-  const chatNavigationId     = `${projectListOpen ? "project-list" : "workspace-sidebar"}-${sessionId}` ;
-  const chatAgentId          = `chat-agent-${sessionId}`                                                ;
+  const sidebarId = `${projectListOpen ? "project-list" : "workspace-sidebar"}-${sessionId}`;
+  const sidebarMode = chatNavigationOpen ? "expanded" : "rail";
+  const sidebarToggleLabel = chatNavigationOpen ? "사이드바 접기" : "사이드바 펼치기";
+  const sidebarToggle = <button type="button" className="sidebar-toggle" ref={chatNavigationToggle}
+    aria-label={sidebarToggleLabel} title={sidebarToggleLabel} aria-controls={sidebarId}
+    aria-expanded={chatNavigationOpen} data-testid="sidebar-toggle" onClick={() => toggleChatPanel("navigation")}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/>
+    </svg>
+  </button>;
+  const agentPanelId = `workspace-agent-${sessionId}`;
 
   const projectList = {
     id           : `project-list-${sessionId}` ,
-    hidden       : chatNavigationHidden        ,
+    sidebarMode, sidebarToggle,
+    hidden       : false        ,
     panelRef     : listPanel                   ,
     buildLabel   : appBuildInfo.label          ,
     workspaceKey : workspace?.workspaceKey     ,
@@ -561,6 +572,7 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
   };
 
   const navigate = (page: SidebarPage) => {
+    monitoring.origin.current = null;
     setView(page);
     if (page === "reports") setAutoReportHint("");
     if (page === "monitoring") setPanel("activity");
@@ -568,10 +580,12 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
 
   const sidebar = {
     id            : `workspace-sidebar-${sessionId}`        ,
-    hidden        : projectListOpen || chatNavigationHidden ,
+    sidebarMode,
+    hidden        : projectListOpen ,
     header        : {
+      sidebarToggle: !projectListOpen && sidebarToggle,
       projectButton   : projectListButton                   ,
-      openProjects    : () => setProjectListOpen(true)      ,
+      openProjects    : () => { if (!chatNavigationOpen) onSidebarToggle(); setProjectListOpen(true); }      ,
       sessionSwitcher : !projectListOpen && sessionSwitcher ,
     },
     navigation    : {
@@ -617,13 +631,11 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs} {...projectTabs}/>}
       <section className="stage"><div className="pane focused"><div className="title chat-pane-title">
-        <button type="button" className="chat-panel-toggle" ref={chatNavigationToggle} aria-label="왼쪽 탐색 패널" aria-controls={chatNavigationId} aria-expanded={chatNavigationOpen} onClick={() => toggleChatPanel("navigation")}><LineIcon kind="folder"/>탐색</button>
         <span className="name">Codex</span><span className="path">{currentProject?.name ?? workspace?.name}</span>{finalAnswer && activeBlocks.some((block) => block.kind === "command" || block.kind === "explanation" || block.kind === "files") && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
         const answer = document.getElementById(answerId);
         answer?.scrollIntoView({ block: "start", inline: "nearest" });
         answer?.focus({ preventScroll: true });
       }}>최종 답변으로 이동</button>}
-        <button type="button" className="chat-panel-toggle chat-agent-toggle" aria-label="오른쪽 Agent 패널" aria-controls={chatAgentId} aria-expanded={chatAgentOpen} onClick={() => toggleChatPanel("agent")}><LineIcon kind="map"/>Agent</button>
       </div>
       <div className="body conversation">
         <div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef}
@@ -679,7 +691,23 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
           lastActivityAt   = {liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null     }
         />
       </div></div></section></main>
-    <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview} onOpenTests={openTests} sending={sending || pendingPrompt !== null} id={chatAgentId} hidden={!active || view !== "chat" || !chatAgentOpen} onOpenMonitor={() => { setView("monitoring"); setPanel("activity"); }}/>
+    <div className="workspace-agent-rail">
+      <button type="button" ref={agentToggleRef} className="sidebar-toggle workspace-agent-toggle"
+        aria-label="오른쪽 Agent 패널" aria-expanded={chatAgentOpen} aria-controls={agentPanelId}
+        title={chatAgentOpen ? "Agent 패널 닫기" : "Agent 패널 열기"} onClick={() => toggleChatPanel("agent")}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/>
+        </svg>
+      </button>
+    </div>
+    <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview}
+      onOpenTests={openTests} sending={sending || pendingPrompt !== null}
+      id={agentPanelId} hidden={!active || !chatAgentOpen}
+      onOpenMonitor={() => {
+        if (view !== "monitoring") monitoring.origin.current = view;
+        setView("monitoring");
+        setPanel("activity");
+      }}/>
     {active && view === "tests" && <section className="monitoring-work" data-chat-theme={theme} data-testid="test-view"
       data-test-scope={testWorkScope ? "work" : "turn"} aria-label="TEST" onKeyDown={event => { if (event.key === "Escape") closeTests(); }}>
       <header className="monitoring-identity">
@@ -717,11 +745,12 @@ export function WorkspaceApp({ session, active, initial, theme, themeReady, onTh
       sidebar={{ resources, projection: agentOverview, onOpenTests: openTests, sending }}
       overview={{ activeBlocks, approvalCount: approvals.length, projection, chatInput, statusText, testSummary }}
       onReturnChat={() => {
+        monitoring.origin.current = null;
         setView("chat");
         requestAnimationFrame(() => promptInput.current?.focus());
       }}
     />
-    <EcosystemView hidden={!active || view !== "ecosystem"} namespace={sessionId} onNavigationChange={setMapNavigationOpen}/>
+    <EcosystemView hidden={!active || view !== "ecosystem"} namespace={sessionId}/>
     {active && view === "node-map" && workspace && <NodeMapView key={workspace.workspaceKey} workspace={workspace} initialUnit={mapUnit}/>}
     {active && view === "rpa-standard" && showRpaStandard && workspace && <RpaStandardView key={`${workspace.workspaceKey}:${workspace.selectionEpoch}`} workspace={workspace}/>}
     {reportsOpened && <div key={workspace?.workspaceKey} className="reports-screen" hidden={view !== "reports"}><ReportsView/></div>}
