@@ -1162,6 +1162,17 @@ async function verifyCurrentTodos(session: Awaited<ReturnType<typeof start>>) {
   const todo = 'document.querySelector("[data-testid=resource-sidebar]")';
   await session.input("사이드바 첫 요청 확인");
   await session.pressPrompt("Enter");
+  const toggle = '[data-testid="resource-sidebar"] [data-testid="agent-plan-toggle"]';
+  const detail = `${todo}?.querySelector('[data-testid="agent-plan-detail"]')`;
+  await session.wait(`${detail}?.textContent === "공개 상세 확인" && !${detail}.checkVisibility()`, "진행 중 할 일의 상세는 기본으로 접힘");
+  await session.click(toggle);
+  await session.wait(`${detail}?.checkVisibility()`, "할 일 제목을 눌러 공개 설명 표시");
+  await session.evaluate(`document.querySelector(${JSON.stringify(toggle)}).focus()`);
+  const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+  await session.command("Input.dispatchKeyEvent", { type: "keyDown", ...enter, text: "\r" });
+  await session.command("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+  await session.wait(`${detail} && !${detail}.checkVisibility()`, "Enter로 할 일 상세 접기");
+  await session.click(toggle);
   const children = `${todo}?.querySelectorAll('[data-testid="agent-plan-child"]')`;
   await session.wait(`(() => {
     const sidebar = ${todo};
@@ -1186,7 +1197,7 @@ async function verifyCurrentTodos(session: Awaited<ReturnType<typeof start>>) {
   await session.input("사이드바 두 번째 요청 확인");
   await session.pressPrompt("Enter");
   await session.wait(`${todo}?.innerText.includes("아직 받은 할 일이 없습니다.") && !${todo}.innerText.includes("첫 요청 전용 단계")`, "다음 요청이 시작되면 이전 요청의 할 일을 제거");
-  await session.wait(`${todo}?.innerText.includes("두 번째 요청 전용 단계") && !${todo}.innerText.includes("첫 요청 전용 단계") && (${children})?.length === 0`, "다음 요청의 평면 계획만 체크리스트에 표시");
+  await session.wait(`${todo}?.innerText.includes("두 번째 요청 전용 단계") && !${todo}.innerText.includes("첫 요청 전용 단계") && !${detail} && (${children})?.length === 0`, "다음 요청의 평면 계획만 체크리스트에 표시");
 }
 
 async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof start>>) {
