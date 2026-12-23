@@ -23,8 +23,6 @@ import      { transcriptProcessRows                                             
 import type { TurnResult                                                            } from "./rows"               ;
 import      { preparationTrace, workTimes                                           } from "./timing"             ;
 
-const MAX_RAW_EVENTS = 2_000;
-
 interface TranscriptActions {
   decide(id: string | number, decision: string, approvalToken: string | null): void;
   quote(text: string): void;
@@ -44,7 +42,7 @@ export interface RowProps extends TranscriptActions {
 }
 
 interface TranscriptViewProps {
-  history     : { truncated?: boolean }                           ;
+  history     : Pick<Projection, "historyTruncated" | "historyGaps" | "historyNextCursor" | "historyReload" | "viewingOlder"> ;
   content     : Omit<TranscriptContentProps, "children">          ;
   pending     : { text: string | null; blocks: readonly Block[] } ;
   body        : TranscriptBodyProps                               ;
@@ -73,10 +71,17 @@ export function TranscriptView(props: TranscriptViewProps) {
 
 // ── 대화 영역과 안내 문구 ──────────────────────────────────
 
-function HistoryWarning({ truncated }: { truncated?: boolean }) {
-  if (!truncated) return null;
+export function HistoryWarning({ historyTruncated, historyGaps, historyNextCursor, historyReload, viewingOlder }: Pick<Projection, "historyTruncated" | "historyGaps" | "historyNextCursor" | "historyReload" | "viewingOlder">) {
+  if (!historyTruncated) return null;
+  const unloaded = historyGaps.filter(gap => gap.reason === "not_loaded").map(gap => gap.turnId);
+  const omitted = historyGaps.filter(gap => gap.reason === "source_omitted").map(gap => gap.turnId);
   return <div className="history-warning">
-    최근 {MAX_RAW_EVENTS.toLocaleString("ko-KR")}개 사건만 있어 이전 흐름은 완전히 복원할 수 없습니다.
+    {unloaded.length > 0 && <p>아직 불러오지 못한 이력이 있습니다: {unloaded.join(", ")}</p>}
+    {omitted.length > 0 && <p>원본이 제공하지 않은 이력이 있습니다: {omitted.join(", ")}</p>}
+    {historyNextCursor !== null && <p>앞선 이력은 이전 페이지에서 조회할 수 있습니다.</p>}
+    {viewingOlder && <p>이전 한 페이지와 최신 구간을 함께 표시 중입니다.</p>}
+    {historyReload && <p>실시간 표시 범위를 넘어 최신 이력을 다시 불러올 수 있습니다.</p>}
+    {historyGaps.length === 0 && historyNextCursor === null && !viewingOlder && !historyReload && <p>원본 이력의 일부를 복원할 수 없습니다.</p>}
   </div>;
 }
 

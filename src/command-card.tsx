@@ -6,7 +6,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
-import { groupTestCases, type TestCaseObservation, type TestCaseStatus, type TestObservation } from "./test-observation.mts";
+import { groupTestCases, unobservedTestCount, type TestCaseObservation, type TestCaseStatus, type TestObservation } from "./test-observation.mts";
 import type { WorkVerification, WorkVerificationRun } from "./shared";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
@@ -43,10 +43,22 @@ function TestGroup({ group }: { group: ReturnType<typeof groupTestCases>[number]
   </details>;
 }
 
-function ObservedTestCases({ observation: { cases, omitted } }: { observation: TestObservation }) {
+function ObservedTestCases({ observation }: { observation: TestObservation }) {
+  const { cases, omitted, summary } = observation;
+  const unobserved = unobservedTestCount(observation);
   return <>
+    {summary && <p className="na-test-counts" data-testid="observed-test-summary">
+      {testStatuses.map(status => <span key={status} data-test-outcome={status}>{testStatusLabels[status]} {summary[status]}개</span>)}
+      <span>전체 {summary.total}개</span>
+    </p>}
     {groupTestCases(cases).map(group => <TestGroup key={group.key} group={group}/>)}
     {omitted > 0 && <p>보관 한도로 그룹 집계에서 생략된 사례 {omitted}개</p>}
+    {unobserved > 0 && <p role="status" data-testid="observed-test-incomplete">
+      개별 결과 {unobserved}개를 전달받은 출력에서 확인할 수 없습니다. 명령 출력의 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요.
+    </p>}
+    {!summary && cases.length === 0 && omitted === 0 && <p role="status" data-testid="observed-test-incomplete">
+      테스트 실행 형식은 확인했지만 결과 항목을 전달받은 출력에서 확인할 수 없습니다. 명령 출력의 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요.
+    </p>}
   </>;
 }
 

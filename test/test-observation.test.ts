@@ -1,6 +1,6 @@
 /** @verifies RESP-VERIFICATION-OBSERVATION */
 import { expect, test } from "bun:test";
-import { createTestOutputReader, groupTestCases, readTestOutput } from "../src/test-observation.mts";
+import { createTestOutputReader, groupTestCases, mergeTestObservations, readTestOutput, unobservedTestCount } from "../src/test-observation.mts";
 
 test("TAP 출력에 보고된 이름과 성공·실패·건너뜀·TODO를 읽는다", () => {
   const observation = readTestOutput([
@@ -50,6 +50,28 @@ test("Bun 이름과 상태를 읽고 리포터 밖의 유사 출력을 무시한
     { name: "파일 검사", status: "todo" },
   ]);
   expect(readTestOutput("ok 1 - 이것만으로는 확인할 수 없음").cases).toEqual([]);
+});
+
+test("Bun 꼬리 요약은 집계만 복구하고 전달받지 않은 개별 결과를 만들지 않는다", () => {
+  const tail = readTestOutput([
+    " 92 pass",
+    " 0 fail",
+    " 673 expect() calls",
+    "Ran 92 tests across 4 files. [15.95s]",
+  ].join("\n"));
+  expect(tail).toEqual({
+    recognized: true,
+    cases: [],
+    omitted: 0,
+    summary: { passed: 92, failed: 0, skipped: 0, todo: 0, total: 92 },
+  });
+  expect(unobservedTestCount(tail)).toBe(92);
+
+  const detailed = readTestOutput("bun test v1.4.0\ntest/example.test.ts:\n(pass) 첫째\n(pass) 둘째\n");
+  const merged = mergeTestObservations(detailed, tail);
+  expect(merged?.cases.map(result => result.name)).toEqual(["첫째", "둘째"]);
+  expect(merged?.summary).toEqual(tail.summary);
+  expect(merged && unobservedTestCount(merged)).toBe(90);
 });
 
 test("Bun 실행에서 이미 표시한 실패를 종료 요약으로 한 번 더 세지 않는다", () => {
@@ -209,4 +231,13 @@ test("Bun의 긴 실패 줄을 생략해도 종료 요약에서 다시 세지 �
     cases: [{ name: "정상 사례", status: "passed", file: "test/test-observation.test.ts" }],
     omitted: 1,
   });
+});
+
+test("연속 Bun 또는 TAP 혼합 실행에서 첫 실행 합계를 명령 전체로 표시하지 않는다", () => {
+  const single = "bun test v1.4.0\n(pass) 첫 사례\n 1 pass\n 0 fail\nRan 1 test across 1 file.\n";
+  for (const next of [single, "TAP version 13\nok 1 - 다음 사례\n1..1\n"]) {
+    const result = readTestOutput(single + next);
+    expect(result.cases).toHaveLength(2);
+    expect(result.summary).toBeUndefined();
+  }
 });

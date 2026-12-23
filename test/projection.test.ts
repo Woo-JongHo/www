@@ -88,6 +88,27 @@ test("명령 출력 앞부분의 테스트 사례는 출력 보관 한도와 재
   }
 });
 
+test("완료 이벤트의 Bun 꼬리 집계는 스트림의 실제 개별 결과를 덮거나 중복하지 않는다", () => {
+  const command = { id: "bun", type: "commandExecution", command: "bun test" };
+  const details = "bun test v1.4.0\ntest/example.test.ts:\n(pass) 첫째\n(pass) 둘째\n";
+  const tail = " 2 pass\n 0 fail\n 2 expect() calls\nRan 2 tests across 1 file. [1.00ms]\n";
+  const result = project([
+    event(1, "turn/started", { threadId: "t", turn: { id: "a" } }),
+    event(2, "item/started", { threadId: "t", turnId: "a", item: command }),
+    event(3, "item/commandExecution/outputDelta", { threadId: "t", turnId: "a", itemId: command.id, delta: details }),
+    event(4, "item/completed", { threadId: "t", turnId: "a", item: { ...command, status: "completed", exitCode: 0, aggregatedOutput: tail } }),
+  ]);
+  expect(result.blocks[0]).toMatchObject({
+    testObservation: {
+      cases: [
+        { name: "첫째", status: "passed", file: "test/example.test.ts" },
+        { name: "둘째", status: "passed", file: "test/example.test.ts" },
+      ],
+      summary: { passed: 2, failed: 0, skipped: 0, todo: 0, total: 2 },
+    },
+  });
+});
+
 test("명시적 명령 거절과 턴 중단의 명령 결과 미확인을 구별한다", () => {
   for (const status of ["declined"]) {
     const result = project([event(1, "item/completed", { item: { id: "stop", type: "commandExecution", status, exitCode: -1 } })]);

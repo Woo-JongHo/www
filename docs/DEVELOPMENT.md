@@ -143,7 +143,7 @@ TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일>
 - `src/session-tabs.tsx`, `src/renderer.tsx`: 탭 조작과 비활성 App 유지, 탭별 React 화면 상태
 - `test/`: 가짜 JSONL child transport와 이벤트 투영의 행동 테스트
 
-전송 프레임은 연결마다 4 MiB로 제한한다. EOF나 오류가 나면 해당 세션의 대기 요청을 실패시키며, 결과가 불확실한 변경 요청을 자동 재시도하지 않는다. 원본 이벤트는 탭마다 메모리에서 최근 2,000개만 보관한다. main 단일 소유자가 앱 userData에 프로젝트 인덱스와 최소 리소스 관측 메타데이터를 원자 저장하며 본문·명령·출력·reasoning을 저장하지 않는다. 이 공유 저장 소유권과 탭별 Native 실행 상태는 구분한다. 저장 한도·오류·coverage와 revision은 성공 여부를 분리해 표시한다. 계약은 [Chat 명세](specs/chat.md)를 따른다.
+전송 프레임은 연결마다 4 MiB로 제한한다. EOF나 오류가 나면 해당 세션의 대기 요청을 실패시키며, 결과가 불확실한 변경 요청을 자동 재시도하지 않는다. 탭별 이력은 Native가 제공하는 저장 턴을 페이지 순서대로 읽어 복원하며, 전환 중의 임시 사건 큐는 별도로 제한한다. main 단일 소유자가 앱 userData에 프로젝트 인덱스와 최소 리소스 관측 메타데이터를 원자 저장하며 본문·명령·출력·reasoning을 저장하지 않는다. 이 공유 저장 소유권과 탭별 Native 실행 상태는 구분한다. 저장 한도·오류·coverage와 revision은 성공 여부를 분리해 표시한다. 계약은 [Chat 명세](specs/chat.md)를 따른다.
 
 ### Codex 대화 탭의 수명과 확인
 
@@ -340,7 +340,7 @@ npm run benchmark:comparison
 
 ## Native 활동 패널 검증
 
-채팅 오른쪽의 최소 활동 목록은 `src/activity-sidebar.ts`의 연결 수명주기 상태와 순수 투영, `src/native-activity-view.tsx`의 화면으로 구성한다. main은 app-server의 비실험 `skills/list`·`hooks/list` 응답을 cwd·필수 shape까지 검증하고 요청 세대·scope가 있는 최소 snapshot 사건으로 게시한다. `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts`로 등록 순서·부분 목록·2,000건 절단 뒤 목록 유지·요청 세대와 thread 우선순위·한 사건의 여러 Skill 읽기·Hook tuple/run ID·완료 뒤 늦은 시작·연결 수명주기 중복·thread 격리와 기존 활동·대화 투영을 검사한다. 같은 검사에서 일반 사건 20,000개의 scalar watermark, 고유 Hook run 20,000개 전부의 정확한 반응, 오래된 동일 ID·완료 뒤 늦은 시작 억제, 64개 exact bucket의 copy-on-write 불변성을 확인한다. exact 상태는 실제 연결 세대의 고유 읽기/run ID 수만큼 필요하게 증가하며 새 transport 연결에서 회수된다.
+채팅 오른쪽의 최소 활동 목록은 `src/activity-sidebar.ts`의 연결 수명주기 상태와 순수 투영, `src/native-activity-view.tsx`의 화면으로 구성한다. main은 app-server의 비실험 `skills/list`·`hooks/list` 응답을 cwd·필수 shape까지 검증하고 요청 세대·scope가 있는 최소 snapshot 사건으로 게시한다. `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts`로 등록 순서·부분 목록·2,000건 초과 이력의 목록 유지와 실제 누락 판정·요청 세대와 thread 우선순위·한 사건의 여러 Skill 읽기·Hook tuple/run ID·완료 뒤 늦은 시작·연결 수명주기 중복·thread 격리와 기존 활동·대화 투영을 검사한다. 같은 검사에서 일반 사건 20,000개의 scalar watermark, 고유 Hook run 20,000개 전부의 정확한 반응, 오래된 동일 ID·완료 뒤 늦은 시작 억제, 64개 exact bucket의 copy-on-write 불변성을 확인한다. exact 상태는 실제 연결 세대의 고유 읽기/run ID 수만큼 필요하게 증가하며 새 transport 연결에서 회수된다.
 
 renderer는 초기 bootstrap과 대화 전환 전에 활동 snapshot 경계를 열고, 요청 중 도착한 live 사건을 snapshot과 seq 순서로 병합한다. snapshot에 실제 포함된 사건은 pulse 없이 복원하고, snapshot에 없는 큐의 live 사건은 seq가 낮아도 새 반응으로 적용한다. 집중 검사는 snapshot보다 먼저 도착한 live, snapshot 실패, 취소된 effect 뒤 재진입, 다른 thread 전환을 실제 경계 객체와 renderer 호출 순서에서 확인한다.
 
@@ -389,6 +389,8 @@ Chat은 Ovis revision d505c75e26c54f31573057d1e9aa431ecc56677f의 행 상태·�
 node scripts/verify-chat.ts는 빌드된 실제 Electron을 고립 profile과 cwd에서 실행하고 외부 CDP로 저장 대화·Markdown·코드복사·인용·대화별 상태·동일 thread 후속 요청·승인·중단·앱 재시작을 조작한다. 서버는 test/fixtures/chat-ui-app-server.ts의 합성 stdio subprocess다. 성공·실패 원문과 화면은 .www/evidence/chat-ui-*에 저장하며 실제 모델·Windows·IME 실기로 확대하지 않는다. 실행 전에 npm run build를 수행하고 검사 중 다른 빌드로 dist를 바꾸지 않는다.
 
 ## Chat 표시 변경의 확인
+
+빌드 후 `node scripts/verify-chat.ts --session-evidence-only <Bun 전체 성공 로그 경로>`로 격리한 Electron에서 405개 요청의 페이지 이동·재시작, 압축 기록 범위와 세션 전환, 전체 출력과 마지막 8줄의 TEST 표시를 대조한다. 입력은 공개해도 되는 테스트 결과만 사용한다. `--named-tests-only`는 이전 요청 선택과 신규 요청 전환을 검사한다.
 
 하네스 작업판은 빌드 후 `node scripts/verify-chat.ts --work-panel-only`로 검사한다. 격리한 WWW 작업 공간에서 공식 검증 근거를 만든 뒤 관련 입력을 바꾼다. 실제 Electron 상세 실행 모니터의 고정 검증 영역, 대화 전환과 재시작 복원, Native 프로토콜 표본의 다음 입력에서 작업·현재 과제·지문과 읽기 실패 시 상태를 확인한다.
 

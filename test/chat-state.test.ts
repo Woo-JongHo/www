@@ -174,10 +174,12 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
       expect(next.replaced ).toBe   (false            ) ;
       expect(next.reconnect).toBe   (current.reconnect) ;
     }
-    const many   = Array.from({ length: 2_100 }, (_, index) => event(index + 22, "account/updated", {})) ;
-    const capped = reduce    (current, many                                                            ) ;
-    expect(capped.events).toHaveLength(2_000);
-    expect(reduce(capped, [marker()]).events).toEqual(capped.events);
+    const many = Array.from({ length: 2_100 }, (_, index) => event(index + 22, "account/updated", {})) ;
+    const full = reduce    (current, many                                                            ) ;
+    expect(full.events).toHaveLength(2_000);
+    expect(full.events[0]).toMatchObject({ method: "conversation/restored", params: { reload: true } });
+    expect(full.events.at(-1)).toEqual(many.at(-1));
+    expect(reduce(full, [marker()]).events).toEqual(full.events);
     const nextGeneration = { ...fresh(), seq: 41, connectionGeneration: 3 } ;
     const newer          = reduce(current, [nextGeneration])                ;
     expect(newer.events.at(-1)).toEqual(nextGeneration);
@@ -685,7 +687,7 @@ describe("대화 기록 표시", () => {
   test("종료 사건이 잘렸어도 현재 턴의 실패 안내를 한 번만 표시한다", () => {
     const projection: Projection = { ...project([]), ...scope, blocks: [question], historyTruncated: true, turn: "failed" } ;
     const html                   = render([question], { projection })                                                       ;
-    expect(html                                    ).toContain   ("이전 흐름은 완전히 복원할 수 없습니다.") ;
+    expect(html                                    ).toContain   ("원본 이력의 일부를 복원할 수 없습니다.") ;
     expect(html.match(/data-testid="turn-status"/g)).toHaveLength(1                                       ) ;
     expect(html                                    ).toContain   ('data-current-turn="true"'              ) ;
   });

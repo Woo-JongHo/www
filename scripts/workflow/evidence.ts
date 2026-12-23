@@ -518,9 +518,11 @@ export async function runVerificationCommand(invocation: CommandInvocation, { cw
         readers.stderr.push(stderrEnd);
         readers.bunStderr.push(stderrEnd);
         const stderr = readers.stderr.finish();
+        // stderr에서 합계만 인식해도 stdout의 Bun 배너를 이용한 사례 판독은 필요하다.
+        const needsBanner = !stderr.recognized || (stderr.summary && stderr.cases.length === 0 && stderr.omitted === 0);
         testObservation = observedTestCases([
           readers.stdout.finish(),
-          !stderr.recognized && bunBanner.test(stdout.replace(/\x1b\[[0-9;]*m/g, "")) ? readers.bunStderr.finish() : stderr
+          needsBanner && bunBanner.test(stdout.replace(/\x1b\[[0-9;]*m/g, "")) ? readers.bunStderr.finish() : stderr
         ]);
         if (!testObservation && code === 0 && !signal && !spawnError && streams.stdout.bytes <= OUTPUT_LIMIT) {
           testObservation = electronScenarioCases(invocation, stdout);

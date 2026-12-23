@@ -27,7 +27,7 @@ import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from 
 import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from "./work-panel-binding";
 import { readRpaStandard } from "./rpa-standard";
 import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "./native-activity";
-import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "./shared";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "./shared";
 
 
 export interface NativeSessionOptions {
@@ -61,12 +61,14 @@ export interface NativeSessionOptions {
 
 const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." ;
 const retainedCommandOutputLimit = 1_048_576                                                       ;
+const MAX_LIVE_EVENTS = 2_000;
 type RetainedTurn = { id: string | null; events: ScopedAppEvent[]; commandOutputLength: number };
 
 interface CompactTurn {
   id            : string | null                 ;
   itemCompleted : boolean                       ;
   timedOut      : boolean                       ;
+  record        : NativeCompactionRecord        ;
   timeout       : ReturnType<typeof setTimeout> ;
 }
 
@@ -143,8 +145,20 @@ export function createNativeSession(options: NativeSessionOptions) {
   let hasConversationHistory                           = false                               ;
   let compaction  : NativeSessionSummary["compaction"] = { state: "idle" }                   ;
   let compactTurn : CompactTurn | null                 = null                                ;
+  const compactionHistories = new Map<string, NativeCompactionRecord[]>();
+
+  function nativeTimestamp(value: unknown): string | null {
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return null;
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) ? date.toISOString() : null;
+  }
 
   function finishCompaction(result: NativeSessionSummary["compaction"]): void {
+    if (compactTurn) {
+      compactTurn.record.outcome = result.state === "completed" ? "completed" : compactTurn.timedOut ? "timed_out" : "failed";
+      compactTurn.record.completedAt ??= new Date().toISOString();
+      if (result.state === "failed") compactTurn.record.message = result.message;
+    }
     if (compactTurn) clearTimeout(compactTurn.timeout);
     compactTurn = null;
     compaction = result;
@@ -300,6 +314,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       turnStarting                            ,
       interrupting: interruptingTurn !== null ,
       compaction                              ,
+      ...(activeThreadId && compactionHistories.has(activeThreadId) ? { compactionHistory: compactionHistories.get(activeThreadId)?.map(row => ({ ...row })) } : {}),
     };
   }
   function selection(): SelectionRef {
@@ -524,7 +539,15 @@ export function createNativeSession(options: NativeSessionOptions) {
     observeSummary(entry);
     collectResources(entry);
     eventLog.push(entry);
-    if (eventLog.length > 2000) eventLog.shift();
+    if (eventLog.length > MAX_LIVE_EVENTS) {
+      const retained = eventLog.slice(-(MAX_LIVE_EVENTS - 1)).filter(value => value.method !== "conversation/restored");
+      const prior = eventLog.find(value => value.method === "conversation/restored" && value.historical);
+      const anchor = retained[0] ?? entry;
+      const marker: ScopedAppEvent = prior
+        ? { ...prior, params: { ...optionalRecord(prior.params), nextCursor: null, reload: true, complete: false } }
+        : { ...anchor, seq: anchor.seq - 1, kind: "notification", method: "conversation/restored", params: { threadId: activeThreadId, complete: false, gaps: [], nextCursor: null, reload: true }, historical: true };
+      eventLog.splice(0, eventLog.length, marker, ...retained.slice(-(MAX_LIVE_EVENTS - 1)));
+    }
     options.onEvent(entry);
     if (options.reports.enabled && nativeReports) {
       const expected   = selection()                                                                                                    ;
@@ -843,6 +866,12 @@ export function createNativeSession(options: NativeSessionOptions) {
           }
         }
         const item = optionalRecord(params?.item);
+        if ((method === "item/started" || method === "item/completed") && item?.type === "contextCompaction"
+          && params?.threadId === activeThreadId && typeof params.turnId === "string" && compactTurn?.id === params.turnId) {
+          if (typeof item.id === "string" && item.id) compactTurn.record.id = item.id;
+          compactTurn.record.startedAt = nativeTimestamp(item.startedAtMs) ?? compactTurn.record.startedAt;
+          if (method === "item/completed") compactTurn.record.completedAt = nativeTimestamp(item.completedAtMs);
+        }
         if (method === "item/completed" && item?.type === "contextCompaction" && params?.threadId === activeThreadId
           && typeof params.turnId === "string" && compactTurn && compactTurn.id === params.turnId) {
           compactTurn.itemCompleted = true;
@@ -929,7 +958,6 @@ export function createNativeSession(options: NativeSessionOptions) {
         [id, { limitId: id, limitName: name, normalModelSlug: model, primary, secondary }]));
       eventLog.push(wire({ kind: "notification", method: "account/rateLimits/updated", params: { rateLimitsByLimitId }, historical: true }));
     }
-    if (eventLog.length > 2000) eventLog.splice(0, eventLog.length - 2000);
     return [...eventLog];
   }
 
@@ -1103,6 +1131,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       activeTurnId           = null              ;
       hasConversationHistory = false             ;
       compaction             = { state: "idle" } ;
+      compactionHistories.clear();
       lifecycle.reset();
       threadStarted = false;
       eventLog.splice(0);
@@ -1207,6 +1236,20 @@ export function createNativeSession(options: NativeSessionOptions) {
     const url = new URL(value);
     if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("웹 링크만 열 수 있습니다.");
     await options.openExternal(url.href);
+  });
+  handle("conversations:older", async (_event, expected: unknown, value: unknown, cursor: unknown) => {
+    assertSelection(expected);
+    const thread = requiredString(value, "thread ID");
+    if (activeThreadId !== thread || switchingConversation || !rpc) throw new Error("선택된 대화에서만 이전 이력을 읽을 수 있습니다.");
+    const client = rpc;
+    const page = await createConversationService(client, workspace).older(thread, cursor === null ? null : requiredString(cursor, "cursor"));
+    assertSelection(expected);
+    if (activeThreadId !== thread || rpc !== client || switchingConversation) throw new Error("이력 조회 중 대화 연결이 바뀌었습니다.");
+    const at = new Date().toISOString();
+    return {
+      nextCursor: page.nextCursor,
+      events: page.events.map((event, index) => ({ ...event, ...selection(), connectionGeneration, seq: index - page.events.length, at })),
+    };
   });
   handle("conversations:list", async (_event, expected: unknown, cursor: unknown) => {
     assertSelection(expected);
@@ -1491,7 +1534,22 @@ export function createNativeSession(options: NativeSessionOptions) {
     const client = rpc          ;
     const child  = childProcess ;
     if (!client || !child || !lifecycle.isReady(client, workspace, thread)) throw new Error("Native 연결을 확인할 수 없습니다. 대화를 다시 열어 주세요.");
-    const pending: CompactTurn = { id: null, itemCompleted: false, timedOut: false, timeout: setTimeout(() => {
+    const observedAt = new Date().toISOString();
+    const record: NativeCompactionRecord = {
+      id                  : `manual:${randomUUID()}`,
+      threadId            : thread,
+      observedAt,
+      startedAt           : observedAt,
+      completedAt         : null,
+      cause               : "manual",
+      outcome             : "unknown",
+      beforeContextTokens : null,
+      afterContextTokens  : null,
+    };
+    const history = compactionHistories.get(thread) ?? [];
+    history.push(record);
+    compactionHistories.set(thread, history);
+    const pending: CompactTurn = { id: null, itemCompleted: false, timedOut: false, record, timeout: setTimeout(() => {
       if (compactTurn !== pending || rpc !== client || childProcess !== child) return;
       pending.timedOut = true;
       // 종료가 확인될 때까지 같은 대화의 새 요청을 막는다.

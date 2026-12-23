@@ -15,6 +15,15 @@ export interface TestObservation {
   recognized: boolean;
   cases: TestCaseObservation[];
   omitted: number;
+  summary?: TestSummary;
+}
+
+export interface TestSummary {
+  passed: number;
+  failed: number;
+  skipped: number;
+  todo: number;
+  total: number;
 }
 
 const BUN_STATUS: Readonly<Record<string, TestCaseStatus | undefined>> = { pass: "passed", fail: "failed", skip: "skipped", todo: "todo" };
@@ -96,6 +105,45 @@ export function createTestOutputReader() {
   const otherCaseIndexes: number[] = [];
   let partial = "";
   let oversizedLine = false;
+  let bunSummary: Partial<Record<TestCaseStatus, number>> | null = null;
+  let bunHeaders = 0;
+  let bunSummaries = 0;
+  let tapReporterSeen = false;
+
+  const resetBunSummary = () => { bunSummary = null; };
+
+  const acceptBunSummaryLine = (line: string) => {
+    const count = /^\s*(\d+)\s+(pass|fail|skip|todo)(?:ed|ped)?\s*$/.exec(line);
+    if (count) {
+      bunSummary ??= {};
+      const status = BUN_STATUS[count[2]];
+      if (status) bunSummary[status] = Number(count[1]);
+      return true;
+    }
+    if (bunSummary && /^\s*\d+\s+expect\(\) calls\s*$/.test(line)) return true;
+    const ran = /^Ran (\d+) tests? across\b/.exec(line);
+    if (bunSummary && ran) {
+      const summary = {
+        passed  : bunSummary.passed  ?? 0,
+        failed  : bunSummary.failed  ?? 0,
+        skipped : bunSummary.skipped ?? 0,
+        todo    : bunSummary.todo    ?? 0,
+        total   : Number(ran[1]),
+      };
+      const counts = [summary.passed, summary.failed, summary.skipped, summary.todo, summary.total];
+      if (!tapReporterSeen && bunHeaders <= 1 && bunSummaries === 0 && counts.every(Number.isSafeInteger)
+        && summary.passed + summary.failed + summary.skipped + summary.todo === summary.total) {
+        observation.recognized = true;
+        observation.summary = summary;
+      }
+      if (bunSummaries > 0) delete observation.summary;
+      bunSummaries += 1;
+      resetBunSummary();
+      return true;
+    }
+    if (line.trim()) resetBunSummary();
+    return false;
+  };
 
   const recordCase = (result: TestCaseObservation | null, oversized: boolean) => {
     if (!result) return;
@@ -130,6 +178,7 @@ export function createTestOutputReader() {
 
   const acceptLine = (raw: string, oversized: boolean) => {
     const line = raw.replace(/\x1b\[[0-9;]*m/g, "").trimEnd();
+    acceptBunSummaryLine(line);
     const label = line.trimStart();
     const indent = line.length - label.length;
     if (yamlIndent !== null) {
@@ -145,6 +194,8 @@ export function createTestOutputReader() {
     finishTapCase();
     if (/^TAP version (?:13|14)$/.test(line)) {
       reporter = "tap";
+      delete observation.summary;
+      tapReporterSeen = true;
       tapResultsSeen = false;
       tapScopes.length = 0;
       observation.recognized = true;
@@ -152,6 +203,8 @@ export function createTestOutputReader() {
     }
     if (/^bun test v\d+\.\d+\.\d+(?:[-+]\S+)?(?: \([^)]*\))?$/.test(line)) {
       reporter = "bun";
+      delete observation.summary;
+      bunHeaders += 1;
       bunFailureSeen = false;
       bunFile = undefined;
       observation.recognized = true;
@@ -231,6 +284,22 @@ export function createTestOutputReader() {
   };
 
   return { observation, push, finish };
+}
+
+export function mergeTestObservations(first: TestObservation | undefined, second: TestObservation | undefined): TestObservation | undefined {
+  if (!first) return second;
+  if (!second) return first;
+  const detailed = second.cases.length > first.cases.length ? second : first;
+  return {
+    recognized : first.recognized || second.recognized,
+    cases      : detailed.cases,
+    omitted    : detailed.omitted,
+    ...(second.summary ? { summary: second.summary } : first.summary ? { summary: first.summary } : {}),
+  };
+}
+
+export function unobservedTestCount({ cases, omitted, summary }: TestObservation): number {
+  return summary ? Math.max(0, summary.total - cases.length - omitted) : 0;
 }
 
 export function readTestOutput(output: string): TestObservation {

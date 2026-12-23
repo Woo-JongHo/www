@@ -14,7 +14,7 @@ renderer는 프로젝트 선택 전 View Page와 선택 대상의 대시보드·
 
 입력은 `chat-composer.tsx`의 로컬 상태와 명시적인 초안·인용·전송 경계로 관리한다. 대화 본문과 실행 카드는 memo 경계, Working 경과 시간은 별도 작은 컴포넌트로 갱신한다. `chat-status.ts`가 실제 관측 상태에서 고정 Working 문구와 Steer 가능 조건을 판정한다. `turn/steer`는 session/selection/thread/expectedTurnId와 사용자 메시지 ID를 검사하고 같은 턴의 API 접수와 모델의 지시 반영을 구분한다. 전송 실패·접수 미확인에서 자동 새 턴이나 자동 재전송을 만들지 않는다.
 
-Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 연결 상태, 활성 턴, 승인·중단·압축 상태를 전달한다. renderer는 세션·선택·대화·연결 세대가 일치할 때 입력창과 제출 판단에 사용한다. 최근 2,000건의 채팅 사건은 별도로 투영한다.
+Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 연결 상태, 활성 턴, 승인·중단·압축 상태를 전달한다. renderer는 세션·선택·대화·연결 세대가 일치할 때 입력창과 제출 판단에 사용한다. 선택한 대화의 공개 사건은 복원된 범위 전체를 별도로 투영한다.
 
 채팅 테마는 Electron main이 앱 프로필에 저장한다. renderer의 세션 셸이 읽은 테마를 열린 채팅 탭과 새 탭에 전달한다. 테마 저장에 성공한 뒤 공용 값이 갱신된다.
 
@@ -59,7 +59,7 @@ renderer는 Node 기능을 직접 사용하지 않는다. 권한 있는 동작�
 
 ### 독립 세션과 동시 실행
 
-`createNativeSession`의 closure가 탭별 상태를 소유한다. 각 탭은 자체 Native child·RPC client·workspace·thread·turn·승인 대기와 최근 2,000개 사건을 가진다. 전역 선택 값을 잠깐 교체해 비동기 호출을 흉내내지 않는다. main은 선택 범위 IPC의 `SelectionRef.sessionId`로 세션을 찾고 processEpoch·workspaceKey·selectionEpoch를 해당 세션에서 검사한다. 다중 탭에서 이 선택의 세션 ID 누락은 거부하며 구형 단일 탭 선택만 main 경계에서 보완한다. 선택 인자가 없는 조회도 `SessionApiProvider`가 탭 ID를 지정한다. 사건·리소스 DTO의 sessionId를 검사한 뒤 각 App의 현재 프로젝트/thread/세대 검사도 적용한다.
+`createNativeSession`의 closure가 탭별 상태를 소유한다. 각 탭은 자체 Native child·RPC client·workspace·thread·turn·승인 대기와 대화 사건을 가진다. 전역 선택 값을 잠깐 교체해 비동기 호출을 흉내내지 않는다. main은 선택 범위 IPC의 `SelectionRef.sessionId`로 세션을 찾고 processEpoch·workspaceKey·selectionEpoch를 해당 세션에서 검사한다. 다중 탭에서 이 선택의 세션 ID 누락은 거부하며 구형 단일 탭 선택만 main 경계에서 보완한다. 선택 인자가 없는 조회도 `SessionApiProvider`가 탭 ID를 지정한다. 사건·리소스 DTO의 sessionId를 검사한 뒤 각 App의 현재 프로젝트/thread/세대 검사도 적용한다.
 
 새 탭은 현재 프로젝트에서 시작하며 Native는 실제 대화 목록 조회·요청이 필요할 때 지연 연결한다. 종료 중인 원본 세션의 복제는 거부한다. 여러 탭은 서로 다른 thread를 동시에 실행할 수 있다. `session-registry.ts`가 같은 workspaceKey/threadId의 재개를 예약하고 성공 시 소유권을 확정하므로 같은 대화를 두 탭에서 중복 실행하지 않는다. 새 대화·프로젝트 전환·탭 제거 때 이전 소유권을 회수한다.
 
@@ -83,7 +83,7 @@ SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로
 
 실제 app-server 초기화 성공만 transport 연결 세대를 증가시킨다. 대화 복원·새 대화는 `transport/status`로 현재 표시 상태와 같은 연결 세대를 전달하므로 채팅 투영의 연결 표시는 유지하면서 사이드바의 연결 수명주기 중복 방지를 지우지 않는다. 사이드바는 단조 증가 AppEvent seq를 scalar high-water mark로 압축한다. Skill 읽기와 Hook run key는 연결 세대별 실제 문자열 집합으로 정확히 보존하며, 해시는 고정 64개 bucket을 고르는 용도로만 쓴다. reducer update마다 wrapper와 bucket 배열을 한 번 복사하고 변경된 bucket의 `Set`만 copy-on-write하므로 이전 React state를 변경하지 않으면서 전체 집합 복사를 피한다. 이 필수 상태는 연결 세대의 고유 key 수에 비례해 증가하고 실제 새 연결에서만 회수한다. 관측·pulse·thread 목록 cache는 각각 512·512·32개로 제한한다.
 
-등록 목록과 새 활동은 다른 입력이다. 최신 목록 snapshot은 최근 2,000개 AppEvent ring과 독립한 renderer 상태로 유지한다. Skill은 등록 path와 구조화된 `commandActions.read`의 `SKILL.md` path가 일치할 때 읽기 시작에서 반응하며 한 commandActions의 여러 읽기를 각각 보존한다. Hook은 event name·source path·display order·handler type의 단일 일치와 run ID를 사용하며 시작에서만 반응한다. 읽기와 run 중복 억제는 연결 수명주기 상태라 이력 절단으로 풀리지 않고 완료 뒤 늦은 시작도 막으며, 새 `transport/connected`에서만 초기화한다. renderer는 bootstrap·대화 전환마다 snapshot 경계를 시작하고 그동안의 live 사건을 큐에 둔다. snapshot과 큐를 seq로 병합하고 snapshot에 실제 포함된 사건은 복원으로, 큐에만 있는 live 사건은 snapshot 최대 seq보다 낮아도 새 pulse로 적용한다. 실패 때도 큐를 현재 thread에 배출한다. 경계 token은 취소된 StrictMode effect나 이전 전환 응답이 새 경계를 drain하지 못하게 한다. reducer는 일반 사건 watermark보다 오래된 catalog·transport 사건도 요청/연결 세대와 별도 lifecycle watermark가 최신일 때 안전하게 수용하되 최신 catalog나 연결 상태를 역행시키지 않는다. 매핑이 없거나 불명확하면 감지 행으로 분리하고 기존 행을 추정해 켜지 않는다.
+등록 목록과 새 활동은 다른 입력이다. 최신 목록 snapshot은 대화의 AppEvent 이력과 독립한 renderer 상태로 유지한다. Skill은 등록 path와 구조화된 `commandActions.read`의 `SKILL.md` path가 일치할 때 읽기 시작에서 반응하며 한 commandActions의 여러 읽기를 각각 보존한다. Hook은 event name·source path·display order·handler type의 단일 일치와 run ID를 사용하며 시작에서만 반응한다. 읽기와 run 중복 억제는 연결 수명주기 상태라 이력 절단으로 풀리지 않고 완료 뒤 늦은 시작도 막으며, 새 `transport/connected`에서만 초기화한다. renderer는 bootstrap·대화 전환마다 snapshot 경계를 시작하고 그동안의 live 사건을 큐에 둔다. snapshot과 큐를 seq로 병합하고 snapshot에 실제 포함된 사건은 복원으로, 큐에만 있는 live 사건은 snapshot 최대 seq보다 낮아도 새 pulse로 적용한다. 실패 때도 큐를 현재 thread에 배출한다. 경계 token은 취소된 StrictMode effect나 이전 전환 응답이 새 경계를 drain하지 못하게 한다. reducer는 일반 사건 watermark보다 오래된 catalog·transport 사건도 요청/연결 세대와 별도 lifecycle watermark가 최신일 때 안전하게 수용하되 최신 catalog나 연결 상태를 역행시키지 않는다. 매핑이 없거나 불명확하면 감지 행으로 분리하고 기존 행을 추정해 켜지 않는다.
 
 `agent-overview.ts`의 현재 계획·활성 항목별 공개 진행 설명은 기본 개요에 표시한다. `native-activity.ts`의 답변 턴·계획·스레드 모델·사용량은 상세 모니터에서 표시한다. tokenUsage.total은 스레드 누적 snapshot이고 last는 최근 모델 요청의 사용량이다. 새 스레드 영점 또는 안전한 이전 턴 누적값을 확보했을 때만 턴 차분을 제공하며 기준 누락·감소·절단·늦은 이전 턴 갱신으로 정합성이 깨지면 미제공으로 둔다. 모델 설정과 model/rerouted 관측, 턴 토큰과 계정 quota bucket은 서로 다른 상태다. 비공개 reasoning 본문과 Hook 내부 출력은 활동 상태로 복제하지 않는다. 실제 화면 검증·감사 상태는 해당 작업 증거를 따른다.
 
@@ -93,7 +93,7 @@ main은 Native와 초기화한 뒤 스레드·턴 시작, 턴 중단, 지원되�
 
 전송 연결, 요청 전송·접수, 턴 실행·종료, 중단 요청·접수·최종 결과, 승인 응답은 별도 상태로 다룬다. Native loop 종료나 명령 종료 코드 0을 업무 수용으로 승격하지 않는다. EOF 이후 대기 요청은 불확실한 실패로 끝내고 실행 중 사건은 관측 가능한 범위에서 결과 미확인으로 표시한다.
 
-제품 사건은 탭마다 메모리에서 최근 2,000개, 명령·변경 출력은 현재 코드의 제한 범위만 보관한다. seq·연결 세대는 탭 내부 순서이며 서로 다른 탭의 전역 시계로 쓰지 않는다. 절단과 미제공을 표시하며 확보하지 않은 원본을 복원 가능하다고 약속하지 않는다. 장기 보관·공유 원본과 서버 색인은 [후속 제품 방향](PRODUCT.md#후속-방향)이다.
+열린 대화의 실시간 사건은 탭별로 최대 2,000건을 보관하고 명령·변경 출력에는 별도의 보관 제한을 적용한다. 저장된 대화를 열 때 thread/turns/list로 최신 20턴을 읽는다. 이전 이력 요청은 선택·연결을 확인한 뒤 nextCursor로 조회한다. 화면에는 이전 한 페이지와 최신 구간만 함께 표시하고 겹친 턴은 최신 구간을 우선한다. 페이지 조회는 실시간 수신을 보류하지 않는다. 실시간 사건을 잠시 보관하는 전환 큐와 저장 대화의 조회 범위는 독립적이다. seq·연결 세대는 탭 내부 순서이며 서로 다른 탭의 전역 시계로 쓰지 않는다. 절단과 미제공을 표시하며 확보하지 않은 원본을 복원 가능하다고 약속하지 않는다. 장기 보관·공유 원본과 서버 색인은 [후속 제품 방향](PRODUCT.md#후속-방향)이다.
 
 ## 개발 프로세스 구조
 

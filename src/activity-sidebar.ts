@@ -133,7 +133,6 @@ export interface ActivitySidebarUpdateOptions {
   reconcileEarlierSequence? : boolean;
 }
 
-const MAX_EVENTS = 2_000;
 const MAX_PULSES = 512;
 const MAX_OBSERVATIONS = 512;
 const MAX_THREAD_CATALOGS = 32;
@@ -501,9 +500,10 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
   let dedupeFresh = false;
   const copiedBuckets = new Set<number>();
   const copiedLifecycleBuckets = new Set<number>();
-  const firstSequence = ordered[0]?.seq;
-  if (options.historySnapshot && (ordered.length >= MAX_EVENTS || firstSequence !== undefined && firstSequence > state.processedThrough + 1)) {
-    state.historyTruncated = true;
+  if (options.historySnapshot) {
+    const marker = [...ordered].reverse().find(event => event.historical && event.method === "conversation/restored");
+    if (marker) state.historyTruncated = record(marker.params).complete !== true;
+    else if (ordered[0] && ordered[0].seq > state.processedThrough + 1) state.historyTruncated = true;
   }
   const resetDedupe = () => {
     state.dedupe = newDedupeIndex();
@@ -673,7 +673,7 @@ export function updateActivitySidebarSnapshot(current: ActivitySidebarState, bat
   const ordered           = orderedEvents([...batch.snapshot, ...batch.live]);
   const firstSequence     = ordered[0]?.seq;
   let state = current;
-  if (batch.snapshot.length >= MAX_EVENTS || firstSequence !== undefined && firstSequence > current.processedThrough + 1) {
+  if (firstSequence !== undefined && firstSequence > current.processedThrough + 1) {
     state = { ...state, historyTruncated: true };
   }
   for (const event of ordered) {

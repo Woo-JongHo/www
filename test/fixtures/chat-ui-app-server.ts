@@ -187,7 +187,19 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   }
   else if (message.method === "thread/turns/list") {
     histories = JSON.parse(readFileSync(storePath, "utf8"));
-    result(message.id, { data: [...(histories[String(params.threadId)] ?? [])].reverse(), nextCursor: null });
+    const turns = [...(histories[String(params.threadId)] ?? [])].reverse();
+    const offset = Number(params.cursor ?? 0);
+    const limit = existsSync(join(cwd, "fixture-paged-turns")) ? Number(params.limit ?? 20) : turns.length;
+    const end = offset + limit;
+    const respond = () => result(message.id, { data: turns.slice(offset, end), nextCursor: end < turns.length ? String(end) : null });
+    if (offset === 20 && existsSync(join(cwd, "fixture-hold-history")) && !existsSync(join(cwd, "fixture-release-history"))) {
+      const threadId = params.threadId;
+      const turnId = "live-while-reading";
+      notify("turn/started", { threadId, turn: { id: turnId, status: "inProgress", items: [] } });
+      notify("item/completed", { threadId, turnId, item: { type: "agentMessage", id: "live-answer", phase: "final_answer", text: "이전 페이지 대기 중 도착" } });
+      notify("turn/completed", { threadId, turn: { id: turnId, status: "completed", items: [] } });
+      releaseAfter("fixture-release-history", respond);
+    } else respond();
   }
   else if (message.method === "thread/start") {
     loadedThreads.add("thread-new");

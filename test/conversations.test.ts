@@ -7,6 +7,9 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve, win32 } from "node:path";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { HistoryWarning } from "../src/chat/transcript/transcript-view";
 import { createConversationService, restoreConversationEvents } from "../src/conversations";
 import { projectNativeActivity } from "../src/native-activity";
 import { project } from "../src/projection";
@@ -159,21 +162,84 @@ test("다른 프로젝트·다른 ID·실행 중 thread와 잘못된 응답은 �
   await expect(createConversationService(malformed, cwd).list()).rejects.toThrow("목록");
 });
 
-test("history page는 오래된 턴부터 복원하며 반복 커서나 요약 항목을 전체 이력으로 꾸미지 않는다", async () => {
+test("history page는 오래된 턴부터 끝까지 복원하며 반복 커서와 누락 범위를 구분한다", async () => {
   let pages = 0;
   const client = clientFor((method) => {
     if (method !== "thread/turns/list") return { thread };
     pages++;
     return { data: [{ ...oldTurn, id: pages === 1 ? "new" : "old" }], nextCursor: pages === 1 ? "older" : null };
   });
-  const result = await createConversationService(client, cwd).open("thread-1");
-  expect(result.events.filter((event) => event.method === "turn/started").map((event) => event.params)).toEqual([
+  const service = createConversationService(client, cwd);
+  const result = await service.open("thread-1");
+  expect(pages).toBe(1);
+  expect(result.history.nextCursor).toBe("older");
+  const previous = await service.older("thread-1", result.history.nextCursor);
+  expect(previous.nextCursor).toBeNull();
+  expect([...previous.events, ...result.events].filter(event => event.method === "turn/started").map(event => event.params)).toEqual([
     { threadId: "thread-1", turn: { id: "old" } }, { threadId: "thread-1", turn: { id: "new" } }
   ]);
   const repeated = clientFor((method) => method === "thread/turns/list" ? { data: [], nextCursor: "same" } : { thread });
-  await expect(createConversationService(repeated, cwd).open("thread-1")).rejects.toThrow("반복");
-  const summary = clientFor((method) => method === "thread/turns/list" ? { data: [{ ...oldTurn, itemsView: "summary" }], nextCursor: null } : { thread });
-  await expect(createConversationService(summary, cwd).open("thread-1")).rejects.toThrow("전체 대화");
+  await expect(createConversationService(repeated, cwd).older("thread-1", "same")).rejects.toThrow("반복");
+  for (const [itemsView, reason] of [["notLoaded", "not_loaded"], ["summary", "source_omitted"]] as const) {
+    const partial = clientFor((method) => method === "thread/turns/list" ? { data: [{ ...oldTurn, itemsView }], nextCursor: null } : { thread });
+    const restored = await createConversationService(partial, cwd).open("thread-1");
+    expect(restored.events[0]).toEqual({ kind: "notification", method: "conversation/restored", historical: true,
+      params: { threadId: "thread-1", complete: false, nextCursor: null, gaps: [{ turnId: oldTurn.id, reason }] } });
+  }
+  let overlappingPage = 0;
+  const overlapping = clientFor((method) => {
+    if (method !== "thread/turns/list") return { thread };
+    overlappingPage++;
+    return overlappingPage === 1
+      ? { data: [{ ...oldTurn, itemsView: "summary" }], nextCursor: "full-copy" }
+      : { data: [{ ...oldTurn, itemsView: "full" }], nextCursor: null };
+  });
+  const reader = createConversationService(overlapping, cwd);
+  const partial = await reader.open("thread-1");
+  expect(partial.history.complete).toBe(false);
+  const recovered = await reader.older("thread-1", partial.history.nextCursor);
+  expect(recovered.events[0]?.params).toEqual({ threadId: thread.id, complete: true, gaps: [], nextCursor: null });
+  expect(recovered.events.filter(event => event.method === "turn/started")).toHaveLength(1);
+});
+
+test("2,000개를 넘는 사건도 첫 요청부터 마지막 결과까지 중복 없이 복원한다", async () => {
+  const turns = Array.from({ length: 701 }, (_, index) => ({
+    id: `turn-${index}`,
+    status: "completed",
+    items: [{ id: `user-${index}`, type: "userMessage", content: [{ type: "text", text: `요청 ${index}` }] }],
+  }));
+  const descending = [...turns].reverse();
+  let page = 0;
+  const client = clientFor((method) => {
+    if (method !== "thread/turns/list") return { thread };
+    const data = descending.slice(page * 20, (page + 1) * 20);
+    page++;
+    return { data, nextCursor: page * 20 < descending.length ? `page-${page}` : null };
+  });
+  const service = createConversationService(client, cwd);
+  const restored = await service.open(thread.id);
+  const events = [...restored.events];
+  let cursor = restored.history.nextCursor;
+  while (cursor !== null) {
+    const previous = await service.older(thread.id, cursor);
+    events.unshift(...previous.events);
+    cursor = previous.nextCursor;
+  }
+  const started = events.filter(event => event.method === "turn/started");
+  expect(events.length).toBeGreaterThan(2_000);
+  expect(started).toHaveLength(turns.length);
+  expect(started.map(event => (event.params as { turn: { id: string } }).turn.id)).toEqual(turns.map(turn => turn.id));
+  expect(new Set(started.map(event => JSON.stringify(event.params))).size).toBe(turns.length);
+});
+
+test("원본 미적재와 원본 누락 범위를 서로 다른 안내로 표시한다", () => {
+  const historyGaps = [{ turnId: "turn-a", reason: "not_loaded" as const }, { turnId: "turn-b", reason: "source_omitted" as const }];
+  const html = renderToStaticMarkup(createElement(HistoryWarning, { historyTruncated: true, historyGaps, historyNextCursor: null, historyReload: false, viewingOlder: false }));
+  expect(html).toContain("아직 불러오지 못한 이력");
+  expect(html).toContain("turn-a");
+  expect(html).toContain("원본이 제공하지 않은 이력");
+  expect(html).toContain("turn-b");
+  expect(html).not.toContain("2,000");
 });
 
 test("긴 출력과 불완전한 이력은 절단을 표시하고 저장된 inProgress나 승인 요청을 실행으로 재생하지 않는다", () => {

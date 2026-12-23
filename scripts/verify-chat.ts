@@ -1280,6 +1280,85 @@ async function verifyPublicSummaryPreview(session: Awaited<ReturnType<typeof sta
   await session.terminate();
 }
 
+// 실제 실행 로그를 격리된 Native 이력에 넣어 수집 경계부터 렌더까지 대조한다.
+async function seedSessionEvidence(log: string) {
+  const report = await fs.readFile(log, "utf8");
+  const count = Number(/^\s*(\d+) pass\s*$/m.exec(report)?.[1]);
+  if (!Number.isSafeInteger(count) || count <= 0 || !/^\s*0 fail\s*$/m.test(report)) throw Error("성공한 Bun 전체 로그가 필요합니다.");
+  const history = Array.from({ length: 405 }, (_, index) => ({
+    id: "long-" + index, status: "completed",
+    items: [
+      { id: "u-" + index, type: "userMessage", content: [{ type: "text", text: "검증 요청 [" + index + "]" }] },
+      ...(index === 202 ? [{ id: "compact-middle", type: "contextCompaction", startedAtMs: 1794470000000, completedAtMs: 1794470001800 }] : []),
+      ...(index === 404 ? [{ id: "focused-result", type: "commandExecution", status: "completed", command: "bun test", cwd: workspace, exitCode: 0, aggregatedOutput: report }] : []),
+      { id: "a-" + index, type: "agentMessage", phase: "final_answer", text: "검증 결과 [" + index + "]" },
+    ],
+  }));
+  const second = [{ id: "tail", status: "completed", items: [
+    { id: "tail-user", type: "userMessage", content: [{type: "text", text: "출력 일부만 받은 요청"}] },
+    { id: "tail-command", type: "commandExecution", status: "completed", command: "bun test > run.log 2>&1; tail -8 run.log", cwd: workspace, exitCode: 0,
+      aggregatedOutput: report.trimEnd().split("\n").slice(-8).join("\n") },
+    { id: "tail-answer", type: "agentMessage", phase: "final_answer", text: "요약만 수신" },
+  ] }];
+  await fs.writeFile(path.join(workspace, "fixture-history.json"), JSON.stringify({ "history-a": history, "history-b": second }));
+  await fs.writeFile(path.join(workspace, "fixture-paged-turns"), "enabled");
+  return count;
+}
+
+async function verifySessionEvidence(app: Awaited<ReturnType<typeof start>>, count: number, reopened: boolean) {
+  const long = '[data-testid="conversation-item"][data-thread-id="history-a"]';
+  const other = '[data-testid="conversation-item"][data-thread-id="history-b"]';
+  const panel = '[data-testid="test-view"]';
+  const openTests = () => app.click('[data-testid="resource-sidebar"]:not([hidden]) [data-testid="test-view-nav"]');
+  const cases = 'document.querySelectorAll(\'[data-testid="test-view"] [data-testid="observed-test-case"]\').length';
+  const context = '[data-testid="session-monitoring"]:not([hidden]) [data-testid="context-history"]';
+  await app.click(long);
+  for (let page = 0; page <= 20; page++) {
+    if (page) await app.click('[data-testid="history-older"]');
+    const end = 405 - page * 20;
+    const start = Math.max(0, end - 20);
+    const wanted = Array.from({ length: end - start }, (_, i) => start + i);
+    if (page) wanted.push(...Array.from({ length: 20 }, (_, i) => 385 + i));
+    await app.wait(`(() => {
+      const text = document.querySelector('.transcript')?.textContent ?? '';
+      const numbers = Array.from(text.matchAll(/검증 결과 \\[(\\d+)\\]/g), m => Number(m[1]));
+      return (${page} === 0 || document.querySelector('.transcript').scrollTop < 3) && JSON.stringify(numbers) === '${JSON.stringify(wanted)}' && text.includes('검증 요청 [${start}]') && !text.includes('요약만 수신');
+    })()`, (reopened ? "재시작" : "처음 열기") + " · 이전 결과 " + start + "–" + (end - 1) + " 및 최신 범위 순서·중복 확인");
+    if (page === 10) {
+      await app.toggleMonitor();
+      await app.wait(`document.querySelector('${context} summary')?.textContent.includes('완료 1회')`, "조회한 이력 중간의 압축 완료 1건");
+      await app.click(context + ' summary');
+      await app.wait(`document.querySelector('${context} time')?.dateTime === '2026-11-12T07:53:21.800Z' &&
+        document.querySelector('${context}').innerText.includes('원인 미확인') && !!document.querySelector('${context} [data-testid=context-history-partial]')`, "압축 시각과 미확인 원인을 구분하고 현재 조회 범위의 부분 집계 안내");
+      await app.screenshot(reopened ? "context-reopened" : "context-history");
+      await app.toggleMonitor();
+    }
+  }
+  await app.wait("!document.querySelector('[data-testid=history-older]')", "첫 요청에 도달하면 이전 페이지 종료");
+  await openTests();
+  await app.wait(`${cases} === ${count}`, "실제 Bun 로그의 사례 수와 전용 TEST 목록 일치");
+  if (reopened) return;
+  await app.screenshot("observed-full");
+  await app.click(panel + " header button");
+  await app.click(other);
+  await app.wait("document.querySelector('.transcript').innerText.includes('요약만 수신')", "별도 대화로 전환");
+  await app.toggleMonitor();
+  await app.wait(`document.querySelector('${context} summary')?.textContent.includes('완료 0회')`, "다른 세션에 압축 이력 혼입 없음");
+  await app.toggleMonitor();
+  await openTests();
+  await app.wait(`${cases} === 0 && document.querySelector('${panel}')?.innerText.includes('개별 결과 ${count}개')`, "꼬리 출력의 합계만 표시하고 다른 대화 사례를 가져오지 않음");
+  await app.screenshot("observed-tail");
+  await app.click(panel + " header button");
+  await app.click(long);
+  await app.wait("document.querySelector('.transcript').textContent.includes('검증 결과 [404]')", "대화 전환 후 최신 구간 우선 복원");
+  await fs.writeFile(path.join(workspace, "fixture-hold-history"), "");
+  await app.click('[data-testid="history-older"]');
+  const live = "document.querySelector('.transcript').textContent.split('이전 페이지 대기 중 도착').length === 2";
+  await app.wait(live + " && document.querySelector('[data-testid=history-older]')?.disabled", "이전 페이지 응답 전 실시간 결과 표시");
+  await fs.writeFile(path.join(workspace, "fixture-release-history"), "");
+  await app.wait(live + " && document.querySelector('.transcript').textContent.includes('검증 결과 [365]')", "과거 페이지와 실시간 결과를 중복 없이 병합");
+}
+
 async function verifyChat() {
 try {
   const panelProbe = process.argv.includes("--chat-panels-only");
@@ -1288,6 +1367,20 @@ try {
     execFileSync(panelBuild[0], panelBuild.slice(1), { cwd: root, stdio: "inherit" });
   }
   await seedProbeProjects(root, profile, [workspace]);
+  const evidenceIndex = process.argv.indexOf("--session-evidence-only");
+  if (evidenceIndex >= 0) {
+    const log = process.argv[evidenceIndex + 1];
+    if (!log) throw Error("실행한 Bun 전체 로그 경로가 필요합니다.");
+    const count = await seedSessionEvidence(log);
+    for (const round of [1, 2]) {
+      session = await start(round);
+      await verifySessionEvidence(session, count, round === 2);
+      await session.terminate();
+      session = null;
+    }
+    console.log(JSON.stringify({ evidence: directory, checks }));
+    return;
+  }
   if (!nativeProbe) await seedHistory();
   if (workVerificationProbe) return await verifyWorkEvidence();
   if (workPanelProbe) {
@@ -1442,10 +1535,18 @@ try {
     await session.input("프레임 계측 확인");
     await session.pressPrompt("Enter");
     await openTestView();
-    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector('[data-testid=observed-test-request-select]')?.selectedOptions[0]?.textContent.includes("관측 결과 확인 중") && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");
     await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
     await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('최근 요청에서 관측한 테스트 항목이 없습니다')`, "새 요청에 테스트가 없음을 표시");
+    await session.evaluate(`(() => {
+      const choices = document.querySelector('[data-testid="observed-test-request-select"]');
+      const previous = Array.from(choices.options).find(option => option.textContent.includes("이전 요청") && option.textContent.includes("테스트 사례 관측 확인"));
+      if (!previous) throw Error("이전 테스트 요청 선택지 누락");
+      choices.value = previous.value;
+      choices.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await session.wait(observedGroups(panel), "이전 요청을 명시적으로 선택해 기존 여섯 사례를 중복 없이 조회");
     await session.terminate();
     session = null;
     const outcome = { result: "passed", evidence: path.relative(root, directory), checks };

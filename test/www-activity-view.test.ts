@@ -10,7 +10,7 @@ import { ObservedTests } from "../src/command-card";
 import { restoreConversationEvents } from "../src/conversations";
 import { projectNativeActivity } from "../src/native-activity";
 import { project } from "../src/projection";
-import type { AppEvent } from "../src/shared";
+import type { AppEvent, ResourceSnapshot } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown): AppEvent {
   return { seq, method, params, kind: "notification", at: "2026-11-13T02:12:00Z" };
@@ -49,14 +49,37 @@ test("WWW 역할·스킬이 먼저 보이고 범용 실패 목록과 모델은 �
   expect(html                         ).not.toContain   ("PRIVATE_CONTEXT_DO_NOT_RENDER"                                                 ) ;
 });
 
-function resourceSidebar(events: readonly AppEvent[], sending = false, threadId: string | null = "t", testId?: string) {
+function resourceSidebar(events: readonly AppEvent[], sending = false, threadId: string | null = "t", testId?: string, resources: ResourceSnapshot | null = null) {
   const projection = projectAgentOverview(events, threadId, "/repo", [], project(events).blocks);
-  return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources: null, projection, sending, hidden: false, onOpenMonitor: () => {}, testId }));
+  return renderToStaticMarkup(createElement(ResourceActivitySidebar, { events, resources, projection, sending, hidden: false, onOpenMonitor: () => {}, testId }));
 }
 
 function monitoringOverview(events: readonly AppEvent[], sending = false) {
   return resourceSidebar(events, sending, "t", "monitoring-overview");
 }
+
+test("원장 경고는 Hook 식별·저장 사유를 표시하고 테스트 결과와 분리한다", () => {
+  const resources: ResourceSnapshot = {
+    scope: { workspaceKey: "repo", threadId: "t" }, processEpoch: "process", selectionEpoch: 1,
+    revision: 1, durableRevision: 1, observations: [], storage: "saved",
+    coverage: { startedAt: null, completeness: "partial", gaps: ["unstable-id"] },
+  };
+  const render = (snapshot: ResourceSnapshot, monitor?: string) => resourceSidebar([begin], false, "t", monitor, snapshot);
+  const sidebar = render(resources);
+  expect(sidebar).not.toContain("unstable-id");
+  expect(sidebar).not.toContain("정확한 실행 횟수");
+  expect(sidebar).toContain("테스트 실행 결과의 수집·표시와는 별개");
+  const monitor = render(resources, "monitoring-overview");
+  expect(monitor).toContain("Hook별 정확한 실행 횟수는 확인할 수 없습니다");
+
+  const failed = render({ ...resources, storage: "volatile", coverage: {
+    ...resources.coverage, gaps: ["unstable-id", "disconnect", "write-failed"],
+  } });
+  expect(failed).toContain("연결 중단");
+  expect(failed).toContain("원장 저장 실패");
+  expect(failed).toContain("임시 보관 · 저장 실패");
+  expect(failed).not.toContain("unstable-id");
+});
 
 test("대기 호출의 대상만으로 새 Subagent를 표시하지 않는다", () => {
   const wait = { id: "wait", type: "collabAgentToolCall", tool: "wait", senderThreadId: "t", receiverThreadIds: ["unobserved-child"] };

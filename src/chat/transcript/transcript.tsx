@@ -40,7 +40,7 @@ export function ChatTranscript(props: TranscriptProps) {
   );
 
   const view = {
-    history     : { truncated: projection.historyTruncated }                                 ,
+    history     : { historyTruncated: projection.historyTruncated, historyGaps: projection.historyGaps, historyNextCursor: projection.historyNextCursor, historyReload: projection.historyReload, viewingOlder: projection.viewingOlder } ,
     content     : { currentKey, memory: rowMemory, active }                                  ,
     pending     : { text: pendingPrompt, blocks }                                            ,
     body        : { rows, anchors, switching, empty: blocks.length === 0 && !pendingPrompt } ,
