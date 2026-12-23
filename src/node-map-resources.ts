@@ -39,6 +39,7 @@ export function mapResourceConfig(source?:Buffer):ResourceConfig {
   const declared=object(object(object(tasks.setting).mappings).input_path_keys);
   const items=object(object(tasks.items).values);
   const inputs={...legacy.inputs};
+  const split = object(object(tasks.setting).values).split_folder;
   for(const role of Object.keys(inputs) as (keyof typeof inputs)[]){
     const matches=Object.entries(declared).filter(([,target])=>target===role);
     const key=matches[0]?.[0];
@@ -47,7 +48,7 @@ export function mapResourceConfig(source?:Buffer):ResourceConfig {
   }
   return {
     inputs,archive:folder(settings.archive_folder), fallbackTemp:folder(settings.fallback_temp_folder),
-    split:folder(object(object(tasks.setting).values).split_folder),
+    split:split === undefined ? "" : folder(split),
     origin:folder(items.origin_filename),originSheet:typeof items.origin_sheet==="string" && items.origin_sheet.trim() || legacy.originSheet,
     categories:{co_path:folder(categories.co_path),invoice_path:folder(categories.invoice_path),bl_path:folder(categories.bl_path)}
   };
@@ -72,8 +73,8 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
   const inputFolders="01_원산지입력데이터/";
   const guides={
     data:{folder:"00_원산지기초자료",format:cfg.origin+" · "+cfg.originSheet+" 시트",owner:humanOwner},
-    co:{folder:inputFolders+"01_면장",format:"수출신고필증 PDF · 예: 2026-2902.pdf",owner:humanOwner},
-    invoice:{folder:inputFolders+"02_인보이스",format:"인보이스·포장명세 Excel · 예: 2026-2902.xlsx",owner:humanOwner},
+    co:{folder:inputFolders+"01_면장",format:"수출신고필증 PDF · 예: 예시번호.pdf",owner:humanOwner},
+    invoice:{folder:inputFolders+"02_인보이스",format:"인보이스·포장명세 Excel · 예: 예시번호.xlsx",owner:humanOwner},
     bl:{folder:inputFolders+"03_BL",format:"BL이 있는 건만 · 예: 2026-1184_PANCON VICTORY 2620W.pdf",owner:humanOwner},
     extra:{folder:inputFolders+"04_첨부파일",format:"기초자료에 내장된 증빙 PDF · 예: WB151000000900.pdf",owner:"RPA가 기초자료에서 추출해 저장"}
   };
@@ -139,7 +140,7 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
       [external("report_email","처리 결과 메일",true,"결과 메일 발송 설정 시"),external("timing_email","수행속도 메일",true,"개발 수신자 설정 시")]],
     "p1.t10.u1.archive":[[list,registered,coFile,invoiceFile,blFile],[
       archive("co_path","완료된 일반·분할 마감 건"),archive("invoice_path","완료된 신고 건"),archive("bl_path","완료된 신고 건에 BL이 있을 때"),
-      {id:"split_archive",label:"분할 면장 임시 보관",kind:"folder",pathKey:cfg.inputs.co,relative:cfg.split,boundary:true,condition:"분할 1차·중간 건"},
+      ...(cfg.split ? [{id:"split_archive",label:"분할 면장 임시 보관",kind:"folder",pathKey:cfg.inputs.co,relative:cfg.split,boundary:true,condition:"분할 1차·중간 건"} satisfies Resource] : []),
       data("input_archive","파일 이동·중복·건너뜀·실패 집계")]]
   };
 }

@@ -1,8 +1,13 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 import { expect, test } from "bun:test";
 import { DatabaseSync } from "node:sqlite";
-import { initializeMapStore, publishMap, readStoredMap, type CapturedNode } from "../src/node-map-store";
+import { prepareDevelopmentCatalog, initializeMapStore, publishMap, readStoredMap, type CapturedNode } from "../src/node-map-store";
 
-test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패를 처리한다", () => {
+test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패를 처리한다", async () => {
   const db = new DatabaseSync(":memory:");
   // 빈 데이터베이스에서 실제 카탈로그 초기화까지 검증한다.
   initializeMapStore(db);
@@ -32,4 +37,77 @@ test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패
       .toMatchObject({side_effect:"read",abort_on_fail:1,rerun_safe:"unknown"});
     expect(db.prepare("PRAGMA foreign_key_check").all()).toHaveLength(0);
   } finally { db.close(); }
+});
+
+test("외부 도구 없는 기기에서 폴더를 읽고 선언 불일치 때 기존 지도를 보존한다", async () => {
+  const root = mkdtempSync(join(tmpdir(), "www-local-map-"));
+  const file = join(root, "projects.sqlite3");
+  try {
+    mkdirSync(join(root, "core/util"), { recursive: true });
+    mkdirSync(join(root, "task"));
+    const write = (name: string, text: string) => writeFileSync(join(root, name), text);
+    write("rpa-workspace.json", JSON.stringify({ projectId: "FTA원산지", map: "rpa-map.yaml" }));
+    write("rpa-map.yaml", JSON.stringify({ project: "FTA원산지", processes: [{
+      id: "p1", name: "Process", tasks: [{ id: "t1", label: "Task", units: [
+        { key: "u1.setup", side_effect: "read", abort_on_fail: true, rerun_safe: true },
+      ] }],
+    }] }));
+    write("rpa-map.md", "# Map");
+    write("run.py", "");
+    write("process.py", 'from task import setup\ndef _pipeline():\n    return [("p1.t1.u1.setup", setup.u01_setup)]');
+    write("task/setup.py", '__task__ = "p1.t1"\ndef u01_setup():\n    with unit("p1.t1.u1.setup"):\n        return 1');
+    const declaration = 'P1 = Process("p1","Process",(Task("t1",1,"Task",(Unit("p1.t1.u1.setup","Setup",abort_on_fail=True,side_effect="read",rerun_safe=True),)),))';
+    write("core/util/rpa_map.py", declaration);
+    const check = () => spawnSync("node", ["src/node-map-cli.ts", "check", root], {
+      env: { ...process.env, HOME: root, USERPROFILE: root, WWW_NODE_MAP_DB: file }, encoding: "utf8",
+    });
+    const initial = check();
+    expect(JSON.parse(initial.stdout)).toMatchObject({ nodes: 3, error: null });
+    expect(initial.status).toBe(0);
+    write("core/util/rpa_map.py", declaration.replace('"read"', '"none"'));
+    const mismatch = check();
+    expect(mismatch.status).toBe(1);
+    expect(JSON.parse(mismatch.stdout)).toMatchObject({
+      nodes: 3, fingerprint: JSON.parse(initial.stdout).fingerprint, error: expect.stringContaining("정책 불일치"),
+    });
+  } finally {
+    await removeSqliteFixture(root);
+  }
+}, 30000);
+
+test("기존 체크아웃에서 추적 DB 삭제 후 기기별 지도와 연결을 복원하고 최신 DB를 덮지 않는다", async () => {
+  const root = mkdtempSync(join(tmpdir(), "www-catalog-update-"));
+  const file = join(root, "data/projects.sqlite3");
+  const backup = join(root, ".www/catalog-backup/projects.sqlite3");
+  const bindings = join(root, "projects-v1.json");
+  const git = (...args: string[]) => execFileSync("git", args, {
+    cwd: root, env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
+  });
+  try {
+    git("init", "-q");
+    mkdirSync(join(root, "data"));
+    mkdirSync(join(root, ".www/catalog-backup"), { recursive: true });
+    const local = JSON.stringify({ projects: [{ projectId: "fta-origin", path: root }] });
+    writeFileSync(bindings, local);
+    const db = new DatabaseSync(file);
+    try {
+      initializeMapStore(db);
+      publishMap(db, "local-only", [{ id: "p1", kind: "process", name: "local", parent: null,
+        path: null, symbol: null, line: null, endLine: null, digest: null }]);
+      db.prepare("VACUUM INTO ?").run(backup);
+    } finally { db.close(); }
+    git("add", "-f", "data/projects.sqlite3");
+    git("rm", "-f", "data/projects.sqlite3");
+    expect(prepareDevelopmentCatalog(root)).toBe(file);
+    expect(readFileSync(file).equals(readFileSync(backup))).toBe(true);
+    const restored = new DatabaseSync(file);
+    try {
+      expect(readStoredMap(restored).fingerprint).toBe("local-only");
+      restored.exec("UPDATE projects SET display_name='newer' WHERE project_id='www'");
+    } finally { restored.close(); }
+    const newer = readFileSync(file);
+    prepareDevelopmentCatalog(root);
+    expect(readFileSync(file).equals(newer)).toBe(true);
+    expect(readFileSync(bindings, "utf8")).toBe(local);
+  } finally { await removeSqliteFixture(root); }
 });
