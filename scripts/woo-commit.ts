@@ -22,7 +22,7 @@ function language(value: string) {
 function validate(text: string, labels: string[]) {
   const closing = /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\s+(?:(?:[\w.-]+\/[\w.-]+)?#|https?:\/\/github\.com\/[^/]+\/[^/]+\/issues\/)\d+/i;
   if (closing.test(text)) throw new Error("이슈 종료 지시어는 승인된 PR 본문에만 사용하세요.");
-  const cleaned = execFileSync("git", ["stripspace", "--strip-comments"], { input: text, encoding: "utf8" });
+  const cleaned = text.split("\n").filter(row => !row.startsWith("#")).join("\n");
   const [title, blank, ...body] = cleaned.replaceAll("\r\n", "\n").trimEnd().split("\n");
   if (!title.trim() || blank !== "") throw new Error("제목 다음 빈 줄과 본문이 필요합니다.");
   let index  = -1    ;
@@ -137,9 +137,15 @@ function main() {
     case "commit":
       if (!arg) throw new Error("검토한 후보 token이 필요합니다.");
       return candidate(compose(labels), lang, arg);
-    case "check":
-      validate(fs.readFileSync(arg, "utf8"), labels);
+    case "check": {
+      const raw = fs.readFileSync(arg, "utf8");
+      validate(raw, labels);
+      // Git은 편집기의 주석을 훅 실행 후에 제거한다. 저장될 본문에도 공통 규칙을 적용한다.
+      validate(execFileSync("git", ["stripspace", "--strip-comments"], {
+        input: raw, encoding: "utf8",
+      }), labels);
       return;
+    }
     case "range"  : return checkRange(arg, end, labels);
 
     case "install":

@@ -151,7 +151,30 @@ test("편집기 주석만 있는 항목은 저장 전과 PR에서 모두 거부�
     const body = ["제목", "", "문제", marker + " 설명", "판단", "근거", "해결", "방법", "검증", "결과"].join("\n");
     expect(exec(["git", "-c", "core.editor=true", "commit", "-e", "-m", body], "", true)).toContain("문제 내용 누락");
     expect(exec(["git", "rev-parse", "HEAD"])).toBe(base);
-    const id = exec(["git", "commit-tree", exec(["git", "write-tree"]), "-p", base], body);
+    const stored = exec(["git", "stripspace", "--strip-comments"], body);
+    const id = exec(["git", "commit-tree", exec(["git", "write-tree"]), "-p", base], stored);
+    exec(["git", "config", "--unset", "core.commentChar"]);
     expect(exec(cli("range", base, id), "", true)).toContain("문제 내용 누락");
   }
+}), 30000);
+
+test("로컬 주석 문자가 달라도 PR의 기본 주석만으로 항목을 채울 수 없다", () => fixture(exec => {
+  exec(["git", "config", "core.commentChar", "!"]);
+  exec(cli("install"));
+  const body = "제목\n\n문제\n# 설명\n판단\n근거\n해결\n방법\n검증\n결과";
+  expect(exec(["git", "commit", "-m", body], "", true)).toContain("문제 내용 누락");
+  const base = exec(["git", "rev-parse", "HEAD"]);
+  const id = exec(["git", "commit-tree", exec(["git", "write-tree"]), "-p", base], body);
+  exec(["git", "config", "--unset", "core.commentChar"]);
+  expect(exec(cli("range", base, id), "", true)).toContain("문제 내용 누락");
+}), 30000);
+
+test("verbatim으로 보존될 공백 줄도 훅과 PR에서 같은 기준으로 거부한다", () => fixture(exec => {
+  exec(cli("install"));
+  const body = "제목\n   \n문제\n설명\n판단\n근거\n해결\n방법\n검증\n결과";
+  const base = exec(["git", "rev-parse", "HEAD"]);
+  expect(exec(["git", "commit", "--cleanup=verbatim", "-F", "-"], body, true)).toContain("빈 줄");
+  expect(exec(["git", "rev-parse", "HEAD"])).toBe(base);
+  const id = exec(["git", "commit-tree", exec(["git", "write-tree"]), "-p", base], body);
+  expect(exec(cli("range", base, id), "", true)).toContain("빈 줄");
 }), 30000);
