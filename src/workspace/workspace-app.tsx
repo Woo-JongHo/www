@@ -11,7 +11,7 @@ import { afterTwoFrames, useFrameTiming } from "../chat/events/use-frame-timing"
 import { appBuildInfo } from "../build-info";
 import { projectAgentOverview } from "../agent-overview";
 import { useRendererProbe } from "../renderer-probe";
-import { ObservedTests, WorkVerificationResults } from "../command-card";
+import { summarizeTestRuns, ObservedTests, WorkVerificationResults } from "../command-card";
 import { projectWorkPanel } from "../work-panel";
 import { workVerificationComplete } from "../work-panel-view";
 import { ResourceActivitySidebar } from "../native-activity-view";
@@ -500,29 +500,8 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const testCommands = selectedTestRequest?.commands ?? [];
   const recentTestCommands = activeBlocks.filter(isTestRun);
 
-  const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
-  for (const { testObservation } of recentTestCommands) {
-    if (!testObservation) continue;
-    if (testObservation.summary) {
-      testCounts.passed += testObservation.summary.passed;
-      testCounts.failed += testObservation.summary.failed;
-      testCounts.skipped += testObservation.summary.skipped;
-      testCounts.todo += testObservation.summary.todo;
-    } else for (const { status } of testObservation.cases) testCounts[status] += 1;
-    testCounts.omitted += testObservation.omitted;
-  }
-  const hasTestResults = recentTestCommands.some(({ testObservation: observation }) =>
-    observation && (observation.summary || observation.cases.length || observation.omitted));
   const testSummary = pendingPrompt !== null ? undefined
-    : recentTestCommands.length && !hasTestResults ? "테스트 결과 출력 미수집"
-    : hasTestResults ? [
-    recentTestCommands.some(command => command.testObservation?.partial) ? "부분 결과" : "",
-    `테스트 결과 통과 ${testCounts.passed}개`,
-    `실패 ${testCounts.failed}개`,
-    testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
-    testCounts.todo > 0 ? `TODO ${testCounts.todo}개` : "",
-    testCounts.omitted > 0 ? `표시 한도 초과 ${testCounts.omitted}개` : ""
-  ].filter(Boolean).join(" · ") : undefined;
+    : summarizeTestRuns(recentTestCommands.map(command => command.testObservation));
 
   const answerId = useId();
   const finalAnswer = visibleTurnId === null

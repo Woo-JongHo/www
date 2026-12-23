@@ -384,3 +384,32 @@ export function CommandView({ block }: { block: CommandBlock }) {
     {block.outputTruncated && <div className="command-retention command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}
   </section>;
 }
+
+export function summarizeTestRuns(runs: readonly (TestObservation | undefined)[]): string | undefined {
+  if (!runs.length) return undefined;
+  let missing = 0;
+  const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
+  for (const testObservation of runs) {
+    if (!testObservation || !(testObservation.summary || testObservation.cases.length || testObservation.omitted)) {
+      missing++;
+      continue;
+    }
+    if (testObservation.summary) {
+      testCounts.passed += testObservation.summary.passed;
+      testCounts.failed += testObservation.summary.failed;
+      testCounts.skipped += testObservation.summary.skipped;
+      testCounts.todo += testObservation.summary.todo;
+    } else for (const { status } of testObservation.cases) testCounts[status] += 1;
+    testCounts.omitted += testObservation.omitted;
+  }
+  if (missing === runs.length) return "테스트 결과 출력 미수집";
+  return [
+    missing || runs.some(run => run?.partial) ? "부분 결과" : "",
+    missing ? `명령 ${missing}개 출력 미수집` : "",
+    `테스트 결과 통과 ${testCounts.passed}개`,
+    `실패 ${testCounts.failed}개`,
+    testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
+    testCounts.todo > 0 ? `TODO ${testCounts.todo}개` : "",
+    testCounts.omitted > 0 ? `표시 한도 초과 ${testCounts.omitted}개` : ""
+  ].filter(Boolean).join(" · ");
+}
