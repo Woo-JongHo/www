@@ -47,6 +47,7 @@ function ObservedTestCases({ observation }: { observation: TestObservation }) {
   const { cases, omitted, summary } = observation;
   const unobserved = unobservedTestCount(observation);
   return <>
+    {observation.partial && <p role="status" data-testid="observed-test-partial">실시간 출력과 완료 출력의 범위가 다릅니다. 확인된 사례만 표시하며 전체 결과는 원본 로그에서 확인해 주세요.</p>}
     {summary && <p className="na-test-counts" data-testid="observed-test-summary">
       {testStatuses.map(status => <span key={status} data-test-outcome={status}>{testStatusLabels[status]} {summary[status]}개</span>)}
       <span>전체 {summary.total}개</span>
@@ -70,8 +71,10 @@ export function ObservedTests({ commands, onOpenOutput }: {
   return <section className="na-test-results" aria-label="테스트 결과" data-testid="observed-tests">
     <h3>테스트 결과</h3>
     <p>명령 출력에 기록된 결과</p>
-    {commands.map(({ id, testObservation }) => {
-      if (!testObservation) return null;
+    {commands.map(({ id, testObservation, running }) => {
+      if (!testObservation?.recognized) return <p key={id} role="status" data-testid="observed-test-unavailable">
+        {running ? "테스트 명령을 실행 중입니다." : "테스트 명령은 확인했지만 결과 출력은 수집되지 않았습니다. 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요."}
+      </p>;
       return <div key={id} className="na-test-run">
         <ObservedTestCases observation={testObservation}/>
         <button type="button" className="na-test-output" onClick={() => onOpenOutput(id)}>명령 출력 보기</button>
@@ -156,12 +159,17 @@ function VerificationRun({ run, readArtifact }: { run: WorkVerificationRun; read
       <p>커밋 <code>{run.sourceHead ?? "미확인"}</code></p>
       <p>입력 지문 <code>{run.sourceDigest}</code></p>
     </details>
-    {run.tests && (run.tests.cases.length > 0 || run.tests.omitted > 0)
+    {run.tests && (run.tests.summary || run.tests.cases.length > 0 || run.tests.omitted > 0)
       ? <>
         {run.testSource && <p>테스트 결과 출처 · {verificationTestSources[run.testSource]}</p>}
         <ObservedTestCases observation={run.tests}/>
       </>
       : <p>개별 테스트 결과가 기록되지 않았습니다.</p>}
+    {run.registeredTests && <details data-testid="registered-test-reference">
+      <summary>실행 전에 등록한 로그 · 참고 자료</summary>
+      <p>이번 실행의 출력으로 확인되지 않아 실행 결과 집계에서 제외했습니다.</p>
+      <ObservedTestCases observation={run.registeredTests}/>
+    </details>}
     {run.artifacts.length ? run.artifacts.map(artifact => <VerificationArtifact key={artifact.path} artifact={artifact}
       load={() => readArtifact(run.id, artifact.path)}/>) : <p>등록된 원문이 없습니다.</p>}
     {reportPath && <VerificationArtifact artifact={{ path: reportPath, available: true, kind: "report" }}

@@ -422,3 +422,14 @@ test("저장 reasoning 혼합 배열은 기존 요약을 보존하고 유효 완
     expect(view.blocks.filter(block => block.kind === "explanation").map(block => block.text)).toEqual(summary);
   }
 });
+
+test("저장된 압축 실패는 원문 오류를 노출하지 않고 재시작 뒤에도 실패로 복원한다", () => {
+  const restored = restoreConversationEvents("thread", [{ id: "compact", status: "completed", items: [
+    { id: "rejected", type: "contextCompaction", success: false },
+    { id: "error", type: "contextCompaction", error: { message: "PRIVATE_COMPACTION_ERROR" } },
+  ] }], true);
+  expect(restored.filter(row => row.method === "item/completed").map(row => row.params)).toEqual(
+    ["rejected", "error"].map(id => ({ threadId: "thread", turnId: "compact", item: { id, type: "contextCompaction", success: false } })),
+  );
+  expect(JSON.stringify(restored)).not.toContain("PRIVATE_COMPACTION_ERROR");
+});

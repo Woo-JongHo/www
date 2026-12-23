@@ -42,18 +42,18 @@ export function ContextHistoryView({ events, threadId, records = [], compaction,
   partial?    : boolean                           ;
 }) {
   const projection = projectContextHistory(events, threadId, records, partial);
-  const currentFailure = compaction?.state === "failed" ? compaction.message : null;
+  const currentNotice = compaction && "message" in compaction ? compaction : null;
   return <details className="na-secondary-usage na-context-history" data-testid="context-history">
     <summary>컨텍스트·압축 이력 · 완료 {projection.completedCount}회</summary>
     <section aria-label="현재 컨텍스트"><div className="na-section-heading"><h3>현재 컨텍스트</h3><span className="na-subtle">확인된 값만 표시</span></div>
       <dl className="na-usage-rows"><div><dt>점유량</dt><dd>{number(projection.occupiedTokens)}</dd></div><div><dt>한도</dt><dd>{number(projection.limitTokens)}</dd></div></dl>
       <p className="na-subtle">누적 토큰과 최근 요청 토큰은 현재 점유량으로 사용하지 않습니다.</p>
     </section>
-    {currentFailure && <p className="na-monitor-warning" role="status">최근 수동 압축 실패 · {currentFailure}</p>}
+    {currentNotice && <p className="na-monitor-warning" role="status">최근 수동 압축 {outcome(currentNotice.state)} · {currentNotice.message}</p>}
     {projection.partial && <p className="na-warning" data-testid="context-history-partial">보관 범위 안의 부분 이력입니다. 이전 압축은 완료 횟수에 포함되지 않을 수 있습니다.</p>}
     {projection.records.length > 0 ? <ol className="na-track" aria-label="압축 이력">{projection.records.map((row) => <li className="na-entry" key={`${row.threadId}:${row.id}`}>
       <div className="na-entry-title"><strong>{cause(row.cause)}</strong><span className="na-entry-status">{outcome(row.outcome)}</span></div>
-      <p><time dateTime={row.completedAt ?? row.startedAt ?? undefined}>{time(row.completedAt ?? row.startedAt)}</time> · {comparison(row)}</p>
+      <p><span>시작 <time dateTime={row.startedAt ?? undefined}>{time(row.startedAt)}</time></span> · <span>완료 <time dateTime={row.completedAt ?? undefined}>{time(row.completedAt)}</time></span> · {comparison(row)}</p>
       {row.message && <p>{row.message}</p>}
     </li>)}</ol> : <p className="na-empty">현재 대화에서 관측한 압축 이력이 없습니다.</p>}
   </details>;

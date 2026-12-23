@@ -100,6 +100,13 @@ test("모델 적용과 압축의 요청·성공·실패는 한 Native 대화와 
     await a.invoke("turn:start", [selectionA, threadA, "압축 뒤 같은 탭 요청"]);
     await until(() => !a.summary().busy);
     expect(a.summary().compaction.state).toBe("idle");
+    const itemFailed = join(fixture.first, "fixture-compact-item-fail");
+    await writeFile(itemFailed, "fail item");
+    await a.invoke("thread:compact", [selectionA, threadA]);
+    await until(() => a.summary().compaction.state === "completed" || a.summary().compaction.state === "failed");
+    expect(a.summary().compaction).toMatchObject({ state: "failed" });
+    expect(a.summary().compactionHistory?.at(-1)).toMatchObject({ cause: "manual", outcome: "failed", message: "합성 압축 항목 실패" });
+    await rm(itemFailed);
     await writeFile(join(fixture.first, "fixture-compact-fail"), "fail");
     await a.invoke("thread:compact", [selectionA, threadA]);
     await until(() => a.summary().compaction.state === "failed");
@@ -112,9 +119,9 @@ test("모델 적용과 압축의 요청·성공·실패는 한 Native 대화와 
     expect(calls[1]?.some(call => call.method === "thread/compact/start")).toBe(false);
     await a.invoke("thread:compact", [selectionA, threadA]);
     fixture.children[0]?.kill();
-    await until(() => a.summary().compaction.state === "failed" && !a.summary().busy);
-    expect(a.summary().compaction).toEqual({ state: "failed", message: "연결이 종료되어 압축 결과를 확인할 수 없습니다." });
-    expect(a.summary().compactionHistory?.at(-1)).toMatchObject({ threadId: threadA, cause: "manual", outcome: "failed" });
+    await until(() => a.summary().compaction.state === "unknown" && !a.summary().busy);
+    expect(a.summary().compaction).toEqual({ state: "unknown", message: "연결이 종료되어 압축 결과를 확인할 수 없습니다." });
+    expect(a.summary().compactionHistory?.at(-1)).toMatchObject({ threadId: threadA, cause: "manual", outcome: "unknown", completedAt: null });
     expect(b.summary().compactionHistory).toBeUndefined();
     expect(a.summary().busy).toBe(false);
   } finally { await fixture.close(); }
@@ -136,16 +143,16 @@ for (const missing of ["response", "start", "completion"] as const) {
       const compact = session.invoke("thread:compact", [selection, thread]);
       if (missing === "response") await expect(compact).rejects.toThrow("같은 대화를 다시 열어 주세요");
       else await compact;
-      await until(() => session.summary().compaction.state === "failed" && !session.summary().busy);
-      expect(session.summary()).toMatchObject({ busy: false, compaction: { state: "failed", message: "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." } });
-      expect(session.summary().compactionHistory?.at(-1)).toMatchObject({ threadId: thread, cause: "manual", outcome: "timed_out" });
+      await until(() => session.summary().compaction.state === "timed_out" && !session.summary().busy);
+      expect(session.summary()).toMatchObject({ busy: false, compaction: { state: "timed_out", message: "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." } });
+      expect(session.summary().compactionHistory?.at(-1)).toMatchObject({ threadId: thread, cause: "manual", outcome: "timed_out", completedAt: null });
       expect(other.summary()).toMatchObject({ compaction: { state: "idle" } });
       const otherThread = other.summary().threadId!;
       await other.invoke("turn:start", [selected(other), otherThread, "다른 탭의 정상 요청"]);
       await until(() => !other.summary().busy);
       await rm(marker);
       await session.invoke("conversations:open", [selection, thread]);
-      expect(session.summary().compactionHistory?.at(-1)).toMatchObject({ threadId: thread, cause: "manual", outcome: "timed_out" });
+      expect(session.summary().compactionHistory?.at(-1)).toMatchObject({ threadId: thread, cause: "manual", outcome: "timed_out", completedAt: null });
       await session.invoke("turn:start", [selected(session), thread, "다시 연 대화에 이어서 작성"]);
       await until(() => !session.summary().busy);
       expect(session.summary().compaction.state).toBe("idle");

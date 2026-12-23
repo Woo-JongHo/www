@@ -241,3 +241,14 @@ test("연속 Bun 또는 TAP 혼합 실행에서 첫 실행 합계를 명령 전�
     expect(result.summary).toBeUndefined();
   }
 });
+
+test("실시간 출력과 완료 출력이 겹쳐도 한쪽에만 남은 실패와 같은 이름의 반복 횟수를 보존한다", () => {
+  const stream = readTestOutput("bun test v1.4.0\n(pass) 하나\n(pass) 반복\n(pass) 반복\n");
+  const final = readTestOutput("bun test v1.4.0\n(pass) 반복\n(fail) 마지막 실패\n 1 pass\n 1 fail\nRan 2 tests across 1 file.");
+  const result = mergeTestObservations(stream, final);
+  expect(result?.cases.map(item => item.name)).toEqual(["하나", "반복", "반복", "마지막 실패"]);
+  expect(result?.cases.at(-1)?.status).toBe("failed");
+  expect(result?.summary).toBeUndefined();
+  expect(result?.partial).toBe(true);
+  expect(mergeTestObservations(stream, stream)).toEqual(stream);
+});

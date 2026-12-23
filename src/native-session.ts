@@ -67,6 +67,8 @@ type RetainedTurn = { id: string | null; events: ScopedAppEvent[]; commandOutput
 interface CompactTurn {
   id            : string | null                 ;
   itemCompleted : boolean                       ;
+  itemFailed    : boolean                       ;
+  itemMessage   : string | null                 ;
   timedOut      : boolean                       ;
   record        : NativeCompactionRecord        ;
   timeout       : ReturnType<typeof setTimeout> ;
@@ -155,9 +157,10 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   function finishCompaction(result: NativeSessionSummary["compaction"]): void {
     if (compactTurn) {
-      compactTurn.record.outcome = result.state === "completed" ? "completed" : compactTurn.timedOut ? "timed_out" : "failed";
-      compactTurn.record.completedAt ??= new Date().toISOString();
-      if (result.state === "failed") compactTurn.record.message = result.message;
+      compactTurn.record.outcome = result.state === "completed" || result.state === "failed" || result.state === "timed_out"
+        ? result.state : "unknown";
+      if (result.state === "completed") compactTurn.record.completedAt ??= new Date().toISOString();
+      if ("message" in result) compactTurn.record.message = result.message;
     }
     if (compactTurn) clearTimeout(compactTurn.timeout);
     compactTurn = null;
@@ -787,7 +790,7 @@ export function createNativeSession(options: NativeSessionOptions) {
         interruptingTurn = null;
         if (compactTurn) {
           const message = compactTurn.timedOut ? COMPACTION_TIMEOUT_MESSAGE : "연결이 종료되어 압축 결과를 확인할 수 없습니다.";
-          finishCompaction({ state: "failed", message });
+          finishCompaction({ state: compactTurn.itemFailed ? "failed" : compactTurn.timedOut ? "timed_out" : "unknown", message: compactTurn.itemMessage ?? message });
         }
         // 준비 중인 IPC의 finally만 잠금을 해제한다. closed에서 내리면 복구가 겹친다.
         lifecycle.closed(client, error.message, interruptedThread);
@@ -869,12 +872,16 @@ export function createNativeSession(options: NativeSessionOptions) {
         if ((method === "item/started" || method === "item/completed") && item?.type === "contextCompaction"
           && params?.threadId === activeThreadId && typeof params.turnId === "string" && compactTurn?.id === params.turnId) {
           if (typeof item.id === "string" && item.id) compactTurn.record.id = item.id;
-          compactTurn.record.startedAt = nativeTimestamp(item.startedAtMs) ?? compactTurn.record.startedAt;
-          if (method === "item/completed") compactTurn.record.completedAt = nativeTimestamp(item.completedAtMs);
+          compactTurn.record.startedAt = nativeTimestamp(item.startedAtMs) ?? compactTurn.record.startedAt ?? (method === "item/started" ? new Date().toISOString() : null);
+          if (method === "item/completed") compactTurn.record.completedAt = nativeTimestamp(item.completedAtMs) ?? compactTurn.record.completedAt;
         }
         if (method === "item/completed" && item?.type === "contextCompaction" && params?.threadId === activeThreadId
           && typeof params.turnId === "string" && compactTurn && compactTurn.id === params.turnId) {
           compactTurn.itemCompleted = true;
+          if (item.success === false || item.error) {
+            compactTurn.itemFailed = true;
+            compactTurn.itemMessage ??= typeof item.error === "string" && item.error ? item.error.slice(0, 4_096) : "대화 압축 항목이 실패했습니다.";
+          }
           if (!compactTurn.timedOut) compactTurn.timeout.refresh();
         }
         if (method === "turn/completed" && params && turn && typeof turn.id === "string") {
@@ -886,9 +893,9 @@ export function createNativeSession(options: NativeSessionOptions) {
           if (params.threadId === activeThreadId && activeTurnId === turn.id) activeTurnId = null;
           if (params.threadId === activeThreadId && interruptingTurn === turn.id) interruptingTurn = null;
           if (params.threadId === activeThreadId && compactTurn?.id === turn.id) {
-            finishCompaction(turn.status === "completed" && compactTurn.itemCompleted
+            finishCompaction(turn.status === "completed" && compactTurn.itemCompleted && !compactTurn.itemFailed
               ? { state: "completed" }
-              : { state: "failed", message: "대화 압축을 완료했다는 확인을 받지 못했습니다." });
+              : { state: "failed", message: compactTurn.itemMessage ?? "대화 압축을 완료했다는 확인을 받지 못했습니다." });
           }
         }
         if (typeof id === "string" || typeof id === "number") {
@@ -1539,7 +1546,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       id                  : `manual:${randomUUID()}`,
       threadId            : thread,
       observedAt,
-      startedAt           : observedAt,
+      startedAt           : null,
       completedAt         : null,
       cause               : "manual",
       outcome             : "unknown",
@@ -1549,7 +1556,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     const history = compactionHistories.get(thread) ?? [];
     history.push(record);
     compactionHistories.set(thread, history);
-    const pending: CompactTurn = { id: null, itemCompleted: false, timedOut: false, record, timeout: setTimeout(() => {
+    const pending: CompactTurn = { id: null, itemCompleted: false, itemFailed: false, itemMessage: null, timedOut: false, record, timeout: setTimeout(() => {
       if (compactTurn !== pending || rpc !== client || childProcess !== child) return;
       pending.timedOut = true;
       // 종료가 확인될 때까지 같은 대화의 새 요청을 막는다.

@@ -26,18 +26,20 @@ function tokens(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-function eventRecord(event: AppEvent, threadId: string): NativeCompactionRecord | null {
+function eventRecord(event: AppEvent, threadId: string, rows: ReadonlyMap<string, NativeCompactionRecord>): NativeCompactionRecord | null {
   if (event.method !== "item/started" && event.method !== "item/completed") return null;
   const params = record(event.params);
   const item   = record(params.item);
   if (params.threadId !== threadId || item.type !== "contextCompaction" || typeof item.id !== "string" || !item.id) return null;
   const completed = event.method === "item/completed";
+  const previous = rows.get(item.id);
+  const observed = event.historical ? null : event.at;
   return {
     id                  : item.id,
     threadId,
     observedAt          : event.at,
-    startedAt           : timestamp(item.startedAtMs),
-    completedAt         : completed ? timestamp(item.completedAtMs) ?? (event.historical ? null : event.at) : null,
+    startedAt           : timestamp(item.startedAtMs) ?? previous?.startedAt ?? (completed ? null : observed),
+    completedAt         : completed ? timestamp(item.completedAtMs) ?? previous?.completedAt ?? observed : null,
     cause               : "unknown",
     outcome             : completed ? item.success === false || item.error ? "failed" : "completed" : "unknown",
     beforeContextTokens : null,
@@ -48,15 +50,19 @@ function eventRecord(event: AppEvent, threadId: string): NativeCompactionRecord 
 
 function mergeRecord(previous: NativeCompactionRecord | undefined, next: NativeCompactionRecord): NativeCompactionRecord {
   if (!previous) return next;
-  const completed = previous.outcome === "unknown" && next.outcome !== "unknown" ? next : previous;
+  const nextFailed     = next.outcome === "failed" || next.outcome === "timed_out"         ;
+  const previousFailed = previous.outcome === "failed" || previous.outcome === "timed_out" ;
+  const selected = nextFailed ? next
+    : previousFailed ? previous
+    : previous.outcome === "unknown" && next.outcome !== "unknown" ? next : previous;
   return {
-    ...completed,
+    ...selected,
     cause               : previous.cause !== "unknown" ? previous.cause : next.cause,
-    startedAt           : previous.startedAt ?? next.startedAt,
-    completedAt         : previous.completedAt ?? next.completedAt,
+    startedAt           : next.startedAt ?? previous.startedAt,
+    completedAt         : next.completedAt ?? previous.completedAt,
     beforeContextTokens : previous.beforeContextTokens ?? next.beforeContextTokens,
     afterContextTokens  : previous.afterContextTokens ?? next.afterContextTokens,
-    message             : previous.message ?? next.message,
+    message             : selected.message ?? previous.message ?? next.message,
   };
 }
 
@@ -79,7 +85,7 @@ export function projectContextHistory(
       const value = tokens(record(params.tokenUsage).modelContextWindow);
       if (value !== null) limitTokens = value;
     }
-    const row = eventRecord(event, threadId);
+    const row = eventRecord(event, threadId, rows);
     if (row) rows.set(row.id, mergeRecord(rows.get(row.id), row));
   }
   const restored = [...events].reverse().find((event) => event.method === "conversation/restored" && event.historical);

@@ -817,6 +817,8 @@ async function verifyWorkEvidence() {
   const logPath = ".www/evidence/focused-test.log";
   const log = tap("하위 세션 집중 사례");
   const registeredPath = "verification-reference.md";
+  const priorLog = "prior.tap";
+  await fs.writeFile(path.join(workspace, priorLog), tap("이전 실행의 참고 사례"));
   await fs.writeFile(path.join(workspace, registeredPath), "실행 전에 준비한 참고 자료");
   await fs.mkdir(path.join(workspace, ".www/evidence"), { recursive: true });
   const scripts = [
@@ -824,6 +826,7 @@ async function verifyWorkEvidence() {
     `process.stdout.write(${JSON.stringify(tap("전체 테스트 사례"))});`,
     `process.stdout.write(${JSON.stringify(log)});`,
     'require("node:fs").writeFileSync("fixture-input.txt", "실행 중 바뀐 검증 소스")',
+    'console.log(" 92 pass\\n 0 fail\\nRan 92 tests across 4 files.")',
   ];
   const commands = scripts.map(script => [process.execPath, "-e", script]);
   const selected = await openWork({
@@ -835,7 +838,7 @@ async function verifyWorkEvidence() {
     inputs: ["fixture-input.txt"],
   });
   const run = async (index: number, criterionId: string, outputArtifactPaths?: string[]) => {
-    const invocation = { workId: selected.record.id, command: commands[index][0], args: commands[index].slice(1), criterionIds: [criterionId], outputArtifactPaths, artifactPaths: index === 1 ? [registeredPath] : [] };
+    const invocation = { workId: selected.record.id, command: commands[index][0], args: commands[index].slice(1), criterionIds: [criterionId], outputArtifactPaths, artifactPaths: index === 1 ? [registeredPath] : index === 4 ? [priorLog] : [] };
     if (!outputArtifactPaths) return (await verifyWork({ repo: workspace, ...invocation })).id;
     // 별도 프로세스가 같은 작업 UUID를 검증한다. 대화 턴의 명령 출력은 공유하지 않는다.
     const output = execFileSync(process.execPath, [path.join(root, "scripts/workflow/work.ts"), JSON.stringify({ action: "verify", repo: workspace, ...invocation })], { encoding: "utf-8" });
@@ -843,6 +846,7 @@ async function verifyWorkEvidence() {
     if (attempt.result !== "passed" || typeof attempt.id !== "string") throw Error("별도 검증 프로세스의 실제 실행 기록이 없습니다.");
     return attempt.id;
   };
+  const summaryOnly = await run(4, "FULL");
   const failed = await run(0, "FULL");
   const invalidated = await run(3, "FULL");
   const full = await run(1, "FULL");
@@ -859,6 +863,13 @@ async function verifyWorkEvidence() {
     `${surface} [data-testid="work-verification-${group}"] [data-attempt-id="${attempt}"]`;
   const checkWork = async (app: Awaited<ReturnType<typeof start>>) => {
     await app.click(completion);
+    await app.wait(`(() => {
+      const row = document.querySelector(${JSON.stringify(scoped("history", summaryOnly))});
+      const reference = row?.querySelector("[data-testid=registered-test-reference]");
+      return row?.textContent.includes("전체 92개") && row.textContent.includes("개별 결과 92개")
+        && reference?.textContent.includes("이전 실행의 참고 사례") && reference.textContent.includes("실행 결과 집계에서 제외")
+        && Array.from(row.querySelectorAll("[data-testid=observed-test-case]")).every(item => reference.contains(item));
+    })()`, "공식 검증 이력도 합계만 받은 92개와 상세 미수집을 구분");
     await app.wait(ready(scoped("current", full)), "전체 테스트가 완료 근거에 나타남");
     await app.wait(`${ready(scoped("current", focused))} && document.querySelector(${JSON.stringify(scoped("current", focused))}).textContent.includes("하위 세션 집중 사례")`, "별도 프로세스의 파일 출력과 테스트 사례가 같은 작업에 나타남");
     await app.wait(`!!document.querySelector(${JSON.stringify(scoped("history", failed))}) && !document.querySelector(${JSON.stringify(scoped("current", failed))})`, "소스 변경 전 실패는 이력에 남고 완료 근거와 구분됨");
@@ -1290,6 +1301,7 @@ async function seedSessionEvidence(log: string) {
     items: [
       { id: "u-" + index, type: "userMessage", content: [{ type: "text", text: "검증 요청 [" + index + "]" }] },
       ...(index === 202 ? [{ id: "compact-middle", type: "contextCompaction", startedAtMs: 1794470000000, completedAtMs: 1794470001800 }] : []),
+      ...(index === 403 ? [{ id: "no-output", type: "commandExecution", status: "completed", command: "bun test > prior.log", cwd: workspace, exitCode: 0 }] : []),
       ...(index === 404 ? [{ id: "focused-result", type: "commandExecution", status: "completed", command: "bun test", cwd: workspace, exitCode: 0, aggregatedOutput: report }] : []),
       { id: "a-" + index, type: "agentMessage", phase: "final_answer", text: "검증 결과 [" + index + "]" },
     ],
@@ -1328,8 +1340,9 @@ async function verifySessionEvidence(app: Awaited<ReturnType<typeof start>>, cou
       await app.toggleMonitor();
       await app.wait(`document.querySelector('${context} summary')?.textContent.includes('완료 1회')`, "조회한 이력 중간의 압축 완료 1건");
       await app.click(context + ' summary');
-      await app.wait(`document.querySelector('${context} time')?.dateTime === '2026-11-12T07:53:21.800Z' &&
-        document.querySelector('${context}').innerText.includes('원인 미확인') && !!document.querySelector('${context} [data-testid=context-history-partial]')`, "압축 시각과 미확인 원인을 구분하고 현재 조회 범위의 부분 집계 안내");
+      await app.wait(`['2026-11-12T07:53:20.000Z', '2026-11-12T07:53:21.800Z'].every(stamp =>
+        Array.from(document.querySelectorAll('${context} time')).some(node => node.dateTime === stamp)) &&
+        document.querySelector('${context}').innerText.includes('원인 미확인') && !!document.querySelector('${context} [data-testid=context-history-partial]')`, "압축 시작·완료 시각과 미확인 원인을 구분하고 현재 조회 범위의 부분 집계 안내");
       await app.screenshot(reopened ? "context-reopened" : "context-history");
       await app.toggleMonitor();
     }
@@ -1337,8 +1350,16 @@ async function verifySessionEvidence(app: Awaited<ReturnType<typeof start>>, cou
   await app.wait("!document.querySelector('[data-testid=history-older]')", "첫 요청에 도달하면 이전 페이지 종료");
   await openTests();
   await app.wait(`${cases} === ${count}`, "실제 Bun 로그의 사례 수와 전용 TEST 목록 일치");
+  await app.screenshot(reopened ? "observed-reopened" : "observed-full");
+  await app.evaluate(`(() => {
+    const select = document.querySelector('[data-testid=observed-test-request-select]');
+    const prior = Array.from(select?.options ?? []).find(option => option.textContent.includes('검증 요청 [403]'));
+    if (!prior) throw Error("출력 없는 이전 테스트 요청이 선택 목록에서 사라짐");
+    select.value = prior.value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await app.wait(`${cases} === 0 && document.querySelector('[data-testid=observed-test-unavailable]')?.textContent.includes('수집되지 않았습니다')`, "출력 없는 이전 요청은 최근 사례나 0건 대신 미수집으로 표시");
   if (reopened) return;
-  await app.screenshot("observed-full");
   await app.click(panel + " header button");
   await app.click(other);
   await app.wait("document.querySelector('.transcript').innerText.includes('요약만 수신')", "별도 대화로 전환");
@@ -1532,7 +1553,9 @@ try {
     await session.wait(observedGroups(panel), "재실행 후 명령 원장에서 그룹과 상태 복원");
     await session.screenshot("named-tests-restored");
     await closeTestView();
+    await session.wait("document.activeElement?.dataset.testid === 'test-view-nav'", "복원한 TEST에서 돌아온 뒤 초점 이동 완료");
     await session.input("프레임 계측 확인");
+    await session.wait("document.querySelector('[data-testid=prompt-input]')?.dataset.canSubmit === 'true'", "복원한 대화의 새 요청 전송 준비");
     await session.pressPrompt("Enter");
     await openTestView();
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector('[data-testid=observed-test-request-select]')?.selectedOptions[0]?.textContent.includes("관측 결과 확인 중") && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");

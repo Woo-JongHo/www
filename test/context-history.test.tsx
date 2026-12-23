@@ -57,6 +57,10 @@ describe("컨텍스트와 압축 이력 투영", () => {
     const result = projectContextHistory([compact(2, "item/completed", "host-item")], "t", [manual({ id: "host-item", outcome: "unknown" })]);
     expect(result.completedCount).toBe(1);
     expect(result.records).toMatchObject([{ id: "host-item", cause: "manual", outcome: "completed" }]);
+    const failed = { ...compact(3, "item/completed", "failed-item"), params: { threadId: "t", turnId: "turn-failed-item", item: { type: "contextCompaction", id: "failed-item", success: false, error: "host failure" } } };
+    const failure = projectContextHistory([failed], "t", [manual({ id: "failed-item", outcome: "completed" })]);
+    expect(failure.completedCount).toBe(0);
+    expect(failure.records).toMatchObject([{ id: "failed-item", cause: "manual", outcome: "failed", message: "host failure" }]);
   });
 
   test("완료되지 않은 자동 여부 미확인 사건과 수동 실패·시간 초과를 0이나 완료로 바꾸지 않는다", () => {
@@ -108,4 +112,27 @@ test("화면은 수동·미확인 원인, 실패·시간 초과와 전후 값 �
   expect(html).toContain("전후 점유량 비교값 미제공");
   expect(html).toContain("부분 이력");
   expect(html).toContain("최근 수동 압축 실패 · 연결 시간 초과");
+});
+
+test("화면은 시작과 완료 시각을 서로 다른 항목으로 표시한다", () => {
+  const html = renderToStaticMarkup(<ContextHistoryView events={[]} threadId="t" records={[manual({
+    outcome: "completed",
+    startedAt: "2026-12-23T00:00:10Z",
+    completedAt: "2026-12-23T00:00:20Z",
+  })]}/>);
+  expect(html).toContain("시작 <time");
+  expect(html).toContain("완료 <time");
+  expect(html).toContain('dateTime="2026-12-23T00:00:10Z"');
+  expect(html).toContain('dateTime="2026-12-23T00:00:20Z"');
+});
+
+test("호스트 시각이 없을 때 실시간 시작과 완료의 첫 수신 시각만 쓰고 복원 시각은 제외한다", () => {
+  const params = { threadId: "t", turnId: "turn", item: { type: "contextCompaction", id: "auto" } };
+  const start = event(1, "item/started", params);
+  const end = event(3, "item/completed", params);
+  const result = projectContextHistory([start, event(2, "item/started", params), end, event(4, "item/completed", params)], "t");
+  expect(result.records[0]).toMatchObject({ startedAt: start.at, completedAt: end.at, cause: "unknown" });
+  expect(result.completedCount).toBe(1);
+  const restored = projectContextHistory([{ ...start, historical: true }, { ...end, historical: true }], "t");
+  expect(restored.records[0]).toMatchObject({ startedAt: null, completedAt: null });
 });

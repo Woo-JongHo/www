@@ -175,7 +175,8 @@ function publicItem(value: unknown): Record<string, unknown> | null {
   }
   if (value.type === "contextCompaction") {
     const started = typeof value.startedAtMs === "number" && Number.isSafeInteger(value.startedAtMs) ? { startedAtMs: value.startedAtMs } : {};
-    return { ...completion, ...started, id, type: value.type };
+    const failure = value.success === false || value.error ? { success: false } : {};
+    return { ...completion, ...started, ...failure, id, type: value.type };
   }
   if (value.type === "commandExecution") {
     return {

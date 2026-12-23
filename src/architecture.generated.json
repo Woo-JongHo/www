@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "5467f03e65ebfe69000c654d6823570fb762ecc033d5d571683e006e05fa7d4a",
+  "digest"       : "7f62c398ea311ed95a2136902283190430328ba8411cec840ea36dcc144206ee",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 1135,
-      "digest"     : "5eb069543807867a0112308fb442885e51d48f61814814cfe4c966bfc0e37172",
+      "lines"      : 1147,
+      "digest"     : "bc3f5d239dacd938fe8c139ca2196fc9fa762fe40a860733306c4c64f9f5250f",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -807,8 +807,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · command-card",
       "line"       : 1,
-      "lines"      : 379,
-      "digest"     : "f20bb9de4ba5bd7ca666e985b6dd5da9491a5b622dda9b6ad7eb8c6b28656ff1",
+      "lines"      : 387,
+      "digest"     : "dc51231342a8d826680bc9a5da83f442294a522e81c96cd8b12d9c290cfdfb60",
       "structureId": "arch.chat.messages.execution"
     },
     {
@@ -830,7 +830,7 @@
       "role"       : "앱 모듈 · context-history-view",
       "line"       : 1,
       "lines"      : 61,
-      "digest"     : "d766fdb96dee0a58f69749ac836b487e7317caef643216b9d0212bdd41f6b207",
+      "digest"     : "3cff8f294938736592636ce3ba833467e4c645115650656bd3ec08be6f5a74b1",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -840,8 +840,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · context-history",
       "line"       : 1,
-      "lines"      : 99,
-      "digest"     : "dd00b8ce9023ee8fe5f9e7bd4db04a4bcfab4092a1881d21068c95250ef38756",
+      "lines"      : 105,
+      "digest"     : "ad7bfe60126c0f6e5ba5b1fdbccb8c628b45c14c6731c55d97d42d5ee8bb8b3a",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -851,8 +851,8 @@
       "layer"      : "host",
       "role"       : "Native 대화 목록·이력 복원",
       "line"       : 1,
-      "lines"      : 372,
-      "digest"     : "dc61671673849519cae71d18363c9a60b8b927dc7c94bc2369b1fef46690ad01",
+      "lines"      : 373,
+      "digest"     : "cc5b1e23b6cdf0fb72f11f852779683067c468ef952ddadc1c1b322c0461c170",
       "structureId": "arch.chat.sessions.restore"
     },
     {
@@ -895,8 +895,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 545,
-      "digest"     : "cd71acb4bf49b8da2f6990977ac0f6745c2bc3c1167bbeb5a9880448716fed80",
+      "lines"      : 554,
+      "digest"     : "95a43dfb42a4eb361b8ed67f4d1576a57af95f2144405d830292ca2565a48085",
       "structureId": "arch.native.projects"
     },
     {
@@ -1060,8 +1060,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1877,
-      "digest"     : "17303e33d05769da5cac678033b9728279ba533ac0901a1ed2353a0bda7e9eb4",
+      "lines"      : 1884,
+      "digest"     : "b8f1ba10e95e463698eb73f0b20302b010627b450a41de3bbbded2797e727025",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -1390,8 +1390,8 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 521,
-      "digest"     : "e5bb5ede4850dd044d388a0a448046984fd92a08f2caba5732fb3002b72a531d",
+      "lines"      : 522,
+      "digest"     : "db6f4fe379966eb2bf399d9b8d05dcede5e2a6ea692b065f807748d897dfdb9c",
       "structureId": "arch.native.protocol"
     },
     {
@@ -1401,8 +1401,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · test-observation",
       "line"       : 1,
-      "lines"      : 310,
-      "digest"     : "7c8aafed1b99d901d58c9085e4224c8f7d70b46a257425dc3269a3dcfb6d48b7",
+      "lines"      : 347,
+      "digest"     : "51a7ad4a1c4984df79bf36e049f42ab7f127ea540210cc96126d24fa07e6355f",
       "structureId": "arch.verification.observation"
     },
     {
@@ -1676,8 +1676,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 838,
-      "digest"     : "44de332ad3682f0b50a910eac0bb3a7f67c9d7887dc1e78108fa620aeba5bcfa",
+      "lines"      : 840,
+      "digest"     : "a892104bab1c99b9b7b1ce079eea4aecced539fae378f3dd32c212fed536b9a6",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2131,7 +2131,7 @@
       "specifier": "../../src/test-observation.mts",
       "line"     : 8,
       "endLine"  : 8,
-      "statement": "import { createTestOutputReader, readTestOutput, type TestObservation } from \"../../src/test-observation.mts\";"
+      "statement": "import { createTestOutputReader, isTestSummary, readTestOutput, type TestObservation } from \"../../src/test-observation.mts\";"
     },
     {
       "id"       : "scripts/workflow/feedback-runner.ts:357",
@@ -4348,15 +4348,15 @@
       "id"       : "src/dashboard.ts:596",
       "from"     : "src/dashboard.ts",
       "to"       : "src/test-observation.mts",
-      "mode"     : "type",
+      "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./test-observation.mts",
       "line"     : 14,
       "endLine"  : 14,
-      "statement": "import type { TestCaseObservation } from \"./test-observation.mts\";"
+      "statement": "import { isTestSummary, type TestCaseObservation, type TestObservation } from \"./test-observation.mts\";"
     },
     {
-      "id"       : "src/dashboard.ts:663",
+      "id"       : "src/dashboard.ts:700",
       "from"     : "src/dashboard.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -5896,14 +5896,14 @@
       "statement": "import type { TestObservation } from \"./test-observation.mts\";"
     },
     {
-      "id"       : "src/shared.ts:18508",
+      "id"       : "src/shared.ts:18571",
       "from"     : "src/shared.ts",
       "to"       : "src/feedback-contract.ts",
       "mode"     : "type",
       "syntax"   : "import-type",
       "specifier": "./feedback-contract",
-      "line"     : 392,
-      "endLine"  : 392,
+      "line"     : 393,
+      "endLine"  : 393,
       "statement": "import(\"./feedback-contract\").FeedbackApi"
     },
     {
@@ -7505,7 +7505,7 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 973,
+      "line"     : 985,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -11986,7 +11986,7 @@
         "line": 1
       }
     ],
-    "digest": "faf1601f88ffa8fb9b432e0f8c30648481dffb95649bf1f001f7d96a115446ef",
+    "digest": "cd4164da892207acef34aef8b71bae96cdb5f4768624a14684673cc5f7fe83d9",
     "statecharts": {
       "models": [
         {
@@ -12236,7 +12236,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "0cc5df911ed0b11cd288a07a08f3804762af708229711b3f725831b527447808",
+      "sourceDigest": "7bf0852cb86f2d6773dd1f8992389fca5df8c59002d566e7aa388104d9b6ff24",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -12248,7 +12248,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "5eb069543807867a0112308fb442885e51d48f61814814cfe4c966bfc0e37172"
+          "digest": "bc3f5d239dacd938fe8c139ca2196fc9fa762fe40a860733306c4c64f9f5250f"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -12542,7 +12542,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "0cc5df911ed0b11cd288a07a08f3804762af708229711b3f725831b527447808",
+    "sourceDigest": "7bf0852cb86f2d6773dd1f8992389fca5df8c59002d566e7aa388104d9b6ff24",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -12554,7 +12554,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "5eb069543807867a0112308fb442885e51d48f61814814cfe4c966bfc0e37172"
+        "digest": "bc3f5d239dacd938fe8c139ca2196fc9fa762fe40a860733306c4c64f9f5250f"
       },
       {
         "file": "scripts/workflow/review.ts",

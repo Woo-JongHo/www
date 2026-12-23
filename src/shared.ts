@@ -142,6 +142,7 @@ export interface WorkVerificationRun {
   sourceDigest: string;
   criterionIds: string[];
   tests?: TestObservation;
+  registeredTests?: TestObservation;
   testSource?: "process-output" | "registered-artifact";
   artifacts: { path: string; available: boolean; kind: "generated" | "registered" }[];
   reportPath?: string;
@@ -342,7 +343,7 @@ export type SideQuestionContext = { role: "user" | "assistant"; text: string };
 
 export type NativeCompaction =
   | { state: "idle" | "pending" | "running" | "completed" }
-  | { state: "failed"; message: string };
+  | { state: "failed" | "unknown" | "timed_out"; message: string };
 
 export interface NativeCompactionRecord {
   id                  : string                                  ;

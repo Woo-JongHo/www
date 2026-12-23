@@ -49,6 +49,12 @@ import { isTranscriptUpdate, project, type Block } from "../projection";
 import type { TurnState, SelectionRef, ScopedAppEvent, ResourceScope, ProjectInfo } from "../shared";
 import type { ChatTheme, NativeSessionSummary } from "../shared";
 
+function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
+  if (block.kind !== "command") return false;
+  if (block.testObservation?.recognized) return true;
+  return /(?:^|[;&|\n]|\s-c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(block.command);
+}
+
 function turnLabel(turn: TurnState): string {
   if (turn === "idle"       ) return "요청 전";
   if (turn === "starting"   ) return "요청 접수 확인 중";
@@ -203,7 +209,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const chatInput  = liveChatInput(session, workspace, threadId, liveConnection.current, projection)                             ;
   const compaction = matchesSelection(session.workspace, workspace) && session.threadId === threadId ? session.compaction : null ;
   const compacting = compaction?.state === "pending" || compaction?.state === "running"                                          ;
-  const compactionNotice = compaction?.state === "failed" ? compaction.message
+  const compactionNotice = compaction && "message" in compaction ? compaction.message
     : compaction?.state === "completed" ? "대화 압축 완료"
       : compaction?.state === "pending" ? "대화 압축 접수 대기"
         : compaction?.state === "running" ? "대화 압축 중" : "";
@@ -468,7 +474,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     const prompts = new Map(projection.blocks.filter((block): block is Extract<Block, { kind: "user" }> => block.kind === "user" && Boolean(block.turnId))
       .map(block => [block.turnId!, block.text.trim()]));
     for (const block of projection.blocks) {
-      if (block.kind !== "command" || !block.turnId || !block.testObservation?.recognized) continue;
+      if (!isTestRun(block) || !block.turnId) continue;
       let request = requests.get(block.turnId);
       if (!request) {
         const prompt = prompts.get(block.turnId);
@@ -492,10 +498,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const selectedTestRequest = pendingPrompt !== null ? testRequests[0] : testRequests.find(request => request.turnId === testTurnId)
     ?? testRequests.find(request => request.turnId === visibleTurnId) ?? testRequests[0];
   const testCommands = selectedTestRequest?.commands ?? [];
-  const recentTestCommands = activeBlocks.filter((block): block is Extract<Block, { kind: "command" }> => block.kind === "command")
-    .filter(({ testObservation }) => testObservation?.recognized);
-  const recentUnobservedTestCommand = activeBlocks.some(block => block.kind === "command" && !block.testObservation
-    && /\b(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)\b/.test(block.command));
+  const recentTestCommands = activeBlocks.filter(isTestRun);
 
   const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
   for (const { testObservation } of recentTestCommands) {
@@ -513,6 +516,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const testSummary = pendingPrompt !== null ? undefined
     : recentTestCommands.length && !hasTestResults ? "테스트 결과 출력 미수집"
     : hasTestResults ? [
+    recentTestCommands.some(command => command.testObservation?.partial) ? "부분 결과" : "",
     `테스트 결과 통과 ${testCounts.passed}개`,
     `실패 ${testCounts.failed}개`,
     testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
@@ -551,7 +555,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const openTests = (trigger: HTMLButtonElement) => {
     testOrigin.current = { view, trigger };
     const detail = linkedWork?.detail;
-    if (!testCommands.length && !recentUnobservedTestCommand && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
+    if (!recentTestCommands.length && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
       openWorkVerification(detail.workId, trigger);
       return;
     }
@@ -798,8 +802,6 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
           : <p className="na-empty" role="status">선택한 대화에서 작업 검증을 확인할 수 없습니다.</p>
           : pendingPrompt !== null || switching ? <p className="na-empty" role="status">현재 요청을 확인하는 중입니다.</p>
           : testCommands.length ? <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>
-          : selectedTestRequest?.turnId === visibleTurnId && recentUnobservedTestCommand
-            ? <p className="na-empty" role="status" data-testid="observed-test-unavailable">최근 요청에서 테스트 명령은 확인했지만 결과 출력은 수집되지 않았습니다. 명령 출력의 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요.</p>
           : <p className="na-empty" role="status">최근 요청에서 관측한 테스트 항목이 없습니다. 연결한 작업에 공식 검증 실행이 기록되면 작업 검증에서 볼 수 있습니다.</p>}
       </div>
     </section>}

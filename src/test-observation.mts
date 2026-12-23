@@ -16,6 +16,7 @@ export interface TestObservation {
   cases: TestCaseObservation[];
   omitted: number;
   summary?: TestSummary;
+  partial?: boolean;
 }
 
 export interface TestSummary {
@@ -24,6 +25,13 @@ export interface TestSummary {
   skipped: number;
   todo: number;
   total: number;
+}
+
+export function isTestSummary(value: unknown): value is TestSummary {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { passed, failed, skipped, todo, total } = value as TestSummary;
+  return Object.keys(value).length === 5 && [passed, failed, skipped, todo, total].every(n => Number.isSafeInteger(n) && n >= 0)
+    && passed + failed + skipped + todo === total;
 }
 
 const BUN_STATUS: Readonly<Record<string, TestCaseStatus | undefined>> = { pass: "passed", fail: "failed", skip: "skipped", todo: "todo" };
@@ -130,9 +138,7 @@ export function createTestOutputReader() {
         todo    : bunSummary.todo    ?? 0,
         total   : Number(ran[1]),
       };
-      const counts = [summary.passed, summary.failed, summary.skipped, summary.todo, summary.total];
-      if (!tapReporterSeen && bunHeaders <= 1 && bunSummaries === 0 && counts.every(Number.isSafeInteger)
-        && summary.passed + summary.failed + summary.skipped + summary.todo === summary.total) {
+      if (!tapReporterSeen && bunHeaders <= 1 && bunSummaries === 0 && isTestSummary(summary)) {
         observation.recognized = true;
         observation.summary = summary;
       }
@@ -289,12 +295,43 @@ export function createTestOutputReader() {
 export function mergeTestObservations(first: TestObservation | undefined, second: TestObservation | undefined): TestObservation | undefined {
   if (!first) return second;
   if (!second) return first;
-  const detailed = second.cases.length > first.cases.length ? second : first;
+  // 같은 명령의 두 출력에서 겹친 사례만 상쇄한다. 한 출력 안의 반복 실행은 남긴다.
+  const key = (item: TestCaseObservation) => JSON.stringify([groupIdentity(item).key, item.name, item.status]);
+  const counts = new Map<string, number>();
+  for (const item of first.cases) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1);
+  const extra = second.cases.filter(item => {
+    const id = key(item);
+    const left = counts.get(id) ?? 0;
+    if (!left) return true;
+    counts.set(id, left - 1);
+    return false;
+  });
+  const unmatched = extra.length > 0 && [...counts.values()].some(count => count > 0);
+  const combined = unmatched ? [...first.cases, ...extra] : extra.length ? second.cases : first.cases;
+  const observed = { passed: 0, failed: 0, skipped: 0, todo: 0 };
+  for (const item of combined) observed[item.status]++;
+  const summary = second.summary ?? first.summary;
+  const testStatuses: TestCaseStatus[] = ["passed", "failed", "skipped", "todo"];
+  const inconsistent = summary && (testStatuses.some(status => observed[status] > summary[status])
+    || first.summary && second.summary && testStatuses.some(status => first.summary![status] !== second.summary![status]));
+  const partial = first.partial || second.partial || unmatched || inconsistent;
+  let remaining = MAX_CASE_UNITS;
+  const prioritized = unmatched ? [...combined.filter(item => item.status === "failed"), ...combined.filter(item => item.status !== "failed")] : combined;
+  const retained = new Set<TestCaseObservation>();
+  for (const item of prioritized) {
+    const size = caseUnits(item);
+    if (size > remaining) continue;
+    retained.add(item);
+    remaining -= size;
+  }
+  const cases = combined.filter(item => retained.has(item));
+  const knownTotal = Math.max(first.cases.length + first.omitted, second.cases.length + second.omitted, combined.length);
   return {
     recognized : first.recognized || second.recognized,
-    cases      : detailed.cases,
-    omitted    : detailed.omitted,
-    ...(second.summary ? { summary: second.summary } : first.summary ? { summary: first.summary } : {}),
+    cases,
+    omitted: knownTotal - cases.length,
+    ...(summary && !inconsistent ? { summary } : {}),
+    ...(partial ? { partial: true } : {}),
   };
 }
 

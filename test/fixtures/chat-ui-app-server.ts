@@ -164,6 +164,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     if (existsSync(join(cwd, "fixture-compact-no-completion"))) continue;
     setTimeout(() => {
       const failed = existsSync(join(cwd, "fixture-compact-fail"));
+      const itemFailed = existsSync(join(cwd, "fixture-compact-item-fail"));
+      if (itemFailed) notify("item/completed", { threadId, turnId, item: { ...item, success: false, error: "합성 압축 항목 실패" } });
+      // 같은 항목이 실패 필드 없이 재전달되어도 처음 받은 실패를 유지한다.
       if (!failed) notify("item/completed", { threadId, turnId, item });
       notify("turn/completed", { threadId, turn: { id: turnId, status: failed ? "failed" : "completed", items: [] } });
     }, 450);
