@@ -80,11 +80,11 @@ export function useSessions() {
     try {
       const selection = await window.www.workspace(activeId)      ;
       const session   = await window.www.createSession(selection) ;
-      setSessions(previous => {
-        const next = previous.some(item => item.id === session.id) ? previous : [...previous, session];
-        sessionsRef.current = next;
-        return next;
-      });
+      const previous = sessionsRef.current;
+      if (!previous.some(item => item.id === session.id)) {
+        sessionsRef.current = [...previous, session];
+        setSessions(sessionsRef.current);
+      }
       select(session.id);
     } catch (failure) { setError(String(failure)); }
     finally { setCreating(false); }
@@ -96,12 +96,11 @@ export function useSessions() {
     setError("");
     try {
       await window.www.closeSession(id);
-      setSessions(previous => {
-        const next = previous.filter(item => item.id !== id);
-        sessionsRef.current = next;
-        setActiveId(active => retainedSessionId(previous, next, active));
-        return next;
-      });
+      const previous = sessionsRef.current;
+      const next = previous.filter(item => item.id !== id);
+      sessionsRef.current = next;
+      setSessions(next);
+      setActiveId(active => retainedSessionId(previous, next, active));
       setCloseStates(previous => { const next = new Map(previous); next.delete(id); return next; });
       focusActiveTab();
     } catch (failure) { setError(String(failure)); }
