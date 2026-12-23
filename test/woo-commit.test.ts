@@ -99,7 +99,7 @@ test("후보 대상 변경과 필수 입력 누락을 거부하고 영어 양식
   expect(exec(["git", "log", "-1", "--format=%B"])).toContain("Verification\nOne test passed");
 }), 30000);
 
-test("혼합 PR에서 누락과 되돌리기 커밋을 식별하고 실제 병합은 제외한다", () => fixture(exec => {
+test("혼합 PR에서 누락과 되돌리기 커밋을 식별하고 본문이 빠진 병합도 거부한다", () => fixture(exec => {
   const input = encode (data       ) ;
   const plan  = prepare(exec, input) ;
   exec(cli("commit", plan.token), input);
@@ -115,14 +115,30 @@ test("혼합 PR에서 누락과 되돌리기 커밋을 식별하고 실제 병�
   const errors = exec(cli("range", plan.head, revert), "", true) ;
   expect(errors)    .toContain(missing) ;
   expect(errors)    .toContain(revert ) ;
-  expect(errors).not.toContain(merge  ) ;
+  expect(errors)    .toContain(merge  ) ;
 }), 30000);
 
 
-test("훅이 메시지를 바꾸면 이미 생성된 커밋을 알리고 중단한다", () => fixture((exec, root) => {
-  const input = encode (data       ) ;
-  const plan  = prepare(exec, input) ;
-  fs.writeFileSync(join(root, ".git/hooks/commit-msg"), '#!/bin/sh\necho modified >> "$1"\n', { mode: 0o755 });
-  expect(exec(cli("commit", plan.token), input, true)).toContain("커밋 생성 후 불일치");
-  expect(exec(["git", "rev-list", "--count", "HEAD"])).toBe("2");
+for (const name of ["prepare-commit-msg", "commit-msg"]) {
+  test(`${name} 외부 훅은 변경하거나 우회하지 않고 커밋 전에 중단한다`, () => fixture((exec, root) => {
+    const input = encode(data);
+    const plan = prepare(exec, input);
+    const path = join(root, ".git/hooks", name);
+    const hook = '#!/bin/sh\necho modified >> "$1"\n';
+    fs.writeFileSync(path, hook, { mode: 0o755 });
+    expect(exec(cli("commit", plan.token), input, true)).toContain(name);
+    expect(exec(["git", "rev-parse", "HEAD"])).toBe(plan.head);
+    expect(fs.readFileSync(path, "utf8")).toBe(hook);
+  }), 30000);
+}
+
+test("로컬 병합도 기본 제목만으로 통과하지 않고 작성한 본문을 받는다", () => fixture(exec => {
+  const plan = prepare(exec, encode(data));
+  exec(["git", "switch", "-c", "side"]);
+  exec(["git", "commit", "-m", plan.message]);
+  exec(["git", "switch", "main"]);
+  exec(cli("install"));
+  exec(["git", "merge", "--no-ff", "side"], "", true);
+  exec(["git", "commit", "-m", plan.message]);
+  exec(cli("range", plan.head, exec(["git", "rev-parse", "HEAD"])));
 }), 30000);

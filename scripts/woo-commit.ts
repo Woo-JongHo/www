@@ -69,7 +69,11 @@ function gitPath(name: string) {
   return resolve(git("rev-parse", "--git-path", name));
 }
 
-function candidate(message: string, expected?: string) {
+function activeHook(path: string) {
+  return fs.existsSync(path) && (process.platform === "win32" || Boolean(fs.statSync(path).mode & 0o111));
+}
+
+function candidate(message: string, lang: string, expected?: string) {
   const root   = git("rev-parse", "--show-toplevel" ) ;
   const branch = git("symbolic-ref", "HEAD"         ) ;
   const head   = git("rev-parse", "--verify", "HEAD") ;
@@ -85,6 +89,8 @@ function candidate(message: string, expected?: string) {
     return;
   }
   if (expected !== token) throw new Error("검토한 후보와 메시지 또는 Git 상태가 다릅니다.");
+  if (activeHook(gitPath("hooks/prepare-commit-msg"))) throw new Error("외부 prepare-commit-msg 훅을 먼저 확인하세요.");
+  if (activeHook(gitPath("hooks/commit-msg"))) hook("verify", lang);
   execFileSync("git", ["commit", "--cleanup=verbatim", "-F", "-"], { input: message + "\n", stdio: ["pipe", "inherit", "inherit"] });
   const hash = git("rev-parse", "HEAD");
 
@@ -97,7 +103,7 @@ function candidate(message: string, expected?: string) {
 
 function checkRange(base: string, head: string, labels: string[]) {
   if (![base, head].every(id => /^[a-f0-9]{40}$/.test(id))) throw new Error("전체 SHA 두 개가 필요합니다.");
-  const ids = git("rev-list", "--no-merges", base + ".." + head).split("\n").filter(Boolean);
+  const ids = git("rev-list", base + ".." + head).split("\n").filter(Boolean);
   for (const id of ids) {
     try {
       validate(git("show", "-s", "--format=%B", id), labels);
@@ -116,22 +122,22 @@ function hook(action: string, lang: string) {
 
   const body = `#!/bin/sh\nexec node '${tool}' check ${lang} "$1"\n`;
   if (action === "install") fs.writeFileSync(path, body, { flag: "wx", mode: 0o755 });
-  if (!fs.existsSync(path) || fs.readFileSync(path, "utf8") !== body || !(fs.statSync(path).mode & 0o111)) {
+  if (!activeHook(path) || fs.readFileSync(path, "utf8") !== body) {
     throw new Error(`관리 훅 비활성 또는 다른 훅 사용 중: ${path}`);
   }
-  console.log(path);
+  if (action !== "verify") console.log(path);
 }
 
 function main() {
   const [action, lang, arg, end] = process.argv.slice(2);
   const labels = sections[language(lang)];
   switch (action) {
-    case "prepare": return candidate(compose(labels));
+    case "prepare": return candidate(compose(labels), lang);
     case "commit":
       if (!arg) throw new Error("검토한 후보 token이 필요합니다.");
-      return candidate(compose(labels), arg);
+      return candidate(compose(labels), lang, arg);
     case "check":
-      if (!fs.existsSync(gitPath("MERGE_HEAD"))) validate(fs.readFileSync(arg, "utf8"), labels);
+      validate(fs.readFileSync(arg, "utf8"), labels);
       return;
     case "range"  : return checkRange(arg, end, labels);
 
