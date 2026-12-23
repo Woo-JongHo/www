@@ -47,6 +47,11 @@ export function groupCatalogProjects(projects: readonly ProjectInfo[]) {
   return [...groups.values()];
 }
 
+export function sessionsInWorkspace(tabs: readonly NativeSessionSummary[], id: string) {
+  const workspaceKey = tabs.find(tab => tab.id === id)?.workspace.workspaceKey;
+  return workspaceKey === undefined ? [] : tabs.filter(tab => tab.workspace.workspaceKey === workspaceKey);
+}
+
 /** 대화 화면에서는 가로 탭을, 나머지 화면에서는 접을 수 있는 세로 탭을 쓴다. */
 export function SessionSwitcher(props: SessionTabsProps) {
   return (
@@ -82,17 +87,18 @@ export function SessionTabs(props: SessionTabsProps) {
   const connected   = new Set(projects.filter(project => project.workspaceKey).map(project => project.workspaceKey))                           ;
   const unassigned  = tabs.filter(tab => !connected.has(tab.workspace.workspaceKey))                                                           ;
   const orderedTabs = [...groups.flatMap(group => group.projects.flatMap(project => sessions.get(project.workspaceKey) ?? [])), ...unassigned] ;
+  const visibleTabs = orientation === "horizontal" ? sessionsInWorkspace(tabs, activeId) : orderedTabs                                         ;
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const destination = sessionTabDestination(event.key, index, tabs.length, orientation);
+    const destination = sessionTabDestination(event.key, index, visibleTabs.length, orientation);
     if (destination === null) return;
     event.preventDefault();
-    const target = orderedTabs[destination];
+    const target = visibleTabs[destination];
     if (target) onSelect(target.id);
   }
   function renderTab(tab: NativeSessionSummary) {
     const permission      = canClose?.(tab.id)                                    ;
     const subagentRunning = (tab.activeSubagentCount ?? 0) > 0                    ;
-    const reason          = closeReason(tab, tabs.length === 1, permission)       ;
+    const reason          = closeReason(tab, sessionsInWorkspace(tabs, tab.id).length === 1, permission) ;
     const description     = reason ? `session-close-reason-${tab.id}` : undefined ;
     const closeLabel      = `${tab.title} 탭 닫기${reason ? `: ${reason}` : ""}`  ;
 
@@ -106,7 +112,7 @@ export function SessionTabs(props: SessionTabsProps) {
         aria-selected    = {tab.id === activeId                               }
         tabIndex         = {tab.id === activeId ? 0 : -1                      }
         onClick          = {()    => onSelect(tab.id)                         }
-        onKeyDown        = {event => navigate(event, orderedTabs.indexOf(tab))}
+        onKeyDown        = {event => navigate(event, visibleTabs.indexOf(tab))}
       >
         <span className="session-tab-title" title={tab.title}>{tab.title}</span>
         {tab.busy && <span className="session-tab-state running">실행 중</span>}
@@ -131,7 +137,8 @@ export function SessionTabs(props: SessionTabsProps) {
 
   return <div className="session-tabs-bar">
     <div className="session-tabs-list" role="tablist" aria-label="Codex 대화 탭" aria-orientation={orientation}>
-      {groups.map(group => <div key={group.id} className="tab-project-group" role="group" aria-label={group.label}>
+      {orientation === "horizontal" && visibleTabs.map(renderTab)}
+      {orientation === "vertical" && groups.map(group => <div key={group.id} className="tab-project-group" role="group" aria-label={group.label}>
         <strong className="tab-group-label">{group.label}</strong>
         {group.projects.map(project => {
           const projectTabs = sessions.get(project.workspaceKey) ?? []     ;
@@ -143,7 +150,7 @@ export function SessionTabs(props: SessionTabsProps) {
           </div>;
         })}
       </div>)}
-      {unassigned.map(renderTab)}
+      {orientation === "vertical" && unassigned.map(renderTab)}
     </div>
     <button
       type       = "button"
