@@ -65,7 +65,7 @@ typed 진입점은 `build` 또는 `writes`·`deletePaths` 계획이 있는 autho
 
 managed TypeScript 변경으로 구조 생성물이 달라지는 단위는 `src/architecture.generated.json`도 승인 경로와 `writes`에 포함한다. 이 경우 하네스는 호스트 종료 후 신뢰한 공식 생성기로 갱신하고 구조 사후 검사를 실행한다. 검사 대상 저장소의 임의 생성기를 실행하거나 스냅샷을 손으로 수정하지 않는다. 생성물 쓰기를 선언하지 않은 실행은 기존 현재성 검사를 유지하며 오래된 스냅샷을 통과시키지 않는다. 구조 스냅샷의 정규 바이트가 같으면 생성기는 파일을 교체하지 않아 빌드 뒤에도 파일 권한과 수정 시각이 유지된다.
 
-사전 소스 정책·타입·BoxBox 검사에서 발견한 기존 오류는 호스트의 작성 context로 전달해 수정할 수 있게 하며, 기존 오류 자체로 호스트 실행을 막지 않는다. 로컬 설정 누락, 도구 실행·JSON 파싱 실패와 안전하지 않은 쓰기 계획은 실행 전 실패한다. 사후 소스 정책·타입·BoxBox의 미해결 오류는 전체 하네스의 `harness.ok: false`와 CLI exit 1로 판정한다. 사후 검사 전후의 TS·기존 JS·소스 정책·명시 프로젝트 설정 지문이 달라져도 실패한다. 실행 결과의 `executor`와 `toolExecutor`는 실제 프로세스와 주입 시험을 구분하며, 주입 시험의 성공을 실제 모델 실행으로 보고하지 않는다.
+사전 소스 정책·타입·BoxBox 검사에서 발견한 기존 오류는 호스트의 작성 context로 전달해 수정할 수 있게 하며, 기존 오류 자체로 호스트 실행을 막지 않는다. 로컬 설정 누락, 도구 실행·JSON 파싱 실패와 안전하지 않은 쓰기 계획은 실행 전 실패한다. 사후 소스 정책·타입·BoxBox의 모드별 차단 오류는 전체 하네스의 `harness.ok: false`와 CLI exit 1로 판정한다. 사후 검사 전후의 TS·기존 JS·소스 정책·명시 프로젝트 설정 지문이 달라져도 실패한다. 실행 결과의 `executor`와 `toolExecutor`는 실제 프로세스와 주입 시험을 구분하며, 주입 시험의 성공을 실제 모델 실행으로 보고하지 않는다.
 
 타입·BoxBox·읽기 전용 구조 검사는 같은 소스에서 병렬로 실행하고 결과를 모두 받은 뒤 다음 단계로 넘어간다. 사전 파일 지문이 검사 중 바뀌면 호스트 실행을 차단한다. 승인된 구조 생성물이 필요한 사후 생성은 읽기 검사를 마친 뒤 실행한다.
 
@@ -119,9 +119,9 @@ Sol이 통합 책임을 유지하며 내부 단위를 Luna·Terra·Sol로 나누
 
 BoxBox는 제품 의존성이 아니라 작성 시 가독성 검사 도구다. 머신별 설치 경로는 Git에서 무시하는 `.www/development.local.json`의 `boxboxLauncher`, `boxboxNode`에 각각 절대경로로 둔다. 런처와 Node의 파일 실재를 확인하고 저장소 내부에 복사한 런처 대신 외부 설치본을 사용한다. BoxBox가 고정한 Node는 설치본의 `runtime.json`과 대조한다. 이 작업에서 확인한 설치본 런타임은 Node 22.22.3이다. 로컬 설정 누락이나 도구 고장은 성공으로 건너뛰지 않는다.
 
-TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일> --authoring --json`과 `check --source --file <파일> --json`을 먼저 실행해 `columnSets`·`axisNotes`의 역할 행·열과 구문 경계를 읽고, 수정 후 같은 source check를 실행한다. 하네스는 코드 대상 `writes`의 `.ts`·`.tsx`·`.mts`·`.cts` 파일에 guide와 사전 검사 결과를 호스트 context로 전달한다. 사후 검사에서 `misaligned`, `REFUSE`, invalid 또는 errors가 나오면 하네스 결과는 실패이고 CLI는 exit 1로 끝난다. `FIXABLE`을 통과로 바꾸지 않는다.
+TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일> --authoring --json`과 `check --source --file <파일> --json`을 먼저 실행해 `columnSets`·`axisNotes`의 역할 행·열과 구문 경계를 읽고, 수정 후 같은 source check를 실행한다. 하네스는 코드 대상 `writes`의 `.ts`·`.tsx`·`.mts`·`.cts` 파일에 guide와 사전 검사 결과를 호스트 context로 전달한다. 사후 구문 오류와 도구 실행·응답 오류는 실패로 처리한다. `check` 모드에서는 미정렬과 정렬 거부 건수를 기록하고 다음 단계로 진행한다. `align`과 `refactor`에서는 미정렬이나 정렬 거부가 남으면 하네스가 실패하고 CLI는 exit 1로 끝난다.
 
-공식 설치 런처의 `mode off --json`은 현재 프로젝트의 BoxBox 작성을 임시 중지한다. typed 하네스는 사전·사후마다 같은 런처의 `mode --json`을 검증하고, project mode가 `off`이면 guide와 source check를 호출하지 않는다. 작성 context에는 `status: "disabled"`, `mode: "off"`와 빈 관측을, `harness.pre/post`에는 `boxboxStatus: "disabled"`, `boxboxMode: "off"`와 빈 `boxbox` 배열을 기록하며 BoxBox PASS로 해석하지 않는다. 소스 정책·strict 타입·지문·미선언 변경·구조 검사와 도구 출처 검증은 유지하고 로컬 설정·mode 조회 실패도 성공으로 바꾸지 않는다. 같은 런처에서 `mode check --json`으로 복원하면 다음 실행부터 guide와 강제 source check가 다시 적용된다. `align`·`refactor` mode에서도 하네스는 검사만 하며 자동 정렬하지 않는다. 전역 mode는 변경하지 않는다.
+공식 설치 런처의 `mode off --json`은 현재 프로젝트의 BoxBox 작성을 임시 중지한다. typed 하네스는 사전·사후마다 같은 런처의 `mode --json`을 검증하고, project mode가 `off`이면 guide와 source check를 호출하지 않는다. 작성 context에는 `status: "disabled"`, `mode: "off"`와 빈 관측을, `harness.pre/post`에는 `boxboxStatus: "disabled"`, `boxboxMode: "off"`와 빈 `boxbox` 배열을 기록하며 BoxBox PASS로 해석하지 않는다. 소스 정책·strict 타입·지문·미선언 변경·구조 검사와 도구 출처 검증은 유지하고 로컬 설정·mode 조회 실패도 성공으로 바꾸지 않는다. 같은 런처에서 `mode check --json`으로 복원하면 다음 실행부터 guide와 source check가 다시 적용된다. `align`·`refactor` mode에서도 하네스는 검사만 하며 자동 정렬하지 않는다. 전역 mode는 변경하지 않는다.
 
 `NO_GROUPS`는 검사기가 읽은 범위만 표시하며 전체 가독성 PASS 근거가 아니다. 미지원 언어는 미지원으로 보고하고 승인되지 않은 형태를 수동 공백 정렬·format·align으로 우회하지 않는다. align이나 formatter는 별도 명시 승인 없이 실행하지 않는다. 현재 승인되지 않은 BoxBox 형태는 별도 미해결 사항이며 TypeScript 전환만으로 모든 스타일 개선이 완료됐다고 쓰지 않는다. 실제 호스트가 guide·사전 검사 context를 수용했는지도 실행 근거로 확인하며 전역 자동 훅의 활성화를 주장하지 않는다.
 

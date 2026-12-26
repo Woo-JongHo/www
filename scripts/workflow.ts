@@ -343,7 +343,10 @@ async function runTypedWorkflowCore(options: JsonObject, dependencies: HarnessDe
   errors.push(...finalPolicy.errors, ...postArchitecture.errors);
   if (!sourceStable) errors.push("사후 검사 중 소스 또는 프로젝트 설정이 바뀌었습니다. 다시 검사하세요.");
   if (post.types.some(item => item.code !== 0 || item.outputTruncated)) errors.push("작성 후 타입 검사가 통과하지 않았습니다.");
-  if (post.layout.observations.some(item => item.syntax !== "valid" || item.misaligned > 0 || item.refused > 0)) errors.push("작성 후 BoxBox 미해결 항목이 있습니다.");
+  const enforceLayout = post.layout.mode === "align" || post.layout.mode === "refactor";
+  if (post.layout.observations.some(item => item.syntax !== "valid" || (enforceLayout && (item.misaligned > 0 || item.refused > 0)))) {
+    errors.push("작성 후 BoxBox 미해결 항목이 있습니다.");
+  }
   return {
     ...result,
     harness: {

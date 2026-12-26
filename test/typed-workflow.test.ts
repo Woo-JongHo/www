@@ -73,7 +73,7 @@ function fakeTools(change: () => Promise<void> = async () => {}) {
   let hosted   = false                                                                                        ;
   let calls    = 0                                                                                            ;
   let prompt   = ''                                                                                           ;
-  const faults = { invalidJSON: false, preType: false, preBoxbox: false, postType: false, postRefuse: false, mode: 'check' } ;
+  const faults = { invalidJSON: false, preType: false, preBoxbox: false, postType: false, postRefuse: false, postSyntax: false, mode: 'check' } ;
   const commands: string[][] = [];
   async function runCommand(_command: string, args: string[], _cwd: string): Promise<CommandResult> {
     commands.push([...args]);
@@ -86,8 +86,8 @@ function fakeTools(change: () => Promise<void> = async () => {}) {
     if (args.includes('mode')) return { ...base, stdout: JSON.stringify({ tool: 'boxbox', command: 'mode', scope: 'project', mode: faults.mode }) };
     const file = args[args.indexOf('--file') + 1];
     if (args.includes('guide')) return { ...base, stdout: JSON.stringify({ tool: 'boxbox', command: 'guide', file, columnSets: [], ok: false }) };
-    const summary = { groups: 1, misaligned: !hosted && faults.preBoxbox ? 1 : 0, refused: hosted && faults.postRefuse ? 1 : 0 };
-    return { ...base, stdout: JSON.stringify({ tool: 'boxbox', syntax: { status: 'valid' }, results: [{ file, summary }] }) };
+    const summary = { groups: 1, misaligned: (hosted ? faults.postRefuse : faults.preBoxbox) ? 1 : 0, refused: hosted && faults.postRefuse ? 1 : 0 };
+    return { ...base, stdout: JSON.stringify({ tool: 'boxbox', syntax: { status: hosted && faults.postSyntax ? 'invalid' : 'valid' }, results: [{ file, summary }] }) };
   }
   async function runHost(invocation: Record<string, unknown>) {
     calls += 1;
@@ -147,7 +147,7 @@ test('mode off여도 사후 타입·소스 정책·미선언 변경은 실패한
   }
 });
 
-test('같은 도구의 project mode를 check로 복원하면 다음 실행의 REFUSE가 다시 실패한다', async () => {
+test('같은 도구의 project mode를 check로 복원하면 정렬 결과를 기록하고 계속한다', async () => {
   const repo = await fixture();
   const tools = fakeTools();
   tools.faults.mode = 'off';
@@ -157,10 +157,10 @@ test('같은 도구의 project mode를 check로 복원하면 다음 실행의 RE
   tools.faults.mode = 'check';
   const restored = await runTypedWorkflow(options(repo), tools);
   const harness = record(restored.harness);
-  assert.equal(harness.ok, false);
+  assert.equal(harness.ok, true);
   assert.equal(record(harness.post).boxboxStatus, 'checked');
   assert.equal(record(harness.post).boxboxMode, 'check');
-  assert.match(JSON.stringify(harness.errors), /BoxBox/);
+  assert.match(JSON.stringify(record(harness.post).boxbox), /"misaligned":1,"refused":1/);
   assert.ok(tools.commands.some(args => args.includes('guide')));
   assert.ok(tools.commands.some(args => args.includes('check') && args.includes('--source')));
 });
@@ -246,10 +246,11 @@ test('사전 소스·타입·BoxBox 오류를 호스트에 전달하고 수정 �
   assert.equal(record(result.harness).executor, 'injected');
 });
 
-test('사후 타입 오류나 BoxBox REFUSE는 호스트 성공과 별개로 실패한다', async () => {
-  for (const fault of ['postType', 'postRefuse'] as const) {
+test('사후 타입·구문 오류와 정렬 강제 모드의 REFUSE는 호스트 성공과 별개로 실패한다', async () => {
+  for (const [mode, fault] of [['check', 'postType'], ['check', 'postSyntax'], ['align', 'postRefuse'], ['refactor', 'postRefuse']] as const) {
     const repo  = await fixture() ;
     const tools = fakeTools()     ;
+    tools.faults.mode = mode;
     tools.faults[fault] = true;
     const result = await runTypedWorkflow(options(repo), tools);
     assert.equal(record(result.host).ok, true);
