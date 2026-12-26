@@ -172,6 +172,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/036-%EA%B8%B0%EB%B3%B8%20Agent%EC%9D%98%20%EA%B3%B5%EA%B0%9C%20%ED%8C%90%EB%8B%A8%20%EC%B9%B4%EB%93%9C%20%EC%A0%9C%EA%B1%B0/spec.md)
 - [작업 레코드](Chat/036-%EA%B8%B0%EB%B3%B8%20Agent%EC%9D%98%20%EA%B3%B5%EA%B0%9C%20%ED%8C%90%EB%8B%A8%20%EC%B9%B4%EB%93%9C%20%EC%A0%9C%EA%B1%B0/work.json)
 
+### 037 — 대화 턴에서 관측 테스트 바로 열기
+
+- [명세](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/spec.md)
+- [작업 레코드](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화

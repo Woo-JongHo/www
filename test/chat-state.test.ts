@@ -654,6 +654,28 @@ describe("대화 기록 표시", () => {
     expect(html).not.toContain('data-testid="pending-user-request"');
   });
 
+  test("관측 TEST는 완료 턴의 결과 앵커에만 한 번 표시한다", () => {
+    const other = { ...process("다른 작업"), turnId: "other" };
+    const blocks = [process("첫 작업"), approval, process("승인 뒤"), answer, other];
+    const projection: Projection = {
+      ...project([]), ...scope, blocks, turn: "completed",
+      terminalTurns: new Map([
+        [conversationKey(scope.threadId, scope.turnId), "completed"],
+        [conversationKey(scope.threadId, other.turnId), "completed"],
+      ]),
+    };
+    const options = { projection, turnTests: { eligible: new Set([scope.turnId]), open: () => {} } };
+    const html = render(blocks, options);
+    expect(html.match(/data-testid="turn-test"/g)).toHaveLength(1);
+    expect(html).toContain('data-testid="turn-test" data-turn="turn"');
+    expect(html.indexOf("승인 뒤")).toBeLessThan(html.indexOf("최종 본문"));
+    expect(html.indexOf("최종 본문")).toBeLessThan(html.indexOf('data-testid="turn-test"'));
+    expect(html.indexOf('data-testid="turn-test"')).toBeLessThan(html.indexOf("다른 작업"));
+    for (const state of [{ working: true }, { switching: true }, { pendingPrompt: "전송 중" }]) {
+      expect(render(blocks, { ...options, ...state })).not.toContain('data-testid="turn-test"');
+    }
+  });
+
   test("작업을 승인 전후로 나누고 같은 턴의 작업 시간과 결과는 한 번만 표시한다", () => {
     const events: AppEvent[] = ["turn/started", "turn/completed"].map((method, index) => ({
       method, seq: index + 1, at: new Date(65_000 * index).toISOString(), kind: "notification", params: scope,

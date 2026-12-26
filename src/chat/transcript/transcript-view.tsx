@@ -31,6 +31,7 @@ interface TranscriptActions {
 type TranscriptOverview = Pick<AgentOverviewProjection, "current" | "threadId" | "turnResultIssues" | "subagentResultIssue">;
 
 export interface RowProps extends TranscriptActions {
+  turnTests?: { eligible: ReadonlySet<string>; open(turnId: string, trigger: HTMLButtonElement): void };
   projection    : Projection          ;
   events        : readonly AppEvent[] ;
   agentOverview : TranscriptOverview  ;
@@ -188,6 +189,10 @@ const TranscriptRows = memo(function TranscriptRows(props: GroupedRows) {
       {result && <TurnStatus blocks={result.blocks} turn={result.turn} current={isCurrent(anchor)}
         authenticationFailed={isCurrent(anchor) && projection.authenticationFailed}
         subagentIssue={issues?.subagentIssue} mcpToolFailures={issues?.mcpToolFailures}/>}
+      {result?.turn === "completed" && anchor.turnId && anchor.threadId === projection.threadId
+        && !(props.working && isCurrent(anchor)) && props.turnTests?.eligible.has(anchor.turnId)
+        && <button type="button" className="secondary" data-testid="turn-test" data-turn={anchor.turnId}
+          onClick={event => props.turnTests?.open(anchor.turnId!, event.currentTarget)}>관측 테스트 보기</button>}
     </div>;
   });
 });

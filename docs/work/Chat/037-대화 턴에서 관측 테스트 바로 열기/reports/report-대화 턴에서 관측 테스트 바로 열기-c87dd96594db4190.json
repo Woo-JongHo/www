@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+  "title"        : "대화 턴에서 관측 테스트 바로 열기",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-d390c371-d585-4853-9089-6cfe065decb3",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-26T19:05:58.757Z",
+      "event"         : "host_exception",
+      "workRecordHash": "10b9ad23af2277c615c7f95c29ae998a3b7c122ce0be205a062c961a29c5c43b",
+      "sourceDigest"  : "f41b11af2a83a1266792972527bd659efcf2ff9c915951dba1065ff66e793e02",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "9ebb16df84c35f1268588fa5e6b699db0dfdb876dd411c3eaf8cfdf72675675f",
+      "narrative"     : null,
+      "work": {
+        "status": "ready",
+        "blockedReason": "개발 하네스가 오류로 종료됐습니다.",
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "10b9ad23af2277c615c7f95c29ae998a3b7c122ce0be205a062c961a29c5c43b",
+        "sourceDigest"  : "f41b11af2a83a1266792972527bd659efcf2ff9c915951dba1065ff66e793e02",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-2b9cec36-6374-479a-910c-faf5c19cda4e",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "진행 기록. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "in_progress",
+      "createdAt"     : "2026-12-26T19:08:15.881Z",
+      "event"         : "build",
+      "workRecordHash": "4ad34125152613e79c146a82b563e0c09f5ccf271653fa64e954360f978bb043",
+      "sourceDigest"  : "f41b11af2a83a1266792972527bd659efcf2ff9c915951dba1065ff66e793e02",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "76f0c78d23f2320d0755bdc51a5ba82dba63dbc99855494745782b5a6086c1b3",
+      "narrative"     : null,
+      "work": {
+        "status": "in_progress",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "4ad34125152613e79c146a82b563e0c09f5ccf271653fa64e954360f978bb043",
+        "sourceDigest"  : "f41b11af2a83a1266792972527bd659efcf2ff9c915951dba1065ff66e793e02",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-eb61d4f3-3d9a-4a25-9db7-e4d55c672a70",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "진행 기록. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "in_progress",
+      "createdAt"     : "2026-12-26T19:18:04.702Z",
+      "event"         : "build",
+      "workRecordHash": "4ad34125152613e79c146a82b563e0c09f5ccf271653fa64e954360f978bb043",
+      "sourceDigest"  : "def0cd47833cd929cd0733fe0ac0f1050d011fc3edf02e4ea314ddecdf10016a",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "f3efbfd6c002315786843620499539183e26f4f7949c949c2e2293c25a75eecd",
+      "narrative"     : null,
+      "work": {
+        "status": "in_progress",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "4ad34125152613e79c146a82b563e0c09f5ccf271653fa64e954360f978bb043",
+        "sourceDigest"  : "def0cd47833cd929cd0733fe0ac0f1050d011fc3edf02e4ea314ddecdf10016a",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-9ba46499-9b80-4185-b2c5-0d40433c2645",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-26T19:24:18.124Z",
+      "event"         : "review",
+      "workRecordHash": "55c042940a93bef3f790c6d9f7ab9ad4b68c9a9da634fd4f8b6083924daed41d",
+      "sourceDigest"  : "def0cd47833cd929cd0733fe0ac0f1050d011fc3edf02e4ea314ddecdf10016a",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "b135c00efe8ccaff85314197b32a5c4d3365c2349f8ad18c04eda5d380a7bd3c",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:20:33.355Z"
+          },
+          {
+            "id": "attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:21:10.594Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "55c042940a93bef3f790c6d9f7ab9ad4b68c9a9da634fd4f8b6083924daed41d",
+        "sourceDigest"  : "def0cd47833cd929cd0733fe0ac0f1050d011fc3edf02e4ea314ddecdf10016a",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-cf399d73-026e-4566-b19c-629c79f5e8a3",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-26T19:48:57.394Z",
+      "event"         : "verify",
+      "workRecordHash": "df5c0af74b128d8b95dea15ffd0c40b79c088e8dc270d15c66bd6fc572dc7b2f",
+      "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "76f0335852b0bb28c56ac4e811b581a7f8be9c94f7a2f644158341c2125a8121",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:20:33.355Z"
+          },
+          {
+            "id": "attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:21:10.594Z"
+          },
+          {
+            "id": "attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:48:56.441Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "df5c0af74b128d8b95dea15ffd0c40b79c088e8dc270d15c66bd6fc572dc7b2f",
+        "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3e4d07bd-642d-4e4d-b6fa-1f630d72ed17",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-26T19:49:34.445Z",
+      "event"         : "verify",
+      "workRecordHash": "cad1934f398c34b4dad1e958dac61b80bf4ad656464f9b18cee3a1947c8d8873",
+      "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "2617ae07a4763d51b125ef47490d3ff904360ca66e8709e0b5fdba797b3bba2a",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:20:33.355Z"
+          },
+          {
+            "id": "attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:21:10.594Z"
+          },
+          {
+            "id": "attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:48:56.441Z"
+          },
+          {
+            "id": "attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:49:33.571Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "cad1934f398c34b4dad1e958dac61b80bf4ad656464f9b18cee3a1947c8d8873",
+        "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-376f79d5-b70e-46b0-94d3-aec9294c43f1",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-26T19:49:59.487Z",
+      "event"         : "review",
+      "workRecordHash": "66f9118910157992c989356988098e8558ba3220e260e197e3ad9166956b9e53",
+      "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "490990520abda33062b0819a62605d0bbed435a51fc6ced6cac77af1dbd5c4a2",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:20:33.355Z"
+          },
+          {
+            "id": "attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:21:10.594Z"
+          },
+          {
+            "id": "attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:48:56.441Z"
+          },
+          {
+            "id": "attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:49:33.571Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-90707383-04fd-4ac2-b837-9406974deee2",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-90707383-04fd-4ac2-b837-9406974deee2/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "테스트는 실행하지 않았으며, 제공된 검증 기록과 소스를 대조했다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "66f9118910157992c989356988098e8558ba3220e260e197e3ad9166956b9e53",
+        "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-6e461f00-8f62-44cb-a757-1665eafea01c",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "대화에서 과거 요청의 테스트 결과를 찾기 어려웠습니다. 완료된 턴에서 해당 결과를 바로 열고 원래 위치로 돌아갈 수 있게 했습니다. Electron 시나리오와 Terra 독립 검토를 통과했습니다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-26T19:51:29.341Z",
+      "event"         : "finish",
+      "workRecordHash": "9436e566ba12139e8b1616c331909fe6367dfdbdea9b353521c8bd720800e6c3",
+      "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "90ee6c92701b1d4ccfa83fe63b523dfd55ddbfaf99ae007385be141307cd80f4",
+      "narrative": {
+        "summary": "대화에서 과거 요청의 테스트 결과를 찾기 어려웠습니다. 완료된 턴에서 해당 결과를 바로 열고 원래 위치로 돌아갈 수 있게 했습니다. Electron 시나리오와 Terra 독립 검토를 통과했습니다.",
+        "before" : "TEST 화면에서 요청을 다시 찾아야 했습니다.",
+        "after"  : "대화의 결과 앵커에서 해당 요청의 관측 테스트를 엽니다.",
+        "changes": [
+          "완료 턴의 진입 버튼과 복귀 동작을 추가했습니다.",
+          "대화 전환 시 유효하지 않은 선택을 닫습니다."
+        ],
+        "decisions": [
+          "공식 작업 검증과 관측 결과의 출처를 구분했습니다."
+        ],
+        "limitations": [
+          "합성 Native로 검사했으며 실제 모델 응답과 Windows 입력은 확인하지 않았습니다."
+        ],
+        "next": []
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:20:33.355Z"
+          },
+          {
+            "id": "attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:21:10.594Z"
+          },
+          {
+            "id": "attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:48:56.441Z"
+          },
+          {
+            "id": "attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:49:33.571Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-90707383-04fd-4ac2-b837-9406974deee2",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-90707383-04fd-4ac2-b837-9406974deee2/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "테스트는 실행하지 않았으며, 제공된 검증 기록과 소스를 대조했다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "9436e566ba12139e8b1616c331909fe6367dfdbdea9b353521c8bd720800e6c3",
+        "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-1d686b5e-f405-4cb2-a7ff-e4280598ac53",
+      "workId"        : "work-15f454c6-ab7f-4221-a30c-676b0aecda61",
+      "title"         : "대화 턴에서 관측 테스트 바로 열기",
+      "summary"       : "대화에서 과거 요청의 테스트 결과를 찾기 어려웠습니다. 완료된 턴에서 해당 결과를 바로 열고 원래 위치로 돌아갈 수 있게 했습니다. Electron 시나리오와 Terra 독립 검토를 통과했습니다.",
+      "kind"          : "authored",
+      "outcome"       : "completed",
+      "createdAt"     : "2026-12-26T19:51:42.891Z",
+      "event"         : "complete",
+      "workRecordHash": "ab126bd76e9bba0242bb4af9b542c12a6243622e212e48f3f7132cfe3bc7f879",
+      "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+      "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c",
+      "semanticHash"  : "95763551bd0d9fb5b3f303edde6147555659360da6bf840e3497654a7312fe5b",
+      "narrative": {
+        "summary": "대화에서 과거 요청의 테스트 결과를 찾기 어려웠습니다. 완료된 턴에서 해당 결과를 바로 열고 원래 위치로 돌아갈 수 있게 했습니다. Electron 시나리오와 Terra 독립 검토를 통과했습니다.",
+        "before" : "TEST 화면에서 요청을 다시 찾아야 했습니다.",
+        "after"  : "대화의 결과 앵커에서 해당 요청의 관측 테스트를 엽니다.",
+        "changes": [
+          "완료 턴의 진입 버튼과 복귀 동작을 추가했습니다.",
+          "대화 전환 시 유효하지 않은 선택을 닫습니다."
+        ],
+        "decisions": [
+          "공식 작업 검증과 관측 결과의 출처를 구분했습니다."
+        ],
+        "limitations": [
+          "합성 Native로 검사했으며 실제 모델 응답과 Windows 입력은 확인하지 않았습니다."
+        ],
+        "next": []
+      },
+      "work": {
+        "status": "done",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "TURN-TEST",
+            "description": "테스트가 관측된 안정 턴의 본문 버튼은 한 번만 표시되며 해당 요청을 다른 턴이나 공식 검증으로 대체하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "TURN-TEST-RETURN",
+            "description": "돌아가기와 Escape는 유효한 원점·초안·읽기 위치를 보존하며, 요청이나 선택을 잃으면 잘못된 근거를 표시하지 않는다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "WORK-EVIDENCE-UNCHANGED",
+            "description": "공식 검증 진입과 현재 근거·과거 이력의 분리를 유지한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-52535470-bde0-4027-bc63-1c5226a0cb87",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:20:33.355Z"
+          },
+          {
+            "id": "attempt-de43a859-f4dd-4b68-91e0-e811616cd11d",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:21:10.594Z"
+          },
+          {
+            "id": "attempt-3bc8e8e5-bffe-422f-a4b1-46dd25e315ea",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--named-tests-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:48:56.441Z"
+          },
+          {
+            "id": "attempt-9b5e3757-0054-4cf8-b6dd-a0cad64e39af",
+            "command": "node",
+            "args": [
+              "scripts/verify-chat.ts",
+              "--work-verification-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-26T19:49:33.571Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-b9e2469d-f2e0-42f9-8ef3-c0fc0808866e/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-90707383-04fd-4ac2-b837-9406974deee2",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-90707383-04fd-4ac2-b837-9406974deee2/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "테스트는 실행하지 않았으며, 제공된 검증 기록과 소스를 대조했다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Chat/037-대화 턴에서 관측 테스트 바로 열기/work.json",
+        "workRecordHash": "ab126bd76e9bba0242bb4af9b542c12a6243622e212e48f3f7132cfe3bc7f879",
+        "sourceDigest"  : "c16a867af80bc5a650853ae259cade975a045bfa61f2f6b403d82849220fe80e",
+        "criteriaDigest": "2ba76890d6086b3139baaf55a7a4f5b05fdfac1ef04ce6c19524f33d4c5e719c"
+      }
+    }
+  ]
+}

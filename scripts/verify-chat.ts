@@ -1510,6 +1510,16 @@ try {
         && ['Windows 실행 파일 선택', '실제 Windows 실행 파일 선택', '통과 1개'].every(text => summary(windows).includes(text))
         && ['분류 미확인', '원장 읽기 유지 사례', '통과 1개'].every(text => summary(unknown).includes(text));
     })()`;
+    const turnButton = '[data-testid="turn-test"]';
+    const button = `document.querySelector('${turnButton}')`;
+    const exactTurn = `(() => {
+      const target = document.querySelector('[data-testid="turn-test"]');
+      const view = document.querySelector('[data-testid="test-view"]');
+      return target?.dataset.turn && view?.dataset.testScope === 'turn'
+        && view.dataset.testRequest === target.dataset.turn
+        && !view.querySelector('select,[data-testid^="work-verification-"]')
+        && ${observedGroups(panel)};
+    })()`;
     await session.click(historyA);
     await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "같은 대화의 기존 응답 로드");
     await session.input("테스트 사례 관측 확인");
@@ -1518,6 +1528,7 @@ try {
     await openTestView();
     await session.wait("document.activeElement?.tagName === 'H1' && document.activeElement.textContent === 'TEST'", "전용 TEST 화면으로 초점 이동");
     await session.wait(`${caseRows(panel)}.length===1 && document.querySelector(${JSON.stringify(group(panel, parsingKey) + ' summary')})?.innerText.includes('출력 조각 복원 사례')`, "Bun 출력 중 완료된 테스트 줄과 파일 그룹만 TEST 화면에 표시");
+    if (await session.evaluate(button)) throw Error("실행 중인 턴에 본문 TEST가 표시됨");
     await fs.writeFile(path.join(workspace, "fixture-test-cases-release"), "release");
     await session.wait(observedGroups(panel), "한 명령의 두 대상과 분류 미확인 그룹에 Bun·TAP 사례 및 네 가지 판정 표시");
     const windows = group(panel, windowsKey);
@@ -1535,7 +1546,21 @@ try {
     await session.wait(`document.querySelector('[data-testid="turn-status"][data-current-turn]')?.textContent.includes('실패')
       && [...document.querySelectorAll('.transcript .final-answer')].some(answer => answer.textContent.includes('명령 출력에서 확인한 테스트입니다.'))
       && !document.querySelector('[data-testid="result-summary"]')`, "채팅으로 돌아온 뒤 실패 근거와 해당 턴 최종 답변을 확인");
+    await session.wait(button, "완료된 테스트 턴의 본문 버튼");
+    const history = object(JSON.parse(await fs.readFile(path.join(workspace, "fixture-history.json"), "utf8")));
+    const turns = history["history-a"];
+    if (!Array.isArray(turns)) throw Error("저장 대화 A 누락");
+    const targetId = object(turns.at(-1)).id;
+    if (typeof targetId !== "string" || !targetId) throw Error("관측 테스트 턴 ID 누락");
+    await session.wait(`document.querySelectorAll('${turnButton}').length === 1
+      && ${button}.dataset.turn === ${JSON.stringify(targetId)}
+      && document.querySelectorAll('.transcript [data-testid="turn-process"]').length >= 2
+      && ${button}.parentElement.querySelector('[data-testid="turn-status"]')`, "승인 분할 뒤 결과 앵커에 본문 TEST 하나만 표시");
+    await session.click(turnButton);
+    await session.wait(exactTurn, "분할된 턴에서 정확한 요청의 여섯 사례만 표시");
     await session.click(historyB);
+    await session.wait(`!document.querySelector('${panel}') && !${button}
+      && document.activeElement?.dataset.testid !== 'turn-test'`, "대화 전환 시 기존 TEST와 원점 제거");
     await session.wait("document.querySelector('.transcript').innerText.includes('두 번째 저장 대화')", "다른 저장 대화 선택");
     await openTestView();
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})`, "다른 대화에서는 빈 TEST 상태이며 앞 대화 결과가 섞이지 않음");
@@ -1570,6 +1595,33 @@ try {
       choices.dispatchEvent(new Event('change', { bubbles: true }));
     })()`);
     await session.wait(observedGroups(panel), "이전 요청을 명시적으로 선택해 기존 여섯 사례를 중복 없이 조회");
+    await closeTestView();
+    await session.wait(`document.querySelectorAll('${turnButton}').length === 1
+      && ${button}.dataset.turn === ${JSON.stringify(targetId)}`, "테스트 없는 최근 턴을 제외하고 복원한 과거 턴만 표시");
+    await session.input("복귀할 초안");
+    const reading = `JSON.stringify([
+      document.querySelector('.transcript').scrollTop,
+      document.querySelector('${sidebar} .na-scroll')?.scrollTop,
+      document.querySelector('[data-testid=prompt-input]').value,
+      document.querySelector('[data-testid=prompt-input]').dataset.canSubmit,
+      document.querySelector('.work').innerText.includes('전송 실패')
+    ])`;
+    await session.evaluate(`${button}.scrollIntoView({block:'center'})`);
+    const before = await session.evaluate(reading);
+    let savedTop: unknown;
+    for (const escape of [false, true]) {
+      await session.click(turnButton);
+      await session.wait(exactTurn, "최근 요청에 테스트가 없어도 과거 턴의 사례만 표시");
+      const scroll = `document.querySelector('${panel}').scrollTop`;
+      if (!escape) await session.evaluate(`${scroll} = 24`);
+      const testTop = await session.evaluate(scroll);
+      if (escape && testTop !== savedTop) throw Error("같은 턴의 TEST 읽기 위치 유실");
+      savedTop = testTop;
+      if (escape) {
+        await session.evaluate(`document.querySelector('${panel} h1').dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}))`);
+      } else await closeTestView();
+      await session.wait(`document.activeElement === ${button} && ${reading} === ${JSON.stringify(before)}`, "복귀 후 원점·초안·읽기 위치 유지");
+    }
     await session.terminate();
     session = null;
     const outcome = { result: "passed", evidence: path.relative(root, directory), checks };

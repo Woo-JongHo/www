@@ -278,7 +278,14 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
         notify("item/commandExecution/outputDelta", { threadId, turnId, itemId: id, delta: rest });
         const completed = { ...item, status: "failed", exitCode: 1, aggregatedOutput: first + rest };
         notify("item/completed", { threadId, turnId, item: completed });
-        finish("completed", "명령 출력에서 확인한 테스트입니다.", [completed]);
+        const requestId = "fixture-test-split";
+        send({ jsonrpc: "2.0", id: requestId, method: "item/commandExecution/requestApproval",
+          params: { threadId, turnId, command: "printf test-split" } });
+        notify("serverRequest/resolved", { threadId, requestId });
+        const after = { id: turnId + "-after", type: "commandExecution", command: "printf after-test",
+          cwd, status: "completed", exitCode: 0, aggregatedOutput: "after-test" };
+        notify("item/completed", { threadId, turnId, item: after });
+        finish("completed", "명령 출력에서 확인한 테스트입니다.", [completed, after]);
       });
       continue;
     }

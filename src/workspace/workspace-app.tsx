@@ -15,6 +15,7 @@ import { summarizeTestRuns, ObservedTests, WorkVerificationResults } from "../co
 import { projectWorkPanel } from "../work-panel";
 import { workVerificationComplete } from "../work-panel-view";
 import { ResourceActivitySidebar } from "../native-activity-view";
+import { conversationKey } from "../chat-state";
 import { ChatTranscript } from "../chat/transcript/transcript";
 import type { SidebarPage, WorkspaceView } from "./sidebar/navigation";
 import { WorkspaceSidebar } from "./sidebar/sidebar";
@@ -123,6 +124,10 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const testHeading          = useRef<HTMLHeadingElement>(null) ;
   const [testWorkScope, setTestWorkScope] = useState<{ selection: SelectionRef; threadId: string; workId: string } | null>(null);
+  type TurnTarget = { selection: SelectionRef; threadId: string; turnId: string; trigger: HTMLButtonElement };
+  const [turnTarget, setTurnTarget] = useState<TurnTarget | null>(null);
+  const testScroll = useRef<{ target: TurnTarget; top: number } | null>(null);
+  const testPanel = useRef<HTMLElement>(null);
   const [testTurnId, setTestTurnId] = useState<string | null>(null);
   useEffect(() => setTestTurnId(null), [threadId]);
   const agentToggleRef = useRef<HTMLButtonElement>(null);
@@ -474,7 +479,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     const prompts = new Map(projection.blocks.filter((block): block is Extract<Block, { kind: "user" }> => block.kind === "user" && Boolean(block.turnId))
       .map(block => [block.turnId!, block.text.trim()]));
     for (const block of projection.blocks) {
-      if (!isTestRun(block) || !block.turnId) continue;
+      if (!isTestRun(block) || !block.turnId || block.threadId !== projection.threadId) continue;
       let request = requests.get(block.turnId);
       if (!request) {
         const prompt = prompts.get(block.turnId);
@@ -494,8 +499,32 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
       commands: [],
     });
     return observed;
-  }, [pendingPrompt, projection.blocks, visibleTurnId]);
-  const selectedTestRequest = pendingPrompt !== null ? testRequests[0] : testRequests.find(request => request.turnId === testTurnId)
+  }, [pendingPrompt, projection.blocks, projection.threadId, visibleTurnId]);
+  const eligible = useMemo(() => new Set(testRequests.filter(request =>
+    threadId && projection.threadId === threadId && request.commands.length > 0
+    && projection.terminalTurns.get(conversationKey(threadId, request.turnId)) === "completed"
+    && !(chatInput.working && request.turnId === visibleTurnId)
+  ).map(request => request.turnId)), [testRequests, threadId, projection.threadId, projection.terminalTurns, chatInput.working, visibleTurnId]);
+
+  const validTarget = (target: TurnTarget) => !switching && pendingPrompt === null
+    && matchesSelection(target.selection) && target.threadId === threadId && threadRef.current === threadId
+    && eligible.has(target.turnId);
+  const currentTargetValid = useRef(validTarget);
+  useLayoutEffect(() => {
+    currentTargetValid.current = validTarget;
+  });
+  const strictRequest = turnTarget && validTarget(turnTarget)
+    ? testRequests.find(request => request.turnId === turnTarget.turnId) : undefined;
+
+  useLayoutEffect(() => {
+    if (!turnTarget || (view === "tests" && strictRequest)) return;
+    setTurnTarget(null);
+    testOrigin.current = null;
+    testScroll.current = null;
+    if (view === "tests") setView("chat");
+  }, [turnTarget, view, strictRequest]);
+
+  const selectedTestRequest = turnTarget ? strictRequest : pendingPrompt !== null ? testRequests[0] : testRequests.find(request => request.turnId === testTurnId)
     ?? testRequests.find(request => request.turnId === visibleTurnId) ?? testRequests[0];
   const testCommands = selectedTestRequest?.commands ?? [];
   const recentTestCommands = activeBlocks.filter(isTestRun);
@@ -531,7 +560,28 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     });
   };
   const focusTestHeading = () => requestAnimationFrame(() => testHeading.current?.focus());
+  const openTurnTests = (turnId: string, trigger: HTMLButtonElement) => {
+    const selection = selectionRef.current;
+    if (!selection || !threadId || view !== "chat") return;
+    const target = { selection, threadId, turnId, trigger };
+    if (!validTarget(target) || !trigger.checkVisibility()) return;
+    testOrigin.current = null;
+    setTestWorkScope(null);
+    setTestTurnId(null);
+    setTurnTarget(target);
+    setView("tests");
+    requestAnimationFrame(() => {
+      if (!currentTargetValid.current(target)) return;
+      testHeading.current?.focus({ preventScroll: true });
+      const saved = testScroll.current;
+      if (saved && saved.target.trigger === trigger && saved.target.turnId === turnId
+        && matchesSelection(saved.target.selection) && saved.target.threadId === threadId && testPanel.current) {
+        testPanel.current.scrollTop = saved.top;
+      }
+    });
+  };
   const openTests = (trigger: HTMLButtonElement) => {
+    setTurnTarget(null);
     testOrigin.current = { view, trigger };
     const detail = linkedWork?.detail;
     if (!recentTestCommands.length && pendingPrompt === null && !switching && detail?.verification?.runs.length) {
@@ -547,11 +597,23 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     const selection = selectionRef.current;
     if (!selection || !threadId || switching || linkedWork?.detail?.workId !== workId) return;
     if (view !== "tests") testOrigin.current = { view, trigger };
+    setTurnTarget(null);
     setTestWorkScope({ selection, threadId, workId });
     setView("tests");
     focusTestHeading();
   };
   const closeTests = () => {
+    if (turnTarget) {
+      testScroll.current = { target: turnTarget, top: testPanel.current?.scrollTop ?? 0 };
+      setTurnTarget(null);
+      setView("chat");
+      requestAnimationFrame(() => {
+        if (currentTargetValid.current(turnTarget) && turnTarget.trigger.checkVisibility()) {
+          turnTarget.trigger.focus({ preventScroll: true });
+        }
+      });
+      return;
+    }
     const origin = testOrigin.current;
     testOrigin.current = null;
     setTestWorkScope(null);
@@ -685,6 +747,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
         <div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef}
           data-reading-earlier={readingEarlier} onScroll={event => handleTranscriptScroll(event.currentTarget)}>
           <ChatTranscript
+            turnTests={{ eligible, open: openTurnTests }}
             projection     = {projection               }
             events         = {events                   }
             agentOverview  = {agentOverview            }
@@ -752,19 +815,19 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
         setView("monitoring");
         setPanel("activity");
       }}/>
-    {active && view === "tests" && <section className="monitoring-work" data-chat-theme={theme} data-testid="test-view"
+    {active && view === "tests" && (!turnTarget || strictRequest) && <section className="monitoring-work" data-chat-theme={theme} data-testid="test-view" ref={testPanel}
       data-test-scope={testWorkScope ? "work" : "turn"} data-test-request={testWorkScope ? undefined : selectedTestRequest?.turnId}
       aria-label="TEST" onKeyDown={event => { if (event.key === "Escape") closeTests(); }}>
       <header className="monitoring-identity">
         <h1 ref={testHeading} tabIndex={-1}>TEST</h1>
         <p>{testWorkScope ? testWorkDetail?.title ?? "작업 검증" : "선택한 대화에서 요청별로 관측한 테스트"}</p>
         <button type="button" className="secondary" onClick={closeTests}>돌아가기</button>
-        {testWorkScope ? <button type="button" className="secondary" onClick={() => { setTestWorkScope(null); focusTestHeading(); }}>최근 요청</button>
+        {!turnTarget && (testWorkScope ? <button type="button" className="secondary" onClick={() => { setTestWorkScope(null); focusTestHeading(); }}>최근 요청</button>
           : linkedWork?.detail?.verification?.runs.length && !switching ? <button type="button" className="secondary"
-            onClick={event => linkedWork.detail && openWorkVerification(linkedWork.detail.workId, event.currentTarget)}>작업 검증</button> : null}
+            onClick={event => linkedWork.detail && openWorkVerification(linkedWork.detail.workId, event.currentTarget)}>작업 검증</button> : null)}
       </header>
       <div className="native-activity-panel">
-        {!testWorkScope && testRequests.length > 0 && <label>요청
+        {!turnTarget && !testWorkScope && testRequests.length > 0 && <label>요청
           <select data-testid="observed-test-request-select" disabled={pendingPrompt !== null} value={selectedTestRequest?.turnId ?? ""}
             onChange={event => setTestTurnId(event.currentTarget.value)}>
             {testRequests.map(request => <option key={request.turnId} value={request.turnId}>{request.label}</option>)}

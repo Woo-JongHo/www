@@ -43,7 +43,10 @@ export function ChatTranscript(props: TranscriptProps) {
     history     : { historyTruncated: projection.historyTruncated, historyGaps: projection.historyGaps, historyNextCursor: projection.historyNextCursor, historyReload: projection.historyReload, viewingOlder: projection.viewingOlder } ,
     content     : { currentKey, memory: rowMemory, active }                                  ,
     pending     : { text: pendingPrompt, blocks }                                            ,
-    body        : { rows, anchors, switching, empty: blocks.length === 0 && !pendingPrompt } ,
+    body: {
+      rows: { ...rows, turnTests: switching || pendingPrompt !== null ? undefined : rows.turnTests },
+      anchors, switching, empty: blocks.length === 0 && !pendingPrompt,
+    },
     preparation : { events: rows.events, sinceSeq: sendEventStart }                          ,
     status      : { projection, activeBlocks, agentOverview, visibleTurnId, anchors }        ,
   };
