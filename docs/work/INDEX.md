@@ -640,3 +640,8 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 
 - [명세](Native/028-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD%20%EB%8C%80%EC%A1%B0%EC%99%80%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/spec.md)
 - [작업 레코드](Native/028-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD%20%EB%8C%80%EC%A1%B0%EC%99%80%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/work.json)
+
+### BoxBox Node Map 제작 방식 사전 조사
+
+- [명세](Native/029-BoxBox%20Node%20Map%20%EC%A0%9C%EC%9E%91%20%EB%B0%A9%EC%8B%9D%20%EC%82%AC%EC%A0%84%20%EC%A1%B0%EC%82%AC/spec.md)
+- [작업 레코드](Native/029-BoxBox%20Node%20Map%20%EC%A0%9C%EC%9E%91%20%EB%B0%A9%EC%8B%9D%20%EC%82%AC%EC%A0%84%20%EC%A1%B0%EC%82%AC/work.json)
