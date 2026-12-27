@@ -1,0 +1,2945 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>WWW 아키텍처 책임과 변경 비용 개선 — WWW 작업 보고서</title><style>
+:root{color-scheme:light dark;--canvas:#f5f7f4;--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c;--body:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:500 14px/1.7 var(--body)}.page{max-width:1180px;margin:24px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}.book{font-weight:700}.written,.muted,.support,.limit{color:var(--muted)}.layout{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px}.toc{padding-top:32px}.toc ol{list-style:none;margin:0;padding:0;position:sticky;top:16px}.toc a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 10px;color:var(--muted);text-decoration:none;border-radius:6px}.toc a:hover,.toc a:focus-visible{background:var(--soft);color:var(--green)}.toc span{font-size:12px}.document{min-width:0;padding:32px 38px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.chapter+.chapter{border-top:1px solid var(--line);margin-top:27px;padding-top:27px}.chapter h2{font-size:17px;line-height:1.4;margin:0 0 16px}.number{color:var(--green);margin-right:8px}h1{font-size:28px;line-height:1.3;margin:8px 0 14px;overflow-wrap:anywhere}h3{font-size:14px;margin:16px 0 8px}h4{font-size:13px;margin:12px 0 6px}p{margin:8px 0}p,li,dd,dt,td,th{overflow-wrap:anywhere}.lead{font-size:16px}.story{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;background:var(--soft);padding:12px 16px}.state-grid p{margin:0}.state-grid span{display:block;color:var(--muted);font-size:12px}.state-grid strong{font-size:14px}.state-note,.top-next,.record-result,.review-state{font-size:13px}.blocker,.omission{border-left:3px solid var(--red);padding:10px 14px;background:var(--warn)}.blocker strong{display:block}.approach{display:grid;grid-template-columns:1fr 1fr;gap:24px}.paper{margin:12px 0}.paper h2{font-size:15px}.results{border-collapse:collapse;width:100%;table-layout:fixed}.results th,.results td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}.results th{color:var(--muted)}.requirement,.decision,.check,.next{padding:8px 0;border-bottom:1px solid var(--line)}dl{margin:8px 0}dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:5px 0}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}.requirements>div{grid-template-columns:minmax(0,1fr) minmax(130px,.45fr)}.applicability{border-left:3px solid var(--green);padding:8px 12px;background:var(--soft)}ul,ol{padding-left:20px}li+li{margin-top:6px}details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:list-item;cursor:pointer;color:var(--green);font-weight:600;padding:10px 0}a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}.raw{color:var(--muted)}code,pre{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:460px;overflow:auto;background:var(--soft);padding:12px}.source{padding:12px 0}.print-note{display:none}@media(max-width:790px){.layout{display:block}.toc{padding:12px 0}.toc ol{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc li{margin:0}.document{padding:27px 28px 20px}}@media(max-width:540px){.page{margin:0;padding:0 12px}header{flex-wrap:wrap}.document{padding:22px 18px 16px}h1{font-size:23px}.chapter h2{font-size:16px}.approach,.state-grid{grid-template-columns:1fr}.results thead{display:none}.results,.results tbody,.results tr,.results td{display:block}.results tr{border-bottom:1px solid var(--line);padding:8px 0}.results td{border:0;padding:3px 0}.results td::before{content:attr(data-label) ": ";font-weight:700}dl>div,.requirements>div{grid-template-columns:1fr;gap:2px}}@media(prefers-color-scheme:dark){:root{--canvas:#141714;--paper:#181c19;--ink:#edf1eb;--muted:#b0b9ad;--line:#343d32;--green:#a7cdb1;--soft:#222821;--amber:#edc77b;--warn:#3a301e;--red:#ffb4a8}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media print{:root{--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c}body{background:white;color:#26312b}.page{max-width:none;margin:0;padding:0}.layout{display:block}.toc{display:none}.document{border:0;padding:0}.chapter+.chapter{break-inside:auto}.state-grid{break-inside:avoid}.check,.requirement,.decision,.next{break-inside:avoid}#report-raw,.history-entry details[id$="-raw"]{display:none!important}.history-entry:not([open]){display:none}.print-note{display:block}.document{color:#26312b}.state-grid,.applicability{background:#f3f6f2}summary{color:#35654a}}
+dd.result-status{font-weight:600}dd.result-passed{color:var(--green)}dd.result-failed{color:var(--red)}dd.result-blocked,dd.result-unverified{color:var(--amber)}
+</style></head><body><main class="page"><header><span class="book">WWW / 작업 보고서</span><span class="written">2026년 12월 27일 오후 10:56 · 한국 시간 · 작성자 보고서</span></header><div class="layout"><nav class="toc" aria-label="읽는 순서"><ol><li><a href="#section-1"><span>01</span> 결론과 상태</a></li><li><a href="#section-2"><span>02</span> 문제와 접근</a></li><li><a href="#section-3"><span>03</span> 변경 결과</a></li><li><a href="#section-4"><span>04</span> 검증과 한계</a></li><li><a href="#section-5"><span>05</span> 남은 일과 완료 조건</a></li><li><a href="#section-6"><span>06</span> 변경 이력과 상세 근거</a></li></ol></nav><article class="document"><section class="chapter" id="section-1"><h2><span class="number">01</span>결론과 상태</h2><h1>WWW 아키텍처 책임과 변경 비용 개선</h1><p class="lead">작업판의 조회·저장·갱신을 Native 연결에서 분리하고, 앱과 CLI의 검증 시도 선택을 공통화했다. 구조 지도와 계약을 갱신해 변경 경로를 코드에서 추적할 수 있게 했다. 실제 Electron과 Codex를 재시작해 같은 저장 대화의 두 턴을 복원하고 새 탭 격리를 확인했다. 전체 검사와 수정 후 Terra 독립 검토가 현재 후보에 적용된다.</p><div id="report-story" class="story">작업판 갱신 범위와 바인딩 경합에서 실제 변경 비용과 회귀 위험을 확인했다. 작업판 상태를 세션에서 분리하고 검증 시도 선택을 공통화했다. Electron에서 저장 대화, 작업판, Workbench와 실행 근거의 동작을 확인한 뒤 실제 Codex 재시작과 독립 Terra 검토로 교차 확인했다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 9 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>완료로 기록</strong></p></div></section><section class="chapter" id="section-2"><h2><span class="number">02</span>문제와 접근</h2><div class="approach"><div><h3>시작점</h3><p>작업판의 조회·타이머·바인딩 저장이 Native 세션에 섞여 있었다. 주기 갱신은 칸반 상세의 명세·설계·계획·검증 문서를 모두 읽었다. 앱과 CLI는 최신 검증 시도를 각각 선택했고, 사후 검사 중 파일이 바뀌면 구조화된 결과가 유실될 수 있었다.</p></div><div><h3>접근과 결과</h3><p>작업판 서비스가 스냅샷·주기 갱신·조회 세대·바인딩을 맡고, Native 세션은 대화·턴 선택과 사건 게시를 맡는다. 선택 가드를 저장·복원·삭제의 커밋 지점에서 검사한다. 증거 코어가 최신 시도를 고르고 화면은 읽기 한도와 미수집 의미를 적용한다.</p></div></div><section class="paper" id="report-decisions"><h2>중요한 선택과 그 이유</h2><article class="decision"><h3>작업판과 증거 검증의 변경 비용</h3><p><strong>선택</strong> 작업판 상태와 검증 시도 선택을 분리하고 기존 실행 경계를 보존</p><p><strong>판단 근거</strong> 세션 내부 상태 집중, 중복 최신 시도 규칙과 저장 경합</p><h4>함께 검토한 대안</h4><ul><li>현행 유지</li><li>Native 세션·호스트 전면 재설계</li></ul><p class="limit"><strong>감수한 점</strong> 기존 저장 형식과 API를 유지하므로 세션과 작업판 사이에 현재 선택 확인은 필요하다.</p></article><h3>함께 기록된 선택</h3><ul><li>기존 Codex app-server의 이력·연결 책임과 탭별 권한 경계를 유지하는 점진적 분리를 채택했다.</li><li>보고서와 테스트 관측은 기존 수집·판정·표시 경계를 유지했다.</li></ul></section></section><section class="chapter" id="section-3"><h2><span class="number">03</span>변경 결과</h2><div class="legacy-changes"><h3>기록된 변경</h3><ul><li>계획과 검증 문서만 읽는 작업판 조회를 도입하고 칸반과 동일한 원장 식별·증거 판정·지문을 유지했다.</li><li>늦은 조회, 늦은 저장, 늦은 실패 복원·삭제가 새 연결을 덮지 않도록 보완했다.</li><li>사후 소스 변경을 구조화된 실패로 보존하고 탭 표면의 프로그램 스크롤을 차단했다.</li><li>구조 지도·의존 계약과 문서 영향 검토를 갱신했다.</li></ul></div><h3>요구와 결과</h3><p class="muted">아래는 작성자의 요구·결과 설명입니다. 연결 근거의 서술은 별도의 검사 판정을 새로 부여하지 않습니다.</p><table class="results"><thead><tr><th>항목</th><th>바뀐 동작</th><th>근거와 한계</th></tr></thead><tbody><tr><td data-label="항목">핵심 비용과 책임 추적</td><td data-label="바뀐 동작">읽기 경로·스냅샷·저장 경계를 분리하고 공통 증거 코어와 구조 지도를 연결했다.</td><td data-label="근거와 한계">docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md</td></tr><tr><td data-label="항목">대표 변경 및 실패 시나리오</td><td data-label="바뀐 동작">작업판 본문은 272 KiB에서 16 KiB, 합성 조회 중앙값은 3.37 ms에서 2.41 ms로 줄었다. 새 선택이 늦은 조회·저장·복원에 의해 바뀌지 않음을 재현했다.</td><td data-label="근거와 한계">.www/evidence/architecture-work-panel-read-benchmark.json<p class="limit">단일 합성 작업의 20쌍이며 실제 사용자 원장의 응답 시간은 별도다.</p></td></tr><tr><td data-label="항목">기존 상태·UI·권한 경계 보존</td><td data-label="바뀐 동작">같은 실제 Codex 대화의 두 턴 복원과 다른 탭의 사건 격리, 기존 카탈로그 복사본과 Workbench·명령 카드·고정 검증 영역을 확인했다.</td><td data-label="근거와 한계">.www/evidence/architecture-final-native-reopen-eLns9m/summary.json<p class="limit">실제 Native 재시작과 모의 Native 화면 검증은 구분해 기록했다.</p></td></tr><tr><td data-label="항목">최종 코드·지도·검증 근거의 일치</td><td data-label="바뀐 동작">최신 전체 검사, 실제 Native 번들 지문, 필수 기준과 독립 검토가 모두 현재 후보에 적용된다.</td><td data-label="근거와 한계">.www/evidence/architecture-final-native-review.json</td></tr></tbody></table><h3>저장 당시 수용 기준 판정</h3><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl></section><section class="chapter" id="section-4"><h2><span class="number">04</span>검증과 한계</h2><section class="paper" id="report-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">검증 설명은 작성자가 기록한 내용이며, 아래 저장 당시 검사·검토 판정과 별개입니다.</p><article class="check"><h3>현재 후보 전체 검사</h3><dl><div><dt>확인 방법</dt><dd>npm run check</dd></div><div><dt>기대 결과</dt><dd>구조·소스 정책·타입·테스트·빌드 통과</dd></div><div><dt>실제 관측</dt><dd>Bun 1,852개와 Node 278개, 일반 빌드 통과</dd></div></dl></article><article class="check"><h3>실제 Native 재시작</h3><dl><div><dt>확인 방법</dt><dd>Electron과 Codex를 재시작해 동일 스레드 열기</dd></div><div><dt>기대 결과</dt><dd>두 턴 및 답변 복원, 별도 탭 격리</dd></div><div><dt>실제 관측</dt><dd>두 턴 복원과 격리, 실행 전후 번들 지문 일치</dd></div><div><dt>확인 범위와 한계</dt><dd>macOS Electron과 Codex CLI 0.180.0</dd></div></dl></article><article class="check"><h3>작업별 검증 화면</h3><dl><div><dt>확인 방법</dt><dd>현재 번들의 Electron 검증과 실제 Native 근거 연결</dd></div><div><dt>기대 결과</dt><dd>공식 시도·미수집·검증 원문·고정 영역을 구분</dd></div><div><dt>실제 관측</dt><dd>AC-PARITY의 현재 근거 통과</dd></div><div><dt>확인 범위와 한계</dt><dd>검증 화면 시나리오 자체는 모의 Native를 사용했다.</dd></div></dl></article><article class="check"><h3>읽기 전용 독립 검토</h3><dl><div><dt>확인 방법</dt><dd>공식 Terra 검토</dd></div><div><dt>기대 결과</dt><dd>현재 파일과 기준에 적용 가능한 판정</dd></div><div><dt>실제 관측</dt><dd>review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205 통과 및 원장 수용</dd></div><div><dt>확인 범위와 한계</dt><dd>제공 파일과 실제 읽은 파일 범위이며 검토자가 테스트를 재실행하지 않았다.</dd></div></dl></article><p class="record-result">저장된 검사 이력의 당시 결과: 통과 9건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>조회 비용은 합성 작업 20쌍으로 측정했다. 사용자 전체 원장의 실제 지연과 변경에 따른 모델 토큰 비용은 측정하지 않았다.</li><li>실제 실행 증거는 macOS Electron과 Codex CLI 0.180.0의 범위다. 신규 Native 제공자나 다른 플랫폼으로 일반화하지 않는다.</li><li>설치본과 개발 번들은 커밋과 신규 기본 카탈로그가 다르다. 기존 카탈로그를 복사한 격리 검증에서는 FTA·WWW 항목과 지도 참조를 보존했다.</li><li>BoxBox는 프로젝트 Check 모드이며 개별 스타일 지적은 공식 전체 제품 검사의 통과와 별도로 보고한다.</li></ul></section></section><section class="chapter" id="section-5"><h2><span class="number">05</span>남은 일과 완료 조건</h2><section class="paper" id="report-next"><h2>남은 일과 해소 행동</h2><p>저장 당시 기록된 남은 일이 없습니다.</p></section></section><section class="chapter" id="section-6"><h2><span class="number">06</span>변경 이력과 상세 근거</h2><p>2026년 12월 27일 오후 10:56 · 선택한 발행 기록 · 작업판의 조회·저장·갱신을 Native 연결에서 분리하고, 앱과 CLI의 검증 시도 선택을 공통화했다. 구조 지도와 계약을 갱신해 변경 경로를 코드에서 추적할 수 있게 했다. 실제 Electron과 Codex를 재시작해 같은 저장 대화의 두 턴을 복원하고 새 탭 격리를 확인했다. 전체 검사와 수정 후 Terra 독립 검토가 현재 후보에 적용된다.</p><section class="paper" id="report-history"><h2>같은 제목에 쌓인 기록</h2><p>현재 펼친 기록 외 11개의 기록을 이 파일에 함께 보관합니다.</p><details class="history-entry"><summary>2026년 12월 27일 오후 10:56 · 작성자 보고서 · 작업판의 조회·저장·갱신을 Native 연결에서 분리하고, 앱과 CLI의 검증 시도 선택을 공통화했다. 구조 지도와 계약을 갱신해 변경 경로를 코드에서 추적할 수 있게 했다. 실제 Electron과 Codex를 재시작해 같은 저장 대화의 두 턴을 복원하고 새 탭 격리를 확인했다. 전체 검사와 수정 후 Terra 독립 검토가 현재 후보에 적용된다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">작업판 갱신 범위와 바인딩 경합에서 실제 변경 비용과 회귀 위험을 확인했다. 작업판 상태를 세션에서 분리하고 검증 시도 선택을 공통화했다. Electron에서 저장 대화, 작업판, Workbench와 실행 근거의 동작을 확인한 뒤 실제 Codex 재시작과 독립 Terra 검토로 교차 확인했다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 9 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>기록된 변경</h3><ul><li>계획과 검증 문서만 읽는 작업판 조회를 도입하고 칸반과 동일한 원장 식별·증거 판정·지문을 유지했다.</li><li>늦은 조회, 늦은 저장, 늦은 실패 복원·삭제가 새 연결을 덮지 않도록 보완했다.</li><li>사후 소스 변경을 구조화된 실패로 보존하고 탭 표면의 프로그램 스크롤을 차단했다.</li><li>구조 지도·의존 계약과 문서 영향 검토를 갱신했다.</li></ul><h3>요구와 결과</h3><p class="muted">아래는 작성자의 요구·결과 설명입니다. 연결 근거의 서술은 별도의 검사 판정을 새로 부여하지 않습니다.</p><table class="results"><thead><tr><th>항목</th><th>바뀐 동작</th><th>근거와 한계</th></tr></thead><tbody><tr><td data-label="항목">핵심 비용과 책임 추적</td><td data-label="바뀐 동작">읽기 경로·스냅샷·저장 경계를 분리하고 공통 증거 코어와 구조 지도를 연결했다.</td><td data-label="근거와 한계">docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md</td></tr><tr><td data-label="항목">대표 변경 및 실패 시나리오</td><td data-label="바뀐 동작">작업판 본문은 272 KiB에서 16 KiB, 합성 조회 중앙값은 3.37 ms에서 2.41 ms로 줄었다. 새 선택이 늦은 조회·저장·복원에 의해 바뀌지 않음을 재현했다.</td><td data-label="근거와 한계">.www/evidence/architecture-work-panel-read-benchmark.json<p class="limit">단일 합성 작업의 20쌍이며 실제 사용자 원장의 응답 시간은 별도다.</p></td></tr><tr><td data-label="항목">기존 상태·UI·권한 경계 보존</td><td data-label="바뀐 동작">같은 실제 Codex 대화의 두 턴 복원과 다른 탭의 사건 격리, 기존 카탈로그 복사본과 Workbench·명령 카드·고정 검증 영역을 확인했다.</td><td data-label="근거와 한계">.www/evidence/architecture-final-native-reopen-eLns9m/summary.json<p class="limit">실제 Native 재시작과 모의 Native 화면 검증은 구분해 기록했다.</p></td></tr><tr><td data-label="항목">최종 코드·지도·검증 근거의 일치</td><td data-label="바뀐 동작">최신 전체 검사, 실제 Native 번들 지문, 필수 기준과 독립 검토가 모두 현재 후보에 적용된다.</td><td data-label="근거와 한계">.www/evidence/architecture-final-native-review.json</td></tr></tbody></table><section class="paper" id="history-report-c74fa50f-6521-43f4-88f7-4f753caec24c-decisions"><h2>중요한 선택과 그 이유</h2><article class="decision"><h3>작업판과 증거 검증의 변경 비용</h3><p><strong>선택</strong> 작업판 상태와 검증 시도 선택을 분리하고 기존 실행 경계를 보존</p><p><strong>판단 근거</strong> 세션 내부 상태 집중, 중복 최신 시도 규칙과 저장 경합</p><h4>함께 검토한 대안</h4><ul><li>현행 유지</li><li>Native 세션·호스트 전면 재설계</li></ul><p class="limit"><strong>감수한 점</strong> 기존 저장 형식과 API를 유지하므로 세션과 작업판 사이에 현재 선택 확인은 필요하다.</p></article><h3>함께 기록된 선택</h3><ul><li>기존 Codex app-server의 이력·연결 책임과 탭별 권한 경계를 유지하는 점진적 분리를 채택했다.</li><li>보고서와 테스트 관측은 기존 수집·판정·표시 경계를 유지했다.</li></ul></section><section class="paper" id="history-report-c74fa50f-6521-43f4-88f7-4f753caec24c-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">검증 설명은 작성자가 기록한 내용이며, 아래 저장 당시 검사·검토 판정과 별개입니다.</p><article class="check"><h3>현재 후보 전체 검사</h3><dl><div><dt>확인 방법</dt><dd>npm run check</dd></div><div><dt>기대 결과</dt><dd>구조·소스 정책·타입·테스트·빌드 통과</dd></div><div><dt>실제 관측</dt><dd>Bun 1,852개와 Node 278개, 일반 빌드 통과</dd></div></dl></article><article class="check"><h3>실제 Native 재시작</h3><dl><div><dt>확인 방법</dt><dd>Electron과 Codex를 재시작해 동일 스레드 열기</dd></div><div><dt>기대 결과</dt><dd>두 턴 및 답변 복원, 별도 탭 격리</dd></div><div><dt>실제 관측</dt><dd>두 턴 복원과 격리, 실행 전후 번들 지문 일치</dd></div><div><dt>확인 범위와 한계</dt><dd>macOS Electron과 Codex CLI 0.180.0</dd></div></dl></article><article class="check"><h3>작업별 검증 화면</h3><dl><div><dt>확인 방법</dt><dd>현재 번들의 Electron 검증과 실제 Native 근거 연결</dd></div><div><dt>기대 결과</dt><dd>공식 시도·미수집·검증 원문·고정 영역을 구분</dd></div><div><dt>실제 관측</dt><dd>AC-PARITY의 현재 근거 통과</dd></div><div><dt>확인 범위와 한계</dt><dd>검증 화면 시나리오 자체는 모의 Native를 사용했다.</dd></div></dl></article><article class="check"><h3>읽기 전용 독립 검토</h3><dl><div><dt>확인 방법</dt><dd>공식 Terra 검토</dd></div><div><dt>기대 결과</dt><dd>현재 파일과 기준에 적용 가능한 판정</dd></div><div><dt>실제 관측</dt><dd>review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205 통과 및 원장 수용</dd></div><div><dt>확인 범위와 한계</dt><dd>제공 파일과 실제 읽은 파일 범위이며 검토자가 테스트를 재실행하지 않았다.</dd></div></dl></article><p class="record-result">저장된 검사 이력의 당시 결과: 통과 9건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>조회 비용은 합성 작업 20쌍으로 측정했다. 사용자 전체 원장의 실제 지연과 변경에 따른 모델 토큰 비용은 측정하지 않았다.</li><li>실제 실행 증거는 macOS Electron과 Codex CLI 0.180.0의 범위다. 신규 Native 제공자나 다른 플랫폼으로 일반화하지 않는다.</li><li>설치본과 개발 번들은 커밋과 신규 기본 카탈로그가 다르다. 기존 카탈로그를 복사한 격리 검증에서는 FTA·WWW 항목과 지도 참조를 보존했다.</li><li>BoxBox는 프로젝트 Check 모드이며 개별 스타일 지적은 공식 전체 제품 검사의 통과와 별도로 보고한다.</li></ul></section><section class="paper" id="history-report-c74fa50f-6521-43f4-88f7-4f753caec24c-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><ol class="references"><li><p>아키텍처 구조도, 전후 변경 영향, 선행 기능과 이슈 연결</p><code>docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md</code></li><li><p>실행 원문 위치와 수정·검토 이력</p><code>docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md</code></li><li><p>최종 번들 SHA, 실제 재시작과 탭 격리</p><code>.www/evidence/architecture-final-native-reopen-eLns9m/summary.json</code></li><li><p>현재 후보 Bun 테스트 출력</p><code>.www/evidence/architecture-binding-rollback-integration.err</code></li><li><p>현재 후보 Node 테스트와 빌드 출력</p><code>.www/evidence/architecture-binding-rollback-integration.out</code></li><li><p>현재 소스와 문서를 고정한 독립 검토 영수증</p><code>.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json</code></li></ol><details id="history-report-c74fa50f-6521-43f4-88f7-4f753caec24c-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-c74fa50f-6521-43f4-88f7-4f753caec24c</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>fb36424849e90a56b1d9d54897461ce1da303390f56a1bdae07abf9da0fd5fb1</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:54:16.113Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-ad57164f-0e09-42fd-a603-d915e757df98&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-ad57164f-0e09-42fd-a603-d915e757df98/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록의 최근 시도를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-f970a2e6-6579-44ae-9e39-a8be09b2ee81&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f970a2e6-6579-44ae-9e39-a8be09b2ee81/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;AC-PARITY: docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md의 최신 검증 시도는 실제 Electron과 모의 Native로 작업판 경계를 검사한다. 함께 등록된 실제 Native 재개 증거 .www/evidence/architecture-live-reopen-aTDg06/summary.json은 이전 빌드의 sourceDigest를 기록하며, 이후 작업판 바인딩 경합·복원 수정이 반영된 최종 후보를 실제 Native에서 검증했다는 근거는 확인되지 않는다. 최종 후보의 실제 Electron 및 Native 검증 근거가 필요하다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;검증 기록을 읽어 기존 실행 결과를 확인했으며, 이번 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;작업판의 조회·저장·갱신을 Native 연결에서 분리하고, 앱과 CLI의 검증 시도 선택을 공통화했다. 구조 지도와 계약을 갱신해 변경 경로를 코드에서 추적할 수 있게 했다. 실제 Electron과 Codex를 재시작해 같은 저장 대화의 두 턴을 복원하고 새 탭 격리를 확인했다. 전체 검사와 수정 후 Terra 독립 검토가 현재 후보에 적용된다.&quot;,
+  &quot;before&quot;: &quot;작업판의 조회·타이머·바인딩 저장이 Native 세션에 섞여 있었다. 주기 갱신은 칸반 상세의 명세·설계·계획·검증 문서를 모두 읽었다. 앱과 CLI는 최신 검증 시도를 각각 선택했고, 사후 검사 중 파일이 바뀌면 구조화된 결과가 유실될 수 있었다.&quot;,
+  &quot;after&quot;: &quot;작업판 서비스가 스냅샷·주기 갱신·조회 세대·바인딩을 맡고, Native 세션은 대화·턴 선택과 사건 게시를 맡는다. 선택 가드를 저장·복원·삭제의 커밋 지점에서 검사한다. 증거 코어가 최신 시도를 고르고 화면은 읽기 한도와 미수집 의미를 적용한다.&quot;,
+  &quot;changes&quot;: [
+    &quot;계획과 검증 문서만 읽는 작업판 조회를 도입하고 칸반과 동일한 원장 식별·증거 판정·지문을 유지했다.&quot;,
+    &quot;늦은 조회, 늦은 저장, 늦은 실패 복원·삭제가 새 연결을 덮지 않도록 보완했다.&quot;,
+    &quot;사후 소스 변경을 구조화된 실패로 보존하고 탭 표면의 프로그램 스크롤을 차단했다.&quot;,
+    &quot;구조 지도·의존 계약과 문서 영향 검토를 갱신했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 Codex app-server의 이력·연결 책임과 탭별 권한 경계를 유지하는 점진적 분리를 채택했다.&quot;,
+    &quot;보고서와 테스트 관측은 기존 수집·판정·표시 경계를 유지했다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;조회 비용은 합성 작업 20쌍으로 측정했다. 사용자 전체 원장의 실제 지연과 변경에 따른 모델 토큰 비용은 측정하지 않았다.&quot;,
+    &quot;실제 실행 증거는 macOS Electron과 Codex CLI 0.180.0의 범위다. 신규 Native 제공자나 다른 플랫폼으로 일반화하지 않는다.&quot;,
+    &quot;설치본과 개발 번들은 커밋과 신규 기본 카탈로그가 다르다. 기존 카탈로그를 복사한 격리 검증에서는 FTA·WWW 항목과 지도 참조를 보존했다.&quot;,
+    &quot;BoxBox는 프로젝트 Check 모드이며 개별 스타일 지적은 공식 전체 제품 검사의 통과와 별도로 보고한다.&quot;
+  ],
+  &quot;next&quot;: [],
+  &quot;reader&quot;: {
+    &quot;story&quot;: &quot;작업판 갱신 범위와 바인딩 경합에서 실제 변경 비용과 회귀 위험을 확인했다. 작업판 상태를 세션에서 분리하고 검증 시도 선택을 공통화했다. Electron에서 저장 대화, 작업판, Workbench와 실행 근거의 동작을 확인한 뒤 실제 Codex 재시작과 독립 Terra 검토로 교차 확인했다.&quot;,
+    &quot;requirements&quot;: [
+      {
+        &quot;requirement&quot;: &quot;핵심 비용과 책임 추적&quot;,
+        &quot;result&quot;: &quot;읽기 경로·스냅샷·저장 경계를 분리하고 공통 증거 코어와 구조 지도를 연결했다.&quot;,
+        &quot;evidence&quot;: &quot;docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md&quot;,
+        &quot;limitations&quot;: null
+      },
+      {
+        &quot;requirement&quot;: &quot;대표 변경 및 실패 시나리오&quot;,
+        &quot;result&quot;: &quot;작업판 본문은 272 KiB에서 16 KiB, 합성 조회 중앙값은 3.37 ms에서 2.41 ms로 줄었다. 새 선택이 늦은 조회·저장·복원에 의해 바뀌지 않음을 재현했다.&quot;,
+        &quot;evidence&quot;: &quot;.www/evidence/architecture-work-panel-read-benchmark.json&quot;,
+        &quot;limitations&quot;: &quot;단일 합성 작업의 20쌍이며 실제 사용자 원장의 응답 시간은 별도다.&quot;
+      },
+      {
+        &quot;requirement&quot;: &quot;기존 상태·UI·권한 경계 보존&quot;,
+        &quot;result&quot;: &quot;같은 실제 Codex 대화의 두 턴 복원과 다른 탭의 사건 격리, 기존 카탈로그 복사본과 Workbench·명령 카드·고정 검증 영역을 확인했다.&quot;,
+        &quot;evidence&quot;: &quot;.www/evidence/architecture-final-native-reopen-eLns9m/summary.json&quot;,
+        &quot;limitations&quot;: &quot;실제 Native 재시작과 모의 Native 화면 검증은 구분해 기록했다.&quot;
+      },
+      {
+        &quot;requirement&quot;: &quot;최종 코드·지도·검증 근거의 일치&quot;,
+        &quot;result&quot;: &quot;최신 전체 검사, 실제 Native 번들 지문, 필수 기준과 독립 검토가 모두 현재 후보에 적용된다.&quot;,
+        &quot;evidence&quot;: &quot;.www/evidence/architecture-final-native-review.json&quot;,
+        &quot;limitations&quot;: null
+      }
+    ],
+    &quot;checks&quot;: [
+      {
+        &quot;target&quot;: &quot;현재 후보 전체 검사&quot;,
+        &quot;method&quot;: &quot;npm run check&quot;,
+        &quot;expected&quot;: &quot;구조·소스 정책·타입·테스트·빌드 통과&quot;,
+        &quot;observed&quot;: &quot;Bun 1,852개와 Node 278개, 일반 빌드 통과&quot;,
+        &quot;limitations&quot;: null
+      },
+      {
+        &quot;target&quot;: &quot;실제 Native 재시작&quot;,
+        &quot;method&quot;: &quot;Electron과 Codex를 재시작해 동일 스레드 열기&quot;,
+        &quot;expected&quot;: &quot;두 턴 및 답변 복원, 별도 탭 격리&quot;,
+        &quot;observed&quot;: &quot;두 턴 복원과 격리, 실행 전후 번들 지문 일치&quot;,
+        &quot;limitations&quot;: &quot;macOS Electron과 Codex CLI 0.180.0&quot;
+      },
+      {
+        &quot;target&quot;: &quot;작업별 검증 화면&quot;,
+        &quot;method&quot;: &quot;현재 번들의 Electron 검증과 실제 Native 근거 연결&quot;,
+        &quot;expected&quot;: &quot;공식 시도·미수집·검증 원문·고정 영역을 구분&quot;,
+        &quot;observed&quot;: &quot;AC-PARITY의 현재 근거 통과&quot;,
+        &quot;limitations&quot;: &quot;검증 화면 시나리오 자체는 모의 Native를 사용했다.&quot;
+      },
+      {
+        &quot;target&quot;: &quot;읽기 전용 독립 검토&quot;,
+        &quot;method&quot;: &quot;공식 Terra 검토&quot;,
+        &quot;expected&quot;: &quot;현재 파일과 기준에 적용 가능한 판정&quot;,
+        &quot;observed&quot;: &quot;review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205 통과 및 원장 수용&quot;,
+        &quot;limitations&quot;: &quot;제공 파일과 실제 읽은 파일 범위이며 검토자가 테스트를 재실행하지 않았다.&quot;
+      }
+    ],
+    &quot;decisions&quot;: [
+      {
+        &quot;problem&quot;: &quot;작업판과 증거 검증의 변경 비용&quot;,
+        &quot;basis&quot;: &quot;세션 내부 상태 집중, 중복 최신 시도 규칙과 저장 경합&quot;,
+        &quot;alternatives&quot;: [
+          &quot;현행 유지&quot;,
+          &quot;Native 세션·호스트 전면 재설계&quot;
+        ],
+        &quot;choice&quot;: &quot;작업판 상태와 검증 시도 선택을 분리하고 기존 실행 경계를 보존&quot;,
+        &quot;tradeoff&quot;: &quot;기존 저장 형식과 API를 유지하므로 세션과 작업판 사이에 현재 선택 확인은 필요하다.&quot;
+      }
+    ],
+    &quot;references&quot;: [
+      {
+        &quot;path&quot;: &quot;docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md&quot;,
+        &quot;purpose&quot;: &quot;아키텍처 구조도, 전후 변경 영향, 선행 기능과 이슈 연결&quot;
+      },
+      {
+        &quot;path&quot;: &quot;docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md&quot;,
+        &quot;purpose&quot;: &quot;실행 원문 위치와 수정·검토 이력&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/architecture-final-native-reopen-eLns9m/summary.json&quot;,
+        &quot;purpose&quot;: &quot;최종 번들 SHA, 실제 재시작과 탭 격리&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/architecture-binding-rollback-integration.err&quot;,
+        &quot;purpose&quot;: &quot;현재 후보 Bun 테스트 출력&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/architecture-binding-rollback-integration.out&quot;,
+        &quot;purpose&quot;: &quot;현재 후보 Node 테스트와 빌드 출력&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json&quot;,
+        &quot;purpose&quot;: &quot;현재 소스와 문서를 고정한 독립 검토 영수증&quot;
+      }
+    ],
+    &quot;nextActions&quot;: []
+  }
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:54 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 9 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-82e94a94-7545-46d8-a77c-7651d7a5bc79-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 9건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p></section><section class="paper" id="history-report-82e94a94-7545-46d8-a77c-7651d7a5bc79-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-82e94a94-7545-46d8-a77c-7651d7a5bc79-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-82e94a94-7545-46d8-a77c-7651d7a5bc79</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>fb36424849e90a56b1d9d54897461ce1da303390f56a1bdae07abf9da0fd5fb1</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:54:16.113Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-ad57164f-0e09-42fd-a603-d915e757df98&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-ad57164f-0e09-42fd-a603-d915e757df98/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록의 최근 시도를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-f970a2e6-6579-44ae-9e39-a8be09b2ee81&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f970a2e6-6579-44ae-9e39-a8be09b2ee81/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;AC-PARITY: docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md의 최신 검증 시도는 실제 Electron과 모의 Native로 작업판 경계를 검사한다. 함께 등록된 실제 Native 재개 증거 .www/evidence/architecture-live-reopen-aTDg06/summary.json은 이전 빌드의 sourceDigest를 기록하며, 이후 작업판 바인딩 경합·복원 수정이 반영된 최종 후보를 실제 Native에서 검증했다는 근거는 확인되지 않는다. 최종 후보의 실제 Electron 및 Native 검증 근거가 필요하다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;검증 기록을 읽어 기존 실행 결과를 확인했으며, 이번 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:54 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 9 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-9458e170-9323-4b70-b8e3-1e9b2d2493ca-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 9건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-9458e170-9323-4b70-b8e3-1e9b2d2493ca-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-9458e170-9323-4b70-b8e3-1e9b2d2493ca-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-9458e170-9323-4b70-b8e3-1e9b2d2493ca</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>a4910f2e8baf3fbdf7a8c95440d6b82f5dd22499e655dbd7f0607e59a697be8c</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:54:16.113Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-ad57164f-0e09-42fd-a603-d915e757df98&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-ad57164f-0e09-42fd-a603-d915e757df98/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록의 최근 시도를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-f970a2e6-6579-44ae-9e39-a8be09b2ee81&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f970a2e6-6579-44ae-9e39-a8be09b2ee81/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;AC-PARITY: docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md의 최신 검증 시도는 실제 Electron과 모의 Native로 작업판 경계를 검사한다. 함께 등록된 실제 Native 재개 증거 .www/evidence/architecture-live-reopen-aTDg06/summary.json은 이전 빌드의 sourceDigest를 기록하며, 이후 작업판 바인딩 경합·복원 수정이 반영된 최종 후보를 실제 Native에서 검증했다는 근거는 확인되지 않는다. 최종 후보의 실제 Electron 및 Native 검증 근거가 필요하다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:52 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 8 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-e3fff830-1758-4c90-bf0b-d202dd562c32-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 8건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-e3fff830-1758-4c90-bf0b-d202dd562c32-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-e3fff830-1758-4c90-bf0b-d202dd562c32-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-e3fff830-1758-4c90-bf0b-d202dd562c32</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>70b5a26bbbe926521101faba052857a895c081b5e4ce83054f52f48614ca4e7c</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-ad57164f-0e09-42fd-a603-d915e757df98&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-ad57164f-0e09-42fd-a603-d915e757df98/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록의 최근 시도를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-f970a2e6-6579-44ae-9e39-a8be09b2ee81&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f970a2e6-6579-44ae-9e39-a8be09b2ee81/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;AC-PARITY: docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md의 최신 검증 시도는 실제 Electron과 모의 Native로 작업판 경계를 검사한다. 함께 등록된 실제 Native 재개 증거 .www/evidence/architecture-live-reopen-aTDg06/summary.json은 이전 빌드의 sourceDigest를 기록하며, 이후 작업판 바인딩 경합·복원 수정이 반영된 최종 후보를 실제 Native에서 검증했다는 근거는 확인되지 않는다. 최종 후보의 실제 Electron 및 Native 검증 근거가 필요하다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:48 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 8 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-28b9af89-9cf5-4cf1-8951-fa4d52316488-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 8건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p></section><section class="paper" id="history-report-28b9af89-9cf5-4cf1-8951-fa4d52316488-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-28b9af89-9cf5-4cf1-8951-fa4d52316488-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-28b9af89-9cf5-4cf1-8951-fa4d52316488</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>fc3238d680d2696e3d16c16c553e2687c1c21a87287b6d66350401d8d87fe5a9</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-ad57164f-0e09-42fd-a603-d915e757df98&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-ad57164f-0e09-42fd-a603-d915e757df98/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록의 최근 시도를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:48 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 8 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-26b3d24f-6b17-4cd3-94c6-4869cd6d9976-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 8건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-26b3d24f-6b17-4cd3-94c6-4869cd6d9976-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-26b3d24f-6b17-4cd3-94c6-4869cd6d9976-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-26b3d24f-6b17-4cd3-94c6-4869cd6d9976</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>9e5ae74bae91981c1e703338f677cbba59242b6d95d6573f4b261d3d0df2476e</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:38 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 6 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-5213b1cd-cad4-4c97-a4e9-c5259aac465b-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 6건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-5213b1cd-cad4-4c97-a4e9-c5259aac465b-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-5213b1cd-cad4-4c97-a4e9-c5259aac465b-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-5213b1cd-cad4-4c97-a4e9-c5259aac465b</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>9f2cd359fccad83b960f4f089b783ce7235fcfe178b85c61ebbe7558a571ed44</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>a44118400ef75cc70a95616eddc8f72168c7eb7c272b6a6fb8c29dbf8ee2146c</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:38 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 6 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-f59569d9-a6f3-466f-b5cf-22eebbb259fd-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 6건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-f59569d9-a6f3-466f-b5cf-22eebbb259fd-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-f59569d9-a6f3-466f-b5cf-22eebbb259fd-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-f59569d9-a6f3-466f-b5cf-22eebbb259fd</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>704e4db799b1f81d5c053da2b8c4d62fc7cfd6414eaa6ca0f7d1c69f3188214f</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>a44118400ef75cc70a95616eddc8f72168c7eb7c272b6a6fb8c29dbf8ee2146c</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:29 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-0348266d-f683-4aac-a588-db50c5a8a278-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-0348266d-f683-4aac-a588-db50c5a8a278-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-0348266d-f683-4aac-a588-db50c5a8a278-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-0348266d-f683-4aac-a588-db50c5a8a278</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>7b97678bfbab95e53b0e52ff7bb3238a8e5dd87b261feb3d5a8b279803e8c61a</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>0b7499ac0808d327c50827a1a46aad46d15f0453db0bda2c3a37ba0ab0ec700c</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:28 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-a812c86a-d1ec-45db-abe7-81d03d4ad44e-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p></section><section class="paper" id="history-report-a812c86a-d1ec-45db-abe7-81d03d4ad44e-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-a812c86a-d1ec-45db-abe7-81d03d4ad44e-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-a812c86a-d1ec-45db-abe7-81d03d4ad44e</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>cf445fce35630a2c617ecd886d1632cc814d2f40c6e2460a132fd2754f1c28bd</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>0b7499ac0808d327c50827a1a46aad46d15f0453db0bda2c3a37ba0ab0ec700c</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: []
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오후 10:18 · 작성자 보고서 · 작업판 변경에 필요한 코드와 검증 범위를 줄이기 위해, 탭별 Native 상태와 작업판 상태의 소유권을 구분했다. 화면과 CLI가 같은 검증 시도를 고르도록 공통 코드를 사용하고, 검사 중 소스 변경은 구조화된 실패로 남기도록 했다. 전체 저장소 검사와 격리 Electron의 작업 검증 화면이 통과했다. 실제 Native 재개와 최종 독립 검토는 진행 중이다.</summary><article><h3>WWW 아키텍처 책임과 변경 비용 개선</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">작업판의 조회·타이머·저장이 세션 내부에 있었고, 주기 갱신은 칸반 상세가 읽는 네 문서를 모두 읽었다.
+
+작업판 서비스가 조회 세대와 갱신·저장을 맡고, Native 세션은 현재 선택과 턴 상태 및 게시를 맡는다. 같은 합성 작업에서 계획과 검증 문서만 반환하면서 기준 판정과 지문을 보존했다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><p class="top-next"><strong>다음 행동</strong> 현 소스의 실제 Native·Workbench 결과를 확인한다.</p><p class="state-note">저장 당시 기준 중 1개가 실패·차단·미검증 또는 미확인으로 남았습니다.</p><h3>기록된 변경</h3><ul><li>작업판의 늦은 조회를 세대 단위로 무효화한다.</li><li>앱과 CLI의 최신 검증 시도 선택을 공통화했다.</li><li>사후 검사에서 입력이 바뀌면 변경 파일을 기록하고 해당 관측을 제외한다.</li><li>아키텍처 지도와 의존 계약을 갱신했다.</li></ul><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.</dt><dd class="result-status result-unverified">미검증으로 기록</dd></div></dl><section class="paper" id="history-report-86c9bb04-7b9d-4071-8442-b396ebb47892-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>전송과 대화 저장은 기존 Codex app-server 경계를 유지했다.</li><li>원장 탐색·유일성 확인·검증 근거 평가는 작업판과 칸반이 공유한다.</li></ul></section><section class="paper" id="history-report-86c9bb04-7b9d-4071-8442-b396ebb47892-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p><h3>확인하지 못한 범위</h3><ul><li>조회 중앙값은 단일 합성 작업의 측정값이다.</li><li>현재 후보의 Electron 작업 검증 화면은 모의 Native를 썼다.</li><li>실제 Native 재개와 독립 Terra 검토는 아직 완료되지 않았다.</li></ul></section><section class="paper" id="history-report-86c9bb04-7b9d-4071-8442-b396ebb47892-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>현 소스의 실제 Native·Workbench 결과를 확인한다.</li><li>필수 기준의 검증을 원장에 연결하고 독립 검토 및 최종 완료 판단을 수행한다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-86c9bb04-7b9d-4071-8442-b396ebb47892-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-86c9bb04-7b9d-4071-8442-b396ebb47892</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>36441e6b06a9345ecb196adade5ae954fa62aba6177b59fa2f73443dc7049db6</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>bf35e42ae69b1c6abbe182fe5251b79c8a3c1f5b020be79bc81c42a4ab0b7429</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;unverified&quot;,
+      &quot;evidence&quot;: []
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: []
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;작업판 변경에 필요한 코드와 검증 범위를 줄이기 위해, 탭별 Native 상태와 작업판 상태의 소유권을 구분했다. 화면과 CLI가 같은 검증 시도를 고르도록 공통 코드를 사용하고, 검사 중 소스 변경은 구조화된 실패로 남기도록 했다. 전체 저장소 검사와 격리 Electron의 작업 검증 화면이 통과했다. 실제 Native 재개와 최종 독립 검토는 진행 중이다.&quot;,
+  &quot;before&quot;: &quot;작업판의 조회·타이머·저장이 세션 내부에 있었고, 주기 갱신은 칸반 상세가 읽는 네 문서를 모두 읽었다.&quot;,
+  &quot;after&quot;: &quot;작업판 서비스가 조회 세대와 갱신·저장을 맡고, Native 세션은 현재 선택과 턴 상태 및 게시를 맡는다. 같은 합성 작업에서 계획과 검증 문서만 반환하면서 기준 판정과 지문을 보존했다.&quot;,
+  &quot;changes&quot;: [
+    &quot;작업판의 늦은 조회를 세대 단위로 무효화한다.&quot;,
+    &quot;앱과 CLI의 최신 검증 시도 선택을 공통화했다.&quot;,
+    &quot;사후 검사에서 입력이 바뀌면 변경 파일을 기록하고 해당 관측을 제외한다.&quot;,
+    &quot;아키텍처 지도와 의존 계약을 갱신했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;전송과 대화 저장은 기존 Codex app-server 경계를 유지했다.&quot;,
+    &quot;원장 탐색·유일성 확인·검증 근거 평가는 작업판과 칸반이 공유한다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;조회 중앙값은 단일 합성 작업의 측정값이다.&quot;,
+    &quot;현재 후보의 Electron 작업 검증 화면은 모의 Native를 썼다.&quot;,
+    &quot;실제 Native 재개와 독립 Terra 검토는 아직 완료되지 않았다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;현 소스의 실제 Native·Workbench 결과를 확인한다.&quot;,
+    &quot;필수 기준의 검증을 원장에 연결하고 독립 검토 및 최종 완료 판단을 수행한다.&quot;
+  ]
+}</pre></div></details></article></details></section><h3>판단을 되짚는 근거</h3><ol class="references"><li><p>아키텍처 구조도, 전후 변경 영향, 선행 기능과 이슈 연결</p><code>docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md</code></li><li><p>실행 원문 위치와 수정·검토 이력</p><code>docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md</code></li><li><p>최종 번들 SHA, 실제 재시작과 탭 격리</p><code>.www/evidence/architecture-final-native-reopen-eLns9m/summary.json</code></li><li><p>현재 후보 Bun 테스트 출력</p><code>.www/evidence/architecture-binding-rollback-integration.err</code></li><li><p>현재 후보 Node 테스트와 빌드 출력</p><code>.www/evidence/architecture-binding-rollback-integration.out</code></li><li><p>현재 소스와 문서를 고정한 독립 검토 영수증</p><code>.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json</code></li></ol><div class="source"><p>작업의 기준·실행 기록과 이 보고서의 출처를 대조할 때 확인할 파일입니다.</p><code>docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/work.json</code></div><p class="print-note">인쇄에는 접힌 과거 이력과 원시 상세가 포함되지 않습니다. 전체 근거는 HTML에서 펼쳐 확인하세요.</p><details id="report-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-b5b15592-395c-4787-890f-7877da0e98b4<br>report-7551244d-9d6d-41f2-bf60-d6cba074b697</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>1b47ee48a11c427244eb5bb9d80f22804639dbd5d3fdf25b635b2a608b46dfb1</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d0e8c27e5dd2356819325520e9e1426e9f0705f1c086154affa903b55f0ae191</code></dd></div><div><dt>기준 지문</dt><dd><code>998c37395d3c2d73416bfd561254cd6d70b3d0aab8ec5a2d0dd2ebf75d67a8d0</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>done</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-STRUCTURE&quot;,
+      &quot;description&quot;: &quot;실제 변경 비용으로 선택한 구조를 구현하고 책임·상태·의존성을 코드와 지도에서 추적할 수 있다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-SCENARIOS&quot;,
+      &quot;description&quot;: &quot;대표 변경과 실패 시나리오를 전후 비교해 비용 감소 또는 기존 유지 근거를 확보한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-PARITY&quot;,
+      &quot;description&quot;: &quot;권한·데이터·기존 UX를 보존하고 실제 Electron 및 Native에서 최종 후보를 검증한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-2833d678-c005-41d6-abfa-42e53771b947&quot;,
+      &quot;command&quot;: &quot;bun&quot;,
+      &quot;args&quot;: [
+        &quot;test&quot;,
+        &quot;test/work-panel.test.ts&quot;,
+        &quot;test/dashboard.test.ts&quot;,
+        &quot;test/native-lifecycle.test.ts&quot;,
+        &quot;test/typed-workflow.test.ts&quot;,
+        &quot;test/www-map-store.test.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:12:17.242Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5eed4839-6872-477a-8ad3-79abb9e11bfd&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/check-architecture.ts&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:15:51.429Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-0bfc6ebe-5641-47c8-be62-9fcb4bd5bcbf&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:17.187Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c8089656-7ec6-4d78-b981-75ae8f3278cf&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:28:45.315Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-79bfed2d-2164-4a21-afb0-a2df0874c21f&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:37:44.069Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5a070ac5-733f-4518-959a-437e5d59a51d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:38:08.094Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-28c00bf1-b2a5-49b7-8435-9d4fc34b3cda&quot;,
+      &quot;command&quot;: &quot;npm&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;check&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:47:54.582Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-76d1e10f-a3e4-426a-95b7-52f4629fbe2b&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:48:20.062Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c84ab275-26c0-46ce-be1f-60583b21f749&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--work-verification-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-27T13:54:16.113Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d3a3fadb-3609-4ab1-b16c-59cbb6262dc0/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/work-panel-session.ts의 select()는 저장 직전에만 선택 유효성을 확인한다. store()가 진행되는 동안 대화 전환이나 새 작업 선택으로 revision이 바뀌면 저장은 그대로 완료되고, 이후 current() 검사는 게시만 막는다. 따라서 늦게 끝난 이전 선택이 영구 바인딩을 덮어써 해당 대화를 다시 열 때 잘못된 작업이 복원될 수 있다. test/work-panel.test.ts의 지연 사례는 읽기 중 전환만 다루며 저장 중 전환은 다루지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-516d5909-2062-4bd8-b463-8563b34240b4&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-516d5909-2062-4bd8-b463-8563b34240b4/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/native-session.ts의 turn:steer 실패 처리와 src/work-panel-binding.ts의 restoreWorkPanelBinding: 추가 지시의 작업 연결을 pending으로 저장한 뒤 전송이 실패하면, 이전 바인딩을 복원할 때 현재 선택이나 revision을 다시 확인하지 않는다. 복원이 비동기 파일 작업으로 지연되는 동안 같은 대화에서 새 작업 연결이 저장되면, 늦게 끝난 복원이 새 연결을 이전 값으로 덮어쓸 수 있다. 현재 test/work-panel.test.ts의 경쟁 테스트는 선택 저장의 canCommit만 검사하고 이 복원 경로는 다루지 않는다.&quot;,
+        &quot;검토는 제공된 파일 묶음과 spec.md, verification.md의 마지막 60행을 대상으로 했다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-ad57164f-0e09-42fd-a603-d915e757df98&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-ad57164f-0e09-42fd-a603-d915e757df98/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 검증 기록의 최근 시도를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-f970a2e6-6579-44ae-9e39-a8be09b2ee81&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f970a2e6-6579-44ae-9e39-a8be09b2ee81/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;AC-PARITY: docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md의 최신 검증 시도는 실제 Electron과 모의 Native로 작업판 경계를 검사한다. 함께 등록된 실제 Native 재개 증거 .www/evidence/architecture-live-reopen-aTDg06/summary.json은 이전 빌드의 sourceDigest를 기록하며, 이후 작업판 바인딩 경합·복원 수정이 반영된 최종 후보를 실제 Native에서 검증했다는 근거는 확인되지 않는다. 최종 후보의 실제 Electron 및 Native 검증 근거가 필요하다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;검증 기록을 읽어 기존 실행 결과를 확인했으며, 이번 검토에서는 테스트를 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;작업판의 조회·저장·갱신을 Native 연결에서 분리하고, 앱과 CLI의 검증 시도 선택을 공통화했다. 구조 지도와 계약을 갱신해 변경 경로를 코드에서 추적할 수 있게 했다. 실제 Electron과 Codex를 재시작해 같은 저장 대화의 두 턴을 복원하고 새 탭 격리를 확인했다. 전체 검사와 수정 후 Terra 독립 검토가 현재 후보에 적용된다.&quot;,
+  &quot;before&quot;: &quot;작업판의 조회·타이머·바인딩 저장이 Native 세션에 섞여 있었다. 주기 갱신은 칸반 상세의 명세·설계·계획·검증 문서를 모두 읽었다. 앱과 CLI는 최신 검증 시도를 각각 선택했고, 사후 검사 중 파일이 바뀌면 구조화된 결과가 유실될 수 있었다.&quot;,
+  &quot;after&quot;: &quot;작업판 서비스가 스냅샷·주기 갱신·조회 세대·바인딩을 맡고, Native 세션은 대화·턴 선택과 사건 게시를 맡는다. 선택 가드를 저장·복원·삭제의 커밋 지점에서 검사한다. 증거 코어가 최신 시도를 고르고 화면은 읽기 한도와 미수집 의미를 적용한다.&quot;,
+  &quot;changes&quot;: [
+    &quot;계획과 검증 문서만 읽는 작업판 조회를 도입하고 칸반과 동일한 원장 식별·증거 판정·지문을 유지했다.&quot;,
+    &quot;늦은 조회, 늦은 저장, 늦은 실패 복원·삭제가 새 연결을 덮지 않도록 보완했다.&quot;,
+    &quot;사후 소스 변경을 구조화된 실패로 보존하고 탭 표면의 프로그램 스크롤을 차단했다.&quot;,
+    &quot;구조 지도·의존 계약과 문서 영향 검토를 갱신했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 Codex app-server의 이력·연결 책임과 탭별 권한 경계를 유지하는 점진적 분리를 채택했다.&quot;,
+    &quot;보고서와 테스트 관측은 기존 수집·판정·표시 경계를 유지했다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;조회 비용은 합성 작업 20쌍으로 측정했다. 사용자 전체 원장의 실제 지연과 변경에 따른 모델 토큰 비용은 측정하지 않았다.&quot;,
+    &quot;실제 실행 증거는 macOS Electron과 Codex CLI 0.180.0의 범위다. 신규 Native 제공자나 다른 플랫폼으로 일반화하지 않는다.&quot;,
+    &quot;설치본과 개발 번들은 커밋과 신규 기본 카탈로그가 다르다. 기존 카탈로그를 복사한 격리 검증에서는 FTA·WWW 항목과 지도 참조를 보존했다.&quot;,
+    &quot;BoxBox는 프로젝트 Check 모드이며 개별 스타일 지적은 공식 전체 제품 검사의 통과와 별도로 보고한다.&quot;
+  ],
+  &quot;next&quot;: [],
+  &quot;reader&quot;: {
+    &quot;story&quot;: &quot;작업판 갱신 범위와 바인딩 경합에서 실제 변경 비용과 회귀 위험을 확인했다. 작업판 상태를 세션에서 분리하고 검증 시도 선택을 공통화했다. Electron에서 저장 대화, 작업판, Workbench와 실행 근거의 동작을 확인한 뒤 실제 Codex 재시작과 독립 Terra 검토로 교차 확인했다.&quot;,
+    &quot;requirements&quot;: [
+      {
+        &quot;requirement&quot;: &quot;핵심 비용과 책임 추적&quot;,
+        &quot;result&quot;: &quot;읽기 경로·스냅샷·저장 경계를 분리하고 공통 증거 코어와 구조 지도를 연결했다.&quot;,
+        &quot;evidence&quot;: &quot;docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md&quot;,
+        &quot;limitations&quot;: null
+      },
+      {
+        &quot;requirement&quot;: &quot;대표 변경 및 실패 시나리오&quot;,
+        &quot;result&quot;: &quot;작업판 본문은 272 KiB에서 16 KiB, 합성 조회 중앙값은 3.37 ms에서 2.41 ms로 줄었다. 새 선택이 늦은 조회·저장·복원에 의해 바뀌지 않음을 재현했다.&quot;,
+        &quot;evidence&quot;: &quot;.www/evidence/architecture-work-panel-read-benchmark.json&quot;,
+        &quot;limitations&quot;: &quot;단일 합성 작업의 20쌍이며 실제 사용자 원장의 응답 시간은 별도다.&quot;
+      },
+      {
+        &quot;requirement&quot;: &quot;기존 상태·UI·권한 경계 보존&quot;,
+        &quot;result&quot;: &quot;같은 실제 Codex 대화의 두 턴 복원과 다른 탭의 사건 격리, 기존 카탈로그 복사본과 Workbench·명령 카드·고정 검증 영역을 확인했다.&quot;,
+        &quot;evidence&quot;: &quot;.www/evidence/architecture-final-native-reopen-eLns9m/summary.json&quot;,
+        &quot;limitations&quot;: &quot;실제 Native 재시작과 모의 Native 화면 검증은 구분해 기록했다.&quot;
+      },
+      {
+        &quot;requirement&quot;: &quot;최종 코드·지도·검증 근거의 일치&quot;,
+        &quot;result&quot;: &quot;최신 전체 검사, 실제 Native 번들 지문, 필수 기준과 독립 검토가 모두 현재 후보에 적용된다.&quot;,
+        &quot;evidence&quot;: &quot;.www/evidence/architecture-final-native-review.json&quot;,
+        &quot;limitations&quot;: null
+      }
+    ],
+    &quot;checks&quot;: [
+      {
+        &quot;target&quot;: &quot;현재 후보 전체 검사&quot;,
+        &quot;method&quot;: &quot;npm run check&quot;,
+        &quot;expected&quot;: &quot;구조·소스 정책·타입·테스트·빌드 통과&quot;,
+        &quot;observed&quot;: &quot;Bun 1,852개와 Node 278개, 일반 빌드 통과&quot;,
+        &quot;limitations&quot;: null
+      },
+      {
+        &quot;target&quot;: &quot;실제 Native 재시작&quot;,
+        &quot;method&quot;: &quot;Electron과 Codex를 재시작해 동일 스레드 열기&quot;,
+        &quot;expected&quot;: &quot;두 턴 및 답변 복원, 별도 탭 격리&quot;,
+        &quot;observed&quot;: &quot;두 턴 복원과 격리, 실행 전후 번들 지문 일치&quot;,
+        &quot;limitations&quot;: &quot;macOS Electron과 Codex CLI 0.180.0&quot;
+      },
+      {
+        &quot;target&quot;: &quot;작업별 검증 화면&quot;,
+        &quot;method&quot;: &quot;현재 번들의 Electron 검증과 실제 Native 근거 연결&quot;,
+        &quot;expected&quot;: &quot;공식 시도·미수집·검증 원문·고정 영역을 구분&quot;,
+        &quot;observed&quot;: &quot;AC-PARITY의 현재 근거 통과&quot;,
+        &quot;limitations&quot;: &quot;검증 화면 시나리오 자체는 모의 Native를 사용했다.&quot;
+      },
+      {
+        &quot;target&quot;: &quot;읽기 전용 독립 검토&quot;,
+        &quot;method&quot;: &quot;공식 Terra 검토&quot;,
+        &quot;expected&quot;: &quot;현재 파일과 기준에 적용 가능한 판정&quot;,
+        &quot;observed&quot;: &quot;review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205 통과 및 원장 수용&quot;,
+        &quot;limitations&quot;: &quot;제공 파일과 실제 읽은 파일 범위이며 검토자가 테스트를 재실행하지 않았다.&quot;
+      }
+    ],
+    &quot;decisions&quot;: [
+      {
+        &quot;problem&quot;: &quot;작업판과 증거 검증의 변경 비용&quot;,
+        &quot;basis&quot;: &quot;세션 내부 상태 집중, 중복 최신 시도 규칙과 저장 경합&quot;,
+        &quot;alternatives&quot;: [
+          &quot;현행 유지&quot;,
+          &quot;Native 세션·호스트 전면 재설계&quot;
+        ],
+        &quot;choice&quot;: &quot;작업판 상태와 검증 시도 선택을 분리하고 기존 실행 경계를 보존&quot;,
+        &quot;tradeoff&quot;: &quot;기존 저장 형식과 API를 유지하므로 세션과 작업판 사이에 현재 선택 확인은 필요하다.&quot;
+      }
+    ],
+    &quot;references&quot;: [
+      {
+        &quot;path&quot;: &quot;docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/design.md&quot;,
+        &quot;purpose&quot;: &quot;아키텍처 구조도, 전후 변경 영향, 선행 기능과 이슈 연결&quot;
+      },
+      {
+        &quot;path&quot;: &quot;docs/work/Development/005-WWW 아키텍처 책임과 변경 비용 개선/verification.md&quot;,
+        &quot;purpose&quot;: &quot;실행 원문 위치와 수정·검토 이력&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/architecture-final-native-reopen-eLns9m/summary.json&quot;,
+        &quot;purpose&quot;: &quot;최종 번들 SHA, 실제 재시작과 탭 격리&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/architecture-binding-rollback-integration.err&quot;,
+        &quot;purpose&quot;: &quot;현재 후보 Bun 테스트 출력&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/architecture-binding-rollback-integration.out&quot;,
+        &quot;purpose&quot;: &quot;현재 후보 Node 테스트와 빌드 출력&quot;
+      },
+      {
+        &quot;path&quot;: &quot;.www/evidence/reviews/review-7cd8ad1d-a0f6-4060-beb8-0b3516a2b205/terra.json&quot;,
+        &quot;purpose&quot;: &quot;현재 소스와 문서를 고정한 독립 검토 영수증&quot;
+      }
+    ],
+    &quot;nextActions&quot;: []
+  }
+}</pre></div></details></section></article></div></main></body></html>

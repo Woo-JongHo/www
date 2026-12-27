@@ -177,6 +177,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/spec.md)
 - [작업 레코드](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/work.json)
 
+### 038 — 대화 상단 작업 상태 표시
+
+- [명세](Chat/038-%EB%8C%80%ED%99%94%20%EC%83%81%EB%8B%A8%20%EC%9E%91%EC%97%85%20%EC%83%81%ED%83%9C%20%ED%91%9C%EC%8B%9C/spec.md)
+- [작업 레코드](Chat/038-%EB%8C%80%ED%99%94%20%EC%83%81%EB%8B%A8%20%EC%9E%91%EC%97%85%20%EC%83%81%ED%83%9C%20%ED%91%9C%EC%8B%9C/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화
@@ -382,6 +387,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 
 - [명세](Development/004-RPA%20%EA%B4%80%EB%A6%AC%20%EC%A2%85%EB%A3%8C%EC%99%80%20%EB%8C%80%ED%99%94%20%EC%8B%A4%ED%96%89%20%EC%B1%85%EC%9E%84%20%EB%B6%84%EB%A6%AC/spec.md)
 - [작업 레코드](Development/004-RPA%20%EA%B4%80%EB%A6%AC%20%EC%A2%85%EB%A3%8C%EC%99%80%20%EB%8C%80%ED%99%94%20%EC%8B%A4%ED%96%89%20%EC%B1%85%EC%9E%84%20%EB%B6%84%EB%A6%AC/work.json)
+
+### 005 — WWW 아키텍처 책임과 변경 비용 개선
+
+- [명세](Development/005-WWW%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EC%B1%85%EC%9E%84%EA%B3%BC%20%EB%B3%80%EA%B2%BD%20%EB%B9%84%EC%9A%A9%20%EA%B0%9C%EC%84%A0/spec.md)
+- [작업 레코드](Development/005-WWW%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EC%B1%85%EC%9E%84%EA%B3%BC%20%EB%B3%80%EA%B2%BD%20%EB%B9%84%EC%9A%A9%20%EA%B0%9C%EC%84%A0/work.json)
 
 ## Ecosystem
 

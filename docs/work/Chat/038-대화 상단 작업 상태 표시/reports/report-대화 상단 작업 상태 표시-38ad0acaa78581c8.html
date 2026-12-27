@@ -1,0 +1,2225 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>대화 상단 작업 상태 표시 — WWW 작업 보고서</title><style>
+:root{color-scheme:light dark;--canvas:#f5f7f4;--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c;--body:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:500 14px/1.7 var(--body)}.page{max-width:1180px;margin:24px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}.book{font-weight:700}.written,.muted,.support,.limit{color:var(--muted)}.layout{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px}.toc{padding-top:32px}.toc ol{list-style:none;margin:0;padding:0;position:sticky;top:16px}.toc a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 10px;color:var(--muted);text-decoration:none;border-radius:6px}.toc a:hover,.toc a:focus-visible{background:var(--soft);color:var(--green)}.toc span{font-size:12px}.document{min-width:0;padding:32px 38px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.chapter+.chapter{border-top:1px solid var(--line);margin-top:27px;padding-top:27px}.chapter h2{font-size:17px;line-height:1.4;margin:0 0 16px}.number{color:var(--green);margin-right:8px}h1{font-size:28px;line-height:1.3;margin:8px 0 14px;overflow-wrap:anywhere}h3{font-size:14px;margin:16px 0 8px}h4{font-size:13px;margin:12px 0 6px}p{margin:8px 0}p,li,dd,dt,td,th{overflow-wrap:anywhere}.lead{font-size:16px}.story{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;background:var(--soft);padding:12px 16px}.state-grid p{margin:0}.state-grid span{display:block;color:var(--muted);font-size:12px}.state-grid strong{font-size:14px}.state-note,.top-next,.record-result,.review-state{font-size:13px}.blocker,.omission{border-left:3px solid var(--red);padding:10px 14px;background:var(--warn)}.blocker strong{display:block}.approach{display:grid;grid-template-columns:1fr 1fr;gap:24px}.paper{margin:12px 0}.paper h2{font-size:15px}.results{border-collapse:collapse;width:100%;table-layout:fixed}.results th,.results td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}.results th{color:var(--muted)}.requirement,.decision,.check,.next{padding:8px 0;border-bottom:1px solid var(--line)}dl{margin:8px 0}dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:5px 0}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}.requirements>div{grid-template-columns:minmax(0,1fr) minmax(130px,.45fr)}.applicability{border-left:3px solid var(--green);padding:8px 12px;background:var(--soft)}ul,ol{padding-left:20px}li+li{margin-top:6px}details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:list-item;cursor:pointer;color:var(--green);font-weight:600;padding:10px 0}a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}.raw{color:var(--muted)}code,pre{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:460px;overflow:auto;background:var(--soft);padding:12px}.source{padding:12px 0}.print-note{display:none}@media(max-width:790px){.layout{display:block}.toc{padding:12px 0}.toc ol{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc li{margin:0}.document{padding:27px 28px 20px}}@media(max-width:540px){.page{margin:0;padding:0 12px}header{flex-wrap:wrap}.document{padding:22px 18px 16px}h1{font-size:23px}.chapter h2{font-size:16px}.approach,.state-grid{grid-template-columns:1fr}.results thead{display:none}.results,.results tbody,.results tr,.results td{display:block}.results tr{border-bottom:1px solid var(--line);padding:8px 0}.results td{border:0;padding:3px 0}.results td::before{content:attr(data-label) ": ";font-weight:700}dl>div,.requirements>div{grid-template-columns:1fr;gap:2px}}@media(prefers-color-scheme:dark){:root{--canvas:#141714;--paper:#181c19;--ink:#edf1eb;--muted:#b0b9ad;--line:#343d32;--green:#a7cdb1;--soft:#222821;--amber:#edc77b;--warn:#3a301e;--red:#ffb4a8}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media print{:root{--paper:#fff;--ink:#26312b;--muted:#637067;--line:#e2e8df;--green:#35654a;--soft:#f3f6f2;--amber:#805a17;--warn:#fff4db;--red:#a22e2c}body{background:white;color:#26312b}.page{max-width:none;margin:0;padding:0}.layout{display:block}.toc{display:none}.document{border:0;padding:0}.chapter+.chapter{break-inside:auto}.state-grid{break-inside:avoid}.check,.requirement,.decision,.next{break-inside:avoid}#report-raw,.history-entry details[id$="-raw"]{display:none!important}.history-entry:not([open]){display:none}.print-note{display:block}.document{color:#26312b}.state-grid,.applicability{background:#f3f6f2}summary{color:#35654a}}
+dd.result-status{font-weight:600}dd.result-passed{color:var(--green)}dd.result-failed{color:var(--red)}dd.result-blocked,dd.result-unverified{color:var(--amber)}
+</style></head><body><main class="page"><header><span class="book">WWW / 작업 보고서</span><span class="written">2026년 12월 27일 오전 8:57 · 한국 시간 · 작성자 보고서</span></header><div class="layout"><nav class="toc" aria-label="읽는 순서"><ol><li><a href="#section-1"><span>01</span> 결론과 상태</a></li><li><a href="#section-2"><span>02</span> 문제와 접근</a></li><li><a href="#section-3"><span>03</span> 변경 결과</a></li><li><a href="#section-4"><span>04</span> 검증과 한계</a></li><li><a href="#section-5"><span>05</span> 남은 일과 완료 조건</a></li><li><a href="#section-6"><span>06</span> 변경 이력과 상세 근거</a></li></ol></nav><article class="document"><section class="chapter" id="section-1"><h2><span class="number">01</span>결론과 상태</h2><h1>대화 상단 작업 상태 표시</h1><p class="lead">WWW 채팅 상단에서 현재 실행 상태와 관측 테스트를 확인하고 같은 요청의 TEST 화면을 연다.</p><div id="report-story" class="story">대화의 실행 상태와 테스트 결과를 찾으려면 입력창이나 해당 출력으로 이동했다.
+
+상단에서 현재 실행 상태, 미결 승인 건수, 테스트 요약을 읽고 완료·실패·중단 턴의 TEST를 열 수 있다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>완료로 기록</strong></p></div></section><section class="chapter" id="section-2"><h2><span class="number">02</span>문제와 접근</h2><div class="approach"><div><h3>시작점</h3><p>대화의 실행 상태와 테스트 결과를 찾으려면 입력창이나 해당 출력으로 이동했다.</p></div><div><h3>접근과 결과</h3><p>상단에서 현재 실행 상태, 미결 승인 건수, 테스트 요약을 읽고 완료·실패·중단 턴의 TEST를 열 수 있다.</p></div></div><section class="paper" id="report-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>기존 채팅 상태 판정, 읽기 상태, 요청별 TEST 화면을 재사용했다.</li><li>Electron 검증에 새 빌드와 실행된 창의 빌드 식별 대조를 포함했다.</li></ul></section></section><section class="chapter" id="section-3"><h2><span class="number">03</span>변경 결과</h2><div class="legacy-changes"><h3>기록된 변경</h3><ul><li>스크롤 영역 밖 상태 줄과 제목·상태 줄·본문의 세 행 배치를 적용했다.</li><li>실패·중단 턴의 테스트 연결과 복귀 시 초점 및 읽기 위치를 검증했다.</li></ul></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl></section><section class="chapter" id="section-4"><h2><span class="number">04</span>검증과 한계</h2><section class="paper" id="report-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>BoxBox 작업 JSON 검사 두 건은 현재 변경과 HEAD의 별도 복제본에서 같은 승인 증빙 항목으로 실패했다.</li><li>실제 Electron과 합성 Native fixture에서 검증했다. 독립 검토 판정은 pass다.</li></ul></section></section><section class="chapter" id="section-5"><h2><span class="number">05</span>남은 일과 완료 조건</h2><section class="paper" id="report-next"><h2>남은 일과 해소 행동</h2><p>저장 당시 기록된 남은 일이 없습니다.</p></section></section><section class="chapter" id="section-6"><h2><span class="number">06</span>변경 이력과 상세 근거</h2><p>2026년 12월 27일 오전 8:57 · 선택한 발행 기록 · WWW 채팅 상단에서 현재 실행 상태와 관측 테스트를 확인하고 같은 요청의 TEST 화면을 연다.</p><section class="paper" id="report-history"><h2>같은 제목에 쌓인 기록</h2><p>현재 펼친 기록 외 13개의 기록을 이 파일에 함께 보관합니다.</p><details class="history-entry"><summary>2026년 12월 27일 오전 8:57 · 작성자 보고서 · WWW 채팅 상단에서 현재 실행 상태와 관측 테스트를 확인하고 같은 요청의 TEST 화면을 연다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">대화의 실행 상태와 테스트 결과를 찾으려면 입력창이나 해당 출력으로 이동했다.
+
+상단에서 현재 실행 상태, 미결 승인 건수, 테스트 요약을 읽고 완료·실패·중단 턴의 TEST를 열 수 있다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>기록된 변경</h3><ul><li>스크롤 영역 밖 상태 줄과 제목·상태 줄·본문의 세 행 배치를 적용했다.</li><li>실패·중단 턴의 테스트 연결과 복귀 시 초점 및 읽기 위치를 검증했다.</li></ul><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-8d9a0129-b2c4-4ac4-b599-38b4e80b8513-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>기존 채팅 상태 판정, 읽기 상태, 요청별 TEST 화면을 재사용했다.</li><li>Electron 검증에 새 빌드와 실행된 창의 빌드 식별 대조를 포함했다.</li></ul></section><section class="paper" id="history-report-8d9a0129-b2c4-4ac4-b599-38b4e80b8513-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p><h3>확인하지 못한 범위</h3><ul><li>BoxBox 작업 JSON 검사 두 건은 현재 변경과 HEAD의 별도 복제본에서 같은 승인 증빙 항목으로 실패했다.</li><li>실제 Electron과 합성 Native fixture에서 검증했다. 독립 검토 판정은 pass다.</li></ul></section><section class="paper" id="history-report-8d9a0129-b2c4-4ac4-b599-38b4e80b8513-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-8d9a0129-b2c4-4ac4-b599-38b4e80b8513-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-8d9a0129-b2c4-4ac4-b599-38b4e80b8513</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>eee1c361717cbcae550348236a9f8c4ecf6663c696a571e3014e5be58ca3fc37</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>9f64dec2e9d5a7b0a54365922537e12ef7733f8ccbacf9e408921b59309f4e4b</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:54:04.546Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:56:20.110Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--named-tests-only` 경로는 빌드를 실행하지 않고 기존 `dist`의 Electron 앱을 구동한다. verification.md의 통과 시도는 `src/workspace/workspace-app.tsx`와 `src/chat.css`를 검증 입력으로 기록하지만 실행된 `dist`의 소스 일치 여부를 제시하지 않는다. 따라서 기존 빌드가 오래된 경우에도 통과할 수 있어 현재 수정에 대한 검증 근거로 확정할 수 없다.&quot;,
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-3405a61d-cf57-473e-b499-994ff3b6237c&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-3405a61d-cf57-473e-b499-994ff3b6237c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 Electron·합성 Native 검증 기록과 관찰 원문을 대조했다. 테스트는 이번 검토에서 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;WWW 채팅 상단에서 현재 실행 상태와 관측 테스트를 확인하고 같은 요청의 TEST 화면을 연다.&quot;,
+  &quot;before&quot;: &quot;대화의 실행 상태와 테스트 결과를 찾으려면 입력창이나 해당 출력으로 이동했다.&quot;,
+  &quot;after&quot;: &quot;상단에서 현재 실행 상태, 미결 승인 건수, 테스트 요약을 읽고 완료·실패·중단 턴의 TEST를 열 수 있다.&quot;,
+  &quot;changes&quot;: [
+    &quot;스크롤 영역 밖 상태 줄과 제목·상태 줄·본문의 세 행 배치를 적용했다.&quot;,
+    &quot;실패·중단 턴의 테스트 연결과 복귀 시 초점 및 읽기 위치를 검증했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 채팅 상태 판정, 읽기 상태, 요청별 TEST 화면을 재사용했다.&quot;,
+    &quot;Electron 검증에 새 빌드와 실행된 창의 빌드 식별 대조를 포함했다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;BoxBox 작업 JSON 검사 두 건은 현재 변경과 HEAD의 별도 복제본에서 같은 승인 증빙 항목으로 실패했다.&quot;,
+    &quot;실제 Electron과 합성 Native fixture에서 검증했다. 독립 검토 판정은 pass다.&quot;
+  ],
+  &quot;next&quot;: []
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:57 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 통과</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-b1cf4e11-9cb3-4891-b097-183da6ad1957-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 통과로 기록.</p></section><section class="paper" id="history-report-b1cf4e11-9cb3-4891-b097-183da6ad1957-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-b1cf4e11-9cb3-4891-b097-183da6ad1957-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-b1cf4e11-9cb3-4891-b097-183da6ad1957</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>eee1c361717cbcae550348236a9f8c4ecf6663c696a571e3014e5be58ca3fc37</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>9f64dec2e9d5a7b0a54365922537e12ef7733f8ccbacf9e408921b59309f4e4b</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:54:04.546Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:56:20.110Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--named-tests-only` 경로는 빌드를 실행하지 않고 기존 `dist`의 Electron 앱을 구동한다. verification.md의 통과 시도는 `src/workspace/workspace-app.tsx`와 `src/chat.css`를 검증 입력으로 기록하지만 실행된 `dist`의 소스 일치 여부를 제시하지 않는다. 따라서 기존 빌드가 오래된 경우에도 통과할 수 있어 현재 수정에 대한 검증 근거로 확정할 수 없다.&quot;,
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-3405a61d-cf57-473e-b499-994ff3b6237c&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-3405a61d-cf57-473e-b499-994ff3b6237c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 Electron·합성 Native 검증 기록과 관찰 원문을 대조했다. 테스트는 이번 검토에서 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:56 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 4 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-0d9fb734-c2a8-42c2-9a8b-53ffb27299b3-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 4건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-0d9fb734-c2a8-42c2-9a8b-53ffb27299b3-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-0d9fb734-c2a8-42c2-9a8b-53ffb27299b3-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-0d9fb734-c2a8-42c2-9a8b-53ffb27299b3</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>403aff51e85587add4b29bbdad039e07a1f8a72d66eff73801a615c27deab5b4</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>9f64dec2e9d5a7b0a54365922537e12ef7733f8ccbacf9e408921b59309f4e4b</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:54:04.546Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:56:20.110Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--named-tests-only` 경로는 빌드를 실행하지 않고 기존 `dist`의 Electron 앱을 구동한다. verification.md의 통과 시도는 `src/workspace/workspace-app.tsx`와 `src/chat.css`를 검증 입력으로 기록하지만 실행된 `dist`의 소스 일치 여부를 제시하지 않는다. 따라서 기존 빌드가 오래된 경우에도 통과할 수 있어 현재 수정에 대한 검증 근거로 확정할 수 없다.&quot;,
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:54 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-44a5fa5c-ad15-4762-8229-d1cc090933ee-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-44a5fa5c-ad15-4762-8229-d1cc090933ee-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-44a5fa5c-ad15-4762-8229-d1cc090933ee-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-44a5fa5c-ad15-4762-8229-d1cc090933ee</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>bc38ba3eaf0452a49889d8f597177d3df279c4af59c0d60b84bea6a09a1620d2</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>09e37654cb5da98586908b269dbf4a03a6717d36146f61d4108a48dd47004193</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:54:04.546Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--named-tests-only` 경로는 빌드를 실행하지 않고 기존 `dist`의 Electron 앱을 구동한다. verification.md의 통과 시도는 `src/workspace/workspace-app.tsx`와 `src/chat.css`를 검증 입력으로 기록하지만 실행된 `dist`의 소스 일치 여부를 제시하지 않는다. 따라서 기존 빌드가 오래된 경우에도 통과할 수 있어 현재 수정에 대한 검증 근거로 확정할 수 없다.&quot;,
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:54 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 3 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-5aa4af16-a371-4cd1-a381-db09050dee23-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 3건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-5aa4af16-a371-4cd1-a381-db09050dee23-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-5aa4af16-a371-4cd1-a381-db09050dee23-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-5aa4af16-a371-4cd1-a381-db09050dee23</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>b4c1d77cbb02322854193f93cebdcd09653446ba682902efd25372c0b6adb83a</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>09e37654cb5da98586908b269dbf4a03a6717d36146f61d4108a48dd47004193</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:54:04.546Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:53 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 3 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> AC-01: verification_failed; AC-02: verification_failed</p><p class="state-note">저장 당시 기준 중 2개가 실패·차단·미검증 또는 미확인으로 남았습니다.</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div></dl><section class="paper" id="history-report-3135259e-a9e6-4302-b4cf-e268709e21a4-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건, 실패 3건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-3135259e-a9e6-4302-b4cf-e268709e21a4-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-3135259e-a9e6-4302-b4cf-e268709e21a4-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-3135259e-a9e6-4302-b4cf-e268709e21a4</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>c5d20785401959d6c5acb6daac7ee8ab382b3aea90eab11b9563fc9edd309388</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>4f802092a4c14323b0e3c481c0b9af1fcaa8edb7979f4ccad67786469a05a084</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;AC-01: verification_failed; AC-02: verification_failed&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:51 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 2 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> AC-01: verification_failed; AC-02: verification_failed</p><p class="state-note">저장 당시 기준 중 2개가 실패·차단·미검증 또는 미확인으로 남았습니다.</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div></dl><section class="paper" id="history-report-3cb227f7-d84f-45ed-8bab-6e637b81bc8b-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건, 실패 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-3cb227f7-d84f-45ed-8bab-6e637b81bc8b-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-3cb227f7-d84f-45ed-8bab-6e637b81bc8b-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-3cb227f7-d84f-45ed-8bab-6e637b81bc8b</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>5e927e6b92d20b828421deb8148780e9c4c35a86bf3493c81a924ec290cde76a</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>ce4259609d8f5e7a93a71989932006f7641779172f0b64925f97c43bf74b1d7d</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;AC-01: verification_failed; AC-02: verification_failed&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:47 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 1 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> AC-01: verification_failed; AC-02: verification_failed</p><p class="state-note">저장 당시 기준 중 2개가 실패·차단·미검증 또는 미확인으로 남았습니다.</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-failed">당시 실패로 기록</dd></div></dl><section class="paper" id="history-report-4688f4a6-908f-4da7-ad6c-e8a6ffe40d02-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건, 실패 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-4688f4a6-908f-4da7-ad6c-e8a6ffe40d02-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-4688f4a6-908f-4da7-ad6c-e8a6ffe40d02-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-4688f4a6-908f-4da7-ad6c-e8a6ffe40d02</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>3aa3ca4ffce509dc92840cf4278d114278ac9a76ef94efd4dad0ff631dcb7153</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>efe871642994285eb4c399f298a0b401618f01f9edbb35da33fdceecc12cf23e</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;AC-01: verification_failed; AC-02: verification_failed&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:46 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-c85dc938-4147-4ac9-b525-608d608f2664-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-c85dc938-4147-4ac9-b525-608d608f2664-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-c85dc938-4147-4ac9-b525-608d608f2664-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-c85dc938-4147-4ac9-b525-608d608f2664</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>36a19fb5b8f2df773e04989664072719ffa83fcd417b965efb4a770aa55618f5</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>adb53f0d1d671fbfffc9dd1a55dea6a1cc9c58620bd00fdf8a178069a5e52d3f</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:45 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 2 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-39c9cd57-b021-4266-9276-669c24885e05-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 2건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-39c9cd57-b021-4266-9276-669c24885e05-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-39c9cd57-b021-4266-9276-669c24885e05-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-39c9cd57-b021-4266-9276-669c24885e05</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>00112f6784674d206093984ba65e3deb0fbfce342c11664a5748c60e24075b33</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>adb53f0d1d671fbfffc9dd1a55dea6a1cc9c58620bd00fdf8a178069a5e52d3f</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:44 · 자동 기록 · 차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 1 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>당시 수정 필요</strong></p><p><span>저장 당시 업무 상태</span><strong>차단 사항 남음</strong></p></div><p class="blocker"><strong>남은 차단 사항</strong> 독립 검토 fail: 수정 또는 검토 재실행 필요</p><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-3d8d0bb5-a6c2-435b-889d-e91381cdaea2-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">독립 검토: 당시 수정 필요로 기록.</p><p class="limit">수정이 필요한 것으로 기록되어 후속 확인이 남아 있습니다. 지적 전문은 아래 원시 근거에서 확인할 수 있습니다.</p></section><section class="paper" id="history-report-3d8d0bb5-a6c2-435b-889d-e91381cdaea2-next"><h2>남은 일과 해소 행동</h2><p>차단 사항은 남아 있지만 구체적인 해소 행동이 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-3d8d0bb5-a6c2-435b-889d-e91381cdaea2-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-3d8d0bb5-a6c2-435b-889d-e91381cdaea2</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>9188a329859aa79e1bc3ccda7c4709f09cf8c8925c39319a8a461a5b2ee32f9a</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>b405b9bae043de4d8d6dd3f1dabd8fcfdb63bd75e48f08385042d094f86ceae4</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: &quot;독립 검토 fail: 수정 또는 검토 재실행 필요&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    }
+  ]
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:43 · 자동 기록 · 일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">자동 기록에는 작성자가 서술한 작업 이야기가 없습니다. 아래는 저장 당시 관찰값입니다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>통과 1 · 실패 0 · 미확인 0건</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>일부 확인</strong></p></div><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-passed">당시 통과로 기록</dd></div></dl><section class="paper" id="history-report-f93828c4-2d70-4c17-9865-278ae01b8aed-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">저장된 검사 이력의 당시 결과: 통과 1건. 실제 프로세스 실행과 실제 모델·GUI·플랫폼 확인 범위는 각 검사 설명에서 구분합니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p></section><section class="paper" id="history-report-f93828c4-2d70-4c17-9865-278ae01b8aed-next"><h2>남은 일과 해소 행동</h2><p>남은 일과 완료 조건이 기록되지 않았습니다. 업무가 완료됐다는 뜻은 아닙니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-f93828c4-2d70-4c17-9865-278ae01b8aed-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-f93828c4-2d70-4c17-9865-278ae01b8aed</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>38036d638274ebe5ec10ab57703b41bef59106248499c73128f192abd535732b</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>b405b9bae043de4d8d6dd3f1dabd8fcfdb63bd75e48f08385042d094f86ceae4</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: []
+}</pre></div></details></article></details><details class="history-entry"><summary>2026년 12월 27일 오전 8:39 · 작성자 보고서 · WWW 채팅 상단에 현재 탭 상태와 관측 테스트를 표시했다.</summary><article><h3>대화 상단 작업 상태 표시</h3><p class="muted">각 기록의 상태·검사·근거는 저장 당시의 관측입니다. 현재 상태를 다시 검증한 결과가 아닙니다.</p><div class="story">대화의 실행 상태와 테스트 결과를 확인하려면 입력창 또는 해당 출력으로 이동했다.
+
+채팅을 스크롤해도 상단에서 실행 상태, 미결 승인 건수, 현재 요청의 관측 테스트 요약을 읽을 수 있다.</div><div class="state-grid"><p><span>저장 당시 검사</span><strong>미검증 · 연결 기록 없음</strong></p><p><span>보고서 자료 현재성 · 검사 유효성과 별개</span><strong>발행 시점 스냅샷</strong></p><p><span>저장 당시 독립 검토</span><strong>미실행 · 연결 기록 없음</strong></p><p><span>저장 당시 업무 상태</span><strong>진행 중 기록</strong></p></div><p class="top-next"><strong>다음 행동</strong> 새 상단 버튼의 직접 클릭과 초점 복원, 좁은 창에서 상태 줄 줄바꿈을 확인한다.</p><p class="state-note">저장 당시 기준 중 2개가 실패·차단·미검증 또는 미확인으로 남았습니다.</p><h3>기록된 변경</h3><ul><li>채팅 본문 위에 상태 줄과 조건에 따라 표시되는 TEST 버튼을 추가했다.</li><li>Chat 명세에 상단 표시와 전환 중 이전 결과를 숨기는 조건을 기록했다.</li></ul><h3>요구와 결과</h3><p class="muted">구조화된 요구·결과 설명이 없어 저장된 수용 기준과 당시 상태를 그대로 보여 줍니다.</p><dl class="requirements"><div><dt>대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.</dt><dd class="result-status result-unverified">미검증으로 기록</dd></div><div><dt>관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.</dt><dd class="result-status result-unverified">미검증으로 기록</dd></div></dl><section class="paper" id="history-report-4baf3a3a-9a93-4453-8544-1a3dfa9e448c-decisions"><h2>기록에 남은 주요 선택</h2><ul><li>기존 실행 상태 판정과 요청별 TEST 화면 연결을 재사용했다.</li></ul></section><section class="paper" id="history-report-4baf3a3a-9a93-4453-8544-1a3dfa9e448c-verification"><h2>무엇을 어떻게 확인했나요</h2><p class="applicability"><strong>당시 관측과 현재 적용성은 다릅니다.</strong> 발행 당시 기록입니다. 이 HTML 사본은 현재 파일 상태를 조회하지 않습니다.</p><p class="muted">구체적인 검증 대상·방법·기대·관측 설명이 기록되지 않았습니다. 명령이나 종료 코드만으로 사용자 행동을 확인했다고 추정하지 않습니다.</p><p class="record-result">연결된 검사 시도가 없습니다. 미검증입니다.</p><h3>독립 검토</h3><p class="review-state">연결된 독립 검토가 없습니다. 미실행입니다.</p><h3>확인하지 못한 범위</h3><ul><li>타입 검사, 빌드, 소스 정책, 집중 테스트 5개와 Electron의 기존 TEST 동선이 통과했다.</li><li>BoxBox 작업 JSON 검사 4건 중 2건이 승인 증빙과 proof 판정에서 실패했다.</li><li>새 상단 버튼 직접 클릭과 독립 검토는 이번 검증에서 실행하지 않았다.</li></ul></section><section class="paper" id="history-report-4baf3a3a-9a93-4453-8544-1a3dfa9e448c-next"><h2>남은 일과 해소 행동</h2><h3>기존 서술에 기록된 남은 일</h3><ul><li>새 상단 버튼의 직접 클릭과 초점 복원, 좁은 창에서 상태 줄 줄바꿈을 확인한다.</li><li>BoxBox 실패와 독립 검토 결과를 기록한 뒤 업무 수용을 판정한다.</li></ul><p class="muted">담당·해소 조건·영향은 별도로 기록되지 않았습니다.</p></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><details id="history-report-4baf3a3a-9a93-4453-8544-1a3dfa9e448c-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-4baf3a3a-9a93-4453-8544-1a3dfa9e448c</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>be7eac730e9d2856542e734813fff751cba34c9a973ca791ba326f0123188ce2</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>d984aa72bc9024d251a34baa2aa0fe621eb8228cca25ed4149eec0da2e04d620</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>verifying</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;verifying&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;unverified&quot;,
+      &quot;evidence&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;unverified&quot;,
+      &quot;evidence&quot;: []
+    }
+  ],
+  &quot;verifications&quot;: [],
+  &quot;reviews&quot;: []
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;WWW 채팅 상단에 현재 탭 상태와 관측 테스트를 표시했다.&quot;,
+  &quot;before&quot;: &quot;대화의 실행 상태와 테스트 결과를 확인하려면 입력창 또는 해당 출력으로 이동했다.&quot;,
+  &quot;after&quot;: &quot;채팅을 스크롤해도 상단에서 실행 상태, 미결 승인 건수, 현재 요청의 관측 테스트 요약을 읽을 수 있다.&quot;,
+  &quot;changes&quot;: [
+    &quot;채팅 본문 위에 상태 줄과 조건에 따라 표시되는 TEST 버튼을 추가했다.&quot;,
+    &quot;Chat 명세에 상단 표시와 전환 중 이전 결과를 숨기는 조건을 기록했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 실행 상태 판정과 요청별 TEST 화면 연결을 재사용했다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;타입 검사, 빌드, 소스 정책, 집중 테스트 5개와 Electron의 기존 TEST 동선이 통과했다.&quot;,
+    &quot;BoxBox 작업 JSON 검사 4건 중 2건이 승인 증빙과 proof 판정에서 실패했다.&quot;,
+    &quot;새 상단 버튼 직접 클릭과 독립 검토는 이번 검증에서 실행하지 않았다.&quot;
+  ],
+  &quot;next&quot;: [
+    &quot;새 상단 버튼의 직접 클릭과 초점 복원, 좁은 창에서 상태 줄 줄바꿈을 확인한다.&quot;,
+    &quot;BoxBox 실패와 독립 검토 결과를 기록한 뒤 업무 수용을 판정한다.&quot;
+  ]
+}</pre></div></details></article></details></section><h3>판단을 되짚는 근거</h3><p class="muted">목적이 연결된 추가 근거 설명은 기록되지 않았습니다.</p><div class="source"><p>작업의 기준·실행 기록과 이 보고서의 출처를 대조할 때 확인할 파일입니다.</p><code>docs/work/Chat/038-대화 상단 작업 상태 표시/work.json</code></div><p class="print-note">인쇄에는 접힌 과거 이력과 원시 상세가 포함되지 않습니다. 전체 근거는 HTML에서 펼쳐 확인하세요.</p><details id="report-raw"><summary>저장 당시 원시 근거와 식별 정보</summary><div class="raw"><p>아래 문구는 기록 시점의 원문입니다. ‘현재 적용 가능’ 같은 과거 요약도 현행 판정이 아닙니다.</p><dl><div><dt>작업·보고서 ID</dt><dd><code>work-3c03611a-5b71-436e-af6f-a0e006ab7b2a<br>report-d770a580-38b5-493c-a5c8-e57d0887f3f5</code></dd></div><div><dt>작업 기록 지문</dt><dd><code>a55cf7417d20b07316eff9edc105b9d59e61f462841a23ccef41b9cab6544797</code></dd></div><div><dt>검사 입력 지문</dt><dd><code>9f64dec2e9d5a7b0a54365922537e12ef7733f8ccbacf9e408921b59309f4e4b</code></dd></div><div><dt>기준 지문</dt><dd><code>cbc20cc644a3414ed9237e8df1e047e813ae59ab28291b2d21c0c06a61a727ad</code></dd></div><div><dt>작업 상태 원문</dt><dd><code>done</code></dd></div></dl><h3>저장 당시 기준·명령·환경·실행 및 검토 이력</h3><pre>{
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;blockedReason&quot;: null,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;AC-01&quot;,
+      &quot;description&quot;: &quot;대화 스크롤 영역 밖에 현재 탭의 실제 실행 상태 및 승인 건수와 해당 요청의 테스트 요약을 표시한다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;AC-02&quot;,
+      &quot;description&quot;: &quot;관측 결과를 열 수 있는 현재 요청은 기존 TEST 화면으로 연결하며 요청 전송 및 전환 중 이전 결과를 숨긴다.&quot;,
+      &quot;required&quot;: true,
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+          &quot;summary&quot;: &quot;종료 코드 1, 기준 failed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        },
+        {
+          &quot;path&quot;: &quot;verification.md#attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+          &quot;summary&quot;: &quot;종료 코드 0, 기준 passed&quot;
+        }
+      ]
+    }
+  ],
+  &quot;verifications&quot;: [
+    {
+      &quot;id&quot;: &quot;attempt-ba14df08-32ad-4630-8c44-78ab5cbf06b5&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:43:28.294Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5d5d5fcc-7fe5-4bc1-a355-a1ecea0ecf8c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:45:30.767Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-74734109-338e-4081-9bc6-31a8a9e55082&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:47:53.513Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-c52982ea-92f6-4856-8fa5-9c43406363eb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:50:59.113Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-a260c360-bc1e-46b4-8406-c17988b632fb&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;failed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 1,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:53:29.230Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-130a276f-b04d-4865-9ba7-bde3c55dff8d&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:54:04.546Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;attempt-5488200a-bfaa-466b-af17-4d48dc233b0c&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;scripts/verify-chat.ts&quot;,
+        &quot;--named-tests-only&quot;
+      ],
+      &quot;environment&quot;: {
+        &quot;platform&quot;: &quot;darwin&quot;,
+        &quot;arch&quot;: &quot;arm64&quot;,
+        &quot;node&quot;: &quot;v22.22.3&quot;
+      },
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;exitCode&quot;: 0,
+      &quot;sourceStable&quot;: true,
+      &quot;completedAt&quot;: &quot;2026-12-26T23:56:20.110Z&quot;
+    }
+  ],
+  &quot;reviews&quot;: [
+    {
+      &quot;id&quot;: &quot;review-f16a9637-ac97-4c4e-a80c-622d8568be11&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-f16a9637-ac97-4c4e-a80c-622d8568be11/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/workspace/workspace-app.tsx:505에서 TEST 연결 대상을 턴 상태가 `completed`인 경우로만 제한한다. 테스트 출력이 관측된 뒤 턴 자체가 `failed` 또는 `interrupted`로 종료되면 상단에 테스트 요약이 남아도 `TEST 보기` 버튼이 없어 해당 요청의 결과를 열 수 없다. 합성 검증은 테스트 명령이 실패해도 턴은 `completed`로 종료하는 경우만 다루므로 이 경계를 확인하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-cab7b8d5-fd9f-4320-ae0f-06274283486c&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-cab7b8d5-fd9f-4320-ae0f-06274283486c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;src/chat.css:99와 src/workspace/workspace-app.tsx의 chat-top-status 배치: .pane은 여전히 두 행(35px, minmax(0, 1fr))만 정의하지만 자식은 제목·상태줄·대화 본문 세 개다. 상태줄이 가변 높이 행을 차지하고 대화 본문은 암묵적 auto 행에 배치되어, 대화 내용의 크기에 따라 상태줄이 비정상적으로 늘어나거나 본문·입력 영역이 잘릴 수 있다. 세 행을 제목·상태줄·가변 본문으로 정의해야 한다. 제공된 --named-tests-only 검사는 상태줄이 transcript 밖에 있는지만 확인하므로 이 배치 경계를 검증하지 않는다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a&quot;,
+      &quot;verdict&quot;: &quot;fail&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-d8bb9751-a68f-446f-aeaa-9df33b5c4d5a/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;scripts/verify-chat.ts의 `--named-tests-only` 경로는 빌드를 실행하지 않고 기존 `dist`의 Electron 앱을 구동한다. verification.md의 통과 시도는 `src/workspace/workspace-app.tsx`와 `src/chat.css`를 검증 입력으로 기록하지만 실행된 `dist`의 소스 일치 여부를 제시하지 않는다. 따라서 기존 빌드가 오래된 경우에도 통과할 수 있어 현재 수정에 대한 검증 근거로 확정할 수 없다.&quot;,
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다.&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;review-3405a61d-cf57-473e-b499-994ff3b6237c&quot;,
+      &quot;verdict&quot;: &quot;pass&quot;,
+      &quot;model&quot;: &quot;gpt-6.1-terra&quot;,
+      &quot;executor&quot;: &quot;process&quot;,
+      &quot;receiptPath&quot;: &quot;.www/evidence/reviews/review-3405a61d-cf57-473e-b499-994ff3b6237c/terra.json&quot;,
+      &quot;findings&quot;: [
+        &quot;검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.&quot;,
+        &quot;제공된 Electron·합성 Native 검증 기록과 관찰 원문을 대조했다. 테스트는 이번 검토에서 실행하지 않았다.&quot;
+      ]
+    }
+  ]
+}</pre><h3>원래 작성 서술</h3><pre>{
+  &quot;summary&quot;: &quot;WWW 채팅 상단에서 현재 실행 상태와 관측 테스트를 확인하고 같은 요청의 TEST 화면을 연다.&quot;,
+  &quot;before&quot;: &quot;대화의 실행 상태와 테스트 결과를 찾으려면 입력창이나 해당 출력으로 이동했다.&quot;,
+  &quot;after&quot;: &quot;상단에서 현재 실행 상태, 미결 승인 건수, 테스트 요약을 읽고 완료·실패·중단 턴의 TEST를 열 수 있다.&quot;,
+  &quot;changes&quot;: [
+    &quot;스크롤 영역 밖 상태 줄과 제목·상태 줄·본문의 세 행 배치를 적용했다.&quot;,
+    &quot;실패·중단 턴의 테스트 연결과 복귀 시 초점 및 읽기 위치를 검증했다.&quot;
+  ],
+  &quot;decisions&quot;: [
+    &quot;기존 채팅 상태 판정, 읽기 상태, 요청별 TEST 화면을 재사용했다.&quot;,
+    &quot;Electron 검증에 새 빌드와 실행된 창의 빌드 식별 대조를 포함했다.&quot;
+  ],
+  &quot;limitations&quot;: [
+    &quot;BoxBox 작업 JSON 검사 두 건은 현재 변경과 HEAD의 별도 복제본에서 같은 승인 증빙 항목으로 실패했다.&quot;,
+    &quot;실제 Electron과 합성 Native fixture에서 검증했다. 독립 검토 판정은 pass다.&quot;
+  ],
+  &quot;next&quot;: []
+}</pre></div></details></section></article></div></main></body></html>
