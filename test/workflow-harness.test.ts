@@ -395,14 +395,20 @@ test("BoxBox 작성 안내와 승인 경로를 실제 fixture host 컨텍스트�
     const directory = join(repo, ".www", "mock-boxbox");
     await mkdir(directory, { recursive: true });
     const launcher = join(directory, "boxbox.mjs");
-    await writeFile(launcher, `const args = process.argv.slice(2); const file = args[args.indexOf("--file") + 1]; console.log(JSON.stringify(args[0] === "guide" ? {tool:"boxbox",command:"guide",ok:false,file,columnSets:[{kind:"object-properties",columns:["property-colon","property-value"]}]} : {tool:"boxbox",syntax:{status:"valid"},results:[{summary:{refused:1}}]}));process.exit(args[0] === "guide" ? 1 : 2);\n`);
+    await writeFile(launcher, `const args = process.argv.slice(2); const file = args[args.indexOf("--file") + 1]; console.log(JSON.stringify(args[0] === "guide" ? {tool:"boxbox",command:"guide",ok:false,file,columnSets:[{kind:"object-properties",columns:["property-colon","property-value"]}]} : {tool:"boxbox",syntax:{status:"valid"},results:[{summary:{refused:1}},{file,summary:{misaligned:1},findings:[{line:3,rule:"columns"}]}]}));process.exit(args[0] === "guide" ? 1 : 2);\n`);
     const result = await runWorkflow({
       repo, workId, request: "BoxBox 안내로 구현", direct: true, explicitSkill: "www-build",
       approval: approvalFor(check), writes: ["src/a.ts"], surfaces: ["edit"],
       verifier: check, execute: true, eventId: "boxbox-context", boxboxLauncher: launcher,
       boxboxFiles: ["src/a.ts"], env: { ...process.env, WORKFLOW_MARKER: marker },
-    }, { runProcess: fixtureRunner() });
-    assert.ok(result.verificationSummary);
+    }, { runProcess: async (invocation, options) => {
+      if (invocation.command === "gjc") {
+        await mkdir(join(repo, "src"), { recursive: true });
+        await writeFile(join(repo, "src/a.ts"), "export const value = 1;\n");
+      }
+      return fixtureRunner()(invocation, options);
+    } });
+    assert.ok(result.verificationSummary, result.postError ?? result.host?.outcome);
     assert.equal(result.verificationSummary.result, "passed");
     const { args } = JSON.parse(await readFile(marker, "utf8"));
     const context = args[args.indexOf("--append-system-prompt") + 1];
@@ -415,6 +421,15 @@ test("BoxBox 작성 안내와 승인 경로를 실제 fixture host 컨텍스트�
     assert.equal(result.boxboxPre[0].approvedGuidance, false);
     assert.ok(result.boxboxPost);
     assert.equal(record(result.boxboxPost[0].findings).refused, 1);
+    const reportPath = result.boxboxPost[0].reportPath;
+    assert.ok(reportPath);
+    const saved = JSON.parse(await readFile(join(repo, reportPath), "utf8"));
+    assert.equal(saved.workId, workId);
+    assert.equal(saved.eventId, "boxbox-context");
+    assert.equal(saved.phase, "post");
+    assert.equal(saved.file, "src/a.ts");
+    assert.equal(saved.reportHash, result.boxboxPost[0].reportHash);
+    assert.deepEqual(JSON.parse(saved.output).results[1].findings, [{ line: 3, rule: "columns" }]);
   } finally {
     await rm(repo, { recursive: true, force: true });
   }

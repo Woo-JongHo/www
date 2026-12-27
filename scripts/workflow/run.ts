@@ -93,6 +93,26 @@ export interface BoxboxObservation {
   syntax?           : unknown       ;
   findings?         : unknown       ;
   reportHash?       : string        ;
+  reportPath?       : string        ;
+}
+
+/** 작업별 비공개 증거에 모든 검사 결과를 보관한다. CLI 응답에는 경로만 추가한다. */
+export async function saveBoxboxReport(repo: string, workId: string, eventId: string,
+  phase: "pre" | "post", file: string, output: string, sourceHash: string, outputTruncated = false) {
+  runtimePaths(repo, workId);
+  const reportHash = createHash("sha256").update(output).digest("hex");
+  const key = JSON.stringify(["boxbox", eventId, phase, file, sourceHash, reportHash, outputTruncated]);
+  const target = hostReceiptPath(repo, workId, key);
+  const reportPath = path.relative(repo, target).split(path.sep).join("/");
+  await validateWritePaths(repo, [reportPath]);
+  await fs.mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+  const bytes = JSON.stringify({ schemaVersion: 1, workId, eventId, phase, file, sourceHash, reportHash, outputTruncated, output });
+  try {
+    await fs.writeFile(target, bytes, { flag: "wx", mode: 0o600 });
+  } catch (error) {
+    if (!object(error) || error.code !== "EEXIST" || await fs.readFile(target, "utf8") !== bytes) throw error;
+  }
+  return reportPath;
 }
 interface BoxboxGuide {
   file       : string    ;
@@ -582,7 +602,7 @@ export async function prepareRun({ binding, skill: skillName, expectedSkillHash,
   });
 }
 
-async function runBoxbox({ launcher, files, phase, cwd, run, guides = [] }: { launcher?: string; files?: string[]; phase: "pre" | "post"; cwd: string; run: typeof runProcess; guides?: BoxboxGuide[] }): Promise<BoxboxObservation[]> {
+async function runBoxbox({ launcher, files, phase, cwd, run, guides = [], workId, eventId }: { launcher?: string; files?: string[]; phase: "pre" | "post"; cwd: string; run: typeof runProcess; guides?: BoxboxGuide[]; workId: string; eventId: string }): Promise<BoxboxObservation[]> {
   if (!launcher) return [];
   const realLauncher = await fs.realpath(launcher);
   if (path.basename(realLauncher) !== "boxbox.mjs") throw new Error("BoxBox launcher는 boxbox.mjs 정본 경로여야 합니다.");
@@ -612,11 +632,14 @@ async function runBoxbox({ launcher, files, phase, cwd, run, guides = [] }: { la
         continue;
       }
     }
+    const sourceHash = createHash("sha256").update(await fs.readFile(path.resolve(cwd, file))).digest("hex");
     const check = await run({
       command: process.execPath,
       args: [realLauncher, "check", "--source", "--file", file, "--json"],
     }, { cwd, stdio: "pipe", captureOutput: true });
     results.push({ file, command: `check-${phase}`, code: check.code, outcome: check.outcome });
+    results[results.length - 1].reportPath = await saveBoxboxReport(cwd, workId, eventId, phase, file,
+      check.stdout ?? "", sourceHash, check.outputTruncated);
     if (![0, 1, 2].includes(check.code ?? -1)) throw new Error(`BoxBox source check 실패: ${file}`);
     if (check.outputTruncated) throw new Error(`BoxBox 검사 결과가 출력 제한을 넘었습니다: ${file}`);
     let report: unknown;
@@ -626,6 +649,9 @@ async function runBoxbox({ launcher, files, phase, cwd, run, guides = [] }: { la
     results[results.length - 1].syntax     = property(report.syntax, "status") ?? "unknown"                                        ;
     results[results.length - 1].findings   = Array.isArray(report.results) ? property(report.results[0], "summary") ?? null : null ;
     results[results.length - 1].reportHash = createHash("sha256").update(check.stdout ?? "").digest("hex")                         ;
+    if (createHash("sha256").update(await fs.readFile(path.resolve(cwd, file))).digest("hex") !== sourceHash) {
+      throw Error(`BoxBox 검사 중 파일 변경: ${file}`);
+    }
     if (phase === "post" && property(report.syntax, "status") !== "valid") throw new Error(`BoxBox 작성 후 구문 검사를 통과하지 못했습니다: ${file}`);
   }
   return results;
@@ -744,6 +770,7 @@ export async function runWorkflow(options: WorkflowOptions = {}, dependencies: W
       ? dependencies.runProcess(invocation, context ?? {}) : runProcess(invocation, context, executionHost)));
     const boxboxGuides: BoxboxGuide[] = [];
     const boxboxPre = await runBoxbox({
+      workId: prepared.binding.workId, eventId,
       launcher : options.boxboxLauncher ,
       files    : options.boxboxFiles    ,
       phase    : "pre"                  ,
@@ -834,6 +861,7 @@ export async function runWorkflow(options: WorkflowOptions = {}, dependencies: W
     let boxboxPost;
     try {
       boxboxPost = await runBoxbox({
+        workId: prepared.binding.workId, eventId,
         launcher : options.boxboxLauncher ,
         files    : options.boxboxFiles    ,
         phase    : "post"                 ,

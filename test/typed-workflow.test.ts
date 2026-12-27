@@ -325,6 +325,9 @@ test('사후 검사 도중 코드가 다시 바뀌면 이전 타입 통과를 �
   });
   assert.equal(record(result.harness).ok, false);
   assert.match(JSON.stringify(record(result.harness).errors), /사후 검사 중/);
+  assert.match(JSON.stringify(record(result.harness).errors), /사후 BoxBox 검사 중 파일 변경: src\/item\.ts/);
+  assert.equal(record(result.harness).sourceStable, false);
+  assert.deepEqual(record(record(result.harness).post).boxbox, []);
 });
 
 test('명시 스킬이나 요청 접두사가 선택한 build도 변경 계획을 요구한다', async () => {

@@ -13,7 +13,7 @@ import { access, lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertTypeScriptWrites, checkSourcePolicy } from "./source-policy.ts";
-import { runWorkflow } from "./workflow/run.ts";
+import { runWorkflow, saveBoxboxReport } from "./workflow/run.ts";
 import { validateWritePaths } from "./workflow/preflight.ts";
 import { appendEvent, CHAT_HARNESS_PHASES, isChatHarnessEventId, type ChatHarnessPhase } from "./workflow/record.ts";
 import { namedSkill } from "./workflow/route.ts";
@@ -46,6 +46,7 @@ interface BoxboxObservation {
   misaligned : number ;
   refused    : number ;
   digest     : string ;
+  reportPath?: string ;
 }
 
 interface FrozenPolicy {
@@ -113,7 +114,9 @@ function parseReport(result: CommandResult, file: string, guide: boolean): JsonO
   return report;
 }
 
-async function boxbox(repo: string, local: LocalSettings, files: string[], before: boolean, run: NonNullable<HarnessDependencies["runCommand"]>) {
+async function boxbox(repo: string, local: LocalSettings, files: string[], before: boolean, run: NonNullable<HarnessDependencies["runCommand"]>,
+  evidence?: { workId: string; eventId: string }) {
+  const changedFiles: string[] = [];
   const observations : BoxboxObservation[] = []                                                                          ;
   const guides       : JsonObject[]        = []                                                                          ;
   const result                             = await run(local.boxboxNode, [local.boxboxLauncher, "mode", "--json"], repo) ;
@@ -132,7 +135,10 @@ async function boxbox(repo: string, local: LocalSettings, files: string[], befor
       try { await lstat(path.join(repo, file)); }
       catch (error) { if (object(error) && error.code === "ENOENT") continue; throw error; }
     }
+    const sourceHash = hash(await readFile(path.join(repo, file)));
     const result = await run(local.boxboxNode, [local.boxboxLauncher, "check", "--source", "--file", file, "--json"], repo) ;
+    const reportPath = evidence && await saveBoxboxReport(repo, evidence.workId, evidence.eventId,
+      before ? "pre" : "post", file, result.stdout, sourceHash, result.outputTruncated);
     const report = parseReport(result, file, false)                                                                         ;
     const item   = Array.isArray(report.results) ? report.results[0] : null                                                 ;
     if (!object(item) || item.file !== file || !object(item.summary) || !object(report.syntax)) throw new Error(`BoxBox 검사 대상·구문 결과 누락: ${file}`);
@@ -140,9 +146,14 @@ async function boxbox(repo: string, local: LocalSettings, files: string[], befor
     if (![summary.groups, summary.misaligned, summary.refused].every(value => Number.isSafeInteger(value) && Number(value) >= 0)) {
       throw new Error(`BoxBox 검사 집계 오류: ${file}`);
     }
-    observations.push({ file, syntax: String(report.syntax.status), groups: Number(summary.groups), misaligned: Number(summary.misaligned), refused: Number(summary.refused), digest: hash(result.stdout) });
+    if (hash(await readFile(path.join(repo, file))) !== sourceHash) {
+      if (before) throw Error(`BoxBox 검사 중 파일 변경: ${file}`);
+      changedFiles.push(file);
+      continue;
+    }
+    observations.push({ file, syntax: String(report.syntax.status), groups: Number(summary.groups), misaligned: Number(summary.misaligned), refused: Number(summary.refused), digest: hash(result.stdout), ...(reportPath ? { reportPath } : {}) });
   }
-  return { status: "checked", mode, observations, guides };
+  return { status: "checked", mode, observations, guides, ...(changedFiles.length ? { changedFiles } : {}) };
 }
 
 async function typecheck(repo: string, policy: PolicyResult, run: NonNullable<HarnessDependencies["runCommand"]>): Promise<CommandResult[]> {
@@ -297,7 +308,10 @@ async function runTypedWorkflowCore(options: JsonObject, dependencies: HarnessDe
   const before          = await fingerprints(repo, checkedFiles(prePolicy)) ;
   const frozenBefore    = await frozenPolicy(repo)                          ;
   const targets         = writes.filter(file => codeFile.test(file))        ;
-  const pre = await parallelChecks(typecheck(repo, prePolicy, run), boxbox(repo, local, targets, true, run), architectureGate(repo));
+  const workId = options.workId ?? binding.workId;
+  const evidence = typeof workId === "string" && typeof options.eventId === "string" && options.eventId.trim()
+    ? { workId, eventId: options.eventId } : undefined;
+  const pre = await parallelChecks(typecheck(repo, prePolicy, run), boxbox(repo, local, targets, true, run, evidence), architectureGate(repo));
   const preArchitecture = pre.architecture;
   if (!preArchitecture || !sameFiles(before, await fingerprints(repo, checkedFiles(prePolicy)))) {
     throw new Error("사전 검사 중 소스 또는 프로젝트 설정이 바뀌었습니다. 다시 검사하세요.");
@@ -334,14 +348,18 @@ async function runTypedWorkflowCore(options: JsonObject, dependencies: HarnessDe
     && writes.includes("src/architecture.generated.json");
   const postTargets = [...new Set([...targets, ...changed])].filter(file => codeFile.test(file) && after.has(file));
   const post = await parallelChecks(
-    typecheck(repo, postPolicy, run), boxbox(repo, local, postTargets, false, run),
+    typecheck(repo, postPolicy, run), boxbox(repo, local, postTargets, false, run, evidence),
     canRegenerate ? undefined : architectureGate(repo, preArchitecture.enabled),
   );
-  const postArchitecture = post.architecture ?? await architectureGate(repo, preArchitecture.enabled, true);
-  const finalPolicy      = await checkSourcePolicy(repo)                                                                                                        ;
-  const sourceStable     = sameFiles(after, await fingerprints(repo, checkedFiles(finalPolicy)))                                                                ;
+  const checkedPolicy = await checkSourcePolicy(repo);
+  const layoutChanges = post.layout.changedFiles ?? [];
+  const stableAfterChecks = layoutChanges.length === 0 && sameFiles(after, await fingerprints(repo, checkedFiles(checkedPolicy)));
+  const postArchitecture = post.architecture ?? await architectureGate(repo, preArchitecture.enabled, stableAfterChecks);
+  const finalPolicy = post.architecture || !stableAfterChecks ? checkedPolicy : await checkSourcePolicy(repo);
+  const sourceStable = stableAfterChecks && (post.architecture !== undefined || sameFiles(after, await fingerprints(repo, checkedFiles(finalPolicy))));
   errors.push(...finalPolicy.errors, ...postArchitecture.errors);
   if (!sourceStable) errors.push("사후 검사 중 소스 또는 프로젝트 설정이 바뀌었습니다. 다시 검사하세요.");
+  for (const file of layoutChanges) errors.push(`사후 BoxBox 검사 중 파일 변경: ${file}`);
   if (post.types.some(item => item.code !== 0 || item.outputTruncated)) errors.push("작성 후 타입 검사가 통과하지 않았습니다.");
   const enforceLayout = post.layout.mode === "align" || post.layout.mode === "refactor";
   if (post.layout.observations.some(item => item.syntax !== "valid" || (enforceLayout && (item.misaligned > 0 || item.refused > 0)))) {
