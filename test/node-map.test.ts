@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 import { expect, test } from "bun:test";
 import { DatabaseSync } from "node:sqlite";
-import { prepareDevelopmentCatalog, initializeMapStore, publishMap, readStoredMap, type CapturedNode } from "../src/node-map-store";
+import { prepareDevelopmentCatalog, initializeMapStore, latestFtaRun, publishMap, readStoredMap, type CapturedNode } from "../src/node-map-store";
 
 test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패를 처리한다", async () => {
   const db = new DatabaseSync(":memory:");
@@ -18,7 +18,11 @@ test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패
     unit.detail={contract:{parameters:[{name:"ctx",value:"{}"}],returns:"{}"},io:[{id:"invoice",direction:"input",kind:"file",label:"인보이스"}],steps:[{
       title:"경로 확인",condition:"",path:"task/setting.py",symbol:"u01_setup",line:12,endLine:16,code:"return ctx"
     }],logs:[],unresolved:[]};
-    publishMap(db,"v1",[process,task,unit]);
+    const before = latestFtaRun(db);
+    publishMap(db,"v1",[process,task,unit],before);
+    publishMap(db,"stale",[process,task,unit],before);
+    expect(readStoredMap(db).fingerprint).toBe("v1");
+    expect(db.prepare("SELECT count(*) AS total FROM node_map_snapshots").get()?.total).toBe(1);
     publishMap(db,"v1",[process,task,unit]);
     expect(db.prepare("SELECT COUNT(*) AS n FROM node_map_snapshots").get()?.n).toBe(1);
     publishMap(db,"legacy",[process,task,{...unit,detail:undefined}]);
@@ -56,7 +60,42 @@ test("외부 도구 없는 기기에서 폴더를 읽고 선언 불일치 때 �
     write("run.py", "");
     write("process.py", 'from task import setup\ndef _pipeline():\n    return [("p1.t1.u1.setup", setup.u01_setup)]');
     write("task/setup.py", '__task__ = "p1.t1"\ndef u01_setup():\n    with unit("p1.t1.u1.setup"):\n        return 1');
-    const declaration = 'P1 = Process("p1","Process",(Task("t1",1,"Task",(Unit("p1.t1.u1.setup","Setup",abort_on_fail=True,side_effect="read",rerun_safe=True),)),))';
+    const declaration = `from dataclasses import dataclass
+@dataclass(frozen=True)
+class Unit:
+    key: str
+    name: str
+    abort_on_fail: bool = True
+    side_effect: str = 'none'
+    rerun_safe: bool | str | None = None
+@dataclass(frozen=True)
+class Task:
+    key: str
+    index: int
+    label: str
+    units: tuple[Unit, ...]
+@dataclass(frozen=True)
+class Process:
+    id: str
+    name: str
+    tasks: tuple[Task, ...]
+P1 = Process("p1","Process",(Task("t1",1,"Task",(Unit("p1.t1.u1.setup","Setup",abort_on_fail=True,side_effect="read",rerun_safe=True),)),))
+ALL_PROCESSES = [P1]
+def task_key(unit_key: str) -> str:
+    return '.'.join(unit_key.split('.')[:2])
+def task(key: str) -> Task:
+    for proc in ALL_PROCESSES:
+        for tk in proc.tasks:
+            if f'{proc.id}.{tk.key}' == key:
+                return tk
+    raise KeyError(f'unknown task_key: {key}')
+def unit(key: str) -> Unit:
+    for proc in ALL_PROCESSES:
+        for task in proc.tasks:
+            for u in task.units:
+                if u.key == key:
+                    return u
+    raise KeyError(f'unknown unit_key: {key}')`;
     write("core/util/rpa_map.py", declaration);
     const check = () => spawnSync("node", ["src/node-map-cli.ts", "check", root], {
       env: { ...process.env, HOME: root, USERPROFILE: root, WWW_NODE_MAP_DB: file }, encoding: "utf8",
@@ -64,6 +103,45 @@ test("외부 도구 없는 기기에서 폴더를 읽고 선언 불일치 때 �
     const initial = check();
     expect(JSON.parse(initial.stdout)).toMatchObject({ nodes: 3, error: null });
     expect(initial.status).toBe(0);
+    const setup = readFileSync(join(root, "task/setup.py"), "utf8");
+    write("task/setup.py", setup + "\nu01_setup = lambda: None");
+    expect(check().status).toBe(1);
+    for (const header of ["if False:", "def never_called():"]) {
+      write("task/setup.py", setup.replace("    with unit", "    " + header + "\n        with unit").replace("        return 1", "            return 1"));
+      const invalid = check();
+      expect(invalid.status).toBe(1);
+      expect(JSON.parse(invalid.stdout).fingerprint).toBe(JSON.parse(initial.stdout).fingerprint);
+    }
+    write("task/setup.py", setup);
+    const pipeline = readFileSync(join(root, "process.py"), "utf8");
+    for (const override of ["setup = other", "setup.u01_setup = other", "from other import setup", "def run():\n    setup.u01_setup = other"]) {
+      write("process.py", pipeline + "\n" + override);
+      const rejected = check();
+      expect(rejected.status).toBe(1);
+      expect(JSON.parse(rejected.stdout).fingerprint).toBe(JSON.parse(initial.stdout).fingerprint);
+    }
+    write("process.py", pipeline);
+    const yaml = readFileSync(join(root, "rpa-map.yaml"), "utf8");
+    write("rpa-map.yaml", yaml.replace('"abort_on_fail":true,', ""));
+    expect(check().status).toBe(0);
+    write("core/util/rpa_map.py", declaration.replace("abort_on_fail=True,", ""));
+    expect(check().status).toBe(0);
+    write("rpa-map.yaml", yaml);
+    const processLine = declaration.split("\n").find(line => line.startsWith("P1 = ")) ?? "";
+    write("core/util/rpa_map.py", processLine + "\n" + declaration.replace(processLine, ""));
+    expect(check().status).toBe(1);
+    write("core/util/rpa_map.py", processLine);
+    expect(check().status).toBe(1);
+    write("core/util/rpa_map.py", declaration.replace("class Unit:", "class Unit: pass\nclass Unused:"));
+    expect(check().status).toBe(1);
+    for (const extra of ["P1 = None", "ALL_PROCESSES = []", "P1.tasks = ()", "class Unit: pass", "def unit(key): return None"]) {
+      write("core/util/rpa_map.py", declaration + "\n" + extra);
+      const invalid = check();
+      expect(invalid.status).toBe(1);
+      expect(JSON.parse(invalid.stdout).nodes).toBe(3);
+    }
+    write("core/util/rpa_map.py", declaration);
+    expect(check().status).toBe(0);
     write("core/util/rpa_map.py", declaration.replace('"read"', '"none"'));
     const mismatch = check();
     expect(mismatch.status).toBe(1);
@@ -73,7 +151,7 @@ test("외부 도구 없는 기기에서 폴더를 읽고 선언 불일치 때 �
   } finally {
     await removeSqliteFixture(root);
   }
-}, 30000);
+}, 90_000);
 
 test("기존 체크아웃에서 추적 DB 삭제 후 기기별 지도와 연결을 복원하고 최신 DB를 덮지 않는다", async () => {
   const root = mkdtempSync(join(tmpdir(), "www-catalog-update-"));
