@@ -1,0 +1,3995 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+  "title"        : "FTA 원산지 코드 Node Map",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-f7678a0e-9263-40ca-a9be-aa4fc84dd083",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T00:41:16.521Z",
+      "event"         : "review",
+      "workRecordHash": "bf12d109ed4a851382c4ef1cdd8987939118d55f24c4122cf7d183684b80c3fb",
+      "sourceDigest"  : "32d4aee5a55081f591ddb57f84519b1aca56a04f30417b62414f30c2fe55f06b",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "f6974920c62179499b8a2907a3bf06475b797982965d7c9dadda0ae70542bd67",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "bf12d109ed4a851382c4ef1cdd8987939118d55f24c4122cf7d183684b80c3fb",
+        "sourceDigest"  : "32d4aee5a55081f591ddb57f84519b1aca56a04f30417b62414f30c2fe55f06b",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-fbdcb3dd-3937-41cf-9ed0-bf194abcabf2",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T00:51:14.433Z",
+      "event"         : "review",
+      "workRecordHash": "4493e50c55db09b50b98bf78fbce25e351e6c743d57854a80795a528e72a03af",
+      "sourceDigest"  : "6538bead84c40b30f9911254045945f7c8ce98e98713de7a6582dae3dcce39f5",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "e0c472d96ea94fe3b2c27189c13000095e83e199d35b3e7aec22794705586fac",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "4493e50c55db09b50b98bf78fbce25e351e6c743d57854a80795a528e72a03af",
+        "sourceDigest"  : "6538bead84c40b30f9911254045945f7c8ce98e98713de7a6582dae3dcce39f5",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-ca805af1-366c-480d-9bfc-45f23f45ae6b",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T00:52:58.471Z",
+      "event"         : "review",
+      "workRecordHash": "b9a075ec0bc96b2648c5a3118f5e7eb318e83847a44bf058f07bc39e4a0c5ed8",
+      "sourceDigest"  : "6538bead84c40b30f9911254045945f7c8ce98e98713de7a6582dae3dcce39f5",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "b1f353759148b46fbfb66a514dc35b87f344a58785ccd068f63f0dd2654fcdbc",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "b9a075ec0bc96b2648c5a3118f5e7eb318e83847a44bf058f07bc39e4a0c5ed8",
+        "sourceDigest"  : "6538bead84c40b30f9911254045945f7c8ce98e98713de7a6582dae3dcce39f5",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-4300d48f-bbb4-4df0-b2fe-301639d0f594",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:01:19.533Z",
+      "event"         : "review",
+      "workRecordHash": "d83829b22d3acdf37a0d2ae9286a46fd61b184674c4a6748ffa1ca6ca52a3536",
+      "sourceDigest"  : "56097789401c420e7095e7ea64afdd7ee55e6ea0b2037c11adc3eab56428b93c",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "67e1f97fcbbb24e3615b63b8bd5c2b29ce8c09adc8d401feb0367c21e72b371c",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "d83829b22d3acdf37a0d2ae9286a46fd61b184674c4a6748ffa1ca6ca52a3536",
+        "sourceDigest"  : "56097789401c420e7095e7ea64afdd7ee55e6ea0b2037c11adc3eab56428b93c",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-bbb8045f-024e-4ecc-ab15-6dd389af3693",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:03:20.045Z",
+      "event"         : "review",
+      "workRecordHash": "555faa49e9dcf01346ef2d4a30d654c42b625db57b45ee414ab3b1d17556fe2f",
+      "sourceDigest"  : "56097789401c420e7095e7ea64afdd7ee55e6ea0b2037c11adc3eab56428b93c",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "3e3c6b6a8469fc0290af132be0ae09e7768f56e126a97c377529b83b37eade3d",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "555faa49e9dcf01346ef2d4a30d654c42b625db57b45ee414ab3b1d17556fe2f",
+        "sourceDigest"  : "56097789401c420e7095e7ea64afdd7ee55e6ea0b2037c11adc3eab56428b93c",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-6497d410-76bb-4f57-907f-0101055d4011",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:10:41.300Z",
+      "event"         : "review",
+      "workRecordHash": "edb79ed6c8c2a5cfdee4928ee771ab92d978ae31a78b55ba8adf1db9966aad05",
+      "sourceDigest"  : "2ac7e637319c73838a4c790dd02cf61d0fcae2cfd44b78d815f16e67c2a7f726",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "ea5ed499687b58e3b99e48ee701bf04b23b38628c4c5ff1a91dd9dcaf5307d0f",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "edb79ed6c8c2a5cfdee4928ee771ab92d978ae31a78b55ba8adf1db9966aad05",
+        "sourceDigest"  : "2ac7e637319c73838a4c790dd02cf61d0fcae2cfd44b78d815f16e67c2a7f726",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-88c396ef-1f29-48c7-b48d-a902597e97a6",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:12:51.795Z",
+      "event"         : "review",
+      "workRecordHash": "f5e28c8c4d258deb9b4c2cbc84f990ac1ad1336700e3c0823f959cd13b05c15b",
+      "sourceDigest"  : "a3db14c6f45c90bd0257d554ffca233ab8313fa24255e7d4d73d2006270b13cb",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "19fea5d5bb1e406b20d3055a785a188350417ac0a4435de29d7fdb7080e7665d",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "f5e28c8c4d258deb9b4c2cbc84f990ac1ad1336700e3c0823f959cd13b05c15b",
+        "sourceDigest"  : "a3db14c6f45c90bd0257d554ffca233ab8313fa24255e7d4d73d2006270b13cb",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-9f6e98e0-0d27-4f50-9440-87d207fb8d80",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:15:33.543Z",
+      "event"         : "review",
+      "workRecordHash": "61bf6d50280ad1b7c44c53f6f594ea7d00eb3d57923eada648b99dab41e3ca0f",
+      "sourceDigest"  : "a880f8045073d21670e0a3de1a84345d59d89db8ef5f789f3823ebcd641ff40c",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "ae7f0bf7a0c3e82a19386da7c078918adc06b4942d0b38555a39a9961f2e2396",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          },
+          {
+            "id": "attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:14:52.353Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-5336126c-5531-42e9-b5e2-888152696beb",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5336126c-5531-42e9-b5e2-888152696beb/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 공통 선언이 존재하는지만 확인하고 실행 순서는 확인하지 않는다. 예를 들어 정상 core/util/rpa_map.py에서 P1 = Process(...)를 Process 클래스 선언 앞으로 옮기면 Python에서는 NameError가 발생하지만, AST 검사에서는 선언과 내용이 모두 일치해 정상 지도로 갱신될 수 있다. 이는 정상 지도만 갱신해야 하는 AC-2의 경계가 빠진 것이다.",
+              "검토 범위는 제공된 네 소스 파일 묶음, 해당 파일의 작업 트리 diff, 작업 명세와 검증 기록의 마지막 60행이다. 기록에서 확인한 세 검증 시도의 소스 식별값은 이번 검토의 sourceDigest와 다르므로 해당 실행을 현재 소스의 통과 증거로 확대할 수 없다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "61bf6d50280ad1b7c44c53f6f594ea7d00eb3d57923eada648b99dab41e3ca0f",
+        "sourceDigest"  : "a880f8045073d21670e0a3de1a84345d59d89db8ef5f789f3823ebcd641ff40c",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-8082f928-a5de-4555-94ff-ab4f3a62508c",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:17:37.836Z",
+      "event"         : "review",
+      "workRecordHash": "5bf99bc976754bc8b9b6ce434de5bf4176ea057f817dfbfd1584e138ad90d46e",
+      "sourceDigest"  : "9cfeebe88c12ac8cc1a59b483acb7c74744f99607aea226ed6edbc8e0d1f6b3f",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "bfc93da650f6354695f025aef574a9899e4c6adb118efab38b9a9f06cff50f16",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          },
+          {
+            "id": "attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:14:52.353Z"
+          },
+          {
+            "id": "attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:17:09.411Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-5336126c-5531-42e9-b5e2-888152696beb",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5336126c-5531-42e9-b5e2-888152696beb/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 공통 선언이 존재하는지만 확인하고 실행 순서는 확인하지 않는다. 예를 들어 정상 core/util/rpa_map.py에서 P1 = Process(...)를 Process 클래스 선언 앞으로 옮기면 Python에서는 NameError가 발생하지만, AST 검사에서는 선언과 내용이 모두 일치해 정상 지도로 갱신될 수 있다. 이는 정상 지도만 갱신해야 하는 AC-2의 경계가 빠진 것이다.",
+              "검토 범위는 제공된 네 소스 파일 묶음, 해당 파일의 작업 트리 diff, 작업 명세와 검증 기록의 마지막 60행이다. 기록에서 확인한 세 검증 시도의 소스 식별값은 이번 검토의 sourceDigest와 다르므로 해당 실행을 현재 소스의 통과 증거로 확대할 수 없다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-db32d019-21c8-4c01-a47d-290a9f1d1621",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-db32d019-21c8-4c01-a47d-290a9f1d1621/terra.json",
+            "findings": [
+              "src/node-map.ts의 내장 Python 검사기는 process.py에서 모듈의 최상위 재할당만 검사하고 함수 본문은 검사하지 않는다. 외부 검사 도구가 없는 환경에서 정상적인 _pipeline을 그대로 둔 채 실행 함수에 `setup.u01_setup = other`를 추가하고 그 뒤 _pipeline을 사용하면, 실제 호출 함수가 지도와 달라도 검사를 통과해 새 지도를 저장할 수 있다. test/node-map.test.ts의 재할당 사례는 최상위 문장만 다루므로 이 경계를 검증하지 않는다. 이는 실행 순서와 실제 연결 함수를 대조하고 정상 지도만 갱신해야 하는 명세 및 AC-2에 어긋난다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "5bf99bc976754bc8b9b6ce434de5bf4176ea057f817dfbfd1584e138ad90d46e",
+        "sourceDigest"  : "9cfeebe88c12ac8cc1a59b483acb7c74744f99607aea226ed6edbc8e0d1f6b3f",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-b4658804-6b4c-4e49-849f-fb83263b2a2e",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:19:54.701Z",
+      "event"         : "review",
+      "workRecordHash": "0d90ae9603c3517f07d56255345c1d5ed1bf978fef076d75e809736e016d8bc6",
+      "sourceDigest"  : "8299eab51e86f670ede2923fd7b083f6855f254fe0e0e2953faf956caf7dcdd3",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "22b76fb30cdcf9db0a18ed008b719d49ec3ad15076151889ec66e774eace828b",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          },
+          {
+            "id": "attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:14:52.353Z"
+          },
+          {
+            "id": "attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:17:09.411Z"
+          },
+          {
+            "id": "attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:19:23.936Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e2e584d-18e0-43f4-be55-4c0dd84a15c6/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit 정책을 비교할 때 u['abort_on_fail']을 무조건 읽는다. 반면 src/rpa-standard.ts의 parseMap은 이 필드 생략을 허용하고 null로 정규화한다. 외부 검사기가 없는 기기에서 유효한 지도에 해당 필드가 생략되면 KeyError로 갱신이 실패한다.",
+              "src/node-map.ts의 외부 검사기 없는 경로는 core/util/rpa_map.py에서 Process 생성자에 할당한 문장만 비교한다. 같은 파일의 다른 문장으로 선언된 지도를 변경하거나 대체해도 local_labels는 이를 검사하지 않으므로, YAML과 실제 지도가 불일치해도 정상 스냅샷으로 저장할 수 있다. 외부 검사기가 있는 경로의 전체 AST 비교와도 검증 범위가 다르다."
+            ]
+          },
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-5336126c-5531-42e9-b5e2-888152696beb",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5336126c-5531-42e9-b5e2-888152696beb/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 공통 선언이 존재하는지만 확인하고 실행 순서는 확인하지 않는다. 예를 들어 정상 core/util/rpa_map.py에서 P1 = Process(...)를 Process 클래스 선언 앞으로 옮기면 Python에서는 NameError가 발생하지만, AST 검사에서는 선언과 내용이 모두 일치해 정상 지도로 갱신될 수 있다. 이는 정상 지도만 갱신해야 하는 AC-2의 경계가 빠진 것이다.",
+              "검토 범위는 제공된 네 소스 파일 묶음, 해당 파일의 작업 트리 diff, 작업 명세와 검증 기록의 마지막 60행이다. 기록에서 확인한 세 검증 시도의 소스 식별값은 이번 검토의 sourceDigest와 다르므로 해당 실행을 현재 소스의 통과 증거로 확대할 수 없다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-db32d019-21c8-4c01-a47d-290a9f1d1621",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-db32d019-21c8-4c01-a47d-290a9f1d1621/terra.json",
+            "findings": [
+              "src/node-map.ts의 내장 Python 검사기는 process.py에서 모듈의 최상위 재할당만 검사하고 함수 본문은 검사하지 않는다. 외부 검사 도구가 없는 환경에서 정상적인 _pipeline을 그대로 둔 채 실행 함수에 `setup.u01_setup = other`를 추가하고 그 뒤 _pipeline을 사용하면, 실제 호출 함수가 지도와 달라도 검사를 통과해 새 지도를 저장할 수 있다. test/node-map.test.ts의 재할당 사례는 최상위 문장만 다루므로 이 경계를 검증하지 않는다. 이는 실행 순서와 실제 연결 함수를 대조하고 정상 지도만 갱신해야 하는 명세 및 AC-2에 어긋난다."
+            ]
+          },
+          {
+            "id"         : "review-e8f7f42e-df01-4953-a2af-8c81e2f6def5",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e8f7f42e-df01-4953-a2af-8c81e2f6def5/terra.json",
+            "findings": []
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "0d90ae9603c3517f07d56255345c1d5ed1bf978fef076d75e809736e016d8bc6",
+        "sourceDigest"  : "8299eab51e86f670ede2923fd7b083f6855f254fe0e0e2953faf956caf7dcdd3",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-96444e37-3581-485b-ad33-d54dd16d78e3",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:21:11.717Z",
+      "event"         : "review",
+      "workRecordHash": "2de380b94c4f04a74d2c19674a048d2fd370f62a431bc5ebc90384dacb987547",
+      "sourceDigest"  : "8299eab51e86f670ede2923fd7b083f6855f254fe0e0e2953faf956caf7dcdd3",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "8a73bae6e7757c52ac0ec4a4ae60bb2c39211c6f7b12b01415d808072950dc02",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          },
+          {
+            "id": "attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:14:52.353Z"
+          },
+          {
+            "id": "attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:17:09.411Z"
+          },
+          {
+            "id": "attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:19:23.936Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-3e5bfc8a-87fc-4174-bab1-2565eca2efc3/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-5336126c-5531-42e9-b5e2-888152696beb",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5336126c-5531-42e9-b5e2-888152696beb/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 공통 선언이 존재하는지만 확인하고 실행 순서는 확인하지 않는다. 예를 들어 정상 core/util/rpa_map.py에서 P1 = Process(...)를 Process 클래스 선언 앞으로 옮기면 Python에서는 NameError가 발생하지만, AST 검사에서는 선언과 내용이 모두 일치해 정상 지도로 갱신될 수 있다. 이는 정상 지도만 갱신해야 하는 AC-2의 경계가 빠진 것이다.",
+              "검토 범위는 제공된 네 소스 파일 묶음, 해당 파일의 작업 트리 diff, 작업 명세와 검증 기록의 마지막 60행이다. 기록에서 확인한 세 검증 시도의 소스 식별값은 이번 검토의 sourceDigest와 다르므로 해당 실행을 현재 소스의 통과 증거로 확대할 수 없다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-db32d019-21c8-4c01-a47d-290a9f1d1621",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-db32d019-21c8-4c01-a47d-290a9f1d1621/terra.json",
+            "findings": [
+              "src/node-map.ts의 내장 Python 검사기는 process.py에서 모듈의 최상위 재할당만 검사하고 함수 본문은 검사하지 않는다. 외부 검사 도구가 없는 환경에서 정상적인 _pipeline을 그대로 둔 채 실행 함수에 `setup.u01_setup = other`를 추가하고 그 뒤 _pipeline을 사용하면, 실제 호출 함수가 지도와 달라도 검사를 통과해 새 지도를 저장할 수 있다. test/node-map.test.ts의 재할당 사례는 최상위 문장만 다루므로 이 경계를 검증하지 않는다. 이는 실행 순서와 실제 연결 함수를 대조하고 정상 지도만 갱신해야 하는 명세 및 AC-2에 어긋난다."
+            ]
+          },
+          {
+            "id"         : "review-e8f7f42e-df01-4953-a2af-8c81e2f6def5",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e8f7f42e-df01-4953-a2af-8c81e2f6def5/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-21541aa7-5935-4539-ab21-c1bd64d4a292",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-21541aa7-5935-4539-ab21-c1bd64d4a292/terra.json",
+            "findings": [
+              "src/node-map.ts:168 — Unit 주소 검사는 함수 전체를 ast.walk로 탐색해 일치하는 with unit(...)이 하나만 있으면 통과한다. 따라서 해당 구문을 호출되지 않는 중첩 함수나 실행되지 않는 분기로 옮겨도 실제 Unit 함수는 주소 컨텍스트 없이 실행되는데 정상 지도로 갱신된다. 선언과 실제 구현을 대조해 정상 지도만 갱신해야 하는 AC-2의 경계가 빠져 있다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ],
+        "omitted": {
+          "criteria"     : 0,
+          "evidence"     : 0,
+          "verifications": 0,
+          "reviews"      : 1,
+          "arguments"    : 0,
+          "findings"     : 2,
+          "unresolved"   : 1
+        }
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "2de380b94c4f04a74d2c19674a048d2fd370f62a431bc5ebc90384dacb987547",
+        "sourceDigest"  : "8299eab51e86f670ede2923fd7b083f6855f254fe0e0e2953faf956caf7dcdd3",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-02df500e-522f-4b2e-bc11-f36ad022fe63",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:24:07.087Z",
+      "event"         : "review",
+      "workRecordHash": "64b79fcdb6dee83df1d06907f75c426d8484f45cce9f269bbe0bc1df4b17b78c",
+      "sourceDigest"  : "72e9d07cb9df9e9275d95854896b254c2e04fbc2828193608baf5a18a17b8263",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "c4dc87c4e21b2c05a86e26358404281ff7a9153a9a64c384b51fdc481f2b8517",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          },
+          {
+            "id": "attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:14:52.353Z"
+          },
+          {
+            "id": "attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:17:09.411Z"
+          },
+          {
+            "id": "attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:19:23.936Z"
+          },
+          {
+            "id": "attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:23:32.973Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-eca0189b-e7e7-4447-bf53-c41fe8d053b4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-eca0189b-e7e7-4447-bf53-c41fe8d053b4/terra.json",
+            "findings": [
+              "src/node-map.ts:301과 src/node-map-store.ts의 publishMap: 입력을 재확인한 뒤 저장하기까지 다른 프로세스의 갱신을 배제하지 않는다. 예를 들어 프로세스 A가 버전 A의 재확인을 마친 직후 소스가 B로 바뀌고 프로세스 B가 B를 먼저 저장하면, A가 나중에 A를 현재 지도로 덮을 수 있다. 버전 보호 트리거는 같은 형식 버전의 스냅샷을 구분하지 못하므로 AC-2의 정상 최신 지도 유지가 깨진다."
+            ]
+          },
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-5336126c-5531-42e9-b5e2-888152696beb",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5336126c-5531-42e9-b5e2-888152696beb/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 공통 선언이 존재하는지만 확인하고 실행 순서는 확인하지 않는다. 예를 들어 정상 core/util/rpa_map.py에서 P1 = Process(...)를 Process 클래스 선언 앞으로 옮기면 Python에서는 NameError가 발생하지만, AST 검사에서는 선언과 내용이 모두 일치해 정상 지도로 갱신될 수 있다. 이는 정상 지도만 갱신해야 하는 AC-2의 경계가 빠진 것이다.",
+              "검토 범위는 제공된 네 소스 파일 묶음, 해당 파일의 작업 트리 diff, 작업 명세와 검증 기록의 마지막 60행이다. 기록에서 확인한 세 검증 시도의 소스 식별값은 이번 검토의 sourceDigest와 다르므로 해당 실행을 현재 소스의 통과 증거로 확대할 수 없다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-db32d019-21c8-4c01-a47d-290a9f1d1621",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-db32d019-21c8-4c01-a47d-290a9f1d1621/terra.json",
+            "findings": [
+              "src/node-map.ts의 내장 Python 검사기는 process.py에서 모듈의 최상위 재할당만 검사하고 함수 본문은 검사하지 않는다. 외부 검사 도구가 없는 환경에서 정상적인 _pipeline을 그대로 둔 채 실행 함수에 `setup.u01_setup = other`를 추가하고 그 뒤 _pipeline을 사용하면, 실제 호출 함수가 지도와 달라도 검사를 통과해 새 지도를 저장할 수 있다. test/node-map.test.ts의 재할당 사례는 최상위 문장만 다루므로 이 경계를 검증하지 않는다. 이는 실행 순서와 실제 연결 함수를 대조하고 정상 지도만 갱신해야 하는 명세 및 AC-2에 어긋난다."
+            ]
+          },
+          {
+            "id"         : "review-e8f7f42e-df01-4953-a2af-8c81e2f6def5",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e8f7f42e-df01-4953-a2af-8c81e2f6def5/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-21541aa7-5935-4539-ab21-c1bd64d4a292",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-21541aa7-5935-4539-ab21-c1bd64d4a292/terra.json",
+            "findings": [
+              "src/node-map.ts:168 — Unit 주소 검사는 함수 전체를 ast.walk로 탐색해 일치하는 with unit(...)이 하나만 있으면 통과한다. 따라서 해당 구문을 호출되지 않는 중첩 함수나 실행되지 않는 분기로 옮겨도 실제 Unit 함수는 주소 컨텍스트 없이 실행되는데 정상 지도로 갱신된다. 선언과 실제 구현을 대조해 정상 지도만 갱신해야 하는 AC-2의 경계가 빠져 있다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-1f95ab3d-51b8-438b-842f-63617bea2f45",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-1f95ab3d-51b8-438b-842f-63617bea2f45/terra.json",
+            "findings": [
+              "src/node-map.ts:161, 221 — Task 모듈의 최상위 함수 선언만 수집하고 이후 같은 이름의 재할당은 검사하지 않는다. 예를 들어 정상적인 `def u01_setup` 뒤에 `u01_setup = lambda: None`을 추가하면 `_pipeline`의 `setup.u01_setup`은 런타임에 다른 함수를 가리키지만, 검사는 기존 함수의 위치와 Unit 컨텍스트를 정상 구현으로 저장한다. 따라서 변경된 Unit과 실제 실행 연결이 어긋난 지도도 갱신될 수 있어 AC-2를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ],
+        "omitted": {
+          "criteria"     : 0,
+          "evidence"     : 0,
+          "verifications": 0,
+          "reviews"      : 2,
+          "arguments"    : 0,
+          "findings"     : 2,
+          "unresolved"   : 2
+        }
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "64b79fcdb6dee83df1d06907f75c426d8484f45cce9f269bbe0bc1df4b17b78c",
+        "sourceDigest"  : "72e9d07cb9df9e9275d95854896b254c2e04fbc2828193608baf5a18a17b8263",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-6f0b63cf-9824-46a6-a1f1-365e7a1febe9",
+      "workId"        : "work-0fb43d8b-94e3-4820-a953-11f978468652",
+      "title"         : "FTA 원산지 코드 Node Map",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-27T01:30:27.666Z",
+      "event"         : "review",
+      "workRecordHash": "9e7eb24f4fe5bc721b2c34f979230bc9cd979e0bd54fc6113e7b4917af9c1258",
+      "sourceDigest"  : "0f20d5c96badd6b9b713b06b31f5f1bf554c77c29d1c38de7dbbaf15e3e05ff7",
+      "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7",
+      "semanticHash"  : "4d78aea08e76eb229e6b7d58652f8f1355c132ad9ac342377539cbbe2b2a1378",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 not_run: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-1",
+            "description": "FTA의 Process 1개, Task 10개, Unit 38개와 실제 구현 위치를 SQLite에서 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1299e84e-08ee-4f1e-a754-7a3e72e90fa2",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-2",
+            "description": "변경된 Unit과 지도를 대조해 정상 지도만 갱신하며 실패와 중복 입력을 처리한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1299e84e-08ee-4f1e-a754-7a3e72e90fa2",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-3",
+            "description": "등록 FTA의 Node Map 화면에서 실제 구조와 검증 상태를 조회한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+                "summary": "종료 코드 1, 기준 failed"
+              },
+              {
+                "path": "verification.md#attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-1299e84e-08ee-4f1e-a754-7a3e72e90fa2",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-9f934f73-c138-47c9-b10e-5dfb26c2fbab",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:40:38.139Z"
+          },
+          {
+            "id": "attempt-2be390cc-17d2-4430-97db-812b5941fc1a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "failed",
+            "executor"    : "process",
+            "exitCode"    : 1,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:48:03.624Z"
+          },
+          {
+            "id": "attempt-e7eabf42-210c-4442-99ec-fc72a8e6885a",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T00:50:42.451Z"
+          },
+          {
+            "id": "attempt-8610a24b-3bd6-45ad-a6fe-8d74b93fe48e",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:00:47.069Z"
+          },
+          {
+            "id": "attempt-4931164b-5875-4efe-9871-192ed1f2edbf",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:09:32.669Z"
+          },
+          {
+            "id": "attempt-1570e74d-2d32-441c-bc36-cae087b8349b",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:12:20.918Z"
+          },
+          {
+            "id": "attempt-77615ec8-bb66-4d1a-882d-be3887f62a10",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:14:52.353Z"
+          },
+          {
+            "id": "attempt-4c2f4feb-39c0-40a5-84ee-d7850737f725",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:17:09.411Z"
+          },
+          {
+            "id": "attempt-8b6b2463-8eb8-456a-b275-e67fea5b28c1",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:19:23.936Z"
+          },
+          {
+            "id": "attempt-9a3d08d3-1e6c-4d41-b705-72cd81a22136",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:23:32.973Z"
+          },
+          {
+            "id": "attempt-1299e84e-08ee-4f1e-a754-7a3e72e90fa2",
+            "command": "node",
+            "args": [
+              "scripts/verify-home.ts",
+              "--fta-map-only"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-27T01:29:46.353Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-9ce16409-e4f6-4206-a7b9-fda452bb75ae",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9ce16409-e4f6-4206-a7b9-fda452bb75ae/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-44dd4a8a-e498-42c1-bd6a-41bcff06a6c4/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 Unit·Task·Process 클래스와 task·unit 함수의 이름만 확인하고 본문은 확인하지 않는다. 외부 검사기가 없는 환경에서 정상 선언의 `class Unit`을 `class Unit: pass`로 바꿔도 선언 대조가 통과할 수 있으므로, 실제로 생성자 호출이 실패하는 비정상 지도가 저장될 수 있다. 현재 테스트는 중복 대입과 정책 불일치만 확인하며 이 경계를 다루지 않는다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c6e1cdb9-186d-430e-bb59-9b7220530649",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c6e1cdb9-186d-430e-bb59-9b7220530649/terra.json",
+            "findings": [
+              "src/node-map.ts:105-109의 외부 도구가 없는 경로에서는 공통 선언이 하나도 없으면 누락 검사를 건너뛰고 ALL_PROCESSES도 필수로 요구하지 않는다. test/node-map.test.ts의 최소 fixture처럼 core/util/rpa_map.py에 `P1 = Process(...)`만 있어도 지도가 정상 저장되지만, 실제 Python에서는 Process가 정의되지 않아 모듈을 불러올 수 없다. 따라서 실행 불가능한 지도가 AC-2의 정상 지도로 인정된다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-c1a52b01-5ad0-4410-9833-feb1b4b37145",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-c1a52b01-5ad0-4410-9833-feb1b4b37145/terra.json",
+            "findings": [
+              "src/node-map.ts의 Python 검사기 `check()`는 `process.py`의 import와 `_pipeline` 반환식만 대조하고 이후 모듈 변수 재할당은 확인하지 않는다. 예를 들어 `from task import setup` 뒤에 `setup = other`를 추가해도 `_pipeline`의 `setup.u01_setup`은 원래 파일에 연결된 것으로 인정되지만, 실제 실행에서는 다른 객체의 함수를 호출한다. 따라서 실행 연결이 지도와 다른 경우에도 정상 지도로 갱신될 수 있어 AC-2와 실행 함수 대조 명세를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-5336126c-5531-42e9-b5e2-888152696beb",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-5336126c-5531-42e9-b5e2-888152696beb/terra.json",
+            "findings": [
+              "src/node-map.ts의 local_labels는 공통 선언이 존재하는지만 확인하고 실행 순서는 확인하지 않는다. 예를 들어 정상 core/util/rpa_map.py에서 P1 = Process(...)를 Process 클래스 선언 앞으로 옮기면 Python에서는 NameError가 발생하지만, AST 검사에서는 선언과 내용이 모두 일치해 정상 지도로 갱신될 수 있다. 이는 정상 지도만 갱신해야 하는 AC-2의 경계가 빠진 것이다.",
+              "검토 범위는 제공된 네 소스 파일 묶음, 해당 파일의 작업 트리 diff, 작업 명세와 검증 기록의 마지막 60행이다. 기록에서 확인한 세 검증 시도의 소스 식별값은 이번 검토의 sourceDigest와 다르므로 해당 실행을 현재 소스의 통과 증거로 확대할 수 없다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-db32d019-21c8-4c01-a47d-290a9f1d1621",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-db32d019-21c8-4c01-a47d-290a9f1d1621/terra.json",
+            "findings": [
+              "src/node-map.ts의 내장 Python 검사기는 process.py에서 모듈의 최상위 재할당만 검사하고 함수 본문은 검사하지 않는다. 외부 검사 도구가 없는 환경에서 정상적인 _pipeline을 그대로 둔 채 실행 함수에 `setup.u01_setup = other`를 추가하고 그 뒤 _pipeline을 사용하면, 실제 호출 함수가 지도와 달라도 검사를 통과해 새 지도를 저장할 수 있다. test/node-map.test.ts의 재할당 사례는 최상위 문장만 다루므로 이 경계를 검증하지 않는다. 이는 실행 순서와 실제 연결 함수를 대조하고 정상 지도만 갱신해야 하는 명세 및 AC-2에 어긋난다."
+            ]
+          },
+          {
+            "id"         : "review-e8f7f42e-df01-4953-a2af-8c81e2f6def5",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-e8f7f42e-df01-4953-a2af-8c81e2f6def5/terra.json",
+            "findings": []
+          },
+          {
+            "id"         : "review-21541aa7-5935-4539-ab21-c1bd64d4a292",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-21541aa7-5935-4539-ab21-c1bd64d4a292/terra.json",
+            "findings": [
+              "src/node-map.ts:168 — Unit 주소 검사는 함수 전체를 ast.walk로 탐색해 일치하는 with unit(...)이 하나만 있으면 통과한다. 따라서 해당 구문을 호출되지 않는 중첩 함수나 실행되지 않는 분기로 옮겨도 실제 Unit 함수는 주소 컨텍스트 없이 실행되는데 정상 지도로 갱신된다. 선언과 실제 구현을 대조해 정상 지도만 갱신해야 하는 AC-2의 경계가 빠져 있다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-1f95ab3d-51b8-438b-842f-63617bea2f45",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-1f95ab3d-51b8-438b-842f-63617bea2f45/terra.json",
+            "findings": [
+              "src/node-map.ts:161, 221 — Task 모듈의 최상위 함수 선언만 수집하고 이후 같은 이름의 재할당은 검사하지 않는다. 예를 들어 정상적인 `def u01_setup` 뒤에 `u01_setup = lambda: None`을 추가하면 `_pipeline`의 `setup.u01_setup`은 런타임에 다른 함수를 가리키지만, 검사는 기존 함수의 위치와 Unit 컨텍스트를 정상 구현으로 저장한다. 따라서 변경된 Unit과 실제 실행 연결이 어긋난 지도도 갱신될 수 있어 AC-2를 충족하지 못한다.",
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-a95da20b-d79e-46a6-b7dd-2e3df932d151",
+            "verdict"    : "not_run",
+            "model"      : null,
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-a95da20b-d79e-46a6-b7dd-2e3df932d151/terra.json",
+            "findings": []
+          }
+        ],
+        "omitted": {
+          "criteria"     : 0,
+          "evidence"     : 3,
+          "verifications": 0,
+          "reviews"      : 3,
+          "arguments"    : 0,
+          "findings"     : 3,
+          "unresolved"   : 3
+        }
+      },
+      "source": {
+        "recordPath"    : "docs/work/RPA/002-FTA 원산지 코드 Node Map/work.json",
+        "workRecordHash": "9e7eb24f4fe5bc721b2c34f979230bc9cd979e0bd54fc6113e7b4917af9c1258",
+        "sourceDigest"  : "0f20d5c96badd6b9b713b06b31f5f1bf554c77c29d1c38de7dbbaf15e3e05ff7",
+        "criteriaDigest": "a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7"
+      }
+    }
+  ]
+}

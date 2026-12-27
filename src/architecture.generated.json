@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "fcbb5fdccf05e7e5668c34a77303f7c4205456a0101f0bf37d937d4ab0f29793",
+  "digest"       : "81210b48265453830a88cedea4a7f0baf166e3690ce556fdd6e5a599e44be2a1",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1148,8 +1148,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · node-map-store",
       "line"       : 1,
-      "lines"      : 216,
-      "digest"     : "b351abe50450fd1eb780f303c503408f551c033157e01c491a3db6e4f1135074",
+      "lines"      : 225,
+      "digest"     : "a9ff83fa2d8a6927cffd2039072452ee639e103ef5357281d7f955d5afc37aa6",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -1170,8 +1170,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · node-map",
       "line"       : 1,
-      "lines"      : 279,
-      "digest"     : "a1640f28cbb173c1af736505bef75fd4b078802034b4ccf2403c0bb3f7dd05ab",
+      "lines"      : 400,
+      "digest"     : "6ac30a416d2ab3e59f45415e6b7c73bd0a9ac511d1d8e0d698607efb1a6c302b",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -5442,7 +5442,7 @@
       "specifier": "./node-map-store.ts",
       "line"     : 13,
       "endLine"  : 13,
-      "statement": "import { FTA_ID, openMapStore, publishMap, readStoredMap, type CapturedNode } from \"./node-map-store.ts\";"
+      "statement": "import { FTA_ID, latestFtaRun, openMapStore, publishMap, readStoredMap, type CapturedNode } from \"./node-map-store.ts\";"
     },
     {
       "id"       : "src/operations-fta.ts:265",

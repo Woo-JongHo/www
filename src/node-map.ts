@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import type { FunctionContract, MapStep, MapLog, UnitMapDetail } from "./shared";
 import { resourcesForUnit,mapResourceConfig } from "./node-map-resources.ts";
 import { parseMap, parseRpaYaml } from "./rpa-standard.ts";
-import { FTA_ID, openMapStore, publishMap, readStoredMap, type CapturedNode } from "./node-map-store.ts";
+import { FTA_ID, latestFtaRun, openMapStore, publishMap, readStoredMap, type CapturedNode } from "./node-map-store.ts";
 
 declare const __WWW_NODE_INSPECTOR__:string;
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
@@ -34,9 +34,84 @@ def local_labels(definition, spine):
         return node.elts
 
     labels = {}
-    items = [stmt for stmt in ast.parse(spine).body if isinstance(stmt, ast.Assign)]
-    processes = [stmt.value for stmt in items if isinstance(stmt.value, ast.Call)
-                 and isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "Process"]
+    # 외부 생성기가 없는 경우에도 생성된 공통 선언의 의미를 AST로 대조한다.
+    support = ast.parse("""@dataclass(frozen=True)
+class Unit:
+    key: str
+    name: str
+    abort_on_fail: bool = True
+    side_effect: str = 'none'
+    rerun_safe: bool | str | None = None
+@dataclass(frozen=True)
+class Task:
+    key: str
+    index: int
+    label: str
+    units: tuple[Unit, ...]
+@dataclass(frozen=True)
+class Process:
+    id: str
+    name: str
+    tasks: tuple[Task, ...]
+def task_key(unit_key: str) -> str:
+    return '.'.join(unit_key.split('.')[:2])
+def task(key: str) -> Task:
+    for proc in ALL_PROCESSES:
+        for tk in proc.tasks:
+            if f'{proc.id}.{tk.key}' == key:
+                return tk
+    raise KeyError(f'unknown task_key: {key}')
+def unit(key: str) -> Unit:
+    for proc in ALL_PROCESSES:
+        for task in proc.tasks:
+            for u in task.units:
+                if u.key == key:
+                    return u
+    raise KeyError(f'unknown unit_key: {key}')""")
+    templates = {stmt.name: ast.dump(stmt) for stmt in support.body}
+    processes = []
+    names = []
+    seen = set()
+    registry = None
+    for stmt in ast.parse(spine).body:
+        if isinstance(stmt, ast.ImportFrom) and stmt.module == "dataclasses" and stmt.level == 0 and [(a.name,a.asname) for a in stmt.names] == [("dataclass",None)]:
+            if "dataclass" in seen: raise ValueError("지도 선언 중복")
+            seen.add("dataclass")
+            continue
+        if isinstance(stmt, (ast.ClassDef, ast.FunctionDef)):
+            if isinstance(stmt, ast.ClassDef):
+                prerequisites = {"Unit": {"dataclass"}, "Task": {"dataclass", "Unit"}, "Process": {"dataclass", "Task"}}
+                if not prerequisites.get(stmt.name, set()).issubset(seen):
+                    raise ValueError("지도 선언 순서 오류")
+            elif registry is None:
+                raise ValueError("지도 선언 순서 오류")
+            if stmt.name in seen or templates.get(stmt.name) != ast.dump(stmt):
+                raise ValueError("지도 선언 형식 오류")
+            seen.add(stmt.name)
+            continue
+        if not isinstance(stmt, ast.Assign) or len(stmt.targets) != 1 or not isinstance(stmt.targets[0], ast.Name):
+            raise ValueError("지도 선언 형식 오류")
+        target = stmt.targets[0].id
+        if target in seen:
+            raise ValueError("지도 선언 중복")
+        seen.add(target)
+        if target in ("__generated__", "__layer__") and isinstance(stmt.value, ast.Constant):
+            continue
+        if target == "ALL_PROCESSES" and isinstance(stmt.value, (ast.List, ast.Tuple)):
+            registry = [item.id for item in stmt.value.elts if isinstance(item, ast.Name)]
+            if len(registry) != len(stmt.value.elts) or registry != names or not names:
+                raise ValueError("Process 목록 불일치")
+        elif isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "Process":
+            if "Process" not in seen or registry is not None or stmt.value.keywords or not re.fullmatch(r"P[1-9][0-9]*", target):
+                raise ValueError("Process 선언 형식 오류")
+            processes.append(stmt.value)
+            names.append(target)
+        else:
+            raise ValueError("지도 선언 형식 오류")
+    if not set(templates).issubset(seen) or "dataclass" not in seen or registry is None:
+        raise ValueError("지도 공통 선언 누락")
+    if registry is not None and registry != names:
+        raise ValueError("Process 목록 불일치")
     for proc, p in zip(processes, definition["processes"], strict=True):
         pid, name, tasks = proc.args
         if ast.literal_eval(pid) != p["id"] or ast.literal_eval(name) != p["name"]:
@@ -47,7 +122,13 @@ def local_labels(definition, spine):
             for unit, u in zip(calls(task.args[3],"Unit",2), t["units"], strict=True):
                 key = ".".join([p["id"], t["id"], u["key"]])
                 policy = {kw.arg:ast.literal_eval(kw.value) for kw in unit.keywords}
-                if ast.literal_eval(unit.args[0]) != key or policy != {k:u[k] for k in ("abort_on_fail","side_effect","rerun_safe")}:
+                if len(policy) != len(unit.keywords): raise ValueError("Unit 정책 중복")
+                expected = {k:u[k] for k in ("side_effect","rerun_safe")}
+                if "abort_on_fail" in u:
+                    expected["abort_on_fail"] = u["abort_on_fail"]
+                elif policy.get("abort_on_fail") is True:
+                    policy.pop("abort_on_fail")
+                if ast.literal_eval(unit.args[0]) != key or policy != expected:
                     raise ValueError("Unit 주소 또는 정책 불일치")
                 label = ast.literal_eval(unit.args[1])
                 if not isinstance(label, str) or not label.strip() or key in labels:
@@ -78,6 +159,19 @@ def check():
         tree = ast.parse(file.read_text(encoding="utf-8-sig"), filename=path)
         tasks = [n for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t,ast.Name) and t.id=="__task__" for t in n.targets)]
         funcs = [n for n in tree.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and re.match(r"^u\d+_",n.name)]
+        bindings = {fn.name for fn in funcs}
+        if bindings:
+            for stmt in tree.body:
+                if isinstance(stmt,(ast.Import,ast.ImportFrom)):
+                    if any(alias.name == "*" or (alias.asname or alias.name.split(".")[0]) in bindings for alias in stmt.names):
+                        raise ValueError(path + " · Unit import 재정의")
+                if isinstance(stmt,ast.ClassDef) and stmt.name in bindings:
+                    raise ValueError(path + " · Unit 클래스 재정의")
+                for node in ast.walk(stmt):
+                    if isinstance(node,ast.Name) and isinstance(node.ctx,(ast.Store,ast.Del)) and node.id in bindings:
+                        raise ValueError(path + " · " + node.id + " 재할당")
+                    if isinstance(node,ast.Global) and bindings.intersection(node.names):
+                        raise ValueError(path + " · Unit 전역 재할당")
         if not tasks and not funcs: continue
         if len(tasks)!=1 or not isinstance(tasks[0].value,ast.Constant) or not isinstance(tasks[0].value.value,str):
             raise ValueError(path + " · __task__ 선언이 없거나 중복됐습니다.")
@@ -86,7 +180,10 @@ def check():
         for fn in funcs:
             calls = [i.context_expr for n in ast.walk(fn) if isinstance(n,(ast.With,ast.AsyncWith)) for i in n.items
                      if isinstance(i.context_expr,ast.Call) and isinstance(i.context_expr.func,ast.Name) and i.context_expr.func.id=="unit"]
-            if len(calls)!=1 or not calls[0].args or not isinstance(calls[0].args[0],ast.Constant):
+            body = fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
+            if not body or not isinstance(body[0],(ast.With,ast.AsyncWith)) or len(body[0].items)!=1:
+                raise ValueError(path + " · " + fn.name + "의 첫 실행문은 Unit 컨텍스트여야 합니다.")
+            if len(calls)!=1 or calls[0] is not body[0].items[0].context_expr or not calls[0].args or not isinstance(calls[0].args[0],ast.Constant):
                 raise ValueError(path + " · " + fn.name + "의 명시적 Unit 주소를 확인하세요.")
             key = calls[0].args[0].value
             if not isinstance(key,str) or not key.startswith(task+"."):
@@ -105,6 +202,26 @@ def check():
             for alias in stmt.names:
                 if alias.asname and alias.name.startswith("task."):
                     modules[alias.asname] = alias.name.replace(".","/")+".py"
+    # 실행 목록이 참조하는 모듈 이름은 import 후 다른 값으로 바뀔 수 없다.
+    for stmt in process.body:
+        if isinstance(stmt,(ast.Import,ast.ImportFrom)):
+            for alias in stmt.names:
+                name = alias.asname or alias.name.split(".")[0]
+                if alias.name == "*":
+                    raise ValueError("process.py · 와일드카드 import 확인 필요")
+                if name not in modules: continue
+                path = "task/"+alias.name+".py" if isinstance(stmt,ast.ImportFrom) and stmt.module=="task" else alias.name.replace(".","/")+".py" if isinstance(stmt,ast.Import) else None
+                if path != modules[name]: raise ValueError("process.py · "+name+" import 불일치")
+        elif isinstance(stmt,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
+            if stmt.name in modules: raise ValueError("process.py · "+stmt.name+" 재정의")
+        for node in ast.walk(stmt):
+            if isinstance(node,ast.Global) and set(node.names).intersection(modules):
+                raise ValueError("process.py · Unit 모듈 전역 재할당")
+            if isinstance(node,(ast.Name,ast.Attribute)) and isinstance(node.ctx,(ast.Store,ast.Del)):
+                target = node
+                while isinstance(target,ast.Attribute): target = target.value
+                if isinstance(target,ast.Name) and target.id in modules:
+                    raise ValueError("process.py · "+target.id+" 재할당")
     plans = [fn for fn in process.body if isinstance(fn,ast.FunctionDef) and fn.name=="_pipeline"]
     if len(plans)!=1: raise ValueError("process.py · _pipeline 정의를 확인하세요.")
     body = [stmt for stmt in plans[0].body if not isinstance(stmt,ast.Expr) or not isinstance(stmt.value,ast.Constant)]
@@ -212,7 +329,9 @@ function anchors(output: string) {
 export async function updateFtaNodeMap(root: string, database: string) {
   const db = openMapStore(database);
   let digest: string | null = null;
+  let expectedRun: number | undefined;
   try {
+    expectedRun = latestFtaRun(db);
     const helper=typeof __WWW_NODE_INSPECTOR__==="string" ? __WWW_NODE_INSPECTOR__ :
       await readFile(new URL("../scripts/node-map-inspect.py",import.meta.url),"utf8");
     const first = await inputs(root,helper);
@@ -262,12 +381,14 @@ export async function updateFtaNodeMap(root: string, database: string) {
     }
     for (const [id,source] of bindings) throw Error(id + " · YAML에 없는 구현 · " + source.path);
     if ((await inputs(root,helper)).digest !== digest) throw Error("검사 중 입력 변경 · 다음 검사에서 다시 읽습니다.");
-    publishMap(db,digest,nodes);
+    publishMap(db,digest,nodes,expectedRun);
   } catch (cause) {
     const error = cause instanceof Error ? cause.message.split("\n")[0].replaceAll(root + "/", "").replaceAll(root + "\\", "").slice(0,900) : "Node Map 검사 실패";
     const last = db.prepare("SELECT digest,error FROM node_map_runs WHERE project_id=? ORDER BY id DESC LIMIT 1").get(FTA_ID);
     if (!last || last.digest !== digest || last.error !== error)
-      db.prepare("INSERT INTO node_map_runs(project_id,checked_at,digest,error) VALUES(?,?,?,?)").run(FTA_ID,new Date().toISOString(),digest,error);
+      db.prepare(`INSERT INTO node_map_runs(project_id,checked_at,digest,error)
+        SELECT ?,?,?,? WHERE (SELECT coalesce(max(id),0) FROM node_map_runs WHERE project_id=?)=?`)
+        .run(FTA_ID,new Date().toISOString(),digest,error,FTA_ID,expectedRun ?? -1);
   } finally { db.close(); }
   return loadFtaNodeMap(database);
 }
