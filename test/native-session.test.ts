@@ -849,7 +849,7 @@ describe("카탈로그 프로젝트의 로컬 폴더 연결과 전환", () => {
       const legacy = await local.register(folder);
       const bytes = await readFile(join(s.root, "profile", "projects-v1.json"));
       const entries = await session.invoke("projects:list", [before]) as ProjectInfo[];
-      expect(entries.map(item => item.projectId).sort()).toEqual(["fta-origin", "second", "unconnected", "www"]);
+      expect(entries.map(item => item.projectId).sort()).toEqual(["boxbox", "second", "unconnected", "www"]);
       expect(entries.some(item => item.path === folder)).toBe(false);
       s.choose(folder);
       await expect(session.invoke("workspace:choose", [before])).rejects.toThrow("지원하지 않는 세션 요청");

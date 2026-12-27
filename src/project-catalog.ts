@@ -39,7 +39,11 @@ async function checkoutOrigin(path: string) {
     const root = await git("git", ["rev-parse", "--show-toplevel"], args);
     if (await realpath(root.stdout.trimEnd()) !== path) return null;
     const origin = await git("git", ["config", "--local", "--get", "remote.origin.url"], args);
-    return githubRepository(origin.stdout.trim());
+    const primary = githubRepository(origin.stdout.trim());
+    if (primary) return primary;
+    // 사내 origin과 공개 GitHub 미러를 함께 둔 체크아웃은 명시된 github 원격만 확인한다.
+    const mirror = await git("git", ["config", "--local", "--get", "remote.github.url"], args);
+    return githubRepository(mirror.stdout.trim());
   } catch { return null; }
 }
 

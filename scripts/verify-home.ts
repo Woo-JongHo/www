@@ -43,6 +43,10 @@ const registryModule = "../src/projects.ts";
 const { createProjectRegistry } = await import(registryModule);
 await createProjectRegistry({ userData: await fs.realpath(profile) }).register(await fs.realpath(legacyPath));
 const databasePath = path.join(profile, "projects.sqlite3");
+const fixture = new DatabaseSync(databasePath);
+try {
+  fixture.exec("INSERT INTO projects VALUES ('fta-origin','rpa','FTA원산지',0,'https://github.com/woo-world/GMBKOREA-FTA')");
+} finally { fixture.close(); }
 const db = new DatabaseSync(databasePath, { readOnly: true });
 const catalog = db.prepare("SELECT project_id AS id, display_name AS name, group_id AS groupId FROM projects ORDER BY project_id").all();
 const ftaOrigin = db.prepare("SELECT repository_url FROM projects WHERE project_id = 'fta-origin'").get()?.repository_url;
@@ -162,6 +166,16 @@ try {
   await command("Emulation.setFocusEmulationEnabled", { enabled: true });
   if (mode === "empty") {
     await wait("Boolean(document.querySelector('.home-www:not(:disabled)'))", "SQLite의 WWW 첫 선택 준비");
+    await wait(`(() => {
+      const sidebar = document.querySelector(".home-sidebar");
+      const toggle = sidebar?.querySelector(".sidebar-toggle");
+      if (!toggle || document.activeElement !== toggle) return false;
+      const bounds = sidebar.getBoundingClientRect();
+      const project = sidebar.querySelector(".home-www").getBoundingClientRect();
+      return sidebar.scrollLeft === 0 && sidebar.scrollWidth <= sidebar.clientWidth
+        && project.left >= bounds.left && toggle.getBoundingClientRect().right <= bounds.right;
+    })()`, "첫 포커스에서 프로젝트 이름과 접기 버튼이 사이드바 안에 표시됨");
+    await screenshot("start-sidebar");
     await click('.home-www');
     await wait(`${visible('[data-testid="target-dashboard"]')} && document.querySelector('.dashboard-captured')`, "시작 화면의 첫 WWW 선택은 대상 대시보드");
     await noNative("처음 선택한 WWW 보드 조회");

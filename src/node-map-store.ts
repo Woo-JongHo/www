@@ -33,11 +33,12 @@ export function ensureProjectRepositories(db: DatabaseSync, newCatalog = false) 
   }
   if (newCatalog) {
     db.exec(`INSERT INTO project_groups(group_id,display_name,sort_order) VALUES ('woo','WOO',1),('rpa','RPA',2);
-      INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('www','woo','www',1),('fta-origin','rpa','FTA원산지',1);`);
+      INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('www','woo','www',1),('boxbox','woo','BoxBox',2);`);
   }
   if (newCatalog || legacy) {
     const url = db.prepare("UPDATE projects SET repository_url=? WHERE project_id=? AND repository_url IS NULL");
     url.run("https://github.com/Woo-JongHo/www", "www");
+    url.run("https://github.com/Woo-JongHo/boxbox", "boxbox");
     url.run("https://github.com/woo-world/GMBKOREA-FTA", FTA_ID);
   }
   db.exec(`CREATE VIEW IF NOT EXISTS project_list AS

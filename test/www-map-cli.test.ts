@@ -19,7 +19,7 @@ test("배포 카탈로그는 로컬 저장 지도 없이 생성하고 기존 파
     createCatalog(file);
     const db = new DatabaseSync(file, { readOnly: true });
     try {
-      expect(db.prepare("SELECT project_id FROM projects ORDER BY project_id").all().map(row => row.project_id)).toEqual(["fta-origin", "www"]);
+      expect(db.prepare("SELECT project_id FROM projects ORDER BY project_id").all().map(row => row.project_id)).toEqual(["boxbox", "www"]);
       expect(db.prepare("SELECT project_id FROM node_map_snapshots").all()).toEqual([{ project_id: "www" }]);
       expect(db.prepare("SELECT * FROM node_map_unit_code").all()).toHaveLength(0);
     } finally { db.close(); }
@@ -39,6 +39,7 @@ async function expectCorruptCatalogRejected(check: string, corrupt: string) {
     const db = new DatabaseSync(catalog);
     try {
       db.exec(`
+        INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES('fta-origin','rpa','FTA원산지',1);
         INSERT INTO node_map_snapshots(project_id,digest,captured_at) VALUES('fta-origin','fixture','2026-01-01');
         INSERT INTO node_map_current SELECT project_id,id FROM node_map_snapshots WHERE digest='fixture';
         INSERT INTO node_map_nodes SELECT id,'test','unit','test',0 FROM node_map_snapshots WHERE digest='fixture';

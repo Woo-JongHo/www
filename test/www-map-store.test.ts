@@ -36,6 +36,7 @@ test("누락된 참조와 digest 충돌은 롤백하고 선택한 WWW 버전과 
   const db = new DatabaseSync(":memory:");
   try {
     initializeMapStore(db);
+    db.exec("INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('fta-origin','rpa','FTA원산지',1)");
     expect(() => readWwwMap(db)).toThrow();
     publishMap(db,"fta-sample",[{id:"p1",name:"FTA",kind:"process",parent:null,path:null,symbol:null,line:null,endLine:null,digest:null}]);
     publishWwwMap(db,snapshot);

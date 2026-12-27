@@ -11,6 +11,7 @@ test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패
   const db = new DatabaseSync(":memory:");
   // 빈 데이터베이스에서 실제 카탈로그 초기화까지 검증한다.
   initializeMapStore(db);
+  db.exec("INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('fta-origin','rpa','FTA원산지',1)");
   try {
     const process: CapturedNode = { id:"p1",name:"FTA",kind:"process",parent:null,path:null,symbol:null,line:null,endLine:null,digest:null };
     const task: CapturedNode = { ...process,id:"p1.t1",kind:"task",parent:"p1",name:"setup" };
@@ -97,6 +98,11 @@ def unit(key: str) -> Unit:
                     return u
     raise KeyError(f'unknown unit_key: {key}')`;
     write("core/util/rpa_map.py", declaration);
+    const db = new DatabaseSync(file);
+    try {
+      initializeMapStore(db);
+      db.exec("INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('fta-origin','rpa','FTA원산지',1)");
+    } finally { db.close(); }
     const check = () => spawnSync("node", ["src/node-map-cli.ts", "check", root], {
       env: { ...process.env, HOME: root, USERPROFILE: root, WWW_NODE_MAP_DB: file }, encoding: "utf8",
     });
@@ -172,7 +178,10 @@ test("기존 체크아웃에서 추적 DB 삭제 후 기기별 지도와 연결�
     const local = JSON.stringify({ projects: [{ projectId: "fta-origin", path: root }] });
     writeFileSync(bindings, local);
     const initial = new DatabaseSync(file);
-    try { initializeMapStore(initial); } finally { initial.close(); }
+    try {
+      initializeMapStore(initial);
+      initial.exec("INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('fta-origin','rpa','FTA원산지',1)");
+    } finally { initial.close(); }
     if (process.platform === "win32") Bun.gc(true);
     git("add", "-f", "data/projects.sqlite3");
     git("commit", "-qm", "fixture baseline");

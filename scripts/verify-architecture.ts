@@ -128,6 +128,7 @@ verification: try {
   const localFta = "probe-user-fta";
   try {
     ftaProfile.exec("DELETE FROM node_map_current WHERE project_id='www'");
+    ftaProfile.exec("INSERT INTO projects(project_id,group_id,display_name,sort_order) VALUES ('fta-origin','rpa','FTA원산지',1)");
     if (ftaProfile.prepare("SELECT 1 FROM node_map_snapshots WHERE project_id='fta-origin'").get()) {
       throw Error("배포 DB에 기기별 FTA 지도가 포함되어 있습니다.");
     }

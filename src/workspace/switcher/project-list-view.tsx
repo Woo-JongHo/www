@@ -85,7 +85,7 @@ export function ProjectListView(props: ProjectListViewProps) {
         ))}
         {empty && <p className="muted home-project-empty">등록된 프로젝트가 없습니다.</p>}
       </div>
-      <button className="secondary" onClick={onOperations}>FTA 원산지 운영</button>
+      {ftaName !== undefined && <button className="secondary" onClick={onOperations}>FTA 원산지 운영</button>}
       {ftaName !== undefined && <button className="secondary" type="button" data-testid="fta-map-saved" onClick={onMap}>{ftaName} Node Map</button>}
       {error && <p role="alert">{error}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
