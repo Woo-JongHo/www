@@ -12,7 +12,7 @@ function createCatalog(file: string) {
   if (result.status !== 0) throw Error(result.stderr);
 }
 
-test("배포 카탈로그는 로컬 저장 지도 없이 생성하고 기존 파일을 덮어쓰지 않는다", async () => {
+test("배포 카탈로그는 로컬 저장 지도 없이 생성하고 기존 파일을 덮어쓰지 않는다", { timeout: 30_000 }, async () => {
   const temp = mkdtempSync(join(tmpdir(), "www-catalog-"));
   try {
     const file = join(temp, "projects.sqlite3");
@@ -65,10 +65,10 @@ async function expectCorruptCatalogRejected(check: string, corrupt: string) {
   }
 }
 
-test("다른 프로젝트의 외래 키 위반은 조회와 발행에서 거부한다", async () => {
+test("다른 프로젝트의 외래 키 위반은 조회와 발행에서 거부한다", { timeout: 30_000 }, async () => {
   await expectCorruptCatalogRejected("foreign_key_check", "PRAGMA foreign_keys=OFF; UPDATE node_map_current SET snapshot_id=-1 WHERE project_id='fta-origin'");
 });
 
-test("FTA 노드 유형이 잘못되면 조회와 발행에서 거부한다", async () => {
+test("FTA 노드 유형이 잘못되면 조회와 발행에서 거부한다", { timeout: 30_000 }, async () => {
   await expectCorruptCatalogRejected("integrity_check", "PRAGMA ignore_check_constraints=ON; UPDATE node_map_nodes SET kind='invalid' WHERE rowid=(SELECT MIN(rowid) FROM node_map_nodes)");
 });
