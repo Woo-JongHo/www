@@ -2,11 +2,12 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, openSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { openMapStore, prepareDevelopmentCatalog } from "./node-map-store.ts";
 import { checkWwwMap, publishWwwMap, type WwwMapSnapshot } from "./www-map-store.ts";
 
 function verifyCatalog(db: DatabaseSync): void {
@@ -38,24 +39,47 @@ async function verifyReadOnlyCatalog(source: DatabaseSync, snapshot: WwwMapSnaps
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const [command, databasePath, ...extra] = process.argv.slice(2);
-if ((command !== "publish" && command !== "check") || extra.length) {
-  throw Error("사용법: www-map-cli.ts <publish|check> [projects.sqlite3 경로]");
+const [command, databasePath, option, ...extra] = process.argv.slice(2);
+const create = command === "create";
+if ((!create && command !== "publish" && command !== "check") || (create && !databasePath)
+  || (option !== undefined && (!create || option !== "--stdin")) || extra.length) {
+  throw Error("사용법: www-map-cli.ts create <경로> [--stdin] | <publish|check> [경로]");
 }
-const file = databasePath ? resolve(databasePath) : join(root, "data", "projects.sqlite3");
-if (!existsSync(file)) throw Error(`프로젝트 카탈로그가 없습니다: ${file}`);
-const snapshot = JSON.parse(readFileSync(join(root, "src", "architecture.generated.json"), "utf8")) ;
-const db       = new DatabaseSync(file, { readOnly: command === "check" })                          ;
-try {
-  if (command === "check") {
-    await verifyReadOnlyCatalog(db, snapshot);
-  } else {
-    verifyCatalog(db);
-    publishWwwMap(db, snapshot);
-    verifyCatalog(db);
-    checkWwwMap(db, snapshot);
+const file = databasePath ? resolve(databasePath) : join(root, command === "check" ? "dist" : "data", "projects.sqlite3");
+const snapshot: WwwMapSnapshot = JSON.parse(readFileSync(option === "--stdin" ? 0 : join(root, "src", "architecture.generated.json"), "utf8"));
+
+function createCatalog(target: string) {
+  closeSync(openSync(target, "wx", 0o600));
+  try {
+    const db = openMapStore(target);
+    try {
+      publishWwwMap(db, snapshot);
+      verifyCatalog(db);
+      checkWwwMap(db, snapshot);
+    } finally { db.close(); }
+  } catch (error) {
+    rmSync(target, { force: true });
+    throw error;
   }
-  console.log(`SQLite WWW 지도 ${command === "publish" ? "게시" : "검사"} 완료 · ${snapshot.digest}`);
-} finally {
-  db.close();
 }
+
+if (command === "publish" && !databasePath) prepareDevelopmentCatalog(root);
+if (create) {
+  createCatalog(file);
+} else if (!databasePath && !existsSync(file) && command === "publish") {
+  createCatalog(file);
+} else {
+  if (!existsSync(file)) throw Error(`프로젝트 카탈로그가 없습니다. 먼저 빌드하세요: ${file}`);
+  const db = new DatabaseSync(file, { readOnly: command === "check" });
+  try {
+    if (command === "check") {
+      await verifyReadOnlyCatalog(db, snapshot);
+    } else {
+      verifyCatalog(db);
+      publishWwwMap(db, snapshot);
+      verifyCatalog(db);
+      checkWwwMap(db, snapshot);
+    }
+  } finally { db.close(); }
+}
+console.log(`SQLite WWW 지도 ${create ? "생성" : command === "publish" ? "게시" : "검사"} 완료 · ${snapshot.digest}`);

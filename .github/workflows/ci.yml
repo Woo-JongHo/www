@@ -85,6 +85,9 @@ jobs:
         with:
           node-version: 22.22.3
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
@@ -190,6 +193,9 @@ jobs:
         with:
           node-version: 22.22.3
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0

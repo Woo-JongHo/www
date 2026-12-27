@@ -66,7 +66,7 @@ export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelectio
   }
   const selectedIndex=units.findIndex(item=>item.id===selection);
   const issue=error||map?.error;
-  const status=issue?"검사 실패":map?.liveCheckedAt?"소스 확인됨":map?.capturedAt?"저장된 지도":"읽는 중";
+  const status=issue?"검사 실패":map?.liveCheckedAt?"소스 확인됨":map?.capturedAt?"저장된 지도":map?"저장된 지도 없음":"읽는 중";
   const stamp=map?.liveCheckedAt??map?.capturedAt;
   return <main className="fta-map" ref={host} data-testid="fta-node-map" aria-label="FTA원산지 Node Map">{root && createPortal(<>
     <link rel="stylesheet" href="./rpa-node-map-theme.css"/><link rel="stylesheet" href="./node-map.css"/>
@@ -81,7 +81,7 @@ export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelectio
         <button className="icon-button" aria-label="지도 새로고침" onClick={()=>setRevision(n=>n+1)}><MapIcon name="reset"/></button>
       </header>
       {(error||map?.error) && <p className="map-message" role="alert">{nodes.length>0 && "직전 저장 지도 표시 · "}{issue}</p>}
-      {!nodes.length ? <p className="map-message" role="status">{map?"저장된 정상 지도가 없습니다.":"지도를 읽고 있습니다…"}</p> : <>
+      {!nodes.length ? <p className="map-message" role="status">{map?"저장된 지도가 없습니다. 프로젝트 목록에서 FTA 폴더를 연결하면 이 기기에서 지도를 생성합니다.":"지도를 읽고 있습니다…"}</p> : <>
         <div className="workspace-toolbar"><div className="view-switch" aria-label="지도 보기 방식">
           <button className={mode==="map"?"active":""} aria-pressed={mode==="map"} onClick={()=>{select("");setMode("map");}}><MapIcon name="map"/>프로세스 지도</button>
           <button className={mode==="list"?"active":""} aria-pressed={mode==="list"} onClick={()=>{select("");setMode("list");}}><MapIcon name="list"/>Unit 목록</button></div>

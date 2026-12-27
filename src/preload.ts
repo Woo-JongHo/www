@@ -25,6 +25,7 @@ const api: WwwApi = {
     return () => ipcRenderer.removeListener("sessions:changed", handler);
   },
   listConversations: (selection, cursor) => ipcRenderer.invoke("conversations:list", selection, cursor),
+  olderConversation: (selection, threadId, cursor) => ipcRenderer.invoke("conversations:older", selection, threadId, cursor),
   openConversation: (selection, threadId) => ipcRenderer.invoke("conversations:open", selection, threadId),
   newConversation: (selection) => ipcRenderer.invoke("conversations:new", selection),
   openExternal: (url, sessionId) => ipcRenderer.invoke("link:open", url, sessionId),

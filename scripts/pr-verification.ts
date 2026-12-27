@@ -98,8 +98,8 @@ export function prKind(event: unknown, repository: string | undefined, registrat
 }
 
 const appCases: Record<string, string[]> = {
-  "src/input.ts": ["input", "chat-state"],
-  "src/chat-composer.tsx": ["input", "chat-state", "chat-status"],
+  "src/chat/composer/input.ts": ["input", "chat-state"],
+  "src/chat/composer/composer.tsx": ["input", "chat-state", "chat-status"],
   "src/chat-status.ts": ["chat-status", "chat-state"],
   "src/command-preview.ts": ["command-preview", "projection"],
   "src/command-card.tsx": ["command-preview", "projection"],

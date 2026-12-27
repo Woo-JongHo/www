@@ -5,7 +5,7 @@
 import { appBuildInfo } from "./build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { acceptedFeedbackRequest, createFeedbackService } from "./feedback-service";
@@ -19,7 +19,7 @@ import { judgeNativeReport } from "./report-judge";
 import type { ChatTheme } from "./shared";
 import { commandFrom, operationsService } from "./operations";
 import type { DashboardSnapshot } from "./shared";
-import { openMapStore } from "./node-map-store";
+import { openMapStore, prepareDevelopmentCatalog } from "./node-map-store";
 import { readWwwMap } from "./www-map-store";
 import { localMapPaths } from "./node-map-resources";
 import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map";
@@ -115,10 +115,6 @@ function addSession(workspace: string, projectId: string | null) {
       const fta=(await projects.list()).find(project => project.projectId === "fta-origin");
       const localPaths=fta?.path ? await localMapPaths(fta.path) : {};
       const map=loadFtaNodeMap(mapDatabase);
-      if(!fta?.path && !map.nodes.some(n=>n.detail?.contract) && mapDatabase!==join(DIST,"projects.sqlite3")){
-        const bundled=loadFtaNodeMap(join(DIST,"projects.sqlite3"));
-        if(bundled.nodes.some(n=>n.detail?.contract)) return {...bundled,localPaths,error:map.error};
-      }
       return { ...map,liveCheckedAt,localPaths };
     },
     onEvent: event => window?.webContents.send("app:event", event),
@@ -177,7 +173,7 @@ function registerChatTheme(): void {
 
 function loadWwwNodeMap() {
   const bundled = app.isPackaged || !!PROBE_PATH;
-  const source = bundled ? join(DIST, "projects.sqlite3") : join(WWW_ROOT, "data", "projects.sqlite3");
+  const source = join(DIST, "projects.sqlite3");
   // SQLite는 ASAR 내부 파일을 직접 열 수 없어 현재 번들의 사본을 조회 동안만 유지한다.
   const archived = bundled && extname(app.getAppPath()) === ".asar";
   const directory = archived ? mkdtempSync(join(app.getPath("temp"), "www-node-map-")) : undefined;
@@ -209,7 +205,7 @@ function registerIpc(): void {
     if (!window || event.senderFrame !== window.webContents.mainFrame) throw new Error("WWW 창에서만 지도를 조회할 수 있습니다.");
     return loadWwwNodeMap();
   });
-  const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
+  const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:older", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
     const { session, selection } = selectedSession(args[0]);
     const payload = args.slice(1);
@@ -282,12 +278,17 @@ function registerIpc(): void {
     ...(PROBE_PATH && process.env.WWW_PROBE_INTERRUPT_PENDING === "1" ? { checkInterruptPending: true } : {})
   }));
   ipcMain.handle("probe:finish", async (_event, result: unknown) => {
+    // 격리된 검증 프로필은 결과 저장 후 대화형 종료 확인 없이 정리한다.
+    const finishProbe = () => {
+      quitConfirmed = true;
+      setImmediate(() => app.quit());
+    };
     if (!PROBE_PATH) throw new Error("Probe mode is disabled");
     mkdirSync(join(PROBE_PATH, ".."), { recursive: true });
     if (!window) throw new Error("Probe window is unavailable");
     if (typeof record(result).error === 'string') {
       writeFileSync(PROBE_PATH, JSON.stringify({ shell: 'electron', ...record(result) }, null, 2) + '\n');
-      setImmediate(() => app.quit());
+      finishProbe();
       return;
     }
     let reportArtifacts: Record<string, unknown> | null = null;
@@ -420,7 +421,7 @@ function registerIpc(): void {
       if (observed.overflow !== false || observed.reducedMotion !== true || observed.rowAnimation !== "none") throw new Error("활동 패널 좁은 화면·모션 축소 검사 실패");
     }
     writeFileSync(PROBE_PATH, `${JSON.stringify({ shell: "electron", ...record(result), reportArtifacts, activityArtifacts }, null, 2)}\n`);
-    setImmediate(() => app.quit());
+    finishProbe();
   });
 }
 
@@ -449,8 +450,8 @@ if (ownsInstance) void app.whenReady().then(async () => {
   const userData = realpathSync(app.getPath("userData"));
   app.setPath("userData", userData);
   const workspace = realpathSync(PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? resolve(process.env.WWW_PROBE_WORKSPACE) : app.getPath("home"));
-  mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : join(WWW_ROOT,"data","projects.sqlite3");
-  if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase);
+  mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : prepareDevelopmentCatalog(WWW_ROOT);
+  if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase, constants.COPYFILE_EXCL);
   openMapStore(mapDatabase).close();
   projects = createCatalogProjects({ database: mapDatabase, local: createProjectRegistry({ userData }), wwwRoot: WWW_ROOT });
   const refresh = () => { void refreshFtaMap().catch(error => console.warn("Node Map 갱신 실패", error)); };

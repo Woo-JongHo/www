@@ -39,6 +39,7 @@ export function mapResourceConfig(source?:Buffer):ResourceConfig {
   const declared=object(object(object(tasks.setting).mappings).input_path_keys);
   const items=object(object(tasks.items).values);
   const inputs={...legacy.inputs};
+  const split = object(object(tasks.setting).values).split_folder;
   for(const role of Object.keys(inputs) as (keyof typeof inputs)[]){
     const matches=Object.entries(declared).filter(([,target])=>target===role);
     const key=matches[0]?.[0];
@@ -47,7 +48,7 @@ export function mapResourceConfig(source?:Buffer):ResourceConfig {
   }
   return {
     inputs,archive:folder(settings.archive_folder), fallbackTemp:folder(settings.fallback_temp_folder),
-    split:folder(object(object(tasks.setting).values).split_folder),
+    split:split === undefined ? "" : folder(split),
     origin:folder(items.origin_filename),originSheet:typeof items.origin_sheet==="string" && items.origin_sheet.trim() || legacy.originSheet,
     categories:{co_path:folder(categories.co_path),invoice_path:folder(categories.invoice_path),bl_path:folder(categories.bl_path)}
   };
@@ -72,10 +73,10 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
   const inputFolders="01_원산지입력데이터/";
   const guides={
     data:{folder:"00_원산지기초자료",format:cfg.origin+" · "+cfg.originSheet+" 시트",owner:humanOwner},
-    co:{folder:inputFolders+"01_면장",format:"수출신고필증 PDF · 예: 2026-2902.pdf",owner:humanOwner},
-    invoice:{folder:inputFolders+"02_인보이스",format:"인보이스·포장명세 Excel · 예: 2026-2902.xlsx",owner:humanOwner},
-    bl:{folder:inputFolders+"03_BL",format:"BL이 있는 건만 · 예: 2026-1184_PANCON VICTORY 2620W.pdf",owner:humanOwner},
-    extra:{folder:inputFolders+"04_첨부파일",format:"기초자료에 내장된 증빙 PDF · 예: WB151000000900.pdf",owner:"RPA가 기초자료에서 추출해 저장"}
+    co:{folder:inputFolders+"01_면장",format:"수출신고필증 PDF · 예: 예시번호.pdf",owner:humanOwner},
+    invoice:{folder:inputFolders+"02_인보이스",format:"인보이스·포장명세 Excel · 예: 예시번호.xlsx",owner:humanOwner},
+    bl:{folder:inputFolders+"03_BL",format:"BL이 있는 건만 · 예: 예시번호_선박명 항차.pdf",owner:humanOwner},
+    extra:{folder:inputFolders+"04_첨부파일",format:"기초자료에 내장된 증빙 PDF · 예: 예시품목번호.pdf",owner:"RPA가 기초자료에서 추출해 저장"}
   };
   const mapped=(resource:Resource,role:keyof ResourceConfig["inputs"]):Resource=>({...resource,pathKey:cfg.inputs[role],guide:guides[role]});
   const master=mapped(source.master,"data"), co=mapped(source.co,"co"), invoice=mapped(source.invoice,"invoice");
@@ -84,8 +85,8 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
   const invoiceFile={...invoice,kind:"file" as const,label:"신고 건 인보이스 파일",boundary:false};
   const coFile={...co,kind:"file" as const,label:"신고 건 면장 PDF",boundary:false};
   const blFile={...bl,kind:"file" as const,label:"신고 건 BL 파일",boundary:false};
-  const origin:Resource={id:"origin_xlsx",label:"원산지증명 기초자료",kind:"file",pathKey:"DataDir",relative:cfg.origin};
-  const pdf:Resource={id:"origin_pdf",label:"기초자료에서 추출한 첨부 PDF",kind:"file",condition:"내장 PDF가 있는 품목",pathKey:"Input_Extra",boundary:true};
+  const origin:Resource={id:"origin_xlsx",label:"원산지증명 기초자료",kind:"file",pathKey:cfg.inputs.data,relative:cfg.origin};
+  const pdf:Resource={id:"origin_pdf",label:"기초자료에서 추출한 첨부 PDF",kind:"file",condition:"내장 PDF가 있는 품목",pathKey:cfg.inputs.extra,boundary:true};
   const portal=external("portal","UNI-PASS FTA 신청 화면");
   const overview=external("overview","UNI-PASS 신청개요");
   const common=external("common","UNI-PASS 공통사항");
@@ -124,7 +125,7 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
     "p1.t7.u7.transport":[[common,invoiceFields,{...blFields,condition:"BL이 있는 신고 건"}],[external("transport","포장기호·운송 정보 입력")]],
     "p1.t7.u8.invoice_no":[[common,invoiceFields],[external("invoice_no","송품장번호·발행일 입력")]],
     "p1.t7.u9.signature":[[common],[external("signature","등록 서명이미지 선택")]],
-    "p1.t7.u10.attachment":[[common,invoiceFile,blFile,ref,extra],[{...pdf,pathKey:cfg.inputs.extra},attachmentPlan,external("attachments","UNI-PASS 첨부서류 입력")]],
+    "p1.t7.u10.attachment":[[common,invoiceFile,blFile,ref,extra],[pdf,attachmentPlan,external("attachments","UNI-PASS 첨부서류 입력")]],
     "p1.t7.u11.save":[[common],[external("saved_common","UNI-PASS 공통사항 임시저장",true)]],
     "p1.t8.u1.codes":[[invoiceFile],[codes]],
     "p1.t8.u2.origin":[[origin,codes],[matches]],
@@ -139,7 +140,7 @@ function mappings(cfg:ResourceConfig):Record<string,UnitResources> {
       [external("report_email","처리 결과 메일",true,"결과 메일 발송 설정 시"),external("timing_email","수행속도 메일",true,"개발 수신자 설정 시")]],
     "p1.t10.u1.archive":[[list,registered,coFile,invoiceFile,blFile],[
       archive("co_path","완료된 일반·분할 마감 건"),archive("invoice_path","완료된 신고 건"),archive("bl_path","완료된 신고 건에 BL이 있을 때"),
-      {id:"split_archive",label:"분할 면장 임시 보관",kind:"folder",pathKey:cfg.inputs.co,relative:cfg.split,boundary:true,condition:"분할 1차·중간 건"},
+      ...(cfg.split ? [{id:"split_archive",label:"분할 면장 임시 보관",kind:"folder",pathKey:cfg.inputs.co,relative:cfg.split,boundary:true,condition:"분할 1차·중간 건"} satisfies Resource] : []),
       data("input_archive","파일 이동·중복·건너뜀·실패 집계")]]
   };
 }

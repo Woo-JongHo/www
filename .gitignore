@@ -12,3 +12,14 @@ coverage/
 spikes/tauri/dist/
 spikes/tauri/node_modules/
 spikes/tauri/src-tauri/target/
+
+# 프로젝트 카탈로그와 SQLite 작업 파일은 각 기기에서만 관리한다.
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+*.sqlite.lock
+*.sqlite3.lock
+*.db.lock

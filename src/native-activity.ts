@@ -355,11 +355,11 @@ export function normalizeNativeResources(event: AppEvent, workspacePath: string,
 
 /** 서버 사건만 투영하며 reasoning 텍스트와 도구 출력 본문은 보관하지 않는다. */
 export function projectNativeActivity(events: readonly AppEvent[], selectedThreadId?: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = []): NativeActivityProjection {
-  const sorted = [...events].sort((left, right) => left.seq - right.seq).slice(-2_000);
+  const sorted = [...events].sort((left, right) => left.seq - right.seq);
 
   const restored = sorted.find((event) => event.method === "conversation/restored" && event.historical);
 
-  const historyTruncated = restored ? record(restored.params).complete !== true : events.length > 2_000 || (sorted[0]?.seq ?? 1) > 1;
+  const historyTruncated = restored ? record(restored.params).complete !== true : (sorted[0]?.seq ?? 1) > 1;
 
   const turns          : ActivityTurn[]  = [] ;
   const sessionEntries : ActivityEntry[] = [] ;

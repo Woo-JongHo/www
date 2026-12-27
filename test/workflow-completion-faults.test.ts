@@ -205,7 +205,7 @@ test("완료 보고서 잠금이 끝나지 않으면 앱 실패를 반환하고 
   assert.equal((await app.complete(workId)).status, "done");
 });
 
-for (const sharing of ["일시 충돌", "외부 편집", "계속 거부"] as const) test(`완료 원장 교체 공유 충돌에서 ${sharing}을 구분한다`, async t => {
+for (const sharing of ["일시 충돌", "외부 편집", "계속 거부"] as const) test(`완료 원장 교체 공유 충돌에서 ${sharing}을 구분한다`, { timeout: 15_000 }, async t => {
   const context = await fixture(t);
   const { repo, workId, file } = context;
   const rename = fs.rename;

@@ -5,7 +5,7 @@ import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { nativeModelOption } from "../src/shared";
-import { nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/native-chat";
+import { NATIVE_TODO_TOOL, nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/native-chat";
 import { project } from "../src/projection";
 import { JsonRpcClient } from "../src/rpc";
 import type { AppEvent } from "../src/shared";
@@ -130,6 +130,15 @@ test("공개 할 일은 평면 목록 또는 두 계층의 각 한 진행 단계
     Array.from({ length: 25 }, () => second),
     [full, second],
   ]) expect(parseNativeTodo({ items })).toBeNull();
+});
+
+test("공개 할 일은 항목에 연결한 공개 상세만 수용한다", () => {
+  const described = { step: "구현", status: "inProgress", description: "입력 계약과 펼침 동작을 함께 연결합니다." } as const;
+  expect(parseNativeTodo({ items: [described] })).toEqual([described]);
+  expect(NATIVE_TODO_TOOL.inputSchema.properties.items.items.properties.description).toMatchObject({ type: "string", minLength: 1 });
+  for (const description of ["", " 앞 공백", "줄바꿈\n상세", "x".repeat(2_001)]) {
+    expect(parseNativeTodo({ items: [{ ...described, description }] })).toBeNull();
+  }
 });
 
 

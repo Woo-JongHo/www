@@ -126,7 +126,7 @@ function EcosystemGuide({ tree, onLocate, active, namespace }: { tree: Structure
   </>;
 }
 
-export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "default", onNavigationChange }: { hidden: boolean; namespace?: string; onNavigationChange?: (open: boolean) => void }) {
+export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "default" }: { hidden: boolean; namespace?: string }) {
   const api = useSessionApi();
   const [map, setMap] = useState<{ architecture: WwwMapSnapshot; tree: StructureTree } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -143,15 +143,13 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
   }, [api, loadMap]);
 
   const [guide, setGuide] = useState(false);
-  const [navigationOpen, setNavigationOpen] = useState(false);
   const [requested, setRequested] = useState<{ id: string; revision: number } | null>(null);
   function locate(id: string) {
     setGuide(false);
     setRequested((previous) => ({ id, revision: (previous?.revision ?? 0) + 1 }));
   }
-  return <section className="ecosystem-shell" hidden={hidden} data-navigation-open={navigationOpen} aria-label="WWW 구조 탐색">
+  return <section className="ecosystem-shell" hidden={hidden} aria-label="WWW 구조 탐색">
     <nav className="blueprint-tabs" aria-label="구조 보기">
-      <button data-testid="architecture-navigation-toggle" aria-expanded={navigationOpen} aria-controls={`workspace-sidebar-${namespace}`} onClick={() => { const open = !navigationOpen; setNavigationOpen(open); onNavigationChange?.(open); }}>{navigationOpen ? '탐색 접기' : '탐색 열기'}</button>
       <button aria-pressed={!guide} onClick={() => setGuide(false)} data-testid="architecture-tab">기능·책임 지도</button>
       <button aria-pressed={guide} onClick={() => setGuide(true)} data-testid="ecosystem-guide-tab">개념 처리 관계</button>
       <span>{guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>

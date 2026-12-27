@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-675b9188-71f5-4457-90f1-90e990ea601f",
+  "title"        : "기본 Agent의 공개 판단 카드 제거",
+  "kind"         : "feature",
+  "areas": [
+    "ui",
+    "dev"
+  ],
+  "owner"        : "ui",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-01",
+      "description": "기본 Agent에서 공개 판단·답변 카드가 사라지고 상세 모니터 개요에서 읽을 수 있다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "scenarioPolicy": 1,
+    "role"          : "www-dev",
+    "requestId"     : "www-hide-agent-judgment-20261221",
+    "requestHash"   : "405b3d9b3fbe8466959fce6bc307de9c9bd04f3476c65426118731169c428ba5",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/agent-overview-view.tsx",
+        "scripts/verify-chat.ts",
+        "scripts/verify-native-activity.ts",
+        "test/www-activity-view.test.ts",
+        "docs/specs/chat.md",
+        "src/architecture.generated.json",
+        "data/projects.sqlite3"
+      ],
+      "mutationSurfaces": [
+        "workspace_files"
+      ],
+      "verifierCommands": [],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "405b3d9b3fbe8466959fce6bc307de9c9bd04f3476c65426118731169c428ba5"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "src/agent-overview-view.tsx",
+      "test/www-activity-view.test.ts"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}

@@ -167,10 +167,20 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/034-%EC%B1%84%ED%8C%85%EC%9D%98%20%EC%96%91%EC%AA%BD%20%ED%8C%A8%EB%84%90%20%EC%A0%91%EA%B8%B0%EC%99%80%20%ED%8E%BC%EC%B9%98%EA%B8%B0/spec.md)
 - [작업 레코드](Chat/034-%EC%B1%84%ED%8C%85%EC%9D%98%20%EC%96%91%EC%AA%BD%20%ED%8C%A8%EB%84%90%20%EC%A0%91%EA%B8%B0%EC%99%80%20%ED%8E%BC%EC%B9%98%EA%B8%B0/work.json)
 
-### 037 — 관측 원장 식별 제한 안내 개선
+### 036 — 기본 Agent의 공개 판단 카드 제거
 
-- [명세](Chat/037-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/spec.md)
-- [작업 레코드](Chat/037-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/work.json)
+- [명세](Chat/036-%EA%B8%B0%EB%B3%B8%20Agent%EC%9D%98%20%EA%B3%B5%EA%B0%9C%20%ED%8C%90%EB%8B%A8%20%EC%B9%B4%EB%93%9C%20%EC%A0%9C%EA%B1%B0/spec.md)
+- [작업 레코드](Chat/036-%EA%B8%B0%EB%B3%B8%20Agent%EC%9D%98%20%EA%B3%B5%EA%B0%9C%20%ED%8C%90%EB%8B%A8%20%EC%B9%B4%EB%93%9C%20%EC%A0%9C%EA%B1%B0/work.json)
+
+### 037 — 대화 턴에서 관측 테스트 바로 열기
+
+- [명세](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/spec.md)
+- [작업 레코드](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/work.json)
+
+### 039 — 관측 원장 식별 제한 안내 개선
+
+- [명세](Chat/039-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/spec.md)
+- [작업 레코드](Chat/039-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/work.json)
 
 ## Workflow
 
@@ -351,6 +361,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Workflow/029-WWW%20%EC%9D%B4%EC%8A%88%2014%EA%B1%B4%20%ED%86%B5%ED%95%A9%EA%B3%BC%20%EC%83%81%EC%9C%84%20%EB%AA%A9%ED%91%9C%20%EA%B2%80%EC%A6%9D/spec.md)
 - [작업 레코드](Workflow/029-WWW%20%EC%9D%B4%EC%8A%88%2014%EA%B1%B4%20%ED%86%B5%ED%95%A9%EA%B3%BC%20%EC%83%81%EC%9C%84%20%EB%AA%A9%ED%91%9C%20%EA%B2%80%EC%A6%9D/work.json)
 
+### 030 — 기능별 GitHub 이슈 이력 조회 설계
+
+- [명세](Workflow/030-%EA%B8%B0%EB%8A%A5%EB%B3%84%20GitHub%20%EC%9D%B4%EC%8A%88%20%EC%9D%B4%EB%A0%A5%20%EC%A1%B0%ED%9A%8C%20%EC%84%A4%EA%B3%84/spec.md)
+- [작업 레코드](Workflow/030-%EA%B8%B0%EB%8A%A5%EB%B3%84%20GitHub%20%EC%9D%B4%EC%8A%88%20%EC%9D%B4%EB%A0%A5%20%EC%A1%B0%ED%9A%8C%20%EC%84%A4%EA%B3%84/work.json)
+
 ## Development
 
 ### 001 — Mac과 Windows 실사용 및 검증 신뢰성 완성
@@ -367,6 +382,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 
 - [명세](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/spec.md)
 - [작업 레코드](Development/003-%EA%B0%9C%EC%9D%B8%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20SQLite%20%EC%A0%84%ED%99%98%20%EC%84%A4%EA%B3%84/work.json)
+
+### 004 — RPA 관리 종료와 대화 실행 책임 분리
+
+- [명세](Development/004-RPA%20%EA%B4%80%EB%A6%AC%20%EC%A2%85%EB%A3%8C%EC%99%80%20%EB%8C%80%ED%99%94%20%EC%8B%A4%ED%96%89%20%EC%B1%85%EC%9E%84%20%EB%B6%84%EB%A6%AC/spec.md)
+- [작업 레코드](Development/004-RPA%20%EA%B4%80%EB%A6%AC%20%EC%A2%85%EB%A3%8C%EC%99%80%20%EB%8C%80%ED%99%94%20%EC%8B%A4%ED%96%89%20%EC%B1%85%EC%9E%84%20%EB%B6%84%EB%A6%AC/work.json)
 
 ## Ecosystem
 
@@ -630,3 +650,8 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 
 - [명세](Native/028-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD%20%EB%8C%80%EC%A1%B0%EC%99%80%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/spec.md)
 - [작업 레코드](Native/028-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD%20%EB%8C%80%EC%A1%B0%EC%99%80%20%EC%9D%B4%EC%8A%88%20%EB%93%B1%EB%A1%9D/work.json)
+
+### BoxBox Node Map 제작 방식 사전 조사
+
+- [명세](Native/029-BoxBox%20Node%20Map%20%EC%A0%9C%EC%9E%91%20%EB%B0%A9%EC%8B%9D%20%EC%82%AC%EC%A0%84%20%EC%A1%B0%EC%82%AC/spec.md)
+- [작업 레코드](Native/029-BoxBox%20Node%20Map%20%EC%A0%9C%EC%9E%91%20%EB%B0%A9%EC%8B%9D%20%EC%82%AC%EC%A0%84%20%EC%A1%B0%EC%82%AC/work.json)

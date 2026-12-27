@@ -65,7 +65,7 @@ typed 진입점은 `build` 또는 `writes`·`deletePaths` 계획이 있는 autho
 
 managed TypeScript 변경으로 구조 생성물이 달라지는 단위는 `src/architecture.generated.json`도 승인 경로와 `writes`에 포함한다. 이 경우 하네스는 호스트 종료 후 신뢰한 공식 생성기로 갱신하고 구조 사후 검사를 실행한다. 검사 대상 저장소의 임의 생성기를 실행하거나 스냅샷을 손으로 수정하지 않는다. 생성물 쓰기를 선언하지 않은 실행은 기존 현재성 검사를 유지하며 오래된 스냅샷을 통과시키지 않는다. 구조 스냅샷의 정규 바이트가 같으면 생성기는 파일을 교체하지 않아 빌드 뒤에도 파일 권한과 수정 시각이 유지된다.
 
-사전 소스 정책·타입·BoxBox 검사에서 발견한 기존 오류는 호스트의 작성 context로 전달해 수정할 수 있게 하며, 기존 오류 자체로 호스트 실행을 막지 않는다. 로컬 설정 누락, 도구 실행·JSON 파싱 실패와 안전하지 않은 쓰기 계획은 실행 전 실패한다. 사후 소스 정책·타입·BoxBox의 미해결 오류는 전체 하네스의 `harness.ok: false`와 CLI exit 1로 판정한다. 사후 검사 전후의 TS·기존 JS·소스 정책·명시 프로젝트 설정 지문이 달라져도 실패한다. 실행 결과의 `executor`와 `toolExecutor`는 실제 프로세스와 주입 시험을 구분하며, 주입 시험의 성공을 실제 모델 실행으로 보고하지 않는다.
+사전 소스 정책·타입·BoxBox 검사에서 발견한 기존 오류는 호스트의 작성 context로 전달해 수정할 수 있게 하며, 기존 오류 자체로 호스트 실행을 막지 않는다. 로컬 설정 누락, 도구 실행·JSON 파싱 실패와 안전하지 않은 쓰기 계획은 실행 전 실패한다. 사후 소스 정책·타입·BoxBox의 모드별 차단 오류는 전체 하네스의 `harness.ok: false`와 CLI exit 1로 판정한다. 사후 검사 전후의 TS·기존 JS·소스 정책·명시 프로젝트 설정 지문이 달라져도 실패한다. 실행 결과의 `executor`와 `toolExecutor`는 실제 프로세스와 주입 시험을 구분하며, 주입 시험의 성공을 실제 모델 실행으로 보고하지 않는다.
 
 타입·BoxBox·읽기 전용 구조 검사는 같은 소스에서 병렬로 실행하고 결과를 모두 받은 뒤 다음 단계로 넘어간다. 사전 파일 지문이 검사 중 바뀌면 호스트 실행을 차단한다. 승인된 구조 생성물이 필요한 사후 생성은 읽기 검사를 마친 뒤 실행한다.
 
@@ -119,9 +119,9 @@ Sol이 통합 책임을 유지하며 내부 단위를 Luna·Terra·Sol로 나누
 
 BoxBox는 제품 의존성이 아니라 작성 시 가독성 검사 도구다. 머신별 설치 경로는 Git에서 무시하는 `.www/development.local.json`의 `boxboxLauncher`, `boxboxNode`에 각각 절대경로로 둔다. 런처와 Node의 파일 실재를 확인하고 저장소 내부에 복사한 런처 대신 외부 설치본을 사용한다. BoxBox가 고정한 Node는 설치본의 `runtime.json`과 대조한다. 이 작업에서 확인한 설치본 런타임은 Node 22.22.3이다. 로컬 설정 누락이나 도구 고장은 성공으로 건너뛰지 않는다.
 
-TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일> --authoring --json`과 `check --source --file <파일> --json`을 먼저 실행해 `columnSets`·`axisNotes`의 역할 행·열과 구문 경계를 읽고, 수정 후 같은 source check를 실행한다. 하네스는 코드 대상 `writes`의 `.ts`·`.tsx`·`.mts`·`.cts` 파일에 guide와 사전 검사 결과를 호스트 context로 전달한다. 사후 검사에서 `misaligned`, `REFUSE`, invalid 또는 errors가 나오면 하네스 결과는 실패이고 CLI는 exit 1로 끝난다. `FIXABLE`을 통과로 바꾸지 않는다.
+TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일> --authoring --json`과 `check --source --file <파일> --json`을 먼저 실행해 `columnSets`·`axisNotes`의 역할 행·열과 구문 경계를 읽고, 수정 후 같은 source check를 실행한다. 하네스는 코드 대상 `writes`의 `.ts`·`.tsx`·`.mts`·`.cts` 파일에 guide와 사전 검사 결과를 호스트 context로 전달한다. 사후 구문 오류와 도구 실행·응답 오류는 실패로 처리한다. `check` 모드에서는 미정렬과 정렬 거부 건수를 기록하고 다음 단계로 진행한다. `align`과 `refactor`에서는 미정렬이나 정렬 거부가 남으면 하네스가 실패하고 CLI는 exit 1로 끝난다.
 
-공식 설치 런처의 `mode off --json`은 현재 프로젝트의 BoxBox 작성을 임시 중지한다. typed 하네스는 사전·사후마다 같은 런처의 `mode --json`을 검증하고, project mode가 `off`이면 guide와 source check를 호출하지 않는다. 작성 context에는 `status: "disabled"`, `mode: "off"`와 빈 관측을, `harness.pre/post`에는 `boxboxStatus: "disabled"`, `boxboxMode: "off"`와 빈 `boxbox` 배열을 기록하며 BoxBox PASS로 해석하지 않는다. 소스 정책·strict 타입·지문·미선언 변경·구조 검사와 도구 출처 검증은 유지하고 로컬 설정·mode 조회 실패도 성공으로 바꾸지 않는다. 같은 런처에서 `mode check --json`으로 복원하면 다음 실행부터 guide와 강제 source check가 다시 적용된다. `align`·`refactor` mode에서도 하네스는 검사만 하며 자동 정렬하지 않는다. 전역 mode는 변경하지 않는다.
+공식 설치 런처의 `mode off --json`은 현재 프로젝트의 BoxBox 작성을 임시 중지한다. typed 하네스는 사전·사후마다 같은 런처의 `mode --json`을 검증하고, project mode가 `off`이면 guide와 source check를 호출하지 않는다. 작성 context에는 `status: "disabled"`, `mode: "off"`와 빈 관측을, `harness.pre/post`에는 `boxboxStatus: "disabled"`, `boxboxMode: "off"`와 빈 `boxbox` 배열을 기록하며 BoxBox PASS로 해석하지 않는다. 소스 정책·strict 타입·지문·미선언 변경·구조 검사와 도구 출처 검증은 유지하고 로컬 설정·mode 조회 실패도 성공으로 바꾸지 않는다. 같은 런처에서 `mode check --json`으로 복원하면 다음 실행부터 guide와 source check가 다시 적용된다. `align`·`refactor` mode에서도 하네스는 검사만 하며 자동 정렬하지 않는다. 전역 mode는 변경하지 않는다.
 
 `NO_GROUPS`는 검사기가 읽은 범위만 표시하며 전체 가독성 PASS 근거가 아니다. 미지원 언어는 미지원으로 보고하고 승인되지 않은 형태를 수동 공백 정렬·format·align으로 우회하지 않는다. align이나 formatter는 별도 명시 승인 없이 실행하지 않는다. 현재 승인되지 않은 BoxBox 형태는 별도 미해결 사항이며 TypeScript 전환만으로 모든 스타일 개선이 완료됐다고 쓰지 않는다. 실제 호스트가 guide·사전 검사 context를 수용했는지도 실행 근거로 확인하며 전역 자동 훅의 활성화를 주장하지 않는다.
 
@@ -143,7 +143,7 @@ TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일>
 - `src/session-tabs.tsx`, `src/renderer.tsx`: 탭 조작과 비활성 App 유지, 탭별 React 화면 상태
 - `test/`: 가짜 JSONL child transport와 이벤트 투영의 행동 테스트
 
-전송 프레임은 연결마다 4 MiB로 제한한다. EOF나 오류가 나면 해당 세션의 대기 요청을 실패시키며, 결과가 불확실한 변경 요청을 자동 재시도하지 않는다. 원본 이벤트는 탭마다 메모리에서 최근 2,000개만 보관한다. main 단일 소유자가 앱 userData에 프로젝트 인덱스와 최소 리소스 관측 메타데이터를 원자 저장하며 본문·명령·출력·reasoning을 저장하지 않는다. 이 공유 저장 소유권과 탭별 Native 실행 상태는 구분한다. 저장 한도·오류·coverage와 revision은 성공 여부를 분리해 표시한다. 계약은 [Chat 명세](specs/chat.md)를 따른다.
+전송 프레임은 연결마다 4 MiB로 제한한다. EOF나 오류가 나면 해당 세션의 대기 요청을 실패시키며, 결과가 불확실한 변경 요청을 자동 재시도하지 않는다. 탭별 이력은 Native가 제공하는 저장 턴을 페이지 순서대로 읽어 복원하며, 전환 중의 임시 사건 큐는 별도로 제한한다. main 단일 소유자가 앱 userData에 프로젝트 인덱스와 최소 리소스 관측 메타데이터를 원자 저장하며 본문·명령·출력·reasoning을 저장하지 않는다. 이 공유 저장 소유권과 탭별 Native 실행 상태는 구분한다. 저장 한도·오류·coverage와 revision은 성공 여부를 분리해 표시한다. 계약은 [Chat 명세](specs/chat.md)를 따른다.
 
 ### Codex 대화 탭의 수명과 확인
 
@@ -340,7 +340,7 @@ npm run benchmark:comparison
 
 ## Native 활동 패널 검증
 
-채팅 오른쪽의 최소 활동 목록은 `src/activity-sidebar.ts`의 연결 수명주기 상태와 순수 투영, `src/native-activity-view.tsx`의 화면으로 구성한다. main은 app-server의 비실험 `skills/list`·`hooks/list` 응답을 cwd·필수 shape까지 검증하고 요청 세대·scope가 있는 최소 snapshot 사건으로 게시한다. `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts`로 등록 순서·부분 목록·2,000건 절단 뒤 목록 유지·요청 세대와 thread 우선순위·한 사건의 여러 Skill 읽기·Hook tuple/run ID·완료 뒤 늦은 시작·연결 수명주기 중복·thread 격리와 기존 활동·대화 투영을 검사한다. 같은 검사에서 일반 사건 20,000개의 scalar watermark, 고유 Hook run 20,000개 전부의 정확한 반응, 오래된 동일 ID·완료 뒤 늦은 시작 억제, 64개 exact bucket의 copy-on-write 불변성을 확인한다. exact 상태는 실제 연결 세대의 고유 읽기/run ID 수만큼 필요하게 증가하며 새 transport 연결에서 회수된다.
+채팅 오른쪽의 최소 활동 목록은 `src/activity-sidebar.ts`의 연결 수명주기 상태와 순수 투영, `src/native-activity-view.tsx`의 화면으로 구성한다. main은 app-server의 비실험 `skills/list`·`hooks/list` 응답을 cwd·필수 shape까지 검증하고 요청 세대·scope가 있는 최소 snapshot 사건으로 게시한다. `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts`로 등록 순서·부분 목록·2,000건 초과 이력의 목록 유지와 실제 누락 판정·요청 세대와 thread 우선순위·한 사건의 여러 Skill 읽기·Hook tuple/run ID·완료 뒤 늦은 시작·연결 수명주기 중복·thread 격리와 기존 활동·대화 투영을 검사한다. 같은 검사에서 일반 사건 20,000개의 scalar watermark, 고유 Hook run 20,000개 전부의 정확한 반응, 오래된 동일 ID·완료 뒤 늦은 시작 억제, 64개 exact bucket의 copy-on-write 불변성을 확인한다. exact 상태는 실제 연결 세대의 고유 읽기/run ID 수만큼 필요하게 증가하며 새 transport 연결에서 회수된다.
 
 renderer는 초기 bootstrap과 대화 전환 전에 활동 snapshot 경계를 열고, 요청 중 도착한 live 사건을 snapshot과 seq 순서로 병합한다. snapshot에 실제 포함된 사건은 pulse 없이 복원하고, snapshot에 없는 큐의 live 사건은 seq가 낮아도 새 반응으로 적용한다. 집중 검사는 snapshot보다 먼저 도착한 live, snapshot 실패, 취소된 effect 뒤 재진입, 다른 thread 전환을 실제 경계 객체와 renderer 호출 순서에서 확인한다.
 
@@ -390,6 +390,8 @@ node scripts/verify-chat.ts는 빌드된 실제 Electron을 고립 profile과 cw
 
 ## Chat 표시 변경의 확인
 
+빌드 후 `node scripts/verify-chat.ts --session-evidence-only <Bun 전체 성공 로그 경로>`로 격리한 Electron에서 405개 요청의 페이지 이동·재시작, 압축 기록 범위와 세션 전환, 전체 출력과 마지막 8줄의 TEST 표시를 대조한다. 입력은 공개해도 되는 테스트 결과만 사용한다. `--named-tests-only`는 이전 요청 선택과 신규 요청 전환을 검사한다.
+
 하네스 작업판은 빌드 후 `node scripts/verify-chat.ts --work-panel-only`로 검사한다. 격리한 WWW 작업 공간에서 공식 검증 근거를 만든 뒤 관련 입력을 바꾼다. 실제 Electron 상세 실행 모니터의 고정 검증 영역, 대화 전환과 재시작 복원, Native 프로토콜 표본의 다음 입력에서 작업·현재 과제·지문과 읽기 실패 시 상태를 확인한다.
 
 Chat 카드·본문·모니터 변경은 `bun test test/command-preview.test.ts test/projection.test.ts test/input.test.ts test/native-activity.test.ts`로 집중 검사한다. `node scripts/verify-chat.ts`는 별도 임시 원장과 합성 서버를 실제 Electron에 연결해 복원·입력·긴 본문·명령 카드·창 배치를 확인한다. `node scripts/verify-native-activity.ts --ui-only`는 별도 합성 서버로 Skill·Hook·턴 선택과 표시를 확인한다. 실제 Native 사건의 관측은 `bun run test/verify-native-activity-live.ts`로 분리하며 인증과 모델 사용량이 필요하다. CDP 키·composition 합성은 실제 OS 한국어 IME·Windows 실기를 대신하지 않는다.
@@ -412,9 +414,9 @@ HookRunSummary의 statusMessage와 entries 중 error/warning/stop만 제한된 �
 
 ## 코드 설계도 생성과 검사
 
-`node scripts/generate-architecture.ts`는 현재 WWW TypeScript의 실제 모듈 참조와 파일·행·원문·내용 해시를 `src/architecture.generated.json`에 생성한다. `--check`는 소스를 바꾸지 않고 생성 자료가 현재 소스와 일치하는지 확인한다. `npm run www-map:publish`는 같은 생성기를 실행하고 지도를 SQLite에 발행한다. `npm run build`는 JSON의 현재성과 원본·배포용 DB의 무결성 및 내용 일치를 확인한다. 생성 JSON을 손으로 수정하지 않는다. 구조 ID 계약·등록 검사·분석 범위와 한계는 [코드 설계도](CODE_BLUEPRINT.md)에 설명한다.
+`node scripts/generate-architecture.ts`는 현재 WWW TypeScript의 실제 모듈 참조와 파일·행·원문·내용 해시를 `src/architecture.generated.json`에 생성한다. `--check`는 소스를 바꾸지 않고 생성 자료가 현재 소스와 일치하는지 확인한다. `npm run www-map:publish`는 기기별 개발 DB에도 지도를 발행할 때 사용한다. `npm run build`는 JSON의 현재성을 검사하고 새 배포 DB를 생성해 무결성과 지도 일치를 확인한다. 기존 개발 체크아웃은 [업데이트 전 백업 절차](specs/ecosystem.md)를 따른다. 생성 JSON을 손으로 수정하지 않는다. 구조 ID 계약·등록 검사·분석 범위와 한계는 [코드 설계도](CODE_BLUEPRINT.md)에 설명한다.
 
-지도에 포함되는 코드 편집 후에는 `npm run www-map:publish`, `bun test test/architecture.test.ts test/architecture-tree.test.ts test/architecture-contract.test.ts test/architecture-harness.test.ts test/ecosystem.test.ts`, `npm run typecheck`, `npm run build`를 실행한다. `node scripts/verify-architecture.ts`는 빌드된 실제 Electron에 CDP로 연결해 정본 root 직계 자식·균일 노드·기본 64px rail과 지도 면적·선택 요약·명시적 상세 열기·탐색 복구·구성/의존 보기·방향별 참조 강조·대화 세션 역할/구성/담당 코드·3단계 branch/leaf 선택·요구 ID 검색·ancestor 복귀·실제 키보드·참조 근거·배율·drag·860/760px 좁은 화면을 검사하고 `.www/evidence/architecture-*`에 JSON과 PNG를 남긴다. 먼저 현재 소스 snapshot을 대조하므로 편집 후 재생성을 생략하면 실패한다. `node scripts/verify-ecosystem.ts`는 별도 생태계 안내와 기존 대화 초안·읽기 위치 보존을 확인한다. Native는 합성 fixture이며 실제 모델·계정 검증과 구분한다.
+지도에 포함되는 코드 편집 후에는 `node scripts/generate-architecture.ts`, `bun test test/architecture.test.ts test/architecture-tree.test.ts test/architecture-contract.test.ts test/architecture-harness.test.ts test/ecosystem.test.ts`, `npm run typecheck`, `npm run build`를 실행한다. `node scripts/verify-architecture.ts`는 빌드된 실제 Electron에 CDP로 연결해 정본 root 직계 자식·균일 노드·기본 64px rail과 지도 면적·선택 요약·명시적 상세 열기·탐색 복구·구성/의존 보기·방향별 참조 강조·대화 세션 역할/구성/담당 코드·3단계 branch/leaf 선택·요구 ID 검색·ancestor 복귀·실제 키보드·참조 근거·배율·drag·860/760px 좁은 화면을 검사하고 `.www/evidence/architecture-*`에 JSON과 PNG를 남긴다. 먼저 현재 소스 snapshot을 대조하므로 편집 후 재생성을 생략하면 실패한다. `node scripts/verify-ecosystem.ts`는 별도 생태계 안내와 기존 대화 초안·읽기 위치 보존을 확인한다. Native는 합성 fixture이며 실제 모델·계정 검증과 구분한다.
 
 GUI 프로세스와 루프백 디버깅 포트를 허용하는 데스크톱 실행 환경이 필요하다. 포트·프로세스 권한이 제한된 자식 샌드박스에서 실패하면 해당 원문과 증거 경로를 보존하고 허용된 부모 실행 환경에서 검사를 이어간다. 정적 테스트·타입 검사만으로 Electron 시나리오를 통과했다고 기록하지 않는다.
 

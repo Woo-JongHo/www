@@ -11,7 +11,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { dashboardApplicability, dashboardObservations } from "./dashboard-evidence";
 import { parseGitHubIssueConfig, parseGitHubIssueSnapshot } from "./dashboard-github.mts";
-import type { TestCaseObservation } from "./test-observation.mts";
+import { isTestSummary, type TestCaseObservation, type TestObservation } from "./test-observation.mts";
 import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus, WorkVerification, WorkVerificationRun } from "./shared";
 
 export const DASHBOARD_LIMITS = {
@@ -405,6 +405,18 @@ function attemptReport(content: string | null, id: string): string | null {
   return (end < 0 ? tail : tail.slice(0, end)).trim() || null;
 }
 
+function dashboardTests(value: unknown): TestObservation | undefined {
+  if (!object(value) || value.recognized !== true) return;
+  const observation = value;
+  const cases = observation && Array.isArray(observation.cases) ? observation.cases.flatMap((item): TestCaseObservation[] => {
+    if (!object(item) || !text(item.name, 2048) || (item.status !== "passed" && item.status !== "failed" && item.status !== "skipped" && item.status !== "todo")) return [];
+    return [{ name: item.name, status: item.status, ...(text(item.file, 1024) ? { file: item.file } : {}), ...(text(item.suite, 1024) ? { suite: item.suite } : {}) }];
+  }) : [];
+  const omitted = observation && typeof observation.omitted === "number" && Number.isSafeInteger(observation.omitted) && observation.omitted >= 0 ? observation.omitted : 0;
+  const summary = isTestSummary(observation?.summary) ? observation.summary : undefined;
+  return { recognized: true, cases, omitted, ...(summary ? { summary } : {}) };
+}
+
 function workVerification(value: Record<string, unknown>, current: Set<string>, report: string | null): WorkVerification | undefined {
   const entered = verificationAttempts(value).reverse();
   if (!entered.length) return undefined;
@@ -420,12 +432,8 @@ function workVerification(value: Record<string, unknown>, current: Set<string>, 
     const artifacts = verificationArtifacts(attempt).slice(0, 12).map(artifact => ({ path: artifact.path, available: artifact.size <= ARTIFACT_LIMIT, kind: artifact.kind }));
     const hasReport = attemptReport(report, attempt.id) !== null;
     const args = Array.isArray(attempt.args) ? attempt.args.filter((arg): arg is string => typeof arg === "string").slice(0, 24).map(arg => arg.slice(0, 512)) : [];
-    const observation = object(attempt.testObservation) ? attempt.testObservation : null;
-    const cases = observation && Array.isArray(observation.cases) ? observation.cases.flatMap((item): TestCaseObservation[] => {
-      if (!object(item) || !text(item.name, 2048) || (item.status !== "passed" && item.status !== "failed" && item.status !== "skipped" && item.status !== "todo")) return [];
-      return [{ name: item.name, status: item.status, ...(text(item.file, 1024) ? { file: item.file } : {}), ...(text(item.suite, 1024) ? { suite: item.suite } : {}) }];
-    }) : [];
-    const omitted = observation && typeof observation.omitted === "number" && Number.isSafeInteger(observation.omitted) && observation.omitted >= 0 ? observation.omitted : 0;
+    const tests = attempt.testObservationSource === "process-output" ? dashboardTests(attempt.testObservation) : undefined;
+    const registeredTests = dashboardTests(attempt.registeredTests ?? (attempt.testObservationSource === "registered-artifact" ? attempt.testObservation : undefined));
     const testSource = attempt.testObservationSource;
     runs.push({
       id: attempt.id, name: text(attempt.requestedCommand, 2048) ? attempt.requestedCommand : "검증 실행",
@@ -441,7 +449,8 @@ function workVerification(value: Record<string, unknown>, current: Set<string>, 
       startedAt: attempt.startedAt,
       sourceHead: text(attempt.source.head, 64) ? attempt.source.head : null, sourceDigest: attempt.source.digest,
       criterionIds: Array.isArray(attempt.criterionIds) ? attempt.criterionIds.filter((id): id is string => text(id, 128)).slice(0, 500) : [],
-      ...(observation?.recognized === true ? { tests: { recognized: true, cases, omitted } } : {}),
+      ...(tests ? { tests } : {}),
+      ...(registeredTests ? { registeredTests } : {}),
       ...(testSource === "process-output" || testSource === "registered-artifact" ? { testSource } : {}),
       artifacts,
       ...(hasReport ? { reportPath } : {}),

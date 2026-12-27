@@ -22,9 +22,31 @@ export const layers = [
 
 const roles: Record<string, string> = {
   "architecture-contract": "구조 ID·요구 선언과 허용 의존 계약 검사", "check-architecture": "구조 계약과 생성 snapshot 현재성 검사",
-  "renderer": "화면 전환과 대화 상태 통합", "main": "앱·Native 수명주기와 IPC 처리", "preload": "제한된 WwwApi 노출", "shared": "프로세스 간 공용 타입 계약",
+  "renderer": "창 초기화와 테마·세션 탭 연결", "main": "앱·Native 수명주기와 IPC 처리", "preload": "제한된 WwwApi 노출", "shared": "프로세스 간 공용 타입 계약",
   "projection": "공개 사건을 읽을 수 있는 블록으로 투영", "rpc": "JSONL 요청·응답과 EOF 처리", "conversations": "Native 대화 목록·이력 복원", "development": "개발 상태와 완료 서비스",
   "ecosystem-view": "코드 설계도와 생태계 안내 탐색", "architecture": "계층·모듈 탐색과 결정적 배치", "architecture-tree": "책임 계층·검색·의존 집계", "ecosystem": "수동 생태계 안내와 후속 방향",
+  "src/chat/transcript/transcript.tsx": "세션 상태와 대화 기록 화면 연결", "src/chat/transcript/transcript-view.tsx": "대화 기록과 승인·턴 상태 표시",
+  "src/chat/transcript/rows.ts": "연속 작업 묶음과 턴 결과 위치 결정", "src/chat/transcript/timing.ts": "작업 시간 계산과 요청 준비 이벤트 검증",
+  "src/workspace/sidebar/sidebar.tsx": "작업 공간 상태와 탐색 화면 연결", "src/workspace/sidebar/sidebar-view.tsx": "탐색 메뉴와 작업 공간 표시",
+  "src/workspace/sidebar/navigation.ts": "프로젝트별 메뉴 노출과 안내 결정", "src/workspace/sidebar/conversation-list.tsx": "저장된 대화 검색과 목록 표시",
+  "src/workspace/line-icon.tsx": "탐색과 채팅 패널 공용 아이콘",
+  "src/workspace/switcher/project-list.tsx": "프로젝트 목록 상태와 이동 규칙", "src/workspace/switcher/project-list-view.tsx": "프로젝트 선택 화면과 즐겨찾기 표시",
+  "src/workspace/switcher/session-tabs.tsx": "프로젝트별 대화 탭과 키보드 탐색", "src/workspace/switcher/use-sessions.ts": "세션 동기화·생성·선택·닫기",
+  "src/workspace/selection/catalog.ts": "대화 목록 병합과 이전 페이지 유지", "src/workspace/selection/use-conversation-catalog.ts": "대화 목록 요청과 검색 상태 관리",
+  "src/workspace/selection/use-selection.ts": "현재 작업 공간·대화·리소스 동기화", "src/workspace/selection/transitions.ts": "프로젝트·대화 전환과 대기 이벤트 배분",
+  "src/chat/commands/command-view.tsx"            : "테마·모델 선택창과 사이드 질문 표시"           ,
+  "src/chat/commands/use-commands.ts"             : "슬래시 명령 실행과 대화별 응답 확인"           ,
+  "src/chat/commands/side-context.ts"             : "사이드 질문용 최근 발화 선별"                  ,
+  "src/chat/events/use-frame-timing.ts"           : "이벤트 수신부터 화면 반영까지의 시간 측정"     ,
+  "src/chat/composer/failed-request.tsx"          : "실패한 요청의 원문·첨부 표시와 복원"           ,
+  "src/workspace/workspace-app.tsx"               : "탭별 프로젝트·대화 상태와 화면 조립"           ,
+  "src/workspace/status-bar.tsx"                  : "탭 실행 상태와 연결·저장 경고 표시"            ,
+  "src/workspace/dashboard/use-dashboard.ts"      : "대시보드 조회 주기와 응답 순서 관리"           ,
+  "src/workspace/dashboard/dashboard-surface.tsx" : "홈·프로젝트 대시보드와 운영 화면 연결"         ,
+  "src/workspace/monitoring/monitoring-view.tsx"  : "세션 활동·요약·이벤트와 모니터 탐색"           ,
+  "src/chat/events/session-events.ts"             : "탭별 실시간 이벤트 구독과 초기 대화 기록 병합" ,
+  "src/chat/reading/memory.ts": "대화별 초안·읽기 위치·펼침 상태 보관", "src/chat/reading/use-reading.ts": "대화 전환 시 입력과 읽기 상태 복원",
+  "src/chat/reading/use-scroll.ts": "하단 추적과 패널 폭 변경 시 읽기 위치 보정",
   "native-reports": "자동 보고서 큐와 수명주기", "report-judge": "별도 읽기 전용 Native 보고서 판단", "reports-service": "작업 보고서의 안전한 목록·읽기",
 };
 
@@ -32,6 +54,14 @@ function layerFor(file: string): string {
   if (file === "scripts/workflow.ts" || file === "scripts/source-policy.ts" || file === "build.ts" || file === "scripts/generate-architecture.ts" || file === "scripts/architecture-contract.ts" || file === "scripts/check-architecture.ts") return "tooling";
   if (file.startsWith("scripts/workflow/")) return "workflow";
   const name = path.basename(file, path.extname(file));
+  if (file === "src/chat/commands/side-context.ts"                                                                                                       ) return "model";
+  if (file.startsWith("src/chat/commands/") || file.startsWith("src/workspace/dashboard/")                                                               ) return "presentation";
+  if (file.startsWith("src/chat/events/")                                                                                                                ) return "presentation";
+  if (file.startsWith("src/chat/reading/")                                                                                                               ) return "presentation";
+  if (file === "src/workspace/selection/catalog.ts"                                                                                                      ) return "model";
+  if (file.startsWith("src/workspace/selection/")                                                                                                        ) return "presentation";
+  if (file === "src/workspace/sidebar/navigation.ts" || file === "src/workspace/switcher/use-sessions.ts"                                                ) return "presentation";
+  if (file === "src/chat/transcript/rows.ts" || file === "src/chat/transcript/timing.ts"                                                                 ) return "model";
   if (["shared", "preload"].includes(name)                                                                                                               ) return "contract";
   if (file.endsWith(".tsx") || name === "input"                                                                                                          ) return "presentation";
   if (["projection", "chat-state", "activity-sidebar", "architecture", "architecture-tree", "ecosystem", "native-activity", "native-chat"].includes(name)) return "model";
@@ -42,11 +72,11 @@ function layerFor(file: string): string {
 export function extractArchitectureImports(root: string, inputFiles: string[]) {
   const files                       = [...new Set(inputFiles)].sort()                                                                                                                ;
   const options: ts.CompilerOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, allowImportingTsExtensions: true, resolveJsonModule: true } ;
-  const texts                       = new Map(files.map((file) => [file, readFileSync(architecturePath(root, file), "utf8").replace(/\r\n/g, "\n")]))                                                       ;
+  const texts                       = new Map(files.map((file) => [file, readFileSync(architecturePath(root, file), "utf8").replace(/\r\n/g, "\n")]))                                ;
   const nodes = files.map((file) => {
-    const text = texts.get     (file                    )! ;
-    const name = path .basename(file, path.extname(file))  ;
-    return { id: file, file, title: name, layer: layerFor(file), role: roles[name] ?? (file.startsWith("scripts/workflow/") ? `개발 절차 모듈 · ${name}` : `앱 모듈 · ${name}`), line: 1, lines: text.split("\n").length, digest: createHash("sha256").update(text).digest("hex") };
+    const text = texts.get    (file                    )! ;
+    const name = path.basename(file, path.extname(file))  ;
+    return { id: file, file, title: name, layer: layerFor(file), role: roles[file] ?? roles[name] ?? (file.startsWith("scripts/workflow/") ? `개발 절차 모듈 · ${name}` : `앱 모듈 · ${name}`), line: 1, lines: text.split("\n").length, digest: createHash("sha256").update(text).digest("hex") };
   });
   const edges       : { id: string; from: string; to: string; mode: string; syntax: string; specifier: string; line: number; endLine: number; statement: string }[] = [] ;
   const excluded    : { file: string; line: number; specifier: string; reason: string }[]                                                                           = [] ;

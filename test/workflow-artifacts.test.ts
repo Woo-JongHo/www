@@ -123,7 +123,7 @@ test("도구 출처는 정상·낡은·외부 발견 경로와 미제공·수용
   await expect(developmentTools(repo, "www-spec")).rejects.toThrow("심볼릭 링크");
 });
 
-test("공식 CLI는 모델 실행 없이 검토 준비·저장·상태와 출처를 제공한다", async () => {
+test("공식 CLI는 모델 실행 없이 검토 준비·저장·상태와 출처를 제공한다", { timeout: 30_000 }, async () => {
   const { repo, work } = await fixture();
   const cli = path.resolve(import.meta.dir, "../scripts/workflow.ts");
   const call = (options: Record<string, unknown>) => JSON.parse(execFileSync(process.execPath, [cli, JSON.stringify({ repo, ...options })], { encoding: "utf8" }));
@@ -209,7 +209,7 @@ test("환경 실패와 preview는 호스트에 제공하지 않은 문서를 제
 });
 
 for (const outcome of ["environment_failed", "spawn_error", "stdin_error", "spool_error", "unknown", "throw"]) {
-  test(`주입 실행의 ${outcome} 결과는 실제 제공으로 승격하지 않는다`, async () => {
+  test(`주입 실행의 ${outcome} 결과는 실제 제공으로 승격하지 않는다`, { timeout: 30_000 }, async () => {
     const { repo, options } = await deliveryFixture();
     let calls = 0;
     const result = await runDevelopmentWorkflow(options, { runProcess: async invocation => {

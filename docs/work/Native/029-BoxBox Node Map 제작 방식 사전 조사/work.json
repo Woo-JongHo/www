@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id"           : "work-f5b94b22-ee3c-41d8-9939-e2607092f968",
+  "title"        : "BoxBox Node Map 제작 방식 사전 조사",
+  "kind"         : "maintenance",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "verifying",
+  "blockedReason": "Native 실행 요약이며 업무 수용·독립 검토는 별도입니다.",
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-NATIVE",
+      "description": "보고서 생성과 업무 수용을 구분한다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "native": {
+    "key"     : "9e4e3a5f7305d3b0de4870998774d05978dedb8fcea2bc572341e9e3d0452aed",
+    "threadId": "01a2a5bc-5e13-7190-9590-87c2c5868833",
+    "turnId"  : "01a2a5bc-60f8-7bc0-8f30-d0bc6752cc1c",
+    "commands": [
+      {
+        "command" : "/bin/zsh -lc \"pwd; git status --short --branch; cat ~/.codex/coding-guidelines.md; cat .agents/../agents/www/AGENT.md; cat ~/.codex/skills/boxbox/SKILL.md; rg -il 'node[ -]map|nodemap' docs | head -35\"",
+        "status"  : "completed",
+        "exitCode": 0
+      },
+      {
+        "command" : "/bin/zsh -lc \"rg -in 'boxbox.*node map|node map.*boxbox' docs --glob '*.md' | cut -c1-250 | head -25\ncat docs/skills/FINAL_RESPONSE.md\nrg -n '계획과 칸반|접수' docs/skills/WORKFLOW.md | head\nls ~/woo/00_project\"",
+        "status"  : "completed",
+        "exitCode": 0
+      },
+      {
+        "command" : "/bin/zsh -lc \"git -C ../98_BoxBox status --short --branch\nrg --files ../98_BoxBox | rg -i 'node.?map|blueprint|architecture' | head -25\nrg -n -i 'node.?map|blueprint' docs/CODE_BLUEPRINT.md | head -18\nrg --files --hidden -g FINAL_RESPONSE.md -g '\"'!node_modules'\"' -g '\"'!.git'\"' . ~/.codex | head\"",
+        "status"  : "completed",
+        "exitCode": 0
+      }
+    ],
+    "files": [],
+    "truncated": false
+  }
+}

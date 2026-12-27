@@ -18,13 +18,39 @@
 
 ## 범위
 
-지도 기본 화면은 64px 화면 전환 rail과 중앙 지도, 선택 요약으로 구성한다. 프로젝트·대화 목록은 탐색 열기로 원래 사이드바를 열 때 표시하고, Chat·리포트로 전환하면 기존 사이드바를 복구한다. 탐색 열림은 지도 상태로 보존한다. 노드·검색·부모·참조 선택은 닫힌 상세를 자동으로 열지 않는다. 선택 제목·역할·하위 구성/담당 코드 수는 지도 아래 작은 요약에 표시한다. 상세는 자세히 보기를 명시적으로 누르면 열고, 이미 열어둔 상세는 후속 노드 탐색에서 유지한다. 개념 안내의 담당 코드 보기는 명시적인 상세 요청이다. 제목·경로·검색·관계·배율 도구는 압축해 지도 면적을 확보하며 snapshot 메타데이터는 기본 화면에서 숨긴다. 역할과 책임, 하위 구성별 역할·진입, 하위 포함 코드·명세 수, 담당 파일, 참조하는 책임과 참조받는 책임을 먼저 읽는다. 직접 명세·구현·검증 등록은 접힘 근거 영역에 보존하며 하위 포함 집계와 구별한다. 대화 세션은 초안·읽기 상태, Native 목록·복원, Native 요청 구성의 세 하위 책임과 담당 파일을 연결한다. 넓은 창에서는 360px 오른쪽 패널을 사용하고 좁거나 낮은 창은 지도 아래 상세를 스크롤한다. ancestor 복귀는 상세를 닫아 지도 영역을 확보한다. 닫기·Escape 뒤 선택 노드로 초점을 돌려준다. 숨긴 지도는 레이아웃과 0치수 fit에서 제외하고 두 지도 탭의 상태를 유지한다.
+지도 기본 화면은 전역 사이드바와 중앙 지도, 선택 요약으로 구성한다. 전역 사이드바를 접으면 64px 화면 전환 레일을 표시하고, 사이드바 상단 버튼으로 펼치면 프로젝트·대화 목록이 돌아온다. 사이드바 상태는 Chat·대시보드·리포트 등과 공유한다. 노드·검색·부모·참조 선택은 닫힌 상세를 자동으로 열지 않는다. 선택 제목·역할·하위 구성/담당 코드 수는 지도 아래 작은 요약에 표시한다. 상세는 자세히 보기를 명시적으로 누르면 열고, 이미 열어둔 상세는 후속 노드 탐색에서 유지한다. 개념 안내의 담당 코드 보기는 명시적인 상세 요청이다. 제목·경로·검색·관계·배율 도구는 압축해 지도 면적을 확보하며 snapshot 메타데이터는 기본 화면에서 숨긴다. 역할과 책임, 하위 구성별 역할·진입, 하위 포함 코드·명세 수, 담당 파일, 참조하는 책임과 참조받는 책임을 먼저 읽는다. 직접 명세·구현·검증 등록은 접힘 근거 영역에 보존하며 하위 포함 집계와 구별한다. 대화 세션은 초안·읽기 상태, Native 목록·복원, Native 요청 구성의 세 하위 책임과 담당 파일을 연결한다. 넓은 창에서는 360px 오른쪽 패널을 사용하고 좁거나 낮은 창은 지도 아래 상세를 스크롤한다. ancestor 복귀는 상세를 닫아 지도 영역을 확보한다. 닫기·Escape 뒤 선택 노드로 초점을 돌려준다. 숨긴 지도는 레이아웃과 0치수 fit에서 제외하고 두 지도 탭의 상태를 유지한다.
 
 자동 추출은 scripts/generate-architecture.ts, 계층 탐색·검색·의존 집계는 src/architecture-tree.ts, 기존 파일 참조 API·배치는 src/architecture.ts, 소스와 대조하는 생성 자료는 src/architecture.generated.json, SQLite 발행과 복원은 src/www-map-store.ts, 표현은 src/ecosystem-view.tsx와 src/ecosystem.css가 소유한다. 수동 안내 데이터는 src/ecosystem.ts에 유지한다. 구조가 바뀌면 [코드 설계도](../CODE_BLUEPRINT.md)와 정본 문서를 함께 검토한다. 서버 색인·Canvas 편집·GitHub 자동 동기화는 후속 방향이다.
 
 ## ECOSYSTEM-4 발행과 이동
 
-구조 ID와 부모, 허용 의존은 구조 계약에서 편집하고 import와 선언 위치는 소스에서 추출한다. `npm run www-map:publish`로 현재 지도를 `data/projects.sqlite3`에 발행한다. `npm run check:www-map`은 생성 자료와 복원한 지도를 대조한다. 발행은 노드·간선·근거·상태도와 현재 포인터를 하나의 트랜잭션에 담는다. 같은 지도를 다시 발행해도 SQLite 파일이 바뀌지 않는다.
+구조 ID와 부모, 허용 의존은 구조 계약에서 편집하고 import와 선언 위치는 소스에서 추출한다. `npm run www-map:publish`로 현재 지도를 `data/projects.sqlite3`에 발행한다. `npm run check:www-map`은 빌드한 DB를 생성 자료와 대조한다. 개발 DB는 `node src/www-map-cli.ts check data/projects.sqlite3`로 검사한다. FTA 지도 생성에는 Python 3.11 이상이 필요하다. 발행은 노드·간선·근거·상태도와 현재 포인터를 하나의 트랜잭션에 담는다. 같은 지도를 다시 발행해도 SQLite 파일이 바뀌지 않는다.
+
+SQLite 파일과 잠금·저널 파일은 Git에 넣지 않는다. 빌드는 기본 프로젝트 목록과 현재 구조도로 `dist/projects.sqlite3`을 새로 만들며, 기기별 DB·FTA 원문·실행 이력은 읽거나 복사하지 않는다. 개발 실행은 `data/projects.sqlite3`, 설치 앱은 사용자 프로필의 DB를 최초 한 번만 초기화한다. FTA 폴더를 연결하면 해당 기기에서 지도를 생성한다. 새 기기에서는 폴더 연결을 안내하고, 기존 로컬 지도와 프로젝트 연결은 보존한다.
+
+기존 개발 체크아웃은 각 기기에서 앱을 종료하고 **업데이트 전에** 아래 명령으로 DB를 한 번 보관한다. 이미 백업이 있다면 덮어쓰지 말고 최신 사본인지 확인한다. 백업 결과가 `ok`이고 앱이 종료된 상태에서 아래 두 번째 절차로 원본도 따로 보관한다. 수정된 추적 DB가 남아 있으면 Git이 업데이트를 거부할 수 있다. 기존 파일이 없을 때만 개발 앱이 백업에서 복원한다. 설치 앱은 프로필 DB를 계속 사용한다.
+
+```sh
+(umask 077 && mkdir -p .www/catalog-backup &&
+  test ! -e .www/catalog-backup/projects.sqlite3 &&
+  sqlite3 -readonly data/projects.sqlite3 '.backup .www/catalog-backup/projects.sqlite3' &&
+  sqlite3 -readonly .www/catalog-backup/projects.sqlite3 'PRAGMA integrity_check;')
+```
+
+백업이 최신이고 무결성 검사를 통과했을 때만 실행한다. 스테이징한 DB 변경이 있거나 보관 폴더가 이미 있으면 중단한다. 다른 변경이 있으면 별도로 보존하며 강제 초기화하지 않는다.
+
+```sh
+(umask 077 && git diff --cached --quiet -- data/projects.sqlite3 &&
+  test "$(sqlite3 -readonly .www/catalog-backup/projects.sqlite3 'PRAGMA integrity_check;')" = ok &&
+  mkdir .www/catalog-backup/original &&
+  mv data/projects.sqlite3 .www/catalog-backup/original/ &&
+  for suffix in -wal -shm -journal; do
+    file="data/projects.sqlite3$suffix"
+    if test -e "$file"; then mv "$file" .www/catalog-backup/original/ || exit 1; fi
+  done)
+```
+
+성공하면 앱을 다시 열기 전에 업데이트한다. 예를 들어 main에서 `git pull --ff-only`를 실행한다. 업데이트 실패 시 원본과 백업을 그대로 두고 충돌부터 해결한다. 업데이트 후 개발 앱을 실행하고 이전 프로젝트와 지도를 확인한다.
 
 배포 단위는 SQLite 파일 하나다. 사용자 FTA 지도를 저장한 DB와 앱이 읽는 WWW 배포본의 수명은 서로 독립적이다. 앱 업데이트 후에는 새 버전에 포함된 지도를 읽는다. 읽기 실패 시 기능·책임 지도에서 재시도할 수 있다.
 

@@ -54,6 +54,7 @@ export const NATIVE_PERMISSIONS = { approvalPolicy: "never", sandbox: "danger-fu
 const MAX_NATIVE_TODO_BYTES = 8 * 1024;
 const MAX_NATIVE_TODO_ROWS = 24;
 const MAX_NATIVE_TODO_STEP_LENGTH = 160;
+const MAX_NATIVE_TODO_DESCRIPTION_LENGTH = 2_000;
 const NATIVE_TODO_STATUSES = new Set(["pending", "inProgress", "completed"]);
 
 export interface NativeTodoChild {
@@ -64,6 +65,7 @@ export interface NativeTodoChild {
 export interface NativeTodoItem {
   step: string;
   status: "pending" | "inProgress" | "completed";
+  description?: string;
   children?: readonly NativeTodoChild[];
 }
 
@@ -83,6 +85,7 @@ export const NATIVE_TODO_TOOL = {
           properties: {
             step: { type: "string", minLength: 1, maxLength: MAX_NATIVE_TODO_STEP_LENGTH, description: "사용자에게 공개할 한 줄 작업명" },
             status: { type: "string", enum: ["pending", "inProgress", "completed"] },
+            description: { type: "string", minLength: 1, maxLength: MAX_NATIVE_TODO_DESCRIPTION_LENGTH, description: "이 항목을 펼쳤을 때 표시할 공개 상세" },
             children: {
               type: "array",
               minItems: 1,
@@ -108,7 +111,7 @@ export const NATIVE_TODO_TOOL = {
   },
 };
 
-const NATIVE_TODO_INSTRUCTIONS = "www_publish_todo가 실제 제공된 경우, 사용자에게 공개할 현재 작업 Todo 전체 목록과 진행 상태를 보내고 진행 변화마다 전체 목록을 갱신하세요. Native 기본 계획 도구가 없을 때는 이 Todo를 사용하세요. Native 평면 계획이 있어도 실제 수신한 하위 작업을 보여 줄 필요가 있으면 children을 포함해 이 Todo를 함께 보내세요. step은 간결한 한 줄 작업명만 쓰고 비공개 reasoning, 시스템 지침, 명령·출력 원문은 넣지 마세요. 상위 항목마다 children으로 한 단계의 하위 작업을 보낼 수 있으며, 계층이 없으면 children을 생략하세요. 같은 계층에서는 inProgress를 최대 하나만 두고 실제 완료 전 completed로 표시하지 마세요. 짧은 질문에는 호출하지 마세요.";
+const NATIVE_TODO_INSTRUCTIONS = "www_publish_todo가 실제 제공된 경우, 사용자에게 공개할 현재 작업 Todo 전체 목록과 진행 상태를 보내고 진행 변화마다 전체 목록을 갱신하세요. Native 기본 계획 도구가 없을 때는 이 Todo를 사용하세요. Native 평면 계획이 있어도 실제 수신한 하위 작업을 보여 줄 필요가 있으면 children을 포함해 이 Todo를 함께 보내세요. step은 간결한 한 줄 작업명만 쓰고 비공개 reasoning, 시스템 지침, 명령·출력 원문은 넣지 마세요. 항목을 펼쳤을 때 읽을 공개 상세가 있으면 해당 상위 항목의 description에 연결하세요. 상위 항목마다 children으로 한 단계의 하위 작업을 보낼 수 있으며, 계층이 없으면 children을 생략하세요. 같은 계층에서는 inProgress를 최대 하나만 두고 실제 완료 전 completed로 표시하지 마세요. 짧은 질문에는 호출하지 마세요.";
 
 export function parseNativeTodo(value: unknown): NativeTodoItem[] | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -124,9 +127,11 @@ export function parseNativeTodo(value: unknown): NativeTodoItem[] | null {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     const item = value as Record<string, unknown>;
     const keys = Object.keys(item);
-    if ((keys.length !== 2 && keys.length !== 3) || !keys.every(key => key === "step" || key === "status" || key === "children")
+    if (keys.length < 2 || keys.length > 4 || !keys.every(key => key === "step" || key === "status" || key === "description" || key === "children")
       || typeof item.step !== "string" || typeof item.status !== "string" || !NATIVE_TODO_STATUSES.has(item.status)) return null;
     if (!item.step || item.step !== item.step.trim() || item.step.length > MAX_NATIVE_TODO_STEP_LENGTH || /[\u0000-\u001f\u007f]/.test(item.step)) return null;
+    if (item.description !== undefined && (typeof item.description !== "string" || !item.description || item.description !== item.description.trim()
+      || item.description.length > MAX_NATIVE_TODO_DESCRIPTION_LENGTH || /[\u0000-\u001f\u007f]/.test(item.description))) return null;
     if (item.status === "inProgress" && ++active > 1) return null;
     if (++rowCount > MAX_NATIVE_TODO_ROWS) return null;
     const children = item.children;
@@ -143,9 +148,9 @@ export function parseNativeTodo(value: unknown): NativeTodoItem[] | null {
       if (++rowCount > MAX_NATIVE_TODO_ROWS) return null;
       parsedChildren.push({ step: childItem.step, status: childItem.status as NativeTodoChild["status"] });
     }
-    items.push(parsedChildren.length > 0
-      ? { step: item.step, status: item.status as NativeTodoItem["status"], children: parsedChildren }
-      : { step: item.step, status: item.status as NativeTodoItem["status"] });
+    const parsed = { step: item.step, status: item.status as NativeTodoItem["status"],
+      ...(item.description === undefined ? {} : { description: item.description }) };
+    items.push(parsedChildren.length > 0 ? { ...parsed, children: parsedChildren } : parsed);
   }
   return items;
 }

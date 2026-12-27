@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-f5b94b22-ee3c-41d8-9939-e2607092f968",
+  "title"        : "BoxBox Node Map 제작 방식 사전 조사",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3c2322db-89f7-4824-b79f-39521cee3041",
+      "workId"        : "work-f5b94b22-ee3c-41d8-9939-e2607092f968",
+      "title"         : "BoxBox Node Map 제작 방식 사전 조사",
+      "summary"       : "BoxBox 아키텍처 문서와 WWW의 기존 Node Map을 살펴보고, 기존 화면 활용·BoxBox 독립형 구현·문서용 다이어그램의 세 가지 방향을 제시했다. 방향은 아직 선택되지 않았으며 파일 변경은 없었다.",
+      "kind"          : "authored",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-24T01:49:18.945Z",
+      "event"         : "native_completed",
+      "workRecordHash": "1152a9e72e263ccb808586ffb8fb1df0396fb81609450402ce207436c59c16da",
+      "sourceDigest"  : null,
+      "criteriaDigest": null,
+      "semanticHash"  : "89e109ff54c1f4a5327166a404c92496a2a53d740ee507e20ba694b305de047e",
+      "narrative": {
+        "summary": "BoxBox 아키텍처 문서와 WWW의 기존 Node Map을 살펴보고, 기존 화면 활용·BoxBox 독립형 구현·문서용 다이어그램의 세 가지 방향을 제시했다. 방향은 아직 선택되지 않았으며 파일 변경은 없었다.",
+        "before" : "BoxBox Node Map을 만들고 싶다는 요청은 있었지만, 어디에서 어떤 형태로 볼지는 정해지지 않았다. BoxBox용 결과물이 이미 있었는지는 제공된 기록만으로 확인할 수 없다.",
+        "after"  : "BoxBox Node Map을 어디에서 볼지 선택할 수 있게 됐다. 세 방향 모두 제안 단계이며, 실제로 열어 볼 수 있는 새 결과물은 만들지 않았다.",
+        "changes": [],
+        "decisions": [
+          "배치 위치와 결과물 형태를 임의로 정하지 않고 세 가지 방향을 제시했다."
+        ],
+        "limitations": [
+          "명령의 종료 코드만 제공되어 검색 결과와 문서 원문은 직접 대조할 수 없다.",
+          "BoxBox 저장소에 진행 중인 변경이 있다는 것은 Native 답변의 보고이며, 구체적인 변경 내역은 제공되지 않았다."
+        ],
+        "next": [
+          "WWW의 기존 화면, BoxBox의 독립형 화면, 문서용 다이어그램 중 원하는 형태를 선택한다."
+        ],
+        "reader": {
+          "story": "사용자가 BoxBox Node Map을 만들고 싶다고 해, Native 답변은 먼저 기존 구조와 활용 가능한 표면을 조사했다. Native 답변에 따르면 WWW의 기존 Node Map은 책임 구조를 실제 소스와 검증 근거에 연결하며, 이를 바탕으로 세 가지 제작 방향을 제시했다. 제공 기록은 명령 종료와 답변 내용을 보여 주지만, 검색 출력이나 동작 검증은 포함하지 않는다. 파일은 수정하지 않았으며, 다음 단계는 사용자가 결과물을 어디에서 볼지 선택하는 것이다.",
+          "requirements": [
+            {
+              "requirement": "BoxBox Node Map을 만들고 싶다는 요청",
+              "result"     : "기존 구조를 조사하고 세 가지 제작 방향을 제시했다. 실제 Node Map은 만들지 않았다.",
+              "evidence"   : "Native 답변의 선택지와 두 저장소를 대상으로 한 검색 명령 기록",
+              "limitations": "결과물의 배치 위치와 형태가 정해지지 않았다."
+            }
+          ],
+          "checks": [
+            {
+              "target"     : "WWW의 기존 Node Map 관련 문서와 BoxBox의 아키텍처 자료 및 저장소 상태",
+              "method"     : "Native 작업에서 관련 키워드와 파일명을 검색하고 Git 상태를 조회했다. 이 보고서에서는 실행 기록만 검토했다.",
+              "expected"   : null,
+              "observed"   : "세 명령이 종료 코드 0으로 끝났다. Native 답변은 기존 Node Map의 역할과 BoxBox의 진행 중인 변경을 보고했다.",
+              "limitations": "명령 출력과 화면 동작은 제공되지 않아 독립적으로 확인하지 못했다."
+            }
+          ],
+          "decisions": [
+            {
+              "problem": "BoxBox Node Map의 배치 위치와 결과물 형태가 불명확했다.",
+              "basis": "기존 WWW Node Map이 있었고 사용자는 원하는 표면을 지정하지 않았다.",
+              "alternatives": [
+                "WWW의 기존 Node Map에서 BoxBox 프로젝트를 선택해 보기",
+                "BoxBox 저장소에 독립형 Node Map 만들기",
+                "BoxBox 구조를 검토할 문서용 다이어그램 만들기"
+              ],
+              "choice": "구현 방향을 확정하지 않고 사용자 선택을 요청했다.",
+              "tradeoff": "잘못된 형태로 구현할 가능성을 줄였지만, 결과물 제작은 선택 이후로 남았다."
+            }
+          ],
+          "references": [
+            {
+              "path": "docs/CODE_BLUEPRINT.md",
+              "purpose": "WWW의 Node Map·Blueprint 관련 내용을 검색한 문서 경로"
+            }
+          ],
+          "nextActions": [
+            {
+              "action"  : "BoxBox Node Map을 볼 위치와 형태를 선택한다.",
+              "owner"   : "사용자",
+              "doneWhen": "제시된 세 방향 중 하나가 정해진다.",
+              "impact"  : "후속 설계와 구현 범위를 정할 수 있다."
+            }
+          ]
+        }
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": "Native 실행 요약이며 업무 수용·독립 검토는 별도입니다.",
+        "criteria": [
+          {
+            "id"         : "AC-NATIVE",
+            "description": "보고서 생성과 업무 수용을 구분한다",
+            "required"   : true,
+            "result"     : "unverified",
+            "evidence": []
+          }
+        ],
+        "verifications": [],
+        "reviews": []
+      },
+      "source": {
+        "recordPath"    : "docs/work/Native/029-BoxBox Node Map 제작 방식 사전 조사/work.json",
+        "workRecordHash": "1152a9e72e263ccb808586ffb8fb1df0396fb81609450402ce207436c59c16da",
+        "sourceDigest"  : null,
+        "criteriaDigest": null
+      }
+    }
+  ]
+}

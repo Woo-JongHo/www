@@ -31,7 +31,7 @@ for (const field of ['model','provider','sandbox','cwd']) if(mode===field) {
 }
 readline.createInterface({input:process.stdin}).on('line', line=>{
  const m = JSON.parse(line);
- if(m.method==='initialize') return send({id:m.id,result:{}});
+ if(m.method==='initialize') return mode==='slow-start-read-failure'?setTimeout(()=>send({id:m.id,result:{}}),3100):send({id:m.id,result:{}});
  if(m.method==='thread/start') return send({id:m.id,result:thread});
  if(m.method!=='turn/start') return;
  require('node:fs').mkdirSync('.www',{recursive:true}); require('node:fs').appendFileSync('.www/rpc-calls','called\n');
@@ -44,7 +44,7 @@ readline.createInterface({input:process.stdin}).on('line', line=>{
  if(mode==='source') require('node:fs').appendFileSync('input.ts','\n// drift');
  const item = (type, extra) => send({method:'item/completed',params:{threadId:'thread-fixture',turnId:'turn-fixture',item:{id:'item-fixture',type,...extra}}});
  item('userMessage',{clientId:null,content:[{...m.params.input[0],text_elements:[]}],startedAtMs:1,completedAtMs:2});
- if(mode==='read-failure') item('commandExecution',{command:'cat missing.ts',exitCode:1,status:'completed'});
+ if(mode==='read-failure'||mode==='slow-start-read-failure') {item('commandExecution',{command:'cat missing.ts',exitCode:1,status:'completed'});return;}
  if(mode==='write-command') item('commandExecution',{command:'sed -i s/a/b/ input.ts',exitCode:0,status:'completed'});
  if(mode==='wrapper'||mode==='bundle-scope-missing-read') item('commandExecution',{command:"/bin/zsh -lc 'cat input.ts'",exitCode:0,status:'completed'});
  const rgRead={command:'rg -n absent input.ts',exitCode:1,status:'failed',aggregatedOutput:null};
@@ -310,12 +310,13 @@ test('합성 과거 영수증은 정확한 legacy/guided 템플릿만 받고 fai
 
 test('wrong model/provider/sandbox/cwd와 읽기·도구·protocol·EOF·timeout을 불수용한다', async t => {
   const repo = await setup(t);
-  const modes = ['model', 'provider', 'sandbox', 'cwd', 'read-failure', 'write-command', 'tool', 'turn-error', 'approval', 'protocol', 'EOF', 'timeout', 'stderr', 'no-final', 'bad-final', 'reroute', 'foreign-tool', 'no-read'];
+  const modes = ['model', 'provider', 'sandbox', 'cwd', 'read-failure', 'slow-start-read-failure', 'write-command', 'tool', 'turn-error', 'approval', 'protocol', 'EOF', 'timeout', 'stderr', 'no-final', 'bad-final', 'reroute', 'foreign-tool', 'no-read'];
   for (const mode of modes) {
     process.env.WWW_REVIEW_FIXTURE_MODE = mode;
-    const result = await executeAppServer({ cwd: repo, input: 'fixture', timeoutMs: 3_000 });
+    const result = await executeAppServer({ cwd: repo, input: 'fixture', timeoutMs: 3_000, startupTimeoutMs: 30_000 });
     assert.ok(result.error, mode);
     assert.equal(result.error === 'app-server timeout', mode === 'timeout', mode);
+    if (mode === 'read-failure' || mode === 'slow-start-read-failure') assert.equal(result.error, '읽기 명령 실패 또는 금지 명령');
     assert.notEqual(result.code, 0, mode);
     assert.throws(() => inspectAppServer(result.appServer, repo), Error, mode);
   }

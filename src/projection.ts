@@ -14,7 +14,7 @@ import {
   type TurnState,
 } from "./shared";
 
-import { createTestOutputReader, readTestOutput, type TestObservation } from "./test-observation.mts";
+import { createTestOutputReader, mergeTestObservations, readTestOutput, type TestObservation } from "./test-observation.mts";
 
 export const MAX_OUTPUT_CODE_UNITS = 32_768;
 
@@ -126,6 +126,10 @@ export interface Projection {
   authenticationFailed: boolean;
   interrupt        : InterruptState ;
   historyTruncated : boolean        ;
+  historyGaps      : readonly { turnId: string; reason: "not_loaded" | "source_omitted" }[] ;
+  historyNextCursor: string | null  ;
+  historyReload    : boolean        ;
+  viewingOlder     : boolean        ;
   protocolWarning: { at: string; message: string } | null;
 }
 
@@ -751,7 +755,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
       const aggregatedOutput = string(item.aggregatedOutput);
       if (typeof item.aggregatedOutput === "string") {
         const observedTests = readTestOutput(aggregatedOutput);
-        if (observedTests.recognized) command.testObservation = observedTests;
+        if (observedTests.recognized) command.testObservation = mergeTestObservations(streamedTests, observedTests);
         const limited = limitOutput(aggregatedOutput);
         command.output = limited.output;
         command.outputTruncated = limited.truncated;
@@ -868,7 +872,16 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
   }
   const working          = turn === "starting" || turn === "running" ;
   const restored = events.find((event) => event.method === "conversation/restored" && event.historical);
-  const historyTruncated = restored ? object(restored.params).complete !== true : events.length > 0 && events[0]!.seq > 1;
+  const restoredParams = object(restored?.params);
+  const historyGaps: Projection["historyGaps"] = Array.isArray(restoredParams.gaps) ? restoredParams.gaps.flatMap(value => {
+    const gap = object(value);
+    if (typeof gap.turnId !== "string" || (gap.reason !== "not_loaded" && gap.reason !== "source_omitted")) return [];
+    return [{ turnId: gap.turnId, reason: gap.reason }];
+  }) : [];
+  const historyNextCursor = typeof restoredParams.nextCursor === "string" ? restoredParams.nextCursor : null;
+  const historyReload = restoredParams.reload === true;
+  const viewingOlder = restoredParams.viewingOlder === true;
+  const historyTruncated = restored ? restoredParams.complete !== true || historyNextCursor !== null || historyReload || viewingOlder : events.length > 0 && events[0]!.seq > 1;
   return {
     blocks           ,
     terminalTurns    ,
@@ -880,6 +893,10 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     authenticationFailed: turn === "failed" && authenticationFailed,
     interrupt        ,
     historyTruncated ,
+    historyGaps      ,
+    historyNextCursor,
+    historyReload    ,
+    viewingOlder     ,
     protocolWarning,
   };
 }

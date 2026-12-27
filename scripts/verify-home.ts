@@ -13,6 +13,8 @@ import { cleanVerificationCaches, stopVerificationApp } from "./evidence-retenti
 type Data = Record<string, unknown>;
 const object = (value: unknown): Data => value && typeof value === "object" && !Array.isArray(value) ? value as Data : {};
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ftaSource = process.argv.includes("--fta-map-only") ? process.env.WWW_FTA_SOURCE : undefined;
+if (process.argv.includes("--fta-map-only") && !ftaSource) throw Error("WWW_FTA_SOURCE에 FTA 폴더를 지정하세요.");
 const projectNavigationOnly = process.argv.includes("--project-navigation-only");
 async function run(mode: "empty" | "multiple") {
 const evidence = await fs.mkdtemp(path.join(root, `.www/evidence/home-${mode}-`));
@@ -55,6 +57,26 @@ let entry = root;
 if (mode === "empty") {
   if (typeof ftaOrigin !== "string") throw Error("FTA 검증용 저장소 주소를 찾지 못했습니다.");
   await fs.mkdir(ftaCheckout);
+  if (ftaSource) {
+    const source = await fs.realpath(ftaSource);
+    const files = ["rpa-map.yaml", "rpa-map.md", "rpa-workspace.json", "run.py", "process.py", "config/internal.yaml", "config/process1.yaml"];
+    for (const file of files) {
+      const input = path.join(source, file);
+      if (!(await fs.lstat(input).catch(() => null))?.isFile()) continue;
+      const target = path.join(ftaCheckout, file);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.copyFile(input, target);
+    }
+    for (const dir of ["task", "core"]) {
+      await fs.cp(path.join(source, dir), path.join(ftaCheckout, dir), {
+        recursive: true,
+        filter: async file => {
+          const stat = await fs.lstat(file);
+          return stat.isDirectory() ? !path.basename(file).startsWith(".") && path.basename(file) !== "__pycache__" : stat.isFile() && file.endsWith(".py");
+        },
+      });
+    }
+  }
   execFileSync("git", ["init", "-q", ftaCheckout]);
   execFileSync("git", ["-C", ftaCheckout, "remote", "add", "origin", ftaOrigin]);
   // OS 파일 대화상자의 반환만 합성하고 같은 배포용 main, preload, renderer를 실행한다.
@@ -100,7 +122,7 @@ try {
   const command = (method: string, params: Data = {}): Promise<unknown> => new Promise((resolve, reject) => { const id = ++nextId; const timer = setTimeout(() => { pending.delete(id); reject(Error("CDP 시간 초과: " + method)); }, 12_000); pending.set(id, { resolve, reject, timer }); socket!.send(JSON.stringify({ id, method, params })); });
   evaluate = async (expression: string) => { const result = object(await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true })); if (result.exceptionDetails) throw Error(JSON.stringify(result.exceptionDetails)); return object(result.result).value; };
   const evalPage = evaluate;
-  const wait = async (expression: string, label: string) => { for (let i = 0; i < 400; i++) { if (await evalPage(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw Error(`${label}: ${String(await evalPage("document.body.innerText"))}`); };
+  const wait = async (expression: string, label: string) => { for (let i = 0; i < (ftaSource ? 1800 : 400); i++) { if (await evalPage(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw Error(`${label}: ${String(await evalPage("document.body.innerText"))}`); };
   const click = async (selector: string) => {
     const point = object(await evalPage(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!(n instanceof HTMLElement)||n.closest('[hidden]')||('disabled' in n&&n.disabled))throw Error('클릭 불가: '+${JSON.stringify(selector)});n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();if(!r.width||!r.height)throw Error('대상 비가시');return {x:r.left+r.width/2,y:r.top+r.height/2}})()`));
     await command("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", buttons: 1, clickCount: 1 });
@@ -170,7 +192,7 @@ try {
     await wait("document.querySelector('.dashboard-captured') && document.querySelectorAll('.dashboard-card').length>0", "RPA 0개 전체 WWW 보드 수집");
     await noNative("RPA 0개 전체 보드 조회");
     await click('[data-testid="fta-map-saved"]');
-    await wait("Number(document.querySelector('[data-testid=fta-node-map]')?.shadowRoot?.querySelector('.map-count')?.textContent.match(/Unit (\\d+)/)?.[1])>0", "미연결 FTA 저장 지도에서 Unit 수 확인");
+    await wait("document.querySelector('[data-testid=fta-node-map]')?.shadowRoot?.querySelector('.map-message')?.textContent.includes('FTA 폴더를 연결')", "새 프로필의 FTA 폴더 연결 안내");
     await screenshot("unlinked-fta-map");
     await click('[data-testid="global-dashboard-nav"]');
     await wait(visible('[data-testid="view-page"]'), "저장 지도에서 전체 대시보드 복귀");
@@ -191,6 +213,49 @@ try {
     if (!persisted.some((row: {projectId?: string; path: string}) => row.projectId === "fta-origin" && row.path === ftaCheckout)) throw Error("FTA 기기별 연결 저장 실패");
     checks.push("프로필을 다시 읽어 FTA ID·체크아웃 연결 확인");
     await screenshot("linked-fta");
+    if (ftaSource) {
+      await click('[data-testid="fta-map-saved"]');
+      const map = 'document.querySelector("[data-testid=fta-node-map]")?.shadowRoot';
+      await wait(map + '?.querySelector(".map-count")?.textContent.includes("Task 10 · Unit 38")', "등록 FTA의 저장 지도 10개 Task와 38개 Unit");
+      const saved = new DatabaseSync(databasePath, { readOnly: true });
+      try {
+        const counts = saved.prepare("SELECT kind, count(*) AS total FROM current_node_map WHERE project_id='fta-origin' GROUP BY kind").all();
+        const totals = new Map(counts.map(row => [row.kind, row.total]));
+        if (totals.get("process") !== 1 || totals.get("task") !== 10 || totals.get("unit") !== 38) throw Error("FTA 저장 지도 수량 불일치");
+        const sources = saved.prepare(`SELECT u.path,u.symbol,u.first_line,u.last_line FROM current_node_map_units u
+          JOIN current_node_map t ON t.project_id=u.project_id AND t.node_key=u.task_key AND t.kind='task'
+          JOIN current_node_map p ON p.project_id=t.project_id AND p.node_key=t.parent_key AND p.kind='process'
+          WHERE u.project_id='fta-origin'`).all();
+        if (sources.length !== 38) throw Error("FTA Unit의 상위 Task 또는 Process 누락");
+        for (const row of sources) {
+          if (typeof row.path !== "string" || !row.path.startsWith("task/") || row.path.split("/").includes("..")
+            || typeof row.symbol !== "string" || typeof row.first_line !== "number" || typeof row.last_line !== "number") throw Error("FTA 소스 위치 형식 오류");
+          const lines = (await fs.readFile(path.join(ftaCheckout, row.path), "utf8")).split(/\r?\n/);
+          if (row.first_line < 1 || row.last_line < row.first_line || row.last_line > lines.length
+            || !lines[row.first_line - 1].includes("def " + row.symbol + "(")) throw Error("FTA 구현 위치 불일치");
+        }
+        checks.push("SQLite의 Process 1개·Task 10개·Unit 38개와 구현 위치 대조");
+      } finally { saved.close(); }
+      await evalPage(map + '.querySelector(".view-switch button:last-child").click()');
+      await wait(map + '.querySelectorAll(".unit-list-item").length===38', "Unit 목록 전체");
+      await evalPage(map + '.querySelector(".unit-list-item").focus()');
+      const key = async (key: string, code: number) => {
+        for (const type of ["keyDown", "keyUp"]) await command("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: key === "Enter" ? 36 : 53, ...(key === "Enter" && type === "keyDown" ? {text: "\r", unmodifiedText: "\r"} : {}) });
+      };
+      await wait(map + '.activeElement?.matches(".unit-list-item")', "Unit에 포커스");
+      await key("Enter",13);
+      await wait(map + '.querySelector(".unit-detail")?.innerText.includes("task/")', "Enter로 구현 경로 상세 열기");
+      await screenshot("fta-detail");
+      await key("Escape",27);
+      await wait('!'+map+'.querySelector(".unit-detail") && '+map+'.activeElement==='+map+'.querySelector(".unit-list-item")',"Escape로 닫고 원래 Unit에 초점 복귀");
+      const processFile = path.join(ftaCheckout, "process.py");
+      const original = await fs.readFile(processFile);
+      try {
+        await fs.writeFile(processFile, "!invalid syntax\n");
+        await wait(map + '.querySelector("[role=alert]")?.textContent.includes("직전 저장 지도 표시") && '+map+'.querySelectorAll(".unit-list-item").length===38',"자동 갱신 실패 후 38개 Unit 유지");
+      } finally { await fs.writeFile(processFile, original); }
+      await wait('!'+map+'.querySelector("[role=alert]") && '+map+'.querySelectorAll(".unit-list-item").length===38',"원본 복원 후 자동 갱신 정상화");
+    }
   } else {
     await wait("document.querySelectorAll('.home-project-row[data-project-id^=probe-]').length===2 && document.querySelector('[data-testid=\"open-current-workspace\"]')?.disabled===false && document.querySelector('.dashboard-captured')", "등록 RPA 두 개와 전체 보드 준비");
     await wait("document.querySelectorAll('.dashboard-coverage-item button').length===0 && document.querySelector('.dashboard-coverage')?.textContent.includes('수집 완료')", "중앙 수집 상태를 유지하고 프로젝트 열기 진입 버튼 제거");
@@ -398,7 +463,8 @@ try {
 if (failure) throw failure;
 }
 
-if (projectNavigationOnly) await run("multiple");
+if (ftaSource) await run("empty");
+else if (projectNavigationOnly) await run("multiple");
 else {
   await run("empty");
   await run("multiple");

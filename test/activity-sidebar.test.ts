@@ -704,3 +704,13 @@ describe("Skills와 Hook 목록 응답 검증", () => {
     expect(result.skills.find(row => row.id === "skill:/repo/skills/demo/SKILL.md")?.lastActivitySeq).toBe(cwd === "/repo" ? 2 : null);
   }
  });
+
+test("길이 대신 복원 표식으로 전체 이력과 원본 일부 누락을 구분한다", () => {
+  const starts = Array.from({ length: 2_010 }, (_, i) => event(i + 85, "turn/started", { threadId: "thread", turn: { id: String(i) } }));
+  for (const complete of [true, false]) {
+    const marker = { ...event(84, "conversation/restored", { threadId: "thread", complete }), historical: true };
+    const snapshot = [marker, ...starts];
+    expect(projectActivitySidebar(snapshot, "thread").historyTruncated).toBe(!complete);
+    expect(updateActivitySidebarSnapshot(createActivitySidebarState(), { snapshot, live: [] }).historyTruncated).toBe(!complete);
+  }
+});

@@ -6,7 +6,7 @@ import { project } from "../src/projection";
 import { restoreConversationEvents } from "../src/conversations";
 import { chatStatus } from "../src/chat-status";
 import type { ScopedAppEvent } from "../src/shared";
-import { handlePromptKeyDown, normalizeCompositionEnd, shouldSubmitPrompt } from "../src/input";
+import { handlePromptKeyDown, normalizeCompositionEnd, shouldSubmitPrompt } from "../src/chat/composer/input";
 
 test("일반 Enter만 요청 전송으로 처리한다", () => {
   expect(shouldSubmitPrompt({ key: "Enter", shiftKey: false, nativeEvent: {}})).toBe(true ) ;

@@ -2,10 +2,22 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
+import { constants, copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { FtaNodeMap, MapNode, RpaStandardUnit } from "./shared";
 
 export const FTA_ID = "fta-origin";
+
+// 이전 버전에서 Git 업데이트 전에 보관한 SQLite 백업만 복원한다.
+export function prepareDevelopmentCatalog(root: string) {
+  const file = join(root, "data", "projects.sqlite3");
+  if (existsSync(file)) return file;
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  const saved = join(root, ".www", "catalog-backup", "projects.sqlite3");
+  if (existsSync(saved)) copyFileSync(saved, file, constants.COPYFILE_EXCL);
+  return file;
+}
 
 export function openMapStore(file: string) {
   const db = new DatabaseSync(file);
@@ -136,10 +148,19 @@ export function initializeMapStore(db: DatabaseSync) {
 
 export type CapturedNode = MapNode & { digest: string | null; policy?: RpaStandardUnit };
 
-export function publishMap(db: DatabaseSync, digest: string, nodes: CapturedNode[]) {
+export function latestFtaRun(db: DatabaseSync) {
+  return Number(db.prepare("SELECT max(id) AS id FROM node_map_runs WHERE project_id=?").get(FTA_ID)?.id ?? 0);
+}
+
+export function publishMap(db: DatabaseSync, digest: string, nodes: CapturedNode[], expectedRun?: number) {
   const now = new Date().toISOString();
   db.exec("BEGIN IMMEDIATE");
   try {
+    // 검사 도중 다른 프로세스가 기록한 결과를 늦게 끝난 검사로 덮지 않는다.
+    if (expectedRun !== undefined && latestFtaRun(db) !== expectedRun) {
+      db.exec("ROLLBACK");
+      return;
+    }
     const version = db.prepare("INSERT OR IGNORE INTO node_map_snapshots(project_id,digest,captured_at) VALUES(?,?,?)").run(FTA_ID,digest,now);
     const snapshot = db.prepare("SELECT id FROM node_map_snapshots WHERE project_id=? AND digest=?").get(FTA_ID,digest)!.id;
     if (version.changes) {

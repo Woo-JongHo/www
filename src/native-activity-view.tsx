@@ -11,6 +11,7 @@ import { WorkPanelVerification, WorkPanelView } from "./work-panel-view";
 import { projectWorkPanel } from "./work-panel";
 import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from "./native-activity";
 import { WWW_ARTIFACTS, type WwwArtifact } from "./www-activity";
+import { ContextHistoryView } from "./context-history-view";
 
 type ReactionPhase = "a" | "b";
 
@@ -214,7 +215,8 @@ function WwwFlow({ turn, expanded, onToggle }: { turn: ActivityTurn | null; expa
   </section>;
 }
 
-type MonitorSession = Pick<NativeSessionSummary, "transport" | "configuredModel" | "latestTurnTiming" | "latestTurnEvents">;
+type MonitorSession = Pick<NativeSessionSummary, "transport" | "configuredModel" | "latestTurnTiming" | "latestTurnEvents">
+  & Partial<Pick<NativeSessionSummary, "compaction" | "compactionHistory">>;
 
 function Monitor({ projection, session, now, following, onFollow }: { projection: NativeActivityProjection; session?: MonitorSession; now: number; following: boolean; onFollow: () => void }) {
   const current = projection.turns.at(-1) ?? null;
@@ -308,13 +310,14 @@ export function NativeActivityView({ activityState, events, threadId, session, h
         {agentDiagnostics.selectionBasis && <p className="na-subtle">{agentDiagnostics.selectionBasis}</p>}
         <AgentStageEvidence projection={agentDiagnostics}/>
       </details>}
+      <ContextHistoryView events={events} threadId={threadId} records={session?.compactionHistory} compaction={session?.compaction}/>
       <details className="na-secondary-usage"><summary>모델·토큰·계정 관측</summary>
         <div className="na-model-row"><span>{modelBasis === "rerouted" ? "전환 관측 모델" : "설정 모델"}</span><strong data-testid="activity-model">{model?.name ?? "모델 정보 대기"}</strong>{model?.provider && <span>{model.provider}</span>}</div>
         <p className="na-subtle">{modelBasis === "configured" ? "실제 실행 모델은 별도 확인 필요" : "Native가 제공한 정보"}</p>
         <UsageView turn={turn} cumulative={projection.usage}/>
         {projection.limits.length > 0 && <section className="na-limits"><h3>계정 사용 한도</h3><p className="na-subtle">계정 수준의 사용 비율이며 모델별 요금이 아닙니다.</p>{projection.limits.map((limit) => <div className="na-limit" key={limit.id}><strong>{limit.name}</strong>{limit.model && <span>{limit.model}</span>}{[limit.primary, limit.secondary].map((window, index) => window && <div key={index}><span>{window.windowDurationMins === null ? "기간 미제공" : `${window.windowDurationMins}분 구간`}</span><span>{tokenNumber(window.usedPercent)}{window.usedPercent === null ? "" : "% 사용"}</span>{window.resetsAt !== null && <span className="na-limit-reset">{limitResetTime(window.resetsAt)}</span>}</div>)}</div>)}</section>}
       </details>
-      <footer className="na-source-note"><p>등록 문서와 관측한 읽기·요청을 구별합니다. 실제 역할·스킬 적용을 확인한 근거가 없으면 완료로 추정하지 않습니다.</p>{projection.historyTruncated && <p className="na-warning" data-testid="activity-history-truncated">최근 2,000개 사건만 보관하여 이전 이력이 잘렸습니다. 앞선 활동·사용량은 복원할 수 없습니다.</p>}</footer>
+      <footer className="na-source-note"><p>등록 문서와 관측한 읽기·요청을 구별합니다. 실제 역할·스킬 적용을 확인한 근거가 없으면 완료로 추정하지 않습니다.</p>{projection.historyTruncated && <p className="na-warning" data-testid="activity-history-truncated">이전 이력 일부가 제공되지 않아 앞선 활동·사용량은 확인할 수 없습니다.</p>}</footer>
     </div>
     <WorkPanelVerification panel={workPanel} onOpenEvidence={onOpenVerificationEvidence} verificationPending={verificationPending}/>
   </aside>;
@@ -332,6 +335,7 @@ const resourceGapLabels: Record<Exclude<ResourceGap, "unstable-id">, string> = {
   "write-failed": "원장 저장 실패",
 };
 
+/** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
 export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, id, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
@@ -348,6 +352,7 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   const monitoring = testId === "monitoring-overview";
   const gaps = resources?.coverage.gaps ?? [];
   const missing = gaps.flatMap(gap => gap === "unstable-id" ? [] : [resourceGapLabels[gap]]);
+  const testObservationSeparate = gaps.includes("unstable-id") || gaps.includes("write-failed");
   return <aside id={id} className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header">
       <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
@@ -363,10 +368,11 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
         <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>
       </div>}
       <footer className="na-source-note">
-        {monitoring && gaps.includes("unstable-id") && <p>호출별 식별자가 제공되지 않아 일부 활동의 정확한 호출 횟수는 확인할 수 없습니다.</p>}
+        {monitoring && gaps.includes("unstable-id") && <p>Hook 호출별 식별자가 제공되지 않아 Hook별 정확한 실행 횟수는 확인할 수 없습니다.</p>}
         {missing.length > 0 && <p className="na-warning" role="status">관측 이력 일부 확인 불가 · {missing.join(" · ")}</p>}
         {resources?.coverage.completeness === "partial" && gaps.length === 0 && <p>관측 이력 일부를 확인할 수 없습니다.</p>}
         {resources && resources.storage !== "saved" && resources.storage !== "saving" && <p className="na-warning" role="status">관측 원장 {resources.storage === "volatile" ? "임시 보관 · 저장 실패" : resources.storage === "full" ? "저장 한도 도달" : resources.storage === "corrupt" ? "저장 손상 · 원본 보전" : "저장소 사용 불가"}</p>}
+        {testObservationSeparate && <p>이 경고는 활동 이력의 보존·식별에 관한 것이며 테스트 실행 결과의 수집·표시와는 별개입니다.</p>}
         {!resources && unavailable && <p className="na-warning" role="status">관측 원장 복원·수집 실패</p>}
       </footer>
     </div>

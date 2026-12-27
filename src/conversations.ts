@@ -37,6 +37,11 @@ interface SavedTurn {
   authenticationFailed?: boolean;
 }
 
+export interface ConversationHistoryGap {
+  turnId: string;
+  reason: "not_loaded" | "source_omitted";
+}
+
 export interface RestoredConversation {
   threadId : string              ;
   model    : string | null       ;
@@ -44,11 +49,21 @@ export interface RestoredConversation {
   approvalPolicy : string | null;
   sandbox : string | null;
   events   : ConversationEvent[] ;
+  history  : ConversationHistoryState ;
+}
+
+export interface ConversationHistoryState {
+  nextCursor : string | null                  ;
+  complete   : boolean                        ;
+  gaps       : readonly ConversationHistoryGap[] ;
+}
+
+export interface ConversationHistoryPage extends ConversationHistoryState {
+  threadId : string              ;
+  events   : ConversationEvent[] ;
 }
 
 const MAX_RESTORED_SUBAGENTS = 8;
-// 복원 표식, 연결 상태, 설정과 하위별 관계·결과가 들어갈 자리를 남긴다.
-const MAX_RESTORED_EVENTS = 2_000 - 3 - 2 * MAX_RESTORED_SUBAGENTS;
 const MAX_PUBLIC_TEXT = 100_000;
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -158,6 +173,11 @@ function publicItem(value: unknown): Record<string, unknown> | null {
     const validSummary = Array.isArray(value.summary) && value.summary.every(part => typeof part === "string");
     return { ...completion, id, type: "reasoning", ...(validSummary ? { summary: value.summary } : {}) };
   }
+  if (value.type === "contextCompaction") {
+    const started = typeof value.startedAtMs === "number" && Number.isSafeInteger(value.startedAtMs) ? { startedAtMs: value.startedAtMs } : {};
+    const failure = value.success === false || value.error ? { success: false } : {};
+    return { ...completion, ...started, ...failure, id, type: value.type };
+  }
   if (value.type === "commandExecution") {
     return {
       ...completion, id, type: "commandExecution",
@@ -186,7 +206,7 @@ function savedTurn(value: unknown): SavedTurn {
   return { id: identifier(turn.id), status: text(turn.status), items: turn.items, authenticationFailed: isNativeAuthenticationFailure(turn.error) };
 }
 
-export function restoreConversationEvents(threadId: string, turns: readonly SavedTurn[], complete: boolean): ConversationEvent[] {
+export function restoreConversationEvents(threadId: string, turns: readonly SavedTurn[], complete: boolean, gaps: readonly ConversationHistoryGap[] = [], nextCursor: string | null = null): ConversationEvent[] {
   const events: ConversationEvent[] = [];
   const append = (method: string, params: unknown) => events.push({ kind: "notification", method, params, historical: true });
   for (const turn of turns) {
@@ -204,9 +224,7 @@ export function restoreConversationEvents(threadId: string, turns: readonly Save
     const status = ["completed", "interrupted", "failed"].includes(turn.status) ? turn.status : "unknown";
     append("turn/completed", { threadId, turn: { id: turn.id, status, ...(status === "failed" && turn.authenticationFailed ? { authenticationFailed: true } : {}) } });
   }
-  const retained = events.slice(-MAX_RESTORED_EVENTS);
-  const isComplete = complete && retained.length === events.length;
-  return [{ kind: "notification", method: "conversation/restored", params: { threadId, complete: isComplete }, historical: true }, ...retained];
+  return [{ kind: "notification", method: "conversation/restored", params: { threadId, complete: complete && gaps.length === 0, gaps, nextCursor }, historical: true }, ...events];
 }
 
 /** 선택된 대화 기록에서 발견한 하위의 소속과 해당 턴을 제한된 범위에서 읽는다. */
@@ -289,6 +307,31 @@ async function restoreSubagentOutcomes(client: NativeRequester, cwd: string, thr
 
 /** Native 원장을 저장 원본으로 사용한다. 별도 메시지 DB나 자동 재전송을 만들지 않는다. */
 export function createConversationService(client: NativeRequester, cwd: string) {
+  async function page(threadId: string, cursor: string | null): Promise<ConversationHistoryPage> {
+    const response = record(await client.request("thread/turns/list", { threadId, cursor, limit: 20, sortDirection: "desc", itemsView: "full" }));
+    if (!Array.isArray(response.data)) throw new Error("저장된 대화 턴이 제공되지 않았습니다.");
+    const turns: SavedTurn[] = [];
+    const gaps = new Map<string, ConversationHistoryGap>();
+    const seen = new Set<string>();
+    for (const value of response.data) {
+      if (object(value) && value.itemsView && value.itemsView !== "full") {
+        const turnId = identifier(value.id);
+        if (!seen.has(turnId)) gaps.set(turnId, { turnId, reason: value.itemsView === "notLoaded" ? "not_loaded" : "source_omitted" });
+        continue;
+      }
+      const turn = savedTurn(value);
+      if (seen.has(turn.id)) continue;
+      seen.add(turn.id);
+      gaps.delete(turn.id);
+      turns.push(turn);
+    }
+    const nextCursor = cursorValue(response.nextCursor);
+    if (nextCursor !== null && nextCursor === cursor) throw new Error("Native 대화 페이지 커서가 반복됐습니다.");
+    const history = { nextCursor, complete: gaps.size === 0, gaps: [...gaps.values()] };
+    const events = restoreConversationEvents(threadId, turns.reverse(), history.complete, history.gaps, nextCursor);
+    return { threadId, events: await restoreSubagentOutcomes(client, cwd, threadId, events), ...history };
+  }
+
   return {
     async list(cursor?: unknown): Promise<ConversationCatalog> {
       const result = record(await client.request("thread/list", {
@@ -308,37 +351,22 @@ export function createConversationService(client: NativeRequester, cwd: string) 
       }));
       const thread = threadRecord(resumed, cwd, threadId);
       if (object(thread.status) && thread.status.type === "active") throw new Error("대화가 실행 중입니다. 종료 후 다시 열어 주세요.");
-      const turns: SavedTurn[] = [];
-      const seen = new Set<string>();
-      const cursors = new Set<string>();
-      let cursor: string | null = null;
-      let complete = true;
-      let count = 0;
-      do {
-        const page = record(await client.request("thread/turns/list", { threadId, cursor, limit: 20, sortDirection: "desc", itemsView: "full" }));
-        if (!Array.isArray(page.data)) throw new Error("저장된 대화 턴이 제공되지 않았습니다.");
-        for (const value of page.data) {
-          const turn = savedTurn(value);
-          if (seen.has(turn.id)) continue;
-          seen.add(turn.id);
-          if (object(value) && value.itemsView && value.itemsView !== "full") throw new Error("Native가 전체 대화 항목을 제공하지 않았습니다. 내용을 생략한 채 복원하지 않습니다.");
-          turns.push(turn);
-          count += 2 + turn.items.length * 2;
-        }
-        const next = cursorValue(page.nextCursor);
-        if (next !== null && cursors.has(next)) throw new Error("Native 대화 페이지 커서가 반복됐습니다.");
-        if (next !== null) cursors.add(next);
-        cursor = next;
-        if (count >= MAX_RESTORED_EVENTS && cursor !== null) { complete = false; break; }
-      } while (cursor !== null);
+      const history = await page(threadId, null);
       return {
         threadId,
         model    : text(resumed.model) || null         ,
         provider : text(resumed.modelProvider) || null ,
         approvalPolicy: text(resumed.approvalPolicy) || null,
         sandbox: object(resumed.sandbox) ? text(resumed.sandbox.type) || null : null,
-        events   : await restoreSubagentOutcomes(client, cwd, threadId, restoreConversationEvents(threadId, turns.reverse(), complete))
+        events   : history.events,
+        history  : { nextCursor: history.nextCursor, complete: history.complete, gaps: history.gaps }
       };
-    }
+    },
+
+    async older(threadIdValue: unknown, cursor: unknown): Promise<ConversationHistoryPage> {
+      const threadId = identifier(threadIdValue);
+      threadRecord(await client.request("thread/read", { threadId, includeTurns: false }), cwd, threadId);
+      return page(threadId, cursorValue(cursor));
+    },
   };
 }

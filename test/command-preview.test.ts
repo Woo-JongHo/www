@@ -6,7 +6,8 @@ import { describe, expect, test } from "bun:test";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens } from "../src/command-preview";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CommandView } from "../src/command-card";
+import { readTestOutput } from "../src/test-observation.mts";
+import { summarizeTestRuns, CommandView } from "../src/command-card";
 import { ChatRowMemoryContext } from "../src/chat-row-state";
 import { project } from "../src/projection";
 import type { AppEvent } from "../src/shared";
@@ -261,4 +262,14 @@ test('JSON 정렬 팽창은 32768 표시 상한 안에서만 사용하고 보관
   expect(review.length).toBeLessThan(32768);
   expect(commandOutput(review, false, false)).toEqual({ text: review, json: false, review: "fail" });
   expect(commandOutput(review, false, true).review).toBeNull();
+});
+
+test("요청 개요는 결과가 없는 명령과 실제 0건 합계를 구분한다", () => {
+  const full = readTestOutput(" 92 pass\n 0 fail\nRan 92 tests across 4 files. [15.95s]");
+  const empty = readTestOutput("");
+  expect(summarizeTestRuns([full, undefined, empty])).toBe("부분 결과 · 명령 2개 출력 미수집 · 테스트 결과 통과 92개 · 실패 0개");
+  expect(summarizeTestRuns([undefined, empty])).toBe("테스트 결과 출력 미수집");
+  expect(summarizeTestRuns([])).toBeUndefined();
+  expect(summarizeTestRuns([full, { ...empty, summary: { passed: 0, failed: 0, skipped: 0, todo: 0, total: 0 } }]))
+    .toBe("테스트 결과 통과 92개 · 실패 0개");
 });

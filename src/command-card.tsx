@@ -6,7 +6,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "./command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./projection";
-import { groupTestCases, type TestCaseObservation, type TestCaseStatus, type TestObservation } from "./test-observation.mts";
+import { groupTestCases, unobservedTestCount, type TestCaseObservation, type TestCaseStatus, type TestObservation } from "./test-observation.mts";
 import type { WorkVerification, WorkVerificationRun } from "./shared";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
@@ -43,10 +43,23 @@ function TestGroup({ group }: { group: ReturnType<typeof groupTestCases>[number]
   </details>;
 }
 
-function ObservedTestCases({ observation: { cases, omitted } }: { observation: TestObservation }) {
+function ObservedTestCases({ observation }: { observation: TestObservation }) {
+  const { cases, omitted, summary } = observation;
+  const unobserved = unobservedTestCount(observation);
   return <>
+    {observation.partial && <p role="status" data-testid="observed-test-partial">실시간 출력과 완료 출력의 범위가 다릅니다. 확인된 사례만 표시하며 전체 결과는 원본 로그에서 확인해 주세요.</p>}
+    {summary && <p className="na-test-counts" data-testid="observed-test-summary">
+      {testStatuses.map(status => <span key={status} data-test-outcome={status}>{testStatusLabels[status]} {summary[status]}개</span>)}
+      <span>전체 {summary.total}개</span>
+    </p>}
     {groupTestCases(cases).map(group => <TestGroup key={group.key} group={group}/>)}
     {omitted > 0 && <p>보관 한도로 그룹 집계에서 생략된 사례 {omitted}개</p>}
+    {unobserved > 0 && <p role="status" data-testid="observed-test-incomplete">
+      개별 결과 {unobserved}개를 전달받은 출력에서 확인할 수 없습니다. 명령 출력의 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요.
+    </p>}
+    {!summary && cases.length === 0 && omitted === 0 && <p role="status" data-testid="observed-test-incomplete">
+      테스트 실행 형식은 확인했지만 결과 항목을 전달받은 출력에서 확인할 수 없습니다. 명령 출력의 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요.
+    </p>}
   </>;
 }
 
@@ -58,8 +71,10 @@ export function ObservedTests({ commands, onOpenOutput }: {
   return <section className="na-test-results" aria-label="테스트 결과" data-testid="observed-tests">
     <h3>테스트 결과</h3>
     <p>명령 출력에 기록된 결과</p>
-    {commands.map(({ id, testObservation }) => {
-      if (!testObservation) return null;
+    {commands.map(({ id, testObservation, running }) => {
+      if (!testObservation?.recognized) return <p key={id} role="status" data-testid="observed-test-unavailable">
+        {running ? "테스트 명령을 실행 중입니다." : "테스트 명령은 확인했지만 결과 출력은 수집되지 않았습니다. 전체 로그나 연결한 작업의 공식 검증 원문을 확인해 주세요."}
+      </p>;
       return <div key={id} className="na-test-run">
         <ObservedTestCases observation={testObservation}/>
         <button type="button" className="na-test-output" onClick={() => onOpenOutput(id)}>명령 출력 보기</button>
@@ -144,12 +159,17 @@ function VerificationRun({ run, readArtifact }: { run: WorkVerificationRun; read
       <p>커밋 <code>{run.sourceHead ?? "미확인"}</code></p>
       <p>입력 지문 <code>{run.sourceDigest}</code></p>
     </details>
-    {run.tests && (run.tests.cases.length > 0 || run.tests.omitted > 0)
+    {run.tests && (run.tests.summary || run.tests.cases.length > 0 || run.tests.omitted > 0)
       ? <>
         {run.testSource && <p>테스트 결과 출처 · {verificationTestSources[run.testSource]}</p>}
         <ObservedTestCases observation={run.tests}/>
       </>
       : <p>개별 테스트 결과가 기록되지 않았습니다.</p>}
+    {run.registeredTests && <details data-testid="registered-test-reference">
+      <summary>실행 전에 등록한 로그 · 참고 자료</summary>
+      <p>이번 실행의 출력으로 확인되지 않아 실행 결과 집계에서 제외했습니다.</p>
+      <ObservedTestCases observation={run.registeredTests}/>
+    </details>}
     {run.artifacts.length ? run.artifacts.map(artifact => <VerificationArtifact key={artifact.path} artifact={artifact}
       load={() => readArtifact(run.id, artifact.path)}/>) : <p>등록된 원문이 없습니다.</p>}
     {reportPath && <VerificationArtifact artifact={{ path: reportPath, available: true, kind: "report" }}
@@ -363,4 +383,33 @@ export function CommandView({ block }: { block: CommandBlock }) {
     {block.earlierOutputOmitted && <div className="command-retention command-note">일부 출력은 보관 범위를 벗어났습니다.</div>}
     {block.outputTruncated && <div className="command-retention command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}
   </section>;
+}
+
+export function summarizeTestRuns(runs: readonly (TestObservation | undefined)[]): string | undefined {
+  if (!runs.length) return undefined;
+  let missing = 0;
+  const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
+  for (const testObservation of runs) {
+    if (!testObservation || !(testObservation.summary || testObservation.cases.length || testObservation.omitted)) {
+      missing++;
+      continue;
+    }
+    if (testObservation.summary) {
+      testCounts.passed += testObservation.summary.passed;
+      testCounts.failed += testObservation.summary.failed;
+      testCounts.skipped += testObservation.summary.skipped;
+      testCounts.todo += testObservation.summary.todo;
+    } else for (const { status } of testObservation.cases) testCounts[status] += 1;
+    testCounts.omitted += testObservation.omitted;
+  }
+  if (missing === runs.length) return "테스트 결과 출력 미수집";
+  return [
+    missing || runs.some(run => run?.partial) ? "부분 결과" : "",
+    missing ? `명령 ${missing}개 출력 미수집` : "",
+    `테스트 결과 통과 ${testCounts.passed}개`,
+    `실패 ${testCounts.failed}개`,
+    testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
+    testCounts.todo > 0 ? `TODO ${testCounts.todo}개` : "",
+    testCounts.omitted > 0 ? `표시 한도 초과 ${testCounts.omitted}개` : ""
+  ].filter(Boolean).join(" · ");
 }
