@@ -219,6 +219,12 @@ async function verifyObservability(): Promise<void> {
           && ${content}?.querySelector('[data-testid="agent-next-step"]')?.textContent.includes('재시작 확인')`,
         "대화 본문의 공개 진행과 기본 Agent의 다음 할 일 표시");
         await wait("!document.body.innerText.includes('PRIVATE_REASONING_DO_NOT_RENDER')", "비공개 원문 미표시");
+        await wait(`(async () => {
+          const snapshot = await window.www.activityResources(await window.www.workspace(${JSON.stringify(first)}));
+          return snapshot?.coverage.gaps.includes('unstable-id')
+            && !${content}.textContent.includes('unstable-id')
+            && !${content}.textContent.includes('관측 이력 일부 확인 불가');
+        })()`, "호출 식별 제한만 있으면 기본 Agent에 누락 경고를 표시하지 않음");
       }
       await wait(`${content} && !${content}.querySelector('[data-testid="agent-judgment"]')`, "기본 Agent에는 공개 판단 카드가 없음");
       await screenshot("sidebar-judgment.png");
@@ -228,6 +234,10 @@ async function verifyObservability(): Promise<void> {
       const expected = liveSidebarJudgment ? "손실" : "원인을 확인해 표시 경계부터 수정합니다.";
       await wait(`${narrow}?.getBoundingClientRect().width > 0 && ${narrow}.textContent.includes(${JSON.stringify(expected)})`, "좁은 화면의 모니터링 개요에서 공개 판단 읽기");
       const source = await evaluate(`${narrow}.dataset.source`);
+      if (!liveSidebarJudgment) {
+        const overview = `document.querySelector(${JSON.stringify(surface + ' [data-testid="monitoring-overview"]')})`;
+        await wait(`${overview}?.textContent.includes('정확한 실행 횟수는 확인할 수 없습니다') && !${overview}.textContent.includes('unstable-id')`, "모니터링 개요에서 호출 횟수 제한을 한국어로 설명");
+      }
       await screenshot("sidebar-judgment-narrow.png");
       await command("Emulation.clearDeviceMetricsOverride");
       await click(surface + ' [data-testid="monitoring-return-chat"]');

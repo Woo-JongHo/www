@@ -137,6 +137,9 @@ function stageMessage(message: Record<string, unknown>): void {
     }
     if (stagePrompt === "사이드바 판단 표시 검증") {
       const scope = { threadId: params.threadId, turnId: stageTurn };
+      notify("hook/completed", { ...scope, run: {
+        id: "Stop:0:fixture", executionMode: "sync", eventName: "Stop", status: "completed",
+      } });
       notify("turn/plan/updated", { ...scope, plan: [{ step: "표시 경계 수정", status: "inProgress" }, { step: "재시작 확인", status: "pending" }] });
       notify("item/completed", { ...scope, item: { id: "sidebar-judgment-fixture", type: "reasoning", summary: ["원인을 확인해 표시 경계부터 수정합니다."], content: ["PRIVATE_REASONING_DO_NOT_RENDER"] } });
       notify("item/completed", { ...scope, item: { id: "sidebar-progress-fixture", type: "agentMessage", phase: "commentary", text: "현재 수정 범위를 확인했습니다." } });
