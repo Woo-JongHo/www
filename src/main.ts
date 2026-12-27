@@ -278,12 +278,17 @@ function registerIpc(): void {
     ...(PROBE_PATH && process.env.WWW_PROBE_INTERRUPT_PENDING === "1" ? { checkInterruptPending: true } : {})
   }));
   ipcMain.handle("probe:finish", async (_event, result: unknown) => {
+    // 격리된 검증 프로필은 결과 저장 후 대화형 종료 확인 없이 정리한다.
+    const finishProbe = () => {
+      quitConfirmed = true;
+      setImmediate(() => app.quit());
+    };
     if (!PROBE_PATH) throw new Error("Probe mode is disabled");
     mkdirSync(join(PROBE_PATH, ".."), { recursive: true });
     if (!window) throw new Error("Probe window is unavailable");
     if (typeof record(result).error === 'string') {
       writeFileSync(PROBE_PATH, JSON.stringify({ shell: 'electron', ...record(result) }, null, 2) + '\n');
-      setImmediate(() => app.quit());
+      finishProbe();
       return;
     }
     let reportArtifacts: Record<string, unknown> | null = null;
@@ -416,7 +421,7 @@ function registerIpc(): void {
       if (observed.overflow !== false || observed.reducedMotion !== true || observed.rowAnimation !== "none") throw new Error("활동 패널 좁은 화면·모션 축소 검사 실패");
     }
     writeFileSync(PROBE_PATH, `${JSON.stringify({ shell: "electron", ...record(result), reportArtifacts, activityArtifacts }, null, 2)}\n`);
-    setImmediate(() => app.quit());
+    finishProbe();
   });
 }
 
