@@ -47,7 +47,7 @@ async function repository(t: TestContext, setup?: string) {
   return { repo, issueData };
 }
 
-test("서로 다른 이슈의 병렬 체크아웃은 부모의 dirty 소스·인덱스·잠금과 분리된다", async t => {
+test("서로 다른 이슈의 병렬 체크아웃은 부모의 dirty 소스·인덱스·잠금과 분리된다", { timeout: 30_000 }, async t => {
   const setup = `const fs = require('node:fs');
     if (process.cwd() !== process.env.INIT_CWD || process.cwd() !== process.env.PWD) process.exit(8);
     fs.mkdirSync('node_modules');
@@ -93,7 +93,7 @@ test("서로 다른 이슈의 병렬 체크아웃은 부모의 dirty 소스·인
   assert.equal(await readFile(join(repo, "node_modules/local.txt"), "utf8"), "부모 의존성");
 });
 
-test("같은 이슈는 부모 HEAD·설정 변경 뒤에도 최초 기준선·재개 파일·준비 결과를 재사용한다", async t => {
+test("같은 이슈는 부모 HEAD·설정 변경 뒤에도 최초 기준선·재개 파일·준비 결과를 재사용한다", { timeout: 30_000 }, async t => {
   const { repo, issueData } = await repository(t, "require('node:fs').appendFileSync('.www/setup.log', 'run\\n')");
   const checkout = await prepareIssueWorkspace(repo, request(first));
 
@@ -115,7 +115,7 @@ test("같은 이슈는 부모 HEAD·설정 변경 뒤에도 최초 기준선·�
   assert.equal(await readFile(join(checkout, ".www/setup.log"), "utf8"), "run\n");
 });
 
-test("같은 요청도 검증된 배포 커밋이 바뀌면 새 격리 slot을 만들고 각 기준선을 고정한다", async t => {
+test("같은 요청도 검증된 배포 커밋이 바뀌면 새 격리 slot을 만들고 각 기준선을 고정한다", { timeout: 30_000 }, async t => {
   const { repo } = await repository(t);
   const remote = "origin";
   const ref = "refs/heads/auto/www/fixture";
@@ -142,7 +142,7 @@ test("같은 요청도 검증된 배포 커밋이 바뀌면 새 격리 slot을 �
 });
 
 
-test("실패한 준비는 기존 파일과 Git 등록을 보존하며 같은 명령을 재실행하지 않는다", async t => {
+test("실패한 준비는 기존 파일과 Git 등록을 보존하며 같은 명령을 재실행하지 않는다", { timeout: 30_000 }, async t => {
   const { repo } = await repository(t, "require('node:fs').appendFileSync('.www/setup.log', 'run\\n'); process.exit(7)");
   await assert.rejects(prepareIssueWorkspace(repo, request(first)), /격리 작업 트리 준비를 완료하지 못했습니다/);
   const checkout  = join(repo, ".www/issue-workspaces", first)         ;
@@ -155,7 +155,7 @@ test("실패한 준비는 기존 파일과 Git 등록을 보존하며 같은 명
   assert.ok(await prepareIssueWorkspace(repo, request(second)));
 });
 
-test("준비 명령이 추적 소스 또는 무시되지 않은 파일을 바꾸면 준비 기록을 공개하지 않는다", async t => {
+test("준비 명령이 추적 소스 또는 무시되지 않은 파일을 바꾸면 준비 기록을 공개하지 않는다", { timeout: 30_000 }, async t => {
   const mutations = [
     "require('node:fs').writeFileSync('value.ts', '변경된 소스')",
     "require('node:fs').writeFileSync('extra.ts', '새 소스')",
@@ -197,7 +197,7 @@ test("요청 ID·설정 심볼릭 링크·대소문자 별칭을 작업 트리 �
   assert.equal(await git(repo, "worktree", "list", "--porcelain"), worktrees);
 });
 
-test("같은 저장소의 다른 등록을 가리키거나 detached HEAD를 바꾸면 재개를 거부한다", async t => {
+test("같은 저장소의 다른 등록을 가리키거나 detached HEAD를 바꾸면 재개를 거부한다", { timeout: 30_000 }, async t => {
   const { repo } = await repository(t);
   const checkoutA = await prepareIssueWorkspace(repo, request(first) ) ;
   const checkoutB = await prepareIssueWorkspace(repo, request(second)) ;
