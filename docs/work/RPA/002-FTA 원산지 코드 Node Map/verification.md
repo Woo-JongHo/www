@@ -348,3 +348,23 @@ macOS의 격리된 Electron 프로필에서 FTA 입력 복사본을 등록했다
 - 출력 크기: stdout 2355바이트, stderr 581바이트
 - 실행 원문: 보관하지 않음
 - 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
+
+<a id="attempt-5744bb01-72d6-4c12-8e49-16731032a2a5"></a>
+## 검증 시도 — 2026-12-27T01:53:56.867Z
+
+- 시도 ID: `attempt-5744bb01-72d6-4c12-8e49-16731032a2a5`
+- 실행 시각: 2026-12-27T01:53:17.173Z ~ 2026-12-27T01:53:56.867Z
+- 명령과 인자: `["/opt/homebrew/Cellar/node@22/22.22.3/bin/node","scripts/verify-home.ts","--fta-map-only"]`
+- 명령 결과: 정상 종료, 종료 코드 0, 신호 없음
+- 검증 시도 결과: 통과
+- 실행기: 실제 자식 프로세스
+- 관련 기준: `AC-1`, `AC-2`, `AC-3`
+- 소스 HEAD: `60551912c622c35f57053b09b3414446438116f2`
+- 검증 입력: `docs/specs/dashboard.md`, `package.json`, `scripts/node-map-inspect.py`, `scripts/verify-home.ts`, `src`, `src/architecture.generated.json`, `test/node-map.test.ts`
+- 소스 식별: `cbea17c52814ee2f08aa30376b2db55fcafbb9a460c31274b6904424435b9c83`
+- 기준 정의 식별: `a9f6f34627b917a7c255543a1621703566743525cad7c865f3ef4922fe9eefc7`
+- 검증 중 소스 유지: 확인
+- 검증 중 실행 환경 유지: 확인
+- 출력 크기: stdout 2355바이트, stderr 581바이트
+- 실행 원문: 보관하지 않음
+- 한계: 선언한 입력과 기준만 검사한다. 명령 종료와 기준 연결의 적절성은 별도 검토하며 현재 적용 여부는 소스·기준·실행 환경을 다시 대조한다.
