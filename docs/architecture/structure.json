@@ -255,7 +255,8 @@
       "title"      : "검증 시도와 소스 식별",
       "description": "검사 입력·기준·환경을 식별하고 실제 검증 명령의 결과·산출물·현재 적용성을 기록한다.",
       "allowedDependencies": [
-        "arch.verification.observation"
+        "arch.verification.observation",
+        "arch.development.records.protocol"
       ]
     },
     {
@@ -570,9 +571,10 @@
       "id"         : "arch.chat.work.panel",
       "parent"     : "arch.chat.activity",
       "title"      : "하네스 작업 패널",
-      "description": "main이 확인한 작업 원장 스냅샷을 오른쪽 고정 영역과 Native 다음 입력에 같은 상태로 연결한다.",
+      "description": "작업판 조회·갱신·연결 저장을 소유하고 작업 원장 스냅샷을 고정 영역과 Native 입력에 전달한다.",
       "allowedDependencies": [
-        "arch.native.protocol"
+        "arch.native.protocol",
+        "arch.native.projects"
       ]
     },
     {

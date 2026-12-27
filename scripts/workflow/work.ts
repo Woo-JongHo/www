@@ -11,7 +11,7 @@ import { validateRequirementRefs, validateWorkRecord, parseWorkRecord } from "./
 import { findWorkRecord, resolveInside, validateWritePaths, workOutputColumns } from "./preflight.ts";
 import { serializeWorkRecord } from "./work-json.ts";
 import { hashRequest, normalizeApproval } from "./route.ts";
-import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, validVerificationTestObservation, validVerificationOutputArtifacts, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
+import { captureSource, criteriaDigest, createCriterionEvidenceReader, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, validVerificationTestObservation, validVerificationOutputArtifacts, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from "./evidence.ts";
 import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from "./review.ts";
 import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from "./lock.ts";
 import type { WorkExecutionHost } from "./lock.ts";
@@ -582,16 +582,12 @@ async function appendVerification(repo: string, workId: string, attempt: Verific
 
 async function assessVerificationCriteria(repo: string, record: CurrentWorkRecord, selected: CurrentWorkRecord["criteria"]) {
   const criteria = [];
-  const evaluated = new Map<string, Awaited<ReturnType<typeof evaluateEvidence>>>();
-  const verifications = currentVerifications(record.workflow.verifications, record.workflow.continuations?.at(-1));
+  const read = createCriterionEvidenceReader({
+    repo, record, attempts: record.workflow.verifications, continuation: record.workflow.continuations?.at(-1),
+  });
   for (const criterion of selected) {
-    const latest = latestVerificationGroup(verifications.filter(item => item.criterionIds.includes(criterion.id)));
-    const evaluations = await Promise.all(latest.map(async attempt => {
-      const evaluation = evaluated.get(attempt.id) ?? await evaluateEvidence({ repo, record, attempt });
-      evaluated.set(attempt.id, evaluation);
-      return criterionEvidence(record, attempt, criterion.id, evaluation);
-    }));
-    const reasons = latest.length ? [...new Set(evaluations.flatMap(evaluation => evaluation.reasons))] : ["검증 시도 없음"];
+    const evaluations = await read(criterion.id);
+    const reasons = evaluations.length ? [...new Set(evaluations.flatMap(evaluation => evaluation.reasons))] : ["검증 시도 없음"];
     criteria.push({ id: criterion.id, usable: reasons.length === 0, reasons });
   }
   return criteria;

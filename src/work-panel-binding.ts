@@ -4,7 +4,7 @@
  * @implements RESP-HARNESS-WORK-PANEL
  */
 import { createHash, randomUUID } from "node:crypto";
-import { constants, promises as fs } from "node:fs";
+import { constants, promises as fs, renameSync, unlinkSync } from "node:fs";
 import path from "node:path";
 
 const DIRECTORY = ".www/work-panel";
@@ -80,14 +80,20 @@ async function readOne(workspace: string, threadId: string): Promise<WorkPanelBi
   }
 }
 
-async function writeOne(root: string, threadId: string, binding: WorkPanelBinding): Promise<WorkPanelBinding> {
+async function writeOne(root: string, threadId: string, binding: WorkPanelBinding, canCommit?: () => boolean): Promise<WorkPanelBinding> {
   const target = path.join(await directory(root, true), file(root, threadId));
   const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
   try {
     const handle = await fs.open(temporary, "wx", 0o600);
     try { await handle.writeFile(JSON.stringify(binding)); await handle.sync(); }
     finally { await handle.close(); }
-    await fs.rename(temporary, target);
+    if (canCommit) {
+      // 유효성 판단과 파일 교체 사이에 새로운 선택이 진입하지 못하게 한다.
+      if (!canCommit()) throw new Error("저장 전에 작업판 선택이 변경됐습니다.");
+      renameSync(temporary, target);
+    } else {
+      await fs.rename(temporary, target);
+    }
     return binding;
   } finally {
     await fs.rm(temporary, { force: true });
@@ -95,34 +101,39 @@ async function writeOne(root: string, threadId: string, binding: WorkPanelBindin
 }
 
 /** UUID·실제 workspace·thread를 함께 원자적으로 보존한다. */
-export async function saveWorkPanelBinding(workspace: string, threadId: string, workId: string): Promise<WorkPanelBinding> {
+export async function saveWorkPanelBinding(workspace: string, threadId: string, workId: string, canCommit?: () => boolean): Promise<WorkPanelBinding> {
   const root = await fs.realpath(workspace);
-  return writeOne(root, threadId, { workspace: root, threadId, state: "bound", workId, updatedAt: new Date().toISOString() });
+  return writeOne(root, threadId, { workspace: root, threadId, state: "bound", workId, updatedAt: new Date().toISOString() }, canCommit);
 }
 
 /** Native 접수 전에 확정되지 않은 선택 또는 UUID 모호성을 원자적으로 기록한다. */
-export async function saveWorkPanelTransition(workspace: string, threadId: string, transition: WorkPanelTransition): Promise<WorkPanelBinding> {
+export async function saveWorkPanelTransition(workspace: string, threadId: string, transition: WorkPanelTransition, canCommit?: () => boolean): Promise<WorkPanelBinding> {
   const root = await fs.realpath(workspace);
   const updatedAt = new Date().toISOString();
   const value: WorkPanelBinding = transition.state === "pending"
     ? { workspace: root, threadId, state: "pending", workId: transition.workId, updatedAt }
     : { workspace: root, threadId, state: "ambiguous", workId: null, updatedAt };
-  return writeOne(root, threadId, value);
+  return writeOne(root, threadId, value, canCommit);
 }
 
 /** 접수 실패 뒤 이전 상태를 그대로 되돌리고, 이전 바인딩이 없으면 파일 하나만 원자적으로 지운다. */
-export async function restoreWorkPanelBinding(workspace: string, threadId: string, previous: WorkPanelBinding | null): Promise<void> {
+export async function restoreWorkPanelBinding(workspace: string, threadId: string, previous: WorkPanelBinding | null, canCommit?: () => boolean): Promise<void> {
   const root = await fs.realpath(workspace);
   if (previous) {
     if (previous.workspace !== root || previous.threadId !== threadId) throw new Error("복원할 하네스 바인딩의 workspace 또는 thread가 다릅니다.");
-    await writeOne(root, threadId, previous);
+    await writeOne(root, threadId, previous, canCommit);
     return;
   }
   const target = path.join(await directory(root, true), file(root, threadId));
   try {
     const info = await fs.lstat(target);
     if (!info.isFile() || info.isSymbolicLink()) throw new Error("하네스 바인딩 파일이 안전하지 않습니다.");
-    await fs.unlink(target);
+    if (canCommit) {
+      if (!canCommit()) throw new Error("복원 전에 작업판 선택이 변경됐습니다.");
+      unlinkSync(target);
+    } else {
+      await fs.unlink(target);
+    }
   } catch (error) {
     if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) throw error;
   }

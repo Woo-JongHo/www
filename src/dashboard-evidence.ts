@@ -6,9 +6,8 @@ import { createHash } from "node:crypto";
 import { constants, promises as fs } from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
-import { captureSource, criterionEvidence, evaluateEvidence } from "../scripts/workflow/evidence.ts";
-import type { Artifact, EvidenceEvaluation, EvidenceObservations, ExecutionEnvironment, VerificationAttempt } from "../scripts/workflow/evidence.ts";
-import { currentVerifications, latestVerificationGroup } from "../scripts/workflow/types.ts";
+import { captureSource, createCriterionEvidenceReader } from "../scripts/workflow/evidence.ts";
+import type { Artifact, EvidenceObservations, ExecutionEnvironment, VerificationAttempt } from "../scripts/workflow/evidence.ts";
 import type { DashboardApplicability } from "./shared";
 
 type ReadBytes = (file: string) => Promise<Buffer>;
@@ -161,18 +160,15 @@ export async function dashboardApplicability(root: string, value: Record<string,
   else if (value.schemaVersion !== 2) reason = "이전 형식의 원장입니다.";
   else if (!Array.isArray(attempts) || attempts.length > 1000 || criteria.length > 500 || !attempts.every(a => a && Array.isArray(a.criterionIds))) reason = "검증 이력이 없거나 조회 한도를 넘었습니다.";
   if (reason || !observations || !attempts) return new Map(criteria.map(c => [c.id, unknown(reason)]));
-  const evaluated = new Map<VerificationAttempt, EvidenceEvaluation>();
   try {
-    const chronological = currentVerifications(attempts, workflow.continuations?.at(-1));
+    const read = createCriterionEvidenceReader({ repo: root, record: value, attempts, continuation: workflow.continuations?.at(-1), observations });
     for (const c of criteria) {
       if (!c.required) { result.set(c.id, unknown("선택 기준입니다.")); continue; }
-      const latest = latestVerificationGroup(chronological.filter(a => a.criterionIds.includes(c.id)));
+      const latest = await read(c.id);
       if (!latest.length) { result.set(c.id, { status: "missing", reasons: ["검증 시도 없음"] }); continue; }
       const reasons = new Set<string>();
-      for (const attempt of latest) {
-        const evaluation = evaluated.get(attempt) ?? await evaluateEvidence({ repo: root, record: value, attempt, observations });
-        evaluated.set(attempt, evaluation);
-        for (const reason of criterionEvidence(value, attempt, c.id, evaluation).reasons) {
+      for (const { attempt, reasons: attemptReasons } of latest) {
+        for (const reason of attemptReasons) {
           if (reason === "artifacts_unavailable" && attempt.artifacts?.some(file => observations.missingArtifacts.has(file.path))) reasons.add("artifacts_missing");
           else if (reason === "environment_observation_unavailable" && attempt.environmentObservation?.digest === null) reasons.add("observation_missing");
           else reasons.add(reason);
@@ -180,7 +176,7 @@ export async function dashboardApplicability(root: string, value: Record<string,
       }
       const status = !reasons.size ? "current" : [...reasons].every(r => r.endsWith("_unavailable")) ? "unassessed" : "stale";
       result.set(c.id, { status, reasons: [...reasons].map(r => reasonText[r] ?? r) });
-      if (status === "current" && currentRuns) for (const attempt of latest) currentRuns.add(attempt.id);
+      if (status === "current" && currentRuns) for (const { attempt } of latest) currentRuns.add(attempt.id);
     }
   } catch { for (const c of criteria) if (!result.has(c.id)) result.set(c.id, unknown("검증 기록을 해석할 수 없습니다.")); }
   return result;

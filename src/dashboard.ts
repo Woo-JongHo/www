@@ -484,6 +484,19 @@ export async function readWorkVerificationArtifact(project: DashboardProject, wo
 }
 
 export async function readDashboardWork(projects: readonly DashboardProject[], projectKey: string, workId: string): Promise<DashboardWorkDetail> {
+  return readWorkDetail(projects, projectKey, workId, ["spec", "design", "tasks", "verification"]);
+}
+
+export async function readDashboardWorkPanel(project: DashboardProject, workId: string): Promise<DashboardWorkDetail> {
+  return readWorkDetail([project], project.key, workId, ["tasks", "verification"]);
+}
+
+async function readWorkDetail(
+  projects: readonly DashboardProject[],
+  projectKey: string,
+  workId: string,
+  documentKinds: readonly DashboardWorkDetail["documents"][number]["kind"][],
+): Promise<DashboardWorkDetail> {
   const matches = projects.filter(project => project.key === projectKey);
   if (matches.length !== 1 || !WORK_ID.test(workId)) throw new Error("프로젝트 또는 작업 식별자가 올바르지 않습니다.");
   const requested = matches[0]!;
@@ -522,7 +535,7 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   const currentTaskId = workflow && typeof workflow.currentTaskId === "string" && plan.some(unit => unit.taskId === workflow.currentTaskId) ? workflow.currentTaskId : null;
   const budget = { bytes: 1024 * 1024 };
   const documents: DashboardWorkDetail["documents"] = [];
-  for (const kind of ["spec", "design", "tasks", "verification"] as const) {
+  for (const kind of documentKinds) {
     const path = join(resolve(file, ".."), `${kind}.md`);
     const source = sourcePath(project.path, path);
     try {

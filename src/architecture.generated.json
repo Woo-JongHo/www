@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "aec586fec313ad733aa289a8922f68111d2db8228ae34a06331b5f94512b1aed",
+  "digest"       : "1d2e2a9070518f2cb14dd1ee5ad2779648dec2d24eb81b72bd664056798a1423",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -103,8 +103,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · workflow",
       "line"       : 1,
-      "lines"      : 523,
-      "digest"     : "51da468b5856f4cb2825cd71868da8b82cc2ed41a72ccf4e4bbae6abdab9cb57",
+      "lines"      : 541,
+      "digest"     : "1ce371ab6a0c1c753699b82c74007ba376a3a84db4c001493d7b4aac6792f2a6",
       "structureId": "arch.development.authoring"
     },
     {
@@ -213,8 +213,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · evidence",
       "line"       : 1,
-      "lines"      : 1147,
-      "digest"     : "bc3f5d239dacd938fe8c139ca2196fc9fa762fe40a860733306c4c64f9f5250f",
+      "lines"      : 1171,
+      "digest"     : "3d3e25dd8b7dcdcbade2064e3ede2b55015aee9ee424b28d3ae982f61b763799",
       "structureId": "arch.development.evidence.verification"
     },
     {
@@ -400,8 +400,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · run",
       "line"       : 1,
-      "lines"      : 925,
-      "digest"     : "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8",
+      "lines"      : 953,
+      "digest"     : "d31486bc674636241edbb22a7489e3a1c4c66e63665be6d790f18f78963237e8",
       "structureId": "arch.development.execution"
     },
     {
@@ -477,8 +477,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 919,
-      "digest"     : "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3",
+      "lines"      : 915,
+      "digest"     : "addaa3feff52e4431b681a4a5a9785445290e2ace879f15a46d3b54ad66d8ed9",
       "structureId": "arch.development.records.state"
     },
     {
@@ -862,8 +862,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard-evidence",
       "line"       : 1,
-      "lines"      : 188,
-      "digest"     : "68ab02d858e4cc3195ace281e6d87c1e48dcc24e798c2f44b1befad9ed8a4079",
+      "lines"      : 184,
+      "digest"     : "e2c979b7c0ffa96340759787f3e74011c17e74749b7c1baf633d52b4495cfcd5",
       "structureId": "arch.native.projects"
     },
     {
@@ -895,8 +895,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 554,
-      "digest"     : "95a43dfb42a4eb361b8ed67f4d1576a57af95f2144405d830292ca2565a48085",
+      "lines"      : 567,
+      "digest"     : "db217a1c38cf197d26622a87458bf7050ddf1f81de475944e2ebe3b8c3595ff6",
       "structureId": "arch.native.projects"
     },
     {
@@ -1060,8 +1060,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1884,
-      "digest"     : "b8f1ba10e95e463698eb73f0b20302b010627b450a41de3bbbded2797e727025",
+      "lines"      : 1829,
+      "digest"     : "bdd625a246dcf808f0f9491ffb3971d011b9d00906d31f94a0c8c4c8eb983f6b",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -1148,8 +1148,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · node-map-store",
       "line"       : 1,
-      "lines"      : 225,
-      "digest"     : "a9ff83fa2d8a6927cffd2039072452ee639e103ef5357281d7f955d5afc37aa6",
+      "lines"      : 226,
+      "digest"     : "5f70b5d624937ca568ec7138a3630e7de1a98eea01d69f1a270d643f5b23bacb",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -1247,8 +1247,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · project-catalog",
       "line"       : 1,
-      "lines"      : 115,
-      "digest"     : "d6e15ca1fb63fd8c7604a689722a98fecd405ff18367a4ab9359032c637e0dc3",
+      "lines"      : 119,
+      "digest"     : "504a5b666618791c8656fee3ea45a175a1336a95b4f8ca14634ecc7273a43417",
       "structureId": "arch.native.projects"
     },
     {
@@ -1423,8 +1423,19 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · work-panel-binding",
       "line"       : 1,
-      "lines"      : 135,
-      "digest"     : "53857f46b6d3ec3330ad934fdee2e38bf163848f5e1bb9db76bc450aac7863e6",
+      "lines"      : 146,
+      "digest"     : "30e059b30634b1496322f60f11c160d404e148411ee606d9ac55f1c99c67f852",
+      "structureId": "arch.chat.work.panel"
+    },
+    {
+      "id"         : "src/work-panel-session.ts",
+      "file"       : "src/work-panel-session.ts",
+      "title"      : "work-panel-session",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · work-panel-session",
+      "line"       : 1,
+      "lines"      : 110,
+      "digest"     : "667a2320ed29560c7a52c504e5812014396e82158a36798de56837db5dfa4194",
       "structureId": "arch.chat.work.panel"
     },
     {
@@ -1622,7 +1633,7 @@
       "role"       : "프로젝트 선택 화면과 즐겨찾기 표시",
       "line"       : 1,
       "lines"      : 142,
-      "digest"     : "925f263271b91c37115180ff014f883b6220999cb1207a40c3e51469e345ffad",
+      "digest"     : "4b27d4a9e6ce5359a6cdc3099c8ad3485315c560a5b919cddcc8ceadc4b63d98",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1676,8 +1687,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 882,
-      "digest"     : "d180860a3bfa7656b5f5d058027bbc375af7a04f6aea42888ff388055a264ef8",
+      "lines"      : 910,
+      "digest"     : "8ad6c44acc5b7e124730556288160357edda9e0a4f35ee55b64e30ed13cef51e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1834,10 +1845,10 @@
       "specifier": "./workflow/run.ts",
       "line"     : 16,
       "endLine"  : 16,
-      "statement": "import { runWorkflow } from \"./workflow/run.ts\";"
+      "statement": "import { runWorkflow, saveBoxboxReport } from \"./workflow/run.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:923",
+      "id"       : "scripts/workflow.ts:941",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/preflight.ts",
       "mode"     : "runtime",
@@ -1848,7 +1859,7 @@
       "statement": "import { validateWritePaths } from \"./workflow/preflight.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:985",
+      "id"       : "scripts/workflow.ts:1003",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/record.ts",
       "mode"     : "mixed",
@@ -1859,7 +1870,7 @@
       "statement": "import { appendEvent, CHAT_HARNESS_PHASES, isChatHarnessEventId, type ChatHarnessPhase } from \"./workflow/record.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1103",
+      "id"       : "scripts/workflow.ts:1121",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/route.ts",
       "mode"     : "runtime",
@@ -1870,7 +1881,7 @@
       "statement": "import { namedSkill } from \"./workflow/route.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1153",
+      "id"       : "scripts/workflow.ts:1171",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/adapters/gjc.ts",
       "mode"     : "type",
@@ -2132,6 +2143,17 @@
       "line"     : 8,
       "endLine"  : 8,
       "statement": "import { createTestOutputReader, isTestSummary, readTestOutput, type TestObservation } from \"../../src/test-observation.mts\";"
+    },
+    {
+      "id"       : "scripts/workflow/evidence.ts:908",
+      "from"     : "scripts/workflow/evidence.ts",
+      "to"       : "scripts/workflow/types.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./types.ts",
+      "line"     : 15,
+      "endLine"  : 15,
+      "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
       "id"       : "scripts/workflow/feedback-runner.ts:357",
@@ -3077,10 +3099,10 @@
       "specifier": "./evidence.ts",
       "line"     : 14,
       "endLine"  : 14,
-      "statement": "import { captureSource, criteriaDigest, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, validVerificationTestObservation, validVerificationOutputArtifacts, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from \"./evidence.ts\";"
+      "statement": "import { captureSource, criteriaDigest, createCriterionEvidenceReader, evaluateEvidence, normalizeVerificationScopes, renderAttempt, validEnvironmentObservation, validVerificationTestObservation, validVerificationOutputArtifacts, criterionEvidence, verificationCommandFailed, verificationSourceInputs, verify, verifyInSession, withVerificationReuse } from \"./evidence.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:997",
+      "id"       : "scripts/workflow/work.ts:1028",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "runtime",
@@ -3091,7 +3113,7 @@
       "statement": "import { loadReviewPolicy, validateReview, durableJson, isPrimaryProcessReview } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1098",
+      "id"       : "scripts/workflow/work.ts:1129",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "runtime",
@@ -3102,7 +3124,7 @@
       "statement": "import { withWorkLock, inspectWorkLock, recoverWorkLock, retryFileSharing, retryWorkWriter, WorkLockBusyError } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1228",
+      "id"       : "scripts/workflow/work.ts:1259",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -3113,7 +3135,7 @@
       "statement": "import type { WorkExecutionHost } from \"./lock.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1280",
+      "id"       : "scripts/workflow/work.ts:1311",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/consistency.ts",
       "mode"     : "runtime",
@@ -3124,7 +3146,7 @@
       "statement": "import { checkRepository, assessRepositoryCheck } from \"./consistency.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1355",
+      "id"       : "scripts/workflow/work.ts:1386",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "runtime",
@@ -3135,7 +3157,7 @@
       "statement": "import { createDocumentationReview, assessDocumentation } from \"./documentation.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1440",
+      "id"       : "scripts/workflow/work.ts:1471",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -3146,7 +3168,7 @@
       "statement": "import { createArtifactReview } from \"./artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1495",
+      "id"       : "scripts/workflow/work.ts:1526",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/completion-report.ts",
       "mode"     : "runtime",
@@ -3157,7 +3179,7 @@
       "statement": "import { assessCompletionReport } from \"./completion-report.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1560",
+      "id"       : "scripts/workflow/work.ts:1591",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/reports.ts",
       "mode"     : "mixed",
@@ -3168,7 +3190,7 @@
       "statement": "import { publishWorkReport, readWorkReport, type ReportNarrative } from \"./reports.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1648",
+      "id"       : "scripts/workflow/work.ts:1679",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/decomposition.ts",
       "mode"     : "runtime",
@@ -3179,7 +3201,7 @@
       "statement": "import { assessDecompositionCompletion, validateWorkDecomposition } from \"./decomposition.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1743",
+      "id"       : "scripts/workflow/work.ts:1774",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/github-completion.ts",
       "mode"     : "runtime",
@@ -3190,7 +3212,7 @@
       "statement": "import { assessGitHubCompletion, parseGitHubCompletion } from \"./github-completion.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1831",
+      "id"       : "scripts/workflow/work.ts:1862",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "runtime",
@@ -3201,7 +3223,7 @@
       "statement": "import { currentVerifications, latestVerificationGroup } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/work.ts:1907",
+      "id"       : "scripts/workflow/work.ts:1938",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -3212,7 +3234,7 @@
       "statement": "import type { AddVerifierOptions, ContinueWorkOptions, WorkAuthorization, CurrentWorkRecord, CurrentWorkLocation, WorkRecord, WorkLocation, WorkOptions, WorkAssessment, WorkDecision, NewWorkOptions, CriterionAssessment, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2165",
+      "id"       : "scripts/workflow/work.ts:2196",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -3223,7 +3245,7 @@
       "statement": "import type { VerificationAttempt, VerificationSession } from './evidence.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2244",
+      "id"       : "scripts/workflow/work.ts:2275",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/documentation.ts",
       "mode"     : "type",
@@ -3234,7 +3256,7 @@
       "statement": "import type { DocumentationReview } from './documentation.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2307",
+      "id"       : "scripts/workflow/work.ts:2338",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -3245,7 +3267,7 @@
       "statement": "export type { WorkRecord, WorkLocation, WorkAssessment, WorkOptions, ReportHookResult } from './types.ts';"
     },
     {
-      "id"       : "scripts/workflow/work.ts:2414",
+      "id"       : "scripts/workflow/work.ts:2445",
       "from"     : "scripts/workflow/work.ts",
       "to"       : "scripts/workflow/lock.ts",
       "mode"     : "type",
@@ -4276,10 +4298,10 @@
       "specifier": "../scripts/workflow/evidence.ts",
       "line"     : 9,
       "endLine"  : 9,
-      "statement": "import { captureSource, criterionEvidence, evaluateEvidence } from \"../scripts/workflow/evidence.ts\";"
+      "statement": "import { captureSource, createCriterionEvidenceReader } from \"../scripts/workflow/evidence.ts\";"
     },
     {
-      "id"       : "src/dashboard-evidence.ts:344",
+      "id"       : "src/dashboard-evidence.ts:338",
       "from"     : "src/dashboard-evidence.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -4287,28 +4309,17 @@
       "specifier": "../scripts/workflow/evidence.ts",
       "line"     : 10,
       "endLine"  : 10,
-      "statement": "import type { Artifact, EvidenceEvaluation, EvidenceObservations, ExecutionEnvironment, VerificationAttempt } from \"../scripts/workflow/evidence.ts\";"
+      "statement": "import type { Artifact, EvidenceObservations, ExecutionEnvironment, VerificationAttempt } from \"../scripts/workflow/evidence.ts\";"
     },
     {
-      "id"       : "src/dashboard-evidence.ts:494",
-      "from"     : "src/dashboard-evidence.ts",
-      "to"       : "scripts/workflow/types.ts",
-      "mode"     : "runtime",
-      "syntax"   : "import",
-      "specifier": "../scripts/workflow/types.ts",
-      "line"     : 11,
-      "endLine"  : 11,
-      "statement": "import { currentVerifications, latestVerificationGroup } from \"../scripts/workflow/types.ts\";"
-    },
-    {
-      "id"       : "src/dashboard-evidence.ts:588",
+      "id"       : "src/dashboard-evidence.ts:468",
       "from"     : "src/dashboard-evidence.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import type { DashboardApplicability } from \"./shared\";"
     },
     {
@@ -5167,61 +5178,72 @@
       "specifier": "./work-panel",
       "line"     : 26,
       "endLine"  : 26,
-      "statement": "import { nativeWorkPanelContext, workPanelDetail, type WorkPanelSnapshot } from \"./work-panel\";"
+      "statement": "import { nativeWorkPanelContext, type WorkPanelSnapshot } from \"./work-panel\";"
     },
     {
-      "id"       : "src/native-session.ts:1843",
+      "id"       : "src/native-session.ts:1826",
+      "from"     : "src/native-session.ts",
+      "to"       : "src/work-panel-session.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel-session",
+      "line"     : 27,
+      "endLine"  : 27,
+      "statement": "import { createWorkPanelSession, workPanelProject } from \"./work-panel-session\";"
+    },
+    {
+      "id"       : "src/native-session.ts:1907",
       "from"     : "src/native-session.ts",
       "to"       : "src/work-panel-binding.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./work-panel-binding",
-      "line"     : 27,
-      "endLine"  : 27,
-      "statement": "import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from \"./work-panel-binding\";"
+      "line"     : 28,
+      "endLine"  : 28,
+      "statement": "import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from \"./work-panel-binding\";"
     },
     {
-      "id"       : "src/native-session.ts:1999",
+      "id"       : "src/native-session.ts:2041",
       "from"     : "src/native-session.ts",
       "to"       : "src/rpa-standard.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./rpa-standard",
-      "line"     : 28,
-      "endLine"  : 28,
+      "line"     : 29,
+      "endLine"  : 29,
       "statement": "import { readRpaStandard } from \"./rpa-standard\";"
     },
     {
-      "id"       : "src/native-session.ts:2049",
+      "id"       : "src/native-session.ts:2091",
       "from"     : "src/native-session.ts",
       "to"       : "src/native-activity.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./native-activity",
-      "line"     : 29,
-      "endLine"  : 29,
+      "line"     : 30,
+      "endLine"  : 30,
       "statement": "import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from \"./native-activity\";"
     },
     {
-      "id"       : "src/native-session.ts:2149",
+      "id"       : "src/native-session.ts:2191",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "./shared",
-      "line"     : 30,
-      "endLine"  : 30,
+      "line"     : 31,
+      "endLine"  : 31,
       "statement": "import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from \"./shared\";"
     },
     {
-      "id"       : "src/native-session.ts:3710",
+      "id"       : "src/native-session.ts:3752",
       "from"     : "src/native-session.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import-type",
       "specifier": "./shared",
-      "line"     : 58,
-      "endLine"  : 58,
+      "line"     : 59,
+      "endLine"  : 59,
       "statement": "import(\"./shared\").FtaNodeMap"
     },
     {
@@ -5905,6 +5927,39 @@
       "line"     : 393,
       "endLine"  : 393,
       "statement": "import(\"./feedback-contract\").FeedbackApi"
+    },
+    {
+      "id"       : "src/work-panel-session.ts:85",
+      "from"     : "src/work-panel-session.ts",
+      "to"       : "src/dashboard.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./dashboard",
+      "line"     : 5,
+      "endLine"  : 5,
+      "statement": "import { readDashboardWorkPanel } from \"./dashboard\";"
+    },
+    {
+      "id"       : "src/work-panel-session.ts:139",
+      "from"     : "src/work-panel-session.ts",
+      "to"       : "src/work-panel.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./work-panel",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { workPanelDetail, type WorkPanelSnapshot } from \"./work-panel\";"
+    },
+    {
+      "id"       : "src/work-panel-session.ts:211",
+      "from"     : "src/work-panel-session.ts",
+      "to"       : "src/work-panel-binding.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./work-panel-binding",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { saveWorkPanelBinding, saveWorkPanelTransition } from \"./work-panel-binding\";"
     },
     {
       "id"       : "src/work-panel-view.tsx:85",
@@ -7516,7 +7571,7 @@
     },
     {
       "file"     : "scripts/workflow/evidence.ts",
-      "line"     : 985,
+      "line"     : 1009,
       "specifier": "node:os",
       "reason"   : "external"
     },
@@ -9211,7 +9266,8 @@
         "title"      : "검증 시도와 소스 식별",
         "description": "검사 입력·기준·환경을 식별하고 실제 검증 명령의 결과·산출물·현재 적용성을 기록한다.",
         "allowedDependencies": [
-          "arch.verification.observation"
+          "arch.verification.observation",
+          "arch.development.records.protocol"
         ]
       },
       {
@@ -9526,9 +9582,10 @@
         "id"         : "arch.chat.work.panel",
         "parent"     : "arch.chat.activity",
         "title"      : "하네스 작업 패널",
-        "description": "main이 확인한 작업 원장 스냅샷을 오른쪽 고정 영역과 Native 다음 입력에 같은 상태로 연결한다.",
+        "description": "작업판 조회·갱신·연결 저장을 소유하고 작업 원장 스냅샷을 고정 영역과 Native 입력에 전달한다.",
         "allowedDependencies": [
-          "arch.native.protocol"
+          "arch.native.protocol",
+          "arch.native.projects"
         ]
       },
       {
@@ -11229,6 +11286,14 @@
         "line": 3
       },
       {
+        "file": "src/work-panel-session.ts",
+        "nodeId": "arch.chat.work.panel",
+        "requirementIds": [
+          "RESP-HARNESS-WORK-PANEL"
+        ],
+        "line": 2
+      },
+      {
         "file": "src/work-panel-view.tsx",
         "nodeId": "arch.chat.work.panel",
         "requirementIds": [
@@ -11997,7 +12062,7 @@
         "line": 1
       }
     ],
-    "digest": "d3f455141db6bb125235b2f41e552009b686674af6452a5ca8b8e5ea717182a0",
+    "digest": "c52c9de3aa3b3dfd3b2da736dfe423b31848ebba4bd042a0970a5249dbe5de35",
     "statecharts": {
       "models": [
         {
@@ -12247,7 +12312,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "7bf0852cb86f2d6773dd1f8992389fca5df8c59002d566e7aa388104d9b6ff24",
+      "sourceDigest": "9564eec46cafc9b9ffce0adbcce625e7d0e78f999b0ae3463a000460a9297ab9",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -12259,7 +12324,7 @@
         },
         {
           "file": "scripts/workflow/evidence.ts",
-          "digest": "bc3f5d239dacd938fe8c139ca2196fc9fa762fe40a860733306c4c64f9f5250f"
+          "digest": "3d3e25dd8b7dcdcbade2064e3ede2b55015aee9ee424b28d3ae982f61b763799"
         },
         {
           "file": "scripts/workflow/review.ts",
@@ -12267,7 +12332,7 @@
         },
         {
           "file": "scripts/workflow/run.ts",
-          "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8"
+          "digest": "d31486bc674636241edbb22a7489e3a1c4c66e63665be6d790f18f78963237e8"
         },
         {
           "file": "scripts/workflow/statechart-guards.ts",
@@ -12279,7 +12344,7 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3"
+          "digest": "addaa3feff52e4431b681a4a5a9785445290e2ace879f15a46d3b54ad66d8ed9"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
@@ -12553,7 +12618,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "7bf0852cb86f2d6773dd1f8992389fca5df8c59002d566e7aa388104d9b6ff24",
+    "sourceDigest": "9564eec46cafc9b9ffce0adbcce625e7d0e78f999b0ae3463a000460a9297ab9",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -12565,7 +12630,7 @@
       },
       {
         "file": "scripts/workflow/evidence.ts",
-        "digest": "bc3f5d239dacd938fe8c139ca2196fc9fa762fe40a860733306c4c64f9f5250f"
+        "digest": "3d3e25dd8b7dcdcbade2064e3ede2b55015aee9ee424b28d3ae982f61b763799"
       },
       {
         "file": "scripts/workflow/review.ts",
@@ -12573,7 +12638,7 @@
       },
       {
         "file": "scripts/workflow/run.ts",
-        "digest": "572c6e52002ac9200c828cc5ccf0054131407c3c7d2179365d8fb9e2b4bf6cf8"
+        "digest": "d31486bc674636241edbb22a7489e3a1c4c66e63665be6d790f18f78963237e8"
       },
       {
         "file": "scripts/workflow/statechart-guards.ts",
@@ -12585,7 +12650,7 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "6608b5125b7eaf2e4ffcf42eb4abb971a1943f83a016757dd40305edad3a21f3"
+        "digest": "addaa3feff52e4431b681a4a5a9785445290e2ace879f15a46d3b54ad66d8ed9"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",

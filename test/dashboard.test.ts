@@ -11,7 +11,7 @@ import { createHash, randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { DASHBOARD_LIMITS, readDashboard, readDashboardPlan, readDashboardWork } from "../src/dashboard";
+import { DASHBOARD_LIMITS, readDashboard, readDashboardPlan, readDashboardWork, readDashboardWorkPanel } from "../src/dashboard";
 import { dashboardExecutableCandidates } from "../src/dashboard-evidence.ts";
 import { DashboardView, WorkDetailContent } from "../src/dashboard-view";
 import { githubIssueRows } from "../src/dashboard-github.mts";
@@ -602,6 +602,26 @@ test("상세 Markdown은 HTML·링크·이미지를 실행하지 않고 누락�
   });
 });
 
+test("작업판은 계획과 검증 문서만 읽고 칸반 상세와 같은 판정과 지문을 반환한다", async () => {
+  await fixture(async (project, _base, save) => {
+    const value = record();
+    const file = await save("panel", value);
+    await fs.writeFile(join(file, "..", "spec.md"), "# 명세");
+    await fs.writeFile(join(file, "..", "design.md"), "# 설계");
+    await fs.writeFile(join(file, "..", "tasks.md"), "# 계획");
+    await fs.writeFile(join(file, "..", "verification.md"), "# 검증");
+    const [detail, panel] = await Promise.all([
+      readDashboardWork([project], project.key, value.id),
+      readDashboardWorkPanel(project, value.id),
+    ]);
+    expect(detail.documents.map(document => document.kind)).toEqual(["spec", "design", "tasks", "verification"]);
+    expect(panel.documents).toEqual(detail.documents.slice(2));
+    expect(panel.criteria).toEqual(detail.criteria);
+    expect(panel.verification).toEqual(detail.verification);
+    expect(panel.digest).toBe(detail.digest);
+  });
+});
+
 test("같은 실제 시도의 기준 정의 변경을 목록·상세와 공식 판정에서 동일하게 처리한다", async () => {
   await fixture(async (external, _base, save) => {
     const project: DashboardProject = { ...external, kind: "www", key: "www" };
@@ -623,6 +643,18 @@ test("같은 실제 시도의 기준 정의 변경을 목록·상세와 공식 �
       expect(c.applicability?.status === "current").toBe(official.usable);
     }
     expect(detail.criteria[1]?.applicability).toEqual({ status: "stale", reasons: ["수용 기준 변경"] });
+    const failed = await verify({
+      repo: project.path, record: value, inputs, command: "node", args: ["-e", "process.exit(1)"], criterionIds: ["C1"],
+    });
+    const tied = { ...failed, startedAt: attempt.startedAt };
+    await save("actual", { ...changed, workflow: { inputs, verifications: [attempt, tied] } });
+    const tiedPanel = await readDashboardWorkPanel(project, value.id);
+    expect(tiedPanel.criteria[0]?.applicability).toEqual({ status: "stale", reasons: ["검증 실패 또는 실행 중 입력 변경"] });
+    await save("actual", {
+      ...changed, workflow: { inputs, verifications: [tied, attempt], continuations: [{ authorizedAt: attempt.startedAt, verificationStart: 1 }] },
+    });
+    expect((await readDashboardWorkPanel(project, value.id)).criteria[0]?.applicability?.status).toBe("current");
+    await save("actual", changed);
     await fs.writeFile(raw, Buffer.alloc(DASHBOARD_LIMITS.fileBytes + 1));
     expect((await readDashboardWork([project], project.key, value.id)).criteria[0]?.applicability?.status).toBe("unassessed");
     await fs.rm(raw);

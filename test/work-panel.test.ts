@@ -4,9 +4,10 @@ import { createHash } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { nativeWorkPanelContext, projectWorkPanel } from "../src/work-panel";
+import { createWorkPanelSession } from "../src/work-panel-session";
 import { WorkPanelVerification, WorkPanelView } from "../src/work-panel-view";
 import type { AppEvent, DashboardWorkDetail } from "../src/shared";
-import { mkdtemp, mkdir, realpath, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition } from "../src/work-panel-binding";
@@ -19,6 +20,32 @@ const detail: DashboardWorkDetail = {
 };
 const event = (seq: number, params: unknown): AppEvent => ({ seq, at: `2026-12-15T00:00:0${seq}.000Z`, kind: "notification", method: "www/workPanel", params });
 
+test("대화를 바꾸면 늦게 끝난 작업판 조회는 이전 연결을 저장하거나 게시하지 않는다", async () => {
+  const delayed = Promise.withResolvers<DashboardWorkDetail>();
+  const published: string[] = [];
+  const stored: string[] = [];
+  const panel = createWorkPanelSession({
+    publish: snapshot => { published.push(snapshot.threadId); },
+    store: async (_root, snapshot) => { stored.push(snapshot.threadId); },
+    verificationPending: () => false,
+    canRefresh: () => false,
+    refresh: async () => {},
+    read: async project => project.path === "/a" ? delayed.promise : detail,
+  });
+  try {
+    const previous = panel.select("/a", "a", [detail.workId], true, () => true);
+    panel.reset();
+    await panel.select("/b", "b", [detail.workId], true, () => true);
+    delayed.resolve(detail);
+    expect(await previous).toBeNull();
+    expect(panel.snapshot?.threadId).toBe("b");
+    expect(stored).toEqual(["b"]);
+    expect(published).toEqual(["b"]);
+  } finally {
+    panel.reset();
+  }
+});
+
 test("패널은 같은 대화의 마지막 하네스 snapshot만 표시하고 Native 답변을 상태로 해석하지 않는다", () => {
   const rows = [event(1, { threadId: "a", state: "available", workId: detail.workId, detail, reason: null, capturedAt: detail.capturedAt }),
     { seq: 2, at: "2026-12-15T00:00:02.000Z", kind: "notification" as const, method: "item/completed", params: { threadId: "a", text: "완료했습니다" } },
@@ -26,6 +53,45 @@ test("패널은 같은 대화의 마지막 하네스 snapshot만 표시하고 Na
   expect(projectWorkPanel(rows, "a")?.detail?.status).toBe("verifying");
   expect(projectWorkPanel(rows, "b")?.state).toBe("failed");
   expect(projectWorkPanel(rows, "missing")).toBeNull();
+});
+
+test("저장 중 새 작업을 선택하면 이전 요청은 같은 대화의 영구 연결을 덮지 않는다", async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "www-work-panel-stale-write-")));
+  const enteredStore = Promise.withResolvers<void>();
+  const resumeStore = Promise.withResolvers<void>();
+  const oldId = detail.workId;
+  const newId = "work-ef8c37ca-d7b1-46a8-91f4-88280915169d";
+  const published: (string | null)[] = [];
+  const threadId = "same-thread";
+  const panel = createWorkPanelSession({
+    publish: snapshot => { published.push(snapshot.workId); },
+    verificationPending: () => false,
+    canRefresh: () => false,
+    refresh: async () => {},
+    read: async (_project, workId) => ({ ...detail, workId }),
+    store: async (workspace, snapshot, canCommit) => {
+      if (!snapshot.workId) throw Error("이 시나리오에는 작업 UUID가 필요합니다.");
+      if (snapshot.workId === oldId) {
+        enteredStore.resolve();
+        await resumeStore.promise;
+      }
+      await saveWorkPanelBinding(workspace, snapshot.threadId, snapshot.workId, canCommit);
+    },
+  });
+  const previous = panel.select(root, threadId, [oldId], true, () => true);
+  try {
+    await enteredStore.promise;
+    expect((await panel.select(root, threadId, [newId], true, () => true))?.workId).toBe(newId);
+    resumeStore.resolve();
+    expect(await previous).toBeNull();
+    expect(await readWorkPanelBinding(root, threadId)).toMatchObject({ state: "bound", workId: newId });
+    expect(published).toEqual([newId]);
+  } finally {
+    resumeStore.resolve();
+    await previous.catch(() => undefined);
+    panel.reset();
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("현재성·차단 상태를 고정 검증 영역과 다음 Native 입력에 함께 보존한다", () => {
@@ -39,6 +105,26 @@ test("현재성·차단 상태를 고정 검증 영역과 다음 Native 입력�
   const verification = renderToStaticMarkup(createElement(WorkPanelVerification, { panel: snapshot }));
   expect(verification).toContain("재검증 필요");
   expect(renderToStaticMarkup(createElement(WorkPanelView, { panel: snapshot }))).toContain("실행본 확인 필요");
+});
+
+test("추가 지시 실패의 오래된 복원과 삭제는 새 작업 연결을 보존한다", async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "www-work-panel-stale-rollback-")));
+  try {
+    for (const hadBinding of [true, false]) {
+      const threadId = hadBinding ? "restore-old" : "remove-first";
+      const previous = hadBinding ? await saveWorkPanelBinding(root, threadId, "old-work") : null;
+      await saveWorkPanelTransition(root, threadId, { state: "pending", workId: "rejected-work" });
+      let selected = true;
+      const rollback = restoreWorkPanelBinding(root, threadId, previous, () => selected)
+        .then(() => null, (error: unknown) => error);
+      selected = false;
+      const current = await saveWorkPanelBinding(root, threadId, "new-work");
+      expect(String(await rollback)).toContain("작업판 선택이 변경");
+      expect(await readWorkPanelBinding(root, threadId)).toEqual(current);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("잘못된 snapshot은 추정해 표시하지 않고 실패 상태는 사유를 보인다", () => {

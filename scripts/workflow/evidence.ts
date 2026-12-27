@@ -12,6 +12,7 @@ import { spawn, execFile }           from "node:child_process";
 import { constants, promises as fs } from "node:fs";
 import path                          from "node:path";
 import { promisify }                 from "node:util";
+import { currentVerifications, latestVerificationGroup } from "./types.ts";
 
 
 export interface CapturedFile {
@@ -785,6 +786,29 @@ export interface EvidenceObservations {
   artifacts(paths: string[]): Promise<Artifact[]>;
   environment(command: string): Promise<ExecutionEnvironment>;
   observedEnvironment(observation: VerificationEnvironmentObservation): Promise<string>;
+}
+
+export function createCriterionEvidenceReader(options: {
+  repo: string;
+  record: unknown;
+  attempts: readonly VerificationAttempt[];
+  continuation?: { authorizedAt: unknown; verificationStart?: unknown };
+  observations?: EvidenceObservations;
+}) {
+  const { repo, record, attempts, continuation, observations } = options;
+  const chronological = currentVerifications(attempts, continuation);
+  const evaluations = new Map<VerificationAttempt, EvidenceEvaluation>();
+
+  return async (criterionId: string) => {
+    const results: { attempt: VerificationAttempt; reasons: string[] }[] = [];
+    const latest = latestVerificationGroup(chronological.filter(attempt => attempt.criterionIds.includes(criterionId)));
+    for (const attempt of latest) {
+      const evaluation = evaluations.get(attempt) ?? await evaluateEvidence({ repo, record, attempt, observations });
+      evaluations.set(attempt, evaluation);
+      results.push({ attempt, reasons: criterionEvidence(record, attempt, criterionId, evaluation).reasons });
+    }
+    return results;
+  };
 }
 
 export async function evaluateEvidence({ repo, record, attempt, criterionId, observations }: { repo?: string; record?: unknown; attempt?: VerificationAttempt; criterionId?: string; observations?: EvidenceObservations } = {}): Promise<EvidenceEvaluation> {
