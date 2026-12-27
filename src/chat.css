@@ -379,12 +379,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 /* 승인된 대화 작업 화면의 색상과 구획 */
 :root {
   color-scheme: dark;
-  --bg: #141518;
-  --sidebar: #191a1e;
-  --surface: #1d1e22;
-  --raised: #222328;
-  --row: #2a292e;
-  --border: #303136;
+  --bg: #08090a;
+  --sidebar: #0f1011;
+  --surface: #0f1011;
+  --raised: #161718;
+  --row: #23252a;
+  --border: #383b3f;
   --text: #f2eeeb;
   --muted: #aaa5a1;
   --accent: #ffad87;
@@ -393,9 +393,9 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   --error: #ff9e9e;
   --workbench-left: 192px;
   --workbench-right: clamp(280px, 24vw, 344px);
-  --terminal-background: #111215;
-  --terminal-header: #1c1e22;
-  --terminal-command: #17171d;
+  --terminal-background: var(--bg);
+  --terminal-header: var(--raised);
+  --terminal-command: var(--surface);
   --terminal-text: #e7ded7;
 }
 
