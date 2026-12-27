@@ -1950,6 +1950,8 @@ try {
     await session.wait(`${process}.querySelector('details').open && ${process}.innerText.includes('npm run typecheck')`, "키보드로 작업 과정을 펼쳐 현재 턴의 명령을 확인");
     await session.click('[data-testid=turn-process] summary');
     await session.wait(`!${process}.querySelector('details').open`, "작업 과정을 다시 접음");
+    await session.command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await session.wait("innerWidth === 1440 && innerHeight === 900", "기본 창 크기에서 같은 대화와 작업 과정 확인");
     await session.screenshot("work-flow-compact");
     await session.command("Emulation.setDeviceMetricsOverride", { width: 1040, height: 680, deviceScaleFactor: 1, mobile: false });
     await session.wait(`(() => {
@@ -2373,7 +2375,7 @@ try {
       await session!.click('[data-testid="reports-nav"]');
       await session!.wait(`${themed('.reports-work', background, foreground)} && getComputedStyle(document.querySelector('.reports-work')).backgroundColor===${JSON.stringify(rgb)}`, `${label} 보고서에 테마 적용`);
       await session!.click('[data-testid="monitoring-nav"]');
-      const monitorColor = background === '#141518' ? "" : ` && getComputedStyle(document.querySelector('.native-activity-panel')).backgroundColor===${JSON.stringify(rgb)}`;
+      const monitorColor = background === '#08090a' ? "" : ` && getComputedStyle(document.querySelector('.native-activity-panel')).backgroundColor===${JSON.stringify(rgb)}`;
       await session!.wait(themed('[data-testid="session-monitoring"]', background, foreground) + monitorColor, `${label} 모니터링에 테마 적용`);
       await session!.click('[data-testid="chat-nav"]');
       await session!.wait(`${themed('main.work', background, foreground)} && document.querySelector('main.work:not([hidden])')`, `${label} 대화로 돌아와 테마 유지`);
@@ -2381,7 +2383,7 @@ try {
     await session.click('[data-thread-id="history-a"]');
     await session.wait("document.querySelector('.command-card')", "기존 명령 카드가 있는 대화 열기");
     await session.wait(workbench, "미설정 프로필의 WWW 기본 테마");
-    await verifyAppSurfaces('#141518', '#f2eeeb', 'WWW 기본');
+    await verifyAppSurfaces('#08090a', '#f2eeeb', 'WWW 기본');
     await openPicker();
     await session.evaluate("[...document.querySelectorAll('dialog[open] .chat-model-options button')].find(button => button.textContent === 'Terminal Basic').click()");
     await session.wait(`${basic} && getComputedStyle(document.querySelector('.command-card')).backgroundColor==='rgb(255, 254, 253)'`, "선택한 Terminal Basic 배경색이 채팅과 명령 카드에 적용");
@@ -3333,7 +3335,7 @@ try {
       const work = document.querySelector('.work:not([hidden])');
       const paragraph = document.querySelector('.agent .chat-markdown p');
       return work?.dataset.chatTheme === 'www-workbench' &&
-        getComputedStyle(work).backgroundColor === 'rgb(20, 21, 24)' &&
+        getComputedStyle(work).backgroundColor === 'rgb(8, 9, 10)' &&
         getComputedStyle(work).fontFamily.includes('WWW Pretendard') &&
         getComputedStyle(paragraph).fontFamily.includes('WWW Noto Serif KR') &&
         [...document.fonts].filter(font => font.family.includes('WWW')).every(font => font.status === 'loaded');
