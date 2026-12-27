@@ -262,7 +262,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       finish("completed", failing ? "첫째 결과 확인" : "둘째 결과 확인", observed);
       continue;
     }
-    if (prompt === "테스트 사례 관측 확인") {
+    if (prompt === "테스트 사례 관측 확인" || prompt === "테스트 후 턴 실패" || prompt === "테스트 후 턴 중단") {
       const id = turnId + "-tests";
       const item = { id, type: "commandExecution", command: "bun test test/test-observation.test.ts test/workflow-windows-command.test.ts; node --test cases.test.mjs", cwd };
       const first = "bun test v1.4.0\ntest/test-observation.test.ts:\n(pass) 출력 조각 복원 사례\n(fail) 의도적인 ";
@@ -285,7 +285,8 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
         const after = { id: turnId + "-after", type: "commandExecution", command: "printf after-test",
           cwd, status: "completed", exitCode: 0, aggregatedOutput: "after-test" };
         notify("item/completed", { threadId, turnId, item: after });
-        finish("completed", "명령 출력에서 확인한 테스트입니다.", [completed, after]);
+        const status = prompt === "테스트 후 턴 실패" ? "failed" : prompt === "테스트 후 턴 중단" ? "interrupted" : "completed";
+        finish(status, "명령 출력에서 확인한 테스트입니다.", [completed, after]);
       });
       continue;
     }

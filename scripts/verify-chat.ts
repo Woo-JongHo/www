@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { cleanVerificationCaches, stopVerificationApp } from "./evidence-retention.ts";
 import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { openWork, setCurrentTask, setDecompositionPlan, verifyWork } from "./workflow/work.ts";
+import { assertPreviewBuiltSource, buildInfo } from "./release.ts";
 
 type Data = Record<string, unknown>;
 const object    = (value: unknown): Data => value && typeof value === "object" && !Array.isArray(value) ? value as Data : {} ;
@@ -326,6 +327,12 @@ async function start(round: number, selectedWorkspace = workspace) {
           result[key] = size;
           if (!visible(size)) failures.push(selector + ' 가시 범위 이탈');
           if (key === 'transcript') {
+            result.transcriptAncestors = [];
+            for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement) {
+              result.transcriptAncestors.push({ tag: ancestor.tagName, className: ancestor.className, ...dimensions(ancestor) });
+            }
+            const surfaces = node.closest('.session-surfaces');
+            if (surfaces && (surfaces.scrollTop !== 0 || surfaces.scrollLeft !== 0)) failures.push('탭 표면 전체 스크롤');
             const original = node.scrollTop;
             node.scrollTop = 0;
             const from = node.scrollTop;
@@ -1383,10 +1390,14 @@ async function verifySessionEvidence(app: Awaited<ReturnType<typeof start>>, cou
 async function verifyChat() {
 try {
   const panelProbe = process.argv.includes("--chat-panels-only");
+  const namedTestsProbe = process.argv.includes("--named-tests-only");
   const panelBuild = panelProbe ? ["npm", "run", "build", "--", "--verification"] : null;
   if (panelBuild) {
     execFileSync(panelBuild[0], panelBuild.slice(1), { cwd: root, stdio: "inherit" });
   }
+  const namedTestsBuild = namedTestsProbe ? ["run", "build"] : null;
+  if (namedTestsBuild) execFileSync("npm", namedTestsBuild, { cwd: root, stdio: "inherit" });
+  const namedTestsSource = namedTestsBuild ? buildInfo(root) : null;
   await seedProbeProjects(root, profile, [workspace]);
   const evidenceIndex = process.argv.indexOf("--session-evidence-only");
   if (evidenceIndex >= 0) {
@@ -1487,7 +1498,12 @@ try {
     console.log(JSON.stringify({ evidence: directory, nativeExecutable, checks }));
     return;
   }
-  if (process.argv.includes("--named-tests-only")) {
+  if (namedTestsBuild && namedTestsSource) {
+    const buildPath = path.join(root, "dist/build-info.json");
+    const embedded: unknown = JSON.parse(await fs.readFile(buildPath, "utf8"));
+    assertPreviewBuiltSource(namedTestsSource, buildInfo(root), embedded, true);
+    const loadedBuild = `document.title === ${JSON.stringify(`WWW ${namedTestsSource.label}`)}`;
+    await session.wait(loadedBuild, "새로 빌드한 소스 식별과 Electron 창 제목 일치");
     const historyA = '[data-testid="conversation-item"][data-thread-id="history-a"]';
     const historyB = '[data-testid="conversation-item"][data-thread-id="history-b"]';
     const sidebar = '[data-testid="resource-sidebar"]:not([hidden])';
@@ -1511,6 +1527,8 @@ try {
         && ['분류 미확인', '원장 읽기 유지 사례', '통과 1개'].every(text => summary(unknown).includes(text));
     })()`;
     const turnButton = '[data-testid="turn-test"]';
+    const topStatus = '.chat-top-status';
+    const topTestButton = topStatus + ' button';
     const button = `document.querySelector('${turnButton}')`;
     const exactTurn = `(() => {
       const target = document.querySelector('[data-testid="turn-test"]');
@@ -1547,6 +1565,27 @@ try {
       && [...document.querySelectorAll('.transcript .final-answer')].some(answer => answer.textContent.includes('명령 출력에서 확인한 테스트입니다.'))
       && !document.querySelector('[data-testid="result-summary"]')`, "채팅으로 돌아온 뒤 실패 근거와 해당 턴 최종 답변을 확인");
     await session.wait(button, "완료된 테스트 턴의 본문 버튼");
+    await session.wait(`document.querySelector('${topTestButton}')?.textContent === 'TEST 보기'
+      && document.querySelector('${topStatus} [role="status"]')?.textContent.includes('실패')
+      && !document.querySelector('.transcript').contains(document.querySelector('${topStatus}'))`, "스크롤 영역 위에 현재 요청의 테스트와 상태 표시");
+    for (const width of [860, 1440]) {
+      await session.command("Emulation.setDeviceMetricsOverride", { width, height: 680, deviceScaleFactor: 1, mobile: false });
+      await session.wait(`(() => {
+        const status = document.querySelector('${topStatus}');
+        const bounds = status.getBoundingClientRect();
+        const pane = status.parentElement.getBoundingClientRect();
+        const transcript = document.querySelector('.transcript').getBoundingClientRect();
+        const input = document.querySelector('[data-testid="prompt-input"]').getBoundingClientRect();
+        return bounds.height > 0 && bounds.height < pane.height / 3
+          && transcript.height > 0 && transcript.top >= bounds.bottom && input.top >= transcript.bottom - 1
+          && input.bottom <= pane.bottom + 1;
+      })()`, `${width}px 창에서 상태 줄·대화 본문·입력창 배치 확인`);
+    }
+    await session.command("Emulation.clearDeviceMetricsOverride");
+    await session.click(topTestButton);
+    await session.wait(`${exactTurn} && document.activeElement?.tagName === 'H1'`, "상단 버튼으로 같은 요청의 TEST를 열고 제목에 초점 이동");
+    await closeTestView();
+    await session.wait(`document.activeElement === document.querySelector('${topTestButton}')`, "상단 TEST 버튼으로 초점 복원");
     const history = object(JSON.parse(await fs.readFile(path.join(workspace, "fixture-history.json"), "utf8")));
     const turns = history["history-a"];
     if (!Array.isArray(turns)) throw Error("저장 대화 A 누락");
@@ -1572,6 +1611,7 @@ try {
     await session.wait(observedGroups(panel), "원래 대화로 돌아오면 같은 그룹과 판정을 표시");
     await session.terminate();
     session = await start(2);
+    await session.wait(loadedBuild, "재시작한 Electron에서도 빌드 식별 일치");
     await session.click(historyA);
     await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "원래 저장 대화 선택");
     await openTestView();
@@ -1582,6 +1622,8 @@ try {
     await session.input("프레임 계측 확인");
     await session.wait("document.querySelector('[data-testid=prompt-input]')?.dataset.canSubmit === 'true'", "복원한 대화의 새 요청 전송 준비");
     await session.pressPrompt("Enter");
+    await session.wait(`!document.querySelector('${topTestButton}')
+      && !document.querySelector('${topStatus} [role="status"]')?.textContent.includes('실패')`, "새 요청을 보낼 때 상단의 이전 테스트 결과 제거");
     await openTestView();
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector('[data-testid=observed-test-request-select]')?.selectedOptions[0]?.textContent.includes("관측 결과 확인 중") && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");
     await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
@@ -1607,6 +1649,12 @@ try {
       document.querySelector('.work').innerText.includes('전송 실패')
     ])`;
     await session.evaluate(`${button}.scrollIntoView({block:'center'})`);
+    await session.evaluate(`(() => {
+      const transcript = document.querySelector('.transcript');
+      transcript.scrollTop = Math.min(transcript.scrollTop, transcript.scrollHeight - transcript.clientHeight - 64);
+      transcript.dispatchEvent(new Event('scroll'));
+    })()`);
+    await session.wait("document.querySelector('.transcript').dataset.readingEarlier === 'true'", "대화의 과거 읽기 위치에서 TEST를 열 준비");
     const before = await session.evaluate(reading);
     let savedTop: unknown;
     for (const escape of [false, true]) {
@@ -1620,11 +1668,30 @@ try {
       if (escape) {
         await session.evaluate(`document.querySelector('${panel} h1').dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}))`);
       } else await closeTestView();
-      await session.wait(`document.activeElement === ${button} && ${reading} === ${JSON.stringify(before)}`, "복귀 후 원점·초안·읽기 위치 유지");
+      try {
+        await session.wait(`document.activeElement === ${button} && ${reading} === ${JSON.stringify(before)}`, "복귀 후 원점·초안·읽기 위치 유지");
+      } catch (error) {
+        const after = await session.evaluate(reading);
+        const focus = await session.evaluate(`document.activeElement === ${button}`);
+        throw Error(`TEST 복귀 전후 상태 불일치: ${before} → ${after}, 버튼 초점 ${focus}`, { cause: error });
+      }
+    }
+    for (const [prompt, label] of [["테스트 후 턴 실패", "실행 실패"], ["테스트 후 턴 중단", "턴 중단됨"]]) {
+      await session.input(prompt);
+      await session.pressPrompt("Enter");
+      await session.wait(`document.querySelector('${topStatus} strong')?.textContent === ${JSON.stringify(label)}
+        && document.querySelector('${topTestButton}')?.textContent === 'TEST 보기'`, `${label} 상태에서도 상단에 TEST 표시`);
+      await session.click(topTestButton);
+      await session.wait(`document.querySelector('${panel}')?.dataset.testRequest !== ${JSON.stringify(targetId)}
+        && ${observedGroups(panel)}`, `${label} 상태에서 해당 요청의 여섯 사례 표시`);
+      await closeTestView();
+      await session.wait(`document.activeElement === document.querySelector('${topTestButton}')`, `${label} 상태에서 상단 버튼으로 초점 복원`);
     }
     await session.terminate();
     session = null;
-    const outcome = { result: "passed", evidence: path.relative(root, directory), checks };
+    const finalEmbedded: unknown = JSON.parse(await fs.readFile(buildPath, "utf8"));
+    assertPreviewBuiltSource(namedTestsSource, buildInfo(root), finalEmbedded, true);
+    const outcome = { result: "passed", evidence: path.relative(root, directory), checks, build: namedTestsSource };
     await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(outcome, null, 2));
     console.log(JSON.stringify(outcome));
     return;

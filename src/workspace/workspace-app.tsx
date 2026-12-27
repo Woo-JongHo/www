@@ -124,7 +124,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const testHeading          = useRef<HTMLHeadingElement>(null) ;
   const [testWorkScope, setTestWorkScope] = useState<{ selection: SelectionRef; threadId: string; workId: string } | null>(null);
-  type TurnTarget = { selection: SelectionRef; threadId: string; turnId: string; trigger: HTMLButtonElement };
+  type TurnTarget = { selection: SelectionRef; threadId: string; turnId: string; trigger: HTMLButtonElement; fromStatus: boolean };
   const [turnTarget, setTurnTarget] = useState<TurnTarget | null>(null);
   const testScroll = useRef<{ target: TurnTarget; top: number } | null>(null);
   const testPanel = useRef<HTMLElement>(null);
@@ -506,9 +506,18 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     && !(chatInput.working && request.turnId === visibleTurnId)
   ).map(request => request.turnId)), [testRequests, threadId, projection.threadId, projection.terminalTurns, chatInput.working, visibleTurnId]);
 
+  const showTestSummary = !switching && !compacting && !sending && pendingPrompt === null
+    && !!threadId && projection.threadId === threadId;
+  const terminalStatus = threadId && visibleTurnId
+    ? projection.terminalTurns.get(conversationKey(threadId, visibleTurnId)) : undefined;
+  const testLinkTurn = showTestSummary && !chatInput.working && visibleTurnId
+    && (terminalStatus === "completed" || terminalStatus === "failed" || terminalStatus === "interrupted")
+    && testRequests.some(request => request.turnId === visibleTurnId && request.commands.length > 0)
+    ? visibleTurnId : null;
+
   const validTarget = (target: TurnTarget) => !switching && pendingPrompt === null
     && matchesSelection(target.selection) && target.threadId === threadId && threadRef.current === threadId
-    && eligible.has(target.turnId);
+    && (target.fromStatus ? target.turnId === testLinkTurn : eligible.has(target.turnId));
   const currentTargetValid = useRef(validTarget);
   useLayoutEffect(() => {
     currentTargetValid.current = validTarget;
@@ -531,6 +540,10 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
 
   const testSummary = pendingPrompt !== null ? undefined
     : summarizeTestRuns(recentTestCommands.map(command => command.testObservation));
+  const composerStatus = chatStatus({ ...chatInput, sending, switching });
+  const topStatus = compacting && composerStatus.tone === "idle"
+    ? { label: "대화 압축 중", tone: "waiting" }
+    : composerStatus;
 
   const answerId = useId();
   const finalAnswer = visibleTurnId === null
@@ -560,11 +573,17 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     });
   };
   const focusTestHeading = () => requestAnimationFrame(() => testHeading.current?.focus());
-  const openTurnTests = (turnId: string, trigger: HTMLButtonElement) => {
+  const openTurnTests = (turnId: string, trigger: HTMLButtonElement, fromStatus = false) => {
     const selection = selectionRef.current;
     if (!selection || !threadId || view !== "chat") return;
-    const target = { selection, threadId, turnId, trigger };
+    const target = { selection, threadId, turnId, trigger, fromStatus };
     if (!validTarget(target) || !trigger.checkVisibility()) return;
+    const transcript = transcriptRef.current;
+    if (transcript) {
+      const position = reading.scroll.position(transcript.scrollTop);
+      const atTail = transcript.scrollHeight - transcript.clientHeight - transcript.scrollTop <= 1;
+      reading.scroll.restorePosition({ ...position, followTail: position.followTail && atTail });
+    }
     testOrigin.current = null;
     setTestWorkScope(null);
     setTestTurnId(null);
@@ -743,6 +762,15 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
       }}>최종 답변으로 이동</button>}
         {historyControls}
       </div>
+      <div className="chat-top-status">
+        <div role="status" className="chat-top-status-text">
+          <strong data-tone={topStatus.tone}>{topStatus.label}</strong>
+          {!switching && chatInput.approvals > 0 && <span>미결 승인 {chatInput.approvals}건</span>}
+          {showTestSummary && testSummary && <span>{testSummary}</span>}
+        </div>
+        {testLinkTurn && <button type="button" className="secondary"
+          onClick={event => openTurnTests(testLinkTurn, event.currentTarget, true)}>TEST 보기</button>}
+      </div>
       <div className="body conversation">
         <div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef}
           data-reading-earlier={readingEarlier} onScroll={event => handleTranscriptScroll(event.currentTarget)}>
@@ -787,7 +815,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
           onDraft          = {editDraft                                                                }
           onSubmit         = {() => { void run(); }                                                    }
           onInterrupt      = {() => { void interrupt(); }                                              }
-          status           = {chatStatus({ ...chatInput, sending, switching })                         }
+          status           = {composerStatus                                                           }
           disabled         = {switching || compacting                                                  }
           blocked          = {!workspace || failedDraft !== null                                       }
           sending          = {sending                                                                  }

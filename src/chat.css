@@ -97,6 +97,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .session-surface:has(.work:not([hidden])):not(:has(:is(.panel,.native-activity-panel):not([hidden]))){grid-template-columns:220px minmax(0,1fr) 0}
 .work{grid-template-rows:44px minmax(0,1fr)}
 .pane{grid-template-rows:35px minmax(0,1fr);min-width:0}
+.pane:has(> .chat-top-status){grid-template-rows:35px auto minmax(0,1fr)}
 .conversation{display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .transcript{flex:1;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;overflow-anchor:none;font-family:inherit;padding:var(--chat-space)}
 .transcript[data-reading-earlier=true]{overflow-anchor:auto}
@@ -198,7 +199,7 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 
 #root{display:block;height:100%;width:100%;min-height:0;overflow:hidden}
 .session-shell{height:100%;display:grid;grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
-.session-surfaces{min-width:0;min-height:0;overflow:hidden}.session-surface{position:relative;width:100%;height:100%;min-width:0;min-height:0}
+.session-surfaces{min-width:0;min-height:0;overflow:clip}.session-surface{position:relative;width:100%;height:100%;min-width:0;min-height:0}
 @media(max-width:999px){.session-surface .work:not([hidden])~:is(.panel,.native-activity-panel):not([hidden]){position:absolute;top:44px;bottom:28px}}
 
 /* WWW Mint 의미 토큰: Ovis 기본 대화 표면과 상태 색을 같은 체계로 맞춘다. */
@@ -705,6 +706,11 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .history-pages button{font-size:12px;white-space:nowrap}
 .history-pages [role=alert]{max-width:16em;overflow:auto;max-height:30px}
 .chat-pane-title{min-width:0;overflow:hidden}
+.chat-top-status{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--border);font-size:12px}
+.chat-top-status-text{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0;color:var(--muted)}
+.chat-top-status-text strong{color:var(--text);font-weight:650}
+.chat-top-status-text strong[data-tone="failed"],.chat-top-status-text strong[data-tone="waiting"]{color:var(--warn)}
+.chat-top-status>button{margin-inline-start:auto}
 .chat-pane-title>.path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-pane-title>.chat-answer-jump{margin-inline-start:auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1100px){
@@ -714,6 +720,8 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 
 /* 전역 탐색의 아이콘 레일 */
 .sidebar .brand{justify-content:space-between;gap:8px}
+.sidebar .brand>span{min-width:0}
+.sidebar .brand small{display:block;margin-left:0}
 .sidebar-toggle{display:inline-grid;flex:none;place-items:center;width:32px;height:32px;border:1px solid var(--border);border-radius:6px;background:none;color:var(--text)}
 .sidebar-toggle:hover{background:var(--raised)}
 .sidebar-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
