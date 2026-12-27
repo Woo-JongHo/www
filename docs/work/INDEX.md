@@ -177,6 +177,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/spec.md)
 - [작업 레코드](Chat/037-%EB%8C%80%ED%99%94%20%ED%84%B4%EC%97%90%EC%84%9C%20%EA%B4%80%EC%B8%A1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%94%EB%A1%9C%20%EC%97%B4%EA%B8%B0/work.json)
 
+### 039 — 관측 원장 식별 제한 안내 개선
+
+- [명세](Chat/039-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/spec.md)
+- [작업 레코드](Chat/039-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화
