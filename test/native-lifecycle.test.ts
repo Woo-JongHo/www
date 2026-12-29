@@ -524,7 +524,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     let promptPublished = false;
     ${part('function wire(', 'function loadResourceScope(')}
     ${part('function publish(', 'function connectionClosed(')}
-    ${part('function replaceConversationEvents(', 'function workspaceInfo(')}
+    ${part('function replaceConversationEvents(', 'async function refreshWorkspace(')}
     const restore = ${restored}
     };
     const beforeStart = ${beforeStart}

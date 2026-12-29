@@ -51,7 +51,7 @@ export async function setup(hooks: { beforeUpsert?: () => Promise<void>; project
   const reports = createNativeReportHarness({ judge: input => judgeNativeReport(input) });
   let directory: string | null = null;
   let changes = 0;
-  function add(id: string, workspace: string, workspaceMetadata?: (workspace: string) => { branch: string | null; changes: number }) {
+  function add(id: string, workspace: string, workspaceMetadata?: Parameters<typeof createNativeSession>[0]["workspaceMetadata"]) {
     const session = createNativeSession({
       id, workspace, projectId: workspace === first ? "www" : workspace === second ? "second" : null, processEpoch, appVersion: "test", ledger, projects, workspaceMetadata, wwwRoot: first, dist: root,
       reports: { enabled: false }, reportHarness: () => reports, ownership: sessions, compactionTimeoutMs: hooks.compactionTimeoutMs,
