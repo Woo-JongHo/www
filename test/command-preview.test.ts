@@ -7,7 +7,8 @@ import { commandLogTokens, commandOutput, jsonTokens, shellTokens } from "../src
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readTestOutput } from "../src/platform/model/test-observation.mts";
-import { summarizeTestRuns, CommandView } from "../src/chat/renderer/command-card";
+import { summarizeTestRuns } from "../src/verification/requests";
+import { CommandView } from "../src/chat/renderer/command-card";
 import { ChatRowMemoryContext } from "../src/chat/renderer/chat-row-state";
 import { project } from "../src/chat/model/projection";
 import type { AppEvent } from "../src/shared";

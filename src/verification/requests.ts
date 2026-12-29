@@ -3,8 +3,8 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { conversationKey } from "../../chat/model/chat-state";
-import type { Block, Projection } from "../../chat/model/projection";
+import { conversationKey } from "../chat/model/chat-state";
+import type { Block, Projection } from "../chat/model/projection";
 
 export function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
   if (block.kind !== "command") return false;
@@ -76,4 +76,35 @@ export function testLinksFor(
     && testRequests.some(request => request.turnId === visibleTurnId && request.commands.length > 0)
     ? visibleTurnId : null;
   return { eligible, showTestSummary, testLinkTurn };
+}
+
+type TestObservation = NonNullable<Extract<Block, { kind: "command" }>["testObservation"]>;
+
+export function summarizeTestRuns(runs: readonly (TestObservation | undefined)[]): string | undefined {
+  if (!runs.length) return undefined;
+  let missing = 0;
+  const testCounts = { passed: 0, failed: 0, skipped: 0, todo: 0, omitted: 0 };
+  for (const testObservation of runs) {
+    if (!testObservation || !(testObservation.summary || testObservation.cases.length || testObservation.omitted)) {
+      missing++;
+      continue;
+    }
+    if (testObservation.summary) {
+      testCounts.passed += testObservation.summary.passed;
+      testCounts.failed += testObservation.summary.failed;
+      testCounts.skipped += testObservation.summary.skipped;
+      testCounts.todo += testObservation.summary.todo;
+    } else for (const { status } of testObservation.cases) testCounts[status] += 1;
+    testCounts.omitted += testObservation.omitted;
+  }
+  if (missing === runs.length) return "테스트 결과 출력 미수집";
+  return [
+    missing || runs.some(run => run?.partial) ? "부분 결과" : "",
+    missing ? `명령 ${missing}개 출력 미수집` : "",
+    `테스트 결과 통과 ${testCounts.passed}개`,
+    `실패 ${testCounts.failed}개`,
+    testCounts.skipped > 0 ? `건너뜀 ${testCounts.skipped}개` : "",
+    testCounts.todo > 0 ? `TODO ${testCounts.todo}개` : "",
+    testCounts.omitted > 0 ? `표시 한도 초과 ${testCounts.omitted}개` : ""
+  ].filter(Boolean).join(" · ");
 }

@@ -54,6 +54,6 @@ test("연결과 대화 화면의 변경 안내가 실제 소유 파일과 실행
   for (const path of [
     "session/main/connection.ts", "session/main/thread-transition.ts",
     "workspace/selection/conversation-stream.ts", "workspace/selection/use-conversation-stream.ts",
-    "workspace/workspace-surfaces.tsx",
+    "workspace/layout/workspace-surfaces.tsx",
   ]) expect(owners).toContain("src/" + path);
 });

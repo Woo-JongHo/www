@@ -1,6 +1,7 @@
 /**
  * 작업 공간 탐색 메뉴와 채팅 패널이 공유하는 선 아이콘이다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

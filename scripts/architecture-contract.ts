@@ -361,7 +361,7 @@ export function checkArchitectureContract(root: string, dependencies: FileDepend
 type Runtime = "main" | "preload" | "renderer" | "model" | "tool";
 const entryRuntime = new Map<string, Runtime>([
   ["src/node-map-cli.ts", "main"], ["src/www-map-cli.ts", "main"],
-  ["src/main.ts", "main"], ["src/preload.ts", "preload"], ["src/renderer.tsx", "renderer"], ["src/shared.ts", "model"],
+  ["src/app/main.ts", "main"], ["src/app/preload.ts", "preload"], ["src/app/renderer.tsx", "renderer"], ["src/shared.ts", "model"],
 ]);
 
 /** 모듈의 실행 환경은 파일 위치로 결정한다. 모델과 계약은 양쪽에서 사용할 수 있다. */
@@ -372,7 +372,7 @@ export function productRuntime(file: string): Runtime {
   if (entry) return entry;
   const [, feature, area] = file.split("/");
   if (area === "main" || area === "renderer" || area === "model") return area;
-  if (feature === "workspace" || feature === "diagnostics" || feature === "chat") return "renderer";
+  if (["workspace", "diagnostics", "chat", "monitor", "verification", "projects", "sidebar"].includes(feature)) return "renderer";
   throw Error("실행 위치가 정의되지 않았습니다: " + file);
 }
 
@@ -447,7 +447,7 @@ export function checkModuleBoundaries(graph: DependencyGraph, api: ReadonlySet<s
     if (reason !== "external") continue;
     const electron = specifier === "electron" || specifier.startsWith("electron/");
     const react = /^(react|react-dom|react-markdown)(\/|$)/.test(specifier);
-    if ((electron && file !== "src/main.ts" && file !== "src/preload.ts")
+    if ((electron && file !== "src/app/main.ts" && file !== "src/app/preload.ts")
       || ((specifier.startsWith("node:") || isBuiltin(specifier)) && runtime !== "main")
       || (react && runtime !== "renderer")) {
       throw Error("외부 실행 환경 위반: " + file + " → " + specifier);

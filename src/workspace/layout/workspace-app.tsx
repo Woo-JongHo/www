@@ -5,16 +5,35 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { MonitoringView } from "./monitoring/monitoring-view";
+import { useEffect, useState } from "react";
+import { MonitoringView } from "../../monitor/monitoring-view";
 import { StatusBar } from "./status-bar";
-import { VerificationPanel } from "./verification/verification-panel";
-import { ResourceActivitySidebar } from "../activity/renderer/native-activity-view";
-import { ChatStage } from "./chat-stage";
-import { CommandPickers } from "../chat/commands/command-view";
+import { VerificationPanel } from "../../verification/verification-panel";
+import { ResourceActivitySidebar } from "../../activity/renderer/native-activity-view";
+import { ChatStage } from "../../chat/chat-stage";
+import { CommandPickers } from "../../chat/commands/command-view";
 import { WorkspaceSurfaces } from "./workspace-surfaces";
-import { DashboardSurface } from "./dashboard/dashboard-surface";
-import { useWorkspaceTab, type WorkspaceTabProps } from "./use-workspace-tab";
-import { useProjectNavigation } from "./use-project-navigation";
+import { DashboardSurface } from "../dashboard/dashboard-surface";
+import { useWorkspaceTab, type WorkspaceTabProps } from "../use-workspace-tab";
+import { useProjectNavigation } from "../use-project-navigation";
+
+// 좌우 패널의 수동 선택과 화면 너비는 창당 한 번만 구독하고, 탭별 화면과 포커스는 유지한다.
+export function useWindowPanels() {
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [agentOverride, onAgentChange] = useState<boolean | null>(null);
+  const [compactChat        , setCompactChat       ] = useState(() => window.matchMedia("(max-width: 1040px)").matches);
+  useEffect(() => {
+    const media  = window.matchMedia("(max-width: 1040px)") ;
+    const update = () => setCompactChat(media.matches)      ;
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return {
+    sidebarExpanded, onSidebarToggle: () => setSidebarExpanded(open => !open),
+    agentOverride, onAgentChange, defaultAgentOpen: !compactChat,
+  };
+}
 
 export function WorkspaceApp(props: WorkspaceTabProps) {
   const { session, active, theme } = props;

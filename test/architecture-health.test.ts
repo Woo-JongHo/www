@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { evaluate, inspect } from "../scripts/architecture-health.ts";
+import { evaluate, inspect, feature } from "../scripts/architecture-health.ts";
+import { scoreHealth, testRuns } from "../scripts/health-score.ts";
 import { history, installHook } from "../scripts/health-history.ts";
 
 function score(sources: Record<string,string>) {
@@ -42,7 +43,7 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     git("init","-b","main");
     mkdirSync(join(root,"src"));
     mkdirSync(join(root,"scripts"));
-    for (const file of ["package.json","health-history.ts","architecture-health.ts"]) {
+    for (const file of ["package.json","health-history.ts","architecture-health.ts","health-score.ts"]) {
       copyFileSync(resolve("scripts",file),join(root,"scripts",file));
     }
     symlinkSync(resolve("node_modules"),join(root,"node_modules"),"junction");
@@ -61,7 +62,8 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     git("commit","-m","현재");
     const saved = JSON.parse(readFileSync(join(root,".www/health-history.json"),"utf8"));
     expect(saved.entries[0].id).toBe(git("rev-parse","HEAD"));
-    expect(saved.entries[0].metrics[6].score).toBe(10);
+    expect(saved.entries[0].metrics.map((m: { max: number }) => m.max)).toEqual([25,20,15,15,15,10]);
+    expect(saved.entries[0].metrics[2].score).toBe(15);
     put(".gitignore","src/ignored.ts\n");
     put("src/ignored.ts","useState(2);".repeat(20));
     const local = history(root);
@@ -74,6 +76,21 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     expect(commits[0].parent).toBe(saved.entries[0].id);
     expect(commits[0].changed).toEqual(["src/b.ts"]);
     expect(commits.find(row => row.subject === "추가")?.changed).toEqual(["src/b.ts"]);
+    put("src/c.ts","export const keep = 1;");
+    mkdirSync(join(root,"docs/work/Test/001"), { recursive: true });
+    const ledger = "docs/work/Test/001/work.json";
+    const attempt = { executor: "process", requestedCommand: "bun", args: ["test"], completedAt: "2026-12-29T10:00:00Z", exitCode: 1, id: "failure" };
+    put(ledger, JSON.stringify({ workflow: { verifications: [attempt] } }));
+    const pending = history(root).entries[0];
+    expect(pending.changed).toEqual([]);
+    expect(pending.metrics[3].measure).toContain("실패 1회");
+    expect(history(root,false).entries[0].metrics[3].measure).toContain("기록 없음");
+    git("add",ledger);
+    git("commit","-m","실패 원장");
+    const savedRuns = history(root,false).entries;
+    expect(savedRuns[0].metrics[3].score).toBeLessThan(savedRuns[1].metrics[3].score);
+    expect(savedRuns[0].metrics[0]).toEqual(savedRuns[1].metrics[0]);
+    expect(savedRuns[1].metrics[3].measure).toContain("기록 없음");
     writeFileSync(hook,"# existing");
     expect(() => installHook(root)).toThrow("보존");
     expect(readFileSync(hook,"utf8")).toBe("# existing");
@@ -81,3 +98,98 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     rmSync(root,{ recursive: true, force: true });
   }
 }, 20000);
+
+test("중첩된 기능도 구분하며 경로 이동과 실제 참조 제거를 구별한다", () => {
+  const menu = "src/workspace/sidebar/menu.ts";
+  const view = "src/workspace/verification/panel.ts";
+  const model = "src/chat/model/msg.ts";
+  const files = {
+    [menu]: 'import "../verification/panel"; import type { Msg } from "../../chat/model/msg";',
+    [view]: "export const panel = true;",
+    [model]: "export interface Msg {}",
+  };
+  const before = score(files);
+  expect(before.cost).toMatchObject({ edges: 2, runtime: 1, cross: 2, crossRuntime: 1 });
+  const after = score({
+    "src/features/sidebar/menu.ts": files[menu],
+    "src/features/verification/panel.ts": files[view],
+    [model]: files[model],
+  });
+  expect(after.cost).toEqual(before.cost);
+  expect(after.metrics[5].score).toBe(before.metrics[5].score);
+  expect(score({ ...files, [menu]: 'type Msg = import("../../chat/model/msg").Msg;' }).cost)
+    .toMatchObject({ edges: 1, runtime: 0, cross: 1, crossRuntime: 0 });
+  expect(before.cost.tasks).toHaveLength(8);
+  expect(before.cost.tasks.every(task => task.missing.length > 0)).toBe(true);
+});
+
+test("세션 탭의 위치가 바뀌어도 공통 외부 파일은 한 번만 센다", () => {
+  for (const folder of ["workspace/switcher", "projects"]) {
+    const root = "src/" + folder;
+    const prefix = folder === "projects" ? "../" : "../../";
+    const shared = 'import "' + prefix + 'contracts/info";';
+    const report = score({
+      [root + "/session-tabs.tsx"]: shared,
+      [root + "/use-sessions.ts"]: 'import "./session-tabs";' + shared,
+      "src/contracts/info.ts": "export const info = 1;",
+    });
+    expect(report.cost.tasks[2]).toMatchObject({ files: 2, areas: 1, neighbors: 1, missing: [] });
+  }
+});
+
+test("이전 소유 폴더와 현재 역할을 구분하고 같은 기능의 의존 수를 보존한다", () => {
+  for (const [oldPath, newPath] of [
+    ["workspace/switcher/session-tabs.tsx", "projects/session-tabs.tsx"],
+    ["workspace/chat-stage.tsx", "chat/chat-stage.tsx"],
+    ["workspace/line-icon.tsx", "sidebar/line-icon.tsx"],
+    ["workspace/use-history-page.tsx", "workspace/selection/use-history-page.tsx"],
+    ["workspace/monitoring/monitoring-view.tsx", "monitor/monitoring-view.tsx"],
+    ["renderer.tsx", "app/renderer.tsx"],
+  ]) expect(feature("src/" + oldPath)).toBe(feature("src/" + newPath));
+});
+
+test("실제 제품의 대표 작업 8개와 Code Map 의존 그래프를 대조한다", () => {
+  const graph: { nodes: { id: string }[]; edges: { from: string; to: string; mode: string }[] } =
+    JSON.parse(readFileSync("src/architecture.generated.json", "utf8"));
+  const files = graph.nodes.filter(node => node.id.startsWith("src/")).map(node => node.id);
+  const report = score(Object.fromEntries(files.map(file => [file, readFileSync(file, "utf8")])));
+  const edges = graph.edges.filter(edge => files.includes(edge.from) && files.includes(edge.to));
+  const pairs = (items: typeof edges) => new Set(items.map(edge => edge.from + ">" + edge.to)).size;
+  expect(report.cost.edges).toBe(pairs(edges));
+  expect(report.cost.runtime).toBe(pairs(edges.filter(edge => edge.mode !== "type")));
+  expect(report.cost.tasks).toHaveLength(8);
+  for (const task of report.cost.tasks) {
+    expect(task.missing).toEqual([]);
+    expect(task.files).toBeGreaterThan(0);
+  }
+});
+
+test("v3는 명령 실패와 재시도, 실행 오류, 중복 원장, 최근 200회 경계를 구분한다", () => {
+  const snapshot = score({ "src/a.ts": "export const a = 1;" });
+  const success = { id: "ok", command: "/bin/node", args: ["--test"], executor: "process", completedAt: "2026-12-29T01:00:00Z", exitCode: 0, result: "failed" };
+  const failed = { ...success, id: "fail", exitCode: 1, completedAt: "2026-12-28T01:00:00Z" };
+  const runs = testRuns("work.json", JSON.stringify({ workflow: { verifications: [
+    failed, success, success, { ...failed, error: "spawn" }, { ...failed, signal: "SIGTERM" },
+    { ...failed, executor: "fixture" }, { ...failed, command: "npm", args: ["run","check"] },
+  ] } }));
+  expect(runs).toHaveLength(3);
+  const result = scoreHealth(snapshot, [], runs);
+  expect(result.metrics[3].measure).toBe("2회 중 실패 1회");
+  expect(result.metrics[3].score).toBe(9);
+  expect(result.metrics[4].score).toBeGreaterThan(scoreHealth(snapshot, [], []).metrics[4].score);
+  const newer = Array.from({length: 200}, (_,i) => ({ ...runs[1], id: String(i) }));
+  expect(scoreHealth(snapshot, [], [...runs, ...newer]).metrics[3].measure).toBe("200회 중 실패 0회");
+});
+
+test("v3는 기능을 가로지르는 변경과 한 파일에 집중된 변경을 구분한다", () => {
+  const snapshot = score({ "src/a.ts": "export const a = 1;" });
+  const a = { id: "a", files: ["src/chat/a.ts"] };
+  const b = { id: "b", files: ["src/sidebar/b.ts"] };
+  const spread = { id: "c", files: [...a.files, ...b.files] };
+  const base = scoreHealth(snapshot, [a,b], []);
+  expect(scoreHealth(snapshot, [a,spread], []).metrics[0].score).toBeLessThan(base.metrics[0].score);
+  expect(scoreHealth(snapshot, [a,a], []).metrics[5].score).toBeLessThan(base.metrics[5].score);
+  const recent = Array.from({length: 30}, () => a);
+  expect(scoreHealth(snapshot, [spread,...recent], [])).toEqual(scoreHealth(snapshot, recent, []));
+  expect(base.total).toBeCloseTo(base.metrics.reduce((sum,m) => sum + m.score, 0), 2);
+});

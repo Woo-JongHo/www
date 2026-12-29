@@ -4,9 +4,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { appBuildInfo } from "../platform/model/build-info";
-import type { Projection } from "../chat/model/projection";
-import type { ProjectInfo, ResourceScope, ScopedAppEvent, TransportState } from "../shared";
+import { appBuildInfo } from "../../platform/model/build-info";
+import type { Projection } from "../../chat/model/projection";
+import type { ProjectInfo, ResourceScope, ScopedAppEvent, TransportState } from "../../shared";
 
 interface StatusBarProps {
   statusText             : string                        ;

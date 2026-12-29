@@ -5,6 +5,12 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { evaluate, healthVersion, inspect, sourceFile, type Facts } from "./architecture-health.ts";
 
+import { scoreHealth, testRuns } from "./health-score.ts";
+
+const ledger = (file: string) => /^docs\/work\/[^/]+\/[^/]+\/work\.json$/.test(file);
+const tracked = (file: string) => sourceFile(file) || ledger(file);
+type Evidence = Map<string, ReturnType<typeof testRuns>>;
+
 function git(root: string, args: string[], input?: string) {
   return execFileSync("git", args, { cwd: root, input, maxBuffer: 128 * 1024 * 1024, stdio: ["pipe","pipe","pipe"] });
 }
@@ -12,9 +18,9 @@ function git(root: string, args: string[], input?: string) {
 type Tree = Map<string, string>;
 function committed(root: string, id: string): Tree {
   const files: Tree = new Map();
-  for (const row of git(root, ["ls-tree","-rz",id,"--","src","test"]).toString().split("\0")) {
+  for (const row of git(root, ["ls-tree","-rz",id,"--","src","test","docs/work"]).toString().split("\0")) {
     const match = /^100\d+ blob ([a-f0-9]+)\t(.+)$/s.exec(row);
-    if (match && sourceFile(match[2])) files.set(match[2], match[1]);
+    if (match && tracked(match[2])) files.set(match[2], match[1]);
   }
   return files;
 }
@@ -37,37 +43,38 @@ function revisions(root: string) {
     while (fields[i]?.trimStart().startsWith(":")) {
       const [,mode,,hash] = fields[i++].trimStart().split(" ");
       const file = fields[i++];
-      if (sourceFile(file)) updates.set(file,mode.startsWith("100") ? hash : "");
+      if (tracked(file)) updates.set(file,mode.startsWith("100") ? hash : "");
     }
     rows.push({ id, parent, date, subject, updates });
   }
   return rows.reverse();
 }
 
-function working(root: string, cache: Map<string, Facts>): Tree {
+function working(root: string, cache: Map<string, Facts>, evidence: Evidence): Tree {
   const files: Tree = new Map();
   const visible = existsSync(join(root,".git"))
-    ? new Set(git(root,["ls-files","--cached","--others","--exclude-standard","-z","--","src","test"]).toString().split("\0"))
+    ? new Set(git(root,["ls-files","--cached","--others","--exclude-standard","-z","--","src","test","docs/work"]).toString().split("\0"))
     : null;
   const algorithm = visible ? git(root,["rev-parse","--show-object-format"]).toString().trim() : "sha1";
-  for (const directory of ["src","test"]) {
+  for (const directory of ["src","test","docs/work"]) {
     if (!existsSync(join(root,directory))) continue;
     for (const item of readdirSync(join(root,directory), { recursive: true, withFileTypes: true })) {
       if (!item.isFile()) continue;
       const file = join(item.parentPath,item.name).slice(root.length + 1).replaceAll("\\","/");
-      if (!sourceFile(file) || (visible && !visible.has(file))) continue;
+      if (!tracked(file) || (visible && !visible.has(file))) continue;
       const contents = readFileSync(join(root,file));
       const id = createHash(algorithm).update("blob "+contents.length+"\0").update(contents).digest("hex");
       files.set(file,id);
-      cache.set(file+":"+id, inspect(file,contents.toString()));
+      if (ledger(file)) evidence.set(file+":"+id, testRuns(file,contents.toString()));
+      else cache.set(file+":"+id, inspect(file,contents.toString()));
     }
   }
   return files;
 }
 
 // 변경된 파일만 Git 객체에서 읽는다. 과거 커밋의 코드는 실행하지 않는다.
-function readFacts(root: string, tree: Tree, cache: Map<string, Facts>) {
-  const missing = [...tree].filter(([file,id]) => !cache.has(file+":"+id));
+function readFacts(root: string, tree: Tree, cache: Map<string, Facts>, evidence: Evidence) {
+  const missing = [...tree].filter(([file,id]) => !(ledger(file) ? evidence : cache).has(file+":"+id));
   if (missing.length) {
     const data = git(root, ["cat-file","--batch"], missing.map(([,id]) => id+"\n").join(""));
     let offset = 0;
@@ -76,17 +83,24 @@ function readFacts(root: string, tree: Tree, cache: Map<string, Facts>) {
       const [hash,type,size] = data.toString("ascii",offset,end).split(" ");
       if (end < 0 || hash !== id || type !== "blob" || !/^\d+$/.test(size)) throw Error("Git 소스 조회 실패");
       offset = end + 1;
-      cache.set(file+":"+id,inspect(file,data.toString("utf8",offset,offset+Number(size))));
+      const text = data.toString("utf8",offset,offset+Number(size));
+      if (ledger(file)) evidence.set(file+":"+id,testRuns(file,text));
+      else cache.set(file+":"+id,inspect(file,text));
       offset += Number(size) + 1;
     }
   }
   const facts = new Map<string,Facts>();
+  const runs: ReturnType<typeof testRuns> = [];
   for (const [file,id] of tree) {
+    if (ledger(file)) {
+      for (const run of evidence.get(file+":"+id) ?? []) runs.push(run);
+      continue;
+    }
     const fact = cache.get(file+":"+id);
     if (!fact) throw Error("파일 분석 결과 누락");
     facts.set(file,fact);
   }
-  return evaluate(facts);
+  return { snapshot: evaluate(facts), runs };
 }
 
 function changes(current: Tree, parent: Tree) {
@@ -101,7 +115,14 @@ function gitHasHead(root: string) {
 export function history(root: string, includeWork = true) {
   root = resolve(root);
   const cache = new Map<string, Facts>();
-  const local = includeWork ? working(root,cache) : null;
+  const evidence: Evidence = new Map();
+  const local = includeWork ? working(root,cache,evidence) : null;
+  type Window = Parameters<typeof scoreHealth>[1];
+  const windows = new Map<string, Window>();
+  function measure(tree: Tree, recent: Window) {
+    const { snapshot, runs } = readFacts(root,tree,cache,evidence);
+    return scoreHealth(snapshot,recent,runs);
+  }
   const entries = [];
   let warning = "";
   let previous: Tree = new Map();
@@ -117,8 +138,13 @@ export function history(root: string, includeWork = true) {
         else tree.delete(file);
       }
       trees.set(id,tree);
+      const changed = changes(tree,base).filter(sourceFile);
+      const product = changed.filter(file => file.startsWith("src/"));
+      const prior = parent ? windows.get(parent) ?? [] : [];
+      const recent = parent && product.length ? [...prior,{ id, files: product }].slice(-30) : prior;
+      windows.set(id,recent);
       if ([...tree.keys()].some(file => file.startsWith("src/"))) {
-        entries.push({ id, parent, subject, date, changed: changes(tree,base), ...readFacts(root,tree,cache) });
+        entries.push({ id, parent, subject, date, changed, ...measure(tree,recent) });
       }
       previous = tree;
       head = id;
@@ -135,7 +161,7 @@ export function history(root: string, includeWork = true) {
     const changed = head ? changes(local,previous) : [];
     if (!entries.length || changed.length) entries.push({
       id: "working", parent: head, subject: "측정 시점의 작업본", date: new Date().toISOString(),
-      changed, ...readFacts(root,local,cache),
+      changed: changed.filter(sourceFile), ...measure(local,head ? windows.get(head) ?? [] : []),
     });
   }
   return { version: healthVersion, entries: entries.reverse(), warning };

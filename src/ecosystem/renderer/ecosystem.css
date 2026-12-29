@@ -223,6 +223,17 @@
 .health-files { margin-block: 8px 18px; font-size: 12px; }
 .health-files summary { padding: 8px; }
 .health-files code,.health-evidence code { display: block; font-size: 12px; padding: 3px 0 3px 14px; color: var(--muted); }
+.health-cost { margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.health-cost summary { padding: 12px; font-weight: 600; }
+.health-links { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 8px 12px; background: var(--surface); }
+.health-cost p { margin: 10px 12px; font-size: 12px; }
+.health-cost small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.health-cost-scroll { overflow-x: auto; }
+.health-cost table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.health-cost th,.health-cost td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: right; white-space: nowrap; }
+.health-cost th:first-child { text-align: left; white-space: normal; min-width: 9em; }
+.health-cost thead { color: var(--muted); font-size: 12px; }
+.health-cost td[colspan] { color: var(--warn); white-space: normal; overflow-wrap: anywhere; }
 .health-row {
   display: grid;
   grid-template-columns: 1.4fr 3fr minmax(86px, 1fr) minmax(86px, 1fr);

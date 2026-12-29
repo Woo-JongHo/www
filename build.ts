@@ -48,7 +48,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 async function bundle(entry: string, target: "node" | "browser", format: "cjs" | "iife") {
   const result = await Bun.build({
-    entrypoints : [join(root, "src", entry)] ,
+    entrypoints : [join(root, "src", "app", entry)] ,
     metafile: process.env.WWW_CHAT007_OBSERVE_INPUTS === "1",
     outdir      : out                        ,
     target                                   ,

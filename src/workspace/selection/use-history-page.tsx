@@ -3,8 +3,8 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useMemo, useState } from "react";
-import { eventTurnId } from "../chat/model/chat-state";
-import type { ScopedAppEvent, SelectionRef, WwwApi } from "../shared";
+import { eventTurnId } from "../../chat/model/chat-state";
+import type { ScopedAppEvent, SelectionRef, WwwApi } from "../../shared";
 
 type Page = Awaited<ReturnType<WwwApi["olderConversation"]>>;
 type WindowState = {

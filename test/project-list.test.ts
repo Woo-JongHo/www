@@ -3,7 +3,7 @@ import      { expect, test                } from "bun:test"                     
 import      { createElement               } from "react"                                  ;
 import type { ComponentProps              } from "react"                                  ;
 import      { renderToStaticMarkup        } from "react-dom/server"                       ;
-import      { ProjectList, projectTabsFor } from "../src/workspace/switcher/project-list" ;
+import      { ProjectList, projectTabsFor } from "../src/projects/project-list" ;
 
 const current  = { projectId: "www", groupId: "dev", group: "개발", name: "WWW", path: "/www", workspaceKey: "main", favorite: true, isWww: true } ;
 const other    = { ...current, projectId: "fta-origin", name: "원산지", path: "/fta", workspaceKey: "fta", isWww: false }                          ;

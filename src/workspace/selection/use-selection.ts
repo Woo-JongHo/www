@@ -2,6 +2,7 @@
  * 현재 탭의 작업 공간과 대화, 리소스를 함께 교체한다.
  * 비동기 구독은 ref에서 최신 선택을 읽고 화면은 같은 값의 상태를 사용한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

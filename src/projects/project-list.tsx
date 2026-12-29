@@ -1,11 +1,12 @@
 /**
  * 프로젝트 선택 패널의 열림 상태와 포커스, 목록과 탭의 이동 규칙을 관리한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useEffect, useRef, useState } from "react"                 ;
-import type { ProjectInfo                 } from "../../contracts/model/workspace"          ;
+import type { ProjectInfo                 } from "../contracts/model/workspace"          ;
 import type { WorkspaceView               } from "../sidebar/navigation" ;
 import      { ProjectListView             } from "./project-list-view"   ;
 import type { ProjectListViewProps        } from "./project-list-view"   ;

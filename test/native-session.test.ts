@@ -753,11 +753,38 @@ for (const limit of ["count", "bytes"] as const) test(`후보 버퍼 ${limit} �
   } finally { await s.close(); }
 });
 
+test("Code Map은 올바른 v2 작업 비용을 우선하며 잘못된 이력은 화면에 넘기지 않는다", async () => {
+  const main = await readFile(join(import.meta.dir, "../src/app/main.ts"), "utf8");
+  const source = main.slice(main.indexOf("function healthHistory()"), main.indexOf("function registerIpc("));
+  const script = new Bun.Transpiler({ loader: "ts" }).transformSync(source + "\nhealthHistory();");
+  const read = (local: unknown, built: unknown) => runInNewContext(script, {
+    DIST: "dist", APP_PATH: "app", PROBE_PATH: "", app: { isPackaged: false }, join,
+    existsSync: () => true,
+    statSync: (path: string) => ({ mtimeMs: path.startsWith("app") ? 2 : 1 }),
+    readFileSync: (path: string) => JSON.stringify(path.startsWith("app") ? local : built),
+  });
+  const metric = { name: "응집도", score: 1, max: 2, files: [], detail: "", measure: "" };
+  const entry = { id: "head", parent: null, subject: "기준", date: "2026-12-29", total: 10, changed: [], metrics: Array(10).fill(metric) };
+  const task = { name: "탭", files: 2, areas: 1, neighbors: 3, missing: [] };
+  const cost = { edges: 4, runtime: 2, cross: 3, crossRuntime: 1, tasks: Array(8).fill(task) };
+  const v1 = { version: "v1", entries: [entry] };
+  const v2 = { version: "v2", entries: [{ ...entry, cost }] };
+  const bad = { version: "v2", entries: [{ ...entry, cost: { ...cost, tasks: Array(8).fill({ ...task, missing: 1 }) } }] };
+  const v3 = { version: "v3", entries: [{ ...entry, cost, metrics: Array(6).fill(metric) }] };
+  expect(read(v3, v2)).toEqual(v3);
+  expect(read(v2, v3)).toEqual(v3);
+  expect(read({ ...v2, version: "v3" }, v2)).toEqual(v2);
+  expect(read(v1, v2)).toEqual(v2);
+  expect(read(v2, v1)).toEqual(v2);
+  expect(read(bad, v1)).toEqual(v1);
+  expect(read(bad, bad).entries).toEqual([]);
+});
+
 test("main은 단일 탭 구형 선택을 보완하고 선택한 작업공간을 복제하며 다중 누락·닫는 source를 거부한다", async () => {
   const s = await setup();
   try {
     const a = s.add("tab-a", s.first);
-    const main = await readFile(join(import.meta.dir, "../src/main.ts"), "utf8");
+    const main = await readFile(join(import.meta.dir, "../src/app/main.ts"), "utf8");
     const helper = main.slice(main.indexOf("function selectedSession("), main.indexOf("function registerIpc("));
     const create = main.slice(main.indexOf('  ipcMain.handle("sessions:create"'), main.indexOf('  ipcMain.handle("sessions:close"'));
     const closing = new Set<string>();
@@ -792,7 +819,7 @@ test("main의 동시 닫기는 마지막 탭을 보존하고 닫기 예약 직�
   try {
     const a = s.add("tab-a", s.first);
     const b = s.add("tab-b", s.second);
-    const main = await readFile(join(import.meta.dir, "../src/main.ts"), "utf8");
+    const main = await readFile(join(import.meta.dir, "../src/app/main.ts"), "utf8");
     const from = main.indexOf('  ipcMain.handle("sessions:close"');
     const to = main.indexOf('  ipcMain.handle("probe:ready"', from);
     expect(from).toBeGreaterThan(0);
@@ -814,7 +841,7 @@ test("main의 동시 닫기는 마지막 탭을 보존하고 닫기 예약 직�
 });
 
 test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 하위 실행을 유지한다", async () => {
-  const main = await readFile(join(import.meta.dir, "../src/main.ts"), "utf8");
+  const main = await readFile(join(import.meta.dir, "../src/app/main.ts"), "utf8");
   const beforeQuit = main.slice(main.indexOf("let quitFinished = false;"));
   const callbacks: ((response: { response: number }) => void)[] = [];
   const options: unknown[] = [];
@@ -859,7 +886,7 @@ test("main 종료 확인은 중복 요청에 한 번만 표시하고 취소 뒤 
 });
 
 test("main 종료는 실행·승인별 오류 뒤에도 확인을 복구하고 비활성 세션을 한 번만 정리한다", async () => {
-  const main = await readFile(join(import.meta.dir, "../src/main.ts"), "utf8");
+  const main = await readFile(join(import.meta.dir, "../src/app/main.ts"), "utf8");
   const closeHandlers = main.slice(main.indexOf("let quitFinished = false;"));
   for (const initiallyBusy of [true, false]) {
     const state = { busy: initiallyBusy, approvalCount: initiallyBusy ? 0 : 1, activeSubagentCount: 0 };

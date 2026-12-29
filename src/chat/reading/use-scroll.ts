@@ -55,6 +55,30 @@ export function useScroll(input: ScrollInput, currentKey: string, save: (positio
     setNewContent(saved.newContent);
   }
 
+  function rememberTranscript() {
+    const transcript = transcriptRef.current;
+    if (transcript) {
+      const saved = position(transcript.scrollTop);
+      const atTail = transcript.scrollHeight - transcript.clientHeight - transcript.scrollTop <= 1;
+      restorePosition({ ...saved, followTail: saved.followTail && atTail });
+    }
+  }
+
+  const revealCommand = (id: string) => {
+    const cardSelector = `[data-command-id="${CSS.escape(id)}"]`;
+    requestAnimationFrame(() => {
+      const card    = transcriptRef.current?.querySelector<HTMLElement>(cardSelector) ;
+      const process = card?.closest("details")                                        ;
+      if (process instanceof HTMLDetailsElement) process.open = true;
+      card?.querySelector<HTMLButtonElement>('.command-heading[aria-expanded="false"]')?.click();
+      requestAnimationFrame(() => {
+        const output = card?.querySelector<HTMLElement>('[data-testid="command-preview"]');
+        output?.scrollIntoView({ block: "nearest" });
+        output?.focus({ preventScroll: true });
+      });
+    });
+  };
+
   const scrollToTranscriptTail = (element: HTMLDivElement) => {
     element.scrollTop = element.scrollHeight;
     automaticScrollTop.current = element.scrollTop;
@@ -148,6 +172,8 @@ export function useScroll(input: ScrollInput, currentKey: string, save: (positio
     position               ,
     restorePosition        ,
     capturePanelAnchor     ,
+    rememberTranscript     ,
+    revealCommand          ,
     handleTranscriptScroll ,
     resumeTranscriptTail   ,
     isFollowing            ,

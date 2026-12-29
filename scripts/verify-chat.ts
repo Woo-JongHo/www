@@ -3908,9 +3908,9 @@ try {
     await session!.click('[data-testid="view-page-nav"]');
     await session!.wait("document.querySelector('.home-sidebar')", label + " 프로젝트 목록");
     await session!.click(selector);
-    await session!.wait("document.querySelector('[data-testid=\"target-dashboard\"]') && window.www.workspace().then(s=>s.workspaceKey===" + JSON.stringify(key) + ")", label + " 대시보드");
+    await session!.wait("document.querySelector('[data-testid=\"target-dashboard\"]')?.checkVisibility() && !document.querySelector('.home-sidebar') && window.www.workspace().then(s=>s.workspaceKey===" + JSON.stringify(key) + ")", label + " 대시보드");
     await session!.click('[data-testid="chat-nav"]');
-    await session!.wait("document.querySelector('[data-testid=\"conversation-item\"][data-thread-id=\"history-a\"]')", label + " 대화 목록");
+    await session!.wait("document.querySelector('[data-testid=\"conversation-item\"][data-thread-id=\"history-a\"]')?.matches(':enabled')", label + " 대화 목록 활성화");
   };
   await session.input("프로젝트 B만의 초안");
   await switchProject(switchA, selectedA.workspaceKey, "실제 프로젝트 전환과 대화 목록 재연결");

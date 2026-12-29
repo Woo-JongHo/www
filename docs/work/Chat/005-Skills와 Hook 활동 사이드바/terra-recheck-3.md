@@ -13,7 +13,7 @@ FAIL
 
 ### 추가 발견
 
-- **중간 — 대화 복원 중 관측한 새 활동이 점멸하지 않습니다.** [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L558), [renderer.tsx](../../../../src/renderer.tsx#L294)\
+- **중간 — 대화 복원 중 관측한 새 활동이 점멸하지 않습니다.** [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L558), [renderer.tsx](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/renderer.tsx#L294)\
   연결 `seq: 1` 처리 후 대화 전환을 시작하고, 전환 대상 thread B의 새 Hook 시작 `seq: 2`를 live 큐에 넣었습니다. 이어 복원 snapshot에만 속한 연결 상태 `seq: 3`과 thread 설정 `seq: 4`를 전달하자, Hook의 최근 관측은 `seq: 2`로 기록됐지만 pulse는 빈 배열이었습니다.  
   main은 대화 복원 시 사건 로그를 교체하므로, 복원 중 받은 live 사건이 반환 snapshot에 없으면서 그 snapshot보다 낮은 seq를 갖는 경로가 있습니다. 현재 코드는 snapshot의 최대 seq 이하라는 이유만으로 그 live 사건을 복원 이력으로 처리합니다. 사용자는 실제 새 Hook 활동을 놓칠 수 있습니다. snapshot에 실제 포함된 사건과 큐에만 있는 live 사건을 구별해 순서대로 병합하고, 중복 snapshot 사건은 재점멸시키지 않는 회귀가 필요합니다. 재현은 실제 renderer가 호출하는 boundary·상태 함수를 이용한 합성 입력이며, Electron IPC 주입까지는 실행하지 못했습니다.
 

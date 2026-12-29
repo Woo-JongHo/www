@@ -1,6 +1,6 @@
 /** @verifies RESP-CHAT-WORKSPACE */
 import { expect, test } from "bun:test";
-import { historyWindow } from "../src/workspace/use-history-page";
+import { historyWindow } from "../src/workspace/selection/use-history-page";
 import type { ScopedAppEvent } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown): ScopedAppEvent {

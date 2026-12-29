@@ -363,7 +363,7 @@ describe("Native 원장 입력 정규화", () => {
         { type: "read", path: "skills/www/www-build/SKILL.md" },
         { type: "read", path: "agents/www/AGENT.md" },
         { type: "read", path: "/private/secret/SKILL.md" },
-        { type: "read", path: "src/main.ts" },
+        { type: "read", path: "src/app/main.ts" },
       ],
     }), root);
     expect(result.observations.filter((row) => row.action === "read")).toEqual([
@@ -373,7 +373,7 @@ describe("Native 원장 입력 정규화", () => {
     expect(result.gaps                                                     )    .toEqual  (["native-missing"]) ;
     expect(result.observations.some((row) => row.resource.kind === "skill"))    .toBe     (false             ) ;
     expect(JSON.stringify(result)                                          ).not.toContain("/private/secret" ) ;
-    expect(JSON.stringify(result)                                          ).not.toContain("src/main.ts"     ) ;
+    expect(JSON.stringify(result)                                          ).not.toContain("src/app/main.ts" ) ;
   });
 
   test("서로 다른 비공개 문서는 실제 hash로 구별하고 같은 경로의 중복·재전달·복원 identity는 유지한다", () => {
@@ -462,7 +462,7 @@ describe("Native 원장 입력 정규화", () => {
         { type: "read", path: ".agents/skills/www-build/SKILL.md" },
         { type: "read", path: "agents/www/AGENT.md" },
         { type: "command_reference", path: "/synthetic/reference/SKILL.md" },
-        { type: "read", path: "src/main.ts" },
+        { type: "read", path: "src/app/main.ts" },
       ],
     }), root, { documentIdentity: (path) => { calls.push(path); return "invalid"; } });
     expect(calls).toEqual([]);

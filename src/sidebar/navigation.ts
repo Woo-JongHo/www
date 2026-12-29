@@ -1,6 +1,7 @@
 /**
  * 프로젝트와 대화 상태에 따라 표시할 메뉴와 안내 문구를 결정한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

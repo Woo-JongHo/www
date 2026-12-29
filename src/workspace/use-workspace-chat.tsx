@@ -9,7 +9,7 @@ import { createChatThumbnail } from "../chat/composer/composer";
 import { useCommands } from "../chat/commands/use-commands";
 import { useChatDraft } from "../chat/renderer/chat-draft";
 import { sendChat, type ChatSendState } from "../chat/renderer/chat-send";
-import { useVerification } from "./verification/use-verification";
+import { useVerification } from "../verification/use-verification";
 import { useConversationStream } from "./selection/use-conversation-stream";
 
 type ChatInput = Pick<Parameters<typeof useConversationStream>[0],
@@ -45,6 +45,7 @@ export function useWorkspaceChat(input: ChatInput) {
   const selectionBlocked = failedDraft !== null || busy || sending || switching;
   const refreshConversations = stream.catalog.refresh;
   const verification = useVerification({
+    readEvidence: (...args) => api.workVerificationArtifact(...args),
     selection, events, projection, visibleTurnId, activeBlocks: stream.turn.activeBlocks, working: chatInput.working,
     sending, pending: pendingPrompt !== null, compacting, view, setView, scroll: reading.scroll, agentToggleRef, promptInput,
   });

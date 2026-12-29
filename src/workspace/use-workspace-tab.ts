@@ -6,18 +6,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useSessionApi } from "../bridge/renderer/session-api";
 import { useSelection } from "./selection/use-selection";
-import { useProjectList } from "./switcher/project-list";
-import { useMonitoring } from "./monitoring/monitoring-view";
+import { useProjectList } from "../projects/project-list";
+import { useMonitoring } from "../monitor/monitoring-view";
 import { useWorkspaceChat } from "./use-workspace-chat";
 import { useRendererProbe } from "../diagnostics/renderer-probe";
-import type { SessionCloseState, SessionTabsProps } from "./switcher/session-tabs";
+import type { SessionCloseState, SessionTabsProps } from "../projects/session-tabs";
 import type { ChatTheme } from "../contracts/model/chat";
 import type { NativeSessionSummary } from "../contracts/model/session";
-import type { WorkspaceView } from "./sidebar/navigation";
+import type { WorkspaceView } from "../sidebar/navigation";
 
 export interface WorkspaceTabProps {
   sidebarExpanded: boolean;
   onSidebarToggle(): void;
+  defaultAgentOpen: boolean;
   agentOverride: boolean | null;
   onAgentChange(open: boolean): void;
   session: NativeSessionSummary; active: boolean; initial: boolean;
@@ -51,21 +52,13 @@ export function tabCloseState(input: CloseInput): SessionCloseState {
 }
 
 export function useWorkspaceTab(props: WorkspaceTabProps) {
-  const { sidebarExpanded: chatNavigationOpen, onSidebarToggle, agentOverride, onAgentChange,
+  const { sidebarExpanded: chatNavigationOpen, onSidebarToggle, defaultAgentOpen, agentOverride, onAgentChange,
     session, active, initial, themeReady, onThemeChange, onCloseState } = props;
   const api           = useSessionApi() ;
   const sessionId     = session.id      ;
   const projectList = useProjectList(initial);
-  const [compactChat        , setCompactChat       ] = useState(() => window.matchMedia("(max-width: 1040px)").matches);
-  useEffect(() => {
-    const media  = window.matchMedia("(max-width: 1040px)") ;
-    const update = () => setCompactChat(media.matches)      ;
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
   const [view              , setView             ] = useState<WorkspaceView>(initial ? "start" : "chat");
-  const chatAgentOpen = agentOverride ?? (view === "chat" && !compactChat);
+  const chatAgentOpen = agentOverride ?? (view === "chat" && defaultAgentOpen);
   const selection = useSelection();
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const agentToggleRef = useRef<HTMLButtonElement>(null);

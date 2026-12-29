@@ -311,8 +311,13 @@ verification: try {
     if (stored.digest !== snapshot.digest || stored.root !== rootId || stored.childCount !== rootChildren.length) throw Error("SQLite에서 읽은 WWW 지도와 빌드 입력이 다릅니다.");
     checks.push("현재 FTA만 연결된 프로필에서 Electron preload를 거쳐 번들의 WWW 지도 루트와 자식 수, digest 조회");
     await click('[data-testid="health-tab"]');
-    await assert("document.querySelectorAll('[data-testid=health-metric]').length === 10 && !document.querySelector('[data-testid=health-refresh]').disabled", "Code Map 건전성 지표 10개 표시");
+    await assert("document.querySelectorAll('[data-testid=health-metric]').length === 6 && !document.querySelector('[data-testid=health-refresh]').disabled", "Code Map 건전성 지표 6개 표시");
+    await assert("document.querySelector('[data-testid=health-view]').innerText.includes('v3') && document.querySelector('[data-testid=health-view]').innerText.includes('안정성')", "Git·테스트 이력 평가 v3 로드");
+    await click('[data-testid="health-cost"] summary');
+    await assert("document.querySelectorAll('[data-testid=health-task]').length === 8 && !document.querySelector('[data-testid=health-cost]').innerText.includes('측정 불가')", "대표 작업 8개 측정과 파일 매핑 확인");
+    await evaluate("document.querySelector('[data-testid=health-cost]').scrollIntoView({block:'center'})");
     await capture("health");
+    await click('[data-testid="health-cost"] summary');
     await click('[data-testid="health-metric"] summary');
     await assert("document.querySelector('[data-testid=health-metric][open] .health-evidence').innerText.includes('위험 합계')", "건전성 산식 열기");
     await evaluate("(()=>{const s=document.querySelector('[data-testid=health-commit]'); if(s.options.length>1){s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}))}})()");

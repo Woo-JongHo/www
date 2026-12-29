@@ -4,12 +4,12 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useState } from "react";
-import { EcosystemView } from "../ecosystem/renderer/ecosystem-view";
-import { NodeMapView } from "../node-map/renderer/node-map-view";
-import { RpaStandardView } from "../node-map/renderer/rpa-standard-view";
-import { ReportsView } from "../reports/renderer/reports-view";
-import type { WorkspaceSelection } from "../shared";
-import type { WorkspaceView } from "./sidebar/navigation";
+import { EcosystemView } from "../../ecosystem/renderer/ecosystem-view";
+import { NodeMapView } from "../../node-map/renderer/node-map-view";
+import { RpaStandardView } from "../../node-map/renderer/rpa-standard-view";
+import { ReportsView } from "../../reports/renderer/reports-view";
+import type { WorkspaceSelection } from "../../shared";
+import type { WorkspaceView } from "../../sidebar/navigation";
 
 interface Surfaces {
   active: boolean;

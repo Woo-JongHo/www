@@ -5,10 +5,10 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { ReactNode, Ref       } from "react"          ;
-import type { ProjectInfo          } from "../../contracts/model/workspace"   ;
+import type { ProjectInfo          } from "../contracts/model/workspace"   ;
 import type { groupCatalogProjects } from "./session-tabs" ;
 
-import { LineIcon } from "../line-icon";
+import { LineIcon } from "../sidebar/line-icon";
 
 interface ProjectActions {
   workspaceKey?    : string  ;

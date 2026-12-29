@@ -27,11 +27,11 @@ const roles: Record<string, string> = {
   "ecosystem-view": "코드 설계도와 생태계 안내 탐색", "architecture": "계층·모듈 탐색과 결정적 배치", "architecture-tree": "책임 계층·검색·의존 집계", "ecosystem": "수동 생태계 안내와 후속 방향",
   "src/chat/transcript/transcript.tsx": "세션 상태와 대화 기록 화면 연결", "src/chat/transcript/transcript-view.tsx": "대화 기록과 승인·턴 상태 표시",
   "src/chat/transcript/rows.ts": "연속 작업 묶음과 턴 결과 위치 결정", "src/chat/transcript/timing.ts": "작업 시간 계산과 요청 준비 이벤트 검증",
-  "src/workspace/sidebar/sidebar.tsx": "작업 공간 상태와 탐색 화면 연결", "src/workspace/sidebar/sidebar-view.tsx": "탐색 메뉴와 작업 공간 표시",
-  "src/workspace/sidebar/navigation.ts": "프로젝트별 메뉴 노출과 안내 결정", "src/workspace/sidebar/conversation-list.tsx": "저장된 대화 검색과 목록 표시",
-  "src/workspace/line-icon.tsx": "탐색과 채팅 패널 공용 아이콘",
-  "src/workspace/switcher/project-list.tsx": "프로젝트 목록 상태와 이동 규칙", "src/workspace/switcher/project-list-view.tsx": "프로젝트 선택 화면과 즐겨찾기 표시",
-  "src/workspace/switcher/session-tabs.tsx": "프로젝트별 대화 탭과 키보드 탐색", "src/workspace/switcher/use-sessions.ts": "세션 동기화·생성·선택·닫기",
+  "src/sidebar/sidebar.tsx": "작업 공간 상태와 탐색 화면 연결", "src/sidebar/sidebar-view.tsx": "탐색 메뉴와 작업 공간 표시",
+  "src/sidebar/navigation.ts": "프로젝트별 메뉴 노출과 안내 결정", "src/sidebar/conversation-list.tsx": "저장된 대화 검색과 목록 표시",
+  "src/sidebar/line-icon.tsx": "탐색과 채팅 패널 공용 아이콘",
+  "src/projects/project-list.tsx": "프로젝트 목록 상태와 이동 규칙", "src/projects/project-list-view.tsx": "프로젝트 선택 화면과 즐겨찾기 표시",
+  "src/projects/session-tabs.tsx": "프로젝트별 대화 탭과 키보드 탐색", "src/projects/use-sessions.ts": "세션 동기화·생성·선택·닫기",
   "src/workspace/selection/catalog.ts": "대화 목록 병합과 이전 페이지 유지", "src/workspace/selection/use-conversation-catalog.ts": "대화 목록 요청과 검색 상태 관리",
   "src/workspace/selection/use-selection.ts": "현재 작업 공간·대화·리소스 동기화", "src/workspace/selection/transitions.ts": "프로젝트·대화 전환과 대기 이벤트 배분",
   "src/chat/commands/command-view.tsx"            : "테마·모델 선택창과 사이드 질문 표시"           ,
@@ -39,11 +39,11 @@ const roles: Record<string, string> = {
   "src/chat/commands/side-context.ts"             : "사이드 질문용 최근 발화 선별"                  ,
   "src/chat/events/use-frame-timing.ts"           : "이벤트 수신부터 화면 반영까지의 시간 측정"     ,
   "src/chat/composer/failed-request.tsx"          : "실패한 요청의 원문·첨부 표시와 복원"           ,
-  "src/workspace/workspace-app.tsx"               : "탭별 프로젝트·대화 상태와 화면 조립"           ,
-  "src/workspace/status-bar.tsx"                  : "탭 실행 상태와 연결·저장 경고 표시"            ,
+  "src/workspace/layout/workspace-app.tsx"               : "탭별 프로젝트·대화 상태와 화면 조립"           ,
+  "src/workspace/layout/status-bar.tsx"                  : "탭 실행 상태와 연결·저장 경고 표시"            ,
   "src/workspace/dashboard/use-dashboard.ts"      : "대시보드 조회 주기와 응답 순서 관리"           ,
   "src/workspace/dashboard/dashboard-surface.tsx" : "홈·프로젝트 대시보드와 운영 화면 연결"         ,
-  "src/workspace/monitoring/monitoring-view.tsx"  : "세션 활동·요약·이벤트와 모니터 탐색"           ,
+  "src/monitor/monitoring-view.tsx"  : "세션 활동·요약·이벤트와 모니터 탐색"           ,
   "src/chat/events/session-events.ts"             : "탭별 실시간 이벤트 구독과 초기 대화 기록 병합" ,
   "src/chat/reading/memory.ts": "대화별 초안·읽기 위치·펼침 상태 보관", "src/chat/reading/use-reading.ts": "대화 전환 시 입력과 읽기 상태 복원",
   "src/chat/reading/use-scroll.ts": "하단 추적과 패널 폭 변경 시 읽기 위치 보정",
@@ -53,13 +53,13 @@ const roles: Record<string, string> = {
 function layerFor(file: string): string {
   if (file === "scripts/workflow.ts" || file === "scripts/source-policy.ts" || file === "build.ts" || file === "scripts/generate-architecture.ts" || file === "scripts/architecture-contract.ts" || file === "scripts/check-architecture.ts") return "tooling";
   if (file.startsWith("scripts/workflow/")) return "workflow";
-  if (file === "src/shared.ts" || file === "src/preload.ts") return "contract";
+  if (file === "src/shared.ts" || file === "src/app/preload.ts") return "contract";
   if (file.startsWith("src/") && file.split("/").length > 2) {
     const runtime = productRuntime(file);
     if (runtime === "model") return "model";
     if (runtime === "renderer") return "presentation";
   }
-  return file === "src/renderer.tsx" ? "presentation" : "host";
+  return "host";
 }
 
 /** import 분석만 필요한 parser fixture용. 제품 생성은 generateArchitecture를 사용한다. */

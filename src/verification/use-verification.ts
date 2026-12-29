@@ -1,21 +1,24 @@
 /**
  * TEST 화면의 대상·스크롤·복귀 위치를 탭별로 소유하고 전환 중 만료되는 대상을 차단한다.
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { summarizeTestRuns } from "../../chat/renderer/command-card";
-import { projectWorkPanel } from "../../work-panel/model/work-panel";
-import { useSessionApi } from "../../bridge/renderer/session-api";
-import type { AppEvent, SelectionRef } from "../../shared";
-import type { Block, Projection } from "../../chat/model/projection";
-import type { useScroll } from "../../chat/reading/use-scroll";
-import type { useSelection } from "../selection/use-selection";
+import { projectWorkPanel } from "../work-panel/model/work-panel";
+import type { AppEvent, SelectionRef } from "../shared";
+import type { Block, Projection } from "../chat/model/projection";
 import type { WorkspaceView } from "../sidebar/navigation";
-import { isTestRun, testLinksFor, testRequestsFor } from "./requests";
+import { summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from "./requests";
 
 interface VerificationInput {
-  selection: Pick<ReturnType<typeof useSelection>, "threadId" | "switching" | "matchesSelection" | "transition">;
+  selection: {
+    threadId: string | null;
+    switching: boolean;
+    matchesSelection(value: SelectionRef): boolean;
+    transition: { selectionRef: RefObject<SelectionRef | null>; threadRef: RefObject<string | null> };
+  };
+  readEvidence(selection: SelectionRef, thread: string, work: string, attempt: string, path: string): Promise<string>;
   events: readonly AppEvent[];
   projection: Pick<Projection, "blocks" | "threadId" | "terminalTurns">;
   visibleTurnId: string | null;
@@ -26,18 +29,16 @@ interface VerificationInput {
   compacting: boolean;
   view: WorkspaceView;
   setView(view: WorkspaceView): void;
-  scroll: Pick<ReturnType<typeof useScroll>, "transcriptRef" | "position" | "restorePosition">;
+  scroll: { rememberTranscript(): void; revealCommand(id: string): void };
   agentToggleRef: RefObject<HTMLButtonElement | null>;
   promptInput: RefObject<HTMLTextAreaElement | null>;
 }
 
 export function useVerification({
   selection, events, projection, visibleTurnId, activeBlocks, working, sending, pending, compacting,
-  view, setView, scroll, agentToggleRef, promptInput,
+  view, setView, readEvidence, scroll, agentToggleRef, promptInput,
 }: VerificationInput) {
-  const api = useSessionApi();
   const { threadId, switching, matchesSelection, transition: { selectionRef, threadRef } } = selection;
-  const { transcriptRef } = scroll;
   const testHeading          = useRef<HTMLHeadingElement>(null) ;
   const [testWorkScope, setTestWorkScope] = useState<{ selection: SelectionRef; threadId: string; workId: string } | null>(null);
   type TurnTarget = { selection: SelectionRef; threadId: string; turnId: string; trigger: HTMLButtonElement; fromStatus: boolean };
@@ -88,18 +89,7 @@ export function useVerification({
 
   const openTestOutput = (id: string) => {
     setView("chat");
-    const cardSelector = `[data-command-id="${CSS.escape(id)}"]`;
-    requestAnimationFrame(() => {
-      const card    = transcriptRef.current?.querySelector<HTMLElement>(cardSelector) ;
-      const process = card?.closest("details")                                        ;
-      if (process instanceof HTMLDetailsElement) process.open = true;
-      card?.querySelector<HTMLButtonElement>('.command-heading[aria-expanded="false"]')?.click();
-      requestAnimationFrame(() => {
-        const output = card?.querySelector<HTMLElement>('[data-testid="command-preview"]');
-        output?.scrollIntoView({ block: "nearest" });
-        output?.focus({ preventScroll: true });
-      });
-    });
+    scroll.revealCommand(id);
   };
   const focusTestHeading = () => requestAnimationFrame(() => testHeading.current?.focus());
   const openTurnTests = (turnId: string, trigger: HTMLButtonElement, fromStatus = false) => {
@@ -107,12 +97,7 @@ export function useVerification({
     if (!selection || !threadId || view !== "chat") return;
     const target = { selection, threadId, turnId, trigger, fromStatus };
     if (!validTarget(target) || !trigger.checkVisibility()) return;
-    const transcript = transcriptRef.current;
-    if (transcript) {
-      const position = scroll.position(transcript.scrollTop);
-      const atTail = transcript.scrollHeight - transcript.clientHeight - transcript.scrollTop <= 1;
-      scroll.restorePosition({ ...position, followTail: position.followTail && atTail });
-    }
+    scroll.rememberTranscript();
     testOrigin.current = null;
     setTestWorkScope(null);
     setTestTurnId(null);
@@ -176,7 +161,7 @@ export function useVerification({
   const readArtifact = async (attemptId: string, path: string) => {
     if (!testWorkScope) throw new Error("선택한 대화에서 작업 검증을 확인할 수 없습니다.");
     const { selection, threadId, workId } = testWorkScope;
-    const content = await api.workVerificationArtifact(selection, threadId, workId, attemptId, path);
+    const content = await readEvidence(selection, threadId, workId, attemptId, path);
     if (!matchesSelection(selection) || threadRef.current !== threadId) throw new Error("선택한 대화가 변경되었습니다.");
     return content;
   };

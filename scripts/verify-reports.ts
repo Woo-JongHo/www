@@ -223,7 +223,7 @@ await fs.mkdir(path.join(root, '.www/evidence'), { recursive: true });
 const directory = await fs.mkdtemp(path.join(root, '.www/evidence/report-meaning-'));
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const sha = (value: Buffer) => createHash('sha256').update(value).digest('hex');
-const productFiles = ['scripts/workflow/report-contract.ts', 'scripts/workflow/report-view.ts', 'scripts/workflow/reports.ts', 'src/reports/renderer/reports-view.tsx', 'src/reports/main/reports-service.ts', 'src/main.ts', 'scripts/verify-reports.ts'];
+const productFiles = ['scripts/workflow/report-contract.ts', 'scripts/workflow/report-view.ts', 'scripts/workflow/reports.ts', 'src/reports/renderer/reports-view.tsx', 'src/reports/main/reports-service.ts', 'src/app/main.ts', 'scripts/verify-reports.ts'];
 async function fingerprints() { return Object.fromEntries(await Promise.all(productFiles.map(async file => [file, sha(await fs.readFile(path.join(root, file)))]))); }
 function run(command: string, argv: string[], env: NodeJS.ProcessEnv): Promise<string> {
   return new Promise((resolve, reject) => {

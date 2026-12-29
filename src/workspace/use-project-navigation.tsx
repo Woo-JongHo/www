@@ -4,13 +4,13 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { appBuildInfo } from "../platform/model/build-info";
-import { useProjectCatalog } from "./switcher/use-project-catalog";
-import type { SidebarPage } from "./sidebar/navigation";
-import { WorkspaceSidebar } from "./sidebar/sidebar";
+import { useProjectCatalog } from "../projects/use-project-catalog";
+import type { SidebarPage } from "../sidebar/navigation";
+import { WorkspaceSidebar } from "../sidebar/sidebar";
 import { createTransitions } from "./selection/transitions";
 import { useDashboard } from "./dashboard/use-dashboard";
-import { ProjectList, projectTabsFor } from "./switcher/project-list";
-import { SessionSwitcher, SessionTabs } from "./switcher/session-tabs";
+import { ProjectList, projectTabsFor } from "../projects/project-list";
+import { SessionSwitcher, SessionTabs } from "../projects/session-tabs";
 import type { useWorkspaceTab, WorkspaceTabProps } from "./use-workspace-tab";
 
 export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,

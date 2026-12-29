@@ -91,8 +91,9 @@ test("실제 Electron 영수증에서 관찰·명령·소스 경계를 독립적
     expect((await evaluateEvidence({ repo, record: approvedRecord, attempt: mixed, criterionId: "AC-12" })).usable).toBe(true);
     await mkdir(path.join(repo, "node_modules"));
     expect(() => verifyMonitorBundle(repo, { "test/unrelated.test.ts": { imports: [] } }, {})).toThrow("미등록 번들 입력");
-    await writeFile(path.join(repo, "src/renderer.tsx"), "export const read = (p: string) => import(p);");
-    expect(() => verifyMonitorBundle(repo, { "src/renderer.tsx": { imports: [] } }, {})).toThrow("동적 모듈");
+    await mkdir(path.join(repo, "src/app"));
+    await writeFile(path.join(repo, "src/app/renderer.tsx"), "export const read = (p: string) => import(p);");
+    expect(() => verifyMonitorBundle(repo, { "src/app/renderer.tsx": { imports: [] } }, {})).toThrow("동적 모듈");
   } finally { await rm(repo, { recursive: true, force: true }); }
 });
 

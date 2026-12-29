@@ -1,5 +1,6 @@
 /**
  * 탭의 구독과 대화 기록, 읽는 위치를 같은 수명으로 관리한다.
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
@@ -8,8 +9,8 @@ import { subscribeSessionEvents } from "../../chat/events/session-events";
 import { useFrameTiming } from "../../chat/events/use-frame-timing";
 import { useReading } from "../../chat/reading/use-reading";
 import type { NativeSessionSummary, ScopedAppEvent, WwwApi } from "../../shared";
-import type { WorkspaceView } from "../sidebar/navigation";
-import { useHistoryPage } from "../use-history-page";
+import type { WorkspaceView } from "../../sidebar/navigation";
+import { useHistoryPage } from "./use-history-page";
 import { advanceConversationStream, initialConversationStream } from "./conversation-stream";
 import { useConversationProjection } from "./use-conversation-projection";
 import { useConversationCatalog } from "./use-conversation-catalog";

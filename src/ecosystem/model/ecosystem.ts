@@ -33,22 +33,22 @@ export const ecosystemNodes: EcosystemNode[] = [
   {
     id: "chat", title: "WWW 앱", subtitle: "대화 · 실행 · 승인", group: "app", x: 40, y: 100,
     description: "사용자가 요청을 보내고 공개 설명, 명령, 파일 변경을 읽는 화면입니다. 입력 초안과 읽기 위치는 React 화면이 소유합니다. 이 생태계 지도도 같은 앱 안에서 열립니다.",
-    sources: ["src/renderer.tsx", "docs/PRODUCT.md", "docs/specs/chat.md"],
+    sources: ["src/app/renderer.tsx", "docs/PRODUCT.md", "docs/specs/chat.md"],
   },
   {
     id: "bridge", title: "제한된 브리지", subtitle: "preload · 허용된 IPC", group: "app", x: 330, y: 100,
     description: "화면이 권한 있는 main 프로세스에 요청하는 통로입니다. renderer는 Node 기능을 직접 쓰지 않고 공유 계약에 정의한 기능만 호출합니다.",
-    sources: ["src/preload.ts", "src/shared.ts"],
+    sources: ["src/app/preload.ts", "src/shared.ts"],
   },
   {
     id: "main", title: "Electron main", subtitle: "작업 폴더 · 프로세스 · 요청", group: "app", x: 620, y: 100,
     description: "앱과 Native 프로세스의 생명주기, 작업 폴더, 사건 순번과 승인 응답을 관리합니다. rpc 모듈을 통해 JSONL / JSON-RPC로 로컬 Native와 통신합니다.",
-    sources: ["src/main.ts", "src/codex/main/rpc.ts", "src/codex/main/native-command.ts"],
+    sources: ["src/app/main.ts", "src/codex/main/rpc.ts", "src/codex/main/native-command.ts"],
   },
   {
     id: "native", title: "Codex Native", subtitle: "로컬 codex app-server", group: "app", x: 910, y: 100,
     description: "선택한 작업 폴더에서 AI 턴을 실행하는 로컬 엔진입니다. 응답·명령·파일 변경·승인 요청을 사건으로 전달합니다. 개발 역할인 www-dev와는 별개입니다.",
-    sources: ["src/main.ts", "docs/ARCHITECTURE.md", "docs/specs/chat.md"],
+    sources: ["src/app/main.ts", "docs/ARCHITECTURE.md", "docs/specs/chat.md"],
   },
   {
     id: "projection", title: "사건 투영", subtitle: "관찰 사건 → 읽을 수 있는 블록", group: "app", x: 620, y: 230,

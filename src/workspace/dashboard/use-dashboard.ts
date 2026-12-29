@@ -6,7 +6,7 @@ import      { useCallback, useEffect, useRef, useState               } from "rea
 import type { DashboardSnapshot, DashboardWork, SelectionRef, WwwApi } from "../../shared"               ;
 import      { sameSelection                                          } from "../../chat/model/chat-state"           ;
 import type { useSelection                                           } from "../selection/use-selection" ;
-import type { WorkspaceView                                          } from "../sidebar/navigation"      ;
+import type { WorkspaceView                                          } from "../../sidebar/navigation"      ;
 
 export async function refreshSnapshot(
   api        : Pick<WwwApi, "dashboard">          ,

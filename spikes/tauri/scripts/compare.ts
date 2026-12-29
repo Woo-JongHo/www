@@ -52,8 +52,8 @@ const result = {
   implementationLines : {
     existingElectronBackend: lines(
       [
-        join(root, "src/main.ts"),
-        join(root, "src/preload.ts"),
+        join(root, "src/app/main.ts"),
+        join(root, "src/app/preload.ts"),
         join(root, "src/codex/main/rpc.ts")
       ],
       [".ts"]

@@ -22,7 +22,7 @@ FAIL
 5. **중간 — 빠른 연속 호출의 강조가 충분히 연장되지 않습니다.** [native-activity-view.tsx:65](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity-view.tsx), [native-activity.css:2](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity.css)\
    같은 행이 이미 `is-reacting`인 동안 새 활동이 오면 타이머만 연장되고 CSS 애니메이션은 다시 시작하지 않습니다. 특히 애니메이션 종료 약 720ms와 상태 제거 760ms 사이의 새 활동은 배경 강조 없이 지나갈 수 있습니다. 새 pulse에 맞춰 강조를 재시작하거나 시각적 강조 자체가 연장되도록 조정하고 GUI에서 확인해야 합니다.
 
-6. **중간 — 잘못된 목록 응답을 완전한 빈 목록으로 표시할 수 있습니다.** [main.ts:140](../../../../src/main.ts)  
+6. **중간 — 잘못된 목록 응답을 완전한 빈 목록으로 표시할 수 있습니다.** [main.ts:140](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/main.ts)
    일치하는 `cwd`가 없으면 첫 항목을 사용하고, `skills`·`hooks`·`errors` 배열이 없으면 빈 배열로 대체하면서 `complete: true`가 될 수 있습니다. 다른 작업공간의 목록 또는 불완전한 응답을 현재 전체 목록으로 오인할 수 있습니다. 필수 배열과 응답 범위를 검증하고 불일치 시 불완전 목록으로 표시해야 합니다.
 
 ### 검사 결과

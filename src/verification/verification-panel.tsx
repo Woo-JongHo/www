@@ -1,11 +1,12 @@
 /**
  * TEST 화면에서 작업 검증 증거와 현재 대화의 명령 관측을 구분해 표시한다.
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { ObservedTests, WorkVerificationResults } from "../../chat/renderer/command-card";
-import { workVerificationComplete } from "../../work-panel/renderer/work-panel-view";
-import type { ChatTheme } from "../../contracts/model/chat";
+import { ObservedTests, WorkVerificationResults } from "../chat/renderer/command-card";
+import { workVerificationComplete } from "../work-panel/renderer/work-panel-view";
+import type { ChatTheme } from "../contracts/model/chat";
 import type { useVerification } from "./use-verification";
 
 interface PanelProps {

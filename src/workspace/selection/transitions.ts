@@ -2,6 +2,7 @@
  * 한 탭에서 프로젝트와 대화 전환을 직렬화한다.
  * 전환 중 받은 사건은 결과가 확정된 뒤 해당 작업 공간과 대화에만 전달한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

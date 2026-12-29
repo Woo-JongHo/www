@@ -3,7 +3,7 @@
  * @implements RESP-NATIVE-BRIDGE
  */
 import { contextBridge, ipcRenderer } from "electron";
-import type { NativeSessionSummary, ResourceSnapshot, ScopedAppEvent, WwwApi } from "./shared";
+import type { NativeSessionSummary, ResourceSnapshot, ScopedAppEvent, WwwApi } from "../shared";
 
 const api: WwwApi = {
   feedback: {

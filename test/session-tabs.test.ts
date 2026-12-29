@@ -1,8 +1,8 @@
 import      { expect, test                       } from "bun:test"                               ;
 import      { createElement                      } from "react"                                  ;
 import      { renderToStaticMarkup               } from "react-dom/server"                       ;
-import      { SessionTabs, sessionTabDestination, sessionsInWorkspace } from "../src/workspace/switcher/session-tabs" ;
-import      { retainedSessionId                  } from "../src/workspace/switcher/use-sessions"  ;
+import      { SessionTabs, sessionTabDestination, sessionsInWorkspace } from "../src/projects/session-tabs" ;
+import      { retainedSessionId                  } from "../src/projects/use-sessions"  ;
 import type { NativeSessionSummary               } from "../src/shared"                          ;
 
 const workspace = { name: "프로젝트", path: "/repo", branch: null, changes: 0, workspaceKey: "repo", selectionEpoch: 1, processEpoch: "p" };

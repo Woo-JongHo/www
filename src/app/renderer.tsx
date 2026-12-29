@@ -6,20 +6,19 @@
  */
 import      { useEffect, useState } from "react"                             ;
 import      { createRoot          } from "react-dom/client"                  ;
-import      { appBuildInfo        } from "./platform/model/build-info"                      ;
-import      { DEFAULT_CHAT_THEME  } from "./shared"                          ;
-import type { ChatTheme, WwwApi   } from "./shared"                          ;
-import      { SessionApiProvider  } from "./bridge/renderer/session-api"                     ;
-import      { useSessions         } from "./workspace/switcher/use-sessions" ;
-import      { WorkspaceApp        } from "./workspace/workspace-app"         ;
+import      { appBuildInfo        } from "../platform/model/build-info"                      ;
+import      { DEFAULT_CHAT_THEME  } from "../shared"                          ;
+import type { ChatTheme, WwwApi   } from "../shared"                          ;
+import      { SessionApiProvider  } from "../bridge/renderer/session-api"                     ;
+import      { useSessions         } from "../projects/use-sessions" ;
+import      { WorkspaceApp, useWindowPanels } from "../workspace/layout/workspace-app"         ;
 
 declare global { interface Window { www: WwwApi } }
 
 document.title = `WWW ${appBuildInfo.label}`;
 
 function SessionShell() {
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  const [agentOverride, setAgentOverride] = useState<boolean | null>(null);
+  const panels = useWindowPanels();
   const [theme, setTheme] = useState<ChatTheme | null>(null);
   useEffect(() => {
     let disposed = false;
@@ -54,10 +53,7 @@ function SessionShell() {
             >
               <SessionApiProvider id={session.id}>
                 <WorkspaceApp
-                  sidebarExpanded = {sidebarExpanded}
-                  onSidebarToggle = {() => setSidebarExpanded(open => !open)}
-                  agentOverride   = {agentOverride}
-                  onAgentChange   = {setAgentOverride}
+                  {...panels}
                   session       = {session                         }
                   theme         = {currentTheme                    }
                   themeReady    = {theme !== null                  }

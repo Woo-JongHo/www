@@ -15,9 +15,9 @@ import { UnitDetail } from "../src/node-map/renderer/node-map-detail";
 import { RpaStandardView } from "../src/node-map/renderer/rpa-standard-view";
 import { OperationsView } from "../src/operations/renderer/operations-view";
 import { DashboardSurface } from "../src/workspace/dashboard/dashboard-surface";
-import { LineIcon } from "../src/workspace/line-icon";
-import { ProjectListView } from "../src/workspace/switcher/project-list-view";
-import { WorkspaceSurfaces } from "../src/workspace/workspace-surfaces";
+import { LineIcon } from "../src/sidebar/line-icon";
+import { ProjectListView } from "../src/projects/project-list-view";
+import { WorkspaceSurfaces } from "../src/workspace/layout/workspace-surfaces";
 import type { MapNode } from "../src/contracts/model/node-map";
 import type { WorkspaceSelection } from "../src/contracts/model/workspace";
 

@@ -23,6 +23,19 @@ export interface HealthEntry {
   total   : number;
   metrics : HealthMetric[];
   changed : string[];
+  cost?   : {
+    edges        : number ;
+    runtime      : number ;
+    cross        : number ;
+    crossRuntime : number ;
+    tasks        : Array<{
+      name      : string  ;
+      files     : number  ;
+      areas     : number  ;
+      neighbors : number  ;
+      missing   : string[];
+    }>;
+  };
 }
 
 export interface HealthHistory {

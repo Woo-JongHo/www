@@ -1,10 +1,11 @@
 /**
  * 작업 공간 상태를 사이드바 화면에 연결한다. 세션 전환과 포커스 복원은 App이 담당한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { WorkspaceInfo                   } from "../../contracts/model/workspace"        ;
+import type { WorkspaceInfo                   } from "../contracts/model/workspace"        ;
 import type { ConversationListProps           } from "./conversation-list" ;
 import      { sidebarNavigation               } from "./navigation"        ;
 import type { NavigationState                 } from "./navigation"        ;

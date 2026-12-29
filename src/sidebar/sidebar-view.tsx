@@ -5,9 +5,9 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { ReactNode, Ref        } from "react"               ;
-import      { appBuildInfo          } from "../../platform/model/build-info"    ;
-import type { WorkspaceInfo         } from "../../contracts/model/workspace"        ;
-import      { LineIcon              } from "../line-icon"        ;
+import      { appBuildInfo          } from "../platform/model/build-info"    ;
+import type { WorkspaceInfo         } from "../contracts/model/workspace"        ;
+import      { LineIcon              } from "./line-icon"        ;
 import      { ConversationList      } from "./conversation-list" ;
 import type { ConversationListProps } from "./conversation-list" ;
 import type {

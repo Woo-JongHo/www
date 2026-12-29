@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import type { Block } from "../src/chat/model/projection";
 import { conversationKey } from "../src/chat/model/chat-state";
-import { testLinksFor, testRequestsFor } from "../src/workspace/verification/requests";
+import { testLinksFor, testRequestsFor } from "../src/verification/requests";
 
 function command(turnId: string, text = "bun test", threadId = "one"): Block {
   return {

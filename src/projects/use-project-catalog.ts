@@ -1,15 +1,19 @@
 /**
  * 탭별 프로젝트 목록의 최신 응답, 즐겨찾기 저장과 탭 포커스를 관리한다.
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ProjectInfo, WwwApi } from "../../shared";
-import type { useSelection } from "../selection/use-selection";
+import type { ProjectInfo, WwwApi, WorkspaceSelection, SelectionRef } from "../shared";
 
 export function useProjectCatalog(
   api: Pick<WwwApi, "listProjects" | "setProjectFavorite">,
-  { workspace, requireSelection, matchesSelection }: Pick<ReturnType<typeof useSelection>, "workspace" | "requireSelection" | "matchesSelection">,
+  { workspace, requireSelection, matchesSelection }: {
+    workspace: WorkspaceSelection | null;
+    requireSelection(): WorkspaceSelection;
+    matchesSelection(value: SelectionRef): boolean;
+  },
   sessionId: string,
   active: boolean,
   projectListOpen: boolean,

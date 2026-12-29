@@ -2,9 +2,9 @@
 import      { expect, test          } from "bun:test"                                   ;
 import      { createElement         } from "react"                                      ;
 import      { renderToStaticMarkup  } from "react-dom/server"                           ;
-import      { ConversationList      } from "../src/workspace/sidebar/conversation-list" ;
-import type { ConversationListProps } from "../src/workspace/sidebar/conversation-list" ;
-import      { sidebarNavigation     } from "../src/workspace/sidebar/navigation"        ;
+import      { ConversationList      } from "../src/sidebar/conversation-list" ;
+import type { ConversationListProps } from "../src/sidebar/conversation-list" ;
+import      { sidebarNavigation     } from "../src/sidebar/navigation"        ;
 
 test("프로젝트에 따른 메뉴 노출과 실패·리포트 안내를 구분한다", () => {
   const state    = { showRpaStandard: false, failedDraft: false, reportHint: "" }                                       ;

@@ -6,7 +6,7 @@
 - 고정 revision: d505c75e26c54f31573057d1e9aa431ecc56677f
 - 원본: src/lib/chatRowState.tsx, src/lib/composerLength.ts, src/lib/chatQuote.ts.
 - 목적: logical message row의 펼침 상태 소유, 입력 한도·붙여넣기 초과 계산, 답변 인용을 초안에 추가하는 채팅 동작.
-- WWW 연결: terminal/pane/PTY 전송과 전역 Ovis store는 도입하지 않는다. 실제 반입은 src/chat/renderer/chat-row-state.tsx의 Map/Context/useChatRowToggle/ChatDetails, src/chat/model/chat-state.ts의 composerFull/pasteOverflow/draftWithQuote다. Ovis의 출력·run·focus·pane store는 제외하고 WWW의 명령·diff 펼침과 100,000자 입력 한도, thread/cwd 초안에 연결했다.
+- WWW 연결: terminal/pane/PTY 전송과 전역 Ovis store는 도입하지 않는다. 실제 반입은 src/chat/renderer/chat-row-state.tsx의 Map/Context/useChatRowToggle/ChatDetails, src/chat/composer/input.ts의 composerFull/pasteOverflow/draftWithQuote다. Ovis의 출력·run·focus·pane store는 제외하고 WWW의 명령·diff 펼침과 100,000자 입력 한도, thread/cwd 초안에 연결했다.
 - Ovis 전체 앱의 안정성·기능을 WWW가 그대로 제공한다고 주장하지 않는다.
 
 ## 원본 라이선스

@@ -5,7 +5,7 @@ import      { expect, test         } from "bun:test"                            
 import      { renderToStaticMarkup } from "react-dom/server"                            ;
 import      { projectAgentOverview } from "../src/activity/model/agent-overview"                       ;
 import type { Block                } from "../src/chat/model/projection"                           ;
-import      { MonitoringView       } from "../src/workspace/monitoring/monitoring-view" ;
+import      { MonitoringView       } from "../src/monitor/monitoring-view" ;
 
 function command(status: "failed" | "declined" | "unknown"): Block {
   return {

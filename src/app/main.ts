@@ -2,18 +2,18 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { appBuildInfo } from "./platform/model/build-info";
+import { appBuildInfo } from "../platform/model/build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
-import { openProjectHost } from "./host/main/project-host";
-import { createSessionHost } from "./host/main/session-host";
-import { acceptedFeedbackRequest, createFeedbackService } from "./feedback/main/feedback-service";
-import type { ChatTheme, DashboardSnapshot } from "./shared";
-import { DEFAULT_CHAT_THEME, isChatTheme } from "./shared";
-import { reportFileStem } from "../scripts/workflow/report-names.ts";
+import { openProjectHost } from "../host/main/project-host";
+import { createSessionHost } from "../host/main/session-host";
+import { acceptedFeedbackRequest, createFeedbackService } from "../feedback/main/feedback-service";
+import type { ChatTheme, DashboardSnapshot } from "../shared";
+import { DEFAULT_CHAT_THEME, isChatTheme } from "../shared";
+import { reportFileStem } from "../../scripts/workflow/report-names.ts";
 
 const APP_PATH = app.getAppPath();
 const DIST = join(APP_PATH, "dist");
@@ -139,23 +139,51 @@ function measureWorkingTree() {
 function healthHistory() {
   const built = join(DIST, "health-history.json");
   const local = join(APP_PATH, ".www", "health-history.json");
-  try {
-    const live = !app.isPackaged && !PROBE_PATH && existsSync(local) && (!existsSync(built) || statSync(local).mtimeMs > statSync(built).mtimeMs);
-    const report: unknown = JSON.parse(readFileSync(live ? local : built, "utf8"));
-    if (report && typeof report === "object" && "version" in report && report.version === "v1"
-      && (!("warning" in report) || typeof report.warning === "string")
-      && "entries" in report && Array.isArray(report.entries) && report.entries.every(validEntry)) return report;
-  } catch { /* 건전성 기록이 없어도 기존 구조 지도는 열린다. */ }
-  return { version: "v1", entries: [], warning: "건전성 기록을 읽을 수 없습니다. WWW에서 npm run health를 실행해 다시 측정하세요." };
+  const candidates = [built];
+  if (!app.isPackaged && !PROBE_PATH && existsSync(local)) {
+    try {
+      if (!existsSync(built) || statSync(local).mtimeMs > statSync(built).mtimeMs) candidates.unshift(local);
+    } catch { /* 갱신 중 사라진 로컬 이력 대신 빌드 기록을 사용한다. */ }
+  }
+  let legacy;
+  for (const file of candidates) {
+    try {
+      const report: unknown = JSON.parse(readFileSync(file, "utf8"));
+      if (!report || typeof report !== "object" || !("version" in report)
+        || ("warning" in report && typeof report.warning !== "string")
+        || !("entries" in report) || !Array.isArray(report.entries)) continue;
+      const version = report.version;
+      if (version !== "v3" && version !== "v2" && version !== "v1") continue;
+      if (!report.entries.every(entry => validEntry(entry, version))) continue;
+      if (version === "v3") return report;
+      if (version === "v2") legacy = report;
+      legacy ??= report;
+    } catch { /* 건전성 기록이 없어도 기존 구조 지도는 열린다. */ }
+  }
+  return legacy ?? { version: "v3", entries: [], warning: "건전성 기록을 읽을 수 없습니다. WWW에서 npm run health를 실행해 다시 측정하세요." };
 }
 
-function validEntry(value: unknown): boolean {
+function validCost(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const count = (n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+  const cost: Record<string, unknown> = Object.fromEntries(Object.entries(value));
+  return [cost.edges, cost.runtime, cost.cross, cost.crossRuntime].every(count)
+    && Array.isArray(cost.tasks) && cost.tasks.length === 8 && cost.tasks.every((item: unknown) => {
+      if (!item || typeof item !== "object") return false;
+      const task: Record<string, unknown> = Object.fromEntries(Object.entries(item));
+      return typeof task.name === "string" && [task.files, task.areas, task.neighbors].every(count)
+        && Array.isArray(task.missing) && task.missing.every(file => typeof file === "string");
+    });
+}
+
+function validEntry(value: unknown, version: "v1" | "v2" | "v3"): boolean {
   if (!value || typeof value !== "object") return false;
   const entry: Record<string, unknown> = Object.fromEntries(Object.entries(value));
+  if (version !== "v1" ? !validCost(entry.cost) : "cost" in entry) return false;
   return typeof entry.id === "string" && typeof entry.subject === "string" && typeof entry.date === "string"
     && (entry.parent === null || typeof entry.parent === "string") && Number.isFinite(entry.total)
     && Array.isArray(entry.changed) && entry.changed.every(file => typeof file === "string")
-    && Array.isArray(entry.metrics) && entry.metrics.length === 10 && entry.metrics.every((item: unknown) => {
+    && Array.isArray(entry.metrics) && entry.metrics.length === (version === "v3" ? 6 : 10) && entry.metrics.every((item: unknown) => {
       if (!item || typeof item !== "object") return false;
       const metric: Record<string, unknown> = Object.fromEntries(Object.entries(item));
       return typeof metric.name === "string" && typeof metric.detail === "string" && typeof metric.measure === "string"

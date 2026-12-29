@@ -7,7 +7,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 const result = await Bun.build({
-  entrypoints: [join(root, "src/renderer.tsx"), join(import.meta.dir, "src/bridge.ts")],
+  entrypoints: [join(root, "src/app/renderer.tsx"), join(import.meta.dir, "src/bridge.ts")],
   outdir: out,
   target: "browser",
   format: "iife",

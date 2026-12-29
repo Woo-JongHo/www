@@ -81,11 +81,16 @@ describe("코드 기반 설계도", () => {
   });
 
   test("파일 검색·계층 필터와 실제 들어오고 나가는 참조를 탐색한다", () => {
-    expect(architectureMatches(architecture, " RENDERER.TSX ").map((node) => node.id)                                                                             ).toEqual(["src/renderer.tsx"]) ;
-    expect(architectureMatches(architecture, "renderer", "host")                                                                                                  ).toEqual([]                  ) ;
-    expect(architectureMatches(architecture, "없는모듈")                                                                                                          ).toEqual([]                  ) ;
-    expect(architectureConnections(architecture, "src/renderer.tsx").some(({ edge, outgoing }) => outgoing && edge.to === "src/shared.ts" && edge.mode === "type")).toBe   (true                ) ;
-    expect(architectureConnections(architecture, "src/shared.ts").some(({ outgoing }) => !outgoing)                                                               ).toBe   (true                ) ;
+    const renderer = "src/app/renderer.tsx";
+    const matches = (query: string) => architectureMatches(architecture, query).map(node => node.id);
+    expect(matches(" RENDERER.TSX ")                             ).toEqual([renderer]);
+    expect(architectureMatches(architecture, "renderer", "host")).toEqual([]        );
+    expect(matches("없는모듈")                                   ).toEqual([]        );
+
+    const imports = architectureConnections(architecture, renderer);
+    const callers = architectureConnections(architecture, "src/shared.ts");
+    expect(imports.some(({ edge, outgoing }) => outgoing && edge.to === "src/shared.ts" && edge.mode === "type")).toBe(true);
+    expect(callers.some(({ outgoing }) => !outgoing)).toBe(true);
     for (const edge of layerConnections(architecture)) expect(edge.from).not.toBe(edge.to);
   });
 

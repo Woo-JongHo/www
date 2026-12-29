@@ -1,15 +1,15 @@
 /**
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useCallback, useEffect, useRef, useState    } from "react"                      ;
 import type { ComponentProps, RefObject                   } from "react"                      ;
-import      { NativeActivityView, ResourceActivitySidebar } from "../../activity/renderer/native-activity-view" ;
-import type { liveChatInput                               } from "../../chat/model/chat-state"           ;
-import      { isVerificationCommand                       } from "../../chat/model/chat-status"          ;
-import      { executionResultCounts                       } from "../../chat/model/projection"           ;
-import type { Block, Projection, ExecutionResultCounts    } from "../../chat/model/projection"           ;
-import type { ScopedAppEvent                              } from "../../contracts/model/events"               ;
+import      { NativeActivityView, ResourceActivitySidebar } from "../activity/renderer/native-activity-view" ;
+import      { isVerificationCommand, type ChatStatusInput } from "../chat/model/chat-status"          ;
+import      { executionResultCounts                       } from "../chat/model/projection"           ;
+import type { Block, Projection, ExecutionResultCounts    } from "../chat/model/projection"           ;
+import type { ScopedAppEvent                              } from "../contracts/model/events"               ;
 
 import type { WorkspaceView } from "../sidebar/navigation";
 
@@ -53,7 +53,7 @@ interface OverviewProps {
   activeBlocks  : readonly Block[]                                                                                     ;
   approvalCount : number                                                                                               ;
   projection    : Pick<Projection, "working" | "turn" | "historyTruncated">                                            ;
-  chatInput     : Pick<ReturnType<typeof liveChatInput>, "transport" | "turn" | "interrupt" | "approvals" | "working"> ;
+  chatInput     : Pick<ChatStatusInput, "transport" | "turn" | "interrupt" | "approvals" | "working"> ;
   statusText    : string                                                                                               ;
   testSummary?  : string                                                                                               ;
 }

@@ -20,8 +20,8 @@ function check(from: string, to: string) {
 test("메인과 화면은 모델을 소비하며 preload는 공용 계약만 읽는다", () => {
   check(host, model);
   check(ui, model);
-  check("src/preload.ts", "src/shared.ts");
-  for (const [from, to] of [[ui, host], [host, ui], [model, ui], ["src/preload.ts", host], [ui, "scripts/workflow/work.ts"]]) {
+  check("src/app/preload.ts", "src/shared.ts");
+  for (const [from, to] of [[ui, host], [host, ui], [model, ui], ["src/app/preload.ts", host], [ui, "scripts/workflow/work.ts"]]) {
     expect(() => check(from, to)).toThrow(/환경|도구/);
   }
   expect(() => productRuntime("src/misc.ts")).toThrow("위치");
@@ -59,7 +59,7 @@ test("브라우저의 Node 내장 모듈, 기능의 직접 Electron 접근과 �
 });
 
 test("preload는 공개 모델 중에서도 브리지 계약만 직접 가져올 수 있다", () => {
-  expect(() => check("src/preload.ts", model)).toThrow("preload");
+  expect(() => check("src/app/preload.ts", model)).toThrow("preload");
   const edges = [{ from: "scripts/workflow/work.ts", to: model }];
   expect(() => checkModuleBoundaries({ edges, excluded: [] }, new Set())).toThrow("비공개");
 });
