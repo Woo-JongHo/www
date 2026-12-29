@@ -14,10 +14,9 @@ import type { AgentOverviewProjection                                           
 import      { ChatMessage                                                           } from "../renderer/chat-message"   ;
 import      { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle } from "../renderer/chat-row-state" ;
 import type { ChatRowMemory                                                         } from "../renderer/chat-row-state" ;
-import      { conversationKey                                                       } from "../model/chat-state"     ;
 import      { CommandView                                                           } from "../renderer/command-card"   ;
-import      { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS,  } from "../model/projection"     ;
-import type { Block, ProcessBlock, Projection                                       } from "../model/projection"     ;
+import      { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS,  } from "../model/projection/blocks"     ;
+import type { Block, ProcessBlock, Projection                                       } from "../model/projection/blocks"     ;
 import type { AppEvent, TurnState                                                   } from "../../contracts/model/events"         ;
 import      { transcriptProcessRows                                                 } from "./rows"               ;
 import type { TurnResult                                                            } from "./rows"               ;
@@ -160,18 +159,13 @@ const TranscriptRows = memo(function TranscriptRows(props: GroupedRows) {
   );
   const times = useMemo(() => workTimes(events), [events]);
 
-  const shownTimes = new Set<string>()                                                                                ;
   const isCurrent  = (block: Block) => block.turnId === props.visibleTurnId && block.threadId === projection.threadId ;
   const renderBlock = (block: Block) => block.kind === "command"
     ? <MemoCommandView {...block}/>
     : <MemoBlockView block={block} decide={decide} quote={quote}/>;
 
-  return groups.map(({ block, process }) => {
-    // 승인 요청으로 한 턴이 여러 묶음으로 나뉘어도 작업 시간은 한 번만 표시한다.
-    const turn    = process && block.threadId && block.turnId ? conversationKey(block.threadId, block.turnId) : null ;
-    const elapsed = turn && !shownTimes.has(turn) ? times.get(turn) : undefined                                      ;
-    if (elapsed && turn) shownTimes.add(turn);
-
+  return groups.map(({ block, process, elapsedKey }) => {
+    const elapsed = elapsedKey ? times.get(elapsedKey) : undefined;
     const anchor = process?.find(item => anchors.has(item)) ?? block ;
     const result = anchors.get(anchor)                               ;
     const issues = anchor.threadId === agentOverview.threadId && anchor.turnId

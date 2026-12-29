@@ -1,7 +1,6 @@
 /**
  * 대화 하단 추적, 과거 내용 읽기와 패널 폭 변경 시 본문 위치 보정을 맡는다.
  *
- * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

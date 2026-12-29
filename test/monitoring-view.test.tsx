@@ -7,6 +7,8 @@ import      { projectAgentOverview } from "../src/activity/model/agent-overview"
 import type { Block                } from "../src/chat/model/projection"                           ;
 import      { MonitoringView       } from "../src/monitor/monitoring-view" ;
 
+import { visibleTurnSummary } from "../src/workspace/selection/conversation-stream";
+
 function command(status: "failed" | "declined" | "unknown"): Block {
   return {
     kind: "command", id: status, threadId: null, turnId: null, command: "bun test",
@@ -17,12 +19,12 @@ function command(status: "failed" | "declined" | "unknown"): Block {
 
 function render(panel: "overview" | "events", visible: boolean, activeBlocks: Block[], approvalCount = 0) {
   return renderToStaticMarkup(<MonitoringView
-    monitoring={{ visible, panel, setPanel() {}, closeMonitor() {}, monitorButton: { current: null } }}
+    monitoring={{ visible, panel, setPanel() {}, closeMonitor() {} }}
     theme="dark" workspace={null} sessionId="session" onReturnChat={() => {}}
     activity={{ events: [], threadId: null }}
     sidebar={{ projection: projectAgentOverview([], null), resources: null, sending: false }}
     overview={{
-      activeBlocks, approvalCount, statusText: "대기",
+      turn: { ...visibleTurnSummary([], activeBlocks, null), approvalCount }, statusText: "대기",
       projection: { working: false, turn: "idle", historyTruncated: true },
       chatInput: { working: false, turn: "idle", approvals: 0, interrupt: "idle", transport: "error" },
     }}
@@ -52,4 +54,16 @@ test("잘린 기록의 이벤트 화면은 경고와 건수 접미사를 표시�
   const html = render("events", true, []);
   expect(html).toContain("이벤트 앞부분이 없어 완전한 기록이 아닙니다.");
   expect(html).toContain('class="aside">0+</span>');
+});
+
+test("현재 턴만 집계하고 같은 상태의 개요는 재사용한다", () => {
+  const live = { ...command("failed"), turnId: "live" };
+  const old = { ...command("unknown"), turnId: "old" };
+  const turn = visibleTurnSummary([], [old, live], "live");
+  expect(turn.readOverview()).toBe(turn.readOverview());
+  expect(turn.readOverview().checks).toEqual({ total: 1, passed: 0, failed: 1, unknown: 0 });
+  expect(turn.readOverview().results.commands).toBe(1);
+  expect(visibleTurnSummary([], [old, live], "old").readOverview().checks.unknown).toBe(1);
+  expect(render("overview", true, [command("failed")], 2)).toContain("승인 2건 처리");
+  expect(render("overview", true, [command("unknown")])).toContain("실제 검사 1개 · 성공 0 · 실패 0 · 미확인 1");
 });

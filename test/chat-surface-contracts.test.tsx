@@ -23,6 +23,8 @@ test("같은 턴 ID가 다른 대화에 있어도 작업 묶음과 완료 답변
   const blocks = [step("1", "a"), step("2", "a"), last, answer, { ...answer, id: "pending", streaming: true }];
   const rows = transcriptProcessRows(blocks);
   expect(rows.map(row => row.process?.map(block => block.id))).toEqual([["1", "2"], ["3"], undefined, undefined]);
+  const split = transcriptProcessRows([step("1", "a"), answer, step("2", "a"), last]);
+  expect(split.map(row => row.elapsedKey)).toEqual([conversationKey("a", "t"), undefined, undefined, conversationKey("b", "t")]);
   const anchors = resultAnchors(blocks, new Map([[conversationKey("a", "t"), "completed"], [conversationKey("b", "t"), "failed"]]));
   expect(anchors.get(answer)?.turn).toBe("completed");
   expect(anchors.get(last)?.turn).toBe("failed");

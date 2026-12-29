@@ -45,6 +45,15 @@ function detail(value: unknown): WorkPanelDetail | null {
 }
 
 /** 현재 thread의 마지막 main-process snapshot만 사용한다. Native 답변은 작업 상태를 바꾸지 못한다. */
+export function workVerificationState(panel: WorkPanelSnapshot | null, pending = false) {
+  const checking = pending || panel?.verificationPending === true;
+  const work = panel?.state === "available" ? panel.detail : null;
+  const required = work?.criteria.filter(item => item.required) ?? [];
+  const complete = !checking && work?.status === "done" && !!work.verification?.currentRunIds.length
+    && required.length > 0 && required.every(item => item.result === "passed" && item.applicability?.status === "current");
+  return { hasPanel: panel !== null, work, checking, complete };
+}
+
 export function projectWorkPanel(events: readonly AppEvent[], threadId: string | null): WorkPanelSnapshot | null {
   if (!threadId) return null;
   for (let index = events.length - 1; index >= 0; index--) {

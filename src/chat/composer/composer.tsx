@@ -1,7 +1,6 @@
 /**
  * 입력 초안, 첨부와 전송 조건을 관리한다. 화면 구성은 ChatComposerView에 맡긴다.
  *
- * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
@@ -50,32 +49,6 @@ interface ComposerProps {
   notice           : string                                                        ;
   startedAt        : number | null                                                 ;
   lastActivityAt   : number | null                                                 ;
-}
-
-const PREVIEW_EDGE = 320;
-
-export async function createChatThumbnail(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  try {
-    if (Math.max(bitmap.width, bitmap.height) <= PREVIEW_EDGE) return file;
-    const scale  = PREVIEW_EDGE / Math.max(bitmap.width, bitmap.height) ;
-    const canvas = document.createElement('canvas')                     ;
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('이미지 미리보기를 만들 수 없습니다.');
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => {
-        canvas.width = 0;
-        canvas.height = 0;
-        if (blob) resolve(blob);
-        else reject(new Error('이미지 미리보기를 만들 수 없습니다.'));
-      }, 'image/webp', 0.85);
-    });
-  } finally {
-    bitmap.close();
-  }
 }
 
 // 같은 이미지가 두 목록에 모두 있으면 파일 목록만 사용한다.

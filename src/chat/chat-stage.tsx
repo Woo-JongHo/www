@@ -5,7 +5,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useId, type ComponentProps, type ReactNode, type RefObject } from "react";
-import { SideQuestionView } from "./commands/command-view";
+import { CommandPickers, SideQuestionView } from "./commands/command-view";
 import { FailedRequest } from "./composer/failed-request";
 import { ChatTranscript } from "./transcript/transcript";
 import { FeedbackControl } from "../feedback/renderer/feedback-view";
@@ -52,6 +52,7 @@ interface StageChat extends Pick<Transcript, "pendingPrompt" | "quote" | "decide
     hasDraft: boolean;
   };
   commands: {
+    pickers: Omit<ComponentProps<typeof CommandPickers>, "theme">;
     sideQuestion: ComponentProps<typeof SideQuestionView>["question"];
     closeQuestion(): void;
   };
@@ -76,6 +77,9 @@ interface StageChat extends Pick<Transcript, "pendingPrompt" | "quote" | "decide
 interface StageProps {
   chat: StageChat;
   active: boolean;
+  visible: boolean;
+  theme: ComponentProps<typeof CommandPickers>["theme"];
+  tabs: ReactNode;
   switching: boolean;
   sessionId: string;
   threadId: string | null;
@@ -83,7 +87,18 @@ interface StageProps {
   projectName?: string;
 }
 
-export function ChatStage({ chat, active, switching, sessionId, threadId, connected, projectName }: StageProps) {
+export function ChatStage({ active, visible, theme, tabs, ...props }: StageProps) {
+  return <>
+    {active && <CommandPickers theme={theme} {...props.chat.commands.pickers}/>}
+    <main className="work" data-chat-theme={theme} hidden={!visible}>
+      {tabs}
+      <ChatBody {...props} active={active && visible}/>
+    </main>
+  </>;
+}
+
+function ChatBody({ chat, active, switching, sessionId, threadId, connected, projectName }:
+  Omit<StageProps, "visible" | "theme" | "tabs">) {
   const { draft, stream, commands, selectionBlocked, sending, pendingPrompt, promptInput, inputNotice,
     quote, decide, run, interrupt, attachImage, removeImage, restoreFailedDraft } = chat;
   const { composer, promptSnapshot, draftImage, imageReading, failedDraft, hasDraft } = draft;

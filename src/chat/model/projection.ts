@@ -10,7 +10,8 @@ import { createExecutionBlocks } from "./projection/execution";
 import { createPublicMessages } from "./projection/public-messages";
 
 export { MAX_OUTPUT_CODE_UNITS, isProcessBlock, sameProcessTurn, executionResultCounts, hasUnresolvedApproval } from "./projection/blocks";
-export type { Block, ProcessBlock, Projection, ExecutionResultCounts } from "./projection/blocks";
+export type { Block, ProcessBlock, Projection } from "./projection/blocks";
+export type { ExecutionResultCounts } from "../../contracts/model/events";
 export { isTranscriptUpdate } from "./projection/public-messages";
 
 export function project(events: readonly AppEvent[], retainedEvents: readonly AppEvent[] = []): Projection {

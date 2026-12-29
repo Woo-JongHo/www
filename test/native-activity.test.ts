@@ -8,7 +8,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NativeActivityView } from "../src/activity/renderer/native-activity-view";
 import { restoreConversationEvents } from "../src/session/main/conversations";
-import { countFailedMcpCalls, normalizeNativeResources, projectNativeActivity } from "../src/activity/model/native-activity";
+import { countFailedMcpCalls, projectNativeActivity } from "../src/activity/model/native-activity";
+import { normalizeNativeResources } from "../src/activity/model/resources/ledger";
 import type { AppEvent } from "../src/shared";
 
 test("현재 턴의 완료된 MCP 실패는 호출별로 한 번만 집계한다", () => {

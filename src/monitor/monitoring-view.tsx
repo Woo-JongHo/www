@@ -3,57 +3,29 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { useCallback, useEffect, useRef, useState    } from "react"                      ;
-import type { ComponentProps, RefObject                   } from "react"                      ;
+import type { ComponentProps } from "react";
 import      { NativeActivityView, ResourceActivitySidebar } from "../activity/renderer/native-activity-view" ;
-import      { isVerificationCommand, type ChatStatusInput } from "../chat/model/chat-status"          ;
-import      { executionResultCounts                       } from "../chat/model/projection"           ;
-import type { Block, Projection, ExecutionResultCounts    } from "../chat/model/projection"           ;
-import type { ScopedAppEvent                              } from "../contracts/model/events"               ;
+import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState } from "../contracts/model/events";
 
-import type { WorkspaceView } from "../sidebar/navigation";
-
-export function useMonitoring(
-  visible              : boolean                             ,
-  projectListOpen      : boolean                             ,
-  setView              : (view: WorkspaceView) => void              ,
-  agentToggleRef       : RefObject<HTMLButtonElement | null> ,
-  chatNavigationToggle : RefObject<HTMLButtonElement | null> ,
-) {
-  const origin = useRef<WorkspaceView | null>(null);
-  const monitorButton = useRef<HTMLButtonElement>(null);
-  const [panel, setPanel] = useState<"activity" | "overview" | "events">("activity");
-  const closeMonitor = useCallback(() => {
-    const previous = origin.current;
-    origin.current = null;
-    setView(previous ?? "chat");
-    requestAnimationFrame(() => {
-      const trigger = previous && previous !== "chat" ? agentToggleRef.current : monitorButton.current;
-      if (trigger?.checkVisibility()) trigger.focus();
-      else chatNavigationToggle.current?.focus();
-    });
-  }, [setView, chatNavigationToggle, agentToggleRef]);
-  useEffect(() => {
-    if (!visible || projectListOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
-      event.preventDefault();
-      closeMonitor();
-    };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [visible, projectListOpen, closeMonitor]);
-  return { origin, visible, monitorButton, panel, setPanel, closeMonitor };
+export interface Monitoring {
+  visible: boolean;
+  panel: "activity" | "overview" | "events";
+  setPanel(panel: Monitoring["panel"]): void;
+  closeMonitor(): void;
 }
-
-type Monitoring = Omit<ReturnType<typeof useMonitoring>, "origin">;
 type Activity = ComponentProps<typeof NativeActivityView>;
 
 interface OverviewProps {
-  activeBlocks  : readonly Block[]                                                                                     ;
-  approvalCount : number                                                                                               ;
-  projection    : Pick<Projection, "working" | "turn" | "historyTruncated">                                            ;
-  chatInput     : Pick<ChatStatusInput, "transport" | "turn" | "interrupt" | "approvals" | "working"> ;
+  turn: {
+    approvalCount: number;
+    readOverview(): {
+      results: ExecutionResultCounts;
+      explanations: readonly string[];
+      checks: { total: number; passed: number; failed: number; unknown: number };
+    };
+  };
+  projection: { working: boolean; turn: TurnState; historyTruncated: boolean };
+  chatInput: { transport: TransportState; turn: TurnState; interrupt: InterruptState; approvals: number; working: boolean };
   statusText    : string                                                                                               ;
   testSummary?  : string                                                                                               ;
 }
@@ -84,7 +56,7 @@ export function MonitoringView({
       <p>{workspace?.name ?? "프로젝트 준비 중"} · 세션 <code>{sessionId}</code> · 대화 <code>{threadId ?? "새 대화 · 아직 생성하지 않음"}</code></p>
       <p>현재 선택한 탭의 공개 관측입니다. 실행 종료와 업무 완료는 다릅니다.</p>
       <button className="secondary" data-testid="monitoring-return-chat" onClick={onReturnChat}>
-        대화로 돌아가기{overview.approvalCount ? ` · 승인 ${overview.approvalCount}건 처리` : ""}
+        대화로 돌아가기{overview.turn.approvalCount ? ` · 승인 ${overview.turn.approvalCount}건 처리` : ""}
       </button>
     </header>
     <ResourceActivitySidebar {...sidebar} events={events} hidden={!visible}
@@ -136,18 +108,12 @@ function unresolvedText(approvals: number, results: ExecutionResultCounts, trans
   return "현재 턴에서 관측된 차단 없음";
 }
 
-function verificationSummary(blocks: readonly Block[]) {
-  const checks = blocks.filter(block => block.kind === "command").filter(block => isVerificationCommand(block.command));
-  if (!checks.length) return "검사로 식별할 실행 근거 없음 · 미검증";
-  const passed  = checks.filter(block => block.status === "completed"               ).length ;
-  const failed  = checks.filter(block => block.status === "failed"                  ).length ;
-  const unknown = checks.filter(block => block.status === "unknown" || block.running).length ;
-  return `실제 검사 ${checks.length}개 · 성공 ${passed} · 실패 ${failed} · 미확인 ${unknown}`;
-}
-
-function MonitorOverview({ activeBlocks, approvalCount, projection, chatInput, statusText, testSummary }: OverviewProps) {
-  const results      = executionResultCounts(activeBlocks)                            ;
-  const explanations = activeBlocks.filter(block => block.kind === "explanation")     ;
+function MonitorOverview({ turn, projection, chatInput, statusText, testSummary }: OverviewProps) {
+  const { approvalCount } = turn;
+  const { results, explanations, checks } = turn.readOverview();
+  const verification = checks.total
+    ? `실제 검사 ${checks.total}개 · 성공 ${checks.passed} · 실패 ${checks.failed} · 미확인 ${checks.unknown}`
+    : "검사로 식별할 실행 근거 없음 · 미검증";
   const blocked      = chatInput.approvals > 0 || approvalCount > 0                   ;
   const failed       = chatInput.turn === "failed" || chatInput.transport === "error" ;
   const statusTone = blocked ? "blocked"
@@ -172,14 +138,14 @@ function MonitorOverview({ activeBlocks, approvalCount, projection, chatInput, s
     <div className="ledger">
       <div className="entry">
         <span className="prov">공개 설명</span>
-        <span>{explanations.length ? explanations.map(block => block.text).filter(Boolean).join(" · ") : "Native 공개 설명 미제공"}</span>
+        <span>{explanations.length ? explanations.filter(Boolean).join(" · ") : "Native 공개 설명 미제공"}</span>
       </div>
       <div className="entry">
         <span className="prov">관측 결과</span>
         <span>현재 턴 명령 {results.commands} · 파일 변경 {results.files} · 실패 {results.failed} · 거절 {results.declined} · 미확인 {results.unresolved}</span>
       </div>
       <div className="entry">
-        <span className="prov">실제 검증</span><span>{testSummary ?? verificationSummary(activeBlocks)}</span>
+        <span className="prov">실제 검증</span><span>{testSummary ?? verification}</span>
       </div>
       <div className="entry">
         <span className="prov">미해결</span><span>{unresolvedText(approvalCount, results, chatInput.transport)}</span>

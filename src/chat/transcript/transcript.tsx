@@ -1,7 +1,6 @@
 /**
  * 세션 상태에서 대화 기록 화면에 필요한 입력을 구성한다.
  *
- * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

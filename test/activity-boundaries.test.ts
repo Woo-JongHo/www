@@ -4,7 +4,8 @@
  */
 import { expect, test } from "bun:test";
 import { createActivitySidebarState, parseSkillsListResponse, projectActivitySidebarState, updateActivitySidebarState } from "../src/activity/model/activity-sidebar";
-import { normalizeNativeResources, projectNativeActivity } from "../src/activity/model/native-activity";
+import { projectNativeActivity } from "../src/activity/model/native-activity";
+import { normalizeNativeResources } from "../src/activity/model/resources/ledger";
 import type { AppEvent } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown): AppEvent {

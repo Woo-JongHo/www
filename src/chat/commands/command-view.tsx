@@ -1,7 +1,6 @@
 /**
  * 테마·모델 선택창과 사이드 질문의 응답을 표시한다.
  *
- * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

@@ -5,7 +5,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { projectWorkPanel } from "../work-panel/model/work-panel";
+import { projectWorkPanel, workVerificationState } from "../work-panel/model/work-panel";
 import type { AppEvent, SelectionRef } from "../shared";
 import type { Block, Projection } from "../chat/model/projection";
 import type { WorkspaceView } from "../sidebar/navigation";
@@ -50,7 +50,7 @@ export function useVerification({
   const testOrigin = useRef<{ view: WorkspaceView; trigger: HTMLButtonElement } | null>(null)               ;
 
   const linkedWork          = useMemo(() => projectWorkPanel(events, threadId), [events, threadId])         ;
-  const verificationPending = sending || pending || linkedWork?.verificationPending === true ;
+  const { checking: verificationPending, complete: verificationComplete } = workVerificationState(linkedWork, sending || pending);
   const testWorkDetail = testWorkScope && !switching && testWorkScope.threadId === threadId
     && matchesSelection(testWorkScope.selection) && linkedWork?.detail?.workId === testWorkScope.workId
     ? linkedWork.detail : null;
@@ -173,7 +173,7 @@ export function useVerification({
     panel: {
       visible: view === "tests" && (!turnTarget || !!strictRequest),
       testPanel, testHeading, testWorkScope, testWorkDetail, turnTarget, linkedWork, switching,
-      pending, verificationPending, testRequests, selectedTestRequest, testCommands,
+      pending, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
       openWorkVerification, openTestOutput, closeTests, readArtifact,
       selectRequest: setTestTurnId,
       showRecent() { setTestWorkScope(null); focusTestHeading(); },

@@ -21,8 +21,15 @@ import { createSessionChannels } from "../../bridge/main/channels";
 import { runNativeSideQuestion } from "./native-side-question";
 import { nativeThreadStartParams } from "../../codex/model/native-chat";
 import type { ActivityLedger } from "../../activity/main/activity-ledger";
-import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "../../activity/model/native-activity";
-import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob } from "../../shared";
+import { mergeAccountLimits, type LimitBucket } from "../../activity/model/resources/quota";
+import { normalizeNativeResources } from "../../activity/model/resources/ledger";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, type NativeCompactionRecord, type NativeSessionSummary } from "../../contracts/model/session";
+import { nativeModelOption, type NativeGoalResult, type NativeGoalStatus } from "../../contracts/model/chat";
+import type { ResourceObservationInput, ResourceScope, ResourceSnapshot } from "../../contracts/model/activity";
+import type { AppEvent, ScopedAppEvent, RpcId } from "../../contracts/model/events";
+import type { SelectionRef, WorkspaceSelection } from "../../contracts/model/workspace";
+import type { SideQuestionContext } from "../../contracts/model/conversation";
+import type { NativeReportJob } from "../../contracts/model/report";
 
 
 export interface NativeSessionOptions extends SessionProjectOptions {

@@ -5,21 +5,25 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { conversationKey                 } from "../model/chat-state" ;
-import      { isProcessBlock, sameProcessTurn } from "../model/projection" ;
-import type { Block, ProcessBlock, Projection } from "../model/projection" ;
+import      { isProcessBlock, sameProcessTurn } from "../model/projection/blocks" ;
+import type { Block, ProcessBlock, Projection } from "../model/projection/blocks" ;
 import type { TurnState                       } from "../../contracts/model/events"     ;
 
-type TranscriptRow = { block: Block; process?: ProcessBlock[] };
+type TranscriptRow = { block: Block; process?: ProcessBlock[]; elapsedKey?: string };
 
 export function transcriptProcessRows(blocks: readonly Block[]): TranscriptRow[] {
   const rows: TranscriptRow[] = [];
+  const timedTurns = new Set<string>();
   for (const block of blocks) {
     const previous = rows.at(-1);
     if (isProcessBlock(block) && block.threadId && block.turnId) {
       if (previous?.process && sameProcessTurn(previous.block, block)) {
         previous.process.push(block);
       } else {
-        rows.push({ block, process: [block] });
+        // 승인 등으로 같은 턴이 나뉘어도 첫 작업 묶음에만 소요 시간을 표시한다.
+        const key = conversationKey(block.threadId, block.turnId);
+        rows.push({ block, process: [block], elapsedKey: timedTurns.has(key) ? undefined : key });
+        timedTurns.add(key);
       }
     } else {
       rows.push({ block });

@@ -22,10 +22,9 @@ interface ProjectActions {
 export interface ProjectListViewProps extends ProjectActions {
   id              : string                                  ;
   hidden          : boolean                                 ;
-  sidebarToggle? : ReactNode;
+  brand: ReactNode;
   sidebarMode? : string;
   panelRef        : Ref<HTMLElement>                        ;
-  buildLabel      : string                                  ;
   canClose        : boolean                                 ;
   sessionSwitcher : ReactNode                               ;
   groups          : ReturnType<typeof groupCatalogProjects> ;
@@ -42,9 +41,8 @@ export function ProjectListView(props: ProjectListViewProps) {
   const {
     id              ,
     hidden          ,
-    sidebarMode, sidebarToggle,
+    sidebarMode, brand,
     panelRef        ,
-    buildLabel      ,
     canClose        ,
     sessionSwitcher ,
     groups          ,
@@ -68,7 +66,7 @@ export function ProjectListView(props: ProjectListViewProps) {
       className  = "sidebar home-sidebar"
       aria-label = "프로젝트 선택"
     >
-      <div className="brand"><span>WWW <small>{buildLabel}</small></span>{sidebarToggle}</div>
+      {brand}
       <div className="home-list-actions">
         {canClose && <button className="secondary" data-testid="project-list-close" onClick={onClose}>현재 화면으로 돌아가기</button>}
         <button className="secondary" data-testid="global-dashboard-nav" onClick={onHome} title="전체 대시보드" aria-label="전체 대시보드"><LineIcon kind="dashboard"/><span>전체 대시보드</span></button>

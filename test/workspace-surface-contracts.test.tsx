@@ -90,7 +90,7 @@ test("전환 제한 중에는 현재 프로젝트만 다시 열 수 있고 접�
   const current = { projectId: "p", isWww: false, groupId: "g", group: "G", name: "현재", path: "/current", favorite: false, workspaceKey: "w" };
   const other = { ...current, projectId: "other", workspaceKey: "o", name: "다른", path: "/other" };
   const output = render(<ProjectListView
-    id="projects" hidden={false} panelRef={null} buildLabel="test" canClose={false} sessionSwitcher={null}
+    id="projects" hidden={false} panelRef={null} brand="test" canClose={false} sessionSwitcher={null}
     sidebarMode="rail" groups={[{ id: "g", label: "G", projects: [current, other] }]} empty={false} error=""
     workspaceKey="w" selectionBlocked favoritePending={false}
     onOpen={unexpected} onFavorite={unexpected} onConnect={unexpected} onClose={unexpected}

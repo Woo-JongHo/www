@@ -16,6 +16,32 @@ import type {
               FoldedDraft
                                                } from "../model/chat-state" ;
 
+const PREVIEW_EDGE = 320;
+
+async function createChatThumbnail(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (Math.max(bitmap.width, bitmap.height) <= PREVIEW_EDGE) return file;
+    const scale  = PREVIEW_EDGE / Math.max(bitmap.width, bitmap.height) ;
+    const canvas = document.createElement('canvas')                     ;
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('이미지 미리보기를 만들 수 없습니다.');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(blob => {
+        canvas.width = 0;
+        canvas.height = 0;
+        if (blob) resolve(blob);
+        else reject(new Error('이미지 미리보기를 만들 수 없습니다.'));
+      }, 'image/webp', 0.85);
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
 // ── 화면에 전달할 초안 ────────────────────────────────────
 
 export function useChatDraft() {
@@ -111,7 +137,7 @@ export function createChatDraft(render: (view: DraftView) => void) {
     update({ draftImage: images });
   }
 
-  async function attach(file: File, thumbnailFor: (file: File) => Promise<Blob>, isCurrent: () => boolean) {
+  async function attach(file: File, isCurrent: () => boolean, thumbnailFor = createChatThumbnail) {
     if (view.imageReading) return false;
     update({ imageReading: true });
     try {

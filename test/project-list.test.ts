@@ -18,7 +18,7 @@ type Props = ComponentProps<typeof ProjectList>;
 
 function render(options: Partial<Props> = {}) {
   const props: Props = {
-    projects, id: "list", hidden: false, panelRef: null, buildLabel: "test", sessionSwitcher: null,
+    projects, id: "list", hidden: false, panelRef: null, brand: "test", sessionSwitcher: null,
     view: "chat", workspaceKey: "main", selectionBlocked: false, favoritePending: false, loading: false, error: "",
     onOpen: unexpected, onHome: unexpected, onClose: unexpected, onFavorite: unexpected,
     onConnect: unexpected, onOperations: unexpected, onMap: unexpected,

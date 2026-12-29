@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { nativeWorkPanelContext, projectWorkPanel } from "../src/work-panel/model/work-panel";
+import { nativeWorkPanelContext, projectWorkPanel, workVerificationState, type WorkPanelSnapshot } from "../src/work-panel/model/work-panel";
 import { createSessionChannels } from "../src/bridge/main/channels";
 import { registerVerificationRead } from "../src/work-panel/main/verification";
 import { createWorkPanelSession } from "../src/work-panel/main/work-panel-session";
@@ -96,6 +96,19 @@ test("저장 중 새 작업을 선택하면 이전 요청은 같은 대화의 �
   }
 });
 
+test("완료 표시는 현재 실행과 필수 기준이 유효하고 확인이 끝난 경우로 제한한다", () => {
+  const done: DashboardWorkDetail = {
+    ...detail, status: "done", verification: { currentRunIds: ["run"], runs: [] },
+    criteria: [{ ...detail.criteria[0], applicability: { status: "current", reasons: [] } }],
+  };
+  const panel: WorkPanelSnapshot = { threadId: "a", state: "available", workId: done.workId, detail: done, reason: null, capturedAt: done.capturedAt };
+  expect(workVerificationState(panel).complete).toBe(true);
+  expect(workVerificationState(panel, true)).toMatchObject({ checking: true, complete: false });
+  expect(workVerificationState({ ...panel, verificationPending: true }).complete).toBe(false);
+  expect(workVerificationState({ ...panel, detail: { ...done, criteria: detail.criteria } }).complete).toBe(false);
+  expect(workVerificationState({ ...panel, detail: { ...done, verification: { currentRunIds: [], runs: [] } } }).complete).toBe(false);
+});
+
 test("현재성·차단 상태를 고정 검증 영역과 다음 Native 입력에 함께 보존한다", () => {
   const snapshot = projectWorkPanel([event(1, { threadId: "a", state: "available", workId: detail.workId, detail, reason: null, capturedAt: detail.capturedAt })], "a");
   const context = nativeWorkPanelContext(snapshot);
@@ -104,7 +117,7 @@ test("현재성·차단 상태를 고정 검증 영역과 다음 Native 입력�
   expect(context).toContain("계획: panel:패널을 확인한다.");
   expect(context).toContain("차단 사유: 실행본 확인 필요");
   expect(context).toContain("WORK-3:passed/stale");
-  const verification = renderToStaticMarkup(createElement(WorkPanelVerification, { panel: snapshot }));
+  const verification = renderToStaticMarkup(createElement(WorkPanelVerification, { verification: workVerificationState(snapshot) }));
   expect(verification).toContain("재검증 필요");
   expect(renderToStaticMarkup(createElement(WorkPanelView, { panel: snapshot }))).toContain("실행본 확인 필요");
 });

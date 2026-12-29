@@ -18,6 +18,14 @@ export function isNativeAuthenticationFailure(error: unknown): boolean {
     && value !== null && typeof value === "object" && "httpStatusCode" in value && value.httpStatusCode === 401);
 }
 
+export interface ExecutionResultCounts {
+  commands   : number ;
+  files      : number ;
+  failed     : number ;
+  declined   : number ;
+  unresolved : number ;
+}
+
 export type TransportState = "disconnected" | "connected" | "closed" | "error"                                    ;
 
 export type TurnState      = "idle" | "starting" | "running" | "completed" | "interrupted" | "failed" | "unknown" ;

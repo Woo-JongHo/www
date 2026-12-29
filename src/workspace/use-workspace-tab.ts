@@ -3,24 +3,26 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useSessionApi } from "../bridge/renderer/session-api";
 import { useSelection } from "./selection/use-selection";
 import { useProjectList } from "../projects/project-list";
-import { useMonitoring } from "../monitor/monitoring-view";
+import type { Monitoring } from "../monitor/monitoring-view";
 import { useWorkspaceChat } from "./use-workspace-chat";
 import { useRendererProbe } from "../diagnostics/renderer-probe";
 import type { SessionCloseState, SessionTabsProps } from "../projects/session-tabs";
 import type { ChatTheme } from "../contracts/model/chat";
 import type { NativeSessionSummary } from "../contracts/model/session";
-import type { WorkspaceView } from "../sidebar/navigation";
+import type { SidebarPage, WorkspaceView } from "../sidebar/navigation";
 
 export interface WorkspaceTabProps {
-  sidebarExpanded: boolean;
-  onSidebarToggle(): void;
-  defaultAgentOpen: boolean;
-  agentOverride: boolean | null;
-  onAgentChange(open: boolean): void;
+  panels: {
+    navigationOpen: boolean;
+    toggleNavigation(): void;
+    expandNavigation(): void;
+    agentOpen(inChat: boolean): boolean;
+    setAgentOpen(open: boolean): void;
+  };
   session: NativeSessionSummary; active: boolean; initial: boolean;
   theme: ChatTheme;
   themeReady: boolean;
@@ -51,21 +53,73 @@ export function tabCloseState(input: CloseInput): SessionCloseState {
   return { allowed: true };
 }
 
+function useMonitoring(
+  view                 : WorkspaceView                       ,
+  promptInput          : RefObject<HTMLTextAreaElement | null>,
+  visible              : boolean                             ,
+  projectListOpen      : boolean                             ,
+  setView              : (view: WorkspaceView) => void       ,
+  agentToggleRef       : RefObject<HTMLButtonElement | null> ,
+  chatNavigationToggle : RefObject<HTMLButtonElement | null> ,
+) {
+  const origin = useRef<WorkspaceView | null>(null);
+  const monitorButton = useRef<HTMLButtonElement>(null);
+  const [panel, setPanel] = useState<Monitoring["panel"]>("activity");
+  const closeMonitor = useCallback(() => {
+    const previous = origin.current;
+    origin.current = null;
+    setView(previous ?? "chat");
+    requestAnimationFrame(() => {
+      const trigger = previous && previous !== "chat" ? agentToggleRef.current : monitorButton.current;
+      if (trigger?.checkVisibility()) trigger.focus();
+      else chatNavigationToggle.current?.focus();
+    });
+  }, [setView, chatNavigationToggle, agentToggleRef]);
+  useEffect(() => {
+    if (!visible || projectListOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      closeMonitor();
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [visible, projectListOpen, closeMonitor]);
+  function openActivity() {
+    if (view !== "monitoring") origin.current = view;
+    setView("monitoring");
+    setPanel("activity");
+  }
+  function navigate(page: SidebarPage) {
+    origin.current = null;
+    setView(page);
+    if (page === "monitoring") setPanel("activity");
+  }
+  function returnChat() {
+    origin.current = null;
+    setView("chat");
+    requestAnimationFrame(() => promptInput.current?.focus());
+  }
+  return { visible, monitorButton, panel, setPanel, closeMonitor, openActivity, navigate, returnChat };
+}
+
 export function useWorkspaceTab(props: WorkspaceTabProps) {
-  const { sidebarExpanded: chatNavigationOpen, onSidebarToggle, defaultAgentOpen, agentOverride, onAgentChange,
-    session, active, initial, themeReady, onThemeChange, onCloseState } = props;
+  const { panels, session, active, initial, themeReady, onThemeChange, onCloseState } = props;
+  const chatNavigationOpen = panels.navigationOpen;
   const api           = useSessionApi() ;
   const sessionId     = session.id      ;
   const projectList = useProjectList(initial);
   const [view              , setView             ] = useState<WorkspaceView>(initial ? "start" : "chat");
-  const chatAgentOpen = agentOverride ?? (view === "chat" && defaultAgentOpen);
+  const chatAgentOpen = panels.agentOpen(view === "chat");
   const selection = useSelection();
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const agentToggleRef = useRef<HTMLButtonElement>(null);
-  const monitoring = useMonitoring(active && view === "monitoring", projectList.projectListOpen, setView, agentToggleRef, chatNavigationToggle) ;
   const chat = useWorkspaceChat({
     api, selection, session, active, view, chatNavigationOpen, chatAgentOpen, agentToggleRef, themeReady, onThemeChange, setView,
   });
+
+  const monitoring = useMonitoring(view, chat.promptInput, active && view === "monitoring",
+    projectList.projectListOpen, setView, agentToggleRef, chatNavigationToggle);
 
   const { sending, setError } = chat;
   const { failedDraft, hasDraft } = chat.draft;
@@ -81,14 +135,14 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
 
   const toggleChatPanel = (panel: "navigation" | "agent") => {
     chat.stream.reading.scroll.capturePanelAnchor();
-    if (panel === "navigation") onSidebarToggle();
-    else onAgentChange(!chatAgentOpen);
+    if (panel === "navigation") panels.toggleNavigation();
+    else panels.setAgentOpen(!chatAgentOpen);
   };
 
   useRendererProbe({ api, initial, openActivity: () => monitoring.setPanel("activity"), onError: setError });
 
   return {
     api, selection, chat, projectList, monitoring, view, setView,
-    chatNavigationToggle, agentToggleRef, chatAgentOpen, toggleChatPanel,
+    chatNavigationToggle, agentToggleRef, chatNavigationOpen, chatAgentOpen, toggleChatPanel,
   };
 }

@@ -5,7 +5,6 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { ReactNode, Ref        } from "react"               ;
-import      { appBuildInfo          } from "../platform/model/build-info"    ;
 import type { WorkspaceInfo         } from "../contracts/model/workspace"        ;
 import      { LineIcon              } from "./line-icon"        ;
 import      { ConversationList      } from "./conversation-list" ;
@@ -50,17 +49,16 @@ function WorkspaceLayout({ id, hidden, mode, children }: LayoutProps) {
 // ── 프로젝트와 세션 전환 ──────────────────────────────────
 
 export interface HeaderProps {
-  sidebarToggle: ReactNode;
+  brand: ReactNode;
   projectButton: Ref<HTMLButtonElement>;
   openProjects(): void;
   sessionSwitcher: ReactNode;
 }
 
-function WorkspaceHeader({ sidebarToggle, projectButton, openProjects, sessionSwitcher }: HeaderProps) {
-  const version = `커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`;
+function WorkspaceHeader({ brand, projectButton, openProjects, sessionSwitcher }: HeaderProps) {
   return (
     <>
-      <div className="brand" title={version}><span>WWW <small data-testid="build-version">{appBuildInfo.label}</small></span>{sidebarToggle}</div>
+      {brand}
       <div className="sec">
         <button
           className   = "secondary"

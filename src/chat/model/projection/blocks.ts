@@ -1,8 +1,9 @@
 /**
+ * @moduleApi
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type { ApprovalState, InterruptState, RequestState, RpcId, TransportState, TurnState } from "../../../contracts/model/events";
+import type { ApprovalState, ExecutionResultCounts, InterruptState, RequestState, RpcId, TransportState, TurnState } from "../../../contracts/model/events";
 import type { TestObservation } from "../../../platform/model/test-observation.mts";
 
 export const MAX_OUTPUT_CODE_UNITS = 32_768;
@@ -120,14 +121,6 @@ export interface Projection {
   historyReload    : boolean        ;
   viewingOlder     : boolean        ;
   protocolWarning: { at: string; message: string } | null;
-}
-
-export interface ExecutionResultCounts {
-  commands   : number ;
-  files      : number ;
-  failed     : number ;
-  declined   : number ;
-  unresolved : number ;
 }
 
 export function executionResultCounts(blocks: readonly Block[]): ExecutionResultCounts {

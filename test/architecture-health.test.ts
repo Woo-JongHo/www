@@ -157,6 +157,25 @@ test("실제 제품의 대표 작업 8개와 Code Map 의존 그래프를 대조
   const pairs = (items: typeof edges) => new Set(items.map(edge => edge.from + ">" + edge.to)).size;
   expect(report.cost.edges).toBe(pairs(edges));
   expect(report.cost.runtime).toBe(pairs(edges.filter(edge => edge.mode !== "type")));
+  const runtime = edges.filter(edge => edge.mode !== "type");
+  function reachable(entry: string) {
+    expect(files).toContain(entry);
+    const paths = new Set([entry]);
+    for (const file of paths) {
+      for (const edge of runtime) if (edge.from === file) paths.add(edge.to);
+    }
+    return paths;
+  }
+  for (const entry of ["src/app/renderer.tsx", "src/app/main.ts", "src/session/main/native-session.ts"]) {
+    expect(reachable(entry).has("src/shared.ts")).toBe(false);
+  }
+  for (const entry of ["src/chat/transcript/transcript.tsx", "src/workspace/selection/conversation-stream.ts", "src/verification/verification-panel.tsx"]) {
+    const paths = reachable(entry);
+    expect(paths.has("src/chat/model/projection/blocks.ts")).toBe(true);
+    expect(paths.has("src/chat/model/projection/execution.ts")).toBe(false);
+  }
+  expect(reachable("src/activity/model/native-activity.ts").has("src/activity/model/resources/ledger.ts")).toBe(false);
+  expect(reachable("src/workspace/use-workspace-tab.ts").has("src/monitor/monitoring-view.tsx")).toBe(false);
   expect(report.cost.tasks).toHaveLength(8);
   for (const task of report.cost.tasks) {
     expect(task.missing).toEqual([]);

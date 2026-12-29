@@ -9,7 +9,7 @@ import type { AppEvent, NativeSessionSummary, ResourceGap, ResourceSnapshot } fr
 import { projectAgentOverview, type AgentOverviewProjection } from "../model/agent-overview";
 import { AgentOverviewView, AgentStageEvidence } from "./agent-overview-view";
 import { WorkPanelVerification, WorkPanelView } from "../../work-panel/renderer/work-panel-view";
-import { projectWorkPanel } from "../../work-panel/model/work-panel";
+import { projectWorkPanel, workVerificationState } from "../../work-panel/model/work-panel";
 import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from "../model/native-activity";
 import { WWW_ARTIFACTS, type WwwArtifact } from "../model/www-activity";
 import { ContextHistoryView } from "./context-history-view";
@@ -320,7 +320,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
       </details>
       <footer className="na-source-note"><p>등록 문서와 관측한 읽기·요청을 구별합니다. 실제 역할·스킬 적용을 확인한 근거가 없으면 완료로 추정하지 않습니다.</p>{projection.historyTruncated && <p className="na-warning" data-testid="activity-history-truncated">이전 이력 일부가 제공되지 않아 앞선 활동·사용량은 확인할 수 없습니다.</p>}</footer>
     </div>
-    <WorkPanelVerification panel={workPanel} onOpenEvidence={onOpenVerificationEvidence} verificationPending={verificationPending}/>
+    <WorkPanelVerification verification={workVerificationState(workPanel, verificationPending)} onOpenEvidence={onOpenVerificationEvidence}/>
   </aside>;
 }
 

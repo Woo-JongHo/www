@@ -247,7 +247,7 @@ describe("세션별 초안과 첨부 관리", () => {
     draft.edit("ㅎ");
     draft.edit("하");
     expect(draft.read().text).toBe("하");
-    await draft.attach(file, thumbnail, () => true);
+    await draft.attach(file, () => true, thumbnail);
     draft.edit("");
     expect(occupied.at(-1)).toBe(true);
     draft.removeImage(0);
@@ -259,7 +259,7 @@ describe("세션별 초안과 첨부 관리", () => {
     const draft = createChatDraft(() => {})                      ;
     const folds = [{ start: 0, end: 3, original: "원문입니다" }] ;
     draft.edit("원문입니다", { text: "접힌글", folds });
-    await draft.attach(file, thumbnail, () => true);
+    await draft.attach(file, () => true, thumbnail);
     const saved = draft.save();
     draft.restore({ draft: "다른 대화" });
     expect(draft.read().images).toHaveLength(0);
@@ -282,11 +282,11 @@ describe("세션별 초안과 첨부 관리", () => {
   test("전환 중 끝난 썸네일은 버리고 새 이미지 처리 중에는 실패한 초안을 덮어쓰지 않는다", async () => {
     const draft   = createChatDraft(() => {})                    ;
     let current   = true                                         ;
-    const pending = draft.attach(file, thumbnail, () => current) ;
+    const pending = draft.attach(file, () => current, thumbnail) ;
     current = false;
     draft.recover({ text: "이전 요청", images: [] });
     expect(draft.restoreFailed()                          ).toBe        (false      ) ;
-    expect(await draft.attach(file, thumbnail, () => true)).toBe        (false      ) ;
+    expect(await draft.attach(file, () => true, thumbnail)).toBe        (false      ) ;
     expect(await pending                                  ).toBe        (false      ) ;
     expect(draft.read().images                            ).toHaveLength(0          ) ;
     expect(draft.restoreFailed()                          ).toBe        (true       ) ;
@@ -296,10 +296,10 @@ describe("세션별 초안과 첨부 관리", () => {
 
   test("이미지 변환에 실패해도 잠금이 풀리고 삭제한 첨부가 되살아나지 않는다", async () => {
     const draft = createChatDraft(() => {});
-    await expect(draft.attach(file, async () => { throw new Error("변환 실패"); }, () => true)).rejects.toThrow("변환 실패");
+    await expect(draft.attach(file, () => true, async () => { throw new Error("변환 실패"); })).rejects.toThrow("변환 실패");
     expect(draft.blocked()).toBe(false);
-    await draft.attach(file, thumbnail, () => true);
-    const pending = draft.attach(file, thumbnail, () => true);
+    await draft.attach(file, () => true, thumbnail);
+    const pending = draft.attach(file, () => true, thumbnail);
     draft.removeImage(0);
     await pending;
     expect(draft.read().images).toHaveLength(1);

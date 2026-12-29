@@ -14,11 +14,12 @@ import { SessionSwitcher, SessionTabs } from "../projects/session-tabs";
 import type { useWorkspaceTab, WorkspaceTabProps } from "./use-workspace-tab";
 
 export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
-  props: Pick<WorkspaceTabProps, "session" | "active" | "sessionTabs" | "sidebarExpanded" | "onSidebarToggle">) {
-  const { session, active, sessionTabs, sidebarExpanded: chatNavigationOpen, onSidebarToggle } = props;
-  const { api, selection, chat, view, setView, monitoring, chatNavigationToggle, toggleChatPanel } = tab;
+  props: Pick<WorkspaceTabProps, "session" | "active" | "sessionTabs" | "panels">,
+  renderToggle: (id: string) => React.ReactNode) {
+  const { session, active, sessionTabs, panels } = props;
+  const { api, selection, chat, view, setView, monitoring, chatNavigationOpen } = tab;
   const { projectListOpen, setProjectListOpen, projectListButton, listPanel, closeProjectList } = tab.projectList;
-  const { monitorButton, setPanel } = monitoring;
+  const { monitorButton } = monitoring;
   const { workspace, threadId, switching } = selection;
   const { selectionRef, threadRef } = selection.transition;
   const { stream, selectionBlocked, setInputNotice, setError } = chat;
@@ -86,20 +87,15 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
 
   const sidebarId = `${projectListOpen ? "project-list" : "workspace-sidebar"}-${sessionId}`;
   const sidebarMode = chatNavigationOpen ? "expanded" : "rail";
-  const sidebarToggleLabel = chatNavigationOpen ? "사이드바 접기" : "사이드바 펼치기";
-  const sidebarToggle = <button type="button" className="sidebar-toggle" ref={chatNavigationToggle}
-    aria-label={sidebarToggleLabel} title={sidebarToggleLabel} aria-controls={sidebarId}
-    aria-expanded={chatNavigationOpen} data-testid="sidebar-toggle" onClick={() => toggleChatPanel("navigation")}>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/>
-    </svg>
-  </button>;
+  const brand = <div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`}>
+    <span>WWW <small data-testid={projectListOpen ? undefined : "build-version"}>{appBuildInfo.label}</small></span>
+    {renderToggle(sidebarId)}
+  </div>;
   const projectList = {
     id           : `project-list-${sessionId}` ,
-    sidebarMode, sidebarToggle,
+    sidebarMode, brand,
     hidden       : false        ,
     panelRef     : listPanel                   ,
-    buildLabel   : appBuildInfo.label          ,
     workspaceKey : workspace?.workspaceKey     ,
     loading      : projectLoading              ,
     error        : projectError                ,
@@ -118,10 +114,8 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
   };
 
   const navigate = (page: SidebarPage) => {
-    monitoring.origin.current = null;
-    setView(page);
+    monitoring.navigate(page);
     if (page === "reports") clearReportHint();
-    if (page === "monitoring") setPanel("activity");
   };
 
   const sidebar = {
@@ -129,9 +123,9 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
     sidebarMode,
     hidden        : projectListOpen ,
     header        : {
-      sidebarToggle: !projectListOpen && sidebarToggle,
+      brand: !projectListOpen && brand,
       projectButton   : projectListButton                   ,
-      openProjects    : () => { if (!chatNavigationOpen) onSidebarToggle(); setProjectListOpen(true); }      ,
+      openProjects    : () => { if (!chatNavigationOpen) panels.expandNavigation(); setProjectListOpen(true); }      ,
       sessionSwitcher : !projectListOpen && sessionSwitcher ,
     },
     navigation    : {

@@ -5,7 +5,6 @@
 import { useCallback, useRef, useState, type RefObject } from "react";
 import type { ChatTheme } from "../contracts/model/chat";
 import type { SelectionRef } from "../contracts/model/workspace";
-import { createChatThumbnail } from "../chat/composer/composer";
 import { useCommands } from "../chat/commands/use-commands";
 import { useChatDraft } from "../chat/renderer/chat-draft";
 import { sendChat, type ChatSendState } from "../chat/renderer/chat-send";
@@ -126,7 +125,7 @@ export function useWorkspaceChat(input: ChatInput) {
     if (!selected || switchingRef.current) return false;
     const generation  = switchGeneration.current ;
     const sendAtStart = sendState.generation     ;
-    return composer.attach(file, createChatThumbnail, () =>
+    return composer.attach(file, () =>
       matchesSelection(selected) && switchGeneration.current === generation && sendState.generation === sendAtStart);
   };
 

@@ -5,8 +5,9 @@
  */
 import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../../activity/model/activity-sidebar";
 import { currentTurnEvents, isSubagentStateEvent, reduceConversationEvents, type ConversationEventState } from "../../chat/model/chat-state";
-import { chatStatus, type ChatStatusInput } from "../../chat/model/chat-status";
-import { isProcessBlock, isTranscriptUpdate, type Block } from "../../chat/model/projection";
+import { chatStatus, isVerificationCommand, type ChatStatusInput } from "../../chat/model/chat-status";
+import { executionResultCounts, isProcessBlock, type Block } from "../../chat/model/projection/blocks";
+import { isTranscriptUpdate } from "../../chat/model/projection/public-messages";
 import type { AppEvent, ScopedAppEvent, TurnState } from "../../contracts/model/events";
 import type { NativeCompaction } from "../../contracts/model/session";
 import type { SelectionRef } from "../../contracts/model/workspace";
@@ -98,5 +99,24 @@ export function visibleTurnSummary(events: readonly AppEvent[], blocks: readonly
     if (event.method === "turn/started") startedAt ??= at;
     lastActivityAt = at;
   }
-  return { activeBlocks, finalAnswer, showAnswerJump, approvalCount, startedAt, lastActivityAt };
+  // 턴 요약의 수명은 해당 사건 묶음과 같다. 개요를 열기 전에는 추가 집계를 하지 않는다.
+  let overview: ReturnType<typeof summarizeOverview> | undefined;
+  return {
+    activeBlocks, finalAnswer, showAnswerJump, approvalCount, startedAt, lastActivityAt,
+    readOverview: () => overview ??= summarizeOverview(activeBlocks),
+  };
+}
+
+function summarizeOverview(blocks: readonly Block[]) {
+  const explanations: string[] = [];
+  const checks = { total: 0, passed: 0, failed: 0, unknown: 0 };
+  for (const block of blocks) {
+    if (block.kind === "explanation") explanations.push(block.text);
+    if (block.kind !== "command" || !isVerificationCommand(block.command)) continue;
+    checks.total++;
+    if (block.status === "completed") checks.passed++;
+    if (block.status === "failed") checks.failed++;
+    if (block.status === "unknown" || block.running) checks.unknown++;
+  }
+  return { results: executionResultCounts(blocks), explanations, checks };
 }

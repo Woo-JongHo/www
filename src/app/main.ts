@@ -11,8 +11,8 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { openProjectHost } from "../host/main/project-host";
 import { createSessionHost } from "../host/main/session-host";
 import { acceptedFeedbackRequest, createFeedbackService } from "../feedback/main/feedback-service";
-import type { ChatTheme, DashboardSnapshot } from "../shared";
-import { DEFAULT_CHAT_THEME, isChatTheme } from "../shared";
+import { DEFAULT_CHAT_THEME, isChatTheme, type ChatTheme } from "../contracts/model/chat";
+import type { DashboardSnapshot } from "../contracts/model/dashboard";
 import { reportFileStem } from "../../scripts/workflow/report-names.ts";
 
 const APP_PATH = app.getAppPath();

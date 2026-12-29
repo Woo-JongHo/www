@@ -5,7 +5,6 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { ObservedTests, WorkVerificationResults } from "../chat/renderer/command-card";
-import { workVerificationComplete } from "../work-panel/renderer/work-panel-view";
 import type { ChatTheme } from "../contracts/model/chat";
 import type { useVerification } from "./use-verification";
 
@@ -18,7 +17,7 @@ export function VerificationPanel({ theme, panel }: PanelProps) {
   if (!panel.visible) return null;
   const {
     testPanel, testHeading, testWorkScope, testWorkDetail, turnTarget, linkedWork, switching,
-    pending, verificationPending, testRequests, selectedTestRequest, testCommands,
+    pending, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
     openWorkVerification, openTestOutput, closeTests, readArtifact, selectRequest, showRecent,
   } = panel;
   return (
@@ -42,7 +41,7 @@ export function VerificationPanel({ theme, panel }: PanelProps) {
         </label>}
         {testWorkScope ? testWorkDetail?.verification
           ? <WorkVerificationResults key={testWorkDetail.digest} verification={verificationPending ? { ...testWorkDetail.verification, currentRunIds: [] } : testWorkDetail.verification}
-            pending={verificationPending} complete={!verificationPending && workVerificationComplete(linkedWork)} readArtifact={readArtifact}/>
+            pending={verificationPending} complete={verificationComplete} readArtifact={readArtifact}/>
           : <p className="na-empty" role="status">선택한 대화에서 작업 검증을 확인할 수 없습니다.</p>
           : pending || switching ? <p className="na-empty" role="status">현재 요청을 확인하는 중입니다.</p>
           : testCommands.length ? <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>

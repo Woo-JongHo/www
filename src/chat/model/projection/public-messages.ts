@@ -1,4 +1,5 @@
 /**
+ * @moduleApi
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */

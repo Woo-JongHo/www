@@ -9,8 +9,7 @@ import { integer, list, nativeDocumentReads, nativeHookRun, nativeItemOutcome, n
 import { createTurnUsage, mergeAccountLimits, type LimitBucket, type UsageBreakdown } from "./resources/quota";
 
 export { countFailedMcpCalls, type ActivityStatus } from "./resources/native-event";
-export { mergeAccountLimits, type LimitBucket, type LimitWindow, type UsageBreakdown } from "./resources/quota";
-export { normalizeNativeResources, type NativeResourceNormalization, type NativeResourceOptions } from "./resources/ledger";
+export type { LimitBucket, LimitWindow, UsageBreakdown } from "./resources/quota";
 
 export interface ActivityEntry {
   id          : string                                                                                          ;
