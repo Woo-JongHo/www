@@ -1,0 +1,2061 @@
+{
+  "schemaVersion": 2,
+  "workId"       : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+  "title"        : "기능별 모듈과 Electron 실행 경계 개선",
+  "entries": [
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-a1c87b85-2f61-4a6d-9740-baad990ef825",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-29T01:11:34.313Z",
+      "event"         : "review",
+      "workRecordHash": "16283e80b05c7a02b1dffb728dc21174b243794cee6f23c38cd3133b7a1f5939",
+      "sourceDigest"  : "68354a3c6aac3bae1d929eb5abe3dc2665bbe771c3d2ae7543185e5f93ff53c8",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "6b519929d46afd604eab501d88664dae16762a61d83c10eae7f1cab3eb4819a7",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "16283e80b05c7a02b1dffb728dc21174b243794cee6f23c38cd3133b7a1f5939",
+        "sourceDigest"  : "68354a3c6aac3bae1d929eb5abe3dc2665bbe771c3d2ae7543185e5f93ff53c8",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-2ce023f4-3cdb-4ce6-9c5e-b70dae56a39e",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-29T01:31:39.651Z",
+      "event"         : "review",
+      "workRecordHash": "8b5563f86193e37202798168efae368276eb6b742f5d408f733bed8a1bc2e0bd",
+      "sourceDigest"  : "7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "29319be5304bdefb2212a44e9935b071e4fe4a476c71581a65218dae32679e0a",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "8b5563f86193e37202798168efae368276eb6b742f5d408f733bed8a1bc2e0bd",
+        "sourceDigest"  : "7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-8b178e83-f819-4353-a283-9ed8045ce56b",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-29T01:40:09.032Z",
+      "event"         : "review",
+      "workRecordHash": "3fce1b1a4df99d1a3a6bed6d89df0bf80eb61914dc551e1dbdf7d443a498ec04",
+      "sourceDigest"  : "545e1241cfb31b6b081be97e4ac8458b406e95b54000e3ca89e686a28cef30f4",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "e70235dc8083d5a255b4cdf793dc7563e3e36b8ad4c9dab52b77c6b1d4727fe3",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          },
+          {
+            "id": "attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:39:17.872Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-7622b19c-f219-42f9-bdef-8ad1086605e9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7622b19c-f219-42f9-bdef-8ad1086605e9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:26-29의 조회 후 유효성 검사는 조회 시작 시 캡처한 binding.state만 확인하고 현재 패널의 state는 확인하지 않는다. 원문 조회가 진행되는 동안 같은 작업의 패널 새로고침이 실패하면 workId와 threadId는 유지되므로 현재 상태가 failed여도 이전 조회 결과가 반환된다. src/work-panel/main/work-panel-session.ts의 load는 읽기 실패 시 이 상태를 생성한다. 조회 전후 현재 연결이 유효한지 확인하도록 수정하고 이 경계를 검증해야 한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "3fce1b1a4df99d1a3a6bed6d89df0bf80eb61914dc551e1dbdf7d443a498ec04",
+        "sourceDigest"  : "545e1241cfb31b6b081be97e4ac8458b406e95b54000e3ca89e686a28cef30f4",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-62da179a-0f9a-4561-af58-2092ed0a5ace",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-29T01:48:31.535Z",
+      "event"         : "review",
+      "workRecordHash": "75f910a51cee5ba16f9870a4d650b317453c69bcfabcbb9102443398e2410138",
+      "sourceDigest"  : "d2351f4e0d717b290cd98680c19d7f028bdf7944024a04198fb1772ccab8b0bd",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "f6e052264706c238d17eeae21e50c85eff312f95e2dde6356cf15f149972e0cf",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          },
+          {
+            "id": "attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:39:17.872Z"
+          },
+          {
+            "id": "attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:48:09.394Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-7622b19c-f219-42f9-bdef-8ad1086605e9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7622b19c-f219-42f9-bdef-8ad1086605e9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:26-29의 조회 후 유효성 검사는 조회 시작 시 캡처한 binding.state만 확인하고 현재 패널의 state는 확인하지 않는다. 원문 조회가 진행되는 동안 같은 작업의 패널 새로고침이 실패하면 workId와 threadId는 유지되므로 현재 상태가 failed여도 이전 조회 결과가 반환된다. src/work-panel/main/work-panel-session.ts의 load는 읽기 실패 시 이 상태를 생성한다. 조회 전후 현재 연결이 유효한지 확인하도록 수정하고 이 경계를 검증해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-9e7cc39f-1194-4f9a-8983-2218a6b685de",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e7cc39f-1194-4f9a-8983-2218a6b685de/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:82에서 점으로 시작하지 않는 모든 참조를 외부 패키지로 분류한다. 예를 들어 renderer 파일이 절대 경로로 main 내부 파일을 import하면 의존성 간선이 생성되지 않고, scripts/architecture-contract.ts:440–445의 외부 검사에서도 해당 경로는 Node 내장 모듈이나 Electron이 아니므로 통과한다. 이 때문에 실행 환경·비공개 접근·순환 의존성 검사를 우회할 수 있어 AC-BOUNDARY를 충족하지 못한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "75f910a51cee5ba16f9870a4d650b317453c69bcfabcbb9102443398e2410138",
+        "sourceDigest"  : "d2351f4e0d717b290cd98680c19d7f028bdf7944024a04198fb1772ccab8b0bd",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3c8fa474-8544-45c0-8d8e-b86fe9777ae1",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "차단 사항 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "blocked",
+      "createdAt"     : "2026-12-29T01:56:45.452Z",
+      "event"         : "review",
+      "workRecordHash": "c17e16c7f5712d618f1c01dd4bcac20bef87c8c40fbb5791ff98b63cc23737fe",
+      "sourceDigest"  : "b88ec785d73132e4956db5485eee4d0dd3fa285d79dac59ad3c8add0e8b4e827",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "b69b0f0ab3c11954b8936c99bdf30796cc3d45e09d844e69701ff85c52aebb5e",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": "독립 검토 fail: 수정 또는 검토 재실행 필요",
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          },
+          {
+            "id": "attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:39:17.872Z"
+          },
+          {
+            "id": "attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:48:09.394Z"
+          },
+          {
+            "id": "attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:56:17.231Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-7622b19c-f219-42f9-bdef-8ad1086605e9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7622b19c-f219-42f9-bdef-8ad1086605e9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:26-29의 조회 후 유효성 검사는 조회 시작 시 캡처한 binding.state만 확인하고 현재 패널의 state는 확인하지 않는다. 원문 조회가 진행되는 동안 같은 작업의 패널 새로고침이 실패하면 workId와 threadId는 유지되므로 현재 상태가 failed여도 이전 조회 결과가 반환된다. src/work-panel/main/work-panel-session.ts의 load는 읽기 실패 시 이 상태를 생성한다. 조회 전후 현재 연결이 유효한지 확인하도록 수정하고 이 경계를 검증해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-9e7cc39f-1194-4f9a-8983-2218a6b685de",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e7cc39f-1194-4f9a-8983-2218a6b685de/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:82에서 점으로 시작하지 않는 모든 참조를 외부 패키지로 분류한다. 예를 들어 renderer 파일이 절대 경로로 main 내부 파일을 import하면 의존성 간선이 생성되지 않고, scripts/architecture-contract.ts:440–445의 외부 검사에서도 해당 경로는 Node 내장 모듈이나 Electron이 아니므로 통과한다. 이 때문에 실행 환경·비공개 접근·순환 의존성 검사를 우회할 수 있어 AC-BOUNDARY를 충족하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-708a2c15-0830-4a4a-91f6-0aa51c9805d9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-708a2c15-0830-4a4a-91f6-0aa51c9805d9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:27-31,40: 원문 조회 전후에 작업 ID와 상태만 비교하므로 조회 중 패널이 available(A) → failed 또는 available(B) → available(A)로 바뀌면 이전 조회 결과를 그대로 반환한다. 같은 작업의 갱신 실패를 거부하는 회귀 검사도 실패 상태가 유지되는 경우만 다루므로 이 경계를 확인하지 못한다. 조회 세대나 바인딩 변경 이력을 함께 확인해야 한다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "c17e16c7f5712d618f1c01dd4bcac20bef87c8c40fbb5791ff98b63cc23737fe",
+        "sourceDigest"  : "b88ec785d73132e4956db5485eee4d0dd3fa285d79dac59ad3c8add0e8b4e827",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-648d3dc1-c2d2-42f5-a36e-bdf0ac9d7150",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "일부 확인 · 후속 작업 있음. 검증·검토 기록의 자동 스냅샷이며 작성자 설명은 아직 없습니다.",
+      "kind"          : "snapshot",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-29T02:05:13.809Z",
+      "event"         : "review",
+      "workRecordHash": "d40d8149fc638cdf109f78e7c690df20ca596585f86ad90f177957257f45c4ee",
+      "sourceDigest"  : "c2090d4d9e0951dbdfdd24fecef7f6eacf5e13146ee3cfd97d3392a30c7f3e5f",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "7596dce4ac18d2ea28f51f640388282c64ad3cff60bcbbe70bb8674ab7dc14b6",
+      "narrative"     : null,
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          },
+          {
+            "id": "attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:39:17.872Z"
+          },
+          {
+            "id": "attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:48:09.394Z"
+          },
+          {
+            "id": "attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:56:17.231Z"
+          },
+          {
+            "id": "attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T02:04:37.285Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-7622b19c-f219-42f9-bdef-8ad1086605e9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7622b19c-f219-42f9-bdef-8ad1086605e9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:26-29의 조회 후 유효성 검사는 조회 시작 시 캡처한 binding.state만 확인하고 현재 패널의 state는 확인하지 않는다. 원문 조회가 진행되는 동안 같은 작업의 패널 새로고침이 실패하면 workId와 threadId는 유지되므로 현재 상태가 failed여도 이전 조회 결과가 반환된다. src/work-panel/main/work-panel-session.ts의 load는 읽기 실패 시 이 상태를 생성한다. 조회 전후 현재 연결이 유효한지 확인하도록 수정하고 이 경계를 검증해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-9e7cc39f-1194-4f9a-8983-2218a6b685de",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e7cc39f-1194-4f9a-8983-2218a6b685de/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:82에서 점으로 시작하지 않는 모든 참조를 외부 패키지로 분류한다. 예를 들어 renderer 파일이 절대 경로로 main 내부 파일을 import하면 의존성 간선이 생성되지 않고, scripts/architecture-contract.ts:440–445의 외부 검사에서도 해당 경로는 Node 내장 모듈이나 Electron이 아니므로 통과한다. 이 때문에 실행 환경·비공개 접근·순환 의존성 검사를 우회할 수 있어 AC-BOUNDARY를 충족하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-708a2c15-0830-4a4a-91f6-0aa51c9805d9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-708a2c15-0830-4a4a-91f6-0aa51c9805d9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:27-31,40: 원문 조회 전후에 작업 ID와 상태만 비교하므로 조회 중 패널이 available(A) → failed 또는 available(B) → available(A)로 바뀌면 이전 조회 결과를 그대로 반환한다. 같은 작업의 갱신 실패를 거부하는 회귀 검사도 실패 상태가 유지되는 경우만 다루므로 이 경계를 확인하지 못한다. 조회 세대나 바인딩 변경 이력을 함께 확인해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-590366e2-3cb9-4127-beb8-b2cb54963f27",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-590366e2-3cb9-4127-beb8-b2cb54963f27/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "제공된 검증 기록의 통과 결과를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "d40d8149fc638cdf109f78e7c690df20ca596585f86ad90f177957257f45c4ee",
+        "sourceDigest"  : "c2090d4d9e0951dbdfdd24fecef7f6eacf5e13146ee3cfd97d3392a30c7f3e5f",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-a89cebb6-2887-4362-9541-79341184fec0",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "대시보드와 보고서 변경이 한 세션 파일에 겹치던 구조를 분리했다. 16개 기능의 진입점과 검사를 연결했고, 기능·실행 환경 경계를 기존 검사에 통합했다.",
+      "kind"          : "authored",
+      "outcome"       : "partial",
+      "createdAt"     : "2026-12-29T02:05:58.368Z",
+      "event"         : "finish",
+      "workRecordHash": "d40d8149fc638cdf109f78e7c690df20ca596585f86ad90f177957257f45c4ee",
+      "sourceDigest"  : "c2090d4d9e0951dbdfdd24fecef7f6eacf5e13146ee3cfd97d3392a30c7f3e5f",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "ad6c2e8de396bbb2b11ab5a6ca973154ede74a424c2a66fd74d30055da9f2bbb",
+      "narrative": {
+        "summary": "대시보드와 보고서 변경이 한 세션 파일에 겹치던 구조를 분리했다. 16개 기능의 진입점과 검사를 연결했고, 기능·실행 환경 경계를 기존 검사에 통합했다.",
+        "before" : "탭의 대화 복구, 대시보드 요청 검사, 보고서 처리가 한 파일에 있었다. 대시보드 상세 요청을 바꿀 때 살펴볼 후보는 직접 참조를 포함해 26개였다.",
+        "after"  : "대시보드 요청은 dashboard/main/queries.ts, 보고서 내보내기는 reports/main/session.ts에서 시작한다. 같은 기준의 후보가 각각 8개와 6개로 줄었다. 탭과 승인, 대화 복원을 관리하는 세션은 별도 책임으로 남았다.",
+        "changes": [
+          "제품 파일 127개 중 88개가 src 바로 아래에 있던 배치를 157개 중 8개로 정리했다.",
+          "자식 프로세스 종료 대기, 개발 도구 선언, 보고서 수집, 활동 조회 세대와 작업판 검증을 소유 영역에 두었다.",
+          "파일·기능 순환, 비공개 경로 참조, Electron 실행 권한 위반, 안내서의 누락을 검사한다.",
+          "독립 검토가 지적한 파이프 종료 순서를 회귀 검사로 재현하고 마지막 close까지 기다리도록 고쳤다.",
+          "기준과 개선 후 사본에 같은 테마 명령을 추가했다. 실제 수정한 제품 파일은 3개에서 2개로 줄었다.",
+          "검증 원문을 읽는 도중 같은 작업의 패널 갱신이 실패하면 도착한 결과를 버리도록 했다."
+        ],
+        "decisions": [
+          "단일 Electron 앱을 유지했다. 별도 배포가 필요한 기능이 없어 패키지 분리 비용을 피했다.",
+          "프로필과 SQLite, 대화 이력 형식과 IPC 채널은 유지했다. 외부 도구에 등록된 진입점과 과거 작업 문서는 보존했다."
+        ],
+        "limitations": [
+          "기존 저장 형식과 재시작은 격리 프로필에서 시험했다. 실제 계정 대화와 Windows에서의 실행은 확인하지 않았다.",
+          "예상 수정 파일과 충돌 수는 선정한 과제에만 적용한다. 실제 팀의 개발 시간이나 AI 토큰 절감량을 뜻하지 않는다."
+        ],
+        "next": [
+          "세션 재연결과 복원 중 늦은 승인·응답이 도착할 때의 테스트를 확장하고 연결과 사건 처리를 분리한다.",
+          "후속 변경에서 실제 수정 파일과 검증 시간을 모아 추정치를 다시 대조한다."
+        ],
+        "reader": {
+          "story": "대시보드의 필터나 보고서 내보내기를 수정할 때마다 탭 연결과 승인 코드까지 열어야 했다. 이제 각 기능의 진입점과 집중 테스트를 한 표에서 찾을 수 있다. 기존 대화 복원과 두 탭의 격리는 실제 Electron 창에서 확인했다. 세션 재연결을 바꿀 때 필요한 직접 참조 파일 수에는 변화가 없어 다음 개선 대상으로 남겼다.",
+          "requirements": [
+            {
+              "requirement": "각 기능을 독립적으로 찾고 수정한다.",
+              "result"     : "16개 기능별 시작 파일과 집중 검사를 작성하고 모듈 표와 제품 경로를 대조한다.",
+              "evidence"   : "docs/architecture/modules.md, test/module-guide.test.ts",
+              "limitations": "기능 설명의 의미는 독립 검토가 필요하다."
+            },
+            {
+              "requirement": "기능과 실행 환경 간 의존을 자동 판정한다.",
+              "result"     : "제품·도구의 타입 포함 파일 순환 성분이 3개에서 0개로 줄었다. 실행 코드의 파일 순환은 전후 모두 없었다.",
+              "evidence"   : "기존 구조 검사, test/module-boundaries.test.ts와 전후 실측표",
+              "limitations": "정적으로 해석할 수 있는 지역 참조를 대상으로 한다."
+            },
+            {
+              "requirement": "기존 사용자의 화면과 저장 형식을 보존한다.",
+              "result"     : "37개 IPC 등록명을 유지했다. 격리 프로필에서 이전 형식과 재시작 복원, 탭 분리, 보고서 PDF를 확인했다.",
+              "evidence"   : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/scenarios.md",
+              "limitations": "실제 사용자 프로필은 열지 않았다."
+            }
+          ],
+          "checks": [
+            {
+              "target"     : "저장소 전체",
+              "method"     : "npm run check",
+              "expected"   : "strict 타입 검사와 기존 테스트, 구조·요구·자동화 검사, 빌드 성공",
+              "observed"   : "Bun 1,877건과 Node 278건 통과. 프로덕션 빌드 성공.",
+              "limitations": "macOS에서 실행했다."
+            },
+            {
+              "target"     : "탭 종료",
+              "method"     : "자식의 표준 출력 파이프를 손자 프로세스가 상속하는 실제 실행",
+              "expected"   : "파이프가 닫힌 후 정리 완료",
+              "observed"   : "수정 전에는 순서가 뒤집혔고 수정 후에는 close가 drain 완료보다 먼저 발생했다.",
+              "limitations": null
+            },
+            {
+              "target"     : "화면 호환성",
+              "method"     : "격리된 Electron 검증 시나리오 8종",
+              "expected"   : "기존 탭·명령·조회·복원 및 내보내기 흐름 유지",
+              "observed"   : "대시보드의 지연 응답과 작업 증거 선택, 두 턴 복원을 포함해 통과했다.",
+              "limitations": "Codex 응답은 검증용 데이터다."
+            },
+            {
+              "target"     : "명령 등록 비용",
+              "method"     : "두 사본에 /tint를 추가하고 명령 인식과 입력창의 자동완성 식, strict 타입 검사를 실행했다.",
+              "expected"   : "기존 테마 동작에 연결하고 실행 중에는 제안하지 않는다.",
+              "observed"   : "패널이 실패 상태로 남은 경우와 다른 작업·실패·초기화를 거쳐 같은 작업으로 돌아온 경우에 이전 요청의 결과를 폐기한다. 이후 요청은 성공했다.",
+              "limitations": "실험용 명령은 실제 제품에 추가하지 않았다. 새 RPC 비용은 별도다."
+            },
+            {
+              "target"     : "검증 원문 조회와 작업판 새로고침의 경합",
+              "method"     : "동일 작업의 원문을 읽는 도중 실제 패널의 선택을 재조회하고 실패를 발생시켰다.",
+              "expected"   : "현재 패널이 실패 상태라면 원문을 반환하지 않는다.",
+              "observed"   : "수정 전에는 이전 결과가 반환됐다. 수정 후에는 진행 중이던 조회와 그 뒤의 새 조회를 모두 거부했다.",
+              "limitations": null
+            },
+            {
+              "target"     : "저장소 참조의 분석 범위",
+              "method"     : "절대 경로와 파일 URL, 일반 JSON, 지도 외부 도구의 비공개 파일 참조를 재현했다.",
+              "expected"   : "생성 데이터와 공개 경로만 허용한다.",
+              "observed"   : "모듈 경계 8건과 구조 지도 대조가 통과했다.",
+              "limitations": "애플리케이션 내부의 정적 의존성 검사다."
+            }
+          ],
+          "decisions": [
+            {
+              "problem": "실행 권한을 구별하면서 같은 기능을 변경할 때 탐색하는 영역을 줄여야 했다.",
+              "basis": "단일 배포 앱이며 기존 빌드, 스킬과 검증 도구가 경로를 사용한다.",
+              "alternatives": [
+                "프로세스별 최상위 계층",
+                "기능 폴더만 추가",
+                "독립 빌드 패키지"
+              ],
+              "choice": "기능별로 배치하고 main, model, renderer 접근을 구조 검사에서 제한했다.",
+              "tradeoff": "신규 IPC는 공용 계약과 양쪽 진입점의 조율이 계속 필요하다."
+            }
+          ],
+          "references": [
+            {
+              "path": "docs/architecture/modules.md",
+              "purpose": "기능의 시작 파일과 검사"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/design.md",
+              "purpose": "대안 비교와 복구 방법"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/comparison.md",
+              "purpose": "여섯 과제의 탐색 범위"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/assessment.md",
+              "purpose": "전후 평가와 후속 개선"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/paths.md",
+              "purpose": "이전 파일의 새 위치"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/scenarios.md",
+              "purpose": "실행 증거와 변경 실험"
+            }
+          ],
+          "nextActions": [
+            {
+              "action"  : "복원 중인 연결과 늦은 승인 처리를 별도로 검증한다.",
+              "owner"   : null,
+              "doneWhen": "이전 세대의 승인이 새 대화로 넘어가지 않고 독립 검사에서 재현된다.",
+              "impact"  : "세션 재연결 시 검토할 23개 파일을 줄일 근거가 생긴다."
+            }
+          ]
+        }
+      },
+      "work": {
+        "status": "verifying",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          },
+          {
+            "id": "attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:39:17.872Z"
+          },
+          {
+            "id": "attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:48:09.394Z"
+          },
+          {
+            "id": "attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:56:17.231Z"
+          },
+          {
+            "id": "attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T02:04:37.285Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-7622b19c-f219-42f9-bdef-8ad1086605e9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7622b19c-f219-42f9-bdef-8ad1086605e9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:26-29의 조회 후 유효성 검사는 조회 시작 시 캡처한 binding.state만 확인하고 현재 패널의 state는 확인하지 않는다. 원문 조회가 진행되는 동안 같은 작업의 패널 새로고침이 실패하면 workId와 threadId는 유지되므로 현재 상태가 failed여도 이전 조회 결과가 반환된다. src/work-panel/main/work-panel-session.ts의 load는 읽기 실패 시 이 상태를 생성한다. 조회 전후 현재 연결이 유효한지 확인하도록 수정하고 이 경계를 검증해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-9e7cc39f-1194-4f9a-8983-2218a6b685de",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e7cc39f-1194-4f9a-8983-2218a6b685de/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:82에서 점으로 시작하지 않는 모든 참조를 외부 패키지로 분류한다. 예를 들어 renderer 파일이 절대 경로로 main 내부 파일을 import하면 의존성 간선이 생성되지 않고, scripts/architecture-contract.ts:440–445의 외부 검사에서도 해당 경로는 Node 내장 모듈이나 Electron이 아니므로 통과한다. 이 때문에 실행 환경·비공개 접근·순환 의존성 검사를 우회할 수 있어 AC-BOUNDARY를 충족하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-708a2c15-0830-4a4a-91f6-0aa51c9805d9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-708a2c15-0830-4a4a-91f6-0aa51c9805d9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:27-31,40: 원문 조회 전후에 작업 ID와 상태만 비교하므로 조회 중 패널이 available(A) → failed 또는 available(B) → available(A)로 바뀌면 이전 조회 결과를 그대로 반환한다. 같은 작업의 갱신 실패를 거부하는 회귀 검사도 실패 상태가 유지되는 경우만 다루므로 이 경계를 확인하지 못한다. 조회 세대나 바인딩 변경 이력을 함께 확인해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-590366e2-3cb9-4127-beb8-b2cb54963f27",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-590366e2-3cb9-4127-beb8-b2cb54963f27/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "제공된 검증 기록의 통과 결과를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "d40d8149fc638cdf109f78e7c690df20ca596585f86ad90f177957257f45c4ee",
+        "sourceDigest"  : "c2090d4d9e0951dbdfdd24fecef7f6eacf5e13146ee3cfd97d3392a30c7f3e5f",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    },
+    {
+      "schemaVersion" : 1,
+      "id"            : "report-3bfa0a8c-2433-42fe-9d16-a373890da136",
+      "workId"        : "work-b619acf6-bd4c-4565-95e1-b2f7a934e8f0",
+      "title"         : "기능별 모듈과 Electron 실행 경계 개선",
+      "summary"       : "대시보드와 보고서 변경이 한 세션 파일에 겹치던 구조를 분리했다. 16개 기능의 진입점과 검사를 연결했고, 기능·실행 환경 경계를 기존 검사에 통합했다.",
+      "kind"          : "authored",
+      "outcome"       : "completed",
+      "createdAt"     : "2026-12-29T02:06:24.984Z",
+      "event"         : "complete",
+      "workRecordHash": "6c7a8aea06a9a9f9314d184e93a18c6fd8a5fcbcaa8577a4d88a365888245ecb",
+      "sourceDigest"  : "c2090d4d9e0951dbdfdd24fecef7f6eacf5e13146ee3cfd97d3392a30c7f3e5f",
+      "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13",
+      "semanticHash"  : "9afaf8190ac7b28c0b58b77713154f69e653e6c97e195c9718fb92ccc72ee0a3",
+      "narrative": {
+        "summary": "대시보드와 보고서 변경이 한 세션 파일에 겹치던 구조를 분리했다. 16개 기능의 진입점과 검사를 연결했고, 기능·실행 환경 경계를 기존 검사에 통합했다.",
+        "before" : "탭의 대화 복구, 대시보드 요청 검사, 보고서 처리가 한 파일에 있었다. 대시보드 상세 요청을 바꿀 때 살펴볼 후보는 직접 참조를 포함해 26개였다.",
+        "after"  : "대시보드 요청은 dashboard/main/queries.ts, 보고서 내보내기는 reports/main/session.ts에서 시작한다. 같은 기준의 후보가 각각 8개와 6개로 줄었다. 탭과 승인, 대화 복원을 관리하는 세션은 별도 책임으로 남았다.",
+        "changes": [
+          "제품 파일 127개 중 88개가 src 바로 아래에 있던 배치를 157개 중 8개로 정리했다.",
+          "자식 프로세스 종료 대기, 개발 도구 선언, 보고서 수집, 활동 조회 세대와 작업판 검증을 소유 영역에 두었다.",
+          "파일·기능 순환, 비공개 경로 참조, Electron 실행 권한 위반, 안내서의 누락을 검사한다.",
+          "독립 검토가 지적한 파이프 종료 순서를 회귀 검사로 재현하고 마지막 close까지 기다리도록 고쳤다.",
+          "기준과 개선 후 사본에 같은 테마 명령을 추가했다. 실제 수정한 제품 파일은 3개에서 2개로 줄었다.",
+          "검증 원문을 읽는 도중 같은 작업의 패널 갱신이 실패하면 도착한 결과를 버리도록 했다."
+        ],
+        "decisions": [
+          "단일 Electron 앱을 유지했다. 별도 배포가 필요한 기능이 없어 패키지 분리 비용을 피했다.",
+          "프로필과 SQLite, 대화 이력 형식과 IPC 채널은 유지했다. 외부 도구에 등록된 진입점과 과거 작업 문서는 보존했다."
+        ],
+        "limitations": [
+          "기존 저장 형식과 재시작은 격리 프로필에서 시험했다. 실제 계정 대화와 Windows에서의 실행은 확인하지 않았다.",
+          "예상 수정 파일과 충돌 수는 선정한 과제에만 적용한다. 실제 팀의 개발 시간이나 AI 토큰 절감량을 뜻하지 않는다."
+        ],
+        "next": [
+          "세션 재연결과 복원 중 늦은 승인·응답이 도착할 때의 테스트를 확장하고 연결과 사건 처리를 분리한다.",
+          "후속 변경에서 실제 수정 파일과 검증 시간을 모아 추정치를 다시 대조한다."
+        ],
+        "reader": {
+          "story": "대시보드의 필터나 보고서 내보내기를 수정할 때마다 탭 연결과 승인 코드까지 열어야 했다. 이제 각 기능의 진입점과 집중 테스트를 한 표에서 찾을 수 있다. 기존 대화 복원과 두 탭의 격리는 실제 Electron 창에서 확인했다. 세션 재연결을 바꿀 때 필요한 직접 참조 파일 수에는 변화가 없어 다음 개선 대상으로 남겼다.",
+          "requirements": [
+            {
+              "requirement": "각 기능을 독립적으로 찾고 수정한다.",
+              "result"     : "16개 기능별 시작 파일과 집중 검사를 작성하고 모듈 표와 제품 경로를 대조한다.",
+              "evidence"   : "docs/architecture/modules.md, test/module-guide.test.ts",
+              "limitations": "기능 설명의 의미는 독립 검토가 필요하다."
+            },
+            {
+              "requirement": "기능과 실행 환경 간 의존을 자동 판정한다.",
+              "result"     : "제품·도구의 타입 포함 파일 순환 성분이 3개에서 0개로 줄었다. 실행 코드의 파일 순환은 전후 모두 없었다.",
+              "evidence"   : "기존 구조 검사, test/module-boundaries.test.ts와 전후 실측표",
+              "limitations": "정적으로 해석할 수 있는 지역 참조를 대상으로 한다."
+            },
+            {
+              "requirement": "기존 사용자의 화면과 저장 형식을 보존한다.",
+              "result"     : "37개 IPC 등록명을 유지했다. 격리 프로필에서 이전 형식과 재시작 복원, 탭 분리, 보고서 PDF를 확인했다.",
+              "evidence"   : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/scenarios.md",
+              "limitations": "실제 사용자 프로필은 열지 않았다."
+            }
+          ],
+          "checks": [
+            {
+              "target"     : "저장소 전체",
+              "method"     : "npm run check",
+              "expected"   : "strict 타입 검사와 기존 테스트, 구조·요구·자동화 검사, 빌드 성공",
+              "observed"   : "Bun 1,877건과 Node 278건 통과. 프로덕션 빌드 성공.",
+              "limitations": "macOS에서 실행했다."
+            },
+            {
+              "target"     : "탭 종료",
+              "method"     : "자식의 표준 출력 파이프를 손자 프로세스가 상속하는 실제 실행",
+              "expected"   : "파이프가 닫힌 후 정리 완료",
+              "observed"   : "수정 전에는 순서가 뒤집혔고 수정 후에는 close가 drain 완료보다 먼저 발생했다.",
+              "limitations": null
+            },
+            {
+              "target"     : "화면 호환성",
+              "method"     : "격리된 Electron 검증 시나리오 8종",
+              "expected"   : "기존 탭·명령·조회·복원 및 내보내기 흐름 유지",
+              "observed"   : "대시보드의 지연 응답과 작업 증거 선택, 두 턴 복원을 포함해 통과했다.",
+              "limitations": "Codex 응답은 검증용 데이터다."
+            },
+            {
+              "target"     : "명령 등록 비용",
+              "method"     : "두 사본에 /tint를 추가하고 명령 인식과 입력창의 자동완성 식, strict 타입 검사를 실행했다.",
+              "expected"   : "기존 테마 동작에 연결하고 실행 중에는 제안하지 않는다.",
+              "observed"   : "패널이 실패 상태로 남은 경우와 다른 작업·실패·초기화를 거쳐 같은 작업으로 돌아온 경우에 이전 요청의 결과를 폐기한다. 이후 요청은 성공했다.",
+              "limitations": "실험용 명령은 실제 제품에 추가하지 않았다. 새 RPC 비용은 별도다."
+            },
+            {
+              "target"     : "검증 원문 조회와 작업판 새로고침의 경합",
+              "method"     : "동일 작업의 원문을 읽는 도중 실제 패널의 선택을 재조회하고 실패를 발생시켰다.",
+              "expected"   : "현재 패널이 실패 상태라면 원문을 반환하지 않는다.",
+              "observed"   : "수정 전에는 이전 결과가 반환됐다. 수정 후에는 진행 중이던 조회와 그 뒤의 새 조회를 모두 거부했다.",
+              "limitations": null
+            },
+            {
+              "target"     : "저장소 참조의 분석 범위",
+              "method"     : "절대 경로와 파일 URL, 일반 JSON, 지도 외부 도구의 비공개 파일 참조를 재현했다.",
+              "expected"   : "생성 데이터와 공개 경로만 허용한다.",
+              "observed"   : "모듈 경계 8건과 구조 지도 대조가 통과했다.",
+              "limitations": "애플리케이션 내부의 정적 의존성 검사다."
+            }
+          ],
+          "decisions": [
+            {
+              "problem": "실행 권한을 구별하면서 같은 기능을 변경할 때 탐색하는 영역을 줄여야 했다.",
+              "basis": "단일 배포 앱이며 기존 빌드, 스킬과 검증 도구가 경로를 사용한다.",
+              "alternatives": [
+                "프로세스별 최상위 계층",
+                "기능 폴더만 추가",
+                "독립 빌드 패키지"
+              ],
+              "choice": "기능별로 배치하고 main, model, renderer 접근을 구조 검사에서 제한했다.",
+              "tradeoff": "신규 IPC는 공용 계약과 양쪽 진입점의 조율이 계속 필요하다."
+            }
+          ],
+          "references": [
+            {
+              "path": "docs/architecture/modules.md",
+              "purpose": "기능의 시작 파일과 검사"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/design.md",
+              "purpose": "대안 비교와 복구 방법"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/comparison.md",
+              "purpose": "여섯 과제의 탐색 범위"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/assessment.md",
+              "purpose": "전후 평가와 후속 개선"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/paths.md",
+              "purpose": "이전 파일의 새 위치"
+            },
+            {
+              "path": "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/scenarios.md",
+              "purpose": "실행 증거와 변경 실험"
+            }
+          ],
+          "nextActions": [
+            {
+              "action"  : "복원 중인 연결과 늦은 승인 처리를 별도로 검증한다.",
+              "owner"   : null,
+              "doneWhen": "이전 세대의 승인이 새 대화로 넘어가지 않고 독립 검사에서 재현된다.",
+              "impact"  : "세션 재연결 시 검토할 23개 파일을 줄일 근거가 생긴다."
+            }
+          ]
+        }
+      },
+      "work": {
+        "status": "done",
+        "blockedReason": null,
+        "criteria": [
+          {
+            "id"         : "AC-BOUNDARY",
+            "description": "기능별 책임과 공개 경계를 분리하고 순환·실행 환경·내부 참조·구조 지도 불일치를 자동 차단한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-PARITY",
+            "description": "기존 사용자 흐름, 저장 데이터·세션, IPC와 RPC를 보존하고 회귀·타입·빌드·자동화 검사를 수행한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          },
+          {
+            "id"         : "AC-COST",
+            "description": "기준선과 변경 후 6개 시나리오의 탐색 비용·충돌 및 설계 선택, 남은 부채를 근거와 함께 비교한다.",
+            "required"   : true,
+            "result"     : "passed",
+            "evidence": [
+              {
+                "path": "verification.md#attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+                "summary": "종료 코드 0, 기준 passed"
+              },
+              {
+                "path": "verification.md#attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+                "summary": "종료 코드 0, 기준 passed"
+              }
+            ]
+          }
+        ],
+        "verifications": [
+          {
+            "id": "attempt-4af097e0-9868-4f1c-885b-11de9cb2a0ce",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:10:59.078Z"
+          },
+          {
+            "id": "attempt-ba11aec1-1786-443c-ac65-05d44f6486af",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:31:03.143Z"
+          },
+          {
+            "id": "attempt-5a2a724d-40b5-49b8-9649-ce9f189e9a32",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:39:17.872Z"
+          },
+          {
+            "id": "attempt-d8e1eab8-08a4-46ef-8bae-88955e7579a3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:48:09.394Z"
+          },
+          {
+            "id": "attempt-19ca6071-fda9-4752-a87a-b9bac008df5b",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T01:56:17.231Z"
+          },
+          {
+            "id": "attempt-f1a1dda9-3b95-42a3-8df0-307349600bb3",
+            "command": "npm",
+            "args": [
+              "run",
+              "check"
+            ],
+            "environment": {
+              "platform": "darwin",
+              "arch"    : "arm64",
+              "node"    : "v22.22.3"
+            },
+            "result"      : "passed",
+            "executor"    : "process",
+            "exitCode"    : 0,
+            "sourceStable": true,
+            "completedAt" : "2026-12-29T02:04:37.285Z"
+          }
+        ],
+        "reviews": [
+          {
+            "id"         : "review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-11abbbae-6f85-4bcb-8bfc-b3b4a1a5b85e/terra.json",
+            "findings": [
+              "src/session/main/processes.ts의 terminate()는 child.exitCode 또는 child.signalCode가 설정되면 즉시 반환한다. 자식의 exit 이후에도 stdout·stderr가 열려 있어 close가 아직 발생하지 않은 상태에서 stop()을 호출하면 drain()이 close를 기다리지 않고 완료된다. 이는 같은 파일의 마지막 close까지 기다린다는 계약과 탭 종료 정리 보장에 어긋난다. test/session-boundaries.test.ts는 종료 코드만 확인하므로 이 경계를 검증하지 않는다. 테스트는 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-ae3a6a09-e151-426c-999d-1a22498520d4",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-ae3a6a09-e151-426c-999d-1a22498520d4/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:90은 관리 대상에 없는 모든 JSON 참조를 generated-data로 분류한다. 예를 들어 renderer가 상대 경로로 package.json을 import하면 실제 생성 지도 파일이 아닌데도 outside-scope로 분류되지 않아 경계 검사를 통과한다. 생성 데이터 예외를 특정 파일로 제한하고 그 밖의 JSON 참조도 검사해야 한다.",
+              "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/verification.md의 최신 전체 검사는 소스 식별값 7cdb88ecc748d34678ed70b66a3a9a45960907004a22c3df21a4cf6ca5d4a344에 대한 결과다. 이번 검토의 sourceDigest 6f28e2695f5a23aa3894da4845a29f5a148f6aa253324c758f222bbaef9c0db2와 달라 현재 소스에 대한 AC-BOUNDARY·AC-PARITY 검증 근거로 사용할 수 없다. 이번 검토에서는 테스트를 실행하지 않았다."
+            ]
+          },
+          {
+            "id"         : "review-7622b19c-f219-42f9-bdef-8ad1086605e9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-7622b19c-f219-42f9-bdef-8ad1086605e9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:26-29의 조회 후 유효성 검사는 조회 시작 시 캡처한 binding.state만 확인하고 현재 패널의 state는 확인하지 않는다. 원문 조회가 진행되는 동안 같은 작업의 패널 새로고침이 실패하면 workId와 threadId는 유지되므로 현재 상태가 failed여도 이전 조회 결과가 반환된다. src/work-panel/main/work-panel-session.ts의 load는 읽기 실패 시 이 상태를 생성한다. 조회 전후 현재 연결이 유효한지 확인하도록 수정하고 이 경계를 검증해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-9e7cc39f-1194-4f9a-8983-2218a6b685de",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-9e7cc39f-1194-4f9a-8983-2218a6b685de/terra.json",
+            "findings": [
+              "scripts/generate-architecture.ts:82에서 점으로 시작하지 않는 모든 참조를 외부 패키지로 분류한다. 예를 들어 renderer 파일이 절대 경로로 main 내부 파일을 import하면 의존성 간선이 생성되지 않고, scripts/architecture-contract.ts:440–445의 외부 검사에서도 해당 경로는 Node 내장 모듈이나 Electron이 아니므로 통과한다. 이 때문에 실행 환경·비공개 접근·순환 의존성 검사를 우회할 수 있어 AC-BOUNDARY를 충족하지 못한다."
+            ]
+          },
+          {
+            "id"         : "review-708a2c15-0830-4a4a-91f6-0aa51c9805d9",
+            "verdict"    : "fail",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-708a2c15-0830-4a4a-91f6-0aa51c9805d9/terra.json",
+            "findings": [
+              "src/work-panel/main/verification.ts:27-31,40: 원문 조회 전후에 작업 ID와 상태만 비교하므로 조회 중 패널이 available(A) → failed 또는 available(B) → available(A)로 바뀌면 이전 조회 결과를 그대로 반환한다. 같은 작업의 갱신 실패를 거부하는 회귀 검사도 실패 상태가 유지되는 경우만 다루므로 이 경계를 확인하지 못한다. 조회 세대나 바인딩 변경 이력을 함께 확인해야 한다."
+            ]
+          },
+          {
+            "id"         : "review-590366e2-3cb9-4127-beb8-b2cb54963f27",
+            "verdict"    : "pass",
+            "model"      : "gpt-6.1-terra",
+            "executor"   : "process",
+            "receiptPath": ".www/evidence/reviews/review-590366e2-3cb9-4127-beb8-b2cb54963f27/terra.json",
+            "findings": [
+              "검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.",
+              "제공된 검증 기록의 통과 결과를 확인했으며, 이번 읽기 전용 검토에서는 테스트를 실행하지 않았다."
+            ]
+          }
+        ]
+      },
+      "source": {
+        "recordPath"    : "docs/work/Development/006-기능별 모듈과 Electron 실행 경계 개선/work.json",
+        "workRecordHash": "6c7a8aea06a9a9f9314d184e93a18c6fd8a5fcbcaa8577a4d88a365888245ecb",
+        "sourceDigest"  : "c2090d4d9e0951dbdfdd24fecef7f6eacf5e13146ee3cfd97d3392a30c7f3e5f",
+        "criteriaDigest": "87c51d6315927691e6dda459f6b547f8e2dcd43ba9bd71398fad3dab7a71bf13"
+      }
+    }
+  ]
+}
