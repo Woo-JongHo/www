@@ -80,6 +80,7 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
       onReturnChat={monitoring.returnChat}
     />
     <WorkspaceSurfaces active={active} view={view} workspace={workspace} sessionId={sessionId}
+      chat={switching ? undefined : chat}
       mapUnit={dashboard.mapUnit} showRpaStandard={showRpaStandard}/>
     <StatusBar
       statusText             = {statusText                }

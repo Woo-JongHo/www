@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "46570cf298d2c12acb6c0ab71d7df85ad79c0bb74d746e22a5d8c46b422a187d",
+  "digest"       : "519018b6c6045b23e988ce5aa7b5102a2a8feb5628ed328c227c3c2592936620",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1461,6 +1461,17 @@
       "structureId": "arch.blueprint.layout"
     },
     {
+      "id"         : "src/ecosystem/model/chat-flow.ts",
+      "file"       : "src/ecosystem/model/chat-flow.ts",
+      "title"      : "chat-flow",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · chat-flow",
+      "line"       : 1,
+      "lines"      : 128,
+      "digest"     : "72f7abb78069e21357cbaf902f3db910d07fe44a19204d7ab0ea4b60275f416a",
+      "structureId": "arch.blueprint.ecosystem"
+    },
+    {
       "id"         : "src/ecosystem/model/ecosystem.ts",
       "file"       : "src/ecosystem/model/ecosystem.ts",
       "title"      : "ecosystem",
@@ -1494,6 +1505,28 @@
       "structureId": "arch.blueprint.layout"
     },
     {
+      "id"         : "src/ecosystem/renderer/chat-flow-evidence.tsx",
+      "file"       : "src/ecosystem/renderer/chat-flow-evidence.tsx",
+      "title"      : "chat-flow-evidence",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · chat-flow-evidence",
+      "line"       : 1,
+      "lines"      : 69,
+      "digest"     : "e59e93cc9abc5c170435d046c7d06de5a2071e9cc0e018543bcabdd5605cd0ac",
+      "structureId": "arch.blueprint.view"
+    },
+    {
+      "id"         : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "file"       : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "title"      : "chat-flow-view",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · chat-flow-view",
+      "line"       : 1,
+      "lines"      : 163,
+      "digest"     : "e06229df0e2df8ba0a60e8a503c7162befc0a79f290804ffcdde8ada96dac2bd",
+      "structureId": "arch.blueprint.view"
+    },
+    {
       "id"         : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "file"       : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "title"      : "ecosystem-guide",
@@ -1511,8 +1544,8 @@
       "layer"      : "presentation",
       "role"       : "코드 설계도와 생태계 안내 탐색",
       "line"       : 1,
-      "lines"      : 266,
-      "digest"     : "e3365c46c4a6d209139195c3959c902ffd10129ed5b6fbc11dae5845193f9c7f",
+      "lines"      : 275,
+      "digest"     : "704b7db05717d8b66f14989e0499e28492f0a5bc5cce8cdcecc8fe5ec15a3562",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -2358,8 +2391,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 95,
-      "digest"     : "9d266c7acce410f5709756c761adad629addc46c61bb643c87554bcfea87385f",
+      "lines"      : 96,
+      "digest"     : "e90c08aad972560e821d76341a4ea8a3b727ca623417ee1df3ddadbe024e3129",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2369,8 +2402,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · workspace-surfaces",
       "line"       : 1,
-      "lines"      : 39,
-      "digest"     : "473e588a9e95657d8f9bb101f11685f32b4a9ec5ff254ddfe387bcc0f675204a",
+      "lines"      : 62,
+      "digest"     : "51b0710b2e96eca1015764cdb4fe006edc5c08eb7903c802b20d3474915ca3dc",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2479,8 +2512,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · use-workspace-chat",
       "line"       : 1,
-      "lines"      : 161,
-      "digest"     : "c6482e3f411fc5029ccaf4cee4e9a583cdd9acc8527f336c685249e961f9ac9d",
+      "lines"      : 175,
+      "digest"     : "c75a630fa8e3923315140956e3780786eea92cc4aa6eac1f762be083ece2bc98",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -6523,6 +6556,61 @@
       "statement": "import { missingCompletionGuards } from \"../../../scripts/workflow/statechart-guards.ts\";"
     },
     {
+      "id"       : "src/ecosystem/renderer/chat-flow-evidence.tsx:113",
+      "from"     : "src/ecosystem/renderer/chat-flow-evidence.tsx",
+      "to"       : "src/ecosystem/model/architecture-tree.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "../model/architecture-tree",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { createArchitectureTree, type TreeData } from \"../model/architecture-tree\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/chat-flow-view.tsx:138",
+      "from"     : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "to"       : "src/ecosystem/model/chat-flow.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "../model/chat-flow",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { flow, matchesFlow, phases, questions, roles, stores, transfers, type Store } from \"../model/chat-flow\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/chat-flow-view.tsx:251",
+      "from"     : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "to"       : "src/ecosystem/model/architecture-tree.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "../model/architecture-tree",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { createArchitectureTree, type TreeData } from \"../model/architecture-tree\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/chat-flow-view.tsx:335",
+      "from"     : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "to"       : "src/ecosystem/renderer/chat-flow-evidence.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./chat-flow-evidence",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import { ChatFlowEvidence } from \"./chat-flow-evidence\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/chat-flow-view.tsx:393",
+      "from"     : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../shared",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import type { TurnState } from \"../../shared\";"
+    },
+    {
       "id"       : "src/ecosystem/renderer/ecosystem-guide.tsx:152",
       "from"     : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "to"       : "src/ecosystem/model/ecosystem.ts",
@@ -6591,34 +6679,45 @@
     {
       "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:545",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
+      "to"       : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./chat-flow-view",
+      "line"     : 12,
+      "endLine"  : 12,
+      "statement": "import { ChatFlowView } from \"./chat-flow-view\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:594",
+      "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/renderer/health-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./health-view",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import { HealthView } from \"./health-view\";"
     },
     {
-      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:589",
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:638",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/renderer/workflow-statechart-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./workflow-statechart-view",
-      "line"     : 13,
-      "endLine"  : 13,
+      "line"     : 14,
+      "endLine"  : 14,
       "statement": "import { WorkflowStatechartView } from \"./workflow-statechart-view\";"
     },
     {
-      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:658",
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:707",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/model/architecture-tree.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../model/architecture-tree",
-      "line"     : 14,
-      "endLine"  : 14,
+      "line"     : 15,
+      "endLine"  : 15,
       "statement": "import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from \"../model/architecture-tree\";"
     },
     {
@@ -10897,6 +10996,18 @@
       "reason"   : "statechart-data"
     },
     {
+      "file"     : "src/ecosystem/renderer/chat-flow-evidence.tsx",
+      "line"     : 5,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/ecosystem/renderer/chat-flow-view.tsx",
+      "line"     : 5,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "line"     : 5,
       "specifier": "react",
@@ -13992,6 +14103,14 @@
         "line": 2
       },
       {
+        "file": "src/ecosystem/model/chat-flow.ts",
+        "nodeId": "arch.blueprint.ecosystem",
+        "requirementIds": [
+          "RESP-BLUEPRINT-ECOSYSTEM"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/ecosystem/model/ecosystem.ts",
         "nodeId": "arch.blueprint.ecosystem",
         "requirementIds": [
@@ -14012,6 +14131,22 @@
         "nodeId": "arch.blueprint.layout",
         "requirementIds": [
           "RESP-BLUEPRINT-LAYOUT"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/ecosystem/renderer/chat-flow-evidence.tsx",
+        "nodeId": "arch.blueprint.view",
+        "requirementIds": [
+          "RESP-BLUEPRINT-VIEW"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/ecosystem/renderer/chat-flow-view.tsx",
+        "nodeId": "arch.blueprint.view",
+        "requirementIds": [
+          "RESP-BLUEPRINT-VIEW"
         ],
         "line": 2
       },
@@ -14864,6 +14999,14 @@
         "line": 1
       },
       {
+        "file": "test/chat-flow.test.ts",
+        "requirementIds": [
+          "RESP-BLUEPRINT-ECOSYSTEM",
+          "RESP-BLUEPRINT-VIEW"
+        ],
+        "line": 2
+      },
+      {
         "file": "test/chat-projection-parts.test.ts",
         "requirementIds": [
           "RESP-CHAT-MESSAGES-PROJECTION"
@@ -15540,7 +15683,7 @@
         "line": 1
       }
     ],
-    "digest": "068b203817804716acdb8f0106b83a1991fcfdfc78c69904292d2598464fd6cc",
+    "digest": "0d22920f1b8a1feb5fcef61ccefa761cfb4275ff99ab8850cd6cd5737a8d170d",
     "statecharts": {
       "models": [
         {

@@ -38,6 +38,11 @@ export function useWorkspaceChat(input: ChatInput) {
   const { api, selection } = stream;
   const { threadId, switching, requireSelection, matchesSelection, selectThread, beginResourceLoad } = selection;
   const { selectionRef, threadRef, switchingRef, switchGeneration } = selection.transition;
+  const [sendFailure, setSendFailure] = useState<{
+    scope: NonNullable<typeof selectionRef.current>;
+    thread: string | null;
+    priorTurn: string | null;
+  } | null>(null);
   const { reading, events, projection, chatInput, visibleTurnId, transcriptState, currentSendInput, markSendStart } = stream;
   const { compacting } = stream.status;
   const busy = chatInput.working || chatInput.approvals > 0 || compacting;
@@ -99,8 +104,15 @@ export function useWorkspaceChat(input: ChatInput) {
       switching  : switchingRef.current                                                                                ,
       runSlash   : commands.runSlash                                                                                   ,
       view: {
-        setError, setInputNotice,
+        setError(message) {
+          setError(message);
+          if (selectionRef.current) {
+            setSendFailure({ scope: selectionRef.current, thread: threadRef.current, priorTurn: visibleTurnId });
+          }
+        },
+        setInputNotice,
         onStart(pending) {
+          setSendFailure(null);
           markSendStart();
           performance.clearMarks("www:renderer-send");
           performance.mark("www:renderer-send");
@@ -153,6 +165,8 @@ export function useWorkspaceChat(input: ChatInput) {
   };
 
   return {
+    sendFailed: !!sendFailure && matchesSelection(sendFailure.scope) &&
+      sendFailure.thread === threadId && sendFailure.priorTurn === visibleTurnId,
     draft, stream, verification, commands, selectionBlocked, sending, pendingPrompt,
     promptInput, inputNotice, setInputNotice, error, setError,
     quote, decide, run, interrupt, attachImage, removeImage, restoreFailedDraft,

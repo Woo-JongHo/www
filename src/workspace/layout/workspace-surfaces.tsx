@@ -17,6 +17,7 @@ interface Surfaces {
   view: Tab["view"];
   workspace: Tab["selection"]["workspace"];
   sessionId: string;
+  chat?: Tab["chat"];
   mapUnit: string;
   showRpaStandard: boolean;
 }
@@ -28,9 +29,31 @@ function ProjectReports({ visible }: { visible: boolean }) {
   return opened ? <div className="reports-screen" hidden={!visible}><ReportsView active={visible}/></div> : null;
 }
 
-export function WorkspaceSurfaces({ active, view, workspace, sessionId, mapUnit, showRpaStandard }: Surfaces) {
+function observeChat({ stream, sending, sendFailed }: Tab["chat"]) {
+  const { chatInput, visibleTurnId, turn } = stream;
+  const starting = chatInput.turn === "starting";
+  const files = new Set<string>();
+  // 새 전송을 준비하는 동안 화면에 남은 직전 턴의 결과는 집계하지 않는다.
+  if (!sending && !starting && !sendFailed && visibleTurnId !== null) {
+    for (const block of turn.activeBlocks) {
+      if (block.kind !== "files" || block.status !== "completed" || block.running) continue;
+      for (const change of block.changes) files.add(change.path);
+    }
+  }
+  return {
+    sending,
+    sendFailed,
+    turn: chatInput.turn,
+    approvals: chatInput.approvals,
+    files: files.size,
+  };
+}
+
+export function WorkspaceSurfaces({ active, view, workspace, sessionId, mapUnit, showRpaStandard, chat }: Surfaces) {
+  const visible = active && view === "ecosystem";
+  const observation = visible && chat?.stream.sameSession ? observeChat(chat) : undefined;
   return <>
-    <EcosystemView hidden={!active || view !== "ecosystem"} namespace={sessionId}/>
+    <EcosystemView hidden={!visible} namespace={sessionId} observation={observation}/>
     {active && view === "node-map" && workspace && <NodeMapView key={workspace.workspaceKey} workspace={workspace} initialUnit={mapUnit}/>}
     {active && view === "rpa-standard" && showRpaStandard && workspace && <RpaStandardView key={`${workspace.workspaceKey}:${workspace.selectionEpoch}`} workspace={workspace}/>}
     <ProjectReports key={workspace?.workspaceKey} visible={active && view === "reports"}/>
