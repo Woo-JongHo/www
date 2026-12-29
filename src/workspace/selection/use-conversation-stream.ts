@@ -15,7 +15,7 @@ import type { useChatDraft } from "../../chat/renderer/chat-draft";
 import type { NativeSessionSummary, ScopedAppEvent } from "../../shared";
 import type { WorkspaceView } from "../sidebar/navigation";
 import { useHistoryPage } from "../use-history-page";
-import { advanceConversationStream, initialConversationStream } from "./conversation-stream";
+import { advanceConversationStream, conversationStatus, initialConversationStream, visibleTurnSummary } from "./conversation-stream";
 import { useConversationCatalog } from "./use-conversation-catalog";
 import type { useSelection } from "./use-selection";
 
@@ -24,6 +24,7 @@ interface StreamInput {
   session: NativeSessionSummary;
   sendState: { sending: boolean };
   draft: ReturnType<typeof useChatDraft>;
+  sending: boolean;
   active: boolean;
   view: WorkspaceView;
   chatNavigationOpen: boolean;
@@ -92,8 +93,8 @@ export function useConversationStream(input: StreamInput) {
   }), []);
   useFrameTiming(timingReceipts, events, sendEventStart, view === "chat");
 
-  const sameSession = matchesSelection(session.workspace, workspace) && session.threadId === threadId
-    && session.connectionGeneration >= liveConnection.current;
+  const sameThread = matchesSelection(session.workspace, workspace) && session.threadId === threadId;
+  const sameSession = sameThread && session.connectionGeneration >= liveConnection.current;
   const retainedApprovals  = sameSession ? session.pendingApprovalEvents : undefined ;
   const retainedTurnEvents = sameSession ? session.latestTurnEvents : undefined      ;
   const projection = useMemo(() => project(events, [...(retainedApprovals ?? []), ...(retainedTurnEvents ?? [])]),
@@ -103,10 +104,10 @@ export function useConversationStream(input: StreamInput) {
   const chatInput  = liveChatInput(session, workspace, threadId, liveConnection.current, projection)                             ;
   const visibleTurnId = chatInput.turnId ?? projection.turnId;
 
-  const activeBlocks = useMemo(() => projection.blocks.filter((block) => {
-    if (block.kind === "user") return block.turnId === visibleTurnId || block.state !== "accepted";
-    return block.turnId === visibleTurnId;
-  }), [projection.blocks, visibleTurnId]);
+  const turn = useMemo(() => visibleTurnSummary(events, projection.blocks, visibleTurnId),
+    [events, projection.blocks, visibleTurnId]);
+  const status = conversationStatus({ ...chatInput, sending: input.sending, switching: selection.switching },
+    sameThread ? session.compaction : null, turn.approvalCount);
 
   function currentSendInput() {
     const latest = latestSession.current;
@@ -118,7 +119,7 @@ export function useConversationStream(input: StreamInput) {
 
   return {
     reading, events, historyControls, activityState: stream.activity, projection, agentOverview,
-    chatInput, visibleTurnId, activeBlocks, sameSession, autoReportHint,
+    chatInput, visibleTurnId, turn, status, sameSession, autoReportHint,
     clearReportHint: () => setAutoReportHint(""),
     catalog, consumeEvents, transcriptState, currentSendInput, sendEventStart,
     markSendStart: () => setSendEventStart((transcriptState.current.events.at(-1)?.seq ?? 0) + 1),

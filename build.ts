@@ -93,6 +93,7 @@ copyFileSync(join(root, "src", "chat/renderer/chat.css"), join(out, "chat.css"))
 copyFileSync(join(root, "src", "activity/renderer/agent-overview.css"), join(out, "agent-overview.css"));
 copyFileSync(join(root, "src", "dashboard/renderer/dashboard.css"), join(out, "dashboard.css"));
 // 개인 프로젝트와 FTA 이력이 있는 개발 DB를 배포 입력으로 사용하지 않는다.
+execFileSync("node", [join(root, "scripts/health-history.ts"), "--build"], { cwd: root, stdio: "inherit" });
 const catalogArgs = [join(root, "src", "www-map-cli.ts"), "create", join(out, "projects.sqlite3")];
 if (catalogSnapshot) catalogArgs.push("--stdin");
 execFileSync("node", catalogArgs, { input: catalogSnapshot, stdio: ["pipe", "inherit", "inherit"] });

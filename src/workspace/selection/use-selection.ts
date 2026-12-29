@@ -9,6 +9,7 @@ import      { useRef, useState        } from "react"            ;
 import      { sameSelection           } from "../../chat/model/chat-state" ;
 import type {
               ConversationSelection ,
+              ResourceScope         ,
               ResourceSnapshot      ,
               ScopedAppEvent        ,
               SelectionRef          ,
@@ -24,6 +25,7 @@ export function useSelection() {
   const switchingRef     = useRef(false)                ;
   const switchGeneration = useRef(0)                    ;
   const queuedEvents     = useRef<ScopedAppEvent[]>([]) ;
+  const [projectStorageWarnings, setProjectStorageWarnings] = useState<readonly ResourceScope[]>([]);
   const [resources, setResources] = useState<ResourceSnapshot | null>(null);
   const resourceRef     = useRef<ResourceSnapshot | null>(null) ;
   const resourceVersion = useRef(0)                             ;
@@ -75,7 +77,10 @@ export function useSelection() {
   }
 
   function applySelection(result: ConversationSelection, projectChanged: boolean) {
-    if (projectChanged) liveConnection.current = 0;
+    if (projectChanged) {
+      liveConnection.current = 0;
+      if (result.resourceStorageWarnings?.length) setProjectStorageWarnings(result.resourceStorageWarnings);
+    }
     selectWorkspace(result.workspace);
     selectThread(projectChanged ? null : result.threadId);
     resourceRef.current = null;
@@ -89,7 +94,7 @@ export function useSelection() {
   };
 
   return {
-    workspace, threadId, resources, switching, transition,
+    workspace, threadId, resources, projectStorageWarnings, switching, transition,
     selectWorkspace, selectThread, requireSelection, matchesSelection,
     acceptResources, beginResourceLoad, liveConnection,
   };

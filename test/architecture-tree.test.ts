@@ -30,6 +30,25 @@ function fixture(): TreeData {
 }
 
 describe('책임 계층 탐색', () => {
+  test('같은 단계의 강조는 유지하고 경로 이동 시 검색과 이전 단계 강조를 함께 지운다', () => {
+    const { navigate, initialNavigation } = createArchitectureTree(fixture());
+    const highlighted = navigate(initialNavigation, { type: "highlight", id: "b" });
+    expect(highlighted.selectedId).toBe("b");
+    const same = navigate(highlighted, { type: "navigate", id: "b" });
+    expect(same.referenceFocus).toBe("b");
+    const searched = navigate(same, { type: "query", value: "복원" });
+    const detail = navigate(searched, { type: "navigate", id: "a.restore", reveal: true });
+    expect(detail).toEqual({ currentId: "a.session", selectedId: "a.restore", query: "", referenceFocus: "all", detailOpen: true, statechartOpen: false });
+    const opened = navigate(detail, { type: "statechart", open: true });
+    expect(navigate(opened, { type: "return", id: "root" })).toEqual(initialNavigation);
+  });
+  test('같은 대상의 양방향 참조는 방향별로 한 번만 묶고 각 근거를 보존한다', () => {
+    const groups = createArchitectureTree(fixture()).connectionGroups("a.restore");
+    expect(groups.map(g => [g.outgoing, g.target.id, g.refs.map(r => r.edge.id)])).toEqual([
+      [true,  "b", ["1", "2"]],
+      [false, "b", ["4"]],
+    ]);
+  });
   test('직계 자식·ancestor·3단계 경로·leaf 이동', () => {
     const tree = createArchitectureTree(fixture());
     expect(tree.children('root').map((node) => node.id)       ).toEqual(['a', 'b']                                         ) ;

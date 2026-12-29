@@ -3,12 +3,13 @@
  * @architecture arch.blueprint.view
  * @implements RESP-BLUEPRINT-VIEW
  */
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState, type PointerEvent } from "react";
 import { ecosystemEdges, ecosystemGroups, ecosystemNodes, matchingNodes, nodeConnections, type EcosystemGroup, type EcosystemNode } from "../model/ecosystem";
 
 import type { WwwMapSnapshot } from "../../shared";
 import { useSessionApi } from "../../bridge/renderer/session-api";
 import { developmentStatechart, readWorkflowReport, statechartSnapshotState, workflowModelFor } from "../model/workflow-statechart";
+import { HealthView } from "./health-view";
 import { WorkflowStatechartView } from "./workflow-statechart-view";
 import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from "../model/architecture-tree";
 
@@ -35,6 +36,24 @@ function edgePath(from: EcosystemNode, to: EcosystemNode): string {
   return `M ${startX} ${startY} C ${startX} ${middleY}, ${endX} ${middleY}, ${endX} ${endY}`;
 }
 
+function useMapDrag() {
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('[role="button"]'))) return;
+    const element = event.currentTarget;
+    drag.current = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
+    element.setPointerCapture(event.pointerId);
+  }
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const start = drag.current;
+    if (!start) return;
+    event.currentTarget.scrollLeft = start.left - (event.clientX - start.x);
+    event.currentTarget.scrollTop  = start.top  - (event.clientY - start.y);
+  }
+  function stop() { drag.current = null; }
+  return { onPointerDown, onPointerMove, onPointerUp: stop, onPointerCancel: stop };
+}
+
 function EcosystemGuide({ tree, onLocate, active, namespace }: { tree: StructureTree | null; onLocate: (id: string) => void; active: boolean; namespace: string }) {
   const arrowId = `${namespace}-eco-arrow`;
   const [selectedId, setSelectedId] = useState("chat")                        ;
@@ -43,7 +62,7 @@ function EcosystemGuide({ tree, onLocate, active, namespace }: { tree: Structure
   const [zoom      , setZoom      ] = useState(1)                             ;
   const fitted = useRef(false);
   const viewport     = useRef<HTMLDivElement>(null)                                             ;
-  const drag         = useRef<{ x: number; y: number; left: number; top: number } | null>(null) ;
+  const drag = useMapDrag();
   const selected     = ecosystemNodes.find((node) => node.id === selectedId)!                   ;
   const matches      = matchingNodes(query, group)                                              ;
   const matchIds     = new Set(matches.map((node) => node.id))                                  ;
@@ -80,19 +99,7 @@ function EcosystemGuide({ tree, onLocate, active, namespace }: { tree: Structure
       <nav className="ecosystem-filters" aria-label="생태계 영역"><button aria-pressed={group === "all"} onClick={() => setGroup("all")}>전체</button>{ecosystemGroups.map((entry) => <button key={entry.id} className={`eco-${entry.id}`} aria-pressed={group === entry.id} onClick={() => setGroup(entry.id)}><i/>{entry.title}</button>)}<span>{filtering ? `${matches.length}개 일치` : `${ecosystemNodes.length}개 노드`}</span></nav>
       {filtering && <div className="ecosystem-results" aria-live="polite">{matches.length ? matches.map((node) => <button key={node.id} onClick={() => selectNode(node, true)}>{node.title}</button>) : <span>일치하는 노드가 없습니다. 검색어나 영역을 바꿔 보세요.</span>}<button className="ecosystem-clear" onClick={() => { setQuery(""); setGroup("all"); }}>필터 초기화</button></div>}
       <div className="ecosystem-viewport" ref={viewport} tabIndex={0} aria-label="구조 그래프. 방향키로 스크롤하고 Tab으로 노드를 선택하세요."
-        onPointerDown={(event) => {
-          if (event.button !== 0 || (event.target as Element).closest('[role="button"]')) return;
-          const element = event.currentTarget;
-          drag.current = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
-          element.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={(event) => {
-          const start = drag.current;
-          if (!start) return;
-          event.currentTarget.scrollLeft = start.left - (event.clientX - start.x);
-          event.currentTarget.scrollTop  = start.top  - (event.clientY - start.y);
-        }}
-        onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+        {...drag}>
         <svg className="ecosystem-svg" width={WIDTH * zoom} height={HEIGHT * zoom} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-label="WWW 모듈과 관계">
           <defs><marker id={arrowId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
           {ecosystemGroups.map((entry) => <g key={entry.id} className={`eco-band eco-${entry.id}`}><rect x="20" y={entry.y - 10} width="1140" height={entry.id === "app" ? 300 : 180} rx="12"/><text x="40" y={entry.y + 20} className="eco-band-title">{entry.title}</text><text x="180" y={entry.y + 20} className="eco-band-description">{entry.description}</text></g>)}
@@ -130,58 +137,72 @@ function EcosystemGuide({ tree, onLocate, active, namespace }: { tree: Structure
 export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "default" }: { hidden: boolean; namespace?: string }) {
   const api = useSessionApi();
   const [map, setMap] = useState<{ architecture: WwwMapSnapshot; tree: StructureTree } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const loadMap = !hidden && !map && error === null;
+  const [status, setStatus] = useState<"loading" | "ready" | { error: string }>("loading");
+  const error = typeof status === "object" ? status.error : null;
+  const [page, setPage] = useState<"map" | "guide" | "health">("map");
+  const request = useRef<Promise<WwwMapSnapshot> | null>(null);
+  const loadMap = !hidden && (!map || page === "health");
+
+  const load = useCallback((measure: boolean) => {
+    setStatus("loading");
+    const pending = api.wwwNodeMap(measure);
+    request.current = pending;
+    pending.then(architecture => {
+      if (request.current !== pending) return;
+      setMap({ architecture, tree: createArchitectureTree(architecture) });
+      setStatus("ready");
+    }).catch((cause: unknown) => {
+      if (request.current === pending) setStatus({ error: cause instanceof Error ? cause.message : String(cause) });
+    });
+  }, [api]);
+
   useEffect(() => {
     if (!loadMap) return;
-    let current = true;
-    api.wwwNodeMap().then(architecture => {
-      if (current) setMap({ architecture, tree: createArchitectureTree(architecture) });
-    }).catch((cause: unknown) => {
-      if (current) setError(cause instanceof Error ? cause.message : String(cause));
-    });
-    return () => { current = false; };
-  }, [api, loadMap]);
+    load(false);
+    return () => { request.current = null; };
+  }, [load, loadMap, page]);
 
-  const [guide, setGuide] = useState(false);
+  function refresh() {
+    load(page === "health");
+  }
+
+  const guide = page === "guide";
   const [requested, setRequested] = useState<{ id: string; revision: number } | null>(null);
   function locate(id: string) {
-    setGuide(false);
+    setPage("map");
     setRequested((previous) => ({ id, revision: (previous?.revision ?? 0) + 1 }));
   }
   return <section className="ecosystem-shell" hidden={hidden} aria-label="WWW 구조 탐색">
     <nav className="blueprint-tabs" aria-label="구조 보기">
-      <button aria-pressed={!guide} onClick={() => setGuide(false)} data-testid="architecture-tab">기능·책임 지도</button>
-      <button aria-pressed={guide} onClick={() => setGuide(true)} data-testid="ecosystem-guide-tab">개념 처리 관계</button>
-      <span>{guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
+      <button aria-pressed={page === "map"} onClick={() => setPage("map")} data-testid="architecture-tab">기능·책임 지도</button>
+      <button aria-pressed={guide} onClick={() => setPage("guide")} data-testid="ecosystem-guide-tab">개념 처리 관계</button>
+      <button aria-pressed={page === "health"} onClick={() => setPage("health")} data-testid="health-tab">Code Map · 건전성</button>
+      <span>{page === "health" ? "커밋별 코드 구조 변화" : guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
     </nav>
-    <div className="ecosystem-page" hidden={guide}>
+    <div className="ecosystem-page" hidden={page !== "map"}>
       {map ? <CodeBlueprintView architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
-        : error !== null ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={() => setError(null)}>다시 시도</button></div>
+        : error !== null ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={refresh}>다시 시도</button></div>
         : <p role="status">WWW 구조 지도를 불러오는 중입니다.</p>}
     </div>
     <div className="ecosystem-page" hidden={!guide}><EcosystemGuide tree={map?.tree ?? null} onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>
+    {page === "health" && <HealthView history={map?.architecture.health} loading={status === "loading"} error={error} refresh={refresh}/>}
   </section>;
 });
 
 function CodeBlueprintView({ architecture, tree, requested, namespace }: { architecture: WwwMapSnapshot; tree: StructureTree; requested: { id: string; revision: number } | null; namespace: string }) {
   const api = useSessionApi();
-  const [statechartOpen, setStatechartOpen] = useState(false);
   const arrowId = `${namespace}-blueprint-arrow`;
-  const [currentId, setCurrentId] = useState(architecture.structure.rootId);
-  const [selectedId, setSelectedId] = useState(architecture.structure.rootId);
+  const [navigation, dispatch] = useReducer(tree.navigate, tree.initialNavigation);
+  const { currentId, selectedId, query, referenceFocus, detailOpen, statechartOpen } = navigation;
   const storedModels = architecture.statecharts?.models;
   const selectedModel = workflowModelFor(storedModels, selectedId);
   const developmentModel = workflowModelFor(storedModels, developmentStatechart.structureId);
   const statechartSnapshot = statechartSnapshotState(architecture);
-  const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
-  const [detailOpen, setDetailOpen] = useState(false);
   const [relationMode, setRelationMode] = useState<'structure' | 'references'>('structure');
-  const [referenceFocus, setReferenceFocus] = useState('all');
   const manualZoom           = useRef(false)                                                            ;
   const viewport             = useRef<HTMLDivElement>(null)                                             ;
-  const drag                 = useRef<{ x: number; y: number; left: number; top: number } | null>(null) ;
+  const drag = useMapDrag();
   const focusAfterNavigation = useRef(false)                                                            ;
   const previousCurrentId    = useRef(currentId)                                                        ;
   const current              = tree.node(currentId)                                                     ;
@@ -189,16 +210,11 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
   const children             = tree.children(currentId)                                                 ;
   const matches              = tree.search(query)                                                       ;
   const refs                 = tree.evidence(selectedId)                                                ;
-  const connections          = tree.connections(selectedId)                                             ;
+  const connectionGroups     = useMemo(() => tree.connectionGroups(selectedId), [tree, selectedId])                                             ;
   const overview             = tree.summary(selectedId);
   const dependencies         = tree.dependencies(currentId)                                             ;
   const visibleDependencies = dependencies.filter((edge) => referenceFocus === 'all' || edge.from === referenceFocus || edge.to === referenceFocus);
   const drawnDependencies = relationMode === 'references' ? visibleDependencies : [];
-  const connectionGroups = [...new Map(connections.map((connection) => {
-    const key = `${connection.outgoing}:${connection.target.id}`;
-    return [key, { key, target: connection.target, outgoing: connection.outgoing,
-      refs: connections.filter((entry) => entry.target.id === connection.target.id && entry.outgoing === connection.outgoing) }];
-  })).values()];
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const element = viewport.current;
@@ -226,33 +242,28 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
     setZoom(responsibilityFit(layout, { width: element.clientWidth, height: element.clientHeight }));
     element.scrollTo(0, 0);
   }
-  useEffect(() => { manualZoom.current = false; setReferenceFocus("all"); }, [currentId]);
+  useEffect(() => { manualZoom.current = false; }, [currentId]);
   useEffect(() => { if (!manualZoom.current) fit(); }, [currentId, viewportSize.width, viewportSize.height, relationMode, referenceFocus]);
   function changeZoom(delta: number) {
     manualZoom.current = true;
     setZoom((value) => Math.max(0.25, Math.min(2.5, value + delta)));
   }
-  function navigate(id: string, keyboard = false) {
-    setStatechartOpen(false);
-    const location = tree.location(id);
-    setCurrentId(location.currentId);
-    setSelectedId(location.selectedId);
-    setQuery("");
+  function navigate(id: string, keyboard = false, reveal = false) {
     focusAfterNavigation.current = keyboard;
+    dispatch({ type: "navigate", id, reveal });
   }
   function returnTo(id: string) {
-    setStatechartOpen(false);
-    setDetailOpen(false);
-    setCurrentId(id);
-    setSelectedId(id);
-    setQuery("");
     focusAfterNavigation.current = true;
+    dispatch({ type: "return", id });
+  }
+  function highlight(id: string) {
+    dispatch({ type: "highlight", id });
   }
   function closeDetail() {
-    setDetailOpen(false);
+    dispatch({ type: "detail", open: false });
     requestAnimationFrame(() => viewport.current?.querySelector<SVGElement>(`[data-node-id="${selectedId}"]`)?.focus({ preventScroll: true }));
   }
-  useEffect(() => { if (requested) { navigate(requested.id, true); setDetailOpen(true); } }, [requested]);
+  useEffect(() => { if (requested) { navigate(requested.id, true, true); } }, [requested]);
   useEffect(() => {
     const navigationZoom = previousCurrentId.current === currentId ? zoom : responsibilityFit(layout, viewportSize);
     previousCurrentId.current = currentId;
@@ -275,30 +286,20 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
       <div className="blueprint-summary"><span>현재 구조 <code data-testid="architecture-current">{currentId}</code></span><code title={architecture.digest}>snapshot {architecture.digest.slice(0, 10)}</code></div>
       <nav className="blueprint-breadcrumb" aria-label="구조 경로"><button data-testid="architecture-root" onClick={() => returnTo(architecture.structure.rootId)}>전체</button>{tree.breadcrumb(currentId).map((entry) => <button key={entry.id} data-ancestor-id={entry.id} aria-current={entry.id === currentId ? 'location' : undefined} onClick={() => returnTo(entry.id)}>{entry.title}</button>)}<button disabled={!current.parent} onClick={() => current.parent && returnTo(current.parent)}>뒤로</button></nav>
       <div className="ecosystem-toolbar">
-        <label className="ecosystem-search"><span>검색</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="구조 ID, 요구 ID, 제목, 파일" aria-label="구조와 요구 검색"/></label>
+        <label className="ecosystem-search"><span>검색</span><input type="search" value={query} onChange={(event) => dispatch({ type: "query", value: event.target.value })} placeholder="구조 ID, 요구 ID, 제목, 파일" aria-label="구조와 요구 검색"/></label>
         <div className="ecosystem-zoom" aria-label="설계도 배율"><button aria-label="설계도 축소" disabled={zoom <= 0.25} onClick={() => changeZoom(-0.15)}>−</button><output data-testid="architecture-zoom">{Math.round(zoom * 100)}%</output><button aria-label="설계도 확대" disabled={zoom >= 2.5} onClick={() => changeZoom(0.15)}>＋</button><button data-testid="architecture-fit" onClick={fit}>크기 맞춤</button></div>
       </div>
-      {query.trim() && <div className="ecosystem-results" aria-live="polite">{matches.length ? matches.map((entry) => <button key={entry.id} data-result-id={entry.id} onClick={() => navigate(entry.id, true)}>{entry.title} <code>{entry.id}</code></button>) : <span>일치하는 구조가 없습니다. 검색어를 바꿔 보세요.</span>}<button className="ecosystem-clear" onClick={() => setQuery("")}>검색 초기화</button></div>}
+      {query.trim() && <div className="ecosystem-results" aria-live="polite">{matches.length ? matches.map((entry) => <button key={entry.id} data-result-id={entry.id} onClick={() => navigate(entry.id, true)}>{entry.title} <code>{entry.id}</code></button>) : <span>일치하는 구조가 없습니다. 검색어를 바꿔 보세요.</span>}<button className="ecosystem-clear" onClick={() => dispatch({ type: "query", value: "" })}>검색 초기화</button></div>}
       <div className="blueprint-relation-toolbar">
         <div className="blueprint-relation-switch" aria-label="관계 표시">
           <button data-testid="architecture-structure-mode" aria-pressed={relationMode === 'structure'} onClick={() => setRelationMode('structure')}>내부 구성</button>
           <button data-testid="architecture-reference-mode" aria-pressed={relationMode === 'references'} onClick={() => setRelationMode('references')}>코드 의존 관계 <span>{dependencies.length}</span></button>
         </div>
-        {relationMode === 'references' && <label>참조 강조 <select aria-label="참조 강조 대상" value={referenceFocus} onChange={(event) => { setReferenceFocus(event.target.value); if (event.target.value !== 'all') { setSelectedId(event.target.value); } }}><option value="all">현재 단계 전체</option>{children.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}</select></label>}
+        {relationMode === 'references' && <label>참조 강조 <select aria-label="참조 강조 대상" value={referenceFocus} onChange={(event) => { highlight(event.target.value); }}><option value="all">현재 단계 전체</option>{children.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}</select></label>}
       </div>
       <div className="blueprint-canvas-caption"><span>{current.title} · 하위 구성 {children.length}개</span><span>{relationMode === 'structure' ? '포함 관계 · 노드를 누르면 역할과 내부 구성 열기' : '오른쪽에서 참조 → 왼쪽으로 도착 · 점선은 타입 전용'}</span></div>
       <div className="ecosystem-viewport blueprint-viewport" ref={viewport} tabIndex={0} aria-label="책임 계층 지도. Tab과 방향키로 이동, Enter 또는 Space로 진입"
-        onPointerDown={(event) => {
-          if (event.button !== 0 || (event.target as Element).closest('[role="button"]')) return;
-          const element = event.currentTarget;
-          drag.current = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
-          element.setPointerCapture(event.pointerId);
-        }} onPointerMove={(event) => {
-          const start = drag.current;
-          if (!start) return;
-          event.currentTarget.scrollLeft = start.left - (event.clientX - start.x);
-          event.currentTarget.scrollTop = start.top - (event.clientY - start.y);
-        }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+        {...drag}>
         <svg className="ecosystem-svg blueprint-svg" width={layout.width * zoom} height={layout.height * zoom} viewBox={`0 0 ${layout.width} ${layout.height}`} aria-label={`${current.title} 하위 책임`}>
           <defs><marker id={arrowId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
           {relationMode === 'structure' && layout.nodes.map((entry) => <path key={`parent:${entry.id}`} className="blueprint-hierarchy" d={responsibilityHierarchyPath(layout.parent, entry)} markerEnd={`url(#${arrowId})`}><title>{current.id} → {entry.id}: 정본 책임 계층 · 실행 순서 아님</title></path>)}
@@ -311,7 +312,7 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
               <text x={start.x + 8} y={start.y - 5} className="blueprint-edge-number">{index + 1}</text>
             </g>;
           })}
-          <g className="blueprint-parent" data-node-id={current.id} transform={`translate(${layout.parent.x} ${layout.parent.y})`} role="button" tabIndex={0} aria-label={`${current.title}, 현재 기능과 책임`} onClick={() => { setSelectedId(current.id); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedId(current.id); } }}>
+          <g className="blueprint-parent" data-node-id={current.id} transform={`translate(${layout.parent.x} ${layout.parent.y})`} role="button" tabIndex={0} aria-label={`${current.title}, 현재 기능과 책임`} onClick={() => { dispatch({ type: "selectParent" }); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); dispatch({ type: "selectParent" }); } }}>
             <title>{current.id} · {current.description}</title><rect width={layout.parent.width} height={layout.parent.height} rx="8"/>
             <text x="18" y="27" className="blueprint-node-title">{current.title}</text>
             <text x="18" y="50" className="blueprint-node-description">{responsibilityLines(current.description).map((line, index) => <tspan key={index} x="18" dy={index ? 18 : 0}>{line}</tspan>)}</text>
@@ -330,18 +331,18 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
         </svg>
       </div>
       {relationMode === 'references' && <div className="blueprint-stage-dependencies" aria-label="현재 단계 코드 의존 목록">
-        {drawnDependencies.map((edge, index) => <div key={`${edge.from}:${edge.to}`} className="blueprint-dependency-row"><span>{index + 1}</span><button onClick={() => { setReferenceFocus(edge.from); setSelectedId(edge.from); }}>{tree.node(edge.from).title}</button><span>→</span><button onClick={() => { setReferenceFocus(edge.to); setSelectedId(edge.to); }}>{tree.node(edge.to).title}</button><small>실행 {edge.runtime} · 혼합 {edge.mixed} · 타입 {edge.type}</small></div>)}
+        {drawnDependencies.map((edge, index) => <div key={`${edge.from}:${edge.to}`} className="blueprint-dependency-row"><span>{index + 1}</span><button onClick={() => { highlight(edge.from); }}>{tree.node(edge.from).title}</button><span>→</span><button onClick={() => { highlight(edge.to); }}>{tree.node(edge.to).title}</button><small>실행 {edge.runtime} · 혼합 {edge.mixed} · 타입 {edge.type}</small></div>)}
         {!drawnDependencies.length && <p>현재 표시 범위의 구성 사이에 import 참조가 없습니다. 범위 밖 참조는 선택 상세에서 확인합니다.</p>}
       </div>}
       <section className="blueprint-selection-summary" aria-label="선택한 노드 요약" data-selected-id={selectedId}>
         <div><strong>{selected.title}</strong><p>{selected.description}</p><span>하위 구성 {overview.components.length}개 · 담당 코드 {overview.declarations.length}개</span></div>
-        <div className="blueprint-selection-actions">{developmentModel && selectedId !== developmentModel.structureId && <button data-testid="architecture-workflow-locate" onClick={() => { navigate(developmentModel.structureId); setStatechartOpen(true); }}>{developmentModel.title} 상태도</button>}<button id={`${namespace}-statechart-open`} data-testid="architecture-statechart-open" onClick={() => setStatechartOpen(true)}>상태 전이 보기{selectedModel ? "" : " · 모델 없음"}</button>
-        <button data-testid="architecture-detail-toggle" aria-expanded={detailOpen} aria-controls={`${namespace}-architecture-detail`} onClick={() => detailOpen ? closeDetail() : setDetailOpen(true)}>{detailOpen ? '상세 접기' : '자세히 보기'}</button></div>
+        <div className="blueprint-selection-actions">{developmentModel && selectedId !== developmentModel.structureId && <button data-testid="architecture-workflow-locate" onClick={() => { navigate(developmentModel.structureId); dispatch({ type: "statechart", open: true }); }}>{developmentModel.title} 상태도</button>}<button id={`${namespace}-statechart-open`} data-testid="architecture-statechart-open" onClick={() => dispatch({ type: "statechart", open: true })}>상태 전이 보기{selectedModel ? "" : " · 모델 없음"}</button>
+        <button data-testid="architecture-detail-toggle" aria-expanded={detailOpen} aria-controls={`${namespace}-architecture-detail`} onClick={() => detailOpen ? closeDetail() : dispatch({ type: "detail", open: true })}>{detailOpen ? '상세 접기' : '자세히 보기'}</button></div>
       </section>
 
       <footer className="ecosystem-legend"><span>배경 드래그로 이동 · 노드를 눌러 내부 구성 탐색</span><span>포함 관계와 코드 참조 · 실행 추적 아님</span></footer>
     </main>
-    {statechartOpen && <WorkflowStatechartView key={selectedId} model={selectedModel} snapshot={statechartSnapshot} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { setStatechartOpen(false); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
+    {statechartOpen && <WorkflowStatechartView key={selectedId} model={selectedModel} snapshot={statechartSnapshot} onReadEvidence={id => api.developmentStatus(id)} onReadReport={id => readWorkflowReport(api, id)} onClose={() => { dispatch({ type: "statechart", open: false }); requestAnimationFrame(() => document.getElementById(`${namespace}-statechart-open`)?.focus()); }}/>}
     <aside id={`${namespace}-architecture-detail`} className="ecosystem-detail blueprint-detail" hidden={!detailOpen || statechartOpen} aria-label="선택한 책임 상세" data-selected-id={selectedId} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); closeDetail(); } }}>
       <div className="ecosystem-detail-heading"><button data-testid="architecture-detail-close" aria-label="지도 선택 상세 닫기" onClick={closeDetail}>닫기</button>선택한 책임 <code>{selectedId}</code></div>
       <div className="ecosystem-detail-content"><h2>{selected.title}</h2>

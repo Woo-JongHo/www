@@ -33,12 +33,25 @@ export async function refreshSnapshot(
   }
 }
 
-export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelection>, view: WorkspaceView) {
+export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelection>, view: WorkspaceView, setView: (view: WorkspaceView) => void) {
   const { workspace, matchesSelection, requireSelection, transition } = selection;
   const [snapshot , setSnapshot] = useState<DashboardSnapshot | null>(null);
   const [loading  , setLoading ] = useState(false);
   const [error    , setError   ] = useState("");
   const generation = useRef(0);
+  const [targetKey      , setTargetKey     ] = useState<string | null>(null);
+  const [operationFocus , setOperationFocus] = useState("");
+  const [mapUnit        , setMapUnit       ] = useState("");
+
+  function openOperations(id: string) {
+    setOperationFocus(id);
+    setView("fta-operations");
+  }
+
+  function openMap(id: string) {
+    setMapUnit(id);
+    setView("node-map");
+  }
 
   const refreshDashboard = async () => {
     const selected = transition.selectionRef.current;
@@ -62,5 +75,8 @@ export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelect
     return () => { window.clearInterval(timer); generation.current++; };
   }, [workspace?.workspaceKey, workspace?.selectionEpoch, view === "home", view === "dashboard"]);
 
-  return { snapshot, loading, error, onLoadWork, refreshDashboard };
+  return {
+    snapshot, loading, error, onLoadWork, refreshDashboard,
+    targetKey, setTargetKey, operationFocus, mapUnit, openOperations, openMap,
+  };
 }

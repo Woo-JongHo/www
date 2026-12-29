@@ -6,8 +6,8 @@
 import { projectNativeActivity, type ActivityTurn, type PlanStep } from "./native-activity";
 import { mergeRetainedEvents, type AppEvent } from "../../shared";
 import type { WwwDevelopmentStage, WwwPlanSnapshot } from "./www-activity";
-import { connectionParts, record, text, turnScope } from "./overview/event";
-import { activeIndex, documentChecklist, planRows, publishedTodoRows, type AgentPlanStep } from "./overview/plans";
+import { completedCommentary, createTurnFilter, record, text } from "./overview/event";
+import { activeIndex, displayPlan, nativePlan, publishedTodoRows, type AgentPlanStep } from "./overview/plans";
 import { createStageTracker, type SkillId } from "./overview/stages";
 import { createSubagentTracker, type Subagent, type TurnResultIssues } from "./overview/subagents";
 
@@ -54,32 +54,7 @@ export interface AgentOverviewProjection {
   judgment: { id: string; source: "reasoningSummary" | "answer"; text: string; streaming: boolean; truncated: boolean; planIndex: number | null } | null;
 }
 
-/** 공개 이벤트의 근거만 사용해 WWW 개요를 만든다. */
-export function projectAgentOverview(events: readonly AppEvent[], threadId: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = [], chatBlocks: readonly PublicChatBlock[] = []): AgentOverviewProjection {
-  const operationScope = turnScope(threadId);
-  const ordered = [...events].sort((a, b) => a.seq - b.seq);
-  const timeline = mergeRetainedEvents(ordered, retainedEvents);
-  const turnScopes = new Map<string, string>();
-  const foreignTransport = new Set<number>();
-  let connection: string | null = null;
-  for (const event of timeline) {
-    if (event.kind === "notification" && event.method === "turn/started") {
-      const data = record(event.params);
-      const turn = record(data.turn);
-      const owner = text(data.threadId) || text(turn.threadId) || text(record(data.thread).id);
-      const id = text(data.turnId) || text(turn.id);
-      if (id && threadId && owner === threadId && !turnScopes.has(id)) {
-        turnScopes.set(id, operationScope(event, id));
-        connection = connectionParts(event).some(value => value != null) ? operationScope(event, null) : null;
-      }
-    }
-    if (event.method.startsWith("transport/") && connection && connectionParts(event).some(value => value != null)
-      && operationScope(event, null) !== connection) foreignTransport.add(event.seq);
-  }
-  // WWW 관측 사건은 Native 턴을 만들거나 현재 요청을 바꾸지 않는다.
-  const nativeEvents = (rows: readonly AppEvent[]) => rows.filter(event => !foreignTransport.has(event.seq) && !event.method.startsWith("www/"));
-  const native = projectNativeActivity(nativeEvents(events), threadId, workspacePath, nativeEvents(retainedEvents));
-  const current = threadId ? native.turns.at(-1) ?? null : null;
+function publicJudgment(chatBlocks: readonly PublicChatBlock[], current: ActivityTurn | null, threadId: string | null) {
   let summary: PublicChatBlock | undefined;
   let answer: PublicChatBlock | undefined;
   if (current?.turnId) {
@@ -105,6 +80,114 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     truncated: publicText.summaryTruncated === true,
     planIndex: null,
   } : null;
+  return { judgment, firstSeq: summary?.summaryFirstSeq };
+}
+
+function createProgress() {
+  let progress: AgentOverviewProjection["progress"] = null;
+  let progressKey = "";
+  let progressEpoch = 0;
+  let messageId = "";
+  let latestMessageId = "";
+  let progressBoundary: "open" | "suspended" | "settled" = "open";
+  let started = false;
+  const definitiveCompletions = new Set<string>();
+  const messageKeys = new Map<string, string>();
+  const completedMessages = new Set<string>();
+  const messageBodies = new Set<string>();
+
+  function close() {
+    if (!started) return;
+    progressBoundary = "settled";
+  }
+
+  function settle(event: AppEvent, item: Record<string, unknown>, historical: boolean, index: number | null) {
+    const id = text(item.id);
+    if (!id || !completedCommentary(event, item)) return;
+    if (progressBoundary === "settled" && typeof item.text !== "string") return;
+    const canSettle = progressBoundary === "settled" ? !historical : !event.historical;
+    if (canSettle && typeof item.text === "string" && progress?.source === "commentary"
+      && id === messageId && !definitiveCompletions.has(id)) {
+      progress = item.text ? { text: item.text, planIndex: index, source: "commentary", at: event.at } : null;
+    }
+    completedMessages.add(id);
+    definitiveCompletions.add(id);
+  }
+
+  function accepts(event: AppEvent, data: Record<string, unknown>, historical: boolean, index: number | null) {
+    started = true;
+    if (event.method === "turn/completed") {
+      if (!event.historical || record(data.turn).status !== "unknown") progressBoundary = "settled";
+      else if (progressBoundary === "open") progressBoundary = "suspended";
+      return false;
+    }
+    if (event.method === "turn/started") {
+      if (!event.historical && progressBoundary === "suspended") {
+        progressBoundary = "open";
+        for (const id of completedMessages) if (!definitiveCompletions.has(id)) completedMessages.delete(id);
+      }
+      return false;
+    }
+    if (progressBoundary === "open") return true;
+    settle(event, record(data.item), historical, index);
+    return false;
+  }
+
+  function updatePlan(event: AppEvent, plan: PlanStep[], index: number | null, explanation: string) {
+    const key = index === null ? "" : `${index}:${plan[index]?.step}`;
+    if (key !== progressKey || explanation) {
+      progressKey = key;
+      progressEpoch++;
+      messageId = "";
+      progress = explanation ? { text: explanation, planIndex: index, source: "plan-explanation", at: event.at } : null;
+    }
+  }
+
+  function observe(event: AppEvent, data: Record<string, unknown>, index: number | null) {
+    const item = record(data.item);
+    const delta = event.method === "item/agentMessage/delta" && data.phase === "commentary";
+    const message = (event.method === "item/started" || event.method === "item/completed")
+      && item.type === "agentMessage" && item.phase === "commentary";
+    const id = delta ? text(data.itemId) : message ? text(item.id) : "";
+    if (!id) return;
+    if (completedMessages.has(id) && (event.method !== "item/completed" || messageId !== id)) return;
+    if (messageBodies.has(id) && event.method === "item/started") return;
+    if (event.method === "item/completed") {
+      completedMessages.add(id);
+      if (completedCommentary(event, item)) definitiveCompletions.add(id);
+    }
+    const contextKey = `${progressEpoch}:${progressKey || "unlinked"}`;
+    if (!messageKeys.has(id)) {
+      messageKeys.set(id, contextKey);
+      latestMessageId = id;
+    }
+    const displayed = messageId === id && progress?.source === "commentary";
+    if (latestMessageId !== id && (event.method === "item/started" || !displayed)) return;
+    if (messageKeys.get(id) !== contextKey) return;
+    const body = delta ? text(data.delta) : item.text;
+    if (typeof body !== "string") return;
+    if (!body) {
+      if (event.method === "item/completed" && displayed) progress = null;
+      return;
+    }
+    const prior = delta && displayed ? progress?.text ?? "" : "";
+    progress = { text: prior + body, planIndex: index, source: "commentary", at: event.at };
+    messageId = id;
+    messageBodies.add(id);
+  }
+
+  return { close, accepts, updatePlan, observe, snapshot: () => progress };
+}
+
+/** 공개 이벤트의 근거만 사용해 WWW 개요를 만든다. */
+export function projectAgentOverview(events: readonly AppEvent[], threadId: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = [], chatBlocks: readonly PublicChatBlock[] = []): AgentOverviewProjection {
+  const ordered = [...events].sort((a, b) => a.seq - b.seq);
+  const timeline = mergeRetainedEvents(ordered, retainedEvents);
+  const { foreignTransport, notification } = createTurnFilter(timeline, threadId);
+  // WWW 관측 사건은 Native 턴을 만들거나 현재 요청을 바꾸지 않는다.
+  const nativeEvents = (rows: readonly AppEvent[]) => rows.filter(event => !foreignTransport.has(event.seq) && !event.method.startsWith("www/"));
+  const native = projectNativeActivity(nativeEvents(events), threadId, workspacePath, nativeEvents(retainedEvents));
+  const current = threadId ? native.turns.at(-1) ?? null : null;
   const stages = createStageTracker(current, native.historyTruncated);
   const subagents = createSubagentTracker(threadId, current?.turnId ?? null);
   let publishedTodo: AgentPlanStep[] = [];
@@ -113,19 +196,8 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   let nativePlanAt: string | null = null;
   let nativePlanSeq: number | null = null;
   let plan: PlanStep[] = [];
-  let progress: AgentOverviewProjection["progress"] = null;
-  let progressKey = "";
-  let progressEpoch = 0;
-  let messageId = "";
-  let latestMessageId = "";
-  let progressBoundary: "open" | "suspended" | "settled" = "open";
-  let progressScope: string | null = null;
-  let progressVisibilityClosed = false;
-  const turnThreads = new Map<string, Set<string>>();
-  const definitiveCompletions = new Set<string>();
-  const messageKeys = new Map<string, string>();
-  const completedMessages = new Set<string>();
-  const messageBodies = new Set<string>();
+  const progress = createProgress();
+  let planIndex: number | null = null;
   const seen = new Set<number>();
   for (const event of timeline) {
     if (seen.has(event.seq) || foreignTransport.has(event.seq)) continue;
@@ -138,67 +210,18 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
       if (!event.historical) {
         subagents.close();
         stages.close();
-        if (progressScope !== null) { progressBoundary = "settled"; progressVisibilityClosed = true; }
+        progress.close();
       }
       continue;
     }
-    const data = record(event.params);
-    const turnData = record(data.turn);
-    const eventTurnId = text(data.turnId) || text(turnData.id);
-    let eventThreadId = text(data.threadId) || text(turnData.threadId) || text(record(data.thread).id);
-    if (eventThreadId && eventTurnId) {
-      const owners = turnThreads.get(eventTurnId) ?? new Set<string>();
-      owners.add(eventThreadId);
-      turnThreads.set(eventTurnId, owners);
-    }
-    if (!eventThreadId && eventTurnId) {
-      const owners = turnThreads.get(eventTurnId);
-      if (owners?.size === 1) eventThreadId = [...owners][0] ?? "";
-    }
-    if (!threadId || eventThreadId !== threadId) continue;
-    if (event.kind !== "notification") continue;
-    if (eventTurnId) {
-      const scope = operationScope(event, eventTurnId);
-      const owner = turnScopes.get(eventTurnId);
-      if (owner !== undefined && owner !== scope) continue;
-      // WWW 보조 관측은 턴의 연결 범위를 소유할 수 없다.
-      if (owner === undefined && event.method.startsWith("www/")) continue;
-      if (owner === undefined) turnScopes.set(eventTurnId, scope);
-    }
+    const context = notification(event);
+    if (!context) continue;
+    const { data, turnId: eventTurnId } = context;
     if (event.method === "thread/configured") stages.configure(data);
     subagents.observe(event, eventTurnId, data);
     if (event.method === "www/subagentTurnOutcome" || event.method === "www/subagentObserved") continue;
-    const item = record(data.item);
     if (!current?.turnId || eventTurnId !== current.turnId) continue;
-    const scope = operationScope(event, eventTurnId);
-    progressScope ??= scope;
-    if (event.method === "turn/completed") {
-      if (!event.historical || record(data.turn).status !== "unknown") progressBoundary = "settled";
-      else if (progressBoundary === "open") progressBoundary = "suspended";
-      continue;
-    }
-    if (event.method === "turn/started") {
-      if (!event.historical && progressBoundary === "suspended" && !progressVisibilityClosed) {
-        progressBoundary = "open";
-        for (const id of completedMessages) if (!definitiveCompletions.has(id)) completedMessages.delete(id);
-      }
-      continue;
-    }
-    if (progressBoundary !== "open" || progressVisibilityClosed) {
-      const id = text(item.id);
-      if (event.method === "item/completed" && item.type === "agentMessage" && item.phase === "commentary" && id
-        && (!event.historical || (typeof item.completedAtMs === "number" && Number.isSafeInteger(item.completedAtMs)))) {
-        if (progressBoundary === "settled" && typeof item.text !== "string") continue;
-        const canSettleDisplayed = progressBoundary === "settled" ? !current.historical : !event.historical && !progressVisibilityClosed;
-        if (canSettleDisplayed && typeof item.text === "string" && progress?.source === "commentary"
-          && id === messageId && !definitiveCompletions.has(id)) {
-          progress = item.text ? { text: item.text, planIndex: activeIndex(plan), source: "commentary", at: event.at } : null;
-        }
-        completedMessages.add(id);
-        definitiveCompletions.add(id);
-      }
-      continue;
-    }
+    if (!progress.accepts(event, data, current.historical, planIndex)) continue;
     if (event.method === "www/developmentStage" || event.method === "www/planLinked"
       || event.method === "www/planAmbiguous" || event.method === "www/harnessObserved") {
       stages.observe(event, data);
@@ -207,7 +230,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     if (event.method === "www/todoPublished" && !event.historical && !current.historical) {
       if (Array.isArray(data.items)) {
         const items = publishedTodoRows(data.items);
-        if (items.length > 0 && items.length === data.items.length) {
+        if (items.length > 0) {
           publishedTodo = items;
           todoPublishedAt = event.at;
         }
@@ -217,74 +240,27 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     if (event.method === "turn/plan/updated") {
       nativePlanAt = event.at;
       nativePlanSeq = event.seq;
-      planState = !Array.isArray(data.plan) ? "invalid" : data.plan.length ? "provided" : "empty";
-      plan = Array.isArray(data.plan) ? planRows(data.plan) : [];
-      if (Array.isArray(data.plan) && plan.length !== data.plan.length) planState = "invalid";
-      // 일부 유효 행도 손상된 계획의 활성 항목으로 사용하지 않는다.
-      if (planState === "invalid") plan = [];
-      const index = activeIndex(plan);
-      const key = index === null ? "" : `${index}:${plan[index]?.step}`;
-      if (key !== progressKey) { progress = null; messageId = ""; progressEpoch++; }
-      progressKey = key;
-      const explanation = text(data.explanation);
-      if (explanation) { progress = { text: explanation, planIndex: index, source: "plan-explanation", at: event.at }; messageId = ""; progressEpoch++; }
+      const parsed = nativePlan(data.plan);
+      planState = parsed.state;
+      plan = parsed.rows;
+      planIndex = activeIndex(plan);
+      progress.updatePlan(event, plan, planIndex, text(data.explanation));
       continue;
     }
-    const index = activeIndex(plan);
-    const commentaryId = event.method === "item/agentMessage/delta" && data.phase === "commentary" ? text(data.itemId)
-      : (event.method === "item/started" || event.method === "item/completed") && item.type === "agentMessage" && item.phase === "commentary" ? text(item.id) : "";
-    if (commentaryId && completedMessages.has(commentaryId) && (event.method !== "item/completed" || messageId !== commentaryId)) continue;
-    if (commentaryId && messageBodies.has(commentaryId) && event.method === "item/started") continue;
-    if (commentaryId && event.method === "item/completed") {
-      completedMessages.add(commentaryId);
-      if (!event.historical || (typeof item.completedAtMs === "number" && Number.isSafeInteger(item.completedAtMs))) definitiveCompletions.add(commentaryId);
-    }
-    const contextKey = `${progressEpoch}:${progressKey || "unlinked"}`;
-    if (commentaryId && !messageKeys.has(commentaryId)) {
-      messageKeys.set(commentaryId, contextKey);
-      latestMessageId = commentaryId;
-    }
-    const updatesDisplayedCommentary = event.method !== "item/started" && messageId === commentaryId && progress?.source === "commentary";
-    if (commentaryId && latestMessageId !== commentaryId && !updatesDisplayedCommentary) continue;
-    if (event.method === "item/agentMessage/delta" && data.phase === "commentary" && text(data.delta) && text(data.itemId)) {
-      const id = text(data.itemId);
-      if (messageKeys.get(id) !== contextKey) continue;
-      const prior = messageId === id && progress?.source === "commentary" ? progress.text : "";
-      progress = { text: prior + text(data.delta), planIndex: index, source: "commentary", at: event.at };
-      messageId = id;
-      messageBodies.add(id);
-    } else if ((event.method === "item/started" || event.method === "item/completed") && item.type === "agentMessage" && item.phase === "commentary" && typeof item.text === "string") {
-      const id = text(item.id);
-      if (!id || messageKeys.get(id) !== contextKey) continue;
-      if (item.text) {
-        progress = { text: item.text, planIndex: index, source: "commentary", at: event.at };
-        messageId = id;
-        messageBodies.add(id);
-      } else if (event.method === "item/completed" && messageId === id && progress?.source === "commentary") {
-        progress = null;
-        messageId = id;
-      }
-    }
+    progress.observe(event, data, planIndex);
   }
   const stage = stages.snapshot();
-  const { planDocument: connectedPlan, planAmbiguous, planSteerUncertain } = stage;
-  const documentPlan = planState === "unprovided" ? documentChecklist(connectedPlan) : [];
-  const publishedDetail = publishedTodo.some(item => item.description || item.children?.length);
-  // 공개 설명과 하위 항목은 문서 연결의 모호성과 독립된 현재 턴 공개 상태다.
-  const planFromTodo = publishedDetail || (!planAmbiguous && !planSteerUncertain && publishedTodo.length > 0
-    && planState === "unprovided" && !connectedPlan);
-  const finalPlan = planFromTodo ? publishedTodo : plan.length ? plan : documentPlan;
-  const effectivePlanState = planFromTodo ? "provided" : planState;
-  const activePlanIndex = activeIndex(finalPlan);
+  const display = displayPlan(planState, plan, publishedTodo, stage);
+  const { judgment, firstSeq } = publicJudgment(chatBlocks, current, threadId);
   // 계획 변경 이후 수신한 공개 요약만 해당 단계에서 관측한 것으로 표시한다.
-  if (!planFromTodo && judgment && summary?.summaryFirstSeq !== undefined && nativePlanSeq !== null && summary.summaryFirstSeq > nativePlanSeq) {
-    judgment.planIndex = activeIndex(plan);
+  if (!display.planFromTodo && judgment && firstSeq !== undefined && nativePlanSeq !== null && firstSeq > nativePlanSeq) {
+    judgment.planIndex = planIndex;
   }
-  const displayedProgress = planFromTodo && progress && progress.planIndex !== null ? { ...progress, planIndex: null } : progress;
+  const latest = progress.snapshot();
   return {
-    threadId, current, ...stage, ...subagents.snapshot(),
-    plan: finalPlan, planFromDocument: !planFromTodo && documentPlan.length > 0, planFromTodo, activePlanIndex,
-    planState: effectivePlanState, nativePlanAt, todoPublishedAt, historyTruncated: native.historyTruncated,
-    progress: displayedProgress, judgment,
+    threadId, current, ...stage, ...subagents.snapshot(), ...display,
+    nativePlanAt, todoPublishedAt, historyTruncated: native.historyTruncated,
+    progress: display.planFromTodo && latest && latest.planIndex !== null ? { ...latest, planIndex: null } : latest,
+    judgment,
   };
 }

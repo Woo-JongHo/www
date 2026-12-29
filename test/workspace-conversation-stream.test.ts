@@ -1,6 +1,6 @@
 /** @verifies RESP-CHAT-WORKSPACE */
 import { expect, test } from "bun:test";
-import { advanceConversationStream, initialConversationStream } from "../src/workspace/selection/conversation-stream";
+import { advanceConversationStream, conversationStatus, initialConversationStream, visibleTurnSummary } from "../src/workspace/selection/conversation-stream";
 import type { ScopedAppEvent } from "../src/shared";
 
 const selection = { sessionId: "tab", workspaceKey: "repo", processEpoch: "host", selectionEpoch: 1 };
@@ -58,4 +58,57 @@ test("재연결 기록이 대화와 활동을 교체하며 늦은 이전 연결�
   const next = advanceConversationStream(restored.next, { ...arrival, live: [event(12), event(4, "turn/started", 2)] });
   expect(next.next.events.map(entry => entry.seq)).toEqual([1, 2, 4]);
   expect(next.newContent).toBe(true);
+});
+
+test("보이는 턴의 확정 답변·열린 승인만 집계하고 실패한 요청은 다른 턴에도 남긴다", () => {
+  const scope = { threadId: "a", turnId: "turn" };
+  const answer = { ...scope, kind: "answer", id: "final", text: "완료", streaming: false } as const;
+  const approval = {
+    ...scope, kind: "approval", id: "review", requestId: 1, approvalToken: null,
+    method: "approval", summary: "검토", supported: true, state: "open", open: true,
+  } as const;
+  const result = visibleTurnSummary([], [
+    { ...scope, kind: "explanation", source: "commentary", id: "process", text: "진행", streaming: false },
+    { ...answer, id: "first" }, answer, { ...answer, id: "partial", streaming: true },
+    { ...answer, id: "empty", text: " " }, { ...answer, id: "other", turnId: "other" },
+    approval, { ...approval, id: "closed", open: false }, { ...approval, id: "old", turnId: "other" },
+    { ...scope, kind: "user", id: "failed", state: "failed", error: "실패", turnId: null, text: "요청" },
+  ], "turn");
+  expect(result.finalAnswer).toBe(answer);
+  expect(result.showAnswerJump).toBe(true);
+  expect(result.approvalCount).toBe(1);
+  expect(result.activeBlocks.map(block => block.id)).toEqual(["process", "first", "final", "partial", "empty", "review", "closed", "failed"]);
+  expect(visibleTurnSummary([], [{ ...answer, turnId: null }], null).finalAnswer).toBeUndefined();
+});
+
+test("진행 시각은 복원 이력·타 턴·잘못된 날짜를 제외하고 첫 시작과 마지막 실시간 사건을 쓴다", () => {
+  const summary = visibleTurnSummary([
+    { ...event(1), historical: true },
+    { ...event(2), at: "1970-01-01T00:00:00Z" },
+    { ...event(3), at: "1970-01-01T00:00:01Z" },
+    { ...event(4, "item/completed"), at: "1970-01-01T00:00:02Z" },
+    { ...event(5), at: "invalid" },
+    { ...event(6), params: { turnId: "other" } },
+  ], [], "turn");
+  expect(summary.startedAt).toBe(0);
+  expect(summary.lastActivityAt).toBe(2000);
+});
+
+test("압축 안내는 유휴 상태에서만 상단에 표시하고 미결 승인과 압축 실패 원문을 보존한다", () => {
+  const input = {
+    sending: false, switching: false, working: false, turn: "completed", turnId: null,
+    transport: "connected", interrupt: "idle", approvals: 0,
+  } as const;
+  const compact = conversationStatus(input, { state: "pending" }, 0);
+  expect(compact.compacting).toBe(true);
+  expect(compact.compactionNotice).toBe("대화 압축 접수 대기");
+  expect(compact.topStatus.label).toBe("대화 압축 중");
+  expect(compact.statusText).toBe("실행 종료");
+  const blocked = conversationStatus({ ...input, approvals: 1 }, { state: "running" }, 0);
+  expect(blocked.topStatus.label).toBe("승인 대기");
+  expect(blocked.statusText).toBe("사용자 결정 대기");
+  const failed = conversationStatus(input, { state: "failed", message: "압축 실패" }, 1);
+  expect(failed.statusText).toBe("사용자 결정 대기");
+  expect(failed.compactionNotice).toBe("압축 실패");
+  expect(failed.compacting).toBe(false);
 });

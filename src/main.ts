@@ -4,8 +4,9 @@
  */
 import { appBuildInfo } from "./platform/model/build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { acceptedFeedbackRequest, createFeedbackService } from "./feedback/main/feedback-service";
@@ -170,6 +171,47 @@ function registerChatTheme(): void {
   });
 }
 
+let measuring: Promise<void> | undefined;
+function measureWorkingTree() {
+  if (!measuring) {
+    measuring = new Promise<void>((done, fail) => {
+      execFile("node", [join(APP_PATH, "scripts/health-history.ts")], { cwd: APP_PATH, timeout: 60000 }, error => {
+        if (error) fail(new Error("건전성 분석을 실행하지 못했습니다. Node 설치와 Git 저장소를 확인하세요."));
+        else done();
+      });
+    }).finally(() => { measuring = undefined; });
+  }
+  return measuring;
+}
+
+function healthHistory() {
+  const built = join(DIST, "health-history.json");
+  const local = join(APP_PATH, ".www", "health-history.json");
+  try {
+    const live = !app.isPackaged && !PROBE_PATH && existsSync(local) && (!existsSync(built) || statSync(local).mtimeMs > statSync(built).mtimeMs);
+    const report: unknown = JSON.parse(readFileSync(live ? local : built, "utf8"));
+    if (report && typeof report === "object" && "version" in report && report.version === "v1"
+      && (!("warning" in report) || typeof report.warning === "string")
+      && "entries" in report && Array.isArray(report.entries) && report.entries.every(validEntry)) return report;
+  } catch { /* 건전성 기록이 없어도 기존 구조 지도는 열린다. */ }
+  return { version: "v1", entries: [], warning: "건전성 기록을 읽을 수 없습니다. WWW에서 npm run health를 실행해 다시 측정하세요." };
+}
+
+function validEntry(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const entry: Record<string, unknown> = Object.fromEntries(Object.entries(value));
+  return typeof entry.id === "string" && typeof entry.subject === "string" && typeof entry.date === "string"
+    && (entry.parent === null || typeof entry.parent === "string") && Number.isFinite(entry.total)
+    && Array.isArray(entry.changed) && entry.changed.every(file => typeof file === "string")
+    && Array.isArray(entry.metrics) && entry.metrics.length === 10 && entry.metrics.every((item: unknown) => {
+      if (!item || typeof item !== "object") return false;
+      const metric: Record<string, unknown> = Object.fromEntries(Object.entries(item));
+      return typeof metric.name === "string" && typeof metric.detail === "string" && typeof metric.measure === "string"
+        && Number.isFinite(metric.score) && Number.isFinite(metric.max) && Array.isArray(metric.files)
+        && metric.files.every(file => typeof file === "string");
+    });
+}
+
 function loadWwwNodeMap() {
   const bundled = app.isPackaged || !!PROBE_PATH;
   const source = join(DIST, "projects.sqlite3");
@@ -200,9 +242,10 @@ function registerIpc(): void {
       }
     });
   });
-  ipcMain.handle("www:node-map", event => {
+  ipcMain.handle("www:node-map", async (event, refresh: unknown) => {
     if (!window || event.senderFrame !== window.webContents.mainFrame) throw new Error("WWW 창에서만 지도를 조회할 수 있습니다.");
-    return loadWwwNodeMap();
+    if (refresh === true && !app.isPackaged && !PROBE_PATH) await measureWorkingTree();
+    return { ...loadWwwNodeMap(), health: healthHistory() };
   });
   const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:older", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {

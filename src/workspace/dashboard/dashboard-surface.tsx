@@ -12,16 +12,12 @@ interface DashboardSurfaceProps {
   active         : boolean                         ;
   workspace      : WorkspaceSelection | null       ;
   view           : WorkspaceView                   ;
-  targetKey      : string | null                   ;
-  operationFocus : string                          ;
   dashboard      : ReturnType<typeof useDashboard> ;
-  onFta(id: string): void;
-  onMap(id: string): void;
 }
 
 export function DashboardSurface(props: DashboardSurfaceProps) {
-  const { active, workspace, view, targetKey, operationFocus, onFta, onMap } = props           ;
-  const { snapshot, loading, error, onLoadWork, refreshDashboard           } = props.dashboard ;
+  const { active, workspace, view } = props;
+  const { snapshot, loading, error, onLoadWork, refreshDashboard, targetKey, operationFocus, openOperations, openMap } = props.dashboard;
   const projectKey = view === "dashboard"
     ? targetKey ?? snapshot?.projects.find(item => item.project.path === workspace?.path)?.project.key ?? workspace?.workspaceKey
     : undefined;
@@ -32,7 +28,7 @@ export function DashboardSurface(props: DashboardSurfaceProps) {
     data-testid={view === "home" ? "view-page" : "target-dashboard"}>
     {active && workspace && operations && <OperationsView
       key={workspace.workspaceKey + workspace.selectionEpoch + view} workspace={workspace}
-      project={view !== "home"} focused={operationFocus} dashboard={snapshot} onFta={onFta} onMap={onMap}/>}
+      project={view !== "home"} focused={operationFocus} dashboard={snapshot} onFta={openOperations} onMap={openMap}/>}
     {view !== "fta-operations" && <DashboardView
       key={`${workspace?.workspaceKey}:${workspace?.selectionEpoch}`} snapshot={snapshot}
       loading={loading} error={error || null} projectKey={projectKey}

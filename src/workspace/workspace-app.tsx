@@ -25,7 +25,6 @@ import { WorkspaceSurfaces } from "./workspace-surfaces";
 import { FeedbackControl } from "../feedback/renderer/feedback-view";
 import { CommandPickers, SideQuestionView } from "../chat/commands/command-view";
 import { useCommands } from "../chat/commands/use-commands";
-import { currentTurnEvents } from "../chat/model/chat-state";
 import { DashboardSurface } from "./dashboard/dashboard-surface";
 import { useDashboard } from "./dashboard/use-dashboard";
 import { useSessionApi } from "../bridge/renderer/session-api";
@@ -34,20 +33,8 @@ import { SessionSwitcher, SessionTabs, type SessionCloseState, type SessionTabsP
 import { ChatComposer, createChatThumbnail } from "../chat/composer/composer";
 import { useChatDraft } from "../chat/renderer/chat-draft";
 import { sendChat, type ChatSendState } from "../chat/renderer/chat-send";
-import { chatStatus } from "../chat/model/chat-status";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { Block } from "../chat/model/projection";
-import type { ChatTheme, NativeSessionSummary, ProjectInfo, ResourceScope, SelectionRef, TurnState } from "../shared";
-
-function turnLabel(turn: TurnState): string {
-  if (turn === "idle"       ) return "요청 전";
-  if (turn === "starting"   ) return "요청 접수 확인 중";
-  if (turn === "running"    ) return "실행 중";
-  if (turn === "completed"  ) return "실행 종료";
-  if (turn === "interrupted") return "중단 확인";
-  if (turn === "failed"     ) return "실행 실패";
-  return "실행 결과 미확인";
-}
+import type { ChatTheme, NativeSessionSummary, ProjectInfo, SelectionRef } from "../shared";
 
 export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarToggle, agentOverride, onAgentChange, session, active, initial, theme, themeReady, onThemeChange, onCloseState, sessionTabs }: {
   sidebarExpanded: boolean;
@@ -74,17 +61,13 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   }, []);
   const [view              , setView             ] = useState<WorkspaceView>(initial ? "start" : "chat");
   const chatAgentOpen = agentOverride ?? (view === "chat" && !compactChat);
-  const [operationFocus , setOperationFocus] = useState("");
-  const [mapUnit        , setMapUnit       ] = useState("");
-  const [targetKey      , setTargetKey     ] = useState<string | null>(null);
   const selection = useSelection();
   const {
-    workspace, threadId, resources, switching,
+    workspace, threadId, resources, projectStorageWarnings, switching,
     requireSelection, matchesSelection, selectThread,
     beginResourceLoad,
   } = selection;
   const { selectionRef, threadRef, switchingRef, switchGeneration } = selection.transition;
-  const [projectStorageWarnings , setProjectStorageWarnings] = useState<readonly ResourceScope[]>([]);
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const agentToggleRef = useRef<HTMLButtonElement>(null);
   const monitoring = useMonitoring(active && view === "monitoring", projectListOpen, setView, agentToggleRef, chatNavigationToggle) ;
@@ -101,10 +84,10 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const sendState = useRef<ChatSendState>({ generation: 0, sending: false }).current;
   const {
     reading, events, historyControls, activityState, projection, agentOverview,
-    chatInput, visibleTurnId, activeBlocks, sameSession, autoReportHint, clearReportHint,
+    chatInput, visibleTurnId, turn, status, sameSession, autoReportHint, clearReportHint,
     catalog, consumeEvents, transcriptState, currentSendInput, sendEventStart, markSendStart,
   } = useConversationStream({
-    selection, session, sendState, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
+    selection, session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
   });
   const { list, refresh: refreshConversations, clear: clearConversations } = catalog;
   const { currentKey, rowMemory, editDraft, rememberReading, restoreReading, scroll } = reading;
@@ -116,13 +99,11 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     resumeTranscriptTail   ,
   } = scroll;
 
-  const compaction = matchesSelection(session.workspace, workspace) && session.threadId === threadId ? session.compaction : null ;
-  const compacting = compaction?.state === "pending" || compaction?.state === "running"                                          ;
-  const compactionNotice = compaction && "message" in compaction ? compaction.message
-    : compaction?.state === "completed" ? "대화 압축 완료"
-      : compaction?.state === "pending" ? "대화 압축 접수 대기"
-        : compaction?.state === "running" ? "대화 압축 중" : "";
-  const selectionBlocked = failedDraft !== null || chatInput.working || sending || switching || compacting || chatInput.approvals > 0;
+  const { activeBlocks, finalAnswer, showAnswerJump, approvalCount, startedAt, lastActivityAt } = turn;
+  const { compacting, compactionNotice, composerStatus, topStatus, statusText } = status;
+  const busy = chatInput.working || chatInput.approvals > 0 || compacting;
+  const selectionBlocked = failedDraft !== null || busy || sending || switching;
+  const canApplyFeedback = !selectionBlocked && !hasDraft && approvalCount === 0;
 
   useEffect(() => {
     const reason = compacting ? "대화 압축이 끝난 뒤 닫을 수 있습니다."
@@ -147,8 +128,8 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     });
   }, [composer]);
 
-  const dashboard = useDashboard(api, selection, view);
-  const { refreshDashboard } = dashboard;
+  const dashboard = useDashboard(api, selection, view, setView);
+  const { refreshDashboard, setTargetKey, openOperations, openMap } = dashboard;
   const {
     projects, projectError, setProjectError, projectLoading, favoritePending, refreshProjects, toggleFavorite,
   } = useProjectCatalog(api, selection, sessionId, active, projectListOpen);
@@ -162,7 +143,6 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     projectListOpen: () => listPanel.current !== null,
     restoreReadingState(result, projectChanged) {
       if (projectChanged) {
-        if (result.resourceStorageWarnings?.length) setProjectStorageWarnings(result.resourceStorageWarnings);
         clearConversations();
         clearReportHint();
       }
@@ -218,7 +198,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     promptInput                                                            ,
     blocks    : projection.blocks                                          ,
     active                                                                 ,
-    busy      : chatInput.working || chatInput.approvals > 0 || compacting ,
+    busy                                                                   ,
     themeReady                                                             ,
     onThemeChange                                                          ,
     setInputNotice                                                         ,
@@ -307,30 +287,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     selection, events, projection, visibleTurnId, activeBlocks, working: chatInput.working,
     sending, pending: pendingPrompt !== null, compacting, view, setView, scroll, agentToggleRef, promptInput,
   });
-  const composerStatus = chatStatus({ ...chatInput, sending, switching });
-  const topStatus = compacting && composerStatus.tone === "idle"
-    ? { label: "대화 압축 중", tone: "waiting" }
-    : composerStatus;
-
   const answerId = useId();
-  const finalAnswer = visibleTurnId === null
-    ? undefined
-    : activeBlocks.filter((block) => block.kind === "answer" && !block.streaming && block.text.trim()).at(-1);
-
-  const visibleTurnEvents = currentTurnEvents(events, visibleTurnId);
-
-  const approvals    = activeBlocks.filter  ((block): block is Extract<Block, { kind: "approval" }> => block.kind === "approval" && block.open) ;
-
-  const canApplyFeedback = !sending && !chatInput.working && chatInput.approvals === 0 && approvals.length === 0
-    && !hasDraft && failedDraft === null && !switching && !compacting;
-
-  const liveTurnEvents = visibleTurnEvents.filter((event) => !event.historical && Number.isFinite(Date.parse(event.at))) ;
-  const startedEvent   = liveTurnEvents.find     ((event) => event.method === 'turn/started'                           ) ;
-
-  const hasPendingApproval = chatInput.approvals > 0 || approvals.length > 0;
-
-  const statusText = hasPendingApproval ? "사용자 결정 대기" : turnLabel(chatInput.turn);
-
   const projectTabs = projectTabsFor({
     projects,
     workspaceKey     : workspace?.workspaceKey                               ,
@@ -371,8 +328,8 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     onOpen       : openDashboardProject                                                    ,
     onFavorite   : toggleFavorite                                                          ,
     onConnect    : (project: ProjectInfo) => { void changeProject(project, "dashboard"); } ,
-    onOperations : () => { setOperationFocus(""); setView("fta-operations"); }             ,
-    onMap        : () => { setMapUnit(""); setView("node-map"); }                          ,
+    onOperations : () => openOperations("")                                                ,
+    onMap        : () => openMap("")                                                       ,
   };
 
   const navigate = (page: SidebarPage) => {
@@ -422,20 +379,11 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
       <header><span>Codex Native</span><h1>새 대화</h1></header>
       <p>왼쪽에서 작업할 프로젝트를 선택하세요.</p>
     </main>}
-    <DashboardSurface
-      active         = {active                                                     }
-      workspace      = {workspace                                                  }
-      view           = {view                                                       }
-      targetKey      = {targetKey                                                  }
-      operationFocus = {operationFocus                                             }
-      dashboard      = {dashboard                                                  }
-      onFta          = {id => { setOperationFocus(id); setView("fta-operations"); }}
-      onMap          = {id => { setMapUnit(id); setView("node-map"); }             }
-    />
+    <DashboardSurface active={active} workspace={workspace} view={view} dashboard={dashboard}/>
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs} {...projectTabs}/>}
       <section className="stage"><div className="pane focused"><div className="title chat-pane-title">
-        <span className="name">Codex</span><span className="path">{currentProject?.name ?? workspace?.name}</span>{finalAnswer && activeBlocks.some((block) => block.kind === "command" || block.kind === "explanation" || block.kind === "files") && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
+        <span className="name">Codex</span><span className="path">{currentProject?.name ?? workspace?.name}</span>{showAnswerJump && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
         const answer = document.getElementById(answerId);
         answer?.scrollIntoView({ block: "start", inline: "nearest" });
         answer?.focus({ preventScroll: true });
@@ -502,8 +450,8 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
           working          = {chatInput.working                                                        }
           interruptPending = {chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'}
           notice           = {inputNotice || compactionNotice                                          }
-          startedAt        = {startedEvent ? Date.parse(startedEvent.at) : null                        }
-          lastActivityAt   = {liveTurnEvents.length ? Date.parse(liveTurnEvents.at(-1)!.at) : null     }
+          startedAt        = {startedAt                                                                }
+          lastActivityAt   = {lastActivityAt                                                           }
         />
       </div></div></section></main>
     <div className="workspace-agent-rail">
@@ -534,7 +482,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
         onOpenVerificationEvidence: openWorkVerification, verificationPending,
       }}
       sidebar={{ resources, projection: agentOverview, onOpenTests: openTests, sending }}
-      overview={{ activeBlocks, approvalCount: approvals.length, projection, chatInput, statusText, testSummary }}
+      overview={{ activeBlocks, approvalCount, projection, chatInput, statusText, testSummary }}
       onReturnChat={() => {
         monitoring.origin.current = null;
         setView("chat");
@@ -542,7 +490,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
       }}
     />
     <WorkspaceSurfaces active={active} view={view} workspace={workspace} sessionId={sessionId}
-      mapUnit={mapUnit} showRpaStandard={showRpaStandard}/>
+      mapUnit={dashboard.mapUnit} showRpaStandard={showRpaStandard}/>
     <StatusBar
       statusText             = {statusText                }
       transport              = {chatInput.transport       }

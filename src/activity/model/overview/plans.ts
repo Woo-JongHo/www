@@ -81,3 +81,31 @@ export function documentChecklist(document: WwwPlanSnapshot | null): PlanStep[] 
   }
   return plan;
 }
+
+export function nativePlan(value: unknown): { state: "invalid" | "empty" | "provided"; rows: PlanStep[] } {
+  if (!Array.isArray(value)) return { state: "invalid", rows: [] };
+  const rows = planRows(value);
+  // 일부 유효 행도 손상된 계획의 활성 항목으로 사용하지 않는다.
+  if (rows.length !== value.length) return { state: "invalid", rows: [] };
+  return { state: rows.length ? "provided" : "empty", rows };
+}
+
+export function displayPlan(
+  planState: "unprovided" | ReturnType<typeof nativePlan>["state"],
+  native: PlanStep[],
+  published: AgentPlanStep[],
+  stage: { planDocument: WwwPlanSnapshot | null; planAmbiguous: boolean; planSteerUncertain: boolean },
+) {
+  const missing = planState === "unprovided";
+  const canUseTodo = missing && !stage.planDocument && !stage.planAmbiguous && !stage.planSteerUncertain;
+  // 공개 설명과 하위 항목은 문서 연결의 모호성과 독립된 현재 턴 공개 상태다.
+  const planFromTodo = published.length > 0 && (canUseTodo || published.some(row => row.description || row.children?.length));
+  const plan = planFromTodo ? published : missing ? documentChecklist(stage.planDocument) : native;
+  const state: typeof planState = planFromTodo ? "provided" : planState;
+  const planFromDocument = !planFromTodo && missing && plan.length > 0;
+  return {
+    plan, planFromDocument, planFromTodo,
+    planState: state,
+    activePlanIndex: activeIndex(plan),
+  };
+}

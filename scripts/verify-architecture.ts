@@ -310,6 +310,15 @@ verification: try {
     const stored = object(await evaluate("(async () => { const map = await window.www.wwwNodeMap(); return { digest: map.digest, root: map.structure.rootId, childCount: map.structure.nodes.filter(node => node.parent === map.structure.rootId).length }; })()"));
     if (stored.digest !== snapshot.digest || stored.root !== rootId || stored.childCount !== rootChildren.length) throw Error("SQLite에서 읽은 WWW 지도와 빌드 입력이 다릅니다.");
     checks.push("현재 FTA만 연결된 프로필에서 Electron preload를 거쳐 번들의 WWW 지도 루트와 자식 수, digest 조회");
+    await click('[data-testid="health-tab"]');
+    await assert("document.querySelectorAll('[data-testid=health-metric]').length === 10 && !document.querySelector('[data-testid=health-refresh]').disabled", "Code Map 건전성 지표 10개 표시");
+    await capture("health");
+    await click('[data-testid="health-metric"] summary');
+    await assert("document.querySelector('[data-testid=health-metric][open] .health-evidence').innerText.includes('위험 합계')", "건전성 산식 열기");
+    await evaluate("(()=>{const s=document.querySelector('[data-testid=health-commit]'); if(s.options.length>1){s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}))}})()");
+    await click('[data-testid="health-refresh"]');
+    await assert("(()=>{const s=document.querySelector('[data-testid=health-commit]');return !document.querySelector('[data-testid=health-refresh]').disabled && s.selectedIndex===Math.min(1,s.options.length-1)})()", "커밋 선택을 유지하며 측정 기록 갱신");
+    await click('[data-testid="architecture-tab"]');
     const fta = object(await evaluate("(async () => { const map = await window.www.ftaNodeMap(await window.www.workspace()); return { digest: map.fingerprint, count: map.nodes.length }; })()"));
     if (fta.digest !== localFta || typeof fta.count !== "number" || fta.count < 1) throw Error("이전 프로필의 FTA 지도가 보존되지 않았습니다.");
     checks.push("WWW 번들을 사용하는 동안 기존 프로필에만 있는 FTA 지도 조회");

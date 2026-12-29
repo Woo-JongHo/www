@@ -26,7 +26,7 @@ export interface WwwApi<MapSnapshot> {
   workspace(sessionId?: string): Promise<WorkspaceSelection>;
   listProjects(selection: SelectionRef): Promise<readonly ProjectInfo[]>;
   dashboard(selection: SelectionRef): Promise<DashboardSnapshot>;
-  wwwNodeMap(): Promise<MapSnapshot>;
+  wwwNodeMap(refreshHealth?: boolean): Promise<MapSnapshot>;
   operations(selection:SelectionRef, command:OperationsCommand):Promise<OperationsSnapshot>;
   ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;

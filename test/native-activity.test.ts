@@ -1105,3 +1105,30 @@ for (const field of ["connectionGeneration", "processEpoch", "sessionId", "works
     expect(projectNativeActivity(settled, "t").turns[0]?.entries.find(row => row.id === "item:A")?.status).toBe("completed");
   }
 });
+
+test("세션 Hook 재시도는 이전 실패와 새 완료를 원래 대화에만 남긴다", () => {
+  const hook = (seq: number, startedAt: number, status: string) => event(seq, "hook/completed", {
+    threadId: "t", run: { id: "handler", executionMode: "sync", eventName: "Stop", startedAt, status, statusMessage: status },
+  });
+  const events  = [hook(1, 100, "failed"), hook(2, 101, "completed"), hook(3, 100, "failed")] ;
+  const current = projectNativeActivity(events, "t")                                           ;
+  expect(current.sessionEntries.map(row => [row.status, row.description])).toEqual([["failed", "failed"], ["completed", "completed"]]);
+  expect(projectNativeActivity(events, "other").sessionEntries).toHaveLength(0);
+  expect(current.turns).toHaveLength(0);
+});
+
+test("보존된 명령의 읽기 실패를 기록하고 완료된 답변 뒤의 델타는 무시한다", () => {
+  const retained = [item(2, "item/started", {
+    id: "cmd", type: "commandExecution", cwd: "/projects/www", command: "cat agents/www/AGENT.md",
+    commandActions: [{ type: "read", path: "/projects/www/agents/www/AGENT.md" }],
+  })];
+  const events = [
+    started(1),
+    item(3, "item/completed", { type: "commandExecution", id: "cmd", exitCode: 1 }),
+    item(4, "item/completed", { id: "result", type: "agentMessage", phase: "final_answer", text: "확정" }),
+    event(5, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "result", delta: "후행" }),
+  ];
+  const turn = projectNativeActivity(events, "t", "/projects/www", retained).turns[0];
+  expect(turn?.answer).toBe("확정");
+  expect(turn?.entries.filter(row => row.wwwArtifact).map(row => [row.source, row.status])).toEqual([["file_read", "failed"]]);
+});

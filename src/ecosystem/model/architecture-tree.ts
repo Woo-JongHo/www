@@ -113,7 +113,67 @@ export function createArchitectureTree(data: TreeData) {
     const target = node(id);
     return { currentId: children(id).length ? id : target.parent ?? id, selectedId: id };
   }
-  return { node, children, ancestors, breadcrumb, search, evidence, summary, connections, dependencies, location };
+  type Navigation = {
+    currentId: string;
+    selectedId: string;
+    query: string;
+    referenceFocus: string;
+    detailOpen: boolean;
+    statechartOpen: boolean;
+  };
+  type Action =
+    | { type: "navigate"; id: string; reveal?: boolean }
+    | { type: "return" | "highlight"; id: string }
+    | { type: "query"; value: string }
+    | { type: "detail" | "statechart"; open: boolean }
+    | { type: "selectParent" };
+
+  const initialNavigation: Navigation = {
+    currentId      : structure.rootId,
+    selectedId     : structure.rootId,
+    query          : "",
+    referenceFocus : "all",
+    detailOpen     : false,
+    statechartOpen : false,
+  };
+
+  function navigate(state: Navigation, action: Action): Navigation {
+    switch (action.type) {
+      case "navigate":
+      case "return": {
+        const target = action.type === "return"
+          ? { currentId: node(action.id).id, selectedId: action.id }
+          : location(action.id);
+        return {
+          ...target,
+          query          : "",
+          referenceFocus : target.currentId === state.currentId ? state.referenceFocus : "all",
+          detailOpen     : action.type === "navigate" && (action.reveal || state.detailOpen),
+          statechartOpen : false,
+        };
+      }
+      case "highlight":
+        return { ...state, referenceFocus: action.id, selectedId: action.id === "all" ? state.selectedId : node(action.id).id };
+      case "selectParent": return { ...state, selectedId: state.currentId };
+      case "query":        return { ...state, query: action.value };
+      case "detail":       return { ...state, detailOpen: action.open };
+      case "statechart":   return { ...state, statechartOpen: action.open };
+    }
+  }
+
+  function connectionGroups(id: string) {
+    const links = connections(id);
+    const groups = new Map<string, { key: string; target: StructureNode; outgoing: boolean; refs: typeof links }>();
+    for (const link of links) {
+      const { target, outgoing } = link;
+      const key = outgoing + ":" + target.id;
+      const group = groups.get(key);
+      if (group) group.refs.push(link);
+      else groups.set(key, { key, target, outgoing, refs: [link] });
+    }
+    return [...groups.values()];
+  }
+  return { node, children, ancestors, breadcrumb, search, evidence, summary, connections, connectionGroups, dependencies, location, initialNavigation, navigate };
 }
 
 export interface ResponsibilityRect extends StructureNode {

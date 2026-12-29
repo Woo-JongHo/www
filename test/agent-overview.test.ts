@@ -1,4 +1,6 @@
 /** @verifies RESP-CHAT-ACTIVITY-PROJECTION */
+import { createTurnFilter } from "../src/activity/model/overview/event";
+import { nativePlan, publishedTodoRows } from "../src/activity/model/overview/plans";
 import { describe, expect, test } from "bun:test";
 import { restoreConversationEvents } from "../src/session/main/conversations";
 import { projectAgentOverview, type AgentPlanStep } from "../src/activity/model/agent-overview";
@@ -1282,4 +1284,25 @@ for (const field of ["connectionGeneration", "processEpoch", "sessionId", "works
 for (const text of ["실제 완료", ""]) test(`v6 개요의 열린 구간 실제 완료는 unknown 재개 뒤에도 유지한다: ${text}`, () => {
   const rows = [start(), event(2, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "A", phase: "commentary", delta: "기존" }), item(3, { id: "A", type: "agentMessage", phase: "commentary", text }, "item/completed"), { ...event(4, "turn/completed", { threadId: "t", turn: { id: "a", status: "unknown" } }), historical: true }, start(5), event(6, "item/agentMessage/delta", { threadId: "t", turnId: "a", itemId: "A", phase: "commentary", delta: " 늦음" })];
   expect(projectAgentOverview(rows, "t").progress?.text ?? null).toBe(text || null);
+});
+
+test("공유된 턴 ID의 소유자를 추론할 때 이후 다른 대화가 확인되면 생략을 거부한다", () => {
+  const begin = start();
+  const own = event(2, "turn/plan/updated", { turnId: "a", plan: [] });
+  const other = event(3, "turn/started", { threadId: "other", turnId: "a" });
+  const filter = createTurnFilter([begin, own, other], "t");
+  expect(filter.notification(begin)?.turnId).toBe("a");
+  expect(filter.notification(own)?.turnId).toBe("a");
+  expect(filter.notification(other)).toBeNull();
+  expect(filter.notification(event(4, own.method, own.params))).toBeNull();
+  expect(filter.notification(plan(5, []))?.turnId).toBe("a");
+});
+
+test("손상된 계획은 유효한 일부 행을 노출하지 않고 공개 할 일의 자식까지 개수에 포함한다", () => {
+  const row: AgentPlanStep = { step: "검토", status: "pending" };
+  expect(nativePlan([])).toEqual({ state: "empty", rows: [] });
+  expect(nativePlan([row, { step: "실패", status: "unknown" }])).toEqual({ state: "invalid", rows: [] });
+  const grouped = (count: number) => [{ ...row, children: Array.from({ length: count }, () => row) }];
+  expect(publishedTodoRows(grouped(23))).toEqual(grouped(23));
+  expect(publishedTodoRows(grouped(24))).toEqual([]);
 });

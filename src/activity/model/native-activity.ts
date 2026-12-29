@@ -100,6 +100,39 @@ function finish(item: ActivityEntry, next: ActivityStatus, at: string, duration:
   }
 }
 
+function refreshAnswer(turn: ActivityTurn) {
+  turn.answer = turn.entries.filter(row => row.kind === "answer").map(row => row.description ?? "").join("\n");
+}
+
+function activityLabel(item: Record<string, unknown>): { kind: ActivityEntry["kind"]; label: string } | null {
+  switch (item.type) {
+    case "commandExecution": return { kind: "command", label: text(item.command) || "명령 실행" };
+    case "fileChange": return { kind: "files", label: "파일 변경" };
+    case "contextCompaction": return { kind: "compaction", label: "컨텍스트 압축" };
+    case "agentMessage":
+      if (item.phase === "analysis" || item.phase === "reasoning") return null;
+      if (item.phase === "commentary") return { kind: "progress", label: "진행 설명" };
+      return { kind: "answer", label: "답변 작성" };
+    default: {
+      const label = nativeToolLabel(item);
+      return label === null ? null : { kind: "tool", label };
+    }
+  }
+}
+
+function closeHistoricalTurns(turns: ActivityTurn[]) {
+  for (const turn of turns) {
+    if (!turn.historical) continue;
+    if (!turn.endedAt) {
+      turn.status = "unknown";
+      turn.endedAt = turn.lastActivityAt;
+    }
+    for (const activity of turn.entries) {
+      if (activity.status === "running" || activity.status === "blocked") finish(activity, "unknown", turn.lastActivityAt, null);
+    }
+  }
+}
+
 /** 서버 사건만 투영하며 reasoning 텍스트와 도구 출력 본문은 보관하지 않는다. */
 export function projectNativeActivity(events: readonly AppEvent[], selectedThreadId?: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = []): NativeActivityProjection {
   const sorted = [...events].sort((left, right) => left.seq - right.seq);
@@ -175,10 +208,7 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     return turn;
   }
 
-  for (const event of mergeRetainedEvents(sorted, retainedEvents)) {
-    if (seen.has(event.seq)) continue;
-    seen.add(event.seq);
-    updatedAt = event.at;
+  function resolveEvent(event: AppEvent) {
     const data     = record(event.params)                                                           ;
     const item     = record(data.item)                                                              ;
     const turnData = record(data.turn)                                                              ;
@@ -192,52 +222,36 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
       const owner = JSON.stringify([threadId, turnId]);
       const scope = eventScope(event);
       const turnScope = turnScopes.get(owner);
-      if (turnScope !== undefined && turnScope !== scope) continue;
+      if (turnScope !== undefined && turnScope !== scope) return null;
       if (turnScope === undefined && (event.historical || (event.method === "turn/started" && scope))) {
         turnScopes.set(owner, scope);
       }
     }
-    if (threadId) activeThread = threadId;
-    if (event.method === "account/rateLimits/updated" || event.method === "account/rateLimits/read") {
-      mergeAccountLimits(limits, data);
-      continue;
-    }
-    if (event.method === "thread/configured" && threadId) {
-      const name = text(data.model);
-      if (name) models.set(threadId, { name, provider: text(data.modelProvider) || null, basis: "configured" });
-      if (data.isNew === true) tokens.startThread(threadId);
-      continue;
-    }
-    if (event.method === "transport/connected") {
-      transport = "connected";
-      continue;
-    }
-    if (event.method === "transport/status") {
-      const state = data.state;
-      if (state === "connected" || state === "closed" || state === "error" || state === "disconnected") transport = state;
-      continue;
-    }
-    const requestId  = text(data.clientRequestId)                                                                    ;
-    const approvalId = event.requestId === undefined ? null : `request:${typeof event.requestId}:${event.requestId}` ;
-    if (event.method.startsWith("approval/") && approvalId                       ) {
-      const owner    = approvals.get(approvalId)                           ;
-      const approval = owner?.entries.find((row) => row.id === approvalId) ;
-      if (owner && approval) {
-        if (!owner.endedAt) owner.lastActivityAt = event.at;
-        if (event.method === "approval/responding") approval.description = "응답 전송 중";
-        if (event.method === "approval/responded") {
-          finish(approval, "completed", event.at, null);
-          approval.description = text(data.decision) || "응답 전송됨";
-          if (owner.status === "blocked" && !owner.endedAt && !owner.entries.some((row) => row.kind === "request" && row.status === "blocked")) owner.status = "running";
-        }
-        if (event.method === "approval/uncertain") {
-          finish(approval, "unknown", event.at, null);
-          if (owner.status === "blocked" && !owner.endedAt) owner.status = "unknown";
-        }
+    return { event, data, item, turnData, threadId, turnId };
+  }
+  type Observation = NonNullable<ReturnType<typeof resolveEvent>>;
+
+  function applyApproval({ event, data }: Observation, approvalId: string) {
+    const owner    = approvals.get(approvalId)                           ;
+    const approval = owner?.entries.find((row) => row.id === approvalId) ;
+    if (owner && approval) {
+      if (!owner.endedAt) owner.lastActivityAt = event.at;
+      if (event.method === "approval/responding") approval.description = "응답 전송 중";
+      if (event.method === "approval/responded") {
+        finish(approval, "completed", event.at, null);
+        approval.description = text(data.decision) || "응답 전송됨";
+        if (owner.status === "blocked" && !owner.endedAt && !owner.entries.some((row) => row.kind === "request" && row.status === "blocked")) owner.status = "running";
       }
-      continue;
+      if (event.method === "approval/uncertain") {
+        finish(approval, "unknown", event.at, null);
+        if (owner.status === "blocked" && !owner.endedAt) owner.status = "unknown";
+      }
     }
-    if (event.method === "turn/userPrompt" && threadId                           ) {
+  }
+
+  function applyStart({ event, data, threadId, turnId }: Observation): boolean {
+    const requestId = text(data.clientRequestId);
+    if (event.method === "turn/userPrompt" && threadId) {
       const requestKey = `${threadId}:${requestId || event.seq}`;
       if (!requests.has(requestKey)) {
         const turn = create(threadId, null, event.at, requestKey, event.historical === true);
@@ -246,9 +260,9 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         turn.status = "pending"                             ;
         requests.set(requestKey, turn);
       }
-      continue;
+      return true;
     }
-    if (event.method === "turn/startAccepted" && threadId && turnId              ) {
+    if (event.method === "turn/startAccepted" && threadId && turnId) {
       const pending  = requests.get (`${threadId}:${requestId}`                                    ) ;
       const existing = turns   .find((turn) => turn.threadId === threadId && turn.turnId === turnId) ;
       if (pending && existing && existing !== pending) {
@@ -261,89 +275,127 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         turns.splice(turns.indexOf(pending), 1);
       } else if (pending) { pending.turnId = turnId; if (!pending.endedAt) pending.lastActivityAt = event.at; }
       else locate(threadId, turnId, event.at, event.historical === true);
-      continue;
+      return true;
     }
-    if (event.method === "turn/startFailed"                                      ) {
+    if (event.method === "turn/startFailed") {
       const pending = requests.get(`${threadId}:${requestId}`);
       if (pending && pending.turnId === null) {
         pending.status = "failed";
         pending.endedAt = event.at;
         pending.endedSeq ??= event.seq;
       }
-      continue;
+      return true;
     }
+    return false;
+  }
+
+  function closeTransport(event: AppEvent) {
+    transport = "closed";
+    suspendedTurns.clear();
+    for (const turn of turns) {
+      disconnectedTurns.add(turn);
+      if (!turn.endedAt) {
+        turn.endedSeq ??= event.seq;
+        turn.lastActivityAt = event.at;
+        turn.status = "unknown";
+        turn.endedAt = event.at;
+      }
+      for (const item of turn.entries) if (item.status === "running" || item.status === "pending" || item.status === "blocked") finish(item, "unknown", event.at, null);
+    }
+    for (const item of sessionEntries) if (item.status === "running") finish(item, "unknown", event.at, null);
+  }
+
+  function observeHook({ event, data, threadId, turnId }: Observation) {
+    const run = nativeHookRun(data);
+    if (!run) return;
+    const runId = text(run.id);
+    const owner = threadId && turnId ? locate(threadId, turnId, event.at, event.historical === true) : undefined;
+    const target = threadId && turnId ? owner?.entries : sessionEntries;
+    if (!target) return;
+    const hook = entry(target, `hook:${threadId}:${turnId}:${runId}`, "hook", text(run.eventName) || "Hook", event.at);
+    const rawTime = run.startedAt;
+    const parsedTime = typeof rawTime === "number" ? rawTime : typeof rawTime === "string" ? Date.parse(rawTime) : NaN;
+    const startedAt = Number.isFinite(parsedTime) ? parsedTime : null;
+    const previousTime = hookStartedAt.get(hook) ?? null;
+    const newerStart = startedAt !== null && previousTime !== null && startedAt > previousTime;
+    if (hookStartedAt.has(hook)) {
+      if (event.historical && !hook.historical) return;
+      if (previousTime !== null && (startedAt === null || startedAt < previousTime)) return;
+      // handler ID는 호출 ID가 아니다. 시각이 없는 완료 후 시작은 재전송과 구분할 수 없다.
+      if (event.method === "hook/started" && !newerStart) return;
+      if (newerStart) {
+        if (hook.status === "failed") {
+          const priorFailure = { ...hook, id: `retained-hook-failure:${JSON.stringify([hook.id, previousTime])}` };
+          target.splice(target.indexOf(hook), 1, priorFailure);
+          target.push(hook);
+          if (target === sessionEntries) sessionThreads.set(priorFailure, threadId || null);
+        }
+        hook.at = event.at;
+        hook.endedAt = null;
+        hook.durationMs = null;
+      }
+    }
+    hookStartedAt.set(hook, startedAt);
+    if (target === sessionEntries) sessionThreads.set(hook, threadId || null);
+    hook.historical = event.historical === true;
+    const messages = list(run.entries).map(record).filter((output) => ["error", "warning", "stop"].includes(text(output.kind))).slice(0, 4).map((output) => text(output.text).slice(0, 800));
+    const trustRequired = messages.some((message) => message.includes("hook approval required"));
+    const details = [trustRequired ? "플러그인 변경으로 신뢰 검토 필요 · Hook 실행 전 차단" : "", text(run.sourcePath).slice(0, 500), text(run.statusMessage).slice(0, 800), ...messages].filter(Boolean);
+    const outcome = status(run.status);
+    if (hook.status === "failed" && !newerStart) {
+      if (outcome === "failed" && details.length) {
+        const retained = (hook.description ?? "").split("\n").filter(Boolean);
+        hook.description = [...new Set([...retained, ...details])].join("\n").slice(0, 5000);
+      }
+      return;
+    }
+    hook.description = details.join("\n") || null;
+    const closedStart = event.method === "hook/started" && (transport === "closed" || owner?.endedSeq != null || !!owner?.endedAt);
+    finish(hook, (event.historical || closedStart) && outcome === "running" ? "unknown" : outcome, event.at, run.durationMs);
+  }
+
+  function applySession(observation: Observation, approvalId: string | null): boolean {
+    const { event, data, threadId } = observation;
+    if (event.method === "account/rateLimits/updated" || event.method === "account/rateLimits/read") {
+      mergeAccountLimits(limits, data);
+      return true;
+    }
+    if (event.method === "thread/configured" && threadId) {
+      const name = text(data.model);
+      if (name) models.set(threadId, { name, provider: text(data.modelProvider) || null, basis: "configured" });
+      if (data.isNew === true) tokens.startThread(threadId);
+      return true;
+    }
+    if (event.method === "transport/connected") {
+      transport = "connected";
+      return true;
+    }
+    if (event.method === "transport/status") {
+      const state = data.state;
+      if (state === "connected" || state === "closed" || state === "error" || state === "disconnected") transport = state;
+      return true;
+    }
+    if (event.method.startsWith("approval/") && approvalId) {
+      applyApproval(observation, approvalId);
+      return true;
+    }
+    if (applyStart(observation)) return true;
     if (event.method === "transport/error") {
       protocolWarning = { at: event.at, message: text(data.message).slice(0, 500) || "프로토콜 경고" };
-      continue;
+      return true;
     }
     if (event.method === "transport/closed") {
-      transport = "closed";
-      suspendedTurns.clear();
-      for (const turn of turns) {
-        disconnectedTurns.add(turn);
-        if (!turn.endedAt) {
-          turn.endedSeq ??= event.seq;
-          turn.lastActivityAt = event.at;
-          turn.status = "unknown";
-          turn.endedAt = event.at;
-        }
-        for (const item of turn.entries) if (item.status === "running" || item.status === "pending" || item.status === "blocked") finish(item, "unknown", event.at, null);
-      }
-      for (const item of sessionEntries) if (item.status === "running") finish(item, "unknown", event.at, null);
-      continue;
+      closeTransport(event);
+      return true;
     }
-    if (event.method === "hook/started" || event.method === "hook/completed"     ) {
-      const run = nativeHookRun(data);
-      if (!run) continue;
-      const runId = text(run.id);
-      const owner = threadId && turnId ? locate(threadId, turnId, event.at, event.historical === true) : undefined;
-      const target = threadId && turnId ? owner?.entries : sessionEntries;
-      if (!target) continue;
-      const hook = entry(target, `hook:${threadId}:${turnId}:${runId}`, "hook", text(run.eventName) || "Hook", event.at);
-      const rawTime = run.startedAt;
-      const parsedTime = typeof rawTime === "number" ? rawTime : typeof rawTime === "string" ? Date.parse(rawTime) : NaN;
-      const startedAt = Number.isFinite(parsedTime) ? parsedTime : null;
-      const previousTime = hookStartedAt.get(hook) ?? null;
-      const newerStart = startedAt !== null && previousTime !== null && startedAt > previousTime;
-      if (hookStartedAt.has(hook)) {
-        if (event.historical && !hook.historical) continue;
-        if (previousTime !== null && (startedAt === null || startedAt < previousTime)) continue;
-        // handler ID는 호출 ID가 아니다. 시각이 없는 완료 후 시작은 재전송과 구분할 수 없다.
-        if (event.method === "hook/started" && !newerStart) continue;
-        if (newerStart) {
-          if (hook.status === "failed") {
-            const priorFailure = { ...hook, id: `retained-hook-failure:${JSON.stringify([hook.id, previousTime])}` };
-            target.splice(target.indexOf(hook), 1, priorFailure);
-            target.push(hook);
-            if (target === sessionEntries) sessionThreads.set(priorFailure, threadId || null);
-          }
-          hook.at = event.at;
-          hook.endedAt = null;
-          hook.durationMs = null;
-        }
-      }
-      hookStartedAt.set(hook, startedAt);
-      if (target === sessionEntries) sessionThreads.set(hook, threadId || null);
-      hook.historical = event.historical === true;
-      const messages = list(run.entries).map(record).filter((output) => ["error", "warning", "stop"].includes(text(output.kind))).slice(0, 4).map((output) => text(output.text).slice(0, 800));
-      const trustRequired = messages.some((message) => message.includes("hook approval required"));
-      const details = [trustRequired ? "플러그인 변경으로 신뢰 검토 필요 · Hook 실행 전 차단" : "", text(run.sourcePath).slice(0, 500), text(run.statusMessage).slice(0, 800), ...messages].filter(Boolean);
-      const outcome = status(run.status);
-      if (hook.status === "failed" && !newerStart) {
-        if (outcome === "failed" && details.length) {
-          const retained = (hook.description ?? "").split("\n").filter(Boolean);
-          hook.description = [...new Set([...retained, ...details])].join("\n").slice(0, 5000);
-        }
-        continue;
-      }
-      hook.description = details.join("\n") || null;
-      const closedStart = event.method === "hook/started" && (transport === "closed" || owner?.endedSeq != null || !!owner?.endedAt);
-      finish(hook, (event.historical || closedStart) && outcome === "running" ? "unknown" : outcome, event.at, run.durationMs);
-      continue;
+    if (event.method === "hook/started" || event.method === "hook/completed") {
+      observeHook(observation);
+      return true;
     }
-    if (!threadId || !turnId) continue;
-    const turn = locate(threadId, turnId, event.at, event.historical === true);
-    if (!turn) continue;
+    return false;
+  }
+
+  function resumeTurn(turn: ActivityTurn, event: AppEvent) {
     if (event.method === "turn/started" && !event.historical && transport !== "closed" && !disconnectedTurns.has(turn) && suspendedTurns.get(turn) === eventScope(event)) {
       suspendedTurns.delete(turn);
       turn.endedAt = null;
@@ -352,6 +404,9 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
       turn.lastActivityAt = event.at;
       for (const activity of turn.entries) if (!definitiveCompletions.get(turn)?.has(activity.id)) completedMessages.delete(activity);
     }
+  }
+
+  function acceptProgress(turn: ActivityTurn, { event, item, data }: Observation): boolean {
     const definitiveMessageId = event.method === "item/completed" && item.type === "agentMessage"
       && (!event.historical || (typeof item.completedAtMs === "number" && Number.isSafeInteger(item.completedAtMs)))
       ? text(item.id) : "";
@@ -362,21 +417,24 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     const endedProgress = progressEvent && (turn.endedAt !== null || turn.endedSeq !== null);
     if (endedProgress && !suspendedTurns.has(turn)) {
       // 실시간 종료와 복원 이력의 합성 정지를 구분한다.
-      if (turn.historical || !definitiveMessageId || !commentary || typeof item.text !== "string") continue;
+      if (turn.historical || !definitiveMessageId || !commentary || typeof item.text !== "string") return false;
       const existing = turn.entries.find(row => row.id === `item:${definitiveMessageId}` && row.kind === "progress");
-      if (!existing || progressScopes.get(existing) !== eventScope(event) || definitiveCompletions.get(turn)?.has(existing.id)) continue;
+      if (!existing || progressScopes.get(existing) !== eventScope(event) || definitiveCompletions.get(turn)?.has(existing.id)) return false;
     }
     if (definitiveMessageId) {
       const completed = definitiveCompletions.get(turn) ?? new Set<string>();
       completed.add(`item:${definitiveMessageId}`);
       definitiveCompletions.set(turn, completed);
     }
-    if (endedProgress && suspendedTurns.has(turn)) continue;
+    return !endedProgress || !suspendedTurns.has(turn);
+  }
+
+  function applyTurn(turn: ActivityTurn, { event, data, turnData }: Observation, approvalId: string | null): boolean {
     if (event.method === "turn/started" && !turn.endedAt) turn.status = "running";
-    if (event.method === "turn/completed"                                   ) {
-      if (settledTurns.has(turn)) continue;
+    if (event.method === "turn/completed") {
+      if (settledTurns.has(turn)) return false;
       const outcome = turnData.status === "completed" || turnData.status === "failed" || turnData.status === "interrupted" ? turnData.status : "unknown";
-      if (outcome === "unknown" && event.historical && turn.endedSeq !== null) continue;
+      if (outcome === "unknown" && event.historical && turn.endedSeq !== null) return false;
       if (outcome !== "unknown") { settledTurns.add(turn); suspendedTurns.delete(turn); }
       else if (event.historical) suspendedTurns.set(turn, eventScope(event));
       turn.endedSeq ??= event.seq;
@@ -389,7 +447,7 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         }
       }
     }
-    if (event.method === "turn/plan/updated"                                ) {
+    if (event.method === "turn/plan/updated") {
       turn.plan = list(data.plan).flatMap((value): PlanStep[] => {
         const row   = record(value)  ;
         const step  = text(row.step) ;
@@ -397,14 +455,14 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         return step && (state === "pending" || state === "inProgress" || state === "completed") ? [{ step, status: state }] : [];
       });
     }
-    if (event.method === "model/rerouted"                                   ) {
+    if (event.method === "model/rerouted") {
       const name = text(data.toModel);
       if (name) {
         turn.model = { name, provider: turn.model?.provider ?? null, basis: "rerouted" };
         finish(entry(turn.entries, `model:${event.seq}`, "model", name, event.at), "completed", event.at, null);
       }
     }
-    if (event.method === "thread/tokenUsage/updated" && !tokens.observe(turn, data.tokenUsage)) continue;
+    if (event.method === "thread/tokenUsage/updated" && !tokens.observe(turn, data.tokenUsage)) return false;
     if (event.kind === "request" && approvalId && !approvals.has(approvalId)) {
       const approval = entry(turn.entries, approvalId, "request", "사용자 승인 요청", event.at);
       approval.status  = turn.endedAt ? "unknown" : "blocked" ;
@@ -413,10 +471,13 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
       approvals.set(approvalId, turn);
       if (!turn.endedAt && (turn.status === "running" || turn.status === "pending")) turn.status = "blocked";
     }
-    const itemId = text(item.id) || text(data.itemId);
-    if (!itemId) continue;
-    if (event.method === "item/agentMessage/delta" && definitiveCompletions.get(turn)?.has(`item:${itemId}`)) continue;
-    if (event.method === "item/agentMessage/delta" && data.phase === "commentary") {
+    return true;
+  }
+
+  function appendDelta(turn: ActivityTurn, { event, data }: Observation, itemId: string) {
+    if (definitiveCompletions.get(turn)?.has(`item:${itemId}`)) return;
+    if (data.phase === "analysis" || data.phase === "reasoning") return;
+    if (data.phase === "commentary") {
       const progress = entry(turn.entries, `item:${itemId}`, "progress", "진행 설명", event.at);
       if (!progressScopes.has(progress)) progressScopes.set(progress, eventScope(event));
       if (!completedMessages.has(progress)) {
@@ -425,46 +486,73 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         progress.endedAt = null;
         observedMessages.add(progress);
       }
+      return;
     }
-    if (event.method === "item/agentMessage/delta" && data.phase !== "analysis" && data.phase !== "reasoning" && data.phase !== "commentary") {
-      if (turn.endedAt || turn.endedSeq !== null) continue;
-      const answer = entry(turn.entries, `item:${itemId}`, "answer", "답변 작성", event.at);
-      if (completedMessages.has(answer)) continue;
-      answer.description = (answer.description ?? "") + text(data.delta);
-      observedMessages.add(answer);
-      turn.answer = turn.entries.filter((row) => row.kind === "answer").map((row) => row.description ?? "").join("\n");
+    if (turn.endedAt || turn.endedSeq !== null) return;
+    const answer = entry(turn.entries, `item:${itemId}`, "answer", "답변 작성", event.at);
+    if (completedMessages.has(answer)) return;
+    answer.description = (answer.description ?? "") + text(data.delta);
+    observedMessages.add(answer);
+    refreshAnswer(turn);
+  }
+
+  function observeSkillRequest(turn: ActivityTurn, { item, event }: Observation, itemId: string) {
+    for (const value of list(item.content)) {
+      const input = record(value);
+      if (input.type !== "skill" || !text(input.name)) continue;
+      const skill = entry(turn.entries, `skill-request:${itemId}:${text(input.path) || text(input.name)}`, "skill", text(input.name), event.at);
+      const inputPath = text(input.path);
+      const artifact = identifyWwwArtifact(/[\\/]SKILL\.md$/.test(inputPath) ? inputPath : `${inputPath.replace(/[\\/]$/, "")}/SKILL.md`, workspacePath);
+      if (artifact?.kind === "skill") skill.wwwArtifact = artifact;
+      skill.description = "명시적 Skill 요청" ;
+      skill.source      = "request"           ;
+      skill.status      = "pending"           ;
     }
-    if (event.method !== "item/started" && event.method !== "item/completed") continue;
+  }
+
+  function observeCommandDocuments(turn: ActivityTurn, { item, event }: Observation, itemId: string, activity: ActivityEntry) {
+    const complete = event.method === "item/completed";
+    for (const { path, artifact } of nativeDocumentReads(item, workspacePath)) {
+      const kind = artifact?.kind === "role" ? "role" : "skill";
+      const document = entry(turn.entries, `${kind}-read:${itemId}:${path}`, kind, `${artifact?.id ?? "SKILL.md"} 읽는 중`, event.at);
+      document.description = path;
+      document.source = "file_read";
+      document.historical = event.historical === true;
+      if (artifact) document.wwwArtifact = artifact;
+    }
+    for (const document of turn.entries) {
+      if (document.source !== "file_read" || !(document.id.startsWith(`skill-read:${itemId}:`) || document.id.startsWith(`role-read:${itemId}:`))) continue;
+      if (complete || !document.endedAt) finish(document, activity.status, event.at, null);
+    }
+    for (const artifact of referencedWwwArtifacts(text(item.command), workspacePath, text(item.cwd))) {
+      if (turn.entries.some((row) => row.source === "file_read" && row.wwwArtifact?.id === artifact.id && (row.id.startsWith(`skill-read:${itemId}:`) || row.id.startsWith(`role-read:${itemId}:`)))) continue;
+      const reference = entry(turn.entries, `www-reference:${itemId}:${artifact.id}`, artifact.kind, `${artifact.id} 읽기 명령 관측`, event.at);
+      reference.wwwArtifact = artifact;
+      reference.source = "command_reference";
+      reference.historical = event.historical === true;
+      reference.description = `${artifact.path}\n명령의 문서 참조만 관측했습니다. 개별 문서 읽기·적용은 확인되지 않았습니다.`;
+    }
+    for (const reference of turn.entries) {
+      if (reference.source !== "command_reference" || !reference.id.startsWith(`www-reference:${itemId}:`)) continue;
+      if (complete || !reference.endedAt) finish(reference, activity.status, event.at, null);
+    }
+  }
+
+  function applyItem(turn: ActivityTurn, observation: Observation) {
+    const { event, data, item } = observation;
+    const itemId = text(item.id) || text(data.itemId);
+    if (!itemId) return;
+    if (event.method === "item/agentMessage/delta") return appendDelta(turn, observation, itemId);
+    if (event.method !== "item/started" && event.method !== "item/completed") return;
     const complete = event.method === "item/completed" ;
-    if (!complete && (turn.endedAt || turn.endedSeq !== null || transport === "closed")) continue;
-    const type     = text(item.type)                   ;
-    if (type === "userMessage") {
-      for (const value of list(item.content)) {
-        const input = record(value);
-        if (input.type !== "skill" || !text(input.name)) continue;
-        const skill = entry(turn.entries, `skill-request:${itemId}:${text(input.path) || text(input.name)}`, "skill", text(input.name), event.at);
-        const inputPath = text(input.path);
-        const artifact = identifyWwwArtifact(/[\\/]SKILL\.md$/.test(inputPath) ? inputPath : `${inputPath.replace(/[\\/]$/, "")}/SKILL.md`, workspacePath);
-        if (artifact?.kind === "skill") skill.wwwArtifact = artifact;
-        skill.description = "명시적 Skill 요청" ;
-        skill.source      = "request"           ;
-        skill.status      = "pending"           ;
-      }
-      continue;
-    }
-    let kind : ActivityEntry["kind"] | null = null ;
-    let label                               = ""   ;
-    if (type === "commandExecution"                                                                                      ) { kind = "command"; label = text(item.command) || "명령 실행"; }
-    if (type === "fileChange"                                                                                            ) { kind = "files"; label = "파일 변경"; }
-    const toolLabel = nativeToolLabel(item);
-    if (toolLabel !== null) { kind = "tool"; label = toolLabel; }
-    if (type === "contextCompaction"                                                                                     ) { kind = "compaction"; label = "컨텍스트 압축"; }
-    if (type === "agentMessage" && item.phase === "commentary") { kind = "progress"; label = "진행 설명"; }
-    if (type === "agentMessage" && item.phase !== "analysis" && item.phase !== "reasoning" && item.phase !== "commentary") { kind = "answer"; label = "답변 작성"; }
-    if (!kind) continue;
+    if (!complete && (turn.endedAt || turn.endedSeq !== null || transport === "closed")) return;
+    if (item.type === "userMessage") return observeSkillRequest(turn, observation, itemId);
+    const descriptor = activityLabel(item);
+    if (!descriptor) return;
+    const { kind, label } = descriptor;
     const activity = entry(turn.entries, `item:${itemId}`, kind, label, event.at);
     if (kind === "progress" && !progressScopes.has(activity)) progressScopes.set(activity, eventScope(event));
-    if ((kind === "progress" || kind === "answer") && !complete && observedMessages.has(activity)) continue;
+    if ((kind === "progress" || kind === "answer") && !complete && observedMessages.has(activity)) return;
     activity.label = label;
     if (kind === "progress" || kind === "answer") {
       if (typeof item.text === "string") {
@@ -476,52 +564,35 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
         completedMessages.add(activity);
       }
     }
-    if (kind === "answer"          ) {
-      turn.answer = turn.entries.filter((row) => row.kind === "answer").map((row) => row.description ?? "").join("\n");
-    }
-    if (complete                   ) {
+    if (kind === "answer") refreshAnswer(turn);
+    if (complete) {
       let outcome = nativeItemOutcome(item, true);
       if (kind === "answer" || kind === "compaction" || kind === "progress") outcome = "completed";
       if (item.success === false || item.error) outcome = "failed";
       finish(activity, outcome, event.at, item.durationMs);
     }
-    if (type === "commandExecution") {
-      for (const { path, artifact } of nativeDocumentReads(item, workspacePath)) {
-        const kind = artifact?.kind === "role" ? "role" : "skill";
-        const document = entry(turn.entries, `${kind}-read:${itemId}:${path}`, kind, `${artifact?.id ?? "SKILL.md"} 읽는 중`, event.at);
-        document.description = path;
-        document.source = "file_read";
-        document.historical = event.historical === true;
-        if (artifact) document.wwwArtifact = artifact;
-      }
-      for (const document of turn.entries) {
-        if (document.source !== "file_read" || !(document.id.startsWith(`skill-read:${itemId}:`) || document.id.startsWith(`role-read:${itemId}:`))) continue;
-        if (complete || !document.endedAt) finish(document, activity.status, event.at, null);
-      }
-      for (const artifact of referencedWwwArtifacts(text(item.command), workspacePath, text(item.cwd))) {
-        if (turn.entries.some((row) => row.source === "file_read" && row.wwwArtifact?.id === artifact.id && (row.id.startsWith(`skill-read:${itemId}:`) || row.id.startsWith(`role-read:${itemId}:`)))) continue;
-        const reference = entry(turn.entries, `www-reference:${itemId}:${artifact.id}`, artifact.kind, `${artifact.id} 읽기 명령 관측`, event.at);
-        reference.wwwArtifact = artifact;
-        reference.source = "command_reference";
-        reference.historical = event.historical === true;
-        reference.description = `${artifact.path}\n명령의 문서 참조만 관측했습니다. 개별 문서 읽기·적용은 확인되지 않았습니다.`;
-      }
-      for (const reference of turn.entries) {
-        if (reference.source !== "command_reference" || !reference.id.startsWith(`www-reference:${itemId}:`)) continue;
-        if (complete || !reference.endedAt) finish(reference, activity.status, event.at, null);
-      }
-    }
+    if (kind === "command") observeCommandDocuments(turn, observation, itemId, activity);
   }
-  for (const turn of turns) {
-    if (!turn.historical) continue;
-    if (!turn.endedAt) {
-      turn.status = "unknown";
-      turn.endedAt = turn.lastActivityAt;
-    }
-    for (const activity of turn.entries) {
-      if (activity.status === "running" || activity.status === "blocked") finish(activity, "unknown", turn.lastActivityAt, null);
-    }
+
+  for (const event of mergeRetainedEvents(sorted, retainedEvents)) {
+    if (seen.has(event.seq)) continue;
+    seen.add(event.seq);
+    updatedAt = event.at;
+    const observation = resolveEvent(event);
+    if (!observation) continue;
+    const { threadId, turnId } = observation;
+    if (threadId) activeThread = threadId;
+    const approvalId = event.requestId === undefined ? null : `request:${typeof event.requestId}:${event.requestId}` ;
+    if (applySession(observation, approvalId)) continue;
+    if (!threadId || !turnId) continue;
+    const turn = locate(threadId, turnId, event.at, event.historical === true);
+    if (!turn) continue;
+    resumeTurn(turn, event);
+    if (!acceptProgress(turn, observation)) continue;
+    if (!applyTurn(turn, observation, approvalId)) continue;
+    applyItem(turn, observation);
   }
+  closeHistoricalTurns(turns);
   const threadId               = selectedThreadId ?? activeThread                                                                                 ;
   const selectedSessionEntries = sessionEntries.filter((item) => !threadId || !sessionThreads.get(item) || sessionThreads.get(item) === threadId) ;
   return { threadId, turns: turns.filter((turn) => !threadId || turn.threadId === threadId), sessionEntries: selectedSessionEntries, usage: threadId ? tokens.total(threadId) : null, limits, historyTruncated, updatedAt, transport, protocolWarning };

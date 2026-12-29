@@ -6,6 +6,8 @@
   "main"       : "dist/main.js",
   "scripts": {
     "setup"               : "npm install",
+    "health"              : "node scripts/health-history.ts",
+    "health:install"      : "node scripts/health-history.ts --install",
     "build"               : "bun run build.ts",
     "build:tauri-ui"      : "bun run spikes/tauri/build.ts",
     "package:electron"    : "npm run build && electron-packager . WWW-Electron --platform=darwin --arch=arm64 --out=.www/packages --overwrite --prune --ignore='^/(data/|spikes|skill-library|test|docs|\\.git|\\.www|scripts/check-skill-library\\.ts)'",
