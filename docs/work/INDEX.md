@@ -454,6 +454,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Development/016-v3%20%EB%B3%80%EA%B2%BD%20%EB%B9%84%EC%9A%A9%EA%B3%BC%20%EC%9D%98%EC%A1%B4%20%EA%B0%9C%EC%84%A0%20%EB%B0%8F%2090%EC%A0%90%20%EB%B0%98%EB%B3%B5%20%EA%B2%80%EC%A6%9D/spec.md)
 - [작업 레코드](Development/016-v3%20%EB%B3%80%EA%B2%BD%20%EB%B9%84%EC%9A%A9%EA%B3%BC%20%EC%9D%98%EC%A1%B4%20%EA%B0%9C%EC%84%A0%20%EB%B0%8F%2090%EC%A0%90%20%EB%B0%98%EB%B3%B5%20%EA%B2%80%EC%A6%9D/work.json)
 
+### 017 — 패널 전환과 Native 입력의 실제 변경 범위 검증
+
+- [명세](Development/017-%ED%8C%A8%EB%84%90%20%EC%A0%84%ED%99%98%EA%B3%BC%20Native%20%EC%9E%85%EB%A0%A5%EC%9D%98%20%EC%8B%A4%EC%A0%9C%20%EB%B3%80%EA%B2%BD%20%EB%B2%94%EC%9C%84%20%EA%B2%80%EC%A6%9D/spec.md)
+- [작업 레코드](Development/017-%ED%8C%A8%EB%84%90%20%EC%A0%84%ED%99%98%EA%B3%BC%20Native%20%EC%9E%85%EB%A0%A5%EC%9D%98%20%EC%8B%A4%EC%A0%9C%20%EB%B3%80%EA%B2%BD%20%EB%B2%94%EC%9C%84%20%EA%B2%80%EC%A6%9D/work.json)
+
 ## Ecosystem
 
 ### 001 — WWW 생태계 노드 탐색
