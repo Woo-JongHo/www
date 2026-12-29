@@ -161,6 +161,7 @@ async function resolveNativeExecutable() {
   return { selected, executable, version };
 }
 
+if (nativeProbe && process.argv.includes("--transition-overflow-only")) throw Error("대화 전환 한도 검사는 합성 Native 전용입니다.");
 const nativeExecutable = nativeProbe ? await resolveNativeExecutable() : null;
 if (nativeExecutable) await fs.writeFile(path.join(directory, "native-executable.json"), JSON.stringify(nativeExecutable, null, 2));
 
@@ -400,6 +401,41 @@ async function start(round: number, selectedWorkspace = workspace) {
 }
 
 // AppEvent를 주입하지 않고 실제 버튼·preload IPC·fixture stdio로만 경계를 만든다.
+// 실제 앱을 종료하지 않고 유휴 자식만 교체해 자동 복원과 사용자의 명시적 재선택을 구분한다.
+async function verifyTransitionOverflow(session: Awaited<ReturnType<typeof start>>) {
+  const count = async (method: string) => {
+    const calls = await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8");
+    return calls.trim().split("\n").filter(line => object(JSON.parse(line)).method === method).length;
+  };
+  const row = '[data-testid="conversation-item"][data-thread-id="history-a"]';
+  await session.click(row);
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('이어갈 작업') && !document.querySelector('[data-testid=new-conversation]').disabled", "이전 대화 복원");
+  await session.input("경계 유휴 종료 준비");
+  await session.pressPrompt("Enter");
+  await session.wait(`(async () => {
+    const selected = await window.www.workspace();
+    const events = await window.www.events(selected);
+    return events.some(event => event.method === 'transport/closed') && !document.querySelector('[data-testid=new-conversation]').disabled;
+  })()`, "유휴 연결 종료");
+  const starts = await count("turn/start");
+  await fs.writeFile(path.join(workspace, "fixture-overflow-once"), "armed");
+  await session.input("경계 유휴 종료 후 이어가기");
+  await session.pressPrompt("Enter");
+  await session.wait("document.body.innerText.includes('보관 한도')", "사건 2,001건 입력 후 명시적 복원 안내");
+  if (await count("turn/start") !== starts) throw Error("사건 한도 초과 직후 요청이 전송됐습니다.");
+  const reads = await count("thread/read");
+  await session.click(row);
+  await session.wait("!document.body.innerText.includes('보관 한도') && !document.querySelector('[data-testid=new-conversation]').disabled && document.querySelector('.transcript')?.textContent.includes('경계 유휴 종료 이전 답변')", "같은 대화 버튼으로 복원");
+  if (await count("thread/read") !== reads + 1) throw Error("재선택 시 같은 대화를 한 번만 읽어야 합니다.");
+  if (await count("turn/start") !== starts) throw Error("복원 중 자동으로 재전송했습니다.");
+  await session.wait("document.querySelector('[data-testid=prompt-input]')?.value === '경계 유휴 종료 후 이어가기'", "수동 복원 뒤 초안 유지");
+  await session.pressPrompt("Enter");
+  await session.wait("document.querySelector('.transcript')?.textContent.includes('경계 재연결 후속 답변') && !document.querySelector('[data-testid=new-conversation]').disabled", "명시적 재전송 뒤 후속 답변과 턴 종료");
+  if (await count("turn/start") !== starts + 1) throw Error("명시적 재전송 횟수가 다릅니다.");
+  checks.push("한도 초과와 재선택 중 전송 없음, 사용자가 다시 보낸 요청만 한 번 접수");
+}
+
+
 async function verifyNativeBoundaries(session: Awaited<ReturnType<typeof start>>) {
   const readCalls = async () => (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map((line) => object(JSON.parse(line)));
   const readEvents = async () => {
@@ -1422,6 +1458,15 @@ try {
   const catalogProbe = process.argv.includes("--catalog-pages-only");
   if (catalogProbe) await fs.writeFile(path.join(workspace, "fixture-paged-catalog"), "enabled\n");
   session = await start(1);
+  if (process.argv.includes("--transition-overflow-only")) {
+    await verifyTransitionOverflow(session);
+    await session.terminate();
+    session = null;
+    const summary = { result: "passed", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    console.log(JSON.stringify(summary));
+    return;
+  }
   if (process.argv.includes("--public-summary-preview-only")) return await verifyPublicSummaryPreview(session);
   if (nativeTurnSummary || fixtureTurnSummary) {
     const evidence = `(async()=>{
@@ -3588,7 +3633,7 @@ try {
     checks.push(label + ' 실제 휠 뒤 문서 scrollTop·입력 사각형 유지');
   };
   await session.wait(panelState(true,false), '기본 할 일과 모니터링 분리');
-  await session.wait("document.querySelector('[data-testid=\"resource-sidebar\"] [data-testid=agent-plan]') && !document.querySelector('[data-testid=\"resource-sidebar\"] [data-skill-id]') && !document.querySelector('[data-testid=\"resource-sidebar\"] [data-testid=\"activity-hook-row\"]')", '오른쪽 할 일과 상세 Hook 분리');
+  await session.wait("document.querySelector('[data-testid=\"resource-sidebar\"] [data-testid=agent-overview] .ao-empty[role=status]')?.innerText==='아직 받은 할 일이 없습니다.' && !document.querySelector('[data-testid=resource-sidebar] [data-testid=agent-plan]') && !document.querySelector('[data-testid=\"resource-sidebar\"] [data-skill-id]') && !document.querySelector('[data-testid=\"resource-sidebar\"] [data-testid=\"activity-hook-row\"]')", '계획 없는 저장 대화의 빈 할 일 안내와 상세 Hook 분리');
   await session.wait("!document.querySelector('[data-testid=\"detail-monitor-toggle\"]') && !document.querySelector('[data-testid=\"resource-sidebar-toggle\"]')", '기존 토글은 DOM과 초점 순서에 없음');
   await session.input('모니터 전환 뒤 보존할 초안');
   await session.evaluate("(()=>{const t=document.querySelector('.transcript');t.scrollTop=80;t.dispatchEvent(new Event('scroll'));})()");
@@ -3685,6 +3730,7 @@ try {
   await session.wait("(async()=>{await new Promise(r=>setTimeout(r,300));return document.querySelector('[data-testid=\"subagent-list\"] [data-agent-id=\"sidebar-child\"][data-agent-status=\"running\"]')})()", "도구 호출 완료만으로 하위 작업 완료 처리하지 않음");
   await session.wait("document.querySelector('[data-testid=\"subagent-list\"] [data-agent-id=\"sidebar-child\"][data-agent-status=\"completed\"]')", "Native 상태 완료 후 하위 작업 완료 표시");
   await session.wait(currentSidebar + ".innerText.includes('첫 요청 전용 단계') && !document.querySelector('[data-testid=\"resource-sidebar\"]').innerText.includes('preToolUse')", "기본 사이드바의 실제 첫 요청 plan과 Hook 제외");
+  await session.wait("document.querySelector('[data-testid=\"resource-sidebar\"] [data-testid=agent-plan]') && !document.querySelector('[data-testid=\"resource-sidebar\"] [data-skill-id]') && !document.querySelector('[data-testid=\"resource-sidebar\"] [data-testid=\"activity-hook-row\"]')", '오른쪽 할 일과 상세 Hook 분리');
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]').disabled", "첫 요청 종료");
   await session.toggleMonitor();
   await session.click('[data-testid="native-activity-details"] > summary');
@@ -3734,7 +3780,7 @@ try {
   const livePreview = failedLiveCard + "?.querySelector('[data-testid=\"command-preview\"]')?.textContent";
   await session.wait(failedLiveCard + "?.dataset.expanded==='false' && !" + livePreview, "실패 종료 뒤 접힘 유지");
   await session.evaluate(failedLiveCard + "?.querySelector('[aria-expanded=false]').click()");
-  await session.wait(failedLiveCard + "?.dataset.expanded==='true' && " + livePreview + "?.endsWith('    실시간 출력 11')", "실패 카드에서 보관 출력 펼침");
+  await session.wait(failedLiveCard + "?.dataset.expanded==='true' && " + livePreview + "===Array.from({length:11},(_,i)=>'    [INFO] 실시간 출력 '+(i+1)).join('\\n')", "실패 카드에서 보관 출력 펼침");
   await session.wait("!document.querySelector('[data-testid=\"new-conversation\"]')?.disabled", "실시간 카드 턴 종료");
   await session.toggleMonitor();
   await session.wait(panelState(true, false), "실시간 관측 뒤 상세 닫기와 기본 사이드바 복원");

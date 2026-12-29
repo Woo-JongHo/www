@@ -185,6 +185,13 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     result(message.id, { data: ids.map((id) => ({ id, name: id === "history-a" ? "저장 작업 A" : id === "history-b" ? "저장 작업 B" : "새 작업", preview: "복원 가능한 대화", cwd, updatedAt: 1794470000, source: "vscode", originator: "www", status: { type: "idle" } })), nextCursor: paged && !older ? "older-catalog" : null });
   }
   else if (message.method === "thread/read" || message.method === "thread/resume") {
+    const overflow = join(cwd, "fixture-overflow-once");
+    if (message.method === "thread/read" && existsSync(overflow) && readFileSync(overflow, "utf8") === "armed") {
+      writeFileSync(overflow, "done");
+      for (let i = 0; i < 2001; i++) {
+        notify("item/agentMessage/delta", { threadId: params.threadId, turnId: "overflow", itemId: "output", delta: "x" });
+      }
+    }
     if (message.method === "thread/resume") loadedThreads.add(String(params.threadId));
     result(message.id, { thread: { id: params.threadId, cwd, originator: "www", source: "vscode", status: { type: "idle" }, turns: [] }, model: "fixture", modelProvider: "fixture" });
   }

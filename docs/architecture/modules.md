@@ -31,6 +31,8 @@
 |구독·이력과 스크롤 위치|[구독 훅](../../src/workspace/selection/use-conversation-stream.ts)|`bun test test/chat-events.test.ts test/chat-reading.test.ts`|
 |보고서 첫 열기, 화면별 유지·해제|[화면 조립](../../src/workspace/workspace-surfaces.tsx)|빌드 후 `node scripts/verify-reports.ts`|
 
+전환 한도 초과 후 현재 대화 복원은 빌드 후 `node scripts/verify-chat.ts --transition-overflow-only`로 검증한다. 실제 Electron과 합성 Native를 사용하며 재선택 시 초안 유지와 수동 전송 횟수까지 확인한다.
+
 연결 재시도와 복원 정책을 함께 수정하면 native-session의 선택, native-lifecycle의 승인·턴 준비, conversations의 저장 이력 처리까지 확인한다. 새 기능에서 RPC나 DOM 상태를 직접 보관하지 않는다.
 
 ## 새 기능을 넣는 순서
