@@ -3,22 +3,16 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
+import type { AppEvent, SelectionRef } from "../../shared";
 import type { RegisterChannel } from "../../bridge/main/channels";
-import type { AppEvent } from "../../contracts/model/events";
-import type { SelectionRef } from "../../contracts/model/workspace";
-import type { TurnEngineFactory } from "../../codex/main/turn-engine";
+import type { TurnEngineFactory, TurnStartRequest } from "../../codex/main/turn-engine";
 import { type JsonRpcClient, RpcClosedError, RpcResponseError } from "../../codex/main/rpc";
 import { validateChatImages } from "../../codex/model/native-chat";
 import type { createTurnPanel } from "./turn-panel";
 import type { registerDevelopment } from "./development-tools";
 
-export interface StartInput {
-  threadId: string;
-  prompt: string;
-  model?: string;
-  image: string[];
-  effort?: string;
-}
+// IPC 입력에서 이미 검증한 이미지 배열만 받고, 작업 맥락은 세션이 채운다.
+export type StartInput = Omit<TurnStartRequest, "image" | "workContext"> & { image: string[] };
 
 interface TurnContext {
   createEngine: TurnEngineFactory;

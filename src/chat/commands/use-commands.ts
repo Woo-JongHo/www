@@ -7,7 +7,7 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { goalAction } from "../model/chat-state";
+import { goalAction } from "../model/commands";
 import type { ConversationEventState } from "../model/chat-state";
 import type { ChatSendContext, ChatSendState, ModelChoice } from "../renderer/chat-send";
 import type { Block } from "../model/projection";

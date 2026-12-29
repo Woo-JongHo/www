@@ -3,16 +3,25 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { createWorkspaceMetadataReader } from "./workspace-metadata";
 import { registerSessionReports } from "../../reports/main/session";
 import { readDashboard, readDashboardPlan } from "../../dashboard/main/dashboard";
 import { registerProjectQueries } from "../../dashboard/main/queries";
-import type { createCatalogProjects } from "../../projects/main/project-catalog";
-import type { FtaNodeMap, SelectionRef } from "../../shared";
+import type { FtaNodeMap, ProjectInfo, SelectionRef, WorkspaceSelection } from "../../shared";
 
 type ReportOptions = Parameters<typeof registerSessionReports>[1];
 export interface SessionProjectOptions extends Omit<ReportOptions, "publish" | "isCurrent"> {
-  projects: ReturnType<typeof createCatalogProjects>;
+  projects: {
+    list(): Promise<readonly ProjectInfo[]>;
+    resolve(id: unknown): Promise<string>;
+    connect(id: string, path: string): Promise<string>;
+    requireRow(id: unknown): Pick<ProjectInfo, "projectId" | "name">;
+    setFavorite(key: string, favorite: boolean): Promise<void>;
+  };
   wwwRoot: string;
+  workspaceMetadata?(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
   ftaNodeMap?(): Promise<FtaNodeMap>;
 }
 
@@ -71,8 +80,22 @@ export function registerSessionProjects(handle: Parameters<typeof registerProjec
     assertConversationIdle();
     return switchWorkspace(expected, "www");
   });
-  return registerSessionReports(handle, {
+  const readMetadata = options.workspaceMetadata ?? createWorkspaceMetadataReader();
+  async function readProjectMetadata(path: string) {
+    let info: Pick<WorkspaceSelection, "branch" | "changes">;
+    try {
+      info = await readMetadata(path);
+    } catch {
+      // 선택은 이미 확정됐으므로 부가 정보 실패로 전환 자체를 거절하지 않는다.
+      info = { branch: null, changes: 0 };
+    }
+    const hasRpaProfile = path !== options.wwwRoot && existsSync(join(path, "rpa-workspace.json"));
+    return { path, ...info, hasRpaProfile };
+  }
+
+  const reports = registerSessionReports(handle, {
     workspace: access.workspace(), reports: options.reports, reportHarness: options.reportHarness,
     chooseDirectory: options.chooseDirectory, exportReport: options.exportReport, publish, isCurrent,
   });
+  return { reports, readProjectMetadata };
 }

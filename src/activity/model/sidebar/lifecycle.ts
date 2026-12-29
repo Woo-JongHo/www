@@ -2,6 +2,7 @@
  * @architecture arch.chat.activity.catalog
  * @implements RESP-CHAT-ACTIVITY-CATALOG
  */
+import { hookStartTime } from "../../../contracts/model/events";
 interface HookLifecycle {
   seq: number;
   turnId: string;
@@ -93,9 +94,7 @@ export function beginActivityLifecycle(current: ActivityLifecycleState) {
       const retiredKey = retiredTurn(turnId);
       if (state.dedupe.buckets[dedupeBucket(retiredKey)]!.has(retiredKey)) return false;
     }
-    const rawTime = run.startedAt;
-    const parsedTime = typeof rawTime === "number" ? rawTime : typeof rawTime === "string" ? Date.parse(rawTime) : NaN;
-    const startedAt = Number.isFinite(parsedTime) ? parsedTime : null;
+    const startedAt = hookStartTime(run.startedAt);
     const timeOrder = startedAt !== null && previous && previous.startedAt !== null
       ? Math.sign(startedAt - previous.startedAt) : 0;
     const newerStart = timeOrder > 0;

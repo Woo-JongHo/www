@@ -5,11 +5,11 @@
  */
 import type { ComponentProps } from "react";
 import      { NativeActivityView, ResourceActivitySidebar } from "../activity/renderer/native-activity-view" ;
-import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState } from "../contracts/model/events";
+import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState, MonitorPanel } from "../shared";
 
 export interface Monitoring {
   visible: boolean;
-  panel: "activity" | "overview" | "events";
+  panel: MonitorPanel;
   setPanel(panel: Monitoring["panel"]): void;
   closeMonitor(): void;
 }
@@ -32,6 +32,17 @@ interface OverviewProps {
 
 type MonitorActivity = Pick<Activity, "activityState" | "threadId" | "session" | "onOpenVerificationEvidence" | "verificationPending"> & { events: readonly ScopedAppEvent[] };
 type MonitorSidebar = Pick<ComponentProps<typeof ResourceActivitySidebar>, "resources" | "projection" | "onOpenTests" | "sending">;
+
+/** 채팅 옆 패널은 발송 대기 중에도 검증 결과를 확정하지 않는다. */
+export function AgentRail({ toggle, pending, ...sidebar }: ComponentProps<typeof ResourceActivitySidebar> & {
+  toggle: React.ReactNode;
+  pending: boolean;
+}) {
+  return <>
+    <div className="workspace-agent-rail">{toggle}</div>
+    <ResourceActivitySidebar {...sidebar} sending={sidebar.sending || pending}/>
+  </>;
+}
 
 interface MonitoringProps {
   monitoring   : Monitoring                                                  ;

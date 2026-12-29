@@ -8,17 +8,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { subscribeSessionEvents } from "../../chat/events/session-events";
 import { useFrameTiming } from "../../chat/events/use-frame-timing";
 import { useReading } from "../../chat/reading/use-reading";
-import type { NativeSessionSummary, ScopedAppEvent, WwwApi } from "../../shared";
-import type { WorkspaceView } from "../../sidebar/navigation";
+import type { NativeSessionSummary, ScopedAppEvent, WorkspaceView } from "../../shared";
 import { useHistoryPage } from "./use-history-page";
 import { advanceConversationStream, initialConversationStream } from "./conversation-stream";
 import { useConversationProjection } from "./use-conversation-projection";
 import { useConversationCatalog } from "./use-conversation-catalog";
-import type { useSelection } from "./use-selection";
+import { useSessionApi } from "../../bridge/renderer/session-api";
+import { useSelection } from "./use-selection";
 
 interface StreamInput {
-  api: WwwApi;
-  selection: ReturnType<typeof useSelection>;
   session: NativeSessionSummary;
   sendState: { sending: boolean };
   draft: Parameters<typeof useReading>[0]["draft"];
@@ -31,7 +29,9 @@ interface StreamInput {
 }
 
 export function useConversationStream(input: StreamInput) {
-  const { api, selection, session, sendState, draft, active, view, chatNavigationOpen, chatAgentOpen, setError } = input;
+  const api = useSessionApi();
+  const selection = useSelection();
+  const { session, sendState, draft, active, view, chatNavigationOpen, chatAgentOpen, setError } = input;
   const { workspace, threadId, liveConnection, requireSelection } = selection;
   const { selectionRef, threadRef, switchingRef } = selection.transition;
   const latestSession = useRef(session);
@@ -93,7 +93,7 @@ export function useConversationStream(input: StreamInput) {
   const projected = useConversationProjection(session, latestSession, selection, events, input.sending);
 
   return {
-    ...projected, reading, events, historyControls, activityState: stream.activity, autoReportHint,
+    api, selection, ...projected, reading, events, historyControls, activityState: stream.activity, autoReportHint,
     clearReportHint: () => setAutoReportHint(""),
     catalog, consumeEvents, transcriptState, sendEventStart,
     markSendStart: () => setSendEventStart((transcriptState.current.events.at(-1)?.seq ?? 0) + 1),

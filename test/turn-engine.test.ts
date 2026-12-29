@@ -38,6 +38,12 @@ test("lifecycle은 주입된 엔진에 시작을 위임하고 실패를 전파�
   const client = { async request() { throw new Error("직접 요청하면 안 됨"); }, async respond() {} };
   const lifecycle = createNativeLifecycle(() => {}, () => engine);
   lifecycle.markReady(client, "/workspace", "thread");
-  await expect(lifecycle.start({ connect: async () => client, valid: () => true, cwd: "/workspace", threadId: "thread", prompt: "질문", restored() {}, beforeStart() {} })).rejects.toBe(failure);
-  expect(received).toEqual([{ threadId: "thread", prompt: "질문", model: undefined, image: undefined, effort: undefined, workContext: undefined }]);
+  const request = { threadId: "thread", prompt: "질문", model: "model", effort: "high", image: ["first", "second"], workContext: "맥락" };
+  const pending = lifecycle.start({
+    connect: async () => client, valid: () => true, cwd: "/workspace", request,
+    restored() { throw Error("준비된 대화를 다시 복원했습니다."); },
+    beforeStart() { request.prompt = "다음 입력"; },
+  });
+  await expect(pending).rejects.toBe(failure);
+  expect(received).toStrictEqual([{ ...request, prompt: "질문" }]);
 });

@@ -6,12 +6,12 @@ import type { AppEvent } from "../../../contracts/model/events";
 
 export type HookTrustStatus = "managed" | "untrusted" | "trusted" | "modified";
 
-export interface ActivitySkillsListResult {
+interface ActivitySkillsListResult {
   complete : boolean           ;
   skills   : SkillCatalogItem[];
 }
 
-export interface ActivityHooksListResult {
+interface ActivityHooksListResult {
   complete : boolean          ;
   hooks    : HookCatalogItem[];
 }

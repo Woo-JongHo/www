@@ -45,25 +45,29 @@ export function createStageTracker(current: ActivityTurn | null, historyTruncate
       : data.developmentStage === "other_workspace" ? "다른 프로젝트의 단계 관측 미연결" : stageConnection;
   }
 
+  function declareStage(data: Record<string, unknown>) {
+    const { threadId: _thread, turnId: _turn, source: _source, ...input } = data;
+    const declaration = parseWwwDevelopmentStage(input);
+    if (!declaration) return;
+    const key = JSON.stringify([declaration.workId, declaration.phase, declaration.attemptId]);
+    const prior = stageAttempts.get(key);
+    if (prior && latestStageAttempts.get(declaration.workId) !== key) return;
+    if (prior && !["selected", "running"].includes(prior)) return;
+    if (prior === "running" && declaration.status === "selected") return;
+    stageAttempts.set(key, declaration.status);
+    latestStageAttempts.set(declaration.workId, key);
+    declarations.set(`www-${declaration.phase}`, declaration);
+    stageWorks.add(declaration.workId);
+    latestStage = declaration;
+    if (stageConnectionState === "unknown") stageConnection = `단계 관측 연결 설정 미확인${missingConfiguration} · 현재 턴의 역할 선언 수신 · 하네스 실행 미연결`;
+    if (stageConnectionState === "resume_unconfirmed") stageConnection = "복원 대화에서 현재 턴의 역할 선언 수신 · 하네스 실행 미연결";
+  }
+
   function observe(event: AppEvent, data: Record<string, unknown>) {
     if (event.historical || current?.historical || !current) return;
     if (stageConnectionState === "resume_unavailable" || stageConnectionState === "other_workspace" || stageConnectionState === "closed") return;
     if (event.method === "www/developmentStage" && data.source === "role_declaration") {
-      const { threadId: _thread, turnId: _turn, source: _source, ...input } = data;
-      const declaration = parseWwwDevelopmentStage(input);
-      if (!declaration) return;
-      const key = JSON.stringify([declaration.workId, declaration.phase, declaration.attemptId]);
-      const prior = stageAttempts.get(key);
-      if (prior && latestStageAttempts.get(declaration.workId) !== key) return;
-      if (prior && !["selected", "running"].includes(prior)) return;
-      if (prior === "running" && declaration.status === "selected") return;
-      stageAttempts.set(key, declaration.status);
-      latestStageAttempts.set(declaration.workId, key);
-      declarations.set(`www-${declaration.phase}`, declaration);
-      stageWorks.add(declaration.workId);
-      latestStage = declaration;
-      if (stageConnectionState === "unknown") stageConnection = `단계 관측 연결 설정 미확인${missingConfiguration} · 현재 턴의 역할 선언 수신 · 하네스 실행 미연결`;
-      if (stageConnectionState === "resume_unconfirmed") stageConnection = "복원 대화에서 현재 턴의 역할 선언 수신 · 하네스 실행 미연결";
+      declareStage(data);
       return;
     }
     if ((event.method === "www/planLinked" || event.method === "www/planAmbiguous") && data.source === "work_document") {

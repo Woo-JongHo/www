@@ -4,7 +4,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { slashOptionsFor } from "../model/commands";
+import { slashCommand, slashOptionsFor } from "../model/commands";
 import      { memo, useLayoutEffect, useRef, useState                 } from 'react'             ;
 import type {
               ChangeEvent                                           ,
@@ -15,19 +15,12 @@ import type {
               RefObject
                                                                       } from 'react'             ;
 import      { ChatComposerView                                        } from './composer-view'   ;
-import      {
-              FOLD_PASTE_AFTER                                      ,
-              MAX_PROMPT_CHARS                                      ,
-              composerFull                                          ,
-              editComposerText                                      ,
-              expandComposerText                                    ,
-              pasteOverflow                                         ,
-              replaceComposerText                                   ,
-              slashCommand
-                                                                      } from '../model/chat-state'  ;
-import      { handlePromptKeyDown, normalizeCompositionEnd            } from './input'           ;
+import {
+  FOLD_PASTE_AFTER, MAX_PROMPT_CHARS, composerFull, editComposerText, expandComposerText,
+  handlePromptKeyDown, normalizeCompositionEnd, pasteOverflow, replaceComposerText,
+  type ChatAttachment, type FoldedDraft, type FoldedPaste,
+} from "./input";
 import      { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
-import type { ChatAttachment, FoldedDraft, FoldedPaste                } from '../model/chat-state'  ;
 import type { chatStatus                                              } from '../model/chat-status' ;
 
 interface ComposerProps {

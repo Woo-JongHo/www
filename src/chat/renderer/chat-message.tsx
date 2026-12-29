@@ -5,7 +5,16 @@
 import { Children, createContext, isValidElement, memo, useContext, useState, type ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { externalChatUrl } from "../model/chat-state";
+
+export function externalChatUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 function nodeText(node: ReactNode): string {
   return Children.toArray(node).map((child): string => {

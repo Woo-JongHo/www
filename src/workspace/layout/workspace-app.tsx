@@ -5,10 +5,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { MonitoringView } from "../../monitor/monitoring-view";
+import { AgentRail, MonitoringView } from "../../monitor/monitoring-view";
 import { StatusBar } from "./status-bar";
 import { VerificationPanel } from "../../verification/verification-panel";
-import { ResourceActivitySidebar } from "../../activity/renderer/native-activity-view";
 import { ChatStage } from "../../chat/chat-stage";
 import { WorkspaceSurfaces } from "./workspace-surfaces";
 import { DashboardSurface } from "../dashboard/dashboard-surface";
@@ -57,11 +56,9 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
     <ChatStage chat={chat} active={active} visible={view === "chat"} theme={theme} tabs={chatTabs}
       switching={switching} sessionId={sessionId} threadId={threadId} connected={!!workspace}
       projectName={currentProject?.name ?? workspace?.name}/>
-    <div className="workspace-agent-rail">
-      <PanelToggle tab={tab} side="agent" controls={agentPanelId}/>
-    </div>
-    <ResourceActivitySidebar events={events} resources={resources} projection={agentOverview}
-      onOpenTests={openTests} sending={sending || pendingPrompt !== null}
+    <AgentRail events={events} resources={resources} projection={agentOverview}
+      toggle={<PanelToggle tab={tab} side="agent" controls={agentPanelId}/>}
+      onOpenTests={openTests} sending={sending} pending={pendingPrompt !== null}
       id={agentPanelId} hidden={!active || !chatAgentOpen}
       onOpenMonitor={monitoring.openActivity}/>
     {active && <VerificationPanel theme={theme} panel={panel}/>}

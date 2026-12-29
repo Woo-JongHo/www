@@ -3,6 +3,11 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
+/** 화면 전환의 목적지. 메뉴 표시와 탭 배치는 각 화면이 정한다. */
+export type SidebarPage = "dashboard" | "rpa-standard" | "node-map" | "chat" | "ecosystem" | "reports" | "monitoring";
+export type WorkspaceView = SidebarPage | "start" | "home" | "tests" | "fta-operations";
+export type MonitorPanel = "activity" | "overview" | "events";
+
 export interface WorkspaceInfo {
   name    : string        ;
   path    : string        ;

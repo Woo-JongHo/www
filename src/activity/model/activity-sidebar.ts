@@ -9,10 +9,10 @@ import type { CatalogSnapshot, HookCatalogItem, HookTrustStatus, SkillCatalogIte
 import { beginActivityLifecycle, createActivityLifecycle, type ActivityLifecycleState } from "./sidebar/lifecycle";
 import { orderedEvents, type ActivitySnapshotBatch } from "./sidebar/snapshot";
 
-export { parseHooksListResponse, parseSkillsListResponse, type ActivityHooksListResult, type ActivitySkillsListResult } from "./sidebar/catalog";
+export { parseHooksListResponse, parseSkillsListResponse } from "./sidebar/catalog";
 export { ActivitySnapshotBoundary, type ActivitySnapshotBatch } from "./sidebar/snapshot";
 
-export type ActivitySidebarKind = "skill" | "hook";
+type ActivitySidebarKind = "skill" | "hook";
 
 export interface ActivitySidebarRow {
   id                : string                 ;
@@ -27,13 +27,13 @@ export interface ActivitySidebarRow {
   lastActivityLabel : "읽기" | "시작" | null ;
 }
 
-export interface ActivitySidebarPulse {
+interface ActivitySidebarPulse {
   id    : string ;
   seq   : number ;
   rowId : string ;
 }
 
-export interface ActivitySidebarProjection {
+interface ActivitySidebarProjection {
   skills           : ActivitySidebarRow[]   ;
   hooks            : ActivitySidebarRow[]   ;
   skillsComplete   : boolean                ;
@@ -65,7 +65,7 @@ export interface ActivitySidebarState extends ActivityLifecycleState {
   historyTruncated    : boolean                                       ;
 }
 
-export interface ActivitySidebarUpdateOptions {
+interface ActivitySidebarUpdateOptions {
   /** true이면 이 입력에서 새로 확인한 활동을 UI 반응 후보로 남긴다. */
   emitPulses?      : boolean;
   /** true이면 입력을 복원 snapshot으로 보고 절단 여부를 계산한다. */

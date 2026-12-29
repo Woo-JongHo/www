@@ -1,0 +1,65 @@
+/**
+ * 창 단위 테마와 탭별 API 수명을 관리한다.
+ * @moduleApi
+ * @architecture arch.chat.workspace
+ * @implements RESP-CHAT-WORKSPACE
+ */
+import { useEffect, useState, type ComponentProps } from "react";
+import { DEFAULT_CHAT_THEME, type ChatTheme } from "../../contracts/model/chat";
+import { SessionApiProvider } from "../../bridge/renderer/session-api";
+import { useSessions } from "../../projects/use-sessions";
+import { WorkspaceApp } from "./workspace-app";
+
+export function SessionShell({ panels }: Pick<ComponentProps<typeof WorkspaceApp>, "panels">) {
+  const [theme, setTheme] = useState<ChatTheme | null>(null);
+  useEffect(() => {
+    let disposed = false;
+    void window.www.chatTheme().then(
+      value => { if (!disposed) setTheme(value); },
+      () => { if (!disposed) setTheme(DEFAULT_CHAT_THEME); },
+    );
+    return () => { disposed = true; };
+  }, []);
+  const saveTheme = async (selected: ChatTheme) => {
+    setTheme(await window.www.setChatTheme(selected));
+  };
+  const { sessions, activeId, initialId, error, onCloseState, tabControls } = useSessions();
+  const currentTheme = theme ?? DEFAULT_CHAT_THEME;
+
+  return (
+    <div className="session-shell" data-chat-theme={currentTheme}>
+      <div className="session-surfaces">
+        {sessions.length === 0 && <p role="status">{error || "대화 탭을 준비하고 있습니다."}</p>}
+        {sessions.map(session => {
+          const active = session.id === activeId;
+          return (
+            <section
+              key             = {session.id                   }
+              id              = {`session-panel-${session.id}`}
+              role            = "tabpanel"
+              aria-label      = {session.title                }
+              data-session-id = {session.id                   }
+              data-chat-theme = {currentTheme                 }
+              className       = "session-surface"
+              hidden          = {!active                      }
+            >
+              <SessionApiProvider id={session.id}>
+                <WorkspaceApp
+                  panels        = {panels                          }
+                  session       = {session                         }
+                  theme         = {currentTheme                    }
+                  themeReady    = {theme !== null                  }
+                  onThemeChange = {saveTheme                       }
+                  active        = {active                          }
+                  initial       = {session.id === initialId        }
+                  onCloseState  = {onCloseState                    }
+                  sessionTabs   = {active ? tabControls : undefined}
+                />
+              </SessionApiProvider>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -120,6 +120,12 @@ function ActivityInventory({ activityState, events, threadId, hidden = false, on
     </>;
 }
 
+function latestTurnLabel(latest: ActivityTurn | null | undefined) {
+  if (!latest) return "요청 대기";
+  if (latest.historical) return "복원된 이력";
+  return latest.status === "completed" ? "응답 종료" : statusLabel(latest.status);
+}
+
 function statusLabel(status: ActivityStatus): string {
   switch (status) {
     case "pending"    : return "대기";
@@ -289,7 +295,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
   const nativeMemoryKey = `native-details:${turn?.id ?? "empty"}`;
   return <aside ref={panelRef} tabIndex={-1} className="native-activity-panel" hidden={hidden} aria-label="상세 실행 모니터" data-testid="activity-panel">
     <header className="na-header">
-      <div className="na-heading"><h2>WWW 개발 흐름</h2><span className={`na-live-state ${live && !hidden ? "na-live" : ""}`}><i aria-hidden="true"/>{latest ? latest.historical ? "복원된 이력" : latest.status === "completed" ? "응답 종료" : statusLabel(latest.status) : "요청 대기"}</span></div>
+      <div className="na-heading"><h2>WWW 개발 흐름</h2><span className={`na-live-state ${live && !hidden ? "na-live" : ""}`}><i aria-hidden="true"/>{latestTurnLabel(latest)}</span></div>
       <div className="na-nav">{onClose && <button onClick={onClose} aria-label="상세 모니터 닫기">닫기</button>}{onShowOverview && <button onClick={onShowOverview}>개요</button>}{onShowEvents && <button onClick={onShowEvents}>사건</button>}</div>
       <div className="na-turn-picker"><select data-testid="activity-turn-select" aria-label="활동을 볼 답변 선택" value={turn?.id ?? ""} onChange={(event) => setSelection({ threadId, id: event.target.value })}>{!projection.turns.length && <option value="">답변이 아직 없습니다</option>}{projection.turns.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.title || "답변"}</option>)}{!following && !turn && <option value="">선택한 답변의 이력 없음</option>}</select><button className={following ? "na-follow active" : "na-follow"} aria-pressed={following} onClick={() => setSelection(null)}>현재 답변 따라가기</button></div>
     </header>

@@ -1,92 +1,10 @@
 /**
+ * 선택된 대화의 사건 병합과 재연결, 현재 턴의 입력 가능 상태를 판정한다.
  * @moduleApi
  * @architecture arch.chat.sessions.reading
  * @implements RESP-CHAT-SESSIONS-READING
  */
-// 입력 한도와 인용 결합은 Ovis에서 개작. Copyright (c) 2026 devswha, MIT.
-// 원본 revision: d505c75e26c54f31573057d1e9aa431ecc56677f
-// src/lib/composerLength.ts, src/lib/chatQuote.ts. docs/third-party/ovis.md 참고.
-import type { AppEvent, InterruptState, ScopedAppEvent, TransportState, TurnState } from "../../contracts/model/events";
-import type { NativeSessionSummary } from "../../contracts/model/session";
-import type { SelectionRef } from "../../contracts/model/workspace";
-
-export const MAX_PROMPT_CHARS = 100_000;
-export const FOLD_PASTE_AFTER = 1000;
-
-export interface FoldedPaste {
-  start: number;
-  end: number;
-  original: string;
-}
-
-export interface FoldedDraft {
-  text: string;
-  folds: readonly FoldedPaste[];
-}
-
-export function expandComposerText(text: string, folds: readonly FoldedPaste[]): string {
-  let start = 0;
-  let result = '';
-  for (const fold of folds) {
-    result += text.slice(start, fold.start) + fold.original;
-    start = fold.end;
-  }
-  return result + text.slice(start);
-}
-
-export function replaceComposerText(text: string, folds: readonly FoldedPaste[], start: number, end: number, inserted: string, original?: string) {
-  for (const fold of folds) {
-    if (fold.start < start && start < fold.end) start = fold.end;
-    if (fold.start < end && end < fold.end) end = fold.start;
-  }
-  end = Math.max(start, end);
-  const before: FoldedPaste[] = [];
-  const after: FoldedPaste[] = [];
-  for (const fold of folds) {
-    if (fold.end <= start) before.push(fold);
-    else if (fold.start >= end) after.push(fold);
-  }
-  const caret = start + inserted.length;
-  const delta = caret - end;
-  if (original !== undefined) before.push({ start, end: caret, original });
-  return {
-    text: text.slice(0, start) + inserted + text.slice(end),
-    folds: [...before, ...after.map((fold) => ({ ...fold, start: fold.start + delta, end: fold.end + delta }))],
-    caret,
-  };
-}
-
-export function editComposerText(previous: string, folds: readonly FoldedPaste[], next: string, caret: number) {
-  let start = 0;
-  while (start < caret && start < previous.length && previous[start] === next[start]) start++;
-  let end = previous.length;
-  let insertedEnd = next.length;
-  while (end > start && insertedEnd > caret && previous[end - 1] === next[insertedEnd - 1]) {
-    end--;
-    insertedEnd--;
-  }
-  return replaceComposerText(previous, folds, start, end, next.slice(start, insertedEnd));
-}
-
-export { slashCommand, goalAction } from "./commands";
-
-export function composerFull(length: number, max: number): boolean {
-  return length >= max;
-}
-
-export function pasteOverflow(current: string, start: number, end: number, pasted: string, max: number): number {
-  const lo   = Math.min(start, end                          ) ;
-  const hi   = Math.max(start, end                          ) ;
-  const room = Math.max(0, max - (current.length - (hi - lo))) ;
-  return Math.max(0, pasted.length - room);
-}
-
-export function draftWithQuote(draft: string, quote: string): string {
-  if (quote.trim() === "") return draft;
-  const block = quote.split("\n").map((line) => `> ${line}`).join("\n");
-  const gap   = draft === "" || draft.endsWith("\n\n") ? "" : draft.endsWith("\n") ? "\n" : "\n\n";
-  return `${draft}${gap}${block}\n\n`;
-}
+import type { AppEvent, InterruptState, ScopedAppEvent, TransportState, TurnState, NativeSessionSummary, SelectionRef } from "../../shared";
 
 export function conversationKey(workspace: string, threadId: string | null): string {
   return JSON.stringify([workspace, threadId]);
@@ -142,35 +60,6 @@ export function isSubagentStateEvent(event: AppEvent): boolean {
     && item.receiverThreadIds.some(id => typeof id === "string" && !!id.trim());
 }
 
-export interface ChatAttachment {
-  id: string;
-  file: File;
-  thumbnail: Blob;
-}
-
-export interface ConversationReadingState {
-  foldedDraft?: FoldedDraft;
-  draft     : string  ;
-  image?    : readonly ChatAttachment[];
-  scrollTop : number  ;
-  followTail: boolean ;
-  newContent: boolean ;
-}
-
-export function blankReadingState(): ConversationReadingState {
-  return { draft: "", scrollTop: 0, followTail: true, newContent: false };
-}
-
-export function externalChatUrl(value: string | undefined): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 interface ReconnectBoundary extends SelectionRef {
   seq: number;
   connectionGeneration: number;
@@ -183,6 +72,8 @@ export interface ConversationEventState {
 }
 
 export interface ConversationEventBatch extends ConversationEventState {
+  generation: number;
+  hasNewLive(matches: (event: ScopedAppEvent) => boolean): boolean;
   snapshot: ScopedAppEvent[];
   live: ScopedAppEvent[];
   replaced: boolean;
@@ -202,6 +93,11 @@ interface ChatInputState {
   approvals: number;
 }
 
+export function conversationScope(session: NativeSessionSummary, selection: SelectionRef | null, threadId: string | null, generation: number) {
+  const sameThread = selection !== null && sameSelection(session.workspace, selection) && session.threadId === threadId;
+  return { sameThread, sameSession: sameThread && session.connectionGeneration >= generation };
+}
+
 export function liveChatInput(
   session: NativeSessionSummary,
   selection: SelectionRef | null,
@@ -209,8 +105,7 @@ export function liveChatInput(
   connectionGeneration: number,
   history: Pick<ChatInputState, "turn" | "interrupt">,
 ): ChatInputState {
-  if (!selection || !sameSelection(session.workspace, selection) || session.threadId !== threadId
-    || session.connectionGeneration < connectionGeneration) {
+  if (!conversationScope(session, selection, threadId, connectionGeneration).sameSession) {
     const working = history.turn === "starting" || history.turn === "running";
     return { transport: "disconnected", turn: history.turn, turnId: null, working, interrupt: "idle", approvals: 0 };
   }
@@ -261,15 +156,19 @@ export function reduceConversationEvents(
   threadId: string | null,
 ): ConversationEventBatch {
   const belongs = (event: ScopedAppEvent) => sameSelection(event, selection) && belongsToConversation(event, threadId);
-  let events = current.events.filter(belongs);
+  const previous = current.events.filter(belongs);
+  let events = previous;
   let reconnect = current.reconnect && sameSelection(current.reconnect, selection) && current.reconnect.threadId === threadId ? current.reconnect : null;
   let restored: ScopedAppEvent[] = [];
   let replaced = false;
   let live: ScopedAppEvent[] = [];
   // 입력 순서와 무관하게 가장 최신의 유효 marker부터 원자 대체한다.
   const candidates = [...snapshot, ...incoming].filter(belongs);
-  const generation = Math.max(0, ...events.map((event) => event.connectionGeneration), reconnect?.connectionGeneration ?? 0,
-    ...candidates.filter((event) => event.method !== "conversation/reconnected").map((event) => event.connectionGeneration));
+  let generation = reconnect?.connectionGeneration ?? 0;
+  for (const event of previous) generation = Math.max(generation, event.connectionGeneration);
+  for (const event of candidates) {
+    if (event.method !== "conversation/reconnected") generation = Math.max(generation, event.connectionGeneration);
+  }
   const markers = candidates.filter((event) => event.method === "conversation/reconnected")
     .sort((a, b) => b.connectionGeneration - a.connectionGeneration || b.seq - a.seq);
   for (const marker of markers) {
@@ -279,6 +178,7 @@ export function reduceConversationEvents(
     if (!replacement) continue;
     reconnect = { sessionId: marker.sessionId, workspaceKey: marker.workspaceKey, selectionEpoch: marker.selectionEpoch, processEpoch: marker.processEpoch,
       connectionGeneration: marker.connectionGeneration, seq: marker.seq, threadId: eventThreadId(marker) ?? "" };
+    generation = marker.connectionGeneration;
     restored = replacement;
     replaced = true;
     break;
@@ -307,5 +207,19 @@ export function reduceConversationEvents(
       : { ...anchor, seq: anchor.seq - 1, kind: "notification", method: "conversation/restored", params: { threadId, complete: false, gaps: [], nextCursor: null, reload: true }, historical: true };
     events = [marker, ...tail.slice(-1_999)];
   } else events = merged;
-  return { events, reconnect, snapshot: unique(restored), live: unique(live), replaced };
+  const delivered = unique(live);
+  return {
+    events, reconnect, generation, snapshot: unique(restored), live: delivered, replaced,
+    hasNewLive(matches) {
+      // 일반 수신은 한 건이다. 묶음일 때만 기존 사건을 색인한다.
+      if (delivered.length === 1) {
+        const event = delivered[0];
+        return !event.historical && matches(event) && !previous.some(known =>
+          known.seq === event.seq && known.connectionGeneration === event.connectionGeneration);
+      }
+      if (!delivered.length) return false;
+      const known = new Set(previous.map(key));
+      return delivered.some(event => !event.historical && !known.has(key(event)) && matches(event));
+    },
+  };
 }

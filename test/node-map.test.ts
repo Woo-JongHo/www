@@ -1,11 +1,21 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, rmdirSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 import { expect, test } from "bun:test";
+import { loadFtaNodeMap } from "../src/node-map/main/node-map";
 import { DatabaseSync } from "node:sqlite";
 import { prepareDevelopmentCatalog, initializeMapStore, latestFtaRun, publishMap, readStoredMap, type CapturedNode } from "../src/node-map/main/node-map-store";
+
+test("읽기 전용 FTA 조회는 없는 데이터베이스를 생성하지 않는다", () => {
+  const root = mkdtempSync(join(tmpdir(), "www-fta-missing-"));
+  try {
+    const file = join(root, "missing.sqlite3");
+    expect(() => loadFtaNodeMap(file)).toThrow();
+    expect(existsSync(file)).toBe(false);
+  } finally { rmdirSync(root); }
+});
 
 test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패를 처리한다", async () => {
   const db = new DatabaseSync(":memory:");

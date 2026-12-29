@@ -38,7 +38,7 @@ function nativeUserInput(text: string, image?: string | readonly string[]) {
   return text.trim() || attachments.length === 0 ? [message, ...attachments] : attachments;
 }
 /** 새 Native 대화에서 요청하는 사용자용 진행 설명. 원문 사고는 요청하지 않는다. */
-export const NATIVE_PROGRESS_INSTRUCTIONS = [
+const NATIVE_PROGRESS_INSTRUCTIONS = [
   "진행 상황은 자연스러운 한국어 문장으로 자주, 충분히 자세히 설명하세요. 단순 인사나 즉시 답할 수 있는 짧은 질문이 아니라면 첫 도구 호출 전에 무엇을 확인할지 먼저 알려 주세요.",
   "중요한 행동과 큰 결정을 하기 전에는 그 이유와 확인할 대상을, 확인 뒤에는 발견과 결과를 알려 주세요.",
   "여러 도구를 연속으로 사용하거나 오래 기다리는 동안에는 공개 설명 없이 작업을 이어가지 말고, 같은 말을 반복하지 않는 범위에서 현재까지 확인한 내용과 다음 행동을 중간에 알려 주세요.",
@@ -58,12 +58,12 @@ const MAX_NATIVE_TODO_STEP_LENGTH = 160;
 const MAX_NATIVE_TODO_DESCRIPTION_LENGTH = 2_000;
 const NATIVE_TODO_STATUSES = new Set(["pending", "inProgress", "completed"]);
 
-export interface NativeTodoChild {
+interface NativeTodoChild {
   step: string;
   status: "pending" | "inProgress" | "completed";
 }
 
-export interface NativeTodoItem {
+interface NativeTodoItem {
   step: string;
   status: "pending" | "inProgress" | "completed";
   description?: string;

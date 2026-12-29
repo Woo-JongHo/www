@@ -8,13 +8,14 @@ import { EcosystemView } from "../../ecosystem/renderer/ecosystem-view";
 import { NodeMapView } from "../../node-map/renderer/node-map-view";
 import { RpaStandardView } from "../../node-map/renderer/rpa-standard-view";
 import { ReportsView } from "../../reports/renderer/reports-view";
-import type { WorkspaceSelection } from "../../shared";
-import type { WorkspaceView } from "../../sidebar/navigation";
+import type { useWorkspaceTab } from "../use-workspace-tab";
+
+type Tab = ReturnType<typeof useWorkspaceTab>;
 
 interface Surfaces {
   active: boolean;
-  view: WorkspaceView;
-  workspace: WorkspaceSelection | null;
+  view: Tab["view"];
+  workspace: Tab["selection"]["workspace"];
   sessionId: string;
   mapUnit: string;
   showRpaStandard: boolean;

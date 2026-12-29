@@ -4,8 +4,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useState } from "react";
-import type { RpaStandardCase, RpaStandardSnapshot } from "../../contracts/model/node-map";
-import type { WorkspaceSelection } from "../../contracts/model/workspace";
+import type { RpaStandardCase, RpaStandardSnapshot, WorkspaceSelection } from "../../shared";
 import { useSessionApi } from "../../bridge/renderer/session-api";
 
 const resultLabel = {

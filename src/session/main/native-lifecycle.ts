@@ -3,7 +3,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import { createConversationService, subagentObservation, type ConversationEvent, type RestoredConversation, type SubagentObservation, type SubagentTurnOutcome } from "./conversations";
-import { createCodexTurnEngine, type TurnEngineFactory } from "../../codex/main/turn-engine";
+import { createCodexTurnEngine, type TurnEngineFactory, type TurnStartRequest } from "../../codex/main/turn-engine";
 import type { RpcId } from "../../contracts/model/events";
 
 type Client = {
@@ -182,8 +182,9 @@ export function createRestoredMessageFilter(events: readonly ConversationEvent[]
 
 /** 연결 객체가 달라지면 저장된 thread도 read/resume 전에는 준비된 것이 아니다. */
 export function createNativeLifecycle(emit: Emit, createEngine: TurnEngineFactory = createCodexTurnEngine) {
+  let subagents = createNativeSubagentActivity();
   let ready: { client: Client; cwd: string; threadId: string } | null = null;
-  let unacceptedOpen: { client: Client; cwd: string; threadId: unknown } | null = null;
+  let unacceptedOpen: { client: Client | null; cwd: string; threadId: unknown } | null = null;
   let starting = false;
   let mutation: { client: Client; threadId: string } | null = null;
   let interruptedThread: string | null = null;
@@ -194,6 +195,8 @@ export function createNativeLifecycle(emit: Emit, createEngine: TurnEngineFactor
       if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
       boundary?.(method, "started");
       try {
+        assertCurrent(valid());
+        if (method === "turn/start") assertNoApproval();
         const result = await client.request(method, params);
         if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
         boundary?.(method, "completed");
@@ -204,8 +207,48 @@ export function createNativeLifecycle(emit: Emit, createEngine: TurnEngineFactor
       }
     }
   });
+  function assertCurrent(valid: boolean) {
+    if (!valid) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
+  }
+
+  // 명시적 열기와 자동 복원은 같은 준비 건을 한 번만 수용한다.
+  async function prepare(client: Client, cwd: string, threadId: unknown, valid: () => boolean, boundary?: Parameters<typeof checked>[2]) {
+    const preparation = { client, cwd, threadId };
+    unacceptedOpen = preparation;
+    if (ready?.client === client && ready.cwd === cwd && ready.threadId === threadId) ready = null;
+    const current = () => valid() && unacceptedOpen === preparation;
+    const restored = await createConversationService(checked(client, current, boundary), cwd).open(threadId);
+    assertCurrent(current());
+    function accept(accepted: () => boolean) {
+      // 명시적 열기는 화면 전환을 마친 뒤의 새 선택을 기준으로 확인한다.
+      assertCurrent(unacceptedOpen === preparation);
+      assertCurrent(accepted() && unacceptedOpen === preparation);
+      interruptedThread = null;
+      ready = { client, cwd, threadId: restored.threadId };
+      unacceptedOpen = null;
+    }
+    return { restored, accept, current };
+  }
+
+  function assertNoApproval() {
+    if (pending.size > 0) throw new Error("복원 중 도착한 승인 요청을 먼저 처리해 주세요.");
+  }
+
   const currentApproval = (id: RpcId, approval: Approval, valid: () => boolean) => valid() && pending.get(id) === approval;
   return {
+    createEngine,
+    get subagents() { return subagents; },
+    beginConnection() {
+      // 하위 턴은 프로세스별로 분리한다. 미확정 중단과 진행 중인 시작 잠금은 유지한다.
+      subagents = createNativeSubagentActivity();
+      ready = null;
+      if (unacceptedOpen) unacceptedOpen = { ...unacceptedOpen, client: null };
+    },
+    prepareReplay(threadId: string | null, events: readonly ConversationEvent[]) {
+      const covered = createRestoredMessageFilter(events);
+      if (threadId !== null) subagents.restoreChildren(threadId, events);
+      return covered;
+    },
     isReady(client: Client, cwd: string, threadId: string): boolean {
       return ready?.client === client && ready.cwd === cwd && ready.threadId === threadId && interruptedThread !== threadId;
     },
@@ -215,7 +258,7 @@ export function createNativeLifecycle(emit: Emit, createEngine: TurnEngineFactor
     closed(client: Client, message: string, activeThread: string | null = null) {
       interruptedThread = activeThread ?? (mutation?.client === client ? mutation.threadId : interruptedThread);
       if (ready?.client === client) ready = null;
-      if (unacceptedOpen?.client === client) unacceptedOpen = { ...unacceptedOpen };
+      if (unacceptedOpen?.client === client) unacceptedOpen = { ...unacceptedOpen, client: null };
       for (const [requestId, approval] of pending) {
         if (approval.client !== client) continue;
         pending.delete(requestId);
@@ -223,56 +266,45 @@ export function createNativeLifecycle(emit: Emit, createEngine: TurnEngineFactor
       }
     },
     async open(client: Client, cwd: string, threadId: unknown, valid: () => boolean) {
-      const preparation = { client, cwd, threadId };
-      unacceptedOpen = preparation;
-      if (ready?.client === client && ready.cwd === cwd && ready.threadId === threadId) ready = null;
-      const restored = await createConversationService(checked(client, valid), cwd).open(threadId);
-      if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
-      return { ...restored, accept(accepted: () => boolean) {
-        if (unacceptedOpen !== preparation || !accepted()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
-        interruptedThread = null;
-        ready = { client, cwd, threadId: restored.threadId };
-        unacceptedOpen = null;
-      } };
+      const { restored, accept, current } = await prepare(client, cwd, threadId, valid);
+      assertCurrent(current());
+      return { ...restored, accept };
     },
     async start(options: {
       connect(): Promise<Client>;
       valid(client: Client): boolean;
       cwd: string;
-      threadId: string;
-      prompt: string;
-      model?: string;
-      effort?: string;
-      image?: string | readonly string[];
-      workContext?: string | null;
+      request: TurnStartRequest;
       restored(value: RestoredConversation): void;
       beforeStart(): void;
       requestBoundary?(method: string, status: "started" | "completed" | "failed"): void;
     }) {
+      const request = { ...options.request };
+      const { threadId } = request;
       if (starting) throw new Error("Native 요청을 준비하고 있습니다.");
-      if (interruptedThread === options.threadId) throw new Error("이전 턴의 종료를 확인할 수 없습니다. 대화를 명시적으로 다시 열어 주세요.");
-      if (unacceptedOpen?.cwd === options.cwd && unacceptedOpen.threadId === options.threadId) throw new Error("복원 수용이 끝나지 않았습니다. 대화를 명시적으로 다시 열어 주세요.");
+      if (interruptedThread === threadId) throw new Error("이전 턴의 종료를 확인할 수 없습니다. 대화를 명시적으로 다시 열어 주세요.");
+      if (unacceptedOpen?.cwd === options.cwd && unacceptedOpen.threadId === threadId) throw new Error("복원 수용이 끝나지 않았습니다. 대화를 명시적으로 다시 열어 주세요.");
       starting = true;
       try {
         const client = await options.connect();
         const valid = () => options.valid(client);
-        const transport = checked(client, valid, options.requestBoundary);
-        if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
-        if (ready?.client !== client || ready.cwd !== options.cwd || ready.threadId !== options.threadId) {
-          const preparation = { client, cwd: options.cwd, threadId: options.threadId };
-          unacceptedOpen = preparation;
-          const restored = await createConversationService(transport, options.cwd).open(options.threadId);
-          if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
+        assertCurrent(valid());
+        if (ready?.client !== client || ready.cwd !== options.cwd || ready.threadId !== threadId) {
+          const { restored, accept, current } = await prepare(client, options.cwd, threadId, valid, options.requestBoundary);
+          assertCurrent(current());
           options.restored(restored);
-          if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
-          ready = { client, cwd: options.cwd, threadId: options.threadId };
-          if (unacceptedOpen === preparation) unacceptedOpen = null;
+          accept(valid);
         }
-        if (!valid()) throw new Error("Native 연결 또는 대화 선택이 변경됐습니다.");
-        if (pending.size > 0) throw new Error("복원 중 도착한 승인 요청을 먼저 처리해 주세요.");
+        const accepted = ready;
+        const current = () => valid() && accepted !== null && ready === accepted && interruptedThread !== threadId;
+        assertCurrent(current());
+        assertNoApproval();
         options.beforeStart();
-        mutation = { client, threadId: options.threadId };
-        return await createEngine(transport).start({ threadId: options.threadId, prompt: options.prompt, model: options.model, image: options.image, effort: options.effort, workContext: options.workContext });
+        assertCurrent(current());
+        assertNoApproval();
+        const transport = checked(client, current, options.requestBoundary);
+        mutation = { client, threadId };
+        return await createEngine(transport).start(request);
       } finally { mutation = null; starting = false; }
     },
     approval(client: Client, requestId: RpcId, threadId: unknown): string | null {

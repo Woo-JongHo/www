@@ -5,7 +5,6 @@
  */
 import { projectActivitySidebar } from "../activity/model/activity-sidebar";
 import { projectNativeActivity } from "../activity/model/native-activity";
-import type { WwwApi } from "../shared";
 import { readEvents, setTextareaValue, waitForEvent, type FrameWait, type ProbeContext } from "./probe";
 
 /** 활동 검증이 끝나면 캡처할 패널을 다시 열고 활동 행이 렌더링됐는지 확인한다. */
@@ -251,7 +250,7 @@ async function verifyNativeActivity({ api, afterTwoFrames }: ProbeContext, texta
 }
 
 /** 두 번째 턴의 중단과 승인 요청 해소를 모두 확인한 뒤에만 대화를 전환한다. */
-async function finishSecondTurn(api: WwwApi, afterTwoFrames: FrameWait) {
+async function finishSecondTurn(api: ProbeContext["api"], afterTwoFrames: FrameWait) {
   // 첫 턴의 완료 이벤트가 남아 있으므로 마지막 완료 순번 이후의 응답만 인정한다.
   const completions        = (await readEvents(api)).filter((event) => event.method === "turn/completed") ;
   const completionBaseline = Math.max(0, ...completions.map((event) => event.seq))                        ;

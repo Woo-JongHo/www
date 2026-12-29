@@ -11,12 +11,9 @@
  */
 import      { readAttachmentDataUrl   } from "./chat-draft"  ;
 import type { SendComposer, SendDraft } from "./chat-draft"  ;
-import type { liveChatInput           } from "../model/chat-state"  ;
-import      {
-              MAX_PROMPT_CHARS      ,
-              sameSelection         ,
-              slashCommand
-                                      } from "../model/chat-state"  ;
+import { sameSelection, type liveChatInput } from "../model/chat-state";
+import { MAX_PROMPT_CHARS } from "../composer/input";
+import { slashCommand } from "../model/commands";
 import      { chatStatus              } from "../model/chat-status" ;
 import type { SelectionRef, WwwApi    } from "../../shared"      ;
 

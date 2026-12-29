@@ -5,12 +5,20 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import { appBuildInfo } from "../platform/model/build-info";
 import type { WorkspaceInfo                   } from "../contracts/model/workspace"        ;
 import type { ConversationListProps           } from "./conversation-list" ;
 import      { sidebarNavigation               } from "./navigation"        ;
 import type { NavigationState                 } from "./navigation"        ;
 import      { SidebarView                     } from "./sidebar-view"      ;
 import type { HeaderProps, NavigationControls } from "./sidebar-view"      ;
+
+export function WorkspaceBrand({ projectListOpen, children }: { projectListOpen: boolean; children: React.ReactNode }) {
+  return <div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`}>
+    <span>WWW <small data-testid={projectListOpen ? undefined : "build-version"}>{appBuildInfo.label}</small></span>
+    {children}
+  </div>;
+}
 
 interface SidebarProps {
   sidebarMode : string;

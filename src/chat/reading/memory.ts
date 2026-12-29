@@ -5,8 +5,21 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { ChatRowMemory                      } from "../renderer/chat-row-state" ;
-import      { blankReadingState, conversationKey } from "../model/chat-state"     ;
-import type { ConversationReadingState           } from "../model/chat-state"     ;
+import { conversationKey } from "../model/chat-state";
+import type { ChatAttachment, FoldedDraft } from "../composer/input";
+
+export interface ConversationReadingState {
+  foldedDraft?: FoldedDraft;
+  draft     : string  ;
+  image?    : readonly ChatAttachment[];
+  scrollTop : number  ;
+  followTail: boolean ;
+  newContent: boolean ;
+}
+
+export function blankReadingState(): ConversationReadingState {
+  return { draft: "", scrollTop: 0, followTail: true, newContent: false };
+}
 
 export function createReadingMemory() {
   const states = new Map<string, ConversationReadingState>() ;

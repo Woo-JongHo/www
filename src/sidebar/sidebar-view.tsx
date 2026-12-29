@@ -5,15 +5,11 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { ReactNode, Ref        } from "react"               ;
-import type { WorkspaceInfo         } from "../contracts/model/workspace"        ;
+import type { WorkspaceInfo, SidebarPage, WorkspaceView } from "../contracts/model/workspace"        ;
 import      { LineIcon              } from "./line-icon"        ;
 import      { ConversationList      } from "./conversation-list" ;
 import type { ConversationListProps } from "./conversation-list" ;
-import type {
-              NavigationPage      ,
-              SidebarPage         ,
-              WorkspaceView
-                                    } from "./navigation"        ;
+import type { NavigationPage } from "./navigation"        ;
 
 interface SidebarViewProps {
   layout     : { id: string; hidden: boolean; mode: string }                          ;

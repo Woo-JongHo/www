@@ -7,8 +7,17 @@ import { nativeTurnStartParams, nativeTurnSteerParams } from "../model/native-ch
 
 type TurnClient = { request(method: string, params: unknown): Promise<unknown> };
 
+export interface TurnStartRequest {
+  threadId: string;
+  prompt: string;
+  model?: string;
+  image?: string | readonly string[];
+  effort?: string;
+  workContext?: string | null;
+}
+
 export interface TurnEngine {
-  start(params: { threadId: string; prompt: string; model?: string; image?: string | readonly string[]; effort?: string; workContext?: string | null }): Promise<unknown>;
+  start(params: TurnStartRequest): Promise<unknown>;
   steer(params: { threadId: string; turnId: string; text: string; clientUserMessageId: string; image?: string | readonly string[]; workContext?: string | null }): Promise<unknown>;
   interrupt(params: { threadId: string; turnId: string }): Promise<unknown>;
 }

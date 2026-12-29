@@ -4,7 +4,6 @@
  * @verifies RESP-CHAT-SESSIONS-READING
  * @verifies RESP-CHAT-WORKSPACE
  */
-import type { ChatAttachment } from '../src/chat/model/chat-state';
 import { describe, expect, test } from "bun:test";
 import { createChatDraft } from "../src/chat/renderer/chat-draft";
 import type { SendDraft } from "../src/chat/renderer/chat-draft";
@@ -13,7 +12,11 @@ import type { ChatSendContext } from "../src/chat/renderer/chat-send";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChatMessage } from "../src/chat/renderer/chat-message";
-import { reduceConversationEvents, type FoldedDraft, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat/model/chat-state";
+import { reduceConversationEvents, type ConversationEventState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId } from "../src/chat/model/chat-state";
+import { type ChatAttachment, type FoldedDraft, composerFull, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat/composer/input";
+import { slashCommand } from "../src/chat/model/commands";
+import { blankReadingState } from "../src/chat/reading/memory";
+import { externalChatUrl } from "../src/chat/renderer/chat-message";
 import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../src/activity/model/activity-sidebar";
 import { project, type Block, type Projection } from "../src/chat/model/projection";
 import { ChatTranscript } from "../src/chat/transcript/transcript";

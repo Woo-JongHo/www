@@ -26,6 +26,22 @@ test("이전 내용을 읽는 동안 새 사건만 알리고 중복·다른 선�
   expect(advanceConversationStream(duplicate.next, { ...arrival, live: [event(4)], following: true }).newContent).toBe(false);
 });
 
+test("다른 탭의 같은 사건 번호는 현재 탭의 새 내용을 가리지 않고 손상된 재연결은 세대를 올리지 않는다", () => {
+  const previous = advanceConversationStream(initialConversationStream(), { ...arrival, live: [event(7)] });
+  const other = { ...selection, sessionId: "another" };
+  const next = advanceConversationStream(previous.next, {
+    ...arrival, selection: other, live: [
+      { ...event(7), ...other },
+      { ...event(8, "conversation/reconnected", 9), ...other },
+    ],
+  });
+  expect(next.newContent).toBe(true);
+  expect(next.generation).toBe(1);
+  expect(next.next.events.map(item => item.sessionId)).toEqual(["another"]);
+  const repeat = advanceConversationStream(next.next, { ...arrival, selection: other, live: [{ ...event(7), ...other }] });
+  expect(repeat.newContent).toBe(false);
+});
+
 test("대화만 전환하면 활동을 유지하고 프로젝트가 바뀌면 양쪽을 함께 초기화한다", () => {
   const before = advanceConversationStream(initialConversationStream(), { ...arrival, live: [event(8)] });
   const conversation = advanceConversationStream(before.next, { ...arrival, threadId: "b", reset: true });

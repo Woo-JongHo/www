@@ -9,12 +9,8 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useState                         } from "react"        ;
-import      { draftWithQuote, MAX_PROMPT_CHARS } from "../model/chat-state" ;
-import type {
-              ChatAttachment                 ,
-              ConversationReadingState       ,
-              FoldedDraft
-                                               } from "../model/chat-state" ;
+import { draftWithQuote, MAX_PROMPT_CHARS, type ChatAttachment, type FoldedDraft } from "../composer/input";
+import type { ConversationReadingState } from "../reading/memory";
 
 const PREVIEW_EDGE = 320;
 

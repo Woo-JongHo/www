@@ -8,9 +8,7 @@ import { currentTurnEvents, isSubagentStateEvent, reduceConversationEvents, type
 import { chatStatus, isVerificationCommand, type ChatStatusInput } from "../../chat/model/chat-status";
 import { executionResultCounts, isProcessBlock, type Block } from "../../chat/model/projection/blocks";
 import { isTranscriptUpdate } from "../../chat/model/projection/public-messages";
-import type { AppEvent, ScopedAppEvent, TurnState } from "../../contracts/model/events";
-import type { NativeCompaction } from "../../contracts/model/session";
-import type { SelectionRef } from "../../contracts/model/workspace";
+import type { AppEvent, ScopedAppEvent, TurnState, NativeCompaction, SelectionRef } from "../../shared";
 
 interface ConversationStream extends ConversationEventState {
   activity: ReturnType<typeof createActivitySidebarState>;
@@ -40,13 +38,8 @@ export function advanceConversationStream(current: ConversationStream, arrival: 
     reconnect: batch.reconnect,
     activity: updateActivitySidebarSnapshot(activity, batch),
   };
-  const newContent = !following && batch.live.some(event =>
-    (isTranscriptUpdate(event) || (!event.historical && isSubagentStateEvent(event))) && !previous.events.some(known =>
-      known.seq === event.seq && known.connectionGeneration === event.connectionGeneration
-      && known.selectionEpoch === event.selectionEpoch && known.processEpoch === event.processEpoch));
-  const generation = batch.events.reduce((max, event) => Math.max(max, event.connectionGeneration),
-    batch.reconnect?.connectionGeneration ?? 0);
-  return { next, newContent, generation };
+  const newContent = !following && batch.hasNewLive(event => isTranscriptUpdate(event) || isSubagentStateEvent(event));
+  return { next, newContent, generation: batch.generation };
 }
 
 const turnLabels: Record<TurnState, string> = {

@@ -3,10 +3,8 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { appBuildInfo } from "../platform/model/build-info";
 import { useProjectCatalog } from "../projects/use-project-catalog";
-import type { SidebarPage } from "../sidebar/navigation";
-import { WorkspaceSidebar } from "../sidebar/sidebar";
+import { WorkspaceBrand, WorkspaceSidebar } from "../sidebar/sidebar";
 import { createTransitions } from "./selection/transitions";
 import { useDashboard } from "./dashboard/use-dashboard";
 import { ProjectList, projectTabsFor } from "../projects/project-list";
@@ -87,10 +85,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
 
   const sidebarId = `${projectListOpen ? "project-list" : "workspace-sidebar"}-${sessionId}`;
   const sidebarMode = chatNavigationOpen ? "expanded" : "rail";
-  const brand = <div className="brand" title={`커밋 ${appBuildInfo.commit} · 소스 ${appBuildInfo.sourceDigest}`}>
-    <span>WWW <small data-testid={projectListOpen ? undefined : "build-version"}>{appBuildInfo.label}</small></span>
-    {renderToggle(sidebarId)}
-  </div>;
+  const brand = <WorkspaceBrand projectListOpen={projectListOpen}>{renderToggle(sidebarId)}</WorkspaceBrand>;
   const projectList = {
     id           : `project-list-${sessionId}` ,
     sidebarMode, brand,
@@ -113,7 +108,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
     onMap        : () => openMap("")                                                       ,
   };
 
-  const navigate = (page: SidebarPage) => {
+  const navigate = (page: Parameters<typeof monitoring.navigate>[0]) => {
     monitoring.navigate(page);
     if (page === "reports") clearReportHint();
   };

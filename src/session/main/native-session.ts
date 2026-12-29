@@ -4,32 +4,23 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
+import type { ResourceObservationInput, ResourceScope, ResourceSnapshot, AppEvent, ScopedAppEvent, RpcId, SelectionRef, WorkspaceSelection, SideQuestionContext, NativeReportJob, NativeGoalStatus, NativeGoalResult } from "../../shared";
 import { type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createTurnPanel } from "./turn-panel";
 import { registerTurnControl, type StartInput } from "./turn-control";
-import { createSessionRuntime, type SessionRuntimeOptions } from "./session-runtime";
-import { createWorkspaceMetadataReader } from "./workspace-metadata";
+import { createSessionRuntime, type SessionClient, type SessionMessage } from "./session-runtime";
+import { createNativeLifecycle } from "./native-lifecycle";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, realpathSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
-import { type JsonRpcClient, type RpcMessage } from "../../codex/main/rpc";
+import { realpathSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { createConversationService, type ConversationEvent } from "./conversations";
 import { registerDevelopment } from "./development-tools";
 import { registerSessionProjects, type SessionProjectOptions } from "./session-projects";
 import { createThreadTransition, type ThreadTransition, type TransitionKind } from "./thread-transition";
-import { createSessionChannels } from "../../bridge/main/channels";
 import { runNativeSideQuestion } from "./native-side-question";
-import { nativeThreadStartParams } from "../../codex/model/native-chat";
 import type { ActivityLedger } from "../../activity/main/activity-ledger";
-import { mergeAccountLimits, type LimitBucket } from "../../activity/model/resources/quota";
 import { normalizeNativeResources } from "../../activity/model/resources/ledger";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, type NativeCompactionRecord, type NativeSessionSummary } from "../../contracts/model/session";
-import { nativeModelOption, type NativeGoalResult, type NativeGoalStatus } from "../../contracts/model/chat";
-import type { ResourceObservationInput, ResourceScope, ResourceSnapshot } from "../../contracts/model/activity";
-import type { AppEvent, ScopedAppEvent, RpcId } from "../../contracts/model/events";
-import type { SelectionRef, WorkspaceSelection } from "../../contracts/model/workspace";
-import type { SideQuestionContext } from "../../contracts/model/conversation";
-import type { NativeReportJob } from "../../contracts/model/report";
 
 
 export interface NativeSessionOptions extends SessionProjectOptions {
@@ -50,8 +41,7 @@ export interface NativeSessionOptions extends SessionProjectOptions {
   openExternal   (url: string                            ): Promise<void>;
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
-  createTurnEngine?: SessionRuntimeOptions["createTurnEngine"];
-  workspaceMetadata?(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
+  createTurnEngine?: Parameters<typeof createNativeLifecycle>[1];
 }
 
 const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." ;
@@ -73,7 +63,6 @@ export function createNativeSession(options: NativeSessionOptions) {
   const { ledger, projects, processEpoch } = options;
   let title  = "새 대화" ;
   let failed = false     ;
-  const { handle, invoke } = createSessionChannels(() => stopping, () => options.onChanged());
   let selectionEpoch = 0;
   let stopping = false;
   let sideRequest: AbortController | null = null;
@@ -84,10 +73,8 @@ export function createNativeSession(options: NativeSessionOptions) {
   const collections = new Set<Promise<unknown>>();
   const resourceCollections = new Map<string, Promise<void>>();
   let workspace = options.workspace;
-  const readMetadata = options.workspaceMetadata ?? createWorkspaceMetadataReader();
   let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
 
-  let accountLimits : { generation: number; buckets: LimitBucket[] } | null = null ;
   let monitorContext: (Pick<NativeSessionSummary, "configuredModel" | "latestTurnTiming"> & {
     threadId             : string       ;
     selectionEpoch       : number       ;
@@ -101,9 +88,9 @@ export function createNativeSession(options: NativeSessionOptions) {
   let switchingConversation                            = false             ;
   let threadTransition     : ThreadTransition | null                                                            = null                                                                             ;
   const endedTurns                                                                                              = new Set<string>()                                                                ;
-  let terminalSelection    : { client: JsonRpcClient; epoch: number; turns: Set<string> } | null                = null                                                                             ;
+  let terminalSelection    : { client: SessionClient; epoch: number; turns: Set<string> } | null                = null                                                                             ;
   let uncertainSelection   : { threadId: string; epoch: number } | null                                         = null                                                                             ;
-  type ThreadBinding = { client: JsonRpcClient; root: string; threadId: string };
+  type ThreadBinding = { client: SessionClient; root: string; threadId: string };
   let developmentBinding: ThreadBinding | null = null;
   let todoBinding: ThreadBinding | null = null;
 
@@ -129,9 +116,11 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   let seq                           = 0                                                                                                                                                               ;
   const eventLog : ScopedAppEvent[] = []                                                                                                                                                              ;
-  const runtime = createSessionRuntime({
-    appVersion: options.appVersion, spawnNative: options.spawnNative, createTurnEngine: options.createTurnEngine,
-    activeProject, publish, loadRateLimits,
+  const lifecycle = createNativeLifecycle(publish, options.createTurnEngine);
+  const { connection, nativeTiming, inventory, rateLimitPayload, publishAccountLimits, retainedLimits, listModels, channels: { handle, invoke } } = createSessionRuntime({
+    stopping: () => stopping, changed: () => options.onChanged(),
+    appVersion: options.appVersion, spawnNative: options.spawnNative, starting: lifecycle.beginConnection,
+    activeProject, publish,
     closed: connectionClosed, failed: () => options.onChanged(), message: receiveMessage,
     captureWorkspace() {
       const expected = selection();
@@ -139,7 +128,6 @@ export function createNativeSession(options: NativeSessionOptions) {
       return { cwd, current: () => isCurrent(expected) && workspace === cwd };
     },
   });
-  const { connection, createEngine, lifecycle, nativeTiming, inventory } = runtime;
   const { connect } = connection;
   const { loadSkills, loadHooks } = inventory;
 
@@ -265,7 +253,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       threadId            : activeThreadId                                                                                                    ,
       busy                : goalPending || turns.starting || turns.steering || activeTurnId !== null || switchingConversation || compactTurn !== null ,
       ...(uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch ? { requiresReopen: true } : {}),
-      activeSubagentCount : connection.client ? runtime.subagents.count : 0                                                                                  ,
+      activeSubagentCount : connection.client ? lifecycle.subagents.count : 0                                                                                  ,
       approvalCount       : lifecycle.approvalCount                                                                                           ,
       ...(pendingApprovalEvents.size ? { pendingApprovalEvents: [...pendingApprovalEvents.values()].flat() } : {}),
       failed               ,
@@ -300,7 +288,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     const turn   = optionalRecord(params?.turn  ) ;
     return typeof params?.threadId === "string" ? params.threadId : typeof thread?.id === "string" ? thread.id : typeof turn?.threadId === "string" ? turn.threadId : null;
   }
-  function rememberRestoredTerminals(client: JsonRpcClient, threadId: string, events: readonly ConversationEvent[]): void {
+  function rememberRestoredTerminals(client: SessionClient, threadId: string, events: readonly ConversationEvent[]): void {
     terminalSelection = { client, epoch: selectionEpoch, turns: new Set(events.flatMap(event => {
       const params = optionalRecord(event.params) ;
       const turn   = optionalRecord(params?.turn) ;
@@ -441,7 +429,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     return { ...ledger.snapshot(scope), sessionId: options.id };
   }
   // 사용자가 중단한 턴에서 관측한 실행 항목과 일치하는 Native 터미널만 종료한다.
-  async function stopInterruptedTerminals(client: JsonRpcClient, threadId: string, turnId: string): Promise<void> {
+  async function stopInterruptedTerminals(client: SessionClient, threadId: string, turnId: string): Promise<void> {
     const itemIds = new Set<string>();
     for (const entry of eventLog) {
       if (entry.historical || (entry.method !== "item/started" && entry.method !== "item/completed")) continue;
@@ -537,7 +525,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
   const { workPanel } = panel;
 
-  function observeDevelopmentCall(client: JsonRpcClient, requestId: RpcId, raw: unknown): void {
+  function observeDevelopmentCall(client: SessionClient, requestId: RpcId, raw: unknown): void {
     const expected = selection();
     const params = optionalRecord(raw);
     const turnId = activeTurnId;
@@ -565,7 +553,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     return { workspace: path, projectId: id };
   }
 
-  function connectionClosed(client: JsonRpcClient, error: Error) {
+  function connectionClosed(client: SessionClient, error: Error) {
     nativeTiming.cancel("failed");
     developmentBinding = null;
     todoBinding = null;
@@ -589,8 +577,8 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   // 원본 RPC와 검증된 알림의 대응은 이 탭만 안다. Native가 보낸 동명 알림은 재생하지 않는다.
-  const heldSubagentEvents = new WeakMap<RpcMessage, Omit<AppEvent, "seq" | "at">>();
-  function replay(message: RpcMessage) {
+  const heldSubagentEvents = new WeakMap<SessionMessage, Omit<AppEvent, "seq" | "at">>();
+  function replay(message: SessionMessage) {
     const observation = heldSubagentEvents.get(message);
     if (observation) {
       publish(observation);
@@ -600,7 +588,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (client) receiveMessage(client, message);
   }
 
-  function receiveMessage(client: JsonRpcClient, message: RpcMessage) {
+  function receiveMessage(client: SessionClient, message: SessionMessage) {
     if (holdSubagentMessage(client, message)) return;
     // 검증한 사건으로 main이 생산하는 알림이다. Native의 동명 알림을 받지 않는다.
     if (message.method === "www/developmentStage" || message.method === "www/planLinked" || message.method === "www/planAmbiguous" || message.method === "www/harnessObserved" || message.method === "www/subagentTurnOutcome" || message.method === "www/subagentObserved") return;
@@ -635,11 +623,11 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (method === "skills/changed") void loadSkills(client, true);
   }
 
-  function holdSubagentMessage(client: JsonRpcClient, message: RpcMessage): boolean {
+  function holdSubagentMessage(client: SessionClient, message: SessionMessage): boolean {
     if (message.id === undefined && typeof message.method === "string") {
-      const before  = runtime.subagents.count                                                   ;
-      const outcome = runtime.subagents.observe(message.method, message.params, activeThreadId) ;
-      if (runtime.subagents.count !== before) options.onChanged();
+      const before  = lifecycle.subagents.count                                                   ;
+      const outcome = lifecycle.subagents.observe(message.method, message.params, activeThreadId) ;
+      if (lifecycle.subagents.count !== before) options.onChanged();
       if (outcome && outcome.threadId === activeThreadId) {
         const method = "item" in outcome ? "www/subagentObserved" : "www/subagentTurnOutcome";
         const event: Omit<AppEvent, "seq" | "at"> = { kind: "notification", method, params: outcome };
@@ -654,7 +642,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     return false;
   }
 
-  function holdOrIgnoreThread(client: JsonRpcClient, message: RpcMessage): boolean {
+  function holdOrIgnoreThread(client: SessionClient, message: SessionMessage): boolean {
     const threadId = eventThread(message.params);
     if (threadId === null) return false;
     if (!threadTransition) return threadId !== activeThreadId;
@@ -662,7 +650,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     return true;
   }
 
-  function beginTurn(client: JsonRpcClient, turnId: string): boolean {
+  function beginTurn(client: SessionClient, turnId: string): boolean {
     if (uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch) return false;
     if (terminalSelection?.client === client && terminalSelection.epoch === selectionEpoch && terminalSelection.turns.has(turnId)) return false;
     activeTurnId = turnId;
@@ -694,7 +682,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   }
 
-  function completeTurn(client: JsonRpcClient, threadId: unknown, turnId: string, status: unknown): void {
+  function completeTurn(client: SessionClient, threadId: unknown, turnId: string, status: unknown): void {
     endedTurns.add(`${String(threadId)}:${turnId}`);
     if (threadId === activeThreadId && ["completed", "interrupted", "failed"].includes(String(status))) {
       if (terminalSelection?.client !== client || terminalSelection.epoch !== selectionEpoch) terminalSelection = { client, epoch: selectionEpoch, turns: new Set() };
@@ -709,7 +697,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   }
 
-  function deliverMessage(client: JsonRpcClient, message: RpcMessage, method: string, completesActiveTurn: boolean): void {
+  function deliverMessage(client: SessionClient, message: SessionMessage, method: string, completesActiveTurn: boolean): void {
     const id = message.id;
     if (typeof id === "string" || typeof id === "number") {
       const supported = SUPPORTED.has(method)                                               ;
@@ -738,11 +726,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       collectResources(entry);
       eventLog.push(entry);
     }
-    if (connection.client && accountLimits?.generation === connection.generation && accountLimits.buckets.length > 0) {
-      const rateLimitsByLimitId = Object.fromEntries(accountLimits.buckets.map(({ id, name, model, primary, secondary }) =>
-        [id, { limitId: id, limitName: name, normalModelSlug: model, primary, secondary }]));
-      eventLog.push(wire({ kind: "notification", method: "account/rateLimits/updated", params: { rateLimitsByLimitId }, historical: true }));
-    }
+    const limits = retainedLimits();
+    if (limits) eventLog.push(wire(limits));
     return [...eventLog];
   }
 
@@ -754,61 +739,16 @@ export function createNativeSession(options: NativeSessionOptions) {
   async function refreshWorkspace(followSelection = false): Promise<WorkspaceSelection> {
     const expected = selection();
     const path = workspace;
-    let info: Pick<WorkspaceSelection, "branch" | "changes">;
-    try {
-      info = await readMetadata(path);
-    } catch {
-      // 선택은 이미 확정됐으므로 부가 정보 실패로 전환 자체를 거절하지 않는다.
-      info = { branch: null, changes: 0 };
-    }
+    const info = await readProjectMetadata(path);
     // 단순 조회 중 선택이 바뀌면 새 탭 상태만 읽는다. 전환 응답은 원래 선택에 귀속된다.
     if (followSelection && !stopping && !isCurrent(expected)) return workspaceSnapshot();
     assertSelection(expected);
-    const hasRpaProfile = path !== options.wwwRoot && existsSync(join(path, "rpa-workspace.json"));
-    metadata = { path, ...info, hasRpaProfile };
+    metadata = info;
     return workspaceSnapshot();
   }
   function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== "object") throw new Error("Invalid app-server response"); return value as Record<string, unknown>; }
   function requiredString(value: unknown, name: string): string { if (typeof value !== "string" || !value) throw new Error(`Invalid ${name}`); return value; }
   function validId(value: unknown): asserts value is RpcId { if (typeof value !== "string" && typeof value !== "number") throw new Error("Invalid request ID"); }
-
-  function rateLimitPayload(value: unknown): Record<string, unknown> {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-    const data = record(value);
-    const pick = (input: unknown, keys: string[]): Record<string, unknown> | null => {
-      if (!input || typeof input !== "object" || Array.isArray(input)) return null;
-      return Object.fromEntries(Object.entries(input).filter(([key]) => keys.includes(key)));
-    };
-    const snapshot = (input: unknown): Record<string, unknown> | null => {
-      const limit = pick(input, ["limitId", "limitName", "normalModelSlug", "primary", "secondary"]);
-      if (!limit) return null;
-      const { primary, secondary, ...metadata } = limit;
-      const window          = (input: unknown): Record<string, unknown> | null | undefined => input === null ? null : pick(input, ["usedPercent", "windowDurationMins", "resetsAt"]) ?? undefined ;
-      const primaryWindow   = window(primary)                                                                                                                                                     ;
-      const secondaryWindow = window(secondary)                                                                                                                                                   ;
-      return { ...metadata, ...(primaryWindow === undefined ? {} : { primary: primaryWindow }), ...(secondaryWindow === undefined ? {} : { secondary: secondaryWindow }) };
-    };
-    const limits = data.rateLimitsByLimitId;
-    return { rateLimits: snapshot(data.rateLimits), rateLimitsByLimitId: limits && typeof limits === "object" && !Array.isArray(limits) ? Object.fromEntries(Object.entries(limits).map(([key, limit]) => [key, snapshot(limit)])) : null };
-  }
-
-  function publishAccountLimits(client: JsonRpcClient, value: unknown): void {
-    if (stopping || connection.client !== client) return;
-    const params = rateLimitPayload(value);
-    if (accountLimits?.generation !== connection.generation) accountLimits = { generation: connection.generation, buckets: [] };
-    mergeAccountLimits(accountLimits.buckets, params);
-    publish({ kind: "notification", method: "account/rateLimits/updated", params });
-  }
-
-  async function loadRateLimits(client: JsonRpcClient): Promise<void> {
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    try {
-      const result = await Promise.race([client.request("account/rateLimits/read", {}), new Promise<never>((_resolve, reject) => { timeout = setTimeout(() => reject(new Error("한도 응답 대기 시간 초과")), 5000); })]);
-      publishAccountLimits(client, result);
-    } catch {
-      if (!stopping && connection.client === client) publish({ kind: "notification", method: "account/rateLimits/unavailable", params: {} });
-    } finally { clearTimeout(timeout); }
-  }
 
   function optionalRecord(value: unknown): Record<string, unknown> | null {
     return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
@@ -828,7 +768,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   function assertSubagentWorkIdle(message: string): void {
-    if (connection.client && runtime.subagents.count > 0) throw new Error(message);
+    if (connection.client && lifecycle.subagents.count > 0) throw new Error(message);
   }
 
   // 준비·예약 검사가 끝난 뒤에만 호출한다. 선택 세대와 대화 상태는 한 번에 바꾼다.
@@ -893,7 +833,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   panel.register(handle, assertSelection);
-  const reports = registerSessionProjects(handle, options, {
+  const { reports, readProjectMetadata } = registerSessionProjects(handle, options, {
     workspace: () => workspace, assertSelection, assertConversationIdle, switchWorkspace, publish, isCurrent,
   });
   const development = registerDevelopment(handle, {
@@ -959,7 +899,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       const acceptedSelection = selection()                      ;
       const messages          = threadTransition?.takeIncoming() ?? [] ;
       threadTransition = null;
-      const covered = runtime.prepareReplay(restored.threadId, restored.events);
+      const covered = lifecycle.prepareReplay(restored.threadId, restored.events);
       rememberRestoredTerminals(client, restored.threadId, restored.events);
       replaceConversationEvents([
         { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration: connection.generation }, historical: true },
@@ -1016,7 +956,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       trace.mark("thread/start", "started");
       const stageAvailable    = developmentAvailable()                                                                                         ;
-      const result            = record              (await client.request("thread/start", nativeThreadStartParams(workspace, stageAvailable))) ;
+      const result            = record              (await createConversationService(client, workspace).start(stageAvailable)) ;
       const responseElapsedMs = trace.elapsed       ()                                                                                         ;
       const threadId          = requiredString      (record(result.thread).id, "thread ID"                                                   ) ;
       assertSelection(expected);
@@ -1047,25 +987,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     assertSelection(expected);
     assertConversationIdle();
     const client              = await connect()                                                      ;
-    const models              = new Map<string, NonNullable<ReturnType<typeof nativeModelOption>>>() ;
-    const seen                = new Set<string>()                                                    ;
-    let cursor: string | null = null                                                                 ;
-    do {
-      assertSelection(expected);
-      const page = record(await client.request("model/list", { cursor, limit: 100, includeHidden: false }));
-      assertSelection(expected);
-      if (connection.client !== client || !Array.isArray(page.data)) throw new Error("현재 연결의 모델 목록을 확인할 수 없습니다.");
-      for (const raw of page.data) {
-        const item = nativeModelOption(raw);
-        if (item) models.set(item.model, item);
-      }
-      cursor = typeof page.nextCursor === "string" && page.nextCursor ? page.nextCursor : null;
-      if (cursor) {
-        if (seen.has(cursor) || seen.size >= 20) throw new Error("모델 목록의 페이지를 모두 확인할 수 없습니다.");
-        seen.add(cursor);
-      }
-    } while (cursor);
-    return [...models.values()];
+    return listModels(client, () => assertSelection(expected));
   });
 
   function goalResult(operation: string, threadId: string, response: Record<string, unknown>): NativeGoalResult {
@@ -1195,14 +1117,14 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
 
   async function startTurn(expected: SelectionRef, input: StartInput) {
-    const { threadId: validThreadId, prompt, model, image: chatImage, effort } = input;
+    const { threadId: validThreadId, prompt } = input;
     const clientRequestId = randomUUID          ()                                         ;
     const trace           = nativeTiming.forTurn(validThreadId, () => isCurrent(expected)) ;
     compaction = { state: "idle" };
     endedTurns.clear();
     const ids = panel.requestedIds(prompt);
     development.startTurn(ids);
-    let startedClient       : JsonRpcClient | null    = null  ;
+    let startedClient       : SessionClient | null    = null  ;
     let reconnectTransition : ThreadTransition | null = null  ;
     let promptPublished                               = false ;
     try {
@@ -1219,7 +1141,8 @@ export function createNativeSession(options: NativeSessionOptions) {
           return client;
         },
         valid   : (client) => isCurrent(expected) && connection.client === client && workspace === root && activeThreadId === validThreadId ,
-        cwd     : root                                                                                                        , threadId: validThreadId, prompt, ...(typeof model === "string" ? { model } : {}), ...(chatImage.length ? { image: chatImage } : {}), ...(effort === undefined ? {} : { effort }), workContext: panelContext,
+        cwd: root,
+        request: { ...input, image: input.image.length ? input.image : undefined, workContext: panelContext },
         requestBoundary : (method, status) => {
           if (method === "thread/read" || method === "thread/resume" || method === "thread/turns/list" || method === "turn/start") trace.mark(method, status);
         },
@@ -1227,7 +1150,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           assertThreadTransition();
           const messages = threadTransition?.takeIncoming() ?? [];
           threadTransition = null;
-          const covered = runtime.prepareReplay(startedClient ? restored.threadId : null, restored.events);
+          const covered = lifecycle.prepareReplay(startedClient ? restored.threadId : null, restored.events);
           if (startedClient) rememberRestoredTerminals(startedClient, restored.threadId, restored.events);
           const restoredStageEligible = startedClient !== null && developmentAvailable();
           developmentBinding = null;
@@ -1277,7 +1200,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   const turns = registerTurnControl(handle, {
-    createEngine, connect, publish, startTurn, assertConversationIdle, isCurrent, panel, development, publishPlanAmbiguity,
+    createEngine: lifecycle.createEngine, connect, publish, startTurn, assertConversationIdle, isCurrent, panel, development, publishPlanAmbiguity,
     cancelTiming: () => nativeTiming.cancel(),
     selection(value) { assertSelection(value); return value; },
     current: () => ({

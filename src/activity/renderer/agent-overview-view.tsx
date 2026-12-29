@@ -72,7 +72,7 @@ function PublicJudgment({ judgment, activeStep }: { judgment: NonNullable<AgentO
   </section>;
 }
 
-export function AgentOverviewView({ projection, sending, showActivityContext = false }: { projection: AgentOverviewProjection; sending: boolean; showActivityContext?: boolean }) {
+function visibleOverview(projection: AgentOverviewProjection, sending: boolean, showActivityContext: boolean) {
   const current = sending ? null : projection.current;
   const subagents = current ? projection.subagents.filter(agent => projection.currentSubagentIds.has(agent.id)) : [];
   const plan = current ? projection.plan : [];
@@ -84,6 +84,11 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
   const next = active && projection.activePlanIndex !== null ? plan.slice(projection.activePlanIndex + 1).find(step => step.status === "pending") : null;
   const showPlan = current && (projection.planState !== "unprovided" || projection.planFromTodo || planDocument || projection.planAmbiguous || projection.planSteerUncertain);
   const displayedPlanAt = projection.planFromTodo ? projection.todoPublishedAt : projection.nativePlanAt;
+  return { current, subagents, plan, planDocument, progress, judgment, active, stageJudgment, next, showPlan, displayedPlanAt };
+}
+
+export function AgentOverviewView({ projection, sending, showActivityContext = false }: { projection: AgentOverviewProjection; sending: boolean; showActivityContext?: boolean }) {
+  const { current, subagents, plan, planDocument, progress, judgment, active, stageJudgment, next, showPlan, displayedPlanAt } = visibleOverview(projection, sending, showActivityContext);
   return <section className="ao-overview na-monitor" aria-label="작업 개요" data-testid="agent-overview">
       {showActivityContext && <><div className="na-section-heading"><h3>현재 요청</h3>
         {current && <span>{current.historical ? "복원된 이력" : requestState(current.status)}</span>}

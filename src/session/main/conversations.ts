@@ -3,7 +3,7 @@
  * @implements RESP-CHAT-SESSIONS-RESTORE
  */
 import { isAbsolute, resolve } from "node:path";
-import { NATIVE_PERMISSIONS } from "../../codex/model/native-chat";
+import { NATIVE_PERMISSIONS, nativeThreadStartParams } from "../../codex/model/native-chat";
 import { isNativeAuthenticationFailure, type AppEvent } from "../../contracts/model/events";
 import type { ConversationCatalog, ConversationSummary } from "../../contracts/model/conversation";
 
@@ -338,6 +338,9 @@ export function createConversationService(client: NativeRequester, cwd: string) 
   }
 
   return {
+    start(developmentStage: boolean) {
+      return client.request("thread/start", nativeThreadStartParams(cwd, developmentStage));
+    },
     async list(cursor?: unknown): Promise<ConversationCatalog> {
       const result = record(await client.request("thread/list", {
         cwd, sourceKinds: ["appServer", "vscode"], archived: false, limit: 50, sortKey: "updated_at", cursor: cursorValue(cursor)

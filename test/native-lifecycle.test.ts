@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "../src/session/main/native-lifecycle";
 import { JsonRpcClient } from "../src/codex/main/rpc";
 import { createDevelopmentService } from "../src/session/main/development";
-import { createSessionRuntime } from "../src/session/main/session-runtime";
 import { createTurnPanel } from "../src/session/main/turn-panel";
 import { runInNewContext } from "node:vm";
 import type { ConversationEvent } from "../src/session/main/conversations";
@@ -16,14 +15,6 @@ import { runConversationRestart } from "./fixtures/conversations-restart-runner"
 
 const cwd      = "/workspace/project" ;
 const threadId = "thread-persisted"   ;
-
-function replayRuntime() {
-  const unexpected = () => { throw Error("이력 재생 중 외부 연결이나 알림이 발생했습니다."); };
-  return createSessionRuntime({
-    appVersion: "fixture", activeProject: unexpected, closed: unexpected, failed: unexpected,
-    message: unexpected, publish: unexpected, loadRateLimits: unexpected, captureWorkspace: unexpected,
-  });
-}
 
 test("실제 하위 턴을 부모 중단, 다른 대화, 늦은 이전 종료와 구분한다", () => {
   const activity = createNativeSubagentActivity();
@@ -84,7 +75,7 @@ test("같은 직접 하위의 새 턴 시작·종료를 현재 부모 요청에 
   expect(observe("turn/completed", "child", "child-next", "failed", "parent-next")).toBeUndefined();
   expect(activity.count).toBe(0);
 
-  const runtime = replayRuntime();
+  const runtime = createNativeLifecycle(() => { throw Error("이력 재생 중 알림이 발생했습니다."); });
   runtime.prepareReplay(threadId, [{ kind: "notification", method: "item/completed", historical: true, params: { threadId, turnId: "parent-first", item: birth } }]);
   const resumed = runtime.subagents;
   expect(resumed.count).toBe(0);
@@ -148,7 +139,7 @@ function setup(handler?: (method: string) => unknown) {
   const options = {
     connect: async () => client,
     valid: () => valid,
-    cwd, threadId, prompt: "새로 요청한 입력",
+    cwd, request: { threadId, prompt: "새로 요청한 입력" },
     restored(value: { model: string | null }) { expect(value.model).toBe("saved-model"); },
     beforeStart() {}
   };
@@ -225,7 +216,59 @@ test("thread start/open의 준비 상태는 client·project·thread가 모두 �
   await s.lifecycle.start({ ...s.options, connect: async () => other.client });
   expect(other.calls[0]?.method).toBe("thread/read");
   await expect(s.lifecycle.start({ ...s.options, cwd: "/other" })).rejects.toThrow("폴더");
-  await expect(s.lifecycle.start({ ...s.options, threadId: "wrong" })).rejects.toThrow("다릅니다");
+  await expect(s.lifecycle.start({ ...s.options, request: { ...s.options.request, threadId: "wrong" } })).rejects.toThrow("다릅니다");
+});
+
+test("연결을 새로 시작하면 이전 하위 턴과 수용 대기 중인 복원 결과를 폐기한다", async () => {
+  const s = setup();
+  const opened = await s.lifecycle.open(s.client, cwd, threadId, () => true);
+  const old = s.lifecycle.subagents;
+  old.observe("item/started", { threadId, item: { type: "subAgentActivity", kind: "started", agentThreadId: "child" } }, threadId);
+  old.observe("turn/started", { threadId: "child", turn: { id: "old", status: "inProgress" } }, threadId);
+  expect(old.count).toBe(1);
+  s.lifecycle.beginConnection();
+  expect(s.lifecycle.subagents.count).toBe(0);
+  expect(() => opened.accept(() => true)).toThrow("변경");
+  await expect(s.lifecycle.start(s.options)).rejects.toThrow("다시 열어");
+});
+
+test("턴 요청 경계 콜백에서 도착한 승인도 RPC 쓰기 전에 차단한다", async () => {
+  const s = setup();
+  s.lifecycle.markReady(s.client, cwd, threadId);
+  await expect(s.lifecycle.start({
+    ...s.options,
+    requestBoundary(method, status) {
+      if (method === "turn/start" && status === "started") s.lifecycle.approval(s.client, 79, threadId);
+    },
+  })).rejects.toThrow("승인");
+  expect(s.calls).toEqual([]);
+});
+
+for (const boundary of ["reset", "closed", "superseded"] as const) {
+  test(`자동 복원 중 ${boundary} 뒤 늦은 결과로 준비 상태를 확정하지 않는다`, async () => {
+    const s = setup();
+    await expect(s.lifecycle.start({
+      ...s.options,
+      restored() {
+        if (boundary === "reset") s.lifecycle.reset();
+        if (boundary === "closed") s.lifecycle.closed(s.client, "closed");
+        if (boundary === "superseded") s.lifecycle.markReady(s.client, cwd, "next");
+      }
+    })).rejects.toThrow("변경");
+    expect(s.lifecycle.isReady(s.client, cwd, threadId)).toBe(false);
+    expect(s.lifecycle.isReady(s.client, cwd, "next")).toBe(boundary === "superseded");
+    expect(s.calls.some(call => call.method === "turn/start")).toBe(false);
+  });
+}
+
+test("입력을 알리는 중 도착한 승인도 전송 전에 차단한다", async () => {
+  const s = setup();
+  s.lifecycle.markReady(s.client, cwd, threadId);
+  await expect(s.lifecycle.start({
+    ...s.options, beforeStart() { s.lifecycle.approval(s.client, 72, threadId); },
+  })).rejects.toThrow("승인");
+  expect(s.lifecycle.approvalCount).toBe(1);
+  expect(s.calls).toEqual([]);
 });
 
 test("복구 중 중첩 요청·선택 변경·stale read는 resume와 turn/start를 발생시키지 않는다", async () => {
@@ -351,7 +394,9 @@ test("respond 직전 선택과 request 객체 재검사 및 실패 후 재시도
 test("실제 main은 같은 lifecycle seam을 사용하고 closed에서 준비 잠금을 내리지 않는다", async () => {
   const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
   const runtime = await readFile(join(import.meta.dir, "../src/session/main/session-runtime.ts"), "utf8");
-  expect(runtime).toContain("createNativeLifecycle(publish, createEngine)");
+  expect(main).toContain("createNativeLifecycle(publish, options.createTurnEngine)");
+  expect(main).toContain("starting: lifecycle.beginConnection");
+  expect(runtime).toContain("starting: options.starting");
   expect(runtime).toContain("createNativeConnection({");
   for (const call of ["createSessionRuntime({", "registerTurnControl(handle,", "lifecycle.open(", "lifecycle.markReady(", "lifecycle.start({", "lifecycle.respond(", "lifecycle.resolved(client, message.params)", "lifecycle.reset()"])
     expect(main).toContain(call);
@@ -492,11 +537,12 @@ test("개발 service.status/complete에 위조 reviewAuthority 객체를 주면 
 /** 실제 main의 함수·콜백 원문을 실행한다. Electron·리소스 I/O만 격리한다. */
 test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이 같은 scope의 순서를 보존한다", async () => {
   const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
-  const part = (from: string, to: string) => {
-    const start = main.indexOf(from);
-    const end = main.indexOf(to, start);
+  const runtime = await readFile(join(import.meta.dir, "../src/session/main/session-runtime.ts"), "utf8");
+  const part = (from: string, to: string, source = main) => {
+    const start = source.indexOf(from);
+    const end = source.indexOf(to, start);
     if (start < 0 || end < 0) throw new Error(`main seam을 찾을 수 없습니다: ${from}`);
-    return main.slice(start, end);
+    return source.slice(start, end);
   };
   const callbacks = main.match(
     /restored[ \t]*:[ \t]*(\(restored\) => \{[\s\S]*?)\r?\n        \},\r?\n        beforeStart[ \t]*:[ \t]*(\(\) => \{[\s\S]*?)\r?\n        \}\r?\n      \}\)\);/,
@@ -508,6 +554,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     let selectionEpoch = 3;
     const connection = { generation: 8, client: {} };
     let accountLimits = null;
+    ${part("function retainedLimits(", "async function listModels(", runtime)}
     ${part("const MAX_LIVE_EVENTS =", ";")};
     const eventLog = [];
     const delivered = [];
@@ -522,7 +569,6 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     const expected = {};
     const activeTurnId = null;
     const turns = { interruptingTurn: null };
-    const lifecycle = { approvalCount: 0 };
     const activeThreadId = "${threadId}";
     const eventThread = params => params?.threadId ?? null;
     const startedClient = null;
@@ -550,6 +596,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     };
     globalThis.nativeSeam = { restore, beforeStart, eventLog, delivered, selection, setAccountGeneration };
   `;
+  function unexpectedReplay(): never { throw Error("복원 도중 별도 사건이 발행됐습니다."); }
   const seam: {
     restore(value: { threadId: string; model: string; provider: string; approvalPolicy: string; sandbox: string; events: ConversationEvent[] }): void;
     beforeStart(): void;
@@ -557,7 +604,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     delivered: import("../src/shared").ScopedAppEvent[];
     selection(): import("../src/shared").SelectionRef;
     setAccountGeneration(generation: number): void;
-  } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { runtime: replayRuntime(), createTurnPanel });
+  } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { lifecycle: createNativeLifecycle(unexpectedReplay), createTurnPanel });
   const history: ConversationEvent[] = [{ kind: "notification", method: "turn/userPrompt", params: { threadId, text: "저장 입력" }, historical: true }];
   const value = { threadId, model: "saved", provider: "provider", approvalPolicy: "never", sandbox: "readOnly", events: history };
   for (let pass = 0; pass < 3; pass++) {
@@ -593,7 +640,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
 /** main의 실제 Native message 콜백에서 신뢰할 수 없는 params와 로컬 토큰을 분리한다. */
 test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicate를 unsupported로 내보낸다", async () => {
   const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
-  const from = main.indexOf('function receiveMessage(client: JsonRpcClient, message: RpcMessage) {');
+  const from = main.indexOf('function receiveMessage(');
   const to = main.indexOf('function assertConversationIdle(', from);
   expect(from).toBeGreaterThan(0);
   expect(to).toBeGreaterThan(from);
@@ -613,9 +660,9 @@ test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicat
     ${main.slice(from, to)}
     register(message => receiveMessage(client, message));
   `), {
-    options: { onChanged() {} }, runtime: replayRuntime(),
+    options: { onChanged() {} },
     client: s.client, register(listener: typeof handle) { handle = listener; },
-    lifecycle: { approval(_client: unknown, id: RpcId, thread: unknown) { return s.lifecycle.approval(s.client, id, thread); } },
+    lifecycle: s.lifecycle,
     publish(event: ConversationEvent) { entries.push(event); }
   });
   const params = { threadId, approvalToken: "native-forgery", requestId: "raw-field", command: "example" };

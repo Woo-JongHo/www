@@ -5,6 +5,8 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import type { SidebarPage } from "../contracts/model/workspace";
+
 const pages = [
   { id : "dashboard"    , icon : "dashboard"    , label : "대시보드" , title : undefined          },
   { id : "rpa-standard" , icon : "map"    , label : "RPA 표준" , title : undefined          },
@@ -13,11 +15,7 @@ const pages = [
   { id : "ecosystem"    , icon : "map"    , label : "생태계"   , title : "생태계 구조 지도" },
   { id : "reports"      , icon : "report" , label : "리포트"   , title : "리포트"           },
   { id : "monitoring"   , icon : "monitor"    , label : "모니터링" , title : "세션 모니터링"    },
-] as const;
-
-export type SidebarPage = typeof pages[number]["id"];
-
-export type WorkspaceView = SidebarPage | "start" | "home" | "tests" | "fta-operations";
+] as const satisfies readonly { id: SidebarPage; icon: string; label: string; title?: string }[];
 
 export type NavigationPage = typeof pages[number];
 

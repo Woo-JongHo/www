@@ -12,7 +12,7 @@ import type {
               RefObject                ,
               TextareaHTMLAttributes
                                          } from "react"             ;
-import type { ChatAttachment             } from "../model/chat-state"  ;
+import type { ChatAttachment             } from "./input"  ;
 import type { chatStatus                 } from "../model/chat-status" ;
 
 interface IndicatorProps {

@@ -11,7 +11,6 @@
  */
 import { useEffect } from "react";
 import { afterTwoFrames } from "../chat/events/use-frame-timing";
-import type { WwwApi } from "../shared";
 import { captureNativeActivity } from "./activity";
 import { openChat, verifyChat } from "./chat";
 import { verifyEcosystem, verifyReports } from "./navigation";
@@ -102,7 +101,7 @@ async function runRendererProbe(context: ProbeContext) {
  * 개발 검토 정책을 확인하고, 작업 ID가 주어지면 실제로 완료를 요청한다.
  * 완료 가능한 작업은 저장된 상태를 다시 조회하고, 불가능한 작업은 거부 사유까지 확인한다.
  */
-async function verifyDevelopment(api: WwwApi, ready: ProbeOptions) {
+async function verifyDevelopment(api: ProbeContext["api"], ready: ProbeOptions) {
   const developmentPolicy = ready.developmentPolicyAvailable ? await api.developmentPolicy() : null;
   if (ready.developmentPolicyAvailable && (
        !developmentPolicy

@@ -3,7 +3,6 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { WwwApi } from "../shared";
 import { readEvents, setTextareaValue, waitForEvent, type FrameWait, type ProbeContext, type ProbeOptions } from "./probe";
 
 /** 시작 화면에서 현재 프로젝트를 열고 대화 탭으로 진입하는 경로도 검증에 포함한다. */
@@ -110,7 +109,7 @@ export async function verifyChat({ api, afterTwoFrames }: Pick<ProbeContext, "ap
   return { textarea, transcript, command, approval, completed, interruptPending };
 }
 
-async function interruptCounts(api: WwwApi) {
+async function interruptCounts(api: ProbeContext["api"]) {
   return (await readEvents(api))
     .filter((event) => event.method === "fixture/interruptRequest")
     .map   ((event) => (event.params as { count?: number }).count );

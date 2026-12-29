@@ -3,7 +3,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import { mergeRetainedEvents, type AppEvent, type TransportState } from "../../contracts/model/events";
+import { hookStartTime, mergeRetainedEvents, type AppEvent, type TransportState } from "../../contracts/model/events";
 import { identifyWwwArtifact, referencedWwwArtifacts, type WwwArtifact } from "./www-activity";
 import { integer, list, nativeDocumentReads, nativeHookRun, nativeItemOutcome, nativeToolLabel, record, status, text, type ActivityStatus } from "./resources/native-event";
 import { createTurnUsage, mergeAccountLimits, type LimitBucket, type UsageBreakdown } from "./resources/quota";
@@ -304,6 +304,18 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     for (const item of sessionEntries) if (item.status === "running") finish(item, "unknown", event.at, null);
   }
 
+  function restartHook(target: ActivityEntry[], hook: ActivityEntry, previousTime: number | null, threadId: string | null, at: string) {
+    if (hook.status === "failed") {
+      const priorFailure = { ...hook, id: `retained-hook-failure:${JSON.stringify([hook.id, previousTime])}` };
+      target.splice(target.indexOf(hook), 1, priorFailure);
+      target.push(hook);
+      if (target === sessionEntries) sessionThreads.set(priorFailure, threadId || null);
+    }
+    hook.at = at;
+    hook.endedAt = null;
+    hook.durationMs = null;
+  }
+
   function observeHook({ event, data, threadId, turnId }: Observation) {
     const run = nativeHookRun(data);
     if (!run) return;
@@ -312,9 +324,7 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     const target = threadId && turnId ? owner?.entries : sessionEntries;
     if (!target) return;
     const hook = entry(target, `hook:${threadId}:${turnId}:${runId}`, "hook", text(run.eventName) || "Hook", event.at);
-    const rawTime = run.startedAt;
-    const parsedTime = typeof rawTime === "number" ? rawTime : typeof rawTime === "string" ? Date.parse(rawTime) : NaN;
-    const startedAt = Number.isFinite(parsedTime) ? parsedTime : null;
+    const startedAt = hookStartTime(run.startedAt);
     const previousTime = hookStartedAt.get(hook) ?? null;
     const newerStart = startedAt !== null && previousTime !== null && startedAt > previousTime;
     if (hookStartedAt.has(hook)) {
@@ -323,15 +333,7 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
       // handler ID는 호출 ID가 아니다. 시각이 없는 완료 후 시작은 재전송과 구분할 수 없다.
       if (event.method === "hook/started" && !newerStart) return;
       if (newerStart) {
-        if (hook.status === "failed") {
-          const priorFailure = { ...hook, id: `retained-hook-failure:${JSON.stringify([hook.id, previousTime])}` };
-          target.splice(target.indexOf(hook), 1, priorFailure);
-          target.push(hook);
-          if (target === sessionEntries) sessionThreads.set(priorFailure, threadId || null);
-        }
-        hook.at = event.at;
-        hook.endedAt = null;
-        hook.durationMs = null;
+        restartHook(target, hook, previousTime, threadId, event.at);
       }
     }
     hookStartedAt.set(hook, startedAt);
@@ -428,23 +430,28 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     return !endedProgress || !suspendedTurns.has(turn);
   }
 
+  function completeTurn(turn: ActivityTurn, event: AppEvent, turnData: Observation["turnData"]) {
+    if (settledTurns.has(turn)) return false;
+    const outcome = turnData.status === "completed" || turnData.status === "failed" || turnData.status === "interrupted" ? turnData.status : "unknown";
+    if (outcome === "unknown" && event.historical && turn.endedSeq !== null) return false;
+    if (outcome !== "unknown") { settledTurns.add(turn); suspendedTurns.delete(turn); }
+    else if (event.historical) suspendedTurns.set(turn, eventScope(event));
+    turn.endedSeq ??= event.seq;
+    turn.status = outcome;
+    turn.endedAt = event.at;
+    for (const item of turn.entries) {
+      if (item.status === "running" || item.status === "pending" || item.status === "blocked") {
+        const outcome = item.kind === "request" && turn.status === "failed" ? "failed" : "unknown";
+        finish(item, outcome, event.at, null);
+      }
+    }
+    return true;
+  }
+
   function applyTurn(turn: ActivityTurn, { event, data, turnData }: Observation, approvalId: string | null): boolean {
     if (event.method === "turn/started" && !turn.endedAt) turn.status = "running";
     if (event.method === "turn/completed") {
-      if (settledTurns.has(turn)) return false;
-      const outcome = turnData.status === "completed" || turnData.status === "failed" || turnData.status === "interrupted" ? turnData.status : "unknown";
-      if (outcome === "unknown" && event.historical && turn.endedSeq !== null) return false;
-      if (outcome !== "unknown") { settledTurns.add(turn); suspendedTurns.delete(turn); }
-      else if (event.historical) suspendedTurns.set(turn, eventScope(event));
-      turn.endedSeq ??= event.seq;
-      turn.status = outcome;
-      turn.endedAt = event.at;
-      for (const item of turn.entries) {
-        if (item.status === "running" || item.status === "pending" || item.status === "blocked") {
-          const outcome = item.kind === "request" && turn.status === "failed" ? "failed" : "unknown";
-          finish(item, outcome, event.at, null);
-        }
-      }
+      if (!completeTurn(turn, event, turnData)) return false;
     }
     if (event.method === "turn/plan/updated") {
       turn.plan = list(data.plan).flatMap((value): PlanStep[] => {
@@ -537,6 +544,17 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     }
   }
 
+  function updateMessage(activity: ActivityEntry, item: Observation["item"], complete: boolean) {
+    if (typeof item.text === "string") {
+      activity.description = item.text;
+      observedMessages.add(activity);
+    }
+    if (complete) {
+      observedMessages.add(activity);
+      completedMessages.add(activity);
+    }
+  }
+
   function applyItem(turn: ActivityTurn, observation: Observation) {
     const { event, data, item } = observation;
     const itemId = text(item.id) || text(data.itemId);
@@ -553,16 +571,7 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     if (kind === "progress" && !progressScopes.has(activity)) progressScopes.set(activity, eventScope(event));
     if ((kind === "progress" || kind === "answer") && !complete && observedMessages.has(activity)) return;
     activity.label = label;
-    if (kind === "progress" || kind === "answer") {
-      if (typeof item.text === "string") {
-        activity.description = item.text;
-        observedMessages.add(activity);
-      }
-      if (complete) {
-        observedMessages.add(activity);
-        completedMessages.add(activity);
-      }
-    }
+    if (kind === "progress" || kind === "answer") updateMessage(activity, item, complete);
     if (kind === "answer") refreshAnswer(turn);
     if (complete) {
       let outcome = nativeItemOutcome(item, true);

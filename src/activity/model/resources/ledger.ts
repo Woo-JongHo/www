@@ -3,8 +3,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import type { AppEvent } from "../../../contracts/model/events";
-import type { ResourceGap, ResourceObservationInput } from "../../../contracts/model/activity";
+import type { AppEvent, ResourceGap, ResourceObservationInput } from "../../../shared";
 import { metadataName, nativeDocumentReads, nativeHookRun, nativeItemOutcome, nativeToolLabel, record, status, text, type ActivityStatus } from "./native-event";
 
 export interface NativeResourceNormalization {

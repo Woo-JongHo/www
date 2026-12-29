@@ -8,7 +8,7 @@
 import      { useEffect, useState         } from "react"            ;
 import type { useChatDraft                } from "../renderer/chat-draft" ;
 import      { conversationKey             } from "../model/chat-state" ;
-import type { FoldedDraft                 } from "../model/chat-state" ;
+import type { FoldedDraft                 } from "../composer/input" ;
 import      { createReadingMemory         } from "./memory"         ;
 import      { useScroll                   } from "./use-scroll"     ;
 import type { ScrollInput, ScrollPosition } from "./use-scroll"     ;

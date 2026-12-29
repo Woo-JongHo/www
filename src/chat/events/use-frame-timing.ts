@@ -5,10 +5,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import type { NativeTimingEvent, ScopedAppEvent } from "../../shared";
 import { useEffect } from "react";
 import type { RefObject } from "react";
-import type { NativeTimingEvent } from "../../contracts/model/session";
-import type { ScopedAppEvent } from "../../contracts/model/events";
 import { timingParams } from "../transcript/timing";
 
 export const afterTwoFrames = () => new Promise<void>((resolve) =>

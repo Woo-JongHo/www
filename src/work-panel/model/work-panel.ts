@@ -4,8 +4,7 @@
  * @architecture arch.chat.work.panel
  * @implements RESP-HARNESS-WORK-PANEL
  */
-import type { AppEvent } from "../../contracts/model/events";
-import type { DashboardWorkDetail } from "../../contracts/model/dashboard";
+import type { AppEvent, DashboardWorkDetail } from "../../shared";
 
 export type WorkPanelState = "available" | "unavailable" | "ambiguous" | "failed";
 export type WorkPanelDetail = Pick<DashboardWorkDetail,

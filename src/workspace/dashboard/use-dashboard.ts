@@ -3,10 +3,9 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useCallback, useEffect, useRef, useState               } from "react"                      ;
-import type { DashboardSnapshot, DashboardWork, SelectionRef, WwwApi } from "../../shared"               ;
+import type { DashboardSnapshot, DashboardWork, SelectionRef, WwwApi, WorkspaceView } from "../../shared"               ;
 import      { sameSelection                                          } from "../../chat/model/chat-state"           ;
 import type { useSelection                                           } from "../selection/use-selection" ;
-import type { WorkspaceView                                          } from "../../sidebar/navigation"      ;
 
 export async function refreshSnapshot(
   api        : Pick<WwwApi, "dashboard">          ,

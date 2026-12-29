@@ -582,8 +582,8 @@
       "id"         : "arch.chat.sessions.requests",
       "parent"     : "arch.chat.sessions",
       "title"      : "Native 대화 요청 구성",
-      "description": "새 스레드의 작업 폴더·승인·sandbox·한국어 진행 설명 지침과, 턴의 threadId·텍스트 입력·공개 요약 요청을 구성한다.",
-      "allowedDependencies": []
+      "description": "새 스레드의 작업 폴더·승인·sandbox·한국어 진행 설명 지침과, 턴의 threadId·텍스트 입력·공개 요약 요청을 구성한다. 첨부 수와 크기 제한은 채팅 입력과 동일한 프로토콜 계약을 사용한다.",
+      "allowedDependencies": ["arch.native.protocol"]
     },
     {
       "id"         : "arch.native.launch",

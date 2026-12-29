@@ -64,3 +64,9 @@ export function mergeRetainedEvents(events: readonly AppEvent[], retainedEvents:
 export interface ScopedAppEvent extends AppEvent, SelectionRef {
   connectionGeneration: number;
 }
+
+/** Hook의 숫자 시각과 ISO 문자열을 같은 기준으로 비교한다. */
+export function hookStartTime(rawTime: unknown): number | null {
+  const parsed = typeof rawTime === "number" ? rawTime : typeof rawTime === "string" ? Date.parse(rawTime) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+}

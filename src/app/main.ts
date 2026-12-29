@@ -10,8 +10,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, 
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { openProjectHost } from "../host/main/project-host";
 import { createSessionHost } from "../host/main/session-host";
-import { acceptedFeedbackRequest, createFeedbackService } from "../feedback/main/feedback-service";
-import { DEFAULT_CHAT_THEME, isChatTheme, type ChatTheme } from "../contracts/model/chat";
+import { DEFAULT_CHAT_THEME, isChatTheme } from "../contracts/model/chat";
 import type { DashboardSnapshot } from "../contracts/model/dashboard";
 import { reportFileStem } from "../../scripts/workflow/report-names.ts";
 
@@ -38,7 +37,7 @@ let ledger: ReturnType<typeof sessionHost.openLedger>;
 let projectHost: ReturnType<typeof openProjectHost>;
 const closing = new Set<string>();
 let lastSessions = "";
-let feedback: ReturnType<typeof createFeedbackService> | null = null;
+let feedback: ReturnType<typeof projectHost.openFeedback> | null = null;
 const feedbackReadiness = new Map<string, boolean>();
 
 function feedbackCanApply(): boolean {
@@ -218,11 +217,8 @@ function registerIpc(): void {
     if (!service || (channel !== "turn:start" && channel !== "turn:steer")) return session.invoke(channel, [selection, ...payload]);
     feedbackReadiness.set(session.id, false);
     return Promise.resolve(session.invoke(channel, [selection, ...payload])).then(result => {
-      const accepted = acceptedFeedbackRequest(channel, payload, result);
-      if (accepted) {
-        try { service.submit(accepted.threadId, accepted.key, accepted.input); }
-        catch (error) { console.warn("WWW 수정 요청 접수에 실패했습니다.", error); }
-      }
+      try { service.submitAccepted(channel, payload, result); }
+      catch (error) { console.warn("WWW 수정 요청 접수에 실패했습니다.", error); }
       return result;
     });
   });
@@ -478,11 +474,9 @@ if (ownsInstance) void app.whenReady().then(async () => {
   ledger = sessionHost.openLedger(userData);
   const initial = PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? await projectHost.initialProject(workspace) : null;
   if (!stopping) {
-    if (process.platform === "darwin" && !PROBE_PATH) feedback = createFeedbackService({
-      userData,
+    if (process.platform === "darwin" && !PROBE_PATH) feedback = projectHost.openFeedback({
       currentApp: app.isPackaged ? resolve(dirname(process.execPath), "../..") : null,
       currentBuild: { commit: appBuildInfo.commit, dirty: appBuildInfo.dirty },
-      updater: join(DIST, "app-update.js"),
       canApply: feedbackCanApply,
       quit: () => app.quit(),
     });

@@ -81,7 +81,7 @@ async function probe() {
       let restored = false;
       await step("second/lifecycle-start", () => lifecycle.start({
         connect: async () => second.client, valid: (client) => client === active?.client,
-        cwd, threadId, prompt: "재시작 뒤 새 요청",
+        cwd, request: { threadId, prompt: "재시작 뒤 새 요청" },
         restored(value) { restored = true; assert.equal(value.approvalPolicy, "on-request"); },
         beforeStart() { assert.equal(restored, true); },
       }));

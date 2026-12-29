@@ -5,13 +5,13 @@
  */
 import { useMemo, type RefObject } from "react";
 import { projectAgentOverview } from "../../activity/model/agent-overview";
-import { liveChatInput } from "../../chat/model/chat-state";
+import { conversationScope, liveChatInput } from "../../chat/model/chat-state";
 import { project } from "../../chat/model/projection";
 import type { NativeSessionSummary, ScopedAppEvent } from "../../shared";
 import { conversationStatus, visibleTurnSummary } from "./conversation-stream";
 import type { useSelection } from "./use-selection";
 
-type Selection = Pick<ReturnType<typeof useSelection>, "workspace" | "threadId" | "switching" | "liveConnection" | "matchesSelection" | "transition">;
+type Selection = Pick<ReturnType<typeof useSelection>, "workspace" | "threadId" | "switching" | "liveConnection" | "transition">;
 
 export function useConversationProjection(
   session       : NativeSessionSummary,
@@ -20,10 +20,9 @@ export function useConversationProjection(
   events        : readonly ScopedAppEvent[],
   sending       : boolean,
 ) {
-  const { workspace, threadId, liveConnection, matchesSelection } = selection;
+  const { workspace, threadId, liveConnection } = selection;
   const { selectionRef, threadRef } = selection.transition;
-  const sameThread = matchesSelection(session.workspace, workspace) && session.threadId === threadId;
-  const sameSession = sameThread && session.connectionGeneration >= liveConnection.current;
+  const { sameThread, sameSession } = conversationScope(session, workspace, threadId, liveConnection.current);
   const retainedApprovals  = sameSession ? session.pendingApprovalEvents : undefined ;
   const retainedTurnEvents = sameSession ? session.latestTurnEvents : undefined      ;
   const projection = useMemo(() => project(events, [...(retainedApprovals ?? []), ...(retainedTurnEvents ?? [])]),

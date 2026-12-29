@@ -12,7 +12,7 @@ import      {
               useState
                                        } from "react"            ;
 import type { RefObject                } from "react"            ;
-import type { ConversationReadingState } from "../model/chat-state" ;
+import type { ConversationReadingState } from "./memory" ;
 import type { ScopedAppEvent           } from "../../contracts/model/events"     ;
 
 export type ScrollPosition = Pick<ConversationReadingState, "scrollTop" | "followTail" | "newContent">;

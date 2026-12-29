@@ -1,8 +1,8 @@
 /** @verifies RESP-CHAT-WORKSPACE */
 import      { expect, test                       } from "bun:test"                   ;
-import      { createReadingMemory                } from "../src/chat/reading/memory" ;
+import      { blankReadingState, createReadingMemory } from "../src/chat/reading/memory" ;
 import      { createChatDraft                    } from "../src/chat/renderer/chat-draft"          ;
-import      { blankReadingState, conversationKey } from "../src/chat/model/chat-state"          ;
+import      { conversationKey } from "../src/chat/model/chat-state"          ;
 
 test("같은 대화 ID의 초안·위치·펼침 상태를 프로젝트와 탭별로 격리한다", () => {
   const first  = createReadingMemory()                                                  ;

@@ -5,7 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { createDevelopmentService } from "./development";
-import type { RegisterChannel } from "../../bridge/main/channels";
+import type { createSessionRuntime } from "./session-runtime";
 import { developmentProject } from "./session-projects";
 import { parseNativeTodo, NATIVE_TODO_TOOL, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "../../codex/model/native-chat";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink } from "../../activity/model/www-activity";
@@ -35,7 +35,7 @@ function planMessage(status: string) {
     : status === "missing" ? "현재 작업의 계획 문서가 없습니다." : "현재 작업의 계획 문서를 읽지 못했습니다.";
 }
 
-export function registerDevelopment(handle: RegisterChannel, options: DevelopmentOptions) {
+export function registerDevelopment(handle: ReturnType<typeof createSessionRuntime>["channels"]["handle"], options: DevelopmentOptions) {
   const { publish } = options;
   let developmentQueue = Promise.resolve();
   let developmentCalls = new Map<string, { signature: string; message: string }>();

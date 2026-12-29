@@ -127,7 +127,7 @@ test("lifecycle의 RPC 경계는 실제 순서와 실패 상태를 전달한다"
   };
   const lifecycle = createNativeLifecycle(() => {});
   await expect(lifecycle.start({
-    connect: async () => client, valid: () => true, cwd: "/tmp", threadId: "thread", prompt: "경계 검사",
+    connect: async () => client, valid: () => true, cwd: "/tmp", request: { threadId: "thread", prompt: "경계 검사" },
     restored() {}, beforeStart() {}, requestBoundary: (method, status) => boundaries.push(`${method}:${status}`)
   })).rejects.toThrow("전송 실패");
   expect(boundaries).toEqual([

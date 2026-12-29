@@ -341,6 +341,10 @@ export function createFeedbackService(options: Options) {
       pump();
       maybeApply();
     },
+    submitAccepted(channel: "turn:start" | "turn:steer", payload: unknown[], result: unknown) {
+      const accepted = acceptedFeedbackRequest(channel, payload, result);
+      if (accepted) submit(accepted.threadId, accepted.key, accepted.input);
+    },
     submit, decide, pump, maybeApply,
     report(threadId: string, jobId: unknown) {
       const report = find(threadId, jobId).report;

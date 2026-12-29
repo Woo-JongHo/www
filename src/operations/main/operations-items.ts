@@ -120,6 +120,16 @@ export async function collectItems(db: DatabaseSync,snapshot: DashboardSnapshot,
     const group=groups.get(key)??[];
     group.push(item);groups.set(key,group);
   }
+  async function collectGithub(project: DashboardProject, repo: string | null) {
+    let issues: Issue[]|null=null, connected: GitHubIssueLink[]|null=null;
+    let githubError: string|null=null;
+    if(repo){
+      try {issues=await readers.openIssues(repo);} catch {githubError="GitHub 이슈 수집 실패";}
+      try {connected=await readers.links(project,repo);} catch {githubError="이슈 연결 확인 실패";}
+    } else githubError="GitHub 저장소 연결 미확인";
+    return { issues, connected, githubError };
+  }
+
   const updateSource=db.prepare(`INSERT INTO ops_sources VALUES(?,?,?,?,?) ON CONFLICT(project,source)
     DO UPDATE SET name=excluded.name,checked=excluded.checked,error=excluded.error`);
   // 같은 저장소의 체크아웃들을 먼저 모아 한 번만 교체한다.
@@ -166,12 +176,7 @@ export async function collectItems(db: DatabaseSync,snapshot: DashboardSnapshot,
       try {at=(await stat(join(p.path,card.sourcePath))).mtime.toISOString();} catch { /* 변경을 관측한 시각을 사용한다. */ }
       return {card,at};
     }));
-    let issues: Issue[]|null=null, connected: GitHubIssueLink[]|null=null;
-    let githubError: string|null=null;
-    if(repo){
-      try {issues=await readers.openIssues(repo);} catch {githubError="GitHub 이슈 수집 실패";}
-      try {connected=await readers.links(project,repo);} catch {githubError="이슈 연결 확인 실패";}
-    } else githubError="GitHub 저장소 연결 미확인";
+    const { issues, connected, githubError } = await collectGithub(project, repo);
     db.exec("BEGIN IMMEDIATE");
     try{
       updateSource.run(sourceId,itemText(project.name),"work",snapshot.capturedAt,workError);

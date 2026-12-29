@@ -6,9 +6,8 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { projectWorkPanel, workVerificationState } from "../work-panel/model/work-panel";
-import type { AppEvent, SelectionRef } from "../shared";
+import type { AppEvent, SelectionRef, WorkspaceView } from "../shared";
 import type { Block, Projection } from "../chat/model/projection";
-import type { WorkspaceView } from "../sidebar/navigation";
 import { summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from "./requests";
 
 interface VerificationInput {

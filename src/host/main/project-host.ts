@@ -4,12 +4,18 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
+import { join } from "node:path";
+import { createFeedbackService } from "../../feedback/main/feedback-service";
 import { loadWwwNodeMap, openProjectMaps } from "../../projects/main/project-maps";
 import { commandFrom, operationsService } from "../../operations/main/operations";
 
 export function openProjectHost(userData: string, root: string, dist: string, bundled: boolean) {
   const maps    = openProjectMaps(userData, root, dist, bundled);
   const execute = operationsService(userData);
+
+  function openFeedback(options: Omit<Parameters<typeof createFeedbackService>[0], "userData" | "updater">) {
+    return createFeedbackService({ ...options, userData, updater: join(dist, "app-update.js") });
+  }
 
   async function initialProject(workspace: string) {
     const project = (await maps.projects.list()).find(item => item.path === workspace);
@@ -33,6 +39,6 @@ export function openProjectHost(userData: string, root: string, dist: string, bu
     projects  : maps.projects,
     ftaNodeMap: maps.ftaNodeMap,
     wwwNodeMap: (archiveTemp?: string) => loadWwwNodeMap(dist, archiveTemp),
-    initialProject, startRefresh, run,
+    initialProject, startRefresh, run, openFeedback,
   };
 }

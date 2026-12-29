@@ -3,28 +3,25 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useCallback, useRef, useState, type RefObject } from "react";
-import type { ChatTheme } from "../contracts/model/chat";
-import type { SelectionRef } from "../contracts/model/workspace";
 import { useCommands } from "../chat/commands/use-commands";
 import { useChatDraft } from "../chat/renderer/chat-draft";
 import { sendChat, type ChatSendState } from "../chat/renderer/chat-send";
 import { useVerification } from "../verification/use-verification";
 import { useConversationStream } from "./selection/use-conversation-stream";
 
+type CommandInput = Parameters<typeof useCommands>[0];
+
 type ChatInput = Pick<Parameters<typeof useConversationStream>[0],
-  "api" | "selection" | "session" | "active" | "view" | "chatNavigationOpen" | "chatAgentOpen"> & {
+  "session" | "active" | "view" | "chatNavigationOpen" | "chatAgentOpen"> & {
   agentToggleRef: RefObject<HTMLButtonElement | null>;
   themeReady: boolean;
-  onThemeChange(theme: ChatTheme): Promise<void>;
+  onThemeChange: CommandInput["onThemeChange"];
   setView: Parameters<typeof useVerification>[0]["setView"];
 };
 
 /** 한 탭의 입력, 전송, 승인과 검증 동작은 같은 선택과 사건 흐름을 사용한다. */
 export function useWorkspaceChat(input: ChatInput) {
-  const { selection, session, active, view, chatNavigationOpen, chatAgentOpen, agentToggleRef, themeReady, onThemeChange, setView } = input;
-  const { api } = input;
-  const { threadId, switching, requireSelection, matchesSelection, selectThread, beginResourceLoad } = selection;
-  const { selectionRef, threadRef, switchingRef, switchGeneration } = selection.transition;
+  const { session, active, view, chatNavigationOpen, chatAgentOpen, agentToggleRef, themeReady, onThemeChange, setView } = input;
   const draft = useChatDraft();
   const { composer, failedDraft } = draft;
   const [inputNotice, setInputNotice] = useState("");
@@ -36,8 +33,11 @@ export function useWorkspaceChat(input: ChatInput) {
   const [pendingPrompt  , setPendingPrompt ] = useState<string | null>(null);
   const sendState = useRef<ChatSendState>({ generation: 0, sending: false }).current;
   const stream = useConversationStream({
-    api, selection, session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
+    session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
   });
+  const { api, selection } = stream;
+  const { threadId, switching, requireSelection, matchesSelection, selectThread, beginResourceLoad } = selection;
+  const { selectionRef, threadRef, switchingRef, switchGeneration } = selection.transition;
   const { reading, events, projection, chatInput, visibleTurnId, transcriptState, currentSendInput, markSendStart } = stream;
   const { compacting } = stream.status;
   const busy = chatInput.working || chatInput.approvals > 0 || compacting;
@@ -61,7 +61,7 @@ export function useWorkspaceChat(input: ChatInput) {
     });
   }, [composer]);
 
-  const adoptThread = (id: string, selected: SelectionRef) => {
+  const adoptThread: CommandInput["adoptThread"] = (id, selected) => {
     selectThread(id);
     reading.adoptThread(id);
     const restore = beginResourceLoad(selected);

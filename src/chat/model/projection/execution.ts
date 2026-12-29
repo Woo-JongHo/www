@@ -2,7 +2,6 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type { AppEvent } from "../../../contracts/model/events";
 import { createTestOutputReader, mergeTestObservations, readTestOutput } from "../../../platform/model/test-observation.mts";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./blocks";
 import { eventThreadId, nullableString, object, string, type ProjectionEvent } from "./event";
@@ -12,7 +11,7 @@ function limitOutput(value: string): { output: string; truncated: boolean } {
   return { output: value.slice(-MAX_OUTPUT_CODE_UNITS), truncated: true };
 }
 
-function observedTime(event: AppEvent): number | null {
+function observedTime(event: ProjectionEvent["event"]): number | null {
   if (event.historical) return null;
   const timestamp = Date.parse(event.at);
   return Number.isFinite(timestamp) ? timestamp : null;
@@ -66,7 +65,7 @@ export function createExecutionBlocks(blocks: Block[]) {
   const approvalScopes = new Map<string, { generation: unknown; process: unknown }>();
   const fileApprovalPaths = new Map<string, string[]>();
 
-  function close(event: AppEvent, turn?: { threadId: string | null; turnId: string | null; interrupted: boolean }) {
+  function close(event: ProjectionEvent["event"], turn?: { threadId: string | null; turnId: string | null; interrupted: boolean }) {
     for (const block of blocks) {
       if (turn && (block.threadId !== turn.threadId || block.turnId !== turn.turnId)) continue;
       if (block.kind === "command") {

@@ -87,6 +87,19 @@ export async function verifyEcosystem(afterTwoFrames: FrameWait, { textarea, tra
   return { chatNavigation, readingPosition };
 }
 
+async function waitForSavedReport(api: ProbeContext["api"]) {
+  const deadline = performance.now() + 20_000;
+  while (performance.now() < deadline) {
+    const automatic = await api.nativeReportStatus();
+    if (automatic.jobs.some((job) => job.status === "failed")) {
+      throw new Error("Probe automatic Native report failed");
+    }
+    if (automatic.jobs.some((job) => job.status === "saved" && job.reportId)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("Probe did not observe an automatic report after Native turn completion");
+}
+
 /**
  * 자동 보고서의 저장 여부와 작성 보고서의 화면 표시를 각각 요청된 경우에만 검사한다.
  * 대화와 보고서를 오갈 때 양쪽 화면이 각자의 상태를 유지해야 한다.
@@ -105,18 +118,7 @@ export async function verifyReports(
   let nativeAutomaticReport    = false ;
 
   if (ready.checkNativeReports) {
-    const deadline = performance.now() + 20_000;
-    while (performance.now() < deadline) {
-      const automatic = await api.nativeReportStatus();
-      if (automatic.jobs.some((job) => job.status === "failed")) {
-        throw new Error("Probe automatic Native report failed");
-      }
-      if (automatic.jobs.some((job) => job.status === "saved" && job.reportId)) { nativeAutomaticReport = true; break; }
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    if (!nativeAutomaticReport) {
-      throw new Error("Probe did not observe an automatic report after Native turn completion");
-    }
+    nativeAutomaticReport = await waitForSavedReport(api);
   }
 
   if (ready.checkReports) {

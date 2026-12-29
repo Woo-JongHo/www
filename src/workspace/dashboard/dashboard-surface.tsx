@@ -4,8 +4,7 @@
  */
 import      { DashboardView      } from "../../dashboard/renderer/dashboard-view"  ;
 import      { OperationsView     } from "../../operations/renderer/operations-view" ;
-import type { WorkspaceSelection } from "../../contracts/model/workspace"          ;
-import type { WorkspaceView      } from "../../sidebar/navigation" ;
+import type { WorkspaceSelection, WorkspaceView } from "../../contracts/model/workspace"          ;
 import type { useDashboard       } from "./use-dashboard"       ;
 
 interface DashboardSurfaceProps {

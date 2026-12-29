@@ -3,7 +3,6 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type { AppEvent } from "../../../contracts/model/events";
 import { MAX_OUTPUT_CODE_UNITS, isProcessBlock, sameProcessTurn, type Block, type Projection } from "./blocks";
 import { object, string, type ProjectionEvent } from "./event";
 
@@ -33,7 +32,7 @@ const transcriptUpdateMethods = new Set([
   "item/commandExecution/requestApproval", "item/fileChange/requestApproval",
 ]);
 
-export function isTranscriptUpdate(event: AppEvent): boolean {
+export function isTranscriptUpdate(event: ProjectionEvent["event"]): boolean {
   if (event.historical) return false;
   if (transcriptUpdateMethods.has(event.method)) return true;
 
