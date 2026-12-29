@@ -24,10 +24,12 @@ export function SidebarView(props: SidebarViewProps) {
 
   return (
     <WorkspaceLayout {...layout}>
-      <WorkspaceHeader {...header}     />
+      <WorkspaceHeader {...header} projectName={navigation.projectName} branch={navigation.branch} />
       <WorkspaceNav    {...navigation} />
-      <WorkspaceAgents {...agents}     />
-      <WorkspaceFooter {...footer}     />
+      <div className="agents">
+        <ConversationList {...agents.conversations} />
+      </div>
+      <WorkspaceFooter {...footer} status={agents.status} />
     </WorkspaceLayout>
   );
 }
@@ -51,19 +53,26 @@ export interface HeaderProps {
   sessionSwitcher: ReactNode;
 }
 
-function WorkspaceHeader({ brand, projectButton, openProjects, sessionSwitcher }: HeaderProps) {
+function WorkspaceHeader(props: HeaderProps & Pick<NavigationControls, "projectName" | "branch">) {
+  const { brand, projectButton, openProjects, sessionSwitcher, projectName, branch } = props;
   return (
     <>
       {brand}
       <div className="sec">
         <button
-          className   = "secondary"
-          title="프로젝트 목록" aria-label="프로젝트 목록"
+          className   = "srow active project-switch"
+          title       = {["프로젝트 목록", projectName, branch].filter(Boolean).join(" · ")}
+          aria-label  = "프로젝트 목록"
           ref         = {projectButton}
           data-testid = "view-page-nav"
           onClick     = {openProjects}
         >
-          <LineIcon kind="folder"/><span>← 프로젝트 목록</span>
+          <LineIcon kind="folder"/>
+          <span className="project-identity">
+            <span className="name">{projectName ?? "프로젝트 선택"}</span>
+            {projectName && <span className="project-branch">{branch ?? "git 아님"}</span>}
+          </span>
+          <span className="project-switch-icon"><LineIcon kind="switch"/></span>
         </button>
       </div>
       {sessionSwitcher}
@@ -87,15 +96,9 @@ interface NavigationProps extends NavigationControls {
 }
 
 function WorkspaceNav(props: NavigationProps) {
-  const { projectName, branch, view, monitorButton, navigate, visiblePages, hints } = props;
+  const { view, monitorButton, navigate, visiblePages, hints } = props;
 
   return (
-    <div>
-      <div className="srow active">
-        <span className="avatar">W</span>
-        <span className="name">{projectName ?? "프로젝트 선택"}</span>
-        <span className="right">{branch ?? "git 아님"}</span>
-      </div>
       <nav className="workspace-nav" aria-label="화면 선택">
         {visiblePages.map(page => (
           <NavigationButton
@@ -108,7 +111,6 @@ function WorkspaceNav(props: NavigationProps) {
           />
         ))}
       </nav>
-    </div>
   );
 }
 
@@ -130,7 +132,8 @@ function NavigationButton(props: NavigationButtonProps) {
       data-testid  = {`${id}-nav`                 }
       aria-current = {current ? "page" : undefined}
       aria-label   = {title ?? label              }
-      title        = {title ?? label              }
+      title        = {hint ? `${label} · ${hint}` : title ?? label}
+      aria-description = {hint || undefined}
       onClick      = {() => navigate(id)          }
     >
       <LineIcon kind={icon}/>
@@ -140,31 +143,15 @@ function NavigationButton(props: NavigationButtonProps) {
   );
 }
 
-// ── 에이전트 상태와 대화 목록 ──────────────────────────────
-
-function WorkspaceAgents({ status, conversations }: SidebarViewProps["agents"]) {
-  return (
-    <div className="agents">
-      <AgentStatus text={status} />
-      <ConversationList {...conversations} />
-    </div>
-  );
-}
-
-function AgentStatus({ text }: { text: string }) {
-  return (
-    <>
-      <div className="group">CODEX</div>
-      <div className="srow"><span className="agentmark"/><span>{text}</span></div>
-    </>
-  );
-}
-
-function WorkspaceFooter({ workspace }: SidebarViewProps["footer"]) {
+function WorkspaceFooter({ workspace, status }: SidebarViewProps["footer"] & { status: string }) {
   return (
     <div className="footer">
-      <span className="muted">{workspace?.path}</span>
-      <span>{workspace?.changes ?? 0} changes</span>
+      <div className="sidebar-status">
+        <strong>Codex</strong>
+        <span className="agentmark"/><span title={status}>{status}</span>
+        {workspace && <span className="sidebar-changes">변경 {workspace.changes}개</span>}
+      </div>
+      {workspace && <span className="sidebar-path" title={workspace.path}>{workspace.path}</span>}
     </div>
   );
 }

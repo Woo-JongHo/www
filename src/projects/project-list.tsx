@@ -34,8 +34,14 @@ interface ProjectTabsInput {
   onChange(project: ProjectInfo): void;
 }
 
+// 등록 정보는 유지하되 종료한 프로젝트를 선택 가능한 후보에서 제외한다.
+function selectableProjects(projects: readonly ProjectInfo[]) {
+  return projects.filter(project => project.projectId !== "fta-origin");
+}
+
 export function projectTabsFor(input: ProjectTabsInput) {
-  const { projects, workspaceKey, selectionBlocked, onCurrent, onChange } = input;
+  const { workspaceKey, selectionBlocked, onCurrent, onChange } = input;
+  const projects = selectableProjects(input.projects);
 
   function onOpenProject(id: string) {
     const project = projects.find(item => item.projectId === id);
@@ -47,17 +53,17 @@ export function projectTabsFor(input: ProjectTabsInput) {
   return { projects, selectionBlocked, onOpenProject };
 }
 
-interface ProjectListProps extends Omit<ProjectListViewProps, "groups" | "ftaName" | "empty" | "canClose"> {
+interface ProjectListProps extends Omit<ProjectListViewProps, "groups" | "empty" | "canClose"> {
   projects : readonly ProjectInfo[] ;
   loading  : boolean                ;
   view     : WorkspaceView          ;
 }
 
 export function ProjectList({ projects, loading, view, ...panel }: ProjectListProps) {
-  const groups   = groupCatalogProjects(projects)                                                        ;
-  const ftaName  = projects.find(project => project.projectId === "fta-origin")?.name                    ;
-  const empty    = panel.workspaceKey !== undefined && !panel.error && !loading && projects.length === 0 ;
+  const visible  = selectableProjects(projects);
+  const groups   = groupCatalogProjects(visible);
+  const empty    = panel.workspaceKey !== undefined && !panel.error && !loading && visible.length === 0;
   const canClose = view !== "home"                                                                       ;
 
-  return <ProjectListView {...panel} groups={groups} ftaName={ftaName} empty={empty} canClose={canClose} />;
+  return <ProjectListView {...panel} groups={groups} empty={empty} canClose={canClose} />;
 }

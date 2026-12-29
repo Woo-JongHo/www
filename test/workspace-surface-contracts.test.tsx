@@ -94,11 +94,14 @@ test("전환 제한 중에는 현재 프로젝트만 다시 열 수 있고 접�
     sidebarMode="rail" groups={[{ id: "g", label: "G", projects: [current, other] }]} empty={false} error=""
     workspaceKey="w" selectionBlocked favoritePending={false}
     onOpen={unexpected} onFavorite={unexpected} onConnect={unexpected} onClose={unexpected}
-    onHome={unexpected} onOperations={unexpected} onMap={unexpected}
+    onHome={unexpected}
   />);
-  expect(output).toMatch(/<button[^>]*aria-current="true"[^>]*>현재<\/button>/);
-  expect(output).not.toMatch(/<button[^>]*disabled[^>]*>현재<\/button>/);
-  expect(output).toMatch(/<button[^>]*disabled[^>]*>다른<\/button>/);
+  const selectedButton = output.match(/data-project-id="p"><button([^>]*)>/)?.[1];
+  const otherButton    = output.match(/data-project-id="other"><button([^>]*)>/)?.[1];
+  expect(selectedButton).toContain('aria-current="true"');
+  expect(selectedButton).not.toContain("disabled");
+  expect(otherButton).toContain("disabled");
+  expect(output).toContain(render(<LineIcon kind="folder"/>) + "<span>현재</span>");
   const icon = render(<LineIcon kind="dashboard"/>);
   expect(icon).toContain('aria-hidden="true"');
   expect(icon).toContain('focusable="false"');

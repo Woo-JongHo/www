@@ -29,12 +29,9 @@ export interface ProjectListViewProps extends ProjectActions {
   sessionSwitcher : ReactNode                               ;
   groups          : ReturnType<typeof groupCatalogProjects> ;
   empty           : boolean                                 ;
-  ftaName?        : string                                  ;
   error           : string                                  ;
   onClose     (): void;
   onHome      (): void;
-  onOperations(): void;
-  onMap       (): void;
 }
 
 export function ProjectListView(props: ProjectListViewProps) {
@@ -47,12 +44,9 @@ export function ProjectListView(props: ProjectListViewProps) {
     sessionSwitcher ,
     groups          ,
     empty           ,
-    ftaName         ,
     error           ,
     onClose         ,
     onHome          ,
-    onOperations    ,
-    onMap           ,
     ...actions
   } = props;
 
@@ -68,7 +62,7 @@ export function ProjectListView(props: ProjectListViewProps) {
     >
       {brand}
       <div className="home-list-actions">
-        {canClose && <button className="secondary" data-testid="project-list-close" onClick={onClose}>현재 화면으로 돌아가기</button>}
+        {canClose && <button className="secondary" data-testid="project-list-close" onClick={onClose} aria-label="현재 화면으로 돌아가기" title="현재 화면으로 돌아가기 (Esc)"><LineIcon kind="back"/><span>현재 화면으로 돌아가기</span></button>}
         <button className="secondary" data-testid="global-dashboard-nav" onClick={onHome} title="전체 대시보드" aria-label="전체 대시보드"><LineIcon kind="dashboard"/><span>전체 대시보드</span></button>
       </div>
       {sessionSwitcher}
@@ -83,8 +77,6 @@ export function ProjectListView(props: ProjectListViewProps) {
         ))}
         {empty && <p className="muted home-project-empty">등록된 프로젝트가 없습니다.</p>}
       </div>
-      {ftaName !== undefined && <button className="secondary" onClick={onOperations}>FTA 원산지 운영</button>}
-      {ftaName !== undefined && <button className="secondary" type="button" data-testid="fta-map-saved" onClick={onMap}>{ftaName} Node Map</button>}
       {error && <p role="alert">{error}</p>}
       <p className="muted home-scope-note">프로젝트를 선택하기 전 전체 작업 기록을 볼 수 있습니다.</p>
     </aside>
@@ -109,7 +101,7 @@ function ProjectRow(props: ProjectActions & { item: ProjectInfo }) {
         onClick      = {() => onOpen(item)                                               }
         title        = {item.path || undefined                                           }
       >
-        {item.name}
+        <LineIcon kind="folder"/><span>{item.name}</span>
       </button>
       {item.path ? (
         <button

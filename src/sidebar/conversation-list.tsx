@@ -4,7 +4,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import { useRef } from "react";
 import type { ConversationSummary } from "../contracts/model/conversation";
+import { LineIcon } from "./line-icon";
 
 export interface ConversationListProps {
   hidden           : boolean                        ;
@@ -35,18 +37,19 @@ export function ConversationList(props: ConversationListProps) {
   const busy = loading || props.switching;
 
   // 검색은 불러온 페이지만 대상으로 한다. 결과가 없어도 이전 페이지를 요청할 수 있다.
-  const query = search.toLocaleLowerCase("ko-KR");
+  const query = search.trim().toLocaleLowerCase("ko-KR");
   const matches = query
     ? items.filter(item => `${item.title} ${item.preview}`.toLocaleLowerCase("ko-KR").includes(query))
     : items;
 
-  const empty   = !loading && !error && items.length === 0 ;
-  const noMatch = items.length > 0 && matches.length === 0 ;
+  const loaded = !loading && !error;
+  const empty = loaded && items.length === 0;
+  const noMatch = loaded && items.length > 0 && matches.length === 0;
 
   const heading = { selectionBlocked, onSelect }                                                           ;
   const filter  = { search, onSearch: props.onSearch }                                                     ;
-  const tools   = { count: items.length, loading, busy, onRefresh }                                        ;
-  const results = { matches, threadId: props.threadId, selectionBlocked, onSelect, error, empty, noMatch } ;
+  const count   = query ? `${matches.length} / ${items.length}` : String(items.length);
+  const results = { matches, threadId: props.threadId, switching: props.switching, selectionBlocked, onSelect, error, empty, noMatch };
   const more    = { visible: props.hasMore, busy, onRefresh }                                              ;
 
   return (
@@ -55,9 +58,19 @@ export function ConversationList(props: ConversationListProps) {
       aria-label = "저장된 대화"
       hidden     = {props.hidden}
     >
-      <ConversationHeading      {...heading} />
-      <ConversationSearch       {...filter}  />
-      <ConversationTools        {...tools}   />
+      <div className="chat-conversation-heading">
+        <strong>저장된 대화 <span role="status">{loading ? "불러오는 중…" : count}</span></strong>
+        <ConversationHeading {...heading}/>
+      </div>
+      <div className="chat-list-tools">
+        <ConversationSearch {...filter}/>
+        <button
+          type="button" disabled={busy} onClick={() => onRefresh("reset")}
+          aria-label="대화 목록 새로고침" title="대화 목록 새로고침"
+        >
+          <LineIcon kind="refresh"/>
+        </button>
+      </div>
       <ConversationResults      {...results} />
       <LoadEarlierConversations {...more}    />
     </section>
@@ -67,9 +80,9 @@ export function ConversationList(props: ConversationListProps) {
 type HeadingProps = Pick<ConversationListProps, "selectionBlocked" | "onSelect"> ;
 type SearchProps  = Pick<ConversationListProps, "search" | "onSearch">           ;
 type RefreshProps = Pick<ConversationListProps, "onRefresh"> & { busy: boolean } ;
-type ToolsProps   = RefreshProps & { count: number; loading: boolean }           ;
 
 interface ResultsProps extends HeadingProps {
+  switching: boolean;
   matches  : readonly ConversationSummary[] ;
   threadId : string | null                  ;
   error    : string                         ;
@@ -79,46 +92,43 @@ interface ResultsProps extends HeadingProps {
 
 function ConversationHeading({ selectionBlocked, onSelect }: HeadingProps) {
   return (
-    <div className="chat-conversation-heading">
-      <strong>대화</strong>
       <button
         type        = "button"
         data-testid = "new-conversation"
         disabled    = {selectionBlocked}
         onClick     = {() => onSelect(null)}
       >
-        새 대화
+        <LineIcon kind="compose"/>새 대화
       </button>
-    </div>
   );
 }
 
 function ConversationSearch({ search, onSearch }: SearchProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const clear = () => {
+    onSearch("");
+    input.current?.focus();
+  };
+
   return (
-    <label className="chat-search">
-      <span className="sr-only">불러온 대화 검색</span>
+    <div className="chat-search">
+      <LineIcon kind="search"/>
       <input
+        ref         = {input}
+        aria-label  = "불러온 대화 검색"
         data-testid = "conversation-search"
         value       = {search}
         onChange    = {event => onSearch(event.target.value)}
+        onKeyDown   = {event => {
+          if (event.key !== "Escape" || !search || event.nativeEvent.isComposing) return;
+          event.stopPropagation();
+          clear();
+        }}
         placeholder = "불러온 대화 검색"
       />
-    </label>
-  );
-}
-
-function ConversationTools({ count, loading, busy, onRefresh }: ToolsProps) {
-  return (
-    <div className="chat-list-tools">
-      <span>{loading ? "불러오는 중…" : `불러온 대화 ${count}개`}</span>
-      <button
-        type       = "button"
-        disabled   = {busy}
-        onClick    = {() => onRefresh("reset")}
-        aria-label = "대화 목록 새로고침"
-      >
-        새로고침
-      </button>
+      {search && <button type="button" aria-label="검색어 지우기" title="검색어 지우기 (Esc)" onClick={clear}>
+        <LineIcon kind="close"/>
+      </button>}
     </div>
   );
 }
@@ -134,7 +144,7 @@ function ConversationResults(props: ResultsProps) {
             key      = {item.id             }
             item     = {item                }
             current  = {item.id === threadId}
-            disabled = {selectionBlocked    }
+            disabled = {selectionBlocked && (item.id !== threadId || props.switching)}
             onSelect = {onSelect            }
           />
         ))}
@@ -169,21 +179,25 @@ interface ConversationRowProps {
 
 function ConversationRow({ item, current, disabled, onSelect }: ConversationRowProps) {
   const date = item.updatedAt === null ? null : new Date(item.updatedAt * 1000);
+  const label = item.title || item.preview || "제목 없는 대화";
   return (
     <button
       type           = "button"
       data-testid    = "conversation-item"
       data-thread-id = {item.id                    }
+      title          = {label}
       className      = {current ? "is-current" : ""}
       aria-current   = {current || undefined       }
       disabled       = {disabled                   }
       onClick        = {() => onSelect(item.id)    }
     >
-      <strong>{item.title || item.preview || "제목 없는 대화"}</strong>
-      <span>{item.preview || "내용 미제공"}</span>
+      <strong>{label}</strong>
       {date && Number.isFinite(date.getTime()) && (
-        <time dateTime={date.toISOString()}>{date.toLocaleDateString("ko-KR")}</time>
+        <time dateTime={date.toISOString()} title={date.toLocaleString("ko-KR")}>
+          {date.getMonth() + 1}/{date.getDate()}
+        </time>
       )}
+      {item.preview && item.preview !== label && <span className="conversation-preview">{item.preview}</span>}
     </button>
   );
 }

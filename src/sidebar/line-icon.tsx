@@ -6,6 +6,12 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 const iconPaths = {
+  network : "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
+  search  : "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
+  compose : "M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M17 3l4 4-9 9-5 1 1-5z",
+  switch  : "m8 9 4-4 4 4m-8 6 4 4 4-4",
+  close   : "m6 6 12 12M6 18 18 6",
+  back    : "M20 12H4m7-7-7 7 7 7",
   monitor : "M2 12h5l3-8 4 16 3-8h5",
   dashboard : "M3 4h18v16H3zM3 10h18M10 10v10",
   folder  : "M3 7V5h6l2 2h10v13H3V7Z"                                                    ,

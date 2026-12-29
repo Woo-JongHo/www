@@ -28,7 +28,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
   const { statusText } = stream.status;
   const sessionId = session.id;
   const dashboard = useDashboard(api, selection, view, setView);
-  const { refreshDashboard, setTargetKey, openOperations, openMap } = dashboard;
+  const { refreshDashboard, setTargetKey } = dashboard;
   const {
     projects, projectError, setProjectError, projectLoading, favoritePending, refreshProjects, toggleFavorite,
   } = useProjectCatalog(api, selection, sessionId, active, projectListOpen);
@@ -104,8 +104,6 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
     onOpen       : openDashboardProject                                                    ,
     onFavorite   : toggleFavorite                                                          ,
     onConnect    : (project: (typeof projects)[number]) => { void changeProject(project, "dashboard"); } ,
-    onOperations : () => openOperations("")                                                ,
-    onMap        : () => openMap("")                                                       ,
   };
 
   const navigate = (page: Parameters<typeof monitoring.navigate>[0]) => {
@@ -140,7 +138,14 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
       threadId                     ,
       selectionBlocked             ,
       switching                    ,
-      onSelect: selectConversation ,
+      onSelect(id: string | null) {
+        // 같은 대화는 전환 절차가 생략되므로 화면만 복귀한다. 복구 요청은 기존 절차에 맡긴다.
+        if (id === threadId && !switching) {
+          navigate("chat");
+          if (selectionBlocked) return;
+        }
+        return selectConversation(id);
+      },
     },
     workspace                                               ,
   };

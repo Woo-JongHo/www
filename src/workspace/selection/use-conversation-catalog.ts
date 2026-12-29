@@ -25,7 +25,7 @@ function emptyCatalog(): LoadedCatalog {
 export function useConversationCatalog(input: CatalogInput) {
   const { api, workspace, current, chatVisible, mapVisible } = input;
   const [catalog, setCatalog] = useState(emptyCatalog);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "settled">("idle");
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const generation  = useRef(0)                                        ;
@@ -39,7 +39,7 @@ export function useConversationCatalog(input: CatalogInput) {
   function clear() {
     invalidate();
     setCatalog(emptyCatalog());
-    setLoading(false);
+    setStatus("idle");
     setError("");
     setSearch("");
   }
@@ -62,7 +62,7 @@ export function useConversationCatalog(input: CatalogInput) {
     };
 
     earlierPage.current = page;
-    setLoading(true);
+    setStatus("loading");
     setError("");
     try {
       const result = await api.listConversations(selected, cursor);
@@ -71,26 +71,29 @@ export function useConversationCatalog(input: CatalogInput) {
       if (isCurrent()) {
         // 자동 갱신으로 실패 안내와 재시도 커서를 덮지 않는다.
         if (page) page.refreshPending = false;
-        setError(String(failure));
+        setError(String(failure).trim() || "대화 목록을 불러오지 못했습니다.");
       }
     } finally {
       if (isCurrent()) {
         earlierPage.current = null;
-        setLoading(false);
+        setStatus("settled");
         if (page?.refreshPending) void refresh();
       }
     }
   }
 
+  const shouldLoad = workspace !== null && (chatVisible || mapVisible);
   useEffect(() => {
-    if (workspace && (chatVisible || mapVisible)) void refresh();
+    if (shouldLoad) void refresh();
     return invalidate;
   }, [workspace?.path, workspace?.selectionEpoch, chatVisible, mapVisible]);
 
   const list = {
     items   : catalog.threads             ,
     hasMore : Boolean(catalog.nextCursor) ,
-    search                                , loading, error,
+    // 첫 화면과 프로젝트 전환 직후에는 아직 조회 효과가 실행되지 않았다.
+    loading : status === "loading" || (status === "idle" && shouldLoad),
+    search, error,
     onSearch: setSearch,
     onRefresh: refresh,
   };

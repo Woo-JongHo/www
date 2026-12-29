@@ -20,23 +20,28 @@ export async function verifyEcosystem(afterTwoFrames: FrameWait, { textarea, tra
   ecosystemNavigation.click();
 
   // 지도는 IPC 조회가 끝난 뒤 표시된다. 로딩 중에는 기본 화면 판정을 보류한다.
-  const page = '.ecosystem-shell:not([hidden]) > .ecosystem-page:not([hidden])';
+  const shell = '.ecosystem-shell:not([hidden])';
+  const page = shell + ' > .ecosystem-page:not([hidden])';
 
   const deadline = performance.now() + 15_000;
   await afterTwoFrames();
-  while (document.querySelector(page + ' [role="status"]') && performance.now() < deadline) {
+  while (document.querySelector(shell + ' > [role="status"]') && performance.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 30));
   }
-  const failure = document.querySelector(page + ' [role="alert"]');
+  const failure = document.querySelector(shell + ' > [role="alert"]');
   if (failure) throw new Error("Probe could not load ecosystem: " + failure.textContent);
   if (
-       !document.querySelector(page + ' .ecosystem-work')
+       !document.querySelector(shell + ' [data-testid="system-map"]')?.getBoundingClientRect().width
     || !document.querySelector('.work[hidden]')
   ) {
-    throw new Error("Probe did not open ecosystem view");
+    throw new Error("Probe did not open WWW system map by default");
   }
+  const architectureTab = document.querySelector('[data-testid="architecture-tab"]');
+  if (!(architectureTab instanceof HTMLButtonElement)) throw new Error("Probe expected architecture tab");
+  architectureTab.click();
+  await afterTwoFrames();
   if (!document.querySelector(page + ' .blueprint-work')?.getBoundingClientRect().width) {
-    throw new Error("Probe did not open code blueprint by default");
+    throw new Error("Probe did not open code blueprint");
   }
 
   const guideTab = document.querySelector('[data-testid="ecosystem-guide-tab"]');

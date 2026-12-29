@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "955fc335a2dfffebca6ba644da50992d1e9c8e8913c5d1edd0a68199dfb1f926",
+  "digest"       : "3fac13695ff8a1f48e01dcc26379f5521994f39e65a6764c24b0e5fd62b4314c",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · build",
       "line"       : 1,
-      "lines"      : 114,
-      "digest"     : "49704f9d1c430533f1d3911da96fce82f38d90e7ab9483404d90eeea2584d5be",
+      "lines"      : 115,
+      "digest"     : "f60961af0a04823348d38145720d27ff4d8715e92504cb3541a2189bdee3c0ca",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -1401,8 +1401,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · navigation",
       "line"       : 1,
-      "lines"      : 200,
-      "digest"     : "49f051149aa00a576e04d6d440fb2d203b45e638e1fb7232b60c1cb9153971dc",
+      "lines"      : 205,
+      "digest"     : "2a2f373d30f20b9fed42f0d11466289e9c7de9697ff7153c9b9ff3b7aaaf9723",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1830,8 +1830,8 @@
       "layer"      : "presentation",
       "role"       : "프로젝트 선택 화면과 즐겨찾기 표시",
       "line"       : 1,
-      "lines"      : 140,
-      "digest"     : "3df140a58d13a3830d9b4bf3320916b2d70cd82111fe18727fb140165f65b787",
+      "lines"      : 132,
+      "digest"     : "8a585cf37ccb8d4b18af45f12adc106032fe1ae5e9b2e1e2fc9f93c138d87cd4",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1841,8 +1841,8 @@
       "layer"      : "presentation",
       "role"       : "프로젝트 목록 상태와 이동 규칙",
       "line"       : 1,
-      "lines"      : 64,
-      "digest"     : "9ee4bbedd798861d6305694f066320a6032fa30a39aceb7035f39661b19a90c2",
+      "lines"      : 70,
+      "digest"     : "56756680717e30204c9b3da22ff7c2a903313aa60711324bca2878099d09b13b",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2138,8 +2138,8 @@
       "layer"      : "presentation",
       "role"       : "저장된 대화 검색과 목록 표시",
       "line"       : 1,
-      "lines"      : 190,
-      "digest"     : "6223687f9e72e0828d3bac000452e32ee3bf8b13938667d67a786e81c4c43923",
+      "lines"      : 204,
+      "digest"     : "168ba91a7ea459ef48587adb9a9c52404c05601789b943eca08c479a908ae096",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2149,8 +2149,8 @@
       "layer"      : "presentation",
       "role"       : "탐색과 채팅 패널 공용 아이콘",
       "line"       : 1,
-      "lines"      : 37,
-      "digest"     : "82c58e561b529488706e653d4b4f2ea0ad97d3176bc075003c5c54fb1774abcc",
+      "lines"      : 43,
+      "digest"     : "d1ab8323fdb7aa045e6551e7ae77712a920ee75b3450a3c9c0f567edfb168099",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2160,8 +2160,8 @@
       "layer"      : "presentation",
       "role"       : "프로젝트별 메뉴 노출과 안내 결정",
       "line"       : 1,
-      "lines"      : 44,
-      "digest"     : "7a9110a92c742f78a29096827d5b35fec2f961274276e6ccf1f5252b3976ebe5",
+      "lines"      : 38,
+      "digest"     : "6e4a0b99420ee2c98cb5d1e472f6a42461502c46afc4c29844327a2ad3b329ad",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2171,8 +2171,8 @@
       "layer"      : "presentation",
       "role"       : "탐색 메뉴와 작업 공간 표시",
       "line"       : 1,
-      "lines"      : 171,
-      "digest"     : "2f95fd42d1763af2125645d6850b2bb58ef616b89d3f359becfae397bde85585",
+      "lines"      : 158,
+      "digest"     : "3d07a00d12760ca2190506603df76890bd1102818b4e99860749046db24bb8b2",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2380,8 +2380,8 @@
       "layer"      : "presentation",
       "role"       : "대화 목록 요청과 검색 상태 관리",
       "line"       : 1,
-      "lines"      : 99,
-      "digest"     : "11acb07a4566c99f2ebbd88b067d58ced8b239a7885ca72b18f3d282d8b10f9c",
+      "lines"      : 102,
+      "digest"     : "7d56dd8bc979d436a50010ae41977daece28041d4df576509858f03c0c4ce1a7",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2435,8 +2435,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · use-project-navigation",
       "line"       : 1,
-      "lines"      : 155,
-      "digest"     : "52e5be3f2aa5ec48ef74e398d9f6ceb54a945dd1206d57db5e7bd9343a0a9661",
+      "lines"      : 160,
+      "digest"     : "6d59e105ed6d2dddf91760bb66db574b8a20ea11cb47bc4f8a854ad89c955c2c",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -8470,15 +8470,26 @@
       "statement": "export type * from \"./contracts/model/report\";"
     },
     {
-      "id"       : "src/sidebar/conversation-list.tsx:124",
+      "id"       : "src/sidebar/conversation-list.tsx:156",
       "from"     : "src/sidebar/conversation-list.tsx",
       "to"       : "src/contracts/model/conversation.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../contracts/model/conversation",
-      "line"     : 7,
-      "endLine"  : 7,
+      "line"     : 8,
+      "endLine"  : 8,
       "statement": "import type { ConversationSummary } from \"../contracts/model/conversation\";"
+    },
+    {
+      "id"       : "src/sidebar/conversation-list.tsx:232",
+      "from"     : "src/sidebar/conversation-list.tsx",
+      "to"       : "src/sidebar/line-icon.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./line-icon",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import { LineIcon } from \"./line-icon\";"
     },
     {
       "id"       : "src/sidebar/navigation.ts:137",
@@ -11533,6 +11544,12 @@
       "line"     : 6,
       "specifier": "./architecture.generated.json",
       "reason"   : "generated-data"
+    },
+    {
+      "file"     : "src/sidebar/conversation-list.tsx",
+      "line"     : 7,
+      "specifier": "react",
+      "reason"   : "external"
     },
     {
       "file"     : "src/sidebar/sidebar-view.tsx",
@@ -15474,7 +15491,7 @@
         "line": 1
       }
     ],
-    "digest": "fde924a991ecf8dd8a18e81f934b09a502d41e71d197912c3211c75e2084c504",
+    "digest": "6c0bffa7b948326cdb8af3cf46500da5b87039e80eef205d2dd2190174bad3ef",
     "statecharts": {
       "models": [
         {

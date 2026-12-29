@@ -10,9 +10,8 @@ import type { SidebarPage } from "../contracts/model/workspace";
 const pages = [
   { id : "dashboard"    , icon : "dashboard"    , label : "대시보드" , title : undefined          },
   { id : "rpa-standard" , icon : "map"    , label : "RPA 표준" , title : undefined          },
-  { id : "node-map"     , icon : "map"    , label : "Node Map" , title : undefined          },
   { id : "chat"         , icon : "chat"   , label : "대화"     , title : "대화"             },
-  { id : "ecosystem"    , icon : "map"    , label : "생태계"   , title : "생태계 구조 지도" },
+  { id : "ecosystem"    , icon : "network", label : "Node Map" , title : "Node Map"         },
   { id : "reports"      , icon : "report" , label : "리포트"   , title : "리포트"           },
   { id : "monitoring"   , icon : "monitor"    , label : "모니터링" , title : "세션 모니터링"    },
 ] as const satisfies readonly { id: SidebarPage; icon: string; label: string; title?: string }[];
@@ -27,16 +26,11 @@ export interface NavigationState {
 }
 
 export function sidebarNavigation(props: NavigationState) {
-  const visiblePages = pages.filter(({ id }) => {
-    if (id === "rpa-standard") return props.showRpaStandard;
-    if (id === "node-map") return props.projectId === "fta-origin";
-    return true;
-  });
+  const visiblePages = pages.filter(({ id }) => id !== "rpa-standard" || props.showRpaStandard);
 
   const hints: Partial<Record<SidebarPage, string>> = {
     chat      : props.failedDraft ? "실패한 요청 확인" : "" ,
-    ecosystem : "구조 지도"                                 ,
-    reports   : props.reportHint || "작업 이야기"           ,
+    reports   : props.reportHint                            ,
   };
 
   return { visiblePages, hints };

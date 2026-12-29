@@ -100,6 +100,7 @@ execFileSync("node", catalogArgs, { input: catalogSnapshot, stdio: ["pipe", "inh
 copyFileSync(join(root, "src", "node-map/renderer/node-map.css"), join(out, "node-map.css"));
 copyFileSync(join(root, "src", "node-map/renderer/rpa-node-map-theme.css"), join(out, "rpa-node-map-theme.css"));
 copyFileSync(join(root, "src", "workspace/session-tabs.css"), join(out, "session-tabs.css"));
+copyFileSync(join(root, "src", "sidebar/sidebar.css"), join(out, "sidebar.css"));
 copyFileSync(join(root, "src", "ecosystem/renderer/ecosystem.css"), join(out, "ecosystem.css"));
 cpSync(join(root, "src", "fonts"), join(out, "fonts"), { recursive: true });
 const policyDirectory = join(out, "agents", "www");
