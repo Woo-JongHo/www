@@ -4,11 +4,12 @@
 
 |기능|시작 파일|상태와 변경 범위|집중 검사|
 |---|---|---|---|
-|session|src/session/main/native-session.ts|탭 선택·복원과 승인. connection은 초기화·세대, processes는 자식 종료, thread-transition은 복원 중 사건 보관, development-tools는 턴별 선언을 담당한다.|test/native-session.test.ts|
-|codex|src/codex/main/rpc.ts|JSONL 요청 ID와 대기 응답, EOF. 실행 경로는 native-command, 턴 인자는 model/native-chat에서 찾는다.|test/rpc.test.ts|
+|session|src/session/main/native-session.ts|탭 선택·복원과 승인. commitConversation은 선택 확정, turn-control은 턴 요청과 중단, workspace-metadata는 진행 중인 비동기 Git 조회를 관리한다. connection은 초기화·세대, processes는 자식 종료, thread-transition은 복원 중 사건 보관, development-tools는 턴별 선언을 담당한다.|test/native-session.test.ts|
+|codex|src/codex/main/rpc.ts|JSONL 요청 ID와 대기 응답, EOF. 실행 경로는 native-command, 턴 요청은 main/turn-engine이 model/native-chat의 인자로 변환한다.|test/rpc.test.ts|
+|contracts|src/contracts/model/ipc.ts|세션·대화·활동·대시보드·보고서 타입을 연결한다. 기존 호출부는 shared.ts에서 동일한 이름을 사용한다.|test/session-boundaries.test.ts|
 |bridge|src/bridge/main/channels.ts|세션별 IPC 핸들러와 상태 알림. renderer/session-api가 탭별 호출을 연결한다.|test/session-boundaries.test.ts|
 |chat|src/chat/model/projection.ts|사건을 블록으로 투영한다. 메시지 표현은 renderer/chat-message, 명령 이름·인자는 model/commands, 실행은 commands/use-commands가 담당한다.|test/projection.test.ts|
-|workspace|src/workspace/workspace-app.tsx|탭 조립과 화면 전환. selection은 구독·대화 상태, workspace-surfaces는 화면 수명, switcher는 프로젝트 목록, verification은 검사 요청과 초점을 소유한다.|test/workspace-verification.test.ts|
+|workspace|src/workspace/workspace-app.tsx|탭 조립과 화면 전환. selection/use-workspace-navigation은 프로젝트·대화 전환 후의 화면과 읽기 위치, selection은 구독·대화 상태, workspace-surfaces는 화면 수명, switcher는 프로젝트 목록, verification은 검사 요청과 초점을 소유한다.|test/workspace-verification.test.ts|
 |activity|src/activity/model/native-activity.ts|관측 원장과 카탈로그 조회는 main, 사건 해석·Hook 수명·계획은 model, 화면은 renderer가 담당한다.|test/activity-inventory.test.ts|
 |dashboard|src/dashboard/main/queries.ts|등록된 프로젝트와 요청 형식 검사, 전체·상세 조회. workspace/dashboard가 화면 조회 순서를 결정한다.|test/dashboard.test.ts|
 |reports|src/reports/main/session.ts|탭별 보고서 조회 위치, 턴 수집과 내보내기. native-reports가 저장 대기열을 관리한다.|test/native-reports.test.ts|
