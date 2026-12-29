@@ -19,7 +19,7 @@ import { ChatTranscript } from "../chat/transcript/transcript";
 import type { SidebarPage, WorkspaceView } from "./sidebar/navigation";
 import { WorkspaceSidebar } from "./sidebar/sidebar";
 import { useSelection } from "./selection/use-selection";
-import { createTransitions } from "./selection/transitions";
+import { createWorkspaceNavigation } from "./selection/use-workspace-navigation";
 import { useConversationStream } from "./selection/use-conversation-stream";
 import { WorkspaceSurfaces } from "./workspace-surfaces";
 import { FeedbackControl } from "../feedback/renderer/feedback-view";
@@ -158,53 +158,15 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const currentProject  = projects.find(project => project.path && project.workspaceKey === workspace?.workspaceKey) ;
   const showRpaStandard = workspace?.hasRpaProfile === true && Boolean(currentProject)                               ;
 
-  const { selectConversation, changeProject } = createTransitions({
-    api,
-    selectionBlocked,
-    reopen: session.requiresReopen ? session : null,
+  const { selectConversation, changeProject, openDashboardProject } = createWorkspaceNavigation({
+    api, selectionBlocked, reopen: session.requiresReopen ? session : null,
     ...selection.transition,
-    rememberReading                                   ,
-    setError                                          ,
-    setProjectError                                   ,
-    consumeEvents                                     ,
-    projectListOpen: () => listPanel.current !== null ,
-
-    restoreReadingState(result, projectChanged) {
-      if (projectChanged) {
-        if (result.resourceStorageWarnings?.length) setProjectStorageWarnings(result.resourceStorageWarnings);
-        clearConversations();
-        clearReportHint();
-      }
-      restoreReading(threadRef.current, result.workspace.path);
-      setInputNotice("");
-    },
-
-    onProject(project, destination) {
-      setError("");
-      setProjectError("");
-      setTargetKey(project.projectId);
-      setView(destination);
-      setProjectListOpen(false);
-    },
-
-    onConversation() {
-      setView("chat");
-      void refreshConversations();
-      void refreshProjects();
-    },
+    rememberReading, setError, setProjectError, consumeEvents,
+    projectListOpen: () => listPanel.current !== null,
+    workspace, view, setView, setTargetKey, setProjectListOpen, closeProjectList,
+    setProjectStorageWarnings, clearConversations, clearReportHint, restoreReading,
+    setInputNotice, refreshConversations, refreshProjects, refreshDashboard,
   });
-
-  const openDashboardProject = (project: ProjectInfo) => {
-    if (!workspace || !selectionRef.current) return;
-    if (project.workspaceKey === workspace.workspaceKey) {
-      if (view === "home" || view === "start") {
-        setTargetKey(project.projectId);
-        setView("dashboard");
-        if (view === "home") void refreshDashboard();
-      }
-      closeProjectList();
-    } else { void changeProject(project, "dashboard"); }
-  };
 
   const toggleChatPanel = (panel: "navigation" | "agent") => {
     scroll.capturePanelAnchor();
