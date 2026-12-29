@@ -70,11 +70,65 @@ export function projectWorkPanel(events: readonly AppEvent[], threadId: string |
   return null;
 }
 
+function serializeCriteria(work: WorkPanelDetail    ): string {
+  const groups: DashboardWorkDetail["criteria"][] = [[], [], []];
+  for (const item of work.criteria) {
+    const priority = !item.required ? 2 : item.result !== "passed" || item.applicability?.status !== "current" ? 0 : 1;
+    groups[priority]!.push(item);
+  }
+  const totalReasons = work.criteria.reduce((sum, item) => sum + (item.applicability?.reasons.length ?? 0), 0);
+  const quoted = (value: string) => JSON.stringify(value).replace(/[\u007f-\u009f\u2028\u2029]/g, character =>
+    `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  const idText = (id: string) => /^[A-Za-z0-9_-]+$/.test(id) ? id : quoted(id);
+  const statusRow = (item: DashboardWorkDetail["criteria"][number]) =>
+    `${idText(item.id)}:${item.result}/${item.applicability?.status ?? "unassessed"} (${item.required ? "필수" : "선택"})`;
+  const reasonRow = (item: DashboardWorkDetail["criteria"][number], reason: string) =>
+    `${idText(item.id)} 사유: ${/[\x00-\x1f\x7f-\x9f\u2028\u2029\\"]/.test(reason) ? quoted(reason) : reason}`;
+  const allRows = groups.flatMap(group => [
+    ...group.map(statusRow),
+    ...group.flatMap(item => (item.applicability?.reasons ?? []).map(reason => reasonRow(item, reason)))
+  ]);
+  const fullLength = allRows.reduce((sum, row) => sum + row.length, 0) + Math.max(0, allRows.length - 1);
+  if (fullLength <= 1_500) return allRows.join("\n") || "없음";
+
+  const rows: string[] = [];
+  let length = 0;
+  let criteriaCount = 0;
+  let reasonCount = 0;
+  const summary = (criteria: number, reasons: number) =>
+    `생략: 기준 ${work.criteria.length - criteria}개, 사유 ${totalReasons - reasons}개 (docs/work에서 ${work.workId}의 work.json 참조)`;
+  const add = (row: string, criteria: number, reasons: number) => {
+    const nextLength = length + (rows.length ? 1 : 0) + row.length;
+    if (nextLength + 1 + summary(criteria, reasons).length <= 1_500) {
+      rows.push(row);
+      length = nextLength;
+      return true;
+    }
+    return false;
+  };
+  for (const group of groups) {
+    const included: DashboardWorkDetail["criteria"] = [];
+    for (const item of group) {
+      if (add(statusRow(item), criteriaCount + 1, reasonCount)) {
+        included.push(item);
+        criteriaCount++;
+      }
+    }
+    for (const item of included) {
+      for (const reason of item.applicability?.reasons ?? []) {
+        if (add(reasonRow(item, reason), criteriaCount, reasonCount + 1)) reasonCount++;
+      }
+    }
+  }
+  rows.push(summary(criteriaCount, reasonCount));
+  return rows.join("\n");
+}
+
 /** Native에는 판단에 필요한 현재 사실만 전달한다. 이 문장은 원장 전이나 완료 권한이 아니다. */
 export function nativeWorkPanelContext(snapshot: WorkPanelSnapshot | null): string | null {
   if (!snapshot || snapshot.state !== "available" || !snapshot.detail) return null;
   const work = snapshot.detail;
-  const criteria = work.criteria.map(item => `${item.id}:${item.result}/${item.applicability?.status ?? "unassessed"}`).join(", ");
+  const criteria = serializeCriteria(work);
   const plan = work.plan.map(unit => `${unit.taskId}:${unit.goal}`).join(" | ") || work.planExcerpt || "기록 없음";
   return [
     "[WWW 하네스 작업 컨텍스트]",
@@ -86,7 +140,7 @@ export function nativeWorkPanelContext(snapshot: WorkPanelSnapshot | null): stri
     `현재 작업: ${work.currentTaskId ?? "명시되지 않음"}`,
     `계획: ${excerpt(plan, 2_500)}`,
     `차단 사유: ${excerpt(work.blockedReason ?? "없음", 700)}`,
-    `수용 기준(기록 결과/현재성): ${excerpt(criteria || "없음", 1_500)}`,
+    `수용 기준(기록 결과/현재성): ${criteria}`,
     "이 정보는 하네스가 읽은 스냅샷입니다. 답변·계획·명령 종료 코드로 원장 상태나 기준 결과를 바꾸거나 완료로 선언하지 마세요."
   ].join("\n");
 }

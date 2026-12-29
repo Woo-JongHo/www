@@ -100,7 +100,11 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
         </div>
         <p className="ao-progress-prose">{progress.text}</p>
       </section>}</>}
-      {!sending && !showPlan && <p className="ao-empty" role="status">아직 받은 할 일이 없습니다.</p>}
+      {!sending && !showPlan && <p className="ao-empty" role="status">
+        {current && projection.currentTurnStartMissing
+          ? "현재 요청의 기록이 일부만 남아 할 일을 확인할 수 없습니다."
+          : "아직 받은 할 일이 없습니다."}
+      </p>}
       {showPlan && <section className="ao-plan" aria-label="할 일" data-testid="agent-plan">
         <div className="ao-section-title"><h4>할 일</h4>{projection.planFromDocument && <span>연결한 계획 문서</span>}{projection.planFromTodo && <span>공개 할 일</span>}
           {displayedPlanAt && <span>수신 <time dateTime={displayedPlanAt}>{displayedPlanAt}</time></span>}
@@ -135,7 +139,6 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
       </section>}
       {next && <p className="ao-next-step" data-testid="agent-next-step"><strong>다음 계획 항목</strong> {next.step}</p>}
       {judgment && <PublicJudgment key={judgment.id} judgment={judgment} activeStep={stageJudgment ? active?.step : undefined}/>}
-      {current && projection.historyTruncated && <p className="ao-empty">일부 이력만 보관되어 이전 계획의 제공 여부는 확인할 수 없습니다.</p>}
       {subagents.length > 0 && <section className="ao-subagents" aria-label="하위 작업"><div className="ao-section-title"><h4>하위 작업</h4><span>{subagents.length}개</span></div>
         <ul data-testid="subagent-list">{subagents.map((agent) => <li key={agent.id} data-agent-id={agent.id} data-agent-status={agent.status} className={`ao-subagent ao-agent-${agent.status}`}>
           <div className="ao-subagent-heading"><span className="ao-agent-light" aria-hidden="true">{agent.status === "completed" ? "✓" : ""}</span><strong title={agent.id}>{agent.path || agent.id}</strong><span className="ao-subagent-state">{agentStates[agent.status]}</span></div>

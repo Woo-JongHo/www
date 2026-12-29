@@ -359,7 +359,8 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   const monitoring = testId === "monitoring-overview";
   const gaps = resources?.coverage.gaps ?? [];
   const missing = gaps.flatMap(gap => gap === "unstable-id" ? [] : [resourceGapLabels[gap]]);
-  const testObservationSeparate = gaps.includes("unstable-id") || gaps.includes("write-failed");
+  const showHookLimit = monitoring && gaps.includes("unstable-id");
+  const testObservationSeparate = showHookLimit || gaps.includes("write-failed");
   return <aside id={id} className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header">
       <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
@@ -375,9 +376,9 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
         <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>
       </div>}
       <footer className="na-source-note">
-        {monitoring && gaps.includes("unstable-id") && <p>Hook 호출별 식별자가 제공되지 않아 Hook별 정확한 실행 횟수는 확인할 수 없습니다.</p>}
+        {showHookLimit && <p>Hook 호출별 식별자가 제공되지 않아 Hook별 정확한 실행 횟수는 확인할 수 없습니다.</p>}
         {missing.length > 0 && <p className="na-warning" role="status">관측 이력 일부 확인 불가 · {missing.join(" · ")}</p>}
-        {resources?.coverage.completeness === "partial" && gaps.length === 0 && <p>관측 이력 일부를 확인할 수 없습니다.</p>}
+        {monitoring && resources?.coverage.completeness === "partial" && gaps.length === 0 && <p>관측 이력 일부를 확인할 수 없습니다.</p>}
         {resources && resources.storage !== "saved" && resources.storage !== "saving" && <p className="na-warning" role="status">관측 원장 {resources.storage === "volatile" ? "임시 보관 · 저장 실패" : resources.storage === "full" ? "저장 한도 도달" : resources.storage === "corrupt" ? "저장 손상 · 원본 보전" : "저장소 사용 불가"}</p>}
         {testObservationSeparate && <p>이 경고는 활동 이력의 보존·식별에 관한 것이며 테스트 실행 결과의 수집·표시와는 별개입니다.</p>}
         {!resources && unavailable && <p className="na-warning" role="status">관측 원장 복원·수집 실패</p>}

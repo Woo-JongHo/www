@@ -50,6 +50,7 @@ export interface AgentOverviewProjection {
   planAmbiguous: boolean;
   planSteerUncertain: boolean;
   historyTruncated: boolean;
+  currentTurnStartMissing: boolean;
   progress: { text: string; planIndex: number | null; source: "commentary" | "plan-explanation"; at: string } | null;
   judgment: { id: string; source: "reasoningSummary" | "answer"; text: string; streaming: boolean; truncated: boolean; planIndex: number | null } | null;
 }
@@ -195,6 +196,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   let planState: AgentOverviewProjection["planState"] = "unprovided";
   let nativePlanAt: string | null = null;
   let nativePlanSeq: number | null = null;
+  let currentTurnStartMissing = current !== null && native.historyTruncated;
   let plan: PlanStep[] = [];
   const progress = createProgress();
   let planIndex: number | null = null;
@@ -221,6 +223,10 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     subagents.observe(event, eventTurnId, data);
     if (event.method === "www/subagentTurnOutcome" || event.method === "www/subagentObserved") continue;
     if (!current?.turnId || eventTurnId !== current.turnId) continue;
+    // 복원·별도 보관한 시작 사건만으로 현재 턴 전체가 남았다고 판단하지 않는다.
+    if (currentTurnStartMissing && event.method === "turn/started" && !event.historical && events.includes(event)) {
+      currentTurnStartMissing = false;
+    }
     if (!progress.accepts(event, data, current.historical, planIndex)) continue;
     updateProgress(event, data, current.historical);
   }
@@ -263,7 +269,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
   const latest = progress.snapshot();
   return {
     threadId, current, ...stage, ...subagents.snapshot(), ...display,
-    nativePlanAt, todoPublishedAt, historyTruncated: native.historyTruncated,
+    nativePlanAt, todoPublishedAt, historyTruncated: native.historyTruncated, currentTurnStartMissing,
     progress: display.planFromTodo && latest && latest.planIndex !== null ? { ...latest, planIndex: null } : latest,
     judgment,
   };

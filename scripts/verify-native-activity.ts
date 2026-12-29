@@ -214,7 +214,8 @@ async function verifyObservability(): Promise<void> {
           const snapshot = await window.www.activityResources(await window.www.workspace(${JSON.stringify(first)}));
           return snapshot?.coverage.gaps.includes('unstable-id')
             && !${content}.textContent.includes('unstable-id')
-            && !${content}.textContent.includes('관측 이력 일부 확인 불가');
+            && !${content}.textContent.includes('관측 이력 일부 확인 불가')
+            && !${content}.textContent.includes('이 경고는');
         })()`, "호출 식별 제한만 있으면 기본 Agent에 누락 경고를 표시하지 않음");
       }
       await wait(`${content} && !${content}.querySelector('[data-testid="agent-judgment"]')`, "기본 Agent에는 공개 판단 카드가 없음");
@@ -233,6 +234,7 @@ async function verifyObservability(): Promise<void> {
       await command("Emulation.clearDeviceMetricsOverride");
       await click(surface + ' [data-testid="monitoring-return-chat"]');
       await click('[aria-label="새 대화 탭 추가"]');
+      await wait(`window.www.listSessions().then(s=>s.some(x=>x.id!==${JSON.stringify(first)}))`, "새 탭 생성 완료 후 세션 식별자 조회");
       const second = await evaluate(`window.www.listSessions().then(s=>s.find(x=>x.id!==${JSON.stringify(first)})?.id)`);
       if (typeof second !== "string") throw new Error("두 번째 대화 탭이 없습니다.");
       const other = `[data-session-id="${second}"]`;
@@ -446,11 +448,30 @@ async function verifyObservability(): Promise<void> {
     const turn = JSON.stringify(activeTurn.activeTurnId);
     await evaluate(`${selector}.then(scope=>window.www.steerTurn(scope,${thread},${turn},'관측 검증 이력 절단',crypto.randomUUID()))`);
     await wait(`${selector}.then(scope=>window.www.events(scope)).then(events=>events.length===2000 && !events.some(event=>event.method==='www/developmentStage') && events.some(event=>event.method==='fixture/stageOverflow'))`, "실제 Electron에 전달하는 관측 사건 2,000건 절단");
-    await wait(`document.querySelector(${JSON.stringify(monitor)})?.textContent.includes('일부 이력만 보관') && !document.querySelector(${JSON.stringify(monitor)})?.textContent.includes('진행 선언')`, "절단된 단계의 현재 연결과 이전 계획이 미확인으로 표시됨");
+    const overview = `document.querySelector(${JSON.stringify(monitor)})`;
+    await wait(`${overview}?.textContent.includes('할 일을 확인할 수 없습니다') && !${overview}.textContent.includes('아직 받은 할 일') && !${overview}.textContent.includes('진행 선언')`, "현재 턴 시작과 계획이 모두 잘리면 이력 제한만 표시");
     await evaluate(`${selector}.then(scope=>window.www.interrupt(scope,${thread},${turn}))`);
     await wait(`window.www.listSessions().then(s=>!s.find(x=>x.id===${JSON.stringify(first)})?.busy)`, "관측 중인 턴 중단 수용");
     await command("Emulation.clearDeviceMetricsOverride");
     await click(surface + ' [data-testid="chat-nav"]');
+    if (!liveObservability) {
+      const input = JSON.stringify(surface + ' [data-testid="prompt-input"]');
+      await evaluate(`(() => {
+        const field = document.querySelector(${input});
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, "공개 할 일 계층 표본");
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+      })()`);
+      await wait(`document.querySelector(${input}).dataset.canSubmit === 'true'`, "이전 이력이 잘린 상태에서 새 요청 준비");
+      await pressPrompt("Enter", surface);
+      const sidebar = JSON.stringify(surface + ' [data-testid="resource-sidebar"]');
+      await wait(`(() => {
+        const bar = document.querySelector(${sidebar});
+        const completed = bar?.querySelector('[data-testid=agent-plan] li[data-plan-status=completed]');
+        return completed?.textContent.includes('원인 확인') && !bar.querySelector('[data-testid=agent-overview] > .ao-empty')
+          && !bar.textContent.includes('관측 이력 일부를 확인할 수 없습니다');
+      })()`, "앞선 이력 절단 뒤 완료된 공개 할 일에 이력 경고나 대기 안내가 붙지 않음");
+      await screenshot("completed-todo.png");
+    }
     await wait(`document.querySelector(${JSON.stringify(surface + ' [data-thread-id="stage-probe-restored"]')})`, "읽기 전용으로 복원할 대화 선택 준비");
     await click(surface + ' [data-thread-id="stage-probe-restored"]');
     await wait(`${selector}.then(scope=>window.www.events(scope)).then(events=>events.some(event=> event.historical && event.params?.item?.id==='restored-public-commentary'))`, "Native 재개에서 실제 복원 표본 수신");

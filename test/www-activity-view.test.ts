@@ -65,12 +65,17 @@ test("원장 경고는 Hook 식별·저장 사유를 표시하고 테스트 결�
     coverage: { startedAt: null, completeness: "partial", gaps: ["unstable-id"] },
   };
   const render = (snapshot: ResourceSnapshot, monitor?: string) => resourceSidebar([begin], false, "t", monitor, snapshot);
+  const initial: ResourceSnapshot = { ...resources, storage: "saving", coverage: { ...resources.coverage, gaps: [] } };
+  expect(render(initial)).not.toContain("관측 이력 일부");
+  expect(render(initial, "monitoring-overview")).toContain("관측 이력 일부를 확인할 수 없습니다");
+  expect(render({ ...initial, storage: "volatile" })).toContain("저장 실패");
   const sidebar = render(resources);
   expect(sidebar).not.toContain("unstable-id");
   expect(sidebar).not.toContain("정확한 실행 횟수");
-  expect(sidebar).toContain("테스트 실행 결과의 수집·표시와는 별개");
+  expect(sidebar).not.toContain("이 경고는");
   const monitor = render(resources, "monitoring-overview");
   expect(monitor).toContain("Hook별 정확한 실행 횟수는 확인할 수 없습니다");
+  expect(monitor).toContain("테스트 실행 결과의 수집·표시와는 별개");
 
   const failed = render({ ...resources, storage: "volatile", coverage: {
     ...resources.coverage, gaps: ["unstable-id", "disconnect", "write-failed"],
@@ -79,6 +84,7 @@ test("원장 경고는 Hook 식별·저장 사유를 표시하고 테스트 결�
   expect(failed).toContain("원장 저장 실패");
   expect(failed).toContain("임시 보관 · 저장 실패");
   expect(failed).not.toContain("unstable-id");
+  expect(failed).toContain("테스트 실행 결과의 수집·표시와는 별개");
 });
 
 test("대기 호출의 대상만으로 새 Subagent를 표시하지 않는다", () => {

@@ -50,7 +50,8 @@ export function registerProjectQueries(handle: RegisterChannel, queries: Project
     const detail = dashboardDetail(input);
     const registered = await queries.projects();
     assertSelection(expected);
-    const approvedProjects = registered.filter(project => project.path).map(project => ({
+    // 이전 프로필에 연결 경로가 있어도 제외된 프로젝트는 카드와 상세 모두 수집하지 않는다.
+    const approvedProjects = registered.filter(project => project.path && project.projectId !== "fta-origin").map(project => ({
       key: project.projectId, name: project.name, path: project.path, kind: project.isWww ? "www" as const : "rpa" as const,
     }));
     const result = detail === undefined ? await readDashboard(approvedProjects)

@@ -335,6 +335,35 @@ test("같은 프로젝트 대화의 동시 resume은 시작 전에 예약하고 
   } finally { await s.close(); }
 });
 
+test("프로젝트 전환 뒤 이어지는 이벤트 번호를 새 대화의 이력 누락으로 오인하지 않는다", async () => {
+  const s = await setup();
+  try {
+    const session = s.add("switch-history", s.first);
+    const previous = await start(session);
+    await session.invoke("turn:start", [selected(session), previous, "이전 프로젝트 질문"]);
+    await until(() => !session.summary().busy);
+    const before = await session.invoke("events:get", [selected(session)]) as ScopedAppEvent[];
+    expect(project(before).blocks).toContainEqual(expect.objectContaining({ kind: "user", text: "이전 프로젝트 질문" }));
+
+    const switched = await session.invoke("projects:switch", [selected(session), "second"]) as ConversationSelection;
+    await session.invoke("activity:refresh", [switched.workspace]);
+    const live = reduceConversationEvents({ events: [], reconnect: null }, switched.events, s.events, switched.workspace, null);
+    expect(live.events[0]!.seq).toBeGreaterThan(before.at(-1)!.seq);
+    expect(project(live.events)).toMatchObject({ blocks: [], historyTruncated: false });
+
+    const current = await start(session);
+    await session.invoke("turn:start", [switched.workspace, current, "새 프로젝트 질문"]);
+    await until(() => !session.summary().busy);
+    const snapshot = await session.invoke("events:get", [switched.workspace]) as ScopedAppEvent[];
+    const history = project(snapshot);
+    expect(history.blocks.filter(block => block.kind === "user").map(block => block.text)).toEqual(["새 프로젝트 질문"]);
+    expect(history.historyTruncated).toBe(false);
+    expect(projectNativeActivity(snapshot, current).historyTruncated).toBe(false);
+    const fresh = await session.invoke("conversations:new", [switched.workspace]) as ConversationSelection;
+    expect(project(fresh.events)).toMatchObject({ blocks: [], historyTruncated: false });
+  } finally { await s.close(); }
+});
+
 test("다른 탭의 실행은 유휴 탭 프로젝트 전환을 막지 않고 자기 실행·승인은 전환을 막는다", async () => {
   const s = await setup();
   try {

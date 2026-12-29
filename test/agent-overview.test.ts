@@ -42,6 +42,56 @@ test("공개 할 일은 현재 턴의 Native 계획을 보완하고 이전 턴�
   expect(projectAgentOverview([start(), todo(2, "a", true)], "t")).toMatchObject({ plan: [], planFromTodo: false });
 });
 
+test("이전 이력 절단은 현재 요청의 계획·문서·구체적인 오류에 경고를 덧붙이지 않는다", () => {
+  const steps = ["설계", "구현", "회귀 검사", "독립 검토"].map(step => ({ step, status: "completed" }));
+  const done = event(80, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const document = event(76, "www/planLinked", {
+    threadId: "t", turnId: "a", source: "work_document", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f",
+    path: "docs/work/Chat/015-plan/tasks.md", sha256: "a".repeat(64), status: "available", content: "- [ ] 문서 작업",
+  });
+  const rows: [AppEvent, string][] = [
+    [event(76, "www/todoPublished", { threadId: "t", turnId: "a", items: steps }), "공개 할 일"],
+    [plan(76, steps), "독립 검토"],
+    [plan(76, []), "받은 계획에 항목이 없습니다."],
+    [plan(76, [{ step: "손상", status: "unknown" }]), "계획 자료 해석 실패"],
+    [document, "문서 작업"],
+  ];
+  for (const [source, expected] of rows) {
+    const events = [start(75), source, done];
+    const projection = projectAgentOverview(events, "t");
+    expect(projection.historyTruncated).toBe(true);
+    for (const testId of ["resource-sidebar", "monitoring-overview"]) {
+      const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, {
+        testId, events, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {},
+      }));
+      expect(html).toContain(expected);
+      if (source.method === "www/todoPublished") expect(html.match(/data-plan-status="completed"/g)).toHaveLength(4);
+      expect(html).not.toMatch(/일부 이력만 보관|할 일을 확인할 수 없습니다|아직 받은 할 일/);
+    }
+  }
+});
+
+test("계획이 없으면 현재 요청의 시작 기록에 따라 대기와 보관 제한 중 하나만 보인다", () => {
+  const end = event(90, "turn/completed", { threadId: "t", turn: { id: "a", status: "completed" } });
+  const render = (events: AppEvent[], sending = false) => renderToStaticMarkup(createElement(ResourceActivitySidebar, {
+    events, projection: projectAgentOverview(events, "t"), resources: null, sending, hidden: false, onOpenMonitor() {},
+  }));
+  expect(render([start(89)])).toContain("아직 받은 할 일");
+  expect(render([start(89)])).not.toContain("할 일을 확인할 수 없습니다");
+  expect(render([start(88, "b"), end])).toContain("할 일을 확인할 수 없습니다");
+  expect(render([end])).not.toContain("아직 받은 할 일");
+  expect(render([end], true)).not.toContain("할 일을 확인할 수 없습니다");
+  const shortened = [
+    event(1, "conversation/restored", { threadId: "t", complete: false }, true),
+    event(89, "fixture/noise", { threadId: "t", turnId: "a" }),
+  ];
+  expect(projectAgentOverview(shortened, "t", undefined, [start(75)]).currentTurnStartMissing).toBe(true);
+  expect(projectAgentOverview([...shortened, start(90)], "t").currentTurnStartMissing).toBe(false);
+  const withPlan = render([plan(89, [{ step: "남은 계획", status: "inProgress" }]), end]);
+  expect(withPlan).toContain("남은 계획");
+  expect(withPlan).not.toContain("할 일을 확인할 수 없습니다");
+});
+
 test("공개 할 일의 한 단계 하위 항목만 현재 요청에 표시한다", () => {
   const items: AgentPlanStep[] = [{ step: "자료 취합", status: "completed" }, {
     step: "개발", status: "inProgress", children: [{ step: "입력 상태 연결", status: "inProgress" }, { step: "회귀 검사", status: "pending" }],

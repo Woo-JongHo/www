@@ -718,6 +718,10 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (turns.starting || turns.steering || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("실행 또는 승인 요청이 끝난 뒤 대화를 전환할 수 있습니다.");
   }
 
+  function emptyConversationHistory(): ConversationEvent {
+    return { kind: "notification", method: "conversation/restored", params: { threadId: null, complete: true }, historical: true };
+  }
+
   function replaceConversationEvents(records: readonly ConversationEvent[]): ScopedAppEvent[] {
     eventLog.splice(0);
     for (const value of records) {
@@ -822,7 +826,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       workspace = actual;
       commitConversation(null);
       compactionHistories.clear();
-      eventLog.splice(0);
+      // 탭의 번호가 이어져도 이전 프로젝트의 사건은 새 대화에서 누락된 이력이 아니다.
+      replaceConversationEvents(seq > 0 ? [emptyConversationHistory()] : []);
       endedTurns.clear();
       inventory.clear();
       projectId = id;
@@ -935,7 +940,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       commitConversation(null);
       threadTransition = null;
       replaceConversationEvents([
-        { kind: "notification", method: "conversation/restored", params: { threadId: null, complete: true }, historical: true },
+        emptyConversationHistory(),
         { kind: "transport", method: "transport/status", params: { state: connection.client ? "connected" : "closed", connectionGeneration: connection.generation }, historical: true }
       ]);
       return { workspace: await refreshWorkspace(), threadId: null, events: [...eventLog], resources: null };
