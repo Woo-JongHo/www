@@ -4,9 +4,9 @@
 import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import { MAX_CHAT_IMAGES, MAX_CHAT_IMAGE_BYTES } from "../src/contracts/model/chat";
+import { MAX_CHAT_IMAGES, MAX_CHAT_IMAGE_BYTES, validateChatImage, validateChatImages } from "../src/contracts/model/chat-input";
 import { nativeModelOption } from "../src/shared";
-import { NATIVE_TODO_TOOL, nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/codex/model/native-chat";
+import { NATIVE_TODO_TOOL, nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo } from "../src/codex/model/native-chat";
 import { project } from "../src/chat/model/projection";
 import { JsonRpcClient } from "../src/codex/main/rpc";
 import type { AppEvent } from "../src/shared";
@@ -168,4 +168,30 @@ test("복수 이미지는 입력 순서를 보존하고 새 턴과 추가 지시
   expect(() => validateChatImages([...limit, png])).toThrow(`${MAX_CHAT_IMAGES}장`);
   expect(() => validateChatImages([png, undefined])).toThrow();
   expect(() => validateChatImages([png, "data:image/png;base64,QUJDRA=="])).toThrow();
+});
+
+test("WebP 표식은 높은 비트가 다른 바이트를 ASCII로 오인하지 않고 선언한 형식과 일치해야 한다", () => {
+  const image = (hex: string) => "data:image/webp;base64," + Buffer.from(hex, "hex").toString("base64");
+  const webp = image("524946460000000057454250");
+  expect(validateChatImage(webp)).toBe(webp);
+  for (const bytes of ["d24946460000000057454250", "5249464600000000d7454250", "5249464600000000574542", "ffd8ff"]) {
+    expect(() => validateChatImage(image(bytes))).toThrow();
+  }
+  expect(() => validateChatImage(webp.replace("webp", "png"))).toThrow();
+});
+
+test("이미지 데이터의 패딩과 끝 비트가 잘못된 경우 긴 본문에서도 거부한다", () => {
+  const url = "data:image/png;base64,iVBORw0KGgo=";
+  for (const suffix of ["iVBORw0KGgp=", "iVBORw0KGgo", "iVBORw0KGgo==", "iVBORw0KGgoA".repeat(20) + "AAE==", "iVBORw0KGgoA".repeat(20) + "AB=="]) {
+    expect(() => validateChatImage("data:image/png;base64," + suffix)).toThrow();
+  }
+  expect(validateChatImage(url)).toBe(url);
+});
+
+test("이미지 배열의 비어 있는 위치는 Native 입력의 null 첨부로 전송하지 않는다", () => {
+  const images = new Array<string>(2);
+  images[1] = "data:image/png;base64,iVBORw0KGgo=";
+  expect(() => validateChatImages(images)).toThrow();
+  expect(() => nativeTurnStartParams("thread", "", undefined, images)).toThrow();
+  expect(() => nativeTurnSteerParams("thread", "turn", "요청", "id", images)).toThrow();
 });

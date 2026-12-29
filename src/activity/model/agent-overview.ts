@@ -4,7 +4,7 @@
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
 import { projectNativeActivity, type ActivityTurn, type PlanStep } from "./native-activity";
-import { mergeRetainedEvents, type AppEvent } from "../../contracts/model/events";
+import { eventsBySequence, mergeRetainedEvents, type AppEvent } from "../../contracts/model/events";
 import type { WwwDevelopmentStage, WwwPlanSnapshot } from "./www-activity";
 import { completedCommentary, createTurnFilter, record, text } from "./overview/event";
 import { activeIndex, displayPlan, nativePlan, publishedTodoRows, type AgentPlanStep } from "./overview/plans";
@@ -182,7 +182,7 @@ function createProgress() {
 
 /** 공개 이벤트의 근거만 사용해 WWW 개요를 만든다. */
 export function projectAgentOverview(events: readonly AppEvent[], threadId: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = [], chatBlocks: readonly PublicChatBlock[] = []): AgentOverviewProjection {
-  const ordered = [...events].sort((a, b) => a.seq - b.seq);
+  const ordered = eventsBySequence(events);
   const timeline = mergeRetainedEvents(ordered, retainedEvents);
   const { foreignTransport, notification } = createTurnFilter(timeline, threadId);
   // WWW 관측 사건은 Native 턴을 만들거나 현재 요청을 바꾸지 않는다.

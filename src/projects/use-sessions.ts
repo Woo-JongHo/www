@@ -5,11 +5,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { useCallback, useEffect, useRef, useState } from "react"          ;
-import      { ACTIVE_SUBAGENT_CLOSE_REASON             } from "../contracts/model/session"   ;
-import type { NativeSessionSummary                     } from "../contracts/model/session"   ;
-import      { sessionsInWorkspace                     } from "./session-tabs" ;
-import type { SessionCloseState, SessionTabsProps      } from "./session-tabs" ;
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { NativeSessionSummary } from "../contracts/model/session";
+import { closeReason, sessionsInWorkspace, tabCloseState, type CloseInput, type SessionCloseState, type SessionTabsProps } from "./session-tabs";
 
 export function retainedSessionId(previous: readonly NativeSessionSummary[], next: readonly NativeSessionSummary[], activeId: string | null) {
   if (next.some(session => session.id === activeId)) return activeId;
@@ -45,7 +43,8 @@ export function useSessions() {
     return () => { disposed = true; unsubscribe(); };
   }, []);
 
-  const onCloseState = useCallback((id: string, next: SessionCloseState) => {
+  const onCloseState = useCallback((id: string, input: CloseInput) => {
+    const next = tabCloseState(input);
     setCloseStates(previous => {
       const old = previous.get(id);
       if (old?.allowed === next.allowed && old.reason === next.reason) return previous;
@@ -54,14 +53,8 @@ export function useSessions() {
       return updated;
     });
   }, []);
-  const canClose = (id: string): SessionCloseState => {
-    const session = sessions.find(item => item.id === id);
-    if (!session                                 ) return { allowed: false, reason: "이미 닫힌 탭입니다." };
-    if (sessionsInWorkspace(sessions, id).length <= 1) return { allowed: false, reason: "현재 프로젝트의 마지막 대화 탭은 유지합니다." };
-    if ((session.activeSubagentCount ?? 0) > 0   ) return { allowed: false, reason: ACTIVE_SUBAGENT_CLOSE_REASON };
-    if (session.busy || session.approvalCount > 0) return { allowed: false, reason: "실행·승인 처리가 끝난 뒤 닫아 주세요." };
-    return closeStates.get(id) ?? { allowed: false, reason: "대화 상태를 확인하고 있습니다." };
-  };
+  const localPermission = (id: string): SessionCloseState =>
+    closeStates.get(id) ?? { allowed: false, reason: "대화 상태를 확인하고 있습니다." };
 
   const focusActiveTab = () => requestAnimationFrame(() => {
     const tab      = document.querySelector<HTMLButtonElement>(".session-tab-item.is-active [role=tab]") ;
@@ -92,8 +85,11 @@ export function useSessions() {
   };
 
   const close = async (id: string) => {
-    const permission = canClose(id);
-    if (!permission.allowed) { setError(permission.reason ?? "이 탭을 닫을 수 없습니다."); return; }
+    const latest  = sessionsRef.current                ;
+    const session = latest.find(item => item.id === id);
+    if (!session) { setError("이미 닫힌 탭입니다."); return; }
+    const reason = closeReason(session, sessionsInWorkspace(latest, id).length <= 1, localPermission(id));
+    if (reason) { setError(reason); return; }
     setError("");
     try {
       await window.www.closeSession(id);
@@ -116,7 +112,7 @@ export function useSessions() {
     onSelect  : select                      ,
     onCreate  : () => { void create(); }    ,
     onClose   : (id) => { void close(id); } ,
-    canClose                  ,
+    canClose: localPermission ,
   };
 
   return { sessions, activeId, initialId: defaultId.current, error, onCloseState, tabControls };

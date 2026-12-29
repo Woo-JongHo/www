@@ -27,7 +27,7 @@ interface SidebarProps {
   header        : HeaderProps                           ;
   navigation    : NavigationControls & NavigationState  ;
   status        : string                                ;
-  conversations : Omit<ConversationListProps, "hidden"> ;
+  conversations : ConversationListProps ;
   workspace     : WorkspaceInfo | null                  ;
 }
 
@@ -35,13 +35,12 @@ export function WorkspaceSidebar(props: SidebarProps) {
   const { id, hidden, navigation, status, conversations, workspace } = props      ;
   const { projectName, branch, view, monitorButton, navigate       } = navigation ;
   const menu = sidebarNavigation(navigation)                                         ;
-  const list = { ...conversations, hidden: view !== "chat" && view !== "ecosystem" } ;
 
   const sidebar = {
     layout     : { id, hidden, mode: props.sidebarMode }                                                  ,
     header     : props.header                                                    ,
     navigation : { projectName, branch, view, monitorButton, navigate, ...menu } ,
-    agents     : { status, conversations: list }                                 ,
+    agents     : { status, conversations }                                 ,
     footer     : { workspace }                                                   ,
   };
 

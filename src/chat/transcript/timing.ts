@@ -74,8 +74,16 @@ function isTraceSource(value: unknown) {
 }
 
 export function preparationTrace(events: readonly AppEvent[], sinceSeq: number) {
-  const timings = events.filter(event => !event.historical && event.seq >= sinceSeq)
-    .map(timingParams).filter((event): event is NativeTimingEvent => event !== null);
-  const latest = timings.at(-1);
-  return latest ? timings.filter(event => event.traceId === latest.traceId) : [];
+  if (sinceSeq === Infinity) return [];
+  const trace: NativeTimingEvent[] = [];
+  let latest: string | undefined;
+  for (let i = events.length - 1; i >= 0; i--) {
+    const event = events[i];
+    if (event.historical || !(event.seq >= sinceSeq)) continue;
+    const timing = timingParams(event);
+    if (!timing) continue;
+    latest ??= timing.traceId;
+    if (timing.traceId === latest) trace.push(timing);
+  }
+  return trace.reverse();
 }

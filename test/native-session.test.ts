@@ -800,6 +800,13 @@ test("Code Map은 올바른 v2 작업 비용을 우선하며 잘못된 이력은
   const v2 = { version: "v2", entries: [{ ...entry, cost }] };
   const bad = { version: "v2", entries: [{ ...entry, cost: { ...cost, tasks: Array(8).fill({ ...task, missing: 1 }) } }] };
   const v3 = { version: "v3", entries: [{ ...entry, cost, metrics: Array(6).fill(metric) }] };
+  const withCounts = (counts: object) => ({
+    version: "v3", entries: [{ ...v3.entries[0], cost: { ...cost, tasks: Array(8).fill({ ...task, ...counts }) } }],
+  });
+  const measured = withCounts({ direct: 0, indirect: 2 });
+  expect(read(measured, v2)).toEqual(measured);
+  expect(read(withCounts({ direct: 1 }), v2)).toEqual(v2);
+  expect(read(withCounts({ direct: 1, indirect: -1 }), v2)).toEqual(v2);
   expect(read(v3, v2)).toEqual(v3);
   expect(read(v2, v3)).toEqual(v3);
   expect(read({ ...v2, version: "v3" }, v2)).toEqual(v2);

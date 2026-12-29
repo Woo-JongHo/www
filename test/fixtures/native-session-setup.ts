@@ -5,6 +5,8 @@ import { mkdtemp, mkdir, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createActivityLedger } from "../../src/activity/main/activity-ledger";
+import { createWorkspaceMetadataReader } from "../../src/session/main/workspace-metadata";
+import { createTurnPanel } from "../../src/session/main/turn-panel";
 import { createNativeSession } from "../../src/session/main/native-session";
 import { createSessionRegistry } from "../../src/session/main/session-registry";
 import { createProjectRegistry, type ProjectRegistryIO } from "../../src/projects/main/projects.mts";
@@ -49,12 +51,13 @@ export async function setup(hooks: { createTurnEngine?: Parameters<typeof create
   } });
   const ledger = { ...actualLedger, async upsert(...args: Parameters<typeof actualLedger.upsert>) { await hooks.beforeUpsert?.(); return actualLedger.upsert(...args); } };
   const reports = createNativeReportHarness({ judge: input => judgeNativeReport(input) });
+  const readMetadata = createWorkspaceMetadataReader();
   let directory: string | null = null;
   let changes = 0;
   function add(id: string, workspace: string, workspaceMetadata?: Parameters<typeof createNativeSession>[0]["workspaceMetadata"]) {
     const session = createNativeSession({
       createTurnEngine: hooks.createTurnEngine,
-      id, workspace, projectId: workspace === first ? "www" : workspace === second ? "second" : null, processEpoch, appVersion: "test", ledger, projects, workspaceMetadata, wwwRoot: first, dist: root,
+      id, workspace, projectId: workspace === first ? "www" : workspace === second ? "second" : null, processEpoch, appVersion: "test", ledger, projects, createTurnPanel, workspaceMetadata: workspaceMetadata ?? readMetadata, wwwRoot: first, dist: root,
       reports: { enabled: false }, reportHarness: () => reports, ownership: sessions, compactionTimeoutMs: hooks.compactionTimeoutMs,
       onEvent: event => {
         events.push(event);

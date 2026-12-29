@@ -10,6 +10,7 @@ import { createContext, useContext, useEffect, useReducer, useState, type Compon
 export type ChatRowMemory = Map<string, boolean>;
 export const ChatRowMemoryContext = createContext<ChatRowMemory | null>(null);
 const CommandExpansionContext = createContext(false);
+const CommandVisibleContext = createContext(true);
 const commandCardPrefix = "command-card:";
 const batchExpansionKey = "command-cards:expanded";
 
@@ -32,12 +33,15 @@ export function CommandExpansion({ memory, active, children }: { memory: ChatRow
     window.addEventListener("keydown", toggle);
     return () => window.removeEventListener("keydown", toggle);
   }, [active, memory]);
-  return <CommandExpansionContext.Provider value={expanded}>{children}</CommandExpansionContext.Provider>;
+  return <CommandVisibleContext.Provider value={active}>
+    <CommandExpansionContext.Provider value={expanded}>{children}</CommandExpansionContext.Provider>
+  </CommandVisibleContext.Provider>;
 }
 
 export function useCommandCardToggle(id: string) {
   const memory = useContext(ChatRowMemoryContext);
   const defaultExpanded = useContext(CommandExpansionContext);
+  const active = useContext(CommandVisibleContext);
   const [local, setLocal] = useState(false);
   const [, refresh] = useReducer((revision: number) => revision + 1, 0);
   const key = commandCardPrefix + id;
@@ -47,7 +51,7 @@ export function useCommandCardToggle(id: string) {
       refresh();
     } else setLocal(expanded);
   };
-  return [memory ? memory.get(key) ?? defaultExpanded : local, update] as const;
+  return [memory ? memory.get(key) ?? defaultExpanded : local, update, active] as const;
 }
 
 export function useChatRowToggle(key: string, initial: boolean) {

@@ -1,5 +1,5 @@
 /**
- * 한 탭에서 채팅과 패널 상태를 소유하고 닫기 가능 여부를 상위 탭에 알린다.
+ * 한 탭에서 채팅과 패널 상태를 소유하고 닫기 판정에 필요한 상태를 상위 탭에 알린다.
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { useRendererProbe } from "../diagnostics/renderer-probe";
 import { useProjectList } from "../projects/project-list";
 import { useWorkspaceChat } from "./use-workspace-chat";
-import type { SessionCloseState, SessionTabsProps } from "../projects/session-tabs";
+import type { CloseInput, SessionTabsProps } from "../projects/session-tabs";
 import type { ChatTheme, NativeSessionSummary, SidebarPage, WorkspaceView, MonitorPanel } from "../shared";
 
 export interface WorkspaceTabProps {
@@ -15,37 +15,15 @@ export interface WorkspaceTabProps {
     navigationOpen: boolean;
     toggleNavigation(): void;
     expandNavigation(): void;
-    agentOpen(inChat: boolean): boolean;
+    agentOpen(view: WorkspaceView): boolean;
     setAgentOpen(open: boolean): void;
   };
   session: NativeSessionSummary; active: boolean; initial: boolean;
   theme: ChatTheme;
   themeReady: boolean;
   onThemeChange(theme: ChatTheme): Promise<void>;
-  onCloseState: (id: string, state: SessionCloseState) => void;
+  onCloseState: (id: string, state: CloseInput) => void;
   sessionTabs?: SessionTabsProps;
-}
-
-interface CloseInput {
-  compacting    : boolean;
-  sending       : boolean;
-  switching     : boolean;
-  working       : boolean;
-  approvals     : number;
-  failed        : boolean;
-  hasDraft      : boolean;
-  hasOtherDraft(): boolean;
-}
-
-export function tabCloseState(input: CloseInput): SessionCloseState {
-  const { compacting, sending, switching, working, approvals, failed, hasDraft, hasOtherDraft } = input;
-  if (compacting) return { allowed: false, reason: "대화 압축이 끝난 뒤 닫을 수 있습니다." };
-  if (sending || switching) return { allowed: false, reason: "요청·대화 준비가 끝난 뒤 닫을 수 있습니다." };
-  if (working) return { allowed: false, reason: "실행을 중단하고 결과를 확인한 뒤 닫아 주세요." };
-  if (approvals > 0) return { allowed: false, reason: "승인 요청을 처리한 뒤 닫아 주세요." };
-  if (failed) return { allowed: false, reason: "실패한 요청을 복원하거나 버린 뒤 닫아 주세요." };
-  if (hasDraft || hasOtherDraft()) return { allowed: false, reason: "이 탭의 대화에 남은 초안을 보내거나 비운 뒤 닫아 주세요." };
-  return { allowed: true };
 }
 
 function useMonitoring(
@@ -104,12 +82,12 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
   const sessionId     = session.id      ;
   const projectList = useProjectList(initial);
   const [view              , setView             ] = useState<WorkspaceView>(initial ? "start" : "chat");
-  const chatAgentOpen = panels.agentOpen(view === "chat");
+  const chatAgentOpen = panels.agentOpen(view);
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const agentToggleRef = useRef<HTMLButtonElement>(null);
   const chat = useWorkspaceChat({
     session, active, view, agentToggleRef, themeReady, onThemeChange, setView,
-    mapVisible: view === "ecosystem" && chatNavigationOpen,
+    catalogVisible: active && chatNavigationOpen && !projectList.projectListOpen && (view === "chat" || view === "ecosystem"),
   });
 
   const monitoring = useMonitoring(view, chat.promptInput, active && view === "monitoring",
@@ -123,10 +101,10 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
   const { working, approvals } = chatInput;
   const { switching } = selection;
   useEffect(() => {
-    onCloseState(sessionId, tabCloseState({
+    onCloseState(sessionId, {
       compacting: status.compacting, sending, switching, working, approvals,
       failed: failedDraft !== null, hasDraft, hasOtherDraft: reading.hasOtherDraft,
-    }));
+    });
   }, [sessionId, reading.currentKey, sending, switching, status.compacting, working, approvals, failedDraft, hasDraft, onCloseState]);
 
   // 사건 수신 등 다른 렌더가 먼저 끝나도 패널이 바뀔 때까지 읽기 위치를 보존한다.
@@ -138,6 +116,13 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
       open: chatNavigationOpen,
       button: chatNavigationToggle,
       toggle() { capturePanelAnchor(); panels.toggleNavigation(); },
+      openProjects() {
+        if (!chatNavigationOpen) {
+          capturePanelAnchor();
+          panels.expandNavigation();
+        }
+        projectList.setProjectListOpen(true);
+      },
     },
     agent: {
       open: chatAgentOpen,

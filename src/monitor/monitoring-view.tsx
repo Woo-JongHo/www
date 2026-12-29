@@ -30,7 +30,7 @@ interface OverviewProps {
   testSummary?  : string                                                                                               ;
 }
 
-type MonitorActivity = Pick<Activity, "activityState" | "threadId" | "session" | "onOpenVerificationEvidence" | "verificationPending"> & { events: readonly ScopedAppEvent[] };
+type MonitorActivity = Pick<Activity, "activityState" | "threadId" | "session" | "onOpenVerificationEvidence" | "workVerification"> & { events: readonly ScopedAppEvent[] };
 type MonitorSidebar = Pick<ComponentProps<typeof ResourceActivitySidebar>, "resources" | "projection" | "onOpenTests" | "sending">;
 
 /** 채팅 옆 패널은 발송 대기 중에도 검증 결과를 확정하지 않는다. */
@@ -72,7 +72,7 @@ export function MonitoringView({
     </header>
     <ResourceActivitySidebar {...sidebar} events={events} hidden={!visible}
       testId="monitoring-overview" onOpenMonitor={() => setPanel("activity")}/>
-    <NativeActivityView {...activity} key={workspace?.workspaceKey ?? "initial"} workspacePath={workspace?.path}
+    <NativeActivityView {...activity} agentDiagnostics={sidebar.projection} key={workspace?.workspaceKey ?? "initial"} workspacePath={workspace?.path}
       hidden={!visible || panel !== "activity"} onClose={closeMonitor}
       onShowOverview={() => setPanel("overview")} onShowEvents={() => setPanel("events")}/>
     <MonitorDetails monitoring={monitoring} theme={theme} activity={activity} overview={overview}/>

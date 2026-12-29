@@ -2,6 +2,7 @@
 // 실제 Native 대신 동결된 subprocess에 합성 활동 알림을 덧붙이는 검증 fixture다.
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
@@ -46,7 +47,7 @@ const notify = (method: string, params: Record<string, unknown>): void => send({
 // 별도 관측 시나리오: main의 등록·검증·응답 왕복을 검사한다. 실제 모델은 호출하지 않는다.
 const stageProbe = process.env.WWW_STAGE_PROBE === "1";
 const stageThread = `stage-thread-${process.pid}`;
-const todoCatalog = "fixture-todo-registration.txt";
+const todoCatalog = join(process.env.WWW_PROBE_PATH ? dirname(process.env.WWW_PROBE_PATH) : process.cwd(), "fixture-todo-registration.txt");
 const stageRestoredThread = "stage-probe-restored";
 const stageWork = process.env.WWW_STAGE_WORK_ID ?? "work-36d312bc-a767-4e3e-a581-01898b35f75f";
 let stageRegistered = false;

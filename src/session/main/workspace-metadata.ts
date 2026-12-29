@@ -1,4 +1,5 @@
 /**
+ * @moduleApi
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */

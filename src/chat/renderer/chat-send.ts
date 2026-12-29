@@ -12,9 +12,9 @@
 import      { readAttachmentDataUrl   } from "./chat-draft"  ;
 import type { SendComposer, SendDraft } from "./chat-draft"  ;
 import { sameSelection, type liveChatInput } from "../model/chat-state";
-import { MAX_PROMPT_CHARS } from "../../contracts/model/chat";
+import { MAX_PROMPT_CHARS } from "../../contracts/model/chat-input";
 import { slashCommand } from "../model/commands";
-import      { chatStatus              } from "../model/chat-status" ;
+import      { steeringDecision        } from "../model/chat-status" ;
 import type { SelectionRef, WwwApi    } from "../../shared"      ;
 
 // ── 전송 흐름 ──────────────────────────────────────────────
@@ -112,7 +112,7 @@ function prepareRequest(ctx: ChatSendContext): SendRequest | null {
   if (command) return { kind: "command", command, text };
   if (ctx.compacting) return null;
 
-  const status = chatStatus({ ...input, sending: state.sending, switching });
+  const status = steeringDecision({ ...input, sending: state.sending, switching });
   if ((input.working && !status.steer) || input.approvals > 0) {
     ctx.view.setInputNotice(status.reason);
     return null;

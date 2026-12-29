@@ -49,7 +49,8 @@ export function useVerification({
   const testOrigin = useRef<{ view: WorkspaceView; trigger: HTMLButtonElement } | null>(null)               ;
 
   const linkedWork          = useMemo(() => projectWorkPanel(events, threadId), [events, threadId])         ;
-  const { checking: verificationPending, complete: verificationComplete } = workVerificationState(linkedWork, sending || pending);
+  const workVerification = useMemo(() => workVerificationState(linkedWork, sending || pending), [linkedWork, sending, pending]);
+  const { checking: verificationPending, complete: verificationComplete } = workVerification;
   const testWorkDetail = testWorkScope && !switching && testWorkScope.threadId === threadId
     && matchesSelection(testWorkScope.selection) && linkedWork?.detail?.workId === testWorkScope.workId
     ? linkedWork.detail : null;
@@ -166,7 +167,7 @@ export function useVerification({
   };
 
   return {
-    eligible, showTestSummary, testLinkTurn, testSummary, verificationPending,
+    eligible, showTestSummary, testLinkTurn, testSummary, workVerification,
     openTurnTests, openTests, openWorkVerification,
     resetRequest: () => setTestTurnId(null),
     panel: {

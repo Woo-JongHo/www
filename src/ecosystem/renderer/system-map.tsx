@@ -27,7 +27,7 @@ const height = 580;
 type Selection = { node: SystemNode; part?: SystemPart; route?: SystemRoute; step?: number };
 type Point = { x: number; y: number };
 
-function useCanvas() {
+function useCanvas(active: boolean) {
   const canvas = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width, height });
   const [manual, setManual] = useState<number | null>(null);
@@ -38,7 +38,7 @@ function useCanvas() {
 
   useLayoutEffect(() => {
     const element = canvas.current;
-    if (!element) return;
+    if (!active || !element) return;
     const resize = new ResizeObserver(() => {
       const { clientWidth, clientHeight } = element;
       if (clientWidth && clientHeight) setSize(previous => previous.width === clientWidth && previous.height === clientHeight
@@ -52,7 +52,7 @@ function useCanvas() {
       element.removeEventListener("wheel", preventScroll);
       resize.disconnect();
     };
-  }, []);
+  }, [active]);
 
   // 가장자리 노드도 중앙에 놓을 수 있도록 사방에 화면 절반만큼 여유를 둔다.
   useLayoutEffect(() => {
@@ -109,11 +109,11 @@ function useCanvas() {
   return { canvas, zoom, size, reset, scale, reveal, handlers };
 }
 
-export function SystemMap({ structure, onLocate }: { structure: TreeData["structure"]; onLocate(id: string): void }) {
+export function SystemMap({ active: visible, structure, onLocate }: { active: boolean; structure: TreeData["structure"]; onLocate(id: string): void }) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [questions, setQuestions] = useState(false);
   const [wide, setWide] = useState(false);
-  const { canvas, zoom, size, reset, scale, reveal, handlers } = useCanvas();
+  const { canvas, zoom, size, reset, scale, reveal, handlers } = useCanvas(visible);
   const questionButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const detail = useRef<HTMLElement>(null);

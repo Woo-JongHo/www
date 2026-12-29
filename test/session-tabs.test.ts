@@ -1,7 +1,7 @@
 import      { expect, test                       } from "bun:test"                               ;
 import      { createElement                      } from "react"                                  ;
 import      { renderToStaticMarkup               } from "react-dom/server"                       ;
-import      { SessionTabs, sessionTabDestination, sessionsInWorkspace } from "../src/projects/session-tabs" ;
+import      { closeReason, SessionTabs, sessionTabDestination, sessionsInWorkspace } from "../src/projects/session-tabs" ;
 import      { retainedSessionId                  } from "../src/projects/use-sessions"  ;
 import type { NativeSessionSummary               } from "../src/shared"                          ;
 
@@ -104,4 +104,16 @@ test("부모 턴이 쉬고 있어도 실행 중인 하위 작업이 있는 탭�
   expect(close[0])    .toContain("disabled"                  ) ;
   expect(close[1]).not.toContain("disabled"                  ) ;
   expect(html    )    .toContain("하위 작업 중"              ) ;
+});
+
+test("실제 닫기 판정은 탭의 차단 안내와 같고 마지막 탭과 승인 보호를 우선한다", () => {
+  const local = { allowed: false, reason: "초안 보존" };
+  for (const state of [{ approvalCount: 2, busy: true }, { activeSubagentCount: 1 }, { busy: true }, {}]) {
+    const item = tab("a", state);
+    const reason = closeReason(item, false, local);
+    expect(reason).not.toBe("");
+    expect(render([item, tab("b")], "a", () => local)).toContain("a 탭 닫기: " + reason);
+    expect(closeReason(item, true, local)).toBe("마지막 탭은 닫을 수 없습니다.");
+  }
+  expect(closeReason(tab("a"), false, { allowed: true })).toBe("");
 });

@@ -13,7 +13,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChatMessage } from "../src/chat/renderer/chat-message";
 import { reduceConversationEvents, type ConversationEventState, belongsToConversation, conversationKey, currentTurnEvents, eventTurnId } from "../src/chat/model/chat-state";
-import { MAX_PROMPT_CHARS } from "../src/contracts/model/chat";
+import { MAX_PROMPT_CHARS } from "../src/contracts/model/chat-input";
 import { type ChatAttachment, type FoldedDraft, composerFull, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, pasteOverflow } from "../src/chat/composer/input";
 import { slashCommand } from "../src/chat/model/commands";
 import { blankReadingState } from "../src/chat/reading/memory";
@@ -128,6 +128,23 @@ describe("재연결 snapshot과 실제 renderer 대화 경계", () => {
   const empty  = (): ConversationEventState => ({ events: [], reconnect: null })                                                                                                              ;
   const reduce = (current: ConversationEventState, incoming: ScopedAppEvent[], snapshot: ScopedAppEvent[] = []) => reduceConversationEvents(current, snapshot, incoming, selection, "thread") ;
   const fresh  = () => event(21, "turn/userPrompt", { threadId: "thread", text: "새 요청" })                                                                                                  ;
+
+  test("정렬된 기록은 거른 사건만 받으면 보존하고 역순·중복은 마지막 값으로 병합한다", () => {
+    const first = event(1, "turn/started");
+    const last  = event(3, "turn/completed");
+    const state = { events: [first, last], reconnect: null };
+    const other = { ...fresh(), selectionEpoch: 1 };
+    expect(reduce(state, [other]).events).toBe(state.events);
+    const middle = event(2, "item/started");
+    const edited = event(2, "item/completed");
+    const merged = reduce(state, [middle, edited]);
+    expect(merged.events).toEqual([first, edited, last]);
+    expect(merged.live).toEqual([edited]);
+    expect(state.events).toEqual([first, last]);
+    expect(reduce({ events: [last, first, last], reconnect: null }, []).events).toEqual([first, last]);
+    const newer = event(1, "turn/started", { threadId: "thread" }, 3);
+    expect(reduce(state, [newer]).events).toEqual([first, last, newer]);
+  });
 
   test("이전 연결의 미결 승인·진행 명령·턴을 원자 교체하고 새 live만 유지한다", () => {
     const old: ConversationEventState = { reconnect: null, events: [

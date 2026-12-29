@@ -714,3 +714,26 @@ test("길이 대신 복원 표식으로 전체 이력과 원본 일부 누락을
     expect(updateActivitySidebarSnapshot(createActivitySidebarState(), { snapshot, live: [] }).historyTruncated).toBe(!complete);
   }
 });
+
+test("복원 2천 건을 묶어도 단건 누적과 누락 구간·세대·실시간 반응이 일치한다", () => {
+  const initial = createActivitySidebarState();
+  const snapshot = Array.from({ length: 2000 }, (_, i) => hookStart(i + 5, "run" + i));
+  snapshot[0] = { ...event(5, "conversation/restored", { complete: true }), historical: true };
+  snapshot[500] = event(505, "transport/status", { connectionGeneration: 2, state: "connected" });
+  snapshot[1000] = event(1005, "transport/status", { connectionGeneration: 3, state: "connected" });
+  const live = [hookStart(2, "queued"), hookStart(6, "duplicate"), hookStart(2006, "after")];
+  let expected = initial;
+  for (const item of [live[0], ...snapshot, live[2]]) {
+    const restored = item.seq >= 5 && item.seq <= 2004;
+    expected = updateActivitySidebarState(expected, [item], {
+      historySnapshot: restored, emitPulses: !restored, reconcileEarlierSequence: true,
+    });
+  }
+  const actual = updateActivitySidebarSnapshot(initial, { snapshot: [...snapshot].reverse(), live });
+  expect(actual).toEqual(expected);
+  expect(actual.pulses.map(pulse => pulse.seq)).toEqual([2, 2006]);
+  expect(actual.historyTruncated).toBe(false);
+  expect(initial).toEqual(createActivitySidebarState());
+  const gap = updateActivitySidebarSnapshot(actual, { snapshot: [hookStart(2010, "gap")], live: [] });
+  expect(gap.historyTruncated).toBe(true);
+});

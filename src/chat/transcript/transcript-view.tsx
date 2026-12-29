@@ -394,7 +394,7 @@ function TurnStatus({ blocks, turn, current, authenticationFailed = false, subag
 
 // ── 요청 준비 시간 ─────────────────────────────────────────
 
-function NativePreparation({ events, sinceSeq }: TranscriptViewProps["preparation"]) {
+const NativePreparation = memo(function NativePreparation({ events, sinceSeq }: TranscriptViewProps["preparation"]) {
   const trace  = preparationTrace(events, sinceSeq) ;
   const latest = trace.at        (-1              ) ;
   if (!latest) return null;
@@ -412,4 +412,4 @@ function NativePreparation({ events, sinceSeq }: TranscriptViewProps["preparatio
       <ol>{trace.map((item, index) => <li key={index}>{labels[item.phase] ?? item.phase} · {item.status === "started" ? "시작" : item.status === "completed" ? "확인" : item.status === "failed" ? "실패" : "취소"} · {(item.elapsedMs / 1000).toFixed(2)}초</li>)}</ol>
     </details>
   </section>;
-}
+});

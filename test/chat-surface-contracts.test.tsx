@@ -43,6 +43,10 @@ test("역전된 완료 시각과 저장 이력은 현재 턴의 소요 시간과
     ...start, seq, method: "diagnostics/timing", params: { threadId: "a", traceId, elapsedMs, phase: "request", status: "started", source: "www" },
   });
   const current = timing(5, "new", 4);
+  const interleaved = [timing(3, "new", 1), timing(4, "old", 2), current];
+  expect(preparationTrace(interleaved, 3).map(item => item.elapsedMs)).toEqual([1, 4]);
+  expect(preparationTrace(interleaved, Infinity)).toEqual([]);
+  expect(preparationTrace(interleaved, NaN)).toEqual([]);
   expect(preparationTrace([timing(3, "new", 1), timing(4, "old", 2), current,
     timing(6, "broken", NaN), { ...timing(7, "saved", 8), historical: true }], 4)).toEqual([{ threadId: "a", traceId: "new", elapsedMs: 4, phase: "request", status: "started", source: "www" }]);
 });
@@ -51,12 +55,13 @@ test("승인 대기 중 일반 지시와 사이드 질문의 전송 가능 여�
   const status = chatStatus({
     sending: false, switching: false, working: true, turn: "running", turnId: "t", transport: "connected", interrupt: "idle", approvals: 1,
   });
-  const composer = (text: string, blocked = false) => render(<ChatComposer
+  const composer = (text: string, blocked = false) => render(<ChatComposer active
     snapshot={{ text, revision: 1 }} inputRef={{ current: null }} onDraft={unexpected}
     images={[]} imageReading={false} onImage={unexpected} onRemoveImage={unexpected}
     onSubmit={unexpected} onInterrupt={unexpected} status={status} disabled={false} blocked={blocked}
     sending={false} working interruptPending={false} notice="" startedAt={null} lastActivityAt={null}
   />);
+  expect(composer("첨부")).toContain('accept="image/png,image/jpeg,image/webp"');
   expect(composer("그대로 진행")).toContain('data-can-submit="false"');
   expect(composer("/btw 지금 몇 시")).toContain('data-can-submit="true"');
   expect(composer("/btw 지금 몇 시", true)).toContain('data-can-submit="false"');

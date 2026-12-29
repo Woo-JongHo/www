@@ -988,15 +988,33 @@ async function verifyWorkPanel() {
   const panel = 'document.querySelector("[data-testid=work-panel]")';
   const verification = 'document.querySelector("[data-testid=work-panel-verification]")';
   const choose = (threadId: string) => '[data-testid="conversation-item"][data-thread-id="' + threadId + '"]';
-  const idle = "!document.querySelector('[data-testid=new-conversation]')?.disabled";
+  const idle = "document.querySelector('[data-testid=new-conversation]')?.disabled === false";
+  type App = Awaited<ReturnType<typeof start>>;
+  // 숨은 모니터는 관측을 멈춘다. 입력과 검증은 사용자가 실제로 보는 화면에서 한다.
+  const show = async (app: App, view: "chat" | "monitoring") => {
+    const target = view === "chat" ? "prompt-input" : "work-panel";
+    const visible = `document.querySelector('[data-testid=${target}]')?.checkVisibility()`;
+    if (await app.evaluate(visible)) return;
+    await app.click(`[data-testid="${view}-nav"]`);
+    await app.wait(visible, view === "chat" ? "입력 화면 복귀" : "현재 대화 작업판 표시");
+  };
+  const select = async (app: App, threadId: string) => {
+    await show(app, "chat");
+    await app.click(choose(threadId));
+    const selectedRow = JSON.stringify(choose(threadId));
+    await app.wait(`${idle} && document.querySelector(${selectedRow})?.getAttribute("aria-current") === "true"`, "선택한 대화 전환 완료");
+    await show(app, "monitoring");
+  };
   const scope = async (app: Awaited<ReturnType<typeof start>>, id: string, label: string) =>
     app.wait(`${panel}?.dataset.workId === ${JSON.stringify(id)} && ${panel}.dataset.workDigest?.length === 64`, label);
   const send = async (app: Awaited<ReturnType<typeof start>>, text: string) => {
     await app.wait(idle, "대화 전환 완료");
+    await show(app, "chat");
     await app.input(text);
     await app.wait("(document.querySelector('[data-testid=prompt-input]')?.dataset.canSubmit === 'true')", "전송 가능");
     await app.pressPrompt("Enter");
     await app.wait(`document.querySelector('.transcript')?.innerText.includes(${JSON.stringify(text)}) && ${idle}`, "요청과 Native 종료 확인");
+    await show(app, "monitoring");
   };
   const checkInput = async (app: Awaited<ReturnType<typeof start>>, turnId: string, prompt: string, taskId: string, id: string | null) => {
     const calls = (await fs.readFile(path.join(workspace, "fixture-calls.jsonl"), "utf8")).trim().split("\n").map(line => object(JSON.parse(line)));
@@ -1013,7 +1031,7 @@ async function verifyWorkPanel() {
   };
 
   session = await start(1);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   const first = `/plan ${selected.record.id}`;
   await send(session, first);
   await scope(session, selected.record.id, "WORK-1 공식 원장의 작업 A 연결");
@@ -1027,7 +1045,6 @@ async function verifyWorkPanel() {
   await fs.writeFile(source, "관련 소스 변경 뒤 과거 증거\n");
   await session.wait(`${panel}.querySelector('[data-current=true]').innerText.includes('후속 확인')
     && ${verification}.querySelector('[data-criterion-id=WORK-PASS]').dataset.applicability==='stale'`, "원장 및 관련 입력 변경 뒤 현재 과제와 재검증 표시 갱신");
-  await session.toggleMonitor();
   await session.wait("!document.querySelector('[data-testid=activity-panel]').hidden", "상세 모니터의 하네스 작업 패널을 열 수 있음");
   await session.wait(`(() => {
     const region = ${verification};
@@ -1037,12 +1054,11 @@ async function verifyWorkPanel() {
     return region.getBoundingClientRect().height > 0 && Math.abs(before - region.getBoundingClientRect().top) < 1;
   })()`, "계획 스크롤 동안 오른쪽 검증 영역 고정");
   await session.screenshot("work-panel-stale");
-  await session.toggleMonitor();
   const followUp = "현재 과제에 이어서 답해 주세요";
   await send(session, followUp);
   await checkInput(session, "history-a", followUp, "second", selected.record.id);
 
-  await session.click(choose("history-b"));
+  await select(session, "history-b");
   await session.wait(`${panel}?.innerText.includes('연결한 작업이 없습니다')`, "WORK-2 분리 대화에 작업 A가 나타나지 않음");
   const unrelated = "연결 없는 다른 대화입니다";
   await send(session, unrelated);
@@ -1055,12 +1071,12 @@ async function verifyWorkPanel() {
   await session.terminate();
   session = null;
   session = await start(2);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   await scope(session, selected.record.id, "재시작 후 A의 작업 바인딩 복원");
   const restored = "재시작 후 현재 과제를 이어서 확인";
   await send(session, restored);
   await checkInput(session, "history-a", restored, "second", selected.record.id);
-  await session.click(choose("history-b"));
+  await select(session, "history-b");
   await scope(session, other.record.id, "재시작 후 B의 다른 작업 바인딩 복원");
 
   await fs.rename(other.path, other.path + ".absent");
@@ -1075,9 +1091,10 @@ async function verifyWorkPanel() {
 
   await session.screenshot("work-panel-missing");
   await fs.rename(other.path + ".absent", other.path);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   await scope(session, selected.record.id, "추가 지시 전에 대화 A의 작업 복원");
   const holdTurn = async () => {
+    await show(session!, "chat");
     await session!.input("작업판 전환 중단 확인");
     await session!.pressPrompt("Enter");
     await session!.wait("(document.querySelector('[data-testid=prompt-input]').dataset.steer === 'true')", "작업 전환용 활성 Native 턴");
@@ -1090,9 +1107,11 @@ async function verifyWorkPanel() {
   };
   const steer = async (plan: string, suffix: string, event: string) => {
     const prompt = plan + "\n" + suffix;
+    await show(session!, "chat");
     await session!.input(prompt);
     await session!.pressPrompt("Enter");
     await waitSteer(prompt, event);
+    await show(session!, "monitoring");
     return prompt;
   };
   const bindings = path.join(workspace, ".www", "work-panel");
@@ -1118,7 +1137,7 @@ async function verifyWorkPanel() {
   if (uncertainBinding?.state !== "pending" || uncertainBinding.workId !== other.record.id) throw Error("접수 미확정 기록이 이전 작업으로 되돌아갔습니다.");
   await session.terminate();
   session = await start(3);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   await session.wait(`${panel}.dataset.state === 'failed' && ${verification}.innerText.includes('미확인')`, "접수 여부 미확인 뒤 다시 열어도 이전 작업을 확정으로 복원하지 않음");
   const uncertainTurn = "접수 미확인 뒤 일반 Native 입력";
   await send(session, uncertainTurn);
@@ -1152,7 +1171,7 @@ async function verifyWorkPanel() {
   await session.screenshot("work-panel-steer-accepted");
   await session.terminate();
   session = await start(4);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   await scope(session, other.record.id, "재시작 후 접수된 추가 지시의 작업 B 복원");
   await holdTurn();
   const failedSave = await steer(first, "작업판 전환 저장 장애", "fixture/panelSteerWaiting");
@@ -1171,7 +1190,7 @@ async function verifyWorkPanel() {
   await session.screenshot("work-panel-binding-failed");
   await session.terminate();
   session = await start(5);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   await session.wait(`${panel}.dataset.state === 'failed' && ${panel}.innerText.includes('연결이 확정되지 않았습니다') && ${verification}.innerText.includes('미확인')`, "저장 실패 뒤 재시작에서도 이전 작업 B 복원 방지");
   const uncertainFollowup = "미확정 작업 연결 후 일반 요청";
   await send(session, uncertainFollowup);
@@ -1189,7 +1208,7 @@ async function verifyWorkPanel() {
   if ((await savedBindingForA())?.state !== "ambiguous") throw Error("모호한 연결을 저장하지 않았습니다.");
   await session.terminate();
   session = await start(6);
-  await session.click(choose("history-a"));
+  await select(session, "history-a");
   await session.wait(`${panel}.dataset.state === 'ambiguous' && ${verification}.innerText.includes('미확인')`, "여러 UUID가 접수된 대화의 재시작에서 이전 작업 복원 방지");
   await send(session, first);
   await scope(session, selected.record.id, "모호한 연결을 하나의 명시 UUID로 교체");
@@ -1817,6 +1836,12 @@ try {
       await catalog.wait(settled, "동시 실행의 첫 자동 목록 갱신 종료");
       await catalog.click(more);
       await catalog.wait(`(async()=>{const events=${eventList};return events.some(event=>event.method==='fixture/catalogPageWaiting');})()`, "이전 페이지 Native 응답을 지연시킨 상태");
+      const toggle = '[data-testid="sidebar-toggle"]';
+      const hidden = "document.querySelector('.target-sidebar .chat-conversations')?.hidden";
+      await catalog.click(toggle);
+      await catalog.wait(hidden + " === true", "이전 페이지 응답 대기 중 목록 접기");
+      await catalog.click(toggle);
+      await catalog.wait(hidden + " === false", "같은 프로젝트로 돌아와 이전 페이지 요청 유지");
       await fs.writeFile(path.join(workspace, "fixture-catalog-turn-release"), "release");
       await catalog.wait(`(async()=>{const events=${eventList};return events.some(event=>event.method==='turn/completed' && event.seq>${JSON.stringify(firstSeq)});})()`, "이전 페이지가 대기하는 사이 후속 턴 종료");
       await fs.writeFile(path.join(workspace, "fixture-catalog-page-release"), "release");
@@ -1910,7 +1935,10 @@ try {
     await session.wait("document.querySelector('.sidebar[data-sidebar-mode=rail]:not([hidden])')?.getBoundingClientRect().width === 64", "대시보드에서 아이콘 레일로 접기");
     await session.click('[data-testid="chat-nav"]');
     await session.wait(panelState(false, true), "채팅으로 이동해도 왼쪽 레일과 오른쪽 Agent 유지");
+    const catalogHidden = "document.querySelector('.target-sidebar .chat-conversations')?.hidden";
+    await session.wait(catalogHidden + " === true", "아이콘 레일에서 대화 목록 숨김");
     await session.click(left);
+    await session.wait(catalogHidden + " === false && document.querySelector('[data-thread-id=history-a]')?.checkVisibility()", "왼쪽 패널을 펼치면 대화 목록 복귀");
     await session.click('[data-thread-id="history-a"]');
     await session.wait("document.querySelector('.transcript')?.textContent.includes('기록 문단 20') && !document.querySelector('[data-testid=prompt-input]').disabled", "긴 저장 대화와 입력 준비");
     await session.input("패널 전환 뒤 보존할 초안");
@@ -1936,6 +1964,14 @@ try {
     await session.wait(panelState(true, true), "기본 양쪽 패널 열림");
     await session.click(left);
     await session.wait(panelState(false, true), "왼쪽 패널만 접기");
+    await session.wait(catalogHidden + " === true", "패널만 접어도 대화 목록 숨김");
+    await session.click('[data-testid="view-page-nav"]');
+    await session.wait("document.querySelector('[data-testid=project-list-close]')?.checkVisibility()", "접힌 사이드바에서 프로젝트 목록 열기");
+    await session.click('[data-testid="project-list-close"]');
+    await session.wait(panelState(true, true) + " && document.activeElement === document.querySelector('[data-testid=view-page-nav]')", "목록을 닫으면 탐색만 펼치고 프로젝트 버튼으로 포커스 복귀");
+    await session.wait(`Math.abs((${anchor}) - ${readingOffset}) <= 2 && document.querySelector('[data-testid=prompt-input]').value === '패널 전환 뒤 보존할 초안'`, "프로젝트 목록 전환 후에도 읽기 위치와 초안 유지");
+    await session.click(left);
+    await session.wait(panelState(false, true), "프로젝트 목록에서 돌아와 왼쪽 패널 다시 접기");
     await session.click(right);
     await session.wait(panelState(false, false) + ` && ${width} > ${initialWidth}`, "두 패널을 접으면 채팅이 남은 폭 사용");
     await session.wait(`Math.abs((${anchor}) - ${readingOffset}) <= 2 && document.querySelector('[data-testid="prompt-input"]').value === '패널 전환 뒤 보존할 초안'`, "본문 읽기 위치와 초안 보존");

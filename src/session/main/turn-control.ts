@@ -7,8 +7,7 @@ import type { AppEvent, SelectionRef } from "../../shared";
 import type { RegisterChannel } from "../../bridge/main/channels";
 import type { TurnEngineFactory, TurnStartRequest } from "../../codex/main/turn-engine";
 import { type JsonRpcClient, RpcClosedError, RpcResponseError } from "../../codex/main/rpc";
-import { MAX_PROMPT_CHARS } from "../../contracts/model/chat";
-import { validateChatImages } from "../../codex/model/native-chat";
+import { MAX_PROMPT_CHARS, validateChatImages } from "../../contracts/model/chat-input";
 import type { createTurnPanel } from "./turn-panel";
 import type { registerDevelopment } from "./development-tools";
 

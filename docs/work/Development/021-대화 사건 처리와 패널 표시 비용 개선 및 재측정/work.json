@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-a32afebc-d932-4992-a054-5223ffd2e069",
+  "title"        : "대화 사건 처리와 패널 표시 비용 개선 및 재측정",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "대화 사건 정렬·중복·재연결 결과를 보존하면서 반복 처리를 줄인다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-2",
+      "description": "활동 복원과 숨은 Agent·명령 출력의 계산과 관찰 비용을 측정하고 줄인다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-3",
+      "description": "대표 작업과 Git 동시 변경 교집합을 대조하고 회귀 검사를 실행한다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-5772b1a-chat-19",
+    "requestHash": "833860d7f32e310e905504ad743a14346c8f4564a843c8ff674f3e7c31b50aa1",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src",
+        "test",
+        "scripts",
+        "docs/work"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"npm\",\"run\",\"check\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "833860d7f32e310e905504ad743a14346c8f4564a843c8ff674f3e7c31b50aa1"
+    },
+    "inputs": [
+      "scripts",
+      "src",
+      "test"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": []
+  }
+}

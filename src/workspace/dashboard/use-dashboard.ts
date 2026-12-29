@@ -4,26 +4,20 @@
  */
 import      { useCallback, useEffect, useRef, useState               } from "react"                      ;
 import type { DashboardSnapshot, DashboardWork, SelectionRef, WwwApi, WorkspaceView } from "../../shared"               ;
-import      { sameSelection                                          } from "../../chat/model/chat-state"           ;
 import type { useSelection                                           } from "../selection/use-selection" ;
 
 export async function refreshSnapshot(
   api        : Pick<WwwApi, "dashboard">          ,
-  selection  : { current: SelectionRef | null }   ,
+  selection  : { selected: SelectionRef; isCurrent(): boolean },
   generation : { current: number }                ,
   onSnapshot : (value: DashboardSnapshot) => void ,
   onError    : (message: string) => void          ,
   onFinish   : () => void                         ,
 ) {
-  const selected = selection.current;
-  if (!selected) return;
   const request = ++generation.current;
-  const current = () => {
-    const latest = selection.current;
-    return request === generation.current && latest !== null && sameSelection(selected, latest);
-  };
+  const current = () => request === generation.current && selection.isCurrent();
   try {
-    const snapshot = await api.dashboard(selected);
+    const snapshot = await api.dashboard(selection.selected);
     if (current()) onSnapshot(snapshot);
   } catch (failure) {
     if (current()) onError(String(failure));
@@ -32,8 +26,8 @@ export async function refreshSnapshot(
   }
 }
 
-export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelection>, view: WorkspaceView, setView: (view: WorkspaceView) => void) {
-  const { workspace, matchesSelection, requireSelection, transition } = selection;
+export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelection>, view: WorkspaceView, setView: (view: WorkspaceView) => void, active: boolean) {
+  const { workspace, matchesSelection, requireSelection, capture } = selection;
   const [snapshot , setSnapshot] = useState<DashboardSnapshot | null>(null);
   const [loading  , setLoading ] = useState(false);
   const [error    , setError   ] = useState("");
@@ -53,11 +47,11 @@ export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelect
   }
 
   const refreshDashboard = async () => {
-    const selected = transition.selectionRef.current;
-    if (!selected) return;
+    const scope = capture();
+    if (!scope) return;
     setLoading(true);
     setError("");
-    await refreshSnapshot(api, transition.selectionRef, generation, setSnapshot, setError, () => setLoading(false));
+    await refreshSnapshot(api, scope, generation, setSnapshot, setError, () => setLoading(false));
   };
 
   const onLoadWork = useCallback(async (card: DashboardWork) => {
@@ -68,11 +62,11 @@ export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelect
   }, [api]);
 
   useEffect(() => {
-    if (!workspace || (view !== "home" && view !== "dashboard")) return;
+    if (!active || !workspace || (view !== "home" && view !== "dashboard")) return;
     void refreshDashboard();
     const timer = window.setInterval(() => { void refreshDashboard(); }, 15_000);
     return () => { window.clearInterval(timer); generation.current++; };
-  }, [workspace?.workspaceKey, workspace?.selectionEpoch, view === "home", view === "dashboard"]);
+  }, [active, workspace?.workspaceKey, workspace?.selectionEpoch, view === "home", view === "dashboard"]);
 
   return {
     snapshot, loading, error, onLoadWork, refreshDashboard,

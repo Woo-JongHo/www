@@ -53,7 +53,7 @@ export function reportReader(result: ReportRead | null, repository: string | und
   return result;
 }
 
-export function ReportsView() {
+export function ReportsView({ active }: { active: boolean }) {
   const api = useSessionApi();
   const [library, setLibrary] = useState<{ catalog: WorkReportCatalog | null; error: string }>({ catalog: null, error: "" });
   const [filter, setFilter] = useState<ReportFilter>({ mode: "authored", query: "", selectedId: null });
@@ -63,6 +63,7 @@ export function ReportsView() {
   const [revision, setRevision] = useState(0);
   const [exporting, setExporting] = useState(false);
   const exportInFlight = useRef(false);
+  const awaitingCatalog = useRef(true);
 
   const { catalog, error } = library;
   const { auto, autoError } = automatic;
@@ -81,6 +82,9 @@ export function ReportsView() {
   }
 
   useEffect(() => {
+    if (!active) return;
+    // 복귀할 때 이전 저장소의 문서를 먼저 읽지 않고 새 목록의 선택을 기다린다.
+    awaitingCatalog.current = true;
     let disposed = false ;
     let pending  = false ;
     async function refresh() {
@@ -92,11 +96,16 @@ export function ReportsView() {
           api.nativeReportStatus().catch((failure) => { if (!disposed) setAutoError(String(failure)); return null; }),
         ]);
         if (!disposed) {
+          awaitingCatalog.current = false;
           setLibrary({ catalog: result, error: "" });
           if (native) setAutomatic({ auto: native, autoError: "" });
         }
       } catch (failure) {
-        if (!disposed) setError(String(failure));
+        if (!disposed) {
+          // 목록 갱신에 실패해도 마지막 목록에서 다른 문서를 고를 수 있다.
+          awaitingCatalog.current = false;
+          setError(String(failure));
+        }
       } finally {
         pending = false;
       }
@@ -104,13 +113,15 @@ export function ReportsView() {
     void refresh();
     const timer = setInterval(() => { if (globalThis.document.visibilityState === "visible") void refresh(); }, 5000);
     return () => { disposed = true; clearInterval(timer); };
-  }, [revision]);
+  }, [active, api, revision]);
 
   useEffect(() => {
+    if (!active || awaitingCatalog.current) return;
     if (!catalog || !activeId) {
       setResult(null);
       return;
     }
+    if (error && reader.status === "ready") return;
     let disposed = false;
     const { repository } = catalog;
     const id = activeId;
@@ -122,7 +133,7 @@ export function ReportsView() {
       if (!disposed) setResult({ repository, id, status: "failed", error: String(failure) });
     });
     return () => { disposed = true; };
-  }, [activeId, catalog, revision]);
+  }, [active, activeId, api, library]);
 
   async function choose() {
     try {
@@ -172,7 +183,8 @@ export function ReportsView() {
   };
 
   function renderEntries() {
-    if (!catalog && !error) return <div className="reports-empty-list">보고서를 읽고 있습니다.</div>;
+    if (!catalog && error) return <div className="reports-empty-list">목록을 다시 불러와 주세요.</div>;
+    if (!catalog) return <div className="reports-empty-list">보고서를 읽고 있습니다.</div>;
     if (!visible.length) {
       const message = query.trim() ? "일치하는 보고서가 없습니다."
         : mode === "authored" ? "이 프로젝트에 작성 보고서가 아직 없습니다. 작업 종료 시 저자가 보고서를 작성하면 여기에 쌓입니다."

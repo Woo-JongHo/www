@@ -5,7 +5,6 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useEffect, useRef, useState } from "react"            ;
-import      { sameSelection               } from "../../chat/model/chat-state" ;
 import type { WorkspaceSelection, WwwApi  } from "../../shared"     ;
 import      { mergeCatalog                } from "./catalog"        ;
 import type { LoadedCatalog, RefreshMode  } from "./catalog"        ;
@@ -13,9 +12,8 @@ import type { LoadedCatalog, RefreshMode  } from "./catalog"        ;
 interface CatalogInput {
   api: Pick<WwwApi, "listConversations">;
   workspace: WorkspaceSelection | null;
-  current(): WorkspaceSelection | null;
-  chatVisible: boolean;
-  mapVisible: boolean;
+  capture(): { selected: WorkspaceSelection; isCurrent(): boolean } | null;
+  catalogVisible: boolean;
 }
 
 function emptyCatalog(): LoadedCatalog {
@@ -23,17 +21,18 @@ function emptyCatalog(): LoadedCatalog {
 }
 
 export function useConversationCatalog(input: CatalogInput) {
-  const { api, workspace, current, chatVisible, mapVisible } = input;
+  const { api, workspace, capture, catalogVisible } = input;
   const [catalog, setCatalog] = useState(emptyCatalog);
   const [status, setStatus] = useState<"idle" | "loading" | "settled">("idle");
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const generation  = useRef(0)                                        ;
-  const earlierPage = useRef<{ refreshPending: boolean } | null>(null) ;
+  const visible = useRef(false);
+  const manualRequest = useRef<{ refreshPending: boolean } | null>(null) ;
 
   function invalidate() {
     generation.current++;
-    earlierPage.current = null;
+    manualRequest.current = null;
   }
 
   function clear() {
@@ -45,27 +44,26 @@ export function useConversationCatalog(input: CatalogInput) {
   }
 
   async function refresh(mode: RefreshMode = "background") {
-    // 이전 페이지를 가져오는 동안 자동 갱신은 한 건만 예약한다.
-    if (mode === "background" && earlierPage.current) {
-      earlierPage.current.refreshPending = true;
+    // 탭별 구독은 첫 렌더의 refresh를 보관한다. 숨김 중 완료된 턴은 복귀 시 한 번 조회한다.
+    if (mode === "background" && !visible.current) return;
+    // 사용자가 요청한 페이지를 가져오는 동안 자동 갱신은 한 건만 예약한다.
+    if (mode === "background" && manualRequest.current) {
+      manualRequest.current.refreshPending = true;
       return;
     }
-    const selected = current()                                                     ;
+    const scope    = capture()                                                     ;
     const cursor   = mode === "more" ? catalog.nextCursor ?? undefined : undefined ;
-    if (!selected || (mode === "more" && cursor === undefined)) return;
+    if (!scope || (mode === "more" && cursor === undefined)) return;
 
     const request = ++generation.current                                    ;
-    const page    = cursor === undefined ? null : { refreshPending: false } ;
-    const isCurrent = () => {
-      const active = current();
-      return generation.current === request && active !== null && sameSelection(active, selected);
-    };
+    const page    = mode === "background" ? null : { refreshPending: false } ;
+    const isCurrent = () => generation.current === request && scope.isCurrent();
 
-    earlierPage.current = page;
+    manualRequest.current = page;
     setStatus("loading");
     setError("");
     try {
-      const result = await api.listConversations(selected, cursor);
+      const result = await api.listConversations(scope.selected, cursor);
       if (isCurrent()) setCatalog(previous => mergeCatalog(previous, result, mode));
     } catch (failure) {
       if (isCurrent()) {
@@ -75,20 +73,27 @@ export function useConversationCatalog(input: CatalogInput) {
       }
     } finally {
       if (isCurrent()) {
-        earlierPage.current = null;
+        manualRequest.current = null;
         setStatus("settled");
         if (page?.refreshPending) void refresh();
       }
     }
   }
 
-  const shouldLoad = workspace !== null && (chatVisible || mapVisible);
+  useEffect(() => invalidate, [workspace?.workspaceKey, workspace?.path, workspace?.selectionEpoch, workspace?.processEpoch]);
+  const shouldLoad = workspace !== null && catalogVisible;
   useEffect(() => {
+    visible.current = shouldLoad;
     if (shouldLoad) void refresh();
-    return invalidate;
-  }, [workspace?.path, workspace?.selectionEpoch, chatVisible, mapVisible]);
+    return () => {
+      visible.current = false;
+      // 같은 선택의 패널을 접어도 사용자가 요청한 페이지는 끝까지 받는다.
+      if (!manualRequest.current) invalidate();
+    };
+  }, [workspace?.workspaceKey, workspace?.path, workspace?.selectionEpoch, workspace?.processEpoch, shouldLoad]);
 
   const list = {
+    hidden  : !catalogVisible            ,
     items   : catalog.threads             ,
     hasMore : Boolean(catalog.nextCursor) ,
     // 첫 화면과 프로젝트 전환 직후에는 아직 조회 효과가 실행되지 않았다.

@@ -1,6 +1,7 @@
 /**
  * @verifies RESP-CHAT-ACTIVITY-VIEW
  */
+import { workVerificationState } from "../src/work-panel/model/work-panel";
 import { expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -35,7 +36,8 @@ test("WWW 역할·스킬이 먼저 보이고 범용 실패 목록과 모델은 �
   const roleRead  = event               (2, "item/completed", { threadId: "t", turnId: "a", item: { id: "role", type: "commandExecution", cwd: "/repo", command: "cat AGENTS.md agents/www/AGENT.md", exitCode: 0 } }                     ) ;
   const skillRead = event               (3, "item/started", { threadId: "t", turnId: "a", item: { id: "skill", type: "commandExecution", cwd: "/repo", commandActions: [{ type: "read", path: "/repo/skills/www/www-build/SKILL.md" }] } }) ;
   const failed    = event               (4, "hook/completed", { threadId: "t", turnId: "a", run: hookRun }                                                                                                                                ) ;
-  const html      = renderToStaticMarkup(createElement(NativeActivityView, { events: [begin, roleRead, skillRead, failed], threadId: "t", workspacePath: "/repo" })                                                                       ) ;
+  const events    = [begin, roleRead, skillRead, failed];
+  const html      = renderToStaticMarkup(createElement(NativeActivityView, { workVerification: workVerificationState(null), events, agentDiagnostics: projectAgentOverview(events, "t", "/repo"), threadId: "t", workspacePath: "/repo" })                                                                       ) ;
   expect(html                         )    .toContain   ("WWW 개발 흐름"                                                                 ) ;
   expect(html.indexOf("전용 에이전트"))    .toBeLessThan(html.indexOf("일반 Native 활동")                                                ) ;
   expect(html                         )    .toContain   ("www-dev"                                                                       ) ;
@@ -232,7 +234,7 @@ test("기본 Agent 개요는 현재 계획을 표시하고 단계와 Hook은 상
   expect(sidebar)    .toContain("현재 계획"                   ) ;
   expect(sidebar).not.toContain("postToolUse"                 ) ;
   expect(sidebar).not.toContain("/plugin/hooks.json"          ) ;
-  const detail = renderToStaticMarkup(createElement(NativeActivityView, { events, threadId: "t", workspacePath: "/repo" }));
+  const detail = renderToStaticMarkup(createElement(NativeActivityView, { workVerification: workVerificationState(null), events, agentDiagnostics: projectAgentOverview(events, "t", "/repo"), threadId: "t", workspacePath: "/repo" }));
   expect(Array.from(detail.matchAll(/data-artifact-id="([^"]+)"/g), ([, id]) => id)).toEqual([
     "www-dev", "www-design-agent",
     "www-spec", "www-design", "www-build", "www-diagnose", "www-verify", "www-commit",

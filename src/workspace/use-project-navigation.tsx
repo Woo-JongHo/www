@@ -12,9 +12,9 @@ import { SessionSwitcher, SessionTabs } from "../projects/session-tabs";
 import type { useWorkspaceTab, WorkspaceTabProps } from "./use-workspace-tab";
 
 export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
-  props: Pick<WorkspaceTabProps, "session" | "active" | "sessionTabs" | "panels">,
+  props: Pick<WorkspaceTabProps, "session" | "active" | "sessionTabs">,
   renderToggle: (id: string) => React.ReactNode) {
-  const { session, active, sessionTabs, panels } = props;
+  const { session, active, sessionTabs } = props;
   const { api, selection, chat, view, setView, monitoring, navigation } = tab;
   const { projectListOpen, setProjectListOpen, projectListButton, listPanel, closeProjectList } = tab.projectList;
   const { monitorButton } = monitoring;
@@ -27,8 +27,8 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
   const { rememberReading, restoreReading } = stream.reading;
   const { statusText } = stream.status;
   const sessionId = session.id;
-  const dashboard = useDashboard(api, selection, view, setView);
-  const { refreshDashboard, setTargetKey } = dashboard;
+  const dashboard = useDashboard(api, selection, view, setView, active);
+  const { setTargetKey } = dashboard;
   const {
     projects, projectError, setProjectError, projectLoading, favoritePending, refreshProjects, toggleFavorite,
   } = useProjectCatalog(api, selection, sessionId, active, projectListOpen);
@@ -68,7 +68,6 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
       if (view === "home" || view === "start") {
         setTargetKey(project.projectId);
         setView("dashboard");
-        if (view === "home") void refreshDashboard();
       }
       closeProjectList();
     } else { void changeProject(project, "dashboard"); }
@@ -118,7 +117,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
     header        : {
       brand: !projectListOpen && brand,
       projectButton   : projectListButton                   ,
-      openProjects    : () => { if (!navigation.open) panels.expandNavigation(); setProjectListOpen(true); }      ,
+      openProjects    : navigation.openProjects             ,
       sessionSwitcher : !projectListOpen && sessionSwitcher ,
     },
     navigation    : {

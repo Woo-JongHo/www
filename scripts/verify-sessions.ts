@@ -91,8 +91,32 @@ try {
   await screenshot("project-list");
   const first = (await sessions())[0] ;
   const a     = String(first?.id)     ;
+  // 실제 시계를 가속하지 않고 이 세션에서 생긴 타이머의 등록·해제만 추적한다.
+  await evaluate(`(() => {
+    const start = window.setInterval, cancel = window.clearInterval, periods = new Map();
+    window.setInterval = (fn, ms, ...args) => {
+      const id = start.call(window, fn, ms, ...args);
+      periods.set(id, ms);
+      return id;
+    };
+    window.clearInterval = id => { periods.delete(id); cancel.call(window, id); };
+    window.sessionPeriods = () => Array.from(periods.values());
+    window.dashboardTimer = () => Array.from(periods).find(([, ms]) => ms === 15000)?.[0];
+    window.restorePeriods = () => {
+      window.setInterval = start; window.clearInterval = cancel;
+      delete window.sessionPeriods; delete window.dashboardTimer; delete window.restorePeriods;
+    };
+  })()`);
   await chat(a);
   await wait("document.querySelector('main.work:not([hidden]) > .session-tabs-bar [role=tablist][aria-orientation=horizontal]') && !document.querySelector('.session-shell > .session-tabs-bar')", "대화 본문에만 가로 탭 표시");
+  await wait("document.querySelector('[data-testid=activity-panel][hidden]') && !document.querySelector('[data-testid=activity-turn-select]')", "첫 모니터 열기 전 대화 활동 본문은 생성하지 않음");
+  await click(surface(a) + ' [data-testid="reports-nav"]');
+  await wait("document.querySelector('main.reports-work') && window.sessionPeriods().includes(5000)", "보고서를 열면 갱신 타이머 시작");
+  await click(surface(a) + ' [data-testid="dashboard-nav"]');
+  await wait("window.sessionPeriods().includes(15000) && !window.sessionPeriods().includes(5000)", "보고서를 벗어나면 보고서 갱신을 멈추고 대시보드만 갱신");
+  await click(surface(a) + ' [data-testid="chat-nav"]');
+  await wait("!window.sessionPeriods().includes(15000)", "채팅 복귀 시 대시보드 타이머 해제");
+  await wait("window.www.feedback === undefined", "피드백 서비스가 없는 검증 호스트는 피드백 조회를 노출하지 않음");
   await screenshot("chat-tabs");
   await input(a, "session-A");
   await pressPrompt("Enter", surface(a));
@@ -109,8 +133,48 @@ try {
   };
   await expandCommand(a);
   await pause(1800);
+  // 명령 카드의 두 미리보기만 추적한다. 스트리밍 중 새로 등록한 관찰자와 활성 개수를 구분한다.
+  const card = JSON.stringify(surface(a) + " .command-card");
+  await evaluate(`(() => {
+    const target = document.querySelector(${card});
+    const resize = window.ResizeObserver, intersection = window.IntersectionObserver;
+    const active = new Set();
+    let starts = 0;
+    const track = Base => class extends Base {
+      observe(element, ...args) {
+        if (target.contains(element) && element.closest(".command-preview-section")) {
+          active.add(this);
+          starts++;
+        }
+        return super.observe(element, ...args);
+      }
+      disconnect() { active.delete(this); super.disconnect(); }
+    };
+    window.ResizeObserver = track(resize);
+    window.IntersectionObserver = track(intersection);
+    window.previewObservers = () => ({ active: active.size, starts });
+    window.restoreObservers = () => {
+      window.ResizeObserver = resize;
+      window.IntersectionObserver = intersection;
+      delete window.previewObservers;
+      delete window.restoreObservers;
+    };
+    target.querySelector(".command-heading").click();
+  })()`);
+  await wait("window.previewObservers().active === 4", "접힌 명령과 출력의 크기·교차 관찰자 등록");
+  const output = `document.querySelector(${card}).querySelector('[data-testid=command-output-sample] pre')?.textContent`;
+  const firstOutput = await evaluate(output);
+  await wait(`${output} !== ${JSON.stringify(firstOutput)} && window.previewObservers().starts === 4`, "실시간 출력 변경 시 관찰자 재사용");
+  await click(surface(a) + ' [data-testid="monitoring-nav"]');
+  await wait("window.previewObservers().active === 0", "채팅을 숨기면 명령 미리보기 관찰 중지");
+  await chat(a);
+  await wait("window.previewObservers().active === 4", "채팅 복귀 시 명령 미리보기 관찰 재개");
+  await expandCommand(a);
+  await wait("window.previewObservers().active === 0", "명령을 펼치면 미리보기 관찰 해제");
+  await evaluate("window.restoreObservers()");
   await wait(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});return t.scrollHeight>t.clientHeight})()`, "A 읽기 위치를 확인할 스크롤 영역");
   await evaluate(`(()=>{const t=document.querySelector(${JSON.stringify(surface(a) + ' .transcript')});t.scrollTop=0;t.dispatchEvent(new Event('scroll'))})()`);
+  await wait("window.sessionPeriods().includes(1000)", "실행 중인 명령의 경과 시간 갱신");
   await input(a, "A 초안 보존");
   await click(surface(a) + ' [data-testid="monitoring-nav"]');
   await wait(`document.querySelector(${JSON.stringify(switcher)})?.open===false`, "모니터링에서는 대화 메뉴를 먼저 접어서 표시");
@@ -129,6 +193,7 @@ try {
   if (obj(firstSession?.workspace).workspaceKey !== obj(second?.workspace).workspaceKey) throw Error("새 탭이 프로젝트를 복제하지 않았습니다.");
   await chat(b);
   await wait(focusedTab(b), "모니터링에서 추가한 새 탭에 초점 이동");
+  await wait("!window.sessionPeriods().includes(1000)", "비활성 탭은 실행을 이어가되 명령·모니터 경과 시간 갱신 중지");
   const beforeOpen = await calls()                                                                                                                                                                                           ;
   const collision  = String(await evaluate(`(async()=>{try{await window.www.openConversation(await window.www.workspace(${JSON.stringify(b)}),${JSON.stringify(threadA)});return 'allowed'}catch(e){return String(e)}})()`)) ;
   if (collision === "allowed" || !collision.includes("다른 탭")) throw Error("다른 탭 소유 thread 열기 거부 실패: " + collision);
@@ -268,10 +333,14 @@ try {
     && !document.querySelector('main.work .tab-project-group')
     && document.querySelector(${JSON.stringify(tab(b) + " + .session-tab-close")})?.disabled`, "RPA의 마지막 탭을 유지하고 WWW 탭과 프로젝트 그룹을 상단에서 제외");
   await click(surface(b) + ' [data-testid="dashboard-nav"]');
+  await wait("window.sessionPeriods().filter(ms => ms === 15000).length === 1", "대시보드에 다시 진입하면 주기 갱신 재개");
+  const previousDashboardTimer = Number(await evaluate("window.dashboardTimer()"));
   await wait(`document.querySelector(${JSON.stringify(switcher)})`, "다른 프로젝트는 수직 전환 메뉴에서 선택");
   await click(switcher + " > summary");
   await select(c);
 
+  await wait(`window.dashboardTimer() !== ${previousDashboardTimer} && window.sessionPeriods().filter(ms => ms === 15000).length <= 1`, "비활성 프로젝트의 대시보드 타이머 해제와 새 프로젝트의 중복 방지");
+  await evaluate("window.restorePeriods()");
   await click('[aria-label="새 대화 탭 추가"]');
   await wait(`document.querySelectorAll('main.work [role=tab]').length===2
     && !document.querySelector(${JSON.stringify(tab(b))})

@@ -11,7 +11,7 @@ const stageLabel = {
   installing: "업데이트 중", installed: "업데이트됨", blocked: "진행 중단", rejected: "보류됨",
 };
 
-export function FeedbackControl({ sessionId, threadId, canApply }: { sessionId: string; threadId: string | null; canApply: boolean }) {
+export function FeedbackControl({ active, sessionId, threadId, canApply }: { active: boolean; sessionId: string; threadId: string | null; canApply: boolean }) {
   const api = window.www.feedback;
   const [snapshot, setSnapshot] = useState<FeedbackSnapshot | null>(null);
   const [open, setOpen] = useState(false);
@@ -24,13 +24,15 @@ export function FeedbackControl({ sessionId, threadId, canApply }: { sessionId: 
   const latest = jobs.at(-1);
 
   useEffect(() => {
-    if (!api) return;
+    if (!active || !api) return;
     let mounted = true;
     const refresh = () => { void api.status(sessionId).then(value => { if (mounted) setSnapshot(value); }, () => {}); };
     refresh();
     const interval = window.setInterval(refresh, open || latest ? 1500 : 5000);
     return () => { mounted = false; window.clearInterval(interval); };
-  }, [api, sessionId, threadId, open, Boolean(latest)]);
+  }, [active, api, sessionId, threadId, open, Boolean(latest)]);
+
+  // 숨은 탭의 초안과 실행 상태도 업데이트 허용 여부에는 반영한다.
 
   useEffect(() => {
     if (!api) return;

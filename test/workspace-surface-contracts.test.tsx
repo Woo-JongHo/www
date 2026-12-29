@@ -71,6 +71,8 @@ test("비활성 탭이나 프로필 없는 프로젝트는 RPA 표준 화면을 
   expect(map).toContain("WWW 구조 지도를 불러오는 중입니다.");
   expect(map).not.toContain('class="ecosystem-shell" hidden');
   expect(page(true, true)).toContain('class="ecosystem-shell" hidden');
+  expect(page(true, true)).not.toContain('aria-label="생태계 노드 검색"');
+  expect(map).not.toContain('aria-label="생태계 노드 검색"');
 });
 
 test("FTA 프로젝트의 작업 화면은 전체 운영 목록과 프로젝트별 운영 화면을 구분한다", () => {

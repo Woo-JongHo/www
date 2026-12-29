@@ -16,6 +16,7 @@ import type { ChatAttachment             } from "./input"  ;
 import type { chatStatus                 } from "../model/chat-status" ;
 
 interface IndicatorProps {
+  active         : boolean                       ;
   status         : ReturnType<typeof chatStatus> ;
   startedAt      : number | null                 ;
   lastActivityAt : number | null                 ;
@@ -44,6 +45,7 @@ interface InputProps {
   value            : string                                ;
   maxLength        : number                                ;
   disabled         : boolean                               ;
+  imageAccept      : string                                ;
   fileDisabled     : boolean                               ;
   canSubmit        : boolean                               ;
   working          : boolean                               ;
@@ -81,14 +83,15 @@ export function ChatComposerView(props: ComposerViewProps) {
 
 // ── 작업 상태와 안내 ────────────────────────────────────────
 
-function WorkingIndicator({ status, startedAt, lastActivityAt }: IndicatorProps) {
+function WorkingIndicator({ active, status, startedAt, lastActivityAt }: IndicatorProps) {
   const [now, setNow] = useState(Date.now);
   const working = status.tone === "working";
   useEffect(() => {
-    if (!working) return;
+    if (!active || !working) return;
+    setNow(Date.now());
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [working]);
+  }, [active, working]);
 
   const mark    = working ? "●" : status.tone === "failed" ? "×" : "○"                                     ;
   const waiting = working && lastActivityAt !== null && now - lastActivityAt >= 15000                      ;
@@ -204,7 +207,7 @@ function ComposerField({ input, commands }: Pick<ComposerViewProps, "input" | "c
           ref         = {input.fileInput   }
           type        = "file"
           data-testid = "image-file-input"
-          accept      = "image/png,image/jpeg,image/webp"
+          accept      = {input.imageAccept}
           disabled    = {input.fileDisabled}
           onChange    = {selectFiles       }
           multiple

@@ -1,4 +1,5 @@
 /** @verifies RESP-CHAT-ACTIVITY-PROJECTION */
+import { workVerificationState } from "../src/work-panel/model/work-panel";
 import { createTurnFilter } from "../src/activity/model/overview/event";
 import { nativePlan, publishedTodoRows } from "../src/activity/model/overview/plans";
 import { describe, expect, test } from "bun:test";
@@ -1009,10 +1010,11 @@ test("이전 Subagent 호출의 중복 완료는 현재 후속 작업을 종료�
 });
 test("선택이 verify로 바뀌면 build 진행 선언의 현재성은 미확인이다", () => {
   const rows = [start(), ...(["build", "verify"] as const).map((phase, index) => event(index + 2, "www/developmentStage", { threadId: "t", turnId: "a", source: "role_declaration", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f", phase, status: "running", attemptId: `attempt-${phase}` }))];
-  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: rows, resources: null, projection: projectAgentOverview(rows, "t"), sending: false, hidden: false, onOpenMonitor() {} }));
+  const projection = projectAgentOverview(rows, "t", "/repo");
+  const html = renderToStaticMarkup(createElement(ResourceActivitySidebar, { events: rows, resources: null, projection, sending: false, hidden: false, onOpenMonitor() {} }));
   expect(html).not.toContain("data-skill-id=");
   expect(html).not.toContain("attempt-build");
-  const detail = renderToStaticMarkup(createElement(NativeActivityView, { events: rows, threadId: "t", workspacePath: "/repo" }));
+  const detail = renderToStaticMarkup(createElement(NativeActivityView, { workVerification: workVerificationState(null), events: rows, agentDiagnostics: projection, threadId: "t", workspacePath: "/repo" }));
   expect(detail.match(/data-skill-id="www-build"[\s\S]*?<\/li>/)?.[0]).toContain("현재 상태 미확인");
   expect(detail.match(/data-skill-id="www-verify"[\s\S]*?<\/li>/)?.[0]).not.toContain("현재 상태 미확인");
 });

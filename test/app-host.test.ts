@@ -11,7 +11,11 @@ import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 test("프로필에 연결한 프로젝트의 두 탭은 같은 원장 세대와 대화 소유권을 사용한다", async () => {
   const root     = realpathSync(mkdtempSync(join(tmpdir(), "www-host-")));
   const userData = join(root, "profile");
-  const host     = createSessionHost("00000000-0000-4000-8000-000000000001", true);
+  const queries: string[] = [];
+  const host = createSessionHost("00000000-0000-4000-8000-000000000001", true, async (_path, args) => {
+    queries.push(args[0]!);
+    return args[0] === "branch" ? "main" : " M file";
+  });
   mkdirSync(userData);
   const ledger = host.openLedger(userData);
   try {
@@ -32,6 +36,14 @@ test("프로필에 연결한 프로젝트의 두 탭은 같은 원장 세대와 
     const first = add("first");
     const other = add("other");
     expect(snapshots).toEqual([["first"], ["first", "other"]]);
+    const both = await Promise.all([first.invoke("workspace:get", []), other.invoke("workspace:get", [])]);
+    expect(queries).toEqual(["branch", "status"]);
+    expect(both).toMatchObject([
+      { sessionId: "first", branch: "main", changes: 1 },
+      { sessionId: "other", branch: "main", changes: 1 },
+    ]);
+    await other.invoke("workspace:get", []);
+    expect(queries).toEqual(["branch", "status", "branch", "status"]);
     const { workspaceKey } = first.workspaceInfo();
     expect(other.workspaceInfo()).toMatchObject({ workspaceKey, processEpoch: "00000000-0000-4000-8000-000000000001" });
     host.sessions.reserve(first.id, workspaceKey, "thread").commit();

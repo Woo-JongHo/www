@@ -237,20 +237,31 @@ function previewBoundary(container: HTMLElement, boundary: number): number {
   return start;
 }
 
-function CommandPreview({ section, text, plain = false }: { section: "command" | "output"; text: string; plain?: boolean }) {
+function CommandPreview({ active, section, text, plain = false }: { active: boolean; section: "command" | "output"; text: string; plain?: boolean }) {
   const content = useRef<HTMLPreElement>(null);
+  const refresh = useRef<((source: string) => void) | null>(null);
   const [preview, setPreview] = useState<{ source: string; width: number; omitted: number; text: string | null } | null>(null);
   const output = section === "output";
   const limit = output ? 10 : 5;
-  const tokens = useMemo(() => section === "command" ? shellTokens(text) : commandLogTokens(text), [section, text]);
-  const highlighted = !plain && tokens.some(token => token.kind !== "plain");
+  const tokens = useMemo(() => {
+    if (plain) return [];
+    return section === "command" ? shellTokens(text) : commandLogTokens(text);
+  }, [plain, section, text]);
+  const highlighted = tokens.some(token => token.kind !== "plain");
 
   useLayoutEffect(() => {
+    if (!active) return;
     const pre = content.current;
     const viewport = pre?.parentElement;
     if (!pre || !viewport) return;
     let nearViewport = false;
+    let text = "";
+    let frame: number | undefined;
+    let disposed = false;
     const measure = () => {
+      if (disposed) return;
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
       const lineHeight = Number.parseFloat(getComputedStyle(pre).lineHeight);
       const bounds = pre.getBoundingClientRect();
       if (!Number.isFinite(lineHeight) || bounds.width <= 0 || bounds.height <= 0) return;
@@ -279,8 +290,22 @@ function CommandPreview({ section, text, plain = false }: { section: "command" |
     }, { rootMargin: "160px" });
     resize.observe(pre);
     visibility.observe(viewport);
-    return () => { resize.disconnect(); visibility.disconnect(); };
-  }, [limit, output, text]);
+    // 같은 높이에서 글자만 바뀌어도 접근성용 미리보기는 다시 계산한다.
+    refresh.current = source => {
+      text = source;
+      if (frame === undefined) frame = requestAnimationFrame(measure);
+    };
+    return () => {
+      disposed = true;
+      refresh.current = null;
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      resize.disconnect();
+      visibility.disconnect();
+    };
+  }, [active, limit, output]);
+  useLayoutEffect(() => {
+    refresh.current?.(text);
+  }, [active, output, text, highlighted]);
 
   const current = preview?.source === text ? preview : null;
   const note = current && current.omitted > 0 && <div className="command-preview-note">{output
@@ -338,15 +363,15 @@ function CommandDetails({ block }: { block: CommandBlock }) {
 }
 
 export function CommandView({ block }: { block: CommandBlock }) {
-  const [open, setOpen] = useCommandCardToggle(block.id);
+  const [open, setOpen, active] = useCommandCardToggle(block.id);
   const summary = useRef<HTMLButtonElement>(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    if (!block.running) return;
+    if (!active || !block.running) return;
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [block.running]);
+  }, [active, block.running]);
   const failed = block.status === "failed";
   const state = block.running ? "실행 중" : block.terminationConfirmed ? "턴 중단 · 명령 종료 확인" : failed ? "실패"
     : block.status === "declined" ? "거절"
@@ -378,8 +403,8 @@ export function CommandView({ block }: { block: CommandBlock }) {
       <kbd className="command-shortcut" aria-hidden="true">^T</kbd>
     </button>
     {open ? <CommandDetails block={block}/> : <>
-      <CommandPreview section="command" text={command}/>
-      {output && <CommandPreview section="output" text={output} plain={block.running}/>}
+      <CommandPreview active={active} section="command" text={command}/>
+      {output && <CommandPreview active={active} section="output" text={output} plain={block.running}/>}
     </>}
     {block.earlierOutputOmitted && <div className="command-retention command-note">일부 출력은 보관 범위를 벗어났습니다.</div>}
     {block.outputTruncated && <div className="command-retention command-note">최근 {MAX_OUTPUT_CODE_UNITS.toLocaleString("ko-KR")} UTF-16 코드 단위만 보관합니다. 보관 범위가 중간 줄에서 시작할 수 있습니다. 제거된 원본 줄 수는 미확인입니다.</div>}

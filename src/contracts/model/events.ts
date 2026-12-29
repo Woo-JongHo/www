@@ -50,15 +50,23 @@ export interface AppEvent {
   retainedCommandOutputOmitted? : true                                     ;
 }
 
+/** 단조 증가하는 실시간 기록을 그대로 사용하고 역순인 경우에만 사본을 정렬한다. */
+export function eventsBySequence(events: readonly AppEvent[]): readonly AppEvent[] {
+  for (let i = 1; i < events.length; i++) {
+    if (events[i - 1].seq > events[i].seq) return [...events].sort((a, b) => a.seq - b.seq);
+  }
+  return events;
+}
+
 export function mergeRetainedEvents(events: readonly AppEvent[], retainedEvents: readonly AppEvent[] = []): readonly AppEvent[] {
   if (retainedEvents.length === 0) return events;
-  const sequences = new Set(events.map(event => event.seq));
-  const missing = retainedEvents.filter(event => {
-    if (sequences.has(event.seq)) return false;
-    sequences.add(event.seq);
-    return true;
-  });
-  return missing.length > 0 ? [...events, ...missing].sort((a, b) => a.seq - b.seq) : events;
+  // 보관한 소수 사건만 색인한다. 같은 순번은 실시간 원본, 보관본끼리는 첫 번째가 우선이다.
+  const missing = new Map<number, AppEvent>();
+  for (const event of retainedEvents) if (!missing.has(event.seq)) missing.set(event.seq, event);
+  for (const event of events) {
+    if (missing.delete(event.seq) && missing.size === 0) return events;
+  }
+  return eventsBySequence([...events, ...missing.values()]);
 }
 
 export interface ScopedAppEvent extends AppEvent, SelectionRef {

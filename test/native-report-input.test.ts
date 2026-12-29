@@ -56,3 +56,20 @@ test("threadId 없는 옛 완료 사건은 동일 턴의 유일한 스레드만 
   const mixed = [...all, event(10, "item/completed", { threadId: "other", turnId: "turn-one", item: { id: "other-answer", type: "agentMessage", text: "다른 대화" } })];
   expect(completedNativeReportInput(mixed, completed)).toBeNull();
 });
+
+test("같은 배열에 늦게 추가한 답변과 접수는 다시 읽고 다른 대기 턴과 섞지 않는다", () => {
+  const all = events();
+  const log = all.slice(0, 3);
+  const collector = new NativeCompletionCollector();
+  const unrelated = event(10, "turn/completed", { threadId: "other", turnId: "turn-one" });
+  expect(collector.observe(log, unrelated)).toEqual([]);
+  log.push(all[4]);
+  expect(collector.observe(log, all[4])).toEqual([]);
+  log.push(all[5]);
+  expect(collector.observe(log, all[5])).toEqual([]);
+  log.splice(3, 0, all[3]);
+  const ready = collector.observe(log, all[3]);
+  expect(ready).toHaveLength(1);
+  expect(ready[0]).toMatchObject({ threadId: "thread-one", turnId: "turn-one", answer: "화면을 구현하고 검증했습니다." });
+  expect(collector.observe(log, all[4])).toEqual([]);
+});

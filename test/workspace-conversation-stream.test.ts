@@ -128,3 +128,14 @@ test("압축 안내는 유휴 상태에서만 상단에 표시하고 미결 승�
   expect(failed.compactionNotice).toBe("압축 실패");
   expect(failed.compacting).toBe(false);
 });
+
+test("다른 선택의 수신은 기존 화면을 보존하고 활동 초기화는 생략하지 않는다", () => {
+  const current = advanceConversationStream(initialConversationStream(), { ...arrival, live: [event(1)] }).next;
+  const ignored = advanceConversationStream(current, { ...arrival, live: [{ ...event(2), sessionId: "other" }] });
+  expect(ignored.next).toBe(current);
+  expect(ignored.newContent).toBe(false);
+  const reset = advanceConversationStream(current, { ...arrival, resetActivity: true });
+  expect(reset.next.activity).not.toBe(current.activity);
+  expect(reset.next.activity.processedThrough).toBe(0);
+  expect(reset.next.events).toBe(current.events);
+});

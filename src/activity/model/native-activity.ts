@@ -3,7 +3,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import { hookStartTime, mergeRetainedEvents, type AppEvent, type TransportState } from "../../contracts/model/events";
+import { hookStartTime, eventsBySequence, mergeRetainedEvents, type AppEvent, type TransportState } from "../../contracts/model/events";
 import { identifyWwwArtifact, referencedWwwArtifacts, type WwwArtifact } from "./www-activity";
 import { integer, list, nativeDocumentReads, nativeHookRun, nativeItemOutcome, nativeToolLabel, record, status, text, type ActivityStatus } from "./resources/native-event";
 import { createTurnUsage, mergeAccountLimits, type LimitBucket, type UsageBreakdown } from "./resources/quota";
@@ -134,7 +134,7 @@ function closeHistoricalTurns(turns: ActivityTurn[]) {
 
 /** 서버 사건만 투영하며 reasoning 텍스트와 도구 출력 본문은 보관하지 않는다. */
 export function projectNativeActivity(events: readonly AppEvent[], selectedThreadId?: string | null, workspacePath?: string, retainedEvents: readonly AppEvent[] = []): NativeActivityProjection {
-  const sorted = [...events].sort((left, right) => left.seq - right.seq);
+  const sorted = eventsBySequence(events);
 
   const restored = sorted.find((event) => event.method === "conversation/restored" && event.historical);
 
@@ -154,11 +154,21 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
   const suspendedTurns = new Map<ActivityTurn, string>();
   const definitiveCompletions = new Map<ActivityTurn, Set<string>>();
   const turnScopes = new Map<string, string>();
-  const eventScope = (event: AppEvent): string => {
+  // 연속된 사건은 대개 같은 연결에서 온다. 범위가 바뀔 때만 식별값을 직렬화한다.
+  let previousScope: Record<string, unknown> = {};
+  let scopeKey = "";
+  function eventScope(event: AppEvent): string {
     const fields = record(event);
+    if (fields.connectionGeneration === previousScope.connectionGeneration
+      && fields.processEpoch === previousScope.processEpoch
+      && fields.sessionId === previousScope.sessionId
+      && fields.workspaceKey === previousScope.workspaceKey
+      && fields.selectionEpoch === previousScope.selectionEpoch) return scopeKey;
     const identity = [fields.connectionGeneration, fields.processEpoch, fields.sessionId, fields.workspaceKey, fields.selectionEpoch];
-    return identity.some(field => field != null) ? JSON.stringify(identity) : "";
-  };
+    previousScope = fields;
+    scopeKey = identity.some(field => field != null) ? JSON.stringify(identity) : "";
+    return scopeKey;
+  }
   const progressScopes = new Map<ActivityEntry, string>();
 
   const requests       = new Map<string, ActivityTurn>()         ;
@@ -171,6 +181,23 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
 
   let transport: TransportState = "disconnected";
   let protocolWarning: NativeActivityProjection["protocolWarning"] = null;
+
+  // 같은 턴 ID가 여러 스레드에 나타나면 소속이 없는 사건은 연결하지 않는다.
+  const owners = new Map<string, Map<string, ActivityTurn>>();
+
+  function bindTurn(turn: ActivityTurn, turnId: string) {
+    const threads = owners.get(turnId) ?? new Map<string, ActivityTurn>();
+    threads.set(turn.threadId, turn);
+    owners.set(turnId, threads);
+    turn.turnId = turnId;
+  }
+
+  function unbindTurn(turn: ActivityTurn) {
+    if (!turn.turnId) return;
+    const threads = owners.get(turn.turnId);
+    threads?.delete(turn.threadId);
+    if (!threads?.size) owners.delete(turn.turnId);
+  }
 
   function create(threadId: string, turnId: string | null, at: string, id: string, historical = false): ActivityTurn {
     const turn: ActivityTurn = {
@@ -196,11 +223,12 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     };
     tokens.begin(turn);
     turns.push(turn);
+    if (turnId) bindTurn(turn, turnId);
     return turn;
   }
   function locate(threadId: string, turnId: string, at: string, historical = false): ActivityTurn | undefined {
     if (!threadId || !turnId) return undefined;
-    const turn = turns.find((candidate) => candidate.threadId === threadId && candidate.turnId === turnId)
+    const turn = owners.get(turnId)?.get(threadId)
       ?? create(threadId, turnId, at, `${threadId}:${turnId}`, historical);
     if (!turn.endedAt) turn.lastActivityAt = at;
     if (!historical && !turn.endedAt) turn.historical = false;
@@ -214,8 +242,8 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
     let threadId   = text(data.threadId) || text(turnData.threadId) || text(record(data.thread).id) ;
     const turnId   = text(data.turnId) || text(turnData.id)                                         ;
     if (!threadId && turnId) {
-      const matches = turns.filter((turn) => turn.turnId === turnId);
-      if (matches.length === 1) threadId = matches[0]?.threadId ?? "";
+      const matches = owners.get(turnId);
+      if (matches?.size === 1) threadId = matches.keys().next().value ?? "";
     }
     if (threadId && turnId) {
       const owner = JSON.stringify([threadId, turnId]);
@@ -262,18 +290,27 @@ export function projectNativeActivity(events: readonly AppEvent[], selectedThrea
       return true;
     }
     if (event.method === "turn/startAccepted" && threadId && turnId) {
-      const pending  = requests.get (`${threadId}:${requestId}`                                    ) ;
-      const existing = turns   .find((turn) => turn.threadId === threadId && turn.turnId === turnId) ;
+      const pending  = requests.get(`${threadId}:${requestId}`);
+      const existing = owners.get(turnId)?.get(threadId);
       if (pending && existing && existing !== pending) {
         tokens.mergePending(pending, existing);
         if (!existing.prompt) {
           existing.prompt = pending.prompt;
           existing.title = pending.title;
         }
+        // 이미 수락된 턴이 재병합되면 같은 객체를 가리키던 다른 요청도 해제한다.
+        if (pending.turnId) {
+          for (const [key, turn] of requests) if (turn === pending) requests.delete(key);
+          unbindTurn(pending);
+        }
         requests.set(`${threadId}:${requestId}`, existing);
-        turns.splice(turns.indexOf(pending), 1);
-      } else if (pending) { pending.turnId = turnId; if (!pending.endedAt) pending.lastActivityAt = event.at; }
-      else locate(threadId, turnId, event.at, event.historical === true);
+        const index = turns.indexOf(pending);
+        if (index >= 0) turns.splice(index, 1);
+      } else if (pending) {
+        unbindTurn(pending);
+        bindTurn(pending, turnId);
+        if (!pending.endedAt) pending.lastActivityAt = event.at;
+      } else locate(threadId, turnId, event.at, event.historical === true);
       return true;
     }
     if (event.method === "turn/startFailed") {

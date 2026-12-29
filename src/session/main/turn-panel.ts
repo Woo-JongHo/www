@@ -1,5 +1,6 @@
 /**
  * 턴에 전달할 작업 문맥과 추가 지시의 준비·저장·복구를 한 선택 세대에 묶는다.
+ * @moduleApi
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */

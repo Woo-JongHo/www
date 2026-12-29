@@ -32,7 +32,18 @@ export function testRuns(path: string, text: string): Run[] {
   return runs;
 }
 
-type Change = { id: string; files: string[] };
+type Change = { id: string; files: string[]; moves?: number };
+
+function changeSummary(changes: Change[]) {
+  if (!changes.length) return "변경 기록 없음 · 잠정";
+  const total = changes.reduce((sum, change) => sum + change.files.length, 0);
+  const moves = changes.reduce((sum, change) => sum + (change.moves ?? 0), 0);
+  const ordinary = changes.filter(change => !change.moves);
+  const average = ordinary.length
+    ? round(ordinary.reduce((sum, change) => sum + change.files.length, 0) / ordinary.length) + "파일"
+    : "표본 없음";
+  return `제품 변경 ${changes.length}건 · 평균 ${round(total / changes.length)}경로 · 이동 ${moves}쌍을 합치면 평균 ${round((total - moves) / changes.length)}파일 · 이동 없는 ${ordinary.length}건 평균 ${average}`;
+}
 const round = (n: number) => Math.round(n * 100) / 100;
 
 export function scoreHealth(snapshot: ReturnType<typeof evaluate>, changes: Change[], runs: Run[]) {
@@ -64,9 +75,9 @@ export function scoreHealth(snapshot: ReturnType<typeof evaluate>, changes: Chan
     return items.map(m => m.name + " " + m.score + "/" + m.max + " · " + m.measure + " · " + m.detail).join(" ");
   }
   add("변경 비용", 25, 15 * (recent.length ? spread / recent.length : 0.5) + 10 * ratio(callers),
-    recent.length ? "제품 변경 " + recent.length + "건 · 평균 " + round([...counts.values()].reduce((a,b) => a+b,0) / recent.length) + "파일" : "변경 기록 없음 · 잠정",
-    "첫 부모 기준 최근 제품 변경 30건까지. 최초 커밋과 미커밋 변경 제외. 15점 × 평균 1/(1 + (파일 수−1)/10 + (기능 수−1)/5). 기록 없으면 7.5점. 나머지 10점은 " + explain(callers),
-    recent.slice().reverse().map(c => c.id.slice(0,8) + " · " + c.files.length + "파일 · " + new Set(c.files.map(feature)).size + "기능"));
+    changeSummary(recent),
+    "첫 부모 기준 최근 제품 변경 30건까지. 최초 커밋과 미커밋 변경 제외. Git 유사도 50% 이상 경로 이동은 삭제와 추가를 한 쌍으로 표시한다. 점수는 기존 경로 수 기준이다. 15점 × 평균 1/(1 + (파일 수−1)/10 + (기능 수−1)/5). 기록 없으면 7.5점. 나머지 10점은 " + explain(callers),
+    recent.slice().reverse().map(c => c.id.slice(0,8) + " · " + c.files.length + "경로 · 이동 " + (c.moves ?? 0) + "쌍 · " + new Set(c.files.map(feature)).size + "기능"));
   add("의존성 건강도", 20, 8 * ratio(coupling) + 6 * ratio(cohesion) + 6 * ratio(boundary),
     "기능 간 " + cost.cross + " / 전체 " + cost.edges, "결합 8점 · 응집 6점 · 공개 경계 6점. " + explain(coupling, cohesion, boundary),
     [...boundary.files, ...coupling.files, ...cohesion.files]);

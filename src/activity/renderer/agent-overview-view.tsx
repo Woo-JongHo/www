@@ -89,6 +89,8 @@ function visibleOverview(projection: AgentOverviewProjection, sending: boolean, 
 
 export function AgentOverviewView({ projection, sending, showActivityContext = false }: { projection: AgentOverviewProjection; sending: boolean; showActivityContext?: boolean }) {
   const { current, subagents, plan, planDocument, progress, judgment, active, stageJudgment, next, showPlan, displayedPlanAt } = visibleOverview(projection, sending, showActivityContext);
+  const parentPaths = subagents.some(agent => agent.parentId && agent.parentId !== projection.threadId)
+    ? new Map(projection.subagents.map(agent => [agent.id, agent.path])) : null;
   return <section className="ao-overview na-monitor" aria-label="작업 개요" data-testid="agent-overview">
       {showActivityContext && <><div className="na-section-heading"><h3>현재 요청</h3>
         {current && <span>{current.historical ? "복원된 이력" : requestState(current.status)}</span>}
@@ -112,7 +114,7 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
         {projection.planState === "empty" && <p className="ao-empty">받은 계획에 항목이 없습니다.</p>}
         {plan.length > 0 && <ol>{plan.map((step, index) => {
           const expandable = projection.planFromTodo && (!!step.description || !!step.children?.length);
-          const todoScope = `${projection.threadId ?? ""}:${current?.turnId ?? ""}:${projection.todoPublishedAt ?? ""}:${index}:${JSON.stringify([step.description ?? null, step.children ?? null])}`;
+          const todoScope = expandable ? `${projection.threadId ?? ""}:${current?.turnId ?? ""}:${projection.todoPublishedAt ?? ""}:${index}:${JSON.stringify([step.description ?? null, step.children ?? null])}` : undefined;
           return <li key={`${index}:${step.step}`} data-plan-index={index} data-plan-status={step.status} className={`ao-plan-${step.status}`} aria-current={projection.activePlanIndex === index ? "step" : undefined}>
             <span className="ao-plan-mark" aria-hidden="true">{step.status === "completed" ? "✓" : step.status === "inProgress" ? "●" : "○"}</span>
             <div className="ao-plan-copy">{expandable ? <details key={todoScope} className="ao-plan-details" data-todo-scope={todoScope}>
@@ -142,7 +144,7 @@ export function AgentOverviewView({ projection, sending, showActivityContext = f
       {subagents.length > 0 && <section className="ao-subagents" aria-label="하위 작업"><div className="ao-section-title"><h4>하위 작업</h4><span>{subagents.length}개</span></div>
         <ul data-testid="subagent-list">{subagents.map((agent) => <li key={agent.id} data-agent-id={agent.id} data-agent-status={agent.status} className={`ao-subagent ao-agent-${agent.status}`}>
           <div className="ao-subagent-heading"><span className="ao-agent-light" aria-hidden="true">{agent.status === "completed" ? "✓" : ""}</span><strong title={agent.id}>{agent.path || agent.id}</strong><span className="ao-subagent-state">{agentStates[agent.status]}</span></div>
-          {agent.parentId && <p className="ao-agent-parent">부모 {agent.parentId === projection.threadId ? "WWW Agent" : projection.subagents.find(parent => parent.id === agent.parentId)?.path ?? agent.parentId}</p>}
+          {agent.parentId && <p className="ao-agent-parent">부모 {agent.parentId === projection.threadId ? "WWW Agent" : parentPaths?.get(agent.parentId) ?? agent.parentId}</p>}
           {agent.historical && <p className="ao-agent-parent">복원된 이력</p>}
           {agent.model && <p className="ao-agent-model">모델 {agent.model}</p>}
           {agent.message && <p className="ao-agent-message">{agent.message}</p>}

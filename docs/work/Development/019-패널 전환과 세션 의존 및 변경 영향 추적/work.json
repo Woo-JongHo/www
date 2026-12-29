@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-9d176296-b1ce-44cd-95e1-e51e49f6d445",
+  "title"        : "패널 전환과 세션 의존 및 변경 영향 추적",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "프로젝트 목록과 패널 전환 시 읽기 위치를 보존한다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-2",
+      "description": "세션 간 Git 조회 중복을 줄이고 선택과 실행 경계를 유지한다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-3",
+      "description": "표시 변경에 따른 전송 정책의 영향 범위를 줄인다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-4",
+      "description": "Code Map에서 이전과 일반 변경을 구분하고 동일한 여덟 작업과 교집합을 검증한다",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "www-5772b1a-panel-deps-17",
+    "requestHash": "8a49fd98a1e3fff938a72d99a14f490a488b69754aaaf181687f0786fcf98427",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src",
+        "test",
+        "scripts",
+        "docs/work"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"npm\",\"run\",\"check\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "8a49fd98a1e3fff938a72d99a14f490a488b69754aaaf181687f0786fcf98427"
+    },
+    "inputs": [
+      "scripts",
+      "src",
+      "test"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": []
+  }
+}

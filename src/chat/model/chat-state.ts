@@ -147,6 +147,24 @@ function reconnectSnapshot(marker: ScopedAppEvent, threadId: string | null): Sco
   return snapshot;
 }
 
+function eventKey(event: ScopedAppEvent) {
+  return JSON.stringify([event.processEpoch, event.connectionGeneration, event.seq]);
+}
+
+function compareEvents(a: ScopedAppEvent, b: ScopedAppEvent) {
+  return a.connectionGeneration - b.connectionGeneration || a.seq - b.seq;
+}
+
+// 같은 선택으로 거른 사건은 processEpoch가 같다. 역순·중복이 있을 때만 마지막 값을 선택하고 정렬한다.
+function uniqueEvents(events: ScopedAppEvent[]) {
+  for (let i = 1; i < events.length; i++) {
+    if (compareEvents(events[i - 1], events[i]) < 0) continue;
+    const byKey = new Map(events.map(event => [eventKey(event), event]));
+    return [...byKey.values()].sort(compareEvents);
+  }
+  return events;
+}
+
 /** 전환 중 외부 큐·bootstrap·일반 수신이 공유하는 대화 원장 경계. watermark는 raw-event 절단과 별도로 보존한다. */
 export function reduceConversationEvents(
   current: ConversationEventState,
@@ -156,7 +174,7 @@ export function reduceConversationEvents(
   threadId: string | null,
 ): ConversationEventBatch {
   const belongs = (event: ScopedAppEvent) => sameSelection(event, selection) && belongsToConversation(event, threadId);
-  const previous = current.events.filter(belongs);
+  const previous = current.events.every(belongs) ? current.events : current.events.filter(belongs);
   let events = previous;
   let reconnect = current.reconnect && sameSelection(current.reconnect, selection) && current.reconnect.threadId === threadId ? current.reconnect : null;
   let restored: ScopedAppEvent[] = [];
@@ -191,12 +209,9 @@ export function reduceConversationEvents(
   } else {
     restored = snapshot.filter((event) => belongs(event) && ordinary(event) && afterMarker(event));
     live = incoming.filter((event) => belongs(event) && ordinary(event) && afterMarker(event) && event.connectionGeneration >= generation);
-    events = [...events, ...restored, ...live];
+    if (restored.length || live.length) events = [...previous, ...restored, ...live];
   }
-  const key = (event: ScopedAppEvent) => JSON.stringify([event.processEpoch, event.connectionGeneration, event.seq]);
-  const unique = (values: ScopedAppEvent[]) => [...new Map(values.map((event) => [key(event), event])).values()]
-    .sort((a, b) => a.connectionGeneration - b.connectionGeneration || a.seq - b.seq);
-  const merged = unique(events);
+  const merged = uniqueEvents(events);
   if (merged.length > 2_000) {
     const tail = merged.slice(-1_999).filter(event => event.method !== "conversation/restored");
     const prior = merged.find(event => event.method === "conversation/restored" && event.historical);
@@ -207,9 +222,9 @@ export function reduceConversationEvents(
       : { ...anchor, seq: anchor.seq - 1, kind: "notification", method: "conversation/restored", params: { threadId, complete: false, gaps: [], nextCursor: null, reload: true }, historical: true };
     events = [marker, ...tail.slice(-1_999)];
   } else events = merged;
-  const delivered = unique(live);
+  const delivered = uniqueEvents(live);
   return {
-    events, reconnect, generation, snapshot: unique(restored), live: delivered, replaced,
+    events, reconnect, generation, snapshot: uniqueEvents(restored), live: delivered, replaced,
     hasNewLive(matches) {
       // 일반 수신은 한 건이다. 묶음일 때만 기존 사건을 색인한다.
       if (delivered.length === 1) {
@@ -218,8 +233,8 @@ export function reduceConversationEvents(
           known.seq === event.seq && known.connectionGeneration === event.connectionGeneration);
       }
       if (!delivered.length) return false;
-      const known = new Set(previous.map(key));
-      return delivered.some(event => !event.historical && !known.has(key(event)) && matches(event));
+      const known = new Set(previous.map(eventKey));
+      return delivered.some(event => !event.historical && !known.has(eventKey(event)) && matches(event));
     },
   };
 }

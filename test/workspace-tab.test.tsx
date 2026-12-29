@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { NativeSessionSummary } from "../src/contracts/model/session";
 import { useConversationProjection } from "../src/workspace/selection/use-conversation-projection";
 import { useSelection } from "../src/workspace/selection/use-selection";
-import { tabCloseState } from "../src/workspace/use-workspace-tab";
+import { tabCloseState } from "../src/projects/session-tabs";
 
 test("탭 닫기 사유는 압축·준비·실행·승인·복원 순이며 이전 대화의 초안도 보호한다", () => {
   const idle = {

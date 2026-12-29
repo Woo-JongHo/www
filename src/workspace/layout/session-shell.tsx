@@ -26,7 +26,7 @@ function useWindowPanels(): ComponentProps<typeof WorkspaceApp>["panels"] {
     navigationOpen: sidebarExpanded,
     toggleNavigation: () => setSidebarExpanded(open => !open),
     expandNavigation: () => setSidebarExpanded(true),
-    agentOpen: inChat => agentOverride ?? (inChat && !compactChat),
+    agentOpen: view => agentOverride ?? (view === "chat" && !compactChat),
     setAgentOpen: onAgentChange,
   };
 }

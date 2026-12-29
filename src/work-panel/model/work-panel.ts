@@ -50,7 +50,7 @@ export function workVerificationState(panel: WorkPanelSnapshot | null, pending =
   const required = work?.criteria.filter(item => item.required) ?? [];
   const complete = !checking && work?.status === "done" && !!work.verification?.currentRunIds.length
     && required.length > 0 && required.every(item => item.result === "passed" && item.applicability?.status === "current");
-  return { hasPanel: panel !== null, work, checking, complete };
+  return { panel, work, checking, complete };
 }
 
 export function projectWorkPanel(events: readonly AppEvent[], threadId: string | null): WorkPanelSnapshot | null {

@@ -11,13 +11,14 @@ test("같은 대화 ID의 초안·위치·펼침 상태를 프로젝트와 탭�
   const other  = conversationKey("/two", "same")                                        ;
   const state  = { draft: "초안", scrollTop: 127, followTail: false, newContent: true } ;
   first.save(key, state);
-  const rows = first.rowMemory(key);
+  const rows = first.open("/one", "same").rowMemory;
   rows.set("command", true);
+  expect(first.open("/one", "same").currentKey).toBe(key);
 
   expect(first.restore("/one", "same")        ).toEqual(state              ) ;
-  expect(first.rowMemory(key)                 ).toBe   (rows               ) ;
-  expect(first.rowMemory(other).has("command")).toBe   (false              ) ;
-  expect(second.rowMemory(key).has("command") ).toBe   (false              ) ;
+  expect(first.open("/one", "same").rowMemory                 ).toBe   (rows               ) ;
+  expect(first.open("/two", "same").rowMemory.has("command")).toBe   (false              ) ;
+  expect(second.open("/one", "same").rowMemory.has("command") ).toBe   (false              ) ;
   expect(first.restore("/two", "same")        ).toEqual(blankReadingState()) ;
   expect(second.restore("/one", "same")       ).toEqual(blankReadingState()) ;
   expect(first.hasOtherDraft(key)             ).toBe   (false              ) ;
@@ -40,7 +41,7 @@ test("새 스레드를 받으면 같은 프로젝트의 임시 초안만 지우�
   const memory              = createReadingMemory()                                                 ;
   const pending             = conversationKey("/one", null)                                         ;
   const other               = conversationKey("/two", null)                                         ;
-  const rows                = memory.rowMemory(pending)                                             ;
+  const rows                = memory.open("/one", null).rowMemory                                             ;
   const revisions: number[] = []                                                                    ;
   const composer            = createChatDraft(view => revisions.push(view.promptSnapshot.revision)) ;
   memory.save(pending, { ...blankReadingState(), draft: "전송할 질문" });
@@ -52,8 +53,8 @@ test("새 스레드를 받으면 같은 프로젝트의 임시 초안만 지우�
   expect(memory.restore("/one", null)                    )    .toEqual(blankReadingState()) ;
   expect(memory.restore("/one", "new")                   )    .toEqual(blankReadingState()) ;
   expect(memory.restore("/two", null).draft              )    .toBe   ("다른 프로젝트"    ) ;
-  expect(memory.rowMemory(pending)                       )    .toBe   (rows               ) ;
-  expect(memory.rowMemory(conversationKey("/one", "new"))).not.toBe   (rows               ) ;
+  expect(memory.open("/one", null).rowMemory                       )    .toBe   (rows               ) ;
+  expect(memory.open("/one", "new").rowMemory).not.toBe   (rows               ) ;
   expect(composer.save().draft                           )    .toBe   ("한글 입력"        ) ;
   expect(revisions                                       )    .toEqual([0]                ) ;
 });

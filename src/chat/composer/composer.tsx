@@ -20,10 +20,11 @@ import {
   handlePromptKeyDown, normalizeCompositionEnd, pasteOverflow, replaceComposerText,
   type ChatAttachment, type FoldedDraft, type FoldedPaste,
 } from "./input";
-import      { MAX_PROMPT_CHARS, CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
+import      { MAX_PROMPT_CHARS, CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat-input'      ;
 import type { chatStatus                                              } from '../model/chat-status' ;
 
 interface ComposerProps {
+  active           : boolean                                                       ;
   snapshot         : { text: string; revision: number; foldedDraft?: FoldedDraft } ;
   inputRef         : RefObject<HTMLTextAreaElement | null>                         ;
   onDraft          : (text: string, foldedDraft?: FoldedDraft) => void             ;
@@ -363,11 +364,13 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
     sending          : props.sending          ,
     steer            : props.status.steer     ,
     onFiles          : addImages              ,
+    imageAccept: CHAT_IMAGE_TYPES.join(","),
     fileDisabled ,
     fileInput    ,
     events       ,
   };
   const indicator = {
+    active         : props.active         ,
     status         : props.status         ,
     startedAt      : props.startedAt      ,
     lastActivityAt : props.lastActivityAt ,

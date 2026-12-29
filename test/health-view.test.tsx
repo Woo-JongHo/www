@@ -54,20 +54,42 @@ test("대표 작업의 의존 증감은 첫 부모의 같은 작업 이름으로
   const parent = entry("parent", 70, null);
   const next   = entry("next",   70, parent.id);
   const tasks  = Array.from({ length: 8 }, (_, i) => ({
-    name: "작업 " + (i + 1), files: 2, areas: 3, neighbors: 10 + i, symbols: 17, references: 25, missing: [],
+    name: "작업 " + (i + 1), files: 2, areas: 3, neighbors: 10 + i, direct: 7, indirect: 23, symbols: 17, references: 25, missing: [],
   }));
   parent.cost = { edges: 411, runtime: 224, cross: 115, crossRuntime: 88, tasks: [...tasks].reverse() };
   next.cost   = { edges: 410, runtime: 224, cross: 110, crossRuntime: 89,
-    tasks: tasks.map(task => ({ ...task, neighbors: task.neighbors - 2, symbols: 14, references: 31 })) };
+    tasks: tasks.map(task => ({ ...task, neighbors: task.neighbors - 2, direct: 8, indirect: 19, symbols: 14, references: 31 })) };
   const html = render({ version: "v2", entries: [next, entry("other", 80, null), parent] });
+  expect(html).toContain("8 <small>+1</small>");
+  expect(html).toContain("19 <small>-4</small>");
   expect(html).toContain("14 <small>-3</small>");
   expect(html).toContain("31 <small>+6</small>");
   expect(html.match(/data-testid="health-task"/g)).toHaveLength(8);
   expect(html.match(/<small>-2<\/small>/g)).toHaveLength(8);
   expect(html).toContain("의존 관계 410 <small>-1</small>");
-  expect(html).toContain("실행 의존 224 <small>유지</small>");
+  expect(html).toContain("정적 참조(타입 전용 제외) 224 <small>유지</small>");
   expect(html).toContain("영역 간 의존 110 <small>-5</small>");
-  expect(html).toContain("영역 간 실행 의존 89 <small>+1</small>");
+  expect(html).toContain("영역 간 정적 참조(타입 전용 제외) 89 <small>+1</small>");
+});
+
+test("세션 호스트 비교는 이전 호스트 집계만 사용하고 기록 부재를 0으로 표시하지 않는다", () => {
+  const parent = entry("parent", 70, null);
+  const next   = entry("next",   70, parent.id);
+  const cost   = { edges: 5, runtime: 5, cross: 1, crossRuntime: 1 };
+  const task   = { name: "대화 전환과 Git 조회", files: 2, areas: 1, neighbors: 2, direct: 1, indirect: 3, missing: [] };
+  const history = { version: "v3", entries: [next, parent] };
+  parent.cost = { ...cost, tasks: [task] };
+  next.cost = { ...cost, tasks: [task] };
+  expect(render(history)).not.toContain("health-session-host");
+  next.cost = { ...cost, tasks: [{ ...task, withHost: null }] };
+  expect(render(history)).toContain("측정 불가 · 기준 파일 또는 세션 호스트 누락");
+  next.cost = { ...cost, tasks: [{ ...task, withHost: { direct: 4, indirect: 7 } }] };
+  expect(render(history)).toContain("직접 4 <small>비교 없음</small>");
+  parent.cost = { ...cost, tasks: [{ ...task, withHost: { direct: 5, indirect: 7 } }] };
+  const html = render(history);
+  expect(html).toContain("직접 4 <small>-1</small>");
+  expect(html).toContain("간접 7 <small>유지</small>");
+  expect(html).toContain("실제 호출 횟수는 측정하지 않습니다");
 });
 
 test("기준 파일이 없던 작업은 비교하지 않고 현재 누락도 0으로 표시하지 않는다", () => {
@@ -84,4 +106,27 @@ test("기준 파일이 없던 작업은 비교하지 않고 현재 누락도 0�
   next.cost = { ...cost, tasks: [gap] };
   expect(render(history)).toContain("측정 불가 · 기준 파일 누락 src/monitor/view.tsx");
   expect(render(history)).not.toContain("<td>0 ");
+});
+
+test("기준 외 교집합을 원래 관계의 감소와 구분하고 구버전의 빈 값은 합산하지 않는다", () => {
+  const current = entry("working", 80, null);
+  const history = { version: "v3", entries: [current] };
+  const sample = { direct: 1, indirect: 2, original: 4, retained: 4, hostOnly: 1 };
+  const task = { name: "대화 전환과 Git 조회", files: 2, areas: 1, neighbors: 3, direct: 4, indirect: 7,
+    withHost: { direct: 5, indirect: 9 }, missing: [], cochange: sample };
+  const cost = { edges: 10, runtime: 8, cross: 5, crossRuntime: 4 };
+  current.cost = { ...cost, tasks: [task] };
+  expect(render(history)).toContain("<td>4</td><td>1</td><td>0</td><td>—</td>");
+  current.cost = { ...cost, tasks: [{ ...task, cochange: { ...sample, outside: 1 } }] };
+  expect(render(history)).toContain("<td>4</td><td>1</td><td>0</td><td>1</td>");
+  expect(render(history)).not.toContain("health-sample-details");
+  current.cost.tasks[0].cochange = { ...sample, retained: 3, hostOnly: 0, outside: 0,
+    details: [{ commit: "a".repeat(40), path: "src/work-panel/model/work-panel.ts", state: "unreached" }] };
+  const rendered = render(history);
+  expect(rendered).toContain("health-sample-details");
+  expect(rendered).toContain("src/work-panel/model/work-panel.ts");
+  expect(rendered).toContain(">aaaaaaa</code>");
+  current.cost.tasks.push({ ...task, name: "다른 작업", cochange: undefined });
+  expect(render(history)).toContain("측정 불가 · 경로 확인 필요");
+  expect(render(history)).not.toContain("<tfoot>");
 });

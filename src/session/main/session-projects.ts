@@ -5,7 +5,6 @@
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { createWorkspaceMetadataReader } from "./workspace-metadata";
 import { registerSessionReports } from "../../reports/main/session";
 import { readDashboard, readDashboardPlan } from "../../dashboard/main/dashboard";
 import { registerProjectQueries } from "../../dashboard/main/queries";
@@ -21,7 +20,7 @@ export interface SessionProjectOptions extends Omit<ReportOptions, "publish" | "
     setFavorite(key: string, favorite: boolean): Promise<void>;
   };
   wwwRoot: string;
-  workspaceMetadata?(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
+  workspaceMetadata(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
   ftaNodeMap?(): Promise<FtaNodeMap>;
 }
 
@@ -80,11 +79,10 @@ export function registerSessionProjects(handle: Parameters<typeof registerProjec
     assertConversationIdle();
     return switchWorkspace(expected, "www");
   });
-  const readMetadata = options.workspaceMetadata ?? createWorkspaceMetadataReader();
   async function readProjectMetadata(path: string) {
     let info: Pick<WorkspaceSelection, "branch" | "changes">;
     try {
-      info = await readMetadata(path);
+      info = await options.workspaceMetadata(path);
     } catch {
       // 선택은 이미 확정됐으므로 부가 정보 실패로 전환 자체를 거절하지 않는다.
       info = { branch: null, changes: 0 };

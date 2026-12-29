@@ -16,6 +16,12 @@ export const afterTwoFrames = () => new Promise<void>((resolve) =>
   )
 );
 
+// 처리한 수신 키도 중복 표시 방지용으로 남는다. 대기 중인 키가 있을 때만 사건 기록을 찾는다.
+function hasPendingReceipt(receipts: ReadonlyMap<string, number | null>) {
+  for (const at of receipts.values()) if (at !== null) return true;
+  return false;
+}
+
 export function useFrameTiming(
   timingReceipts : RefObject<Map<string, number | null>> ,
   events         : readonly ScopedAppEvent[]             ,
@@ -24,7 +30,7 @@ export function useFrameTiming(
 ) {
   useEffect(() => {
     const receipts = timingReceipts.current;
-    if (!receipts.size || !Number.isFinite(sendEventStart)) return;
+    if (!Number.isFinite(sendEventStart) || !hasPendingReceipt(receipts)) return;
     const committed: { seq: number; timing: NativeTimingEvent; receivedAt: number }[] = [];
     for (const event of events) {
       if (event.historical || event.seq < sendEventStart) continue;

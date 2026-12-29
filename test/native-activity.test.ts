@@ -1,11 +1,13 @@
 /**
  * @verifies RESP-CHAT-ACTIVITY-PROJECTION
  */
+import { workVerificationState } from "../src/work-panel/model/work-panel";
 import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { projectAgentOverview } from "../src/activity/model/agent-overview";
 import { NativeActivityView } from "../src/activity/renderer/native-activity-view";
 import { restoreConversationEvents } from "../src/session/main/conversations";
 import { countFailedMcpCalls, projectNativeActivity } from "../src/activity/model/native-activity";
@@ -961,7 +963,7 @@ describe("실시간 Native 활동 투영", () => {
 
   test("패널은 WWW 전용 흐름을 중심에 두고 일반 활동과 토큰은 보조 펼침으로 둔다", () => {
     const events = [configured, event(2, "transport/connected", {}), started(3), item(4, "item/completed", { id: "u", type: "userMessage", content: [{ type: "skill", name: "demo" }] })] ;
-    const html   = renderToStaticMarkup(createElement(NativeActivityView, { events, threadId: "t" }))                                                                                     ;
+    const html   = renderToStaticMarkup(createElement(NativeActivityView, { workVerification: workVerificationState(null), events, agentDiagnostics: projectAgentOverview(events, "t"), threadId: "t" }))                                                                                     ;
     expect(html).toContain("현재 세션 모니터"     ) ;
     expect(html).toContain("Native 연결됨"        ) ;
     expect(html).toContain("WWW 개발 흐름"        ) ;
@@ -973,7 +975,8 @@ describe("실시간 Native 활동 투영", () => {
   });
 
   test("복원된 진행 턴은 패널에서 실시간 점멸하지 않는다", () => {
-    const html = renderToStaticMarkup(createElement(NativeActivityView, { events: [configured, { ...started(2), historical: true }], threadId: "t" }));
+    const events = [configured, { ...started(2), historical: true }];
+    const html = renderToStaticMarkup(createElement(NativeActivityView, { workVerification: workVerificationState(null), events, agentDiagnostics: projectAgentOverview(events, "t"), threadId: "t" }));
     expect(html).toContain("복원된 이력");
     expect(html).not.toContain('na-live-state na-live');
   });
@@ -988,7 +991,7 @@ describe("실시간 Native 활동 투영", () => {
       configuredModel: { name: "gpt-observed", provider: "openai" },
       latestTurnTiming: { turnId: "a", startedAt: "2026-11-12T00:00:02Z", endedAt: "2026-11-12T00:00:49Z" },
     };
-    const html = renderToStaticMarkup(createElement(NativeActivityView, { events, threadId: "t", session }));
+    const html = renderToStaticMarkup(createElement(NativeActivityView, { workVerification: workVerificationState(null), events, agentDiagnostics: projectAgentOverview(events, "t"), threadId: "t", session }));
     expect(html).toContain("Native 연결됨"                                     ) ;
     expect(html).toContain("gpt-observed"                                      ) ;
     expect(html).toContain('<time aria-label="현재 작업 경과 시간">47초</time>') ;
@@ -1132,4 +1135,33 @@ test("보존된 명령의 읽기 실패를 기록하고 완료된 답변 뒤의 
   const turn = projectNativeActivity(events, "t", "/projects/www", retained).turns[0];
   expect(turn?.answer).toBe("확정");
   expect(turn?.entries.filter(row => row.wwwArtifact).map(row => [row.source, row.status])).toEqual([["file_read", "failed"]]);
+});
+
+test("시작 수락이 턴을 다시 연결해도 이전 ID나 모호한 스레드로 완료 사건을 전달하지 않는다", () => {
+  const prompt = { threadId: "left", clientRequestId: "request" };
+  const events = [
+    event(1, "turn/userPrompt", { ...prompt, text: "요청" }),
+    event(2, "turn/startAccepted", { ...prompt, turnId: "old" }),
+    event(3, "turn/startAccepted", { ...prompt, turnId: "current" }),
+    event(4, "turn/completed", { turn: { id: "old", status: "completed" } }),
+  ];
+  const complete = event(6, "turn/completed", { turn: { id: "current", status: "completed" } });
+  const single = projectNativeActivity([...events, complete], "left");
+  expect(single.turns.map(turn => [turn.turnId, turn.endedSeq])).toEqual([["current", 6]]);
+  const shared = [...events, event(5, "turn/started", { threadId: "right", turnId: "current" }), complete];
+  for (const id of ["left", "right"]) {
+    expect(projectNativeActivity(shared, id).turns.map(turn => [turn.turnId, turn.endedSeq])).toEqual([["current", null]]);
+  }
+});
+
+test("한 턴에 합쳐진 요청을 재수락해도 제거된 턴을 복구하거나 다른 턴을 지우지 않는다", () => {
+  const request = (seq: number, id: string, turnId?: string) =>
+    event(seq, turnId ? "turn/startAccepted" : "turn/userPrompt", { threadId: "t", clientRequestId: id, turnId, text: id });
+  const shared = [request(1, "r1"), request(2, "r1", "x"), request(3, "r2"), request(4, "r2", "x"),
+    started(5, "y"), request(6, "r1", "y")];
+  const finish = (seq: number, id: string) => event(seq, "turn/completed", { threadId: "t", turn: { id, status: "completed" } });
+  const accepted = projectNativeActivity([...shared, request(7, "r2", "z"), started(8, "z"), finish(9, "z")], "t");
+  expect(accepted.turns.map(turn => [turn.turnId, turn.endedSeq])).toEqual([["y", null], ["z", 9]]);
+  const merged = projectNativeActivity([...shared, started(7, "z"), started(8, "other"), request(9, "r2", "z"), finish(10, "other")], "t");
+  expect(merged.turns.map(turn => [turn.turnId, turn.endedSeq])).toEqual([["y", null], ["z", null], ["other", 10]]);
 });

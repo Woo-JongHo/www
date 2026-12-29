@@ -9,7 +9,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useState                         } from "react"        ;
-import { MAX_PROMPT_CHARS } from "../../contracts/model/chat";
+import { MAX_PROMPT_CHARS } from "../../contracts/model/chat-input";
 import { draftWithQuote, type ChatAttachment, type FoldedDraft } from "../composer/input";
 import type { ConversationReadingState } from "../reading/memory";
 

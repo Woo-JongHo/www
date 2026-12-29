@@ -55,5 +55,10 @@ export function createReadingMemory() {
     states.delete(conversationKey(path, null));
   }
 
-  return { rowMemory, save, restore, hasOtherDraft, adoptThread };
+  function open(path: string, threadId: string | null) {
+    const currentKey = conversationKey(path, threadId);
+    return { currentKey, rowMemory: rowMemory(currentKey) };
+  }
+
+  return { open, save, restore, hasOtherDraft, adoptThread };
 }

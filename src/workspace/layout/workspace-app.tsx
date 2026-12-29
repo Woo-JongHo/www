@@ -45,7 +45,7 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
   const { stream, sending, pendingPrompt, error } = chat;
   const { events, activityState, projection, agentOverview, chatInput, sameSession } = stream;
   const { statusText } = stream.status;
-  const { testSummary, verificationPending, openTests, openWorkVerification, panel } = chat.verification;
+  const { testSummary, workVerification, openTests, openWorkVerification, panel } = chat.verification;
   const sessionId = session.id;
   const agentPanelId = `workspace-agent-${sessionId}`;
 
@@ -73,7 +73,7 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
       sessionId  = {sessionId }
       activity={{
         activityState, events, threadId, session: sameSession ? session : undefined,
-        onOpenVerificationEvidence: openWorkVerification, verificationPending,
+        onOpenVerificationEvidence: openWorkVerification, workVerification,
       }}
       sidebar={{ resources, projection: agentOverview, onOpenTests: openTests, sending }}
       overview={{ turn: stream.turn, projection, chatInput, statusText, testSummary }}

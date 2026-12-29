@@ -29,13 +29,20 @@ export interface HealthEntry {
     cross        : number ;
     crossRuntime : number ;
     tasks        : Array<{
-      name      : string  ;
-      files     : number  ;
-      areas     : number  ;
-      neighbors : number  ;
-      references?: number;
-      symbols?: number;
-      missing   : string[];
+      name        : string  ;
+      files       : number  ;
+      areas       : number  ;
+      neighbors   : number  ;
+      direct?     : number  ;
+      indirect?   : number  ;
+      references? : number  ;
+      symbols?    : number  ;
+      missing     : string[];
+      cochange?   : {
+        direct: number; indirect: number; original: number; retained: number; hostOnly: number; outside?: number;
+        details?: Array<{ commit: string; path: string; state: "unreached" | "hostOnly" | "outside" }>;
+      };
+      withHost?   : { direct: number; indirect: number } | null;
     }>;
   };
 }

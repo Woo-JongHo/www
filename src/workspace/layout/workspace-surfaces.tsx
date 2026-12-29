@@ -25,7 +25,7 @@ interface Surfaces {
 function ProjectReports({ visible }: { visible: boolean }) {
   const [opened, setOpened] = useState(false);
   useEffect(() => { if (visible) setOpened(true); }, [visible]);
-  return opened ? <div className="reports-screen" hidden={!visible}><ReportsView/></div> : null;
+  return opened ? <div className="reports-screen" hidden={!visible}><ReportsView active={visible}/></div> : null;
 }
 
 export function WorkspaceSurfaces({ active, view, workspace, sessionId, mapUnit, showRpaStandard }: Surfaces) {
@@ -33,6 +33,6 @@ export function WorkspaceSurfaces({ active, view, workspace, sessionId, mapUnit,
     <EcosystemView hidden={!active || view !== "ecosystem"} namespace={sessionId}/>
     {active && view === "node-map" && workspace && <NodeMapView key={workspace.workspaceKey} workspace={workspace} initialUnit={mapUnit}/>}
     {active && view === "rpa-standard" && showRpaStandard && workspace && <RpaStandardView key={`${workspace.workspaceKey}:${workspace.selectionEpoch}`} workspace={workspace}/>}
-    <ProjectReports key={workspace?.workspaceKey} visible={view === "reports"}/>
+    <ProjectReports key={workspace?.workspaceKey} visible={active && view === "reports"}/>
   </>;
 }

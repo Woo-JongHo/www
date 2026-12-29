@@ -1,12 +1,14 @@
 /**
  * @verifies RESP-CHAT-WORKSPACE
  */
+import { workVerificationState } from "../src/work-panel/model/work-panel";
 import      { expect, test         } from "bun:test"                                    ;
 import      { renderToStaticMarkup } from "react-dom/server"                            ;
 import      { projectAgentOverview } from "../src/activity/model/agent-overview"                       ;
 import type { Block                } from "../src/chat/model/projection"                           ;
 import      { MonitoringView       } from "../src/monitor/monitoring-view" ;
 
+import { createActivitySidebarState } from "../src/activity/model/activity-sidebar";
 import { visibleTurnSummary } from "../src/workspace/selection/conversation-stream";
 
 function command(status: "failed" | "declined" | "unknown"): Block {
@@ -21,7 +23,7 @@ function render(panel: "overview" | "events", visible: boolean, activeBlocks: Bl
   return renderToStaticMarkup(<MonitoringView
     monitoring={{ visible, panel, setPanel() {}, closeMonitor() {} }}
     theme="dark" workspace={null} sessionId="session" onReturnChat={() => {}}
-    activity={{ events: [], threadId: null }}
+    activity={{ workVerification: workVerificationState(null), events: [], threadId: null, activityState: createActivitySidebarState() }}
     sidebar={{ projection: projectAgentOverview([], null), resources: null, sending: false }}
     overview={{
       turn: { ...visibleTurnSummary([], activeBlocks, null), approvalCount }, statusText: "대기",
@@ -31,12 +33,15 @@ function render(panel: "overview" | "events", visible: boolean, activeBlocks: Bl
   />);
 }
 
-test("숨긴 모니터링도 개요 사이드바와 흐름을 유지하고 상세 본문만 비운다", () => {
+test("첫 표시 전에는 모니터와 개요의 자리만 두고 이력과 도구를 만들지 않는다", () => {
   const html = render("overview", false, []);
   expect(html).toMatch  (/<section class="monitoring-work"[^>]*hidden/) ;
   expect(html).toContain('data-testid="monitoring-overview"'          ) ;
   expect(html).toContain('class="pbody"></div>'                       ) ;
   expect(html).toContain('data-testid="activity-panel"'               ) ;
+  expect(html).not.toContain('data-testid="activity-turn-select"');
+  expect(html).not.toContain('aria-label="상세 실행 모니터 열기"');
+  expect(render("overview", true, [])).toContain('aria-label="상세 실행 모니터 열기"');
 });
 
 test("미해결은 승인, 실패, 거절, 미확인, 연결 순으로 한 가지를 표시한다", () => {

@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { commandFrom } from "../src/operations/main/operations";
 import * as shared from "../src/shared";
 import { isChatTheme, nativeModelOption } from "../src/contracts/model/chat";
-import { mergeRetainedEvents, type ScopedAppEvent } from "../src/contracts/model/events";
+import { eventsBySequence, mergeRetainedEvents, type ScopedAppEvent } from "../src/contracts/model/events";
 import { compactionTimestamp } from "../src/contracts/model/session";
 import type { SelectionRef } from "../src/contracts/model/workspace";
 import type { OperationsCommand } from "../src/contracts/model/operations";
@@ -31,6 +31,13 @@ test("선택과 연결 세대를 보존하고 실시간 사건이 같은 번호�
   const earlier = { ...stale, seq: 1 };
   expect(shared.mergeRetainedEvents(live, [earlier, stale])).toEqual([earlier, incoming]);
   expect(live).toEqual([incoming]);
+  const duplicate = { ...earlier, method: "later-copy" };
+  expect(mergeRetainedEvents(live, [earlier, duplicate, stale])).toEqual([earlier, incoming]);
+  const reversed = [incoming, earlier, duplicate];
+  const ordered = eventsBySequence(reversed);
+  expect(ordered).toEqual([earlier, duplicate, incoming]);
+  expect(reversed).toEqual([incoming, earlier, duplicate]);
+  expect(eventsBySequence(ordered)).toBe(ordered);
 });
 
 // 세 메서드 중 하나라도 전용 계약과 달라지면 타입 검사에서 실패한다.

@@ -54,7 +54,7 @@ test("시작 탭과 대화 탭은 서로 다른 화면을 열고 빌드 식별�
   expect(chat).not.toContain("workbench-start");
   expect(chat).toContain("workspace-agent-tab");
   expect(chat).toContain("fixture-build");
-  expect(render(<FeedbackControl sessionId="tab" threadId={null} canApply={false}/>)).toBe("");
+  expect(render(<FeedbackControl active sessionId="tab" threadId={null} canApply={false}/>)).toBe("");
 }));
 
 test("패널 버튼은 선택한 쪽만 전환하고 현재 탭의 열림 상태를 반영한다", () => withWindow(() => {
@@ -63,7 +63,7 @@ test("패널 버튼은 선택한 쪽만 전환하고 현재 탭의 열림 상태
     ...props.panels,
     navigationOpen: false,
     toggleNavigation: () => { calls.push("navigation"); },
-    agentOpen: (inChat: boolean) => inChat,
+    agentOpen: (view: string) => view === "chat",
     setAgentOpen: (open: boolean) => { calls.push("agent:" + open); },
   };
   function View() {
@@ -79,6 +79,25 @@ test("패널 버튼은 선택한 쪽만 전환하고 현재 탭의 열림 상태
   const markup = render(<WorkspaceApp {...props} panels={panels} initial={false}/>);
   expect(markup).toContain('aria-label="사이드바 펼치기" aria-expanded="false"');
   expect(markup).toContain('aria-label="오른쪽 Agent 패널" aria-expanded="true"');
+}));
+
+test("프로젝트 목록은 접힌 탐색만 한 번 펼치고 Agent 선택을 건드리지 않는다", () => withWindow(() => {
+  const changes: string[] = [];
+  function View({ open }: { open: boolean }) {
+    const panels = {
+      ...props.panels,
+      navigationOpen: open,
+      expandNavigation: () => changes.push("expand"),
+      setAgentOpen: () => changes.push("agent"),
+    };
+    const tab = useWorkspaceTab({ ...props, panels, initial: false });
+    if (!tab.projectList.projectListOpen) tab.navigation.openProjects();
+    return <span>{String(tab.projectList.projectListOpen)}</span>;
+  }
+  expect(render(<View open={true}/>)).toContain("true");
+  expect(changes).toEqual([]);
+  expect(render(<View open={false}/>)).toContain("true");
+  expect(changes).toEqual(["expand"]);
 }));
 
 test("탭 구성은 현재 대화의 초안·스크롤·명령과 비어 있는 검증 목록을 구분한다", () => withWindow(() => {

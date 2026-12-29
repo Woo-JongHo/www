@@ -11,32 +11,42 @@ function object(value: unknown): Record<string, unknown> {
   return Object.fromEntries(Object.entries(value));
 }
 
-function completionIds(events: readonly AppEvent[], completed: AppEvent): { threadId: string; turnId: string } | null {
+type Completion = { threadId: string; turnId: string };
+type Projection = ReturnType<typeof project>;
+
+// 같은 배열에 늦은 접수나 답변이 추가될 수 있으므로 한 번의 관측 안에서만 공유한다.
+function readProjection(events: readonly AppEvent[]) {
+  let projection: Projection | undefined;
+  return () => projection ??= project(events);
+}
+
+function completionIds(read: () => Projection, completed: AppEvent): Completion | null {
   const params = object(completed.params) ;
   const turn   = object(params.turn)      ;
   const turnId = params.turnId ?? turn.id ;
   if (typeof turnId !== "string" || !turnId || turnId.length > 200) return null;
-  const candidates = [
-    ...new Set(
-      project(events).blocks
-        .filter((block) => block.turnId === turnId && block.threadId)
-        .map((block) => block.threadId)
-    )
-  ];
-  const threadId = params.threadId ?? turn.threadId ?? (candidates.length === 1 ? candidates[0] : null);
+  let threadId = params.threadId ?? turn.threadId;
+  if (threadId === undefined || threadId === null) {
+    // 옛 완료 사건은 같은 턴에 속한 스레드가 하나일 때만 연결한다.
+    for (const block of read().blocks) {
+      if (block.turnId !== turnId || !block.threadId) continue;
+      if (threadId && threadId !== block.threadId) return null;
+      threadId = block.threadId;
+    }
+  }
   if (typeof threadId !== "string" || !threadId || threadId.length > 200) return null;
   return { threadId, turnId };
 }
 
 export function completedNativeReportInput(events: readonly AppEvent[], completed: AppEvent): NativeReportInput | null {
-  if (completed.method !== "turn/completed")                       return null;
-  const ids = completionIds(events, completed);
-  if (!ids)                                                        return null;
-  const { threadId, turnId } = ids;
-  const projection = project(events);
-  const blocks = projection.blocks.filter(
-    (block) => block.threadId === threadId && block.turnId === turnId
-  );
+  if (completed.method !== "turn/completed") return null;
+  const read = readProjection(events);
+  const ids  = completionIds(read, completed);
+  return ids ? reportInput(read(), ids) : null;
+}
+
+function reportInput(projection: Projection, { threadId, turnId }: Completion): NativeReportInput | null {
+  const blocks = projection.blocks.filter(block => block.threadId === threadId && block.turnId === turnId);
   const prompts = blocks.flatMap((block) => block.kind === "user"                       ? [block.text] : []) ;
   const answers = blocks.flatMap((block) => block.kind === "answer" && !block.streaming ? [block.text] : []) ;
   if (!prompts.length || !answers.some((answer) => answer.trim())) return null;
@@ -88,22 +98,23 @@ export function completedNativeReportInput(events: readonly AppEvent[], complete
 }
 
 export class NativeCompletionCollector {
-  private pending = new Map<string, AppEvent>();
+  private pending = new Map<string, Completion>();
   private seen = new Set<string>();
 
   observe(events: readonly AppEvent[], event: AppEvent): NativeReportInput[] {
     if (!["turn/completed", "turn/startAccepted", "item/completed"].includes(event.method)) return [];
+    const read = readProjection(events);
     if (event.method === "turn/completed") {
-      const ids = completionIds(events, event);
+      const ids = completionIds(read, event);
       if (ids) {
         const { threadId, turnId } = ids;
         const key = JSON.stringify([threadId, turnId]);
-        if (!this.seen.has(key)) this.pending.set(key, { ...event, params: { threadId, turn: { id: turnId } } });
+        if (!this.seen.has(key)) this.pending.set(key, ids);
       }
     }
     const ready: NativeReportInput[] = [];
     for (const [key, completed] of this.pending) {
-      const input = completedNativeReportInput(events, completed);
+      const input = reportInput(read(), completed);
       if (!input) continue;
       this.pending.delete(key);
       this.seen.add(key);

@@ -36,9 +36,10 @@ export function useRendererProbe(input: Omit<ProbeContext, "afterTwoFrames">) {
 /** 같은 대화에서 화면을 차례로 이동하며 이전 단계에서 남긴 상태를 다음 단계의 비교 기준으로 쓴다. */
 async function runRendererProbe(context: ProbeContext) {
   const { api, initial, afterTwoFrames } = context;
+  if (!initial) return;
   await afterTwoFrames();
   const ready = await api.probeReady();
-  if (!ready.enabled || !initial) return;
+  if (!ready.enabled) return;
 
   // 이후 화면을 오갈 때 비교할 초안과 스크롤 위치를 이 대화에서 만든다.
   await openChat(afterTwoFrames);

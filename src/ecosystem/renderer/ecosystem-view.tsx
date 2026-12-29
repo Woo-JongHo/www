@@ -28,7 +28,10 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
   const {map, status} = read;
   const error = read.status === "failed" ? read.error : null;
   const [{page, requested}, setTab] = useState<Tab>({ page: "system", requested: null });
+  // 처음 열 때만 지도를 만들고 다시 방문할 때는 검색과 확대 상태를 유지한다.
+  const [guideOpened, setGuideOpened] = useState(false);
   function setPage(page: Tab["page"]) {
+    if (page === "guide") setGuideOpened(true);
     setTab(previous => ({ ...previous, page }));
   }
   const request = useRef<Promise<WwwMapSnapshot> | null>(null);
@@ -72,20 +75,20 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
     </nav>
     {map ? <>
       <div className="system-map-page" hidden={page !== "system"}>
-        <SystemMap structure={map.architecture.structure} onLocate={locate}/>
+        <SystemMap active={!hidden && page === "system"} structure={map.architecture.structure} onLocate={locate}/>
       </div>
       <div className="ecosystem-page" hidden={page !== "map"}>
-        <CodeBlueprintView architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
+        <CodeBlueprintView active={!hidden && page === "map"} architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
       </div>
     </> : (page === "map" || page === "system") && (error !== null
       ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={refresh}>다시 시도</button></div>
       : <p role="status">WWW 구조 지도를 불러오는 중입니다.</p>)}
-    <div className="ecosystem-page" hidden={!guide}><EcosystemGuide search={map?.tree.search} onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>
+    {guideOpened && <div className="ecosystem-page" hidden={!guide}><EcosystemGuide search={map?.tree.search} onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>}
     {page === "health" && <HealthView history={map?.architecture.health} loading={status === "loading"} error={error} refresh={refresh}/>}
   </section>;
 });
 
-function CodeBlueprintView({ architecture, tree, requested, namespace }: { architecture: WwwMapSnapshot; tree: StructureTree; requested: { id: string; revision: number } | null; namespace: string }) {
+function CodeBlueprintView({ active, architecture, tree, requested, namespace }: { active: boolean; architecture: WwwMapSnapshot; tree: StructureTree; requested: { id: string; revision: number } | null; namespace: string }) {
   const api = useSessionApi();
   const arrowId = `${namespace}-blueprint-arrow`;
   const [navigation, dispatch] = useReducer(tree.navigate, tree.initialNavigation);
@@ -112,7 +115,7 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
   const drawnDependencies = relationMode === 'references' ? visibleDependencies : [];
   useEffect(() => {
     const element = viewport.current;
-    if (!element) return;
+    if (!active || !element) return;
     const observer = new ResizeObserver(() => {
       // 스크롤바 등장만으로 수동 확대를 다시 맞추지 않는다.
       const bounds = element.getBoundingClientRect()                                  ;
@@ -125,7 +128,7 @@ function CodeBlueprintView({ architecture, tree, requested, namespace }: { archi
     window.addEventListener("resize", resized);
     observer.observe(element, { box: "border-box" });
     return () => { observer.disconnect(); window.removeEventListener("resize", resized); };
-  }, []);
+  }, [active]);
   const layout = useMemo(() => layoutResponsibilityGraph(tree.node(currentId), tree.children(currentId), viewportSize.width, drawnDependencies.length), [tree, currentId, viewportSize.width, drawnDependencies.length]) ;
   const placed = new Map(layout.nodes.map((entry) => [entry.id, entry]))                                                                       ;
 

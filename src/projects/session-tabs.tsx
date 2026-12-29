@@ -14,6 +14,28 @@ export interface SessionCloseState {
   reason?: string;
 }
 
+export interface CloseInput {
+  compacting    : boolean;
+  sending       : boolean;
+  switching     : boolean;
+  working       : boolean;
+  approvals     : number;
+  failed        : boolean;
+  hasDraft      : boolean;
+  hasOtherDraft(): boolean;
+}
+
+export function tabCloseState(input: CloseInput): SessionCloseState {
+  const { compacting, sending, switching, working, approvals, failed, hasDraft, hasOtherDraft } = input;
+  if (compacting) return { allowed: false, reason: "대화 압축이 끝난 뒤 닫을 수 있습니다." };
+  if (sending || switching) return { allowed: false, reason: "요청·대화 준비가 끝난 뒤 닫을 수 있습니다." };
+  if (working) return { allowed: false, reason: "실행을 중단하고 결과를 확인한 뒤 닫아 주세요." };
+  if (approvals > 0) return { allowed: false, reason: "승인 요청을 처리한 뒤 닫아 주세요." };
+  if (failed) return { allowed: false, reason: "실패한 요청을 복원하거나 버린 뒤 닫아 주세요." };
+  if (hasDraft || hasOtherDraft()) return { allowed: false, reason: "이 탭의 대화에 남은 초안을 보내거나 비운 뒤 닫아 주세요." };
+  return { allowed: true };
+}
+
 export interface SessionTabsProps {
   tabs              : NativeSessionSummary[]            ;
   activeId          : string                            ;
@@ -64,7 +86,8 @@ export function SessionSwitcher(props: SessionTabsProps) {
   );
 }
 
-function closeReason(tab: NativeSessionSummary, last: boolean, permission?: SessionCloseState) {
+/** 버튼 설명과 실제 닫기 직전 검사가 같은 우선순위를 사용한다. */
+export function closeReason(tab: NativeSessionSummary, last: boolean, permission?: SessionCloseState) {
   if (last                              ) return "마지막 탭은 닫을 수 없습니다.";
   if (tab.approvalCount > 0             ) return "승인 요청을 처리한 뒤 닫을 수 있습니다.";
   if ((tab.activeSubagentCount ?? 0) > 0) return ACTIVE_SUBAGENT_CLOSE_REASON;

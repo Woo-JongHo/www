@@ -26,7 +26,7 @@ export function WorkPanelVerification({ verification, onOpenEvidence }: {
   verification: ReturnType<typeof workVerificationState>;
   onOpenEvidence?: (workId: string, trigger: HTMLButtonElement) => void;
 }) {
-  const { hasPanel, work, checking, complete } = verification;
+  const { panel, work, checking, complete } = verification;
   return <section className="work-panel work-panel-verification" aria-label="고정 검증" tabIndex={0} data-testid="work-panel-verification">
     <h3>검증</h3>
     {work && checking && <p role="status">검증 현재성 확인 중</p>}
@@ -39,6 +39,6 @@ export function WorkPanelVerification({ verification, onOpenEvidence }: {
       <li key={item.id} title={item.description} data-criterion-id={item.id} data-applicability={checking ? "unassessed" : (item.applicability?.status ?? "unassessed")}>
         <strong>{item.id}</strong><span>{criterionLabels[item.result]} · {!checking && item.applicability ? applicability[item.applicability.status] : "현재성 미확인"}</span>
         {!checking && item.applicability?.reasons.length ? <small>{item.applicability.reasons.join(" · ")}</small> : null}
-      </li>)}</ul> : <p>{hasPanel ? "검증 상태 미확인" : "연결된 작업 없음"}</p>}
+      </li>)}</ul> : <p>{panel ? "검증 상태 미확인" : "연결된 작업 없음"}</p>}
   </section>;
 }

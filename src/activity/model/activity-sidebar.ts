@@ -153,8 +153,17 @@ function observe(state: ActivitySidebarState, observation: ActivityObservation, 
 }
 
 export function updateActivitySidebarState(current: ActivitySidebarState, events: readonly AppEvent[], options: ActivitySidebarUpdateOptions = {}): ActivitySidebarState {
-  const state   = cloneState(current);
-  const ordered = orderedEvents(events);
+  return applyOrderedActivity(current, orderedEvents(events), options);
+}
+
+// 상태와 중복 방지 버킷은 한 묶음에 한 번만 복사한다. 복원 여부와 반응은 사건별로 구분한다.
+function applyOrderedActivity(
+  current: ActivitySidebarState,
+  ordered: readonly AppEvent[],
+  options: ActivitySidebarUpdateOptions,
+  snapshotSequences?: ReadonlySet<number>,
+): ActivitySidebarState {
+  const state = cloneState(current);
   const lifecycle = beginActivityLifecycle(current);
   const { resetDedupe, remember, hookLifecycle } = lifecycle;
   function updateTransport(event: AppEvent, params: Record<string, unknown>) {
@@ -181,7 +190,7 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
     }
   }
 
-  function observeReads(event: AppEvent, threadId: string, params: Record<string, unknown>) {
+  function observeReads(event: AppEvent, threadId: string, params: Record<string, unknown>, emitPulses: boolean) {
     const item   = record(params.item);
     const itemId = text(item.id);
     if (itemId && item.type === "commandExecution") {
@@ -200,7 +209,7 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
         if (action.type !== "read" || !/(^|\/)SKILL\.md$/.test(path)) continue;
         const readId = `${threadId}\u0000${text(params.turnId)}\u0000${itemId}\u0000${path}`;
         if (!remember(`read\u0000${readId}`)) continue;
-        observe(state, { threadId, kind: "skill", identity: path, at: event.at, seq: event.seq, label: "읽기" }, options.emitPulses === true);
+        observe(state, { threadId, kind: "skill", identity: path, at: event.at, seq: event.seq, label: "읽기" }, emitPulses);
       }
     }
   }
@@ -212,6 +221,13 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
   }
   for (const event of ordered) {
     const params = record(event.params);
+    const restored = snapshotSequences?.has(event.seq) ?? options.historySnapshot === true;
+    const historical = restored || event.historical === true;
+    const emitPulses = snapshotSequences ? !historical : options.emitPulses === true;
+    if (snapshotSequences && restored) {
+      if (event.historical && event.method === "conversation/restored") state.historyTruncated = params.complete !== true;
+      else if (event.seq > state.processedThrough + 1) state.historyTruncated = true;
+    }
     updateTransport(event, params);
     const skills = skillCatalog(event);
     if (skills && newer(state.skillsCatalog, skills)) state.skillsCatalog = skills;
@@ -225,10 +241,10 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
     const threadId = text(params.threadId);
     if (event.method === "hook/completed") {
       const runId = text(record(params.run).id);
-      if (threadId && runId) hookLifecycle(`hook\u0000${threadId}\u0000${runId}`, record(params.run), text(params.turnId), false, options.historySnapshot === true || event.historical === true, event.seq);
+      if (threadId && runId) hookLifecycle(`hook\u0000${threadId}\u0000${runId}`, record(params.run), text(params.turnId), false, historical, event.seq);
       continue;
     }
-    if (event.method === "item/started" && threadId) observeReads(event, threadId, params);
+    if (event.method === "item/started" && threadId) observeReads(event, threadId, params, emitPulses);
     if (event.method !== "hook/started" || !threadId) continue;
     const run    = record(params.run)          ;
     const runId  = text(run.id)                ;
@@ -243,9 +259,9 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
       || run.executionMode !== "sync"
       || run.status !== "running"
     ) continue;
-    if (!hookLifecycle(`hook\u0000${runKey}`, run, text(params.turnId), true, options.historySnapshot === true || event.historical === true, event.seq)) continue;
+    if (!hookLifecycle(`hook\u0000${runKey}`, run, text(params.turnId), true, historical, event.seq)) continue;
     const identity = hookTuple(run.eventName, run.sourcePath, run.displayOrder, run.handlerType);
-    observe(state, { threadId, kind: "hook", identity, at: event.at, seq: event.seq, label: "시작" }, options.emitPulses === true);
+    observe(state, { threadId, kind: "hook", identity, at: event.at, seq: event.seq, label: "시작" }, emitPulses);
   }
   state.pulses = state.pulses.slice(-MAX_PULSES);
   return { ...state, ...lifecycle.state };
@@ -255,16 +271,9 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
 export function updateActivitySidebarSnapshot(current: ActivitySidebarState, batch: ActivitySnapshotBatch): ActivitySidebarState {
   const snapshotSequences = new Set(batch.snapshot.map((event) => event.seq));
   const ordered           = orderedEvents([...batch.snapshot, ...batch.live]);
-  const firstSequence     = ordered[0]?.seq;
-  let state = current;
-  if (firstSequence !== undefined && firstSequence > current.processedThrough + 1) {
-    state = { ...state, historyTruncated: true };
-  }
-  for (const event of ordered) {
-    const emitPulses = !snapshotSequences.has(event.seq) && event.historical !== true;
-    state = updateActivitySidebarState(state, [event], { emitPulses, historySnapshot: snapshotSequences.has(event.seq), reconcileEarlierSequence: true });
-  }
-  return state;
+  if (!ordered.length) return current;
+  const start = ordered[0].seq > current.processedThrough + 1 ? { ...current, historyTruncated: true } : current;
+  return applyOrderedActivity(start, ordered, { reconcileEarlierSequence: true }, snapshotSequences);
 }
 
 function makeSkillRow(item: SkillCatalogItem): ActivitySidebarRow {

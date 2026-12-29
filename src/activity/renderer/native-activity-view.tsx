@@ -3,13 +3,13 @@
  * @architecture arch.chat.activity.view
  * @implements RESP-CHAT-ACTIVITY-VIEW
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { consumeActivitySidebarPulses, projectActivitySidebar, projectActivitySidebarState, type ActivitySidebarRow, type ActivitySidebarState } from "../model/activity-sidebar";
 import type { AppEvent, NativeSessionSummary, ResourceGap, ResourceSnapshot } from "../../shared";
-import { projectAgentOverview, type AgentOverviewProjection } from "../model/agent-overview";
+import type { AgentOverviewProjection } from "../model/agent-overview";
 import { AgentOverviewView, AgentStageEvidence } from "./agent-overview-view";
 import { WorkPanelVerification, WorkPanelView } from "../../work-panel/renderer/work-panel-view";
-import { projectWorkPanel, workVerificationState } from "../../work-panel/model/work-panel";
+import type { workVerificationState } from "../../work-panel/model/work-panel";
 import { projectNativeActivity, type ActivityEntry, type ActivityStatus, type ActivityTurn, type NativeActivityProjection, type UsageBreakdown } from "../model/native-activity";
 import { WWW_ARTIFACTS, type WwwArtifact } from "../model/www-activity";
 import { ContextHistoryView } from "./context-history-view";
@@ -54,7 +54,8 @@ function configuredThread(events: readonly AppEvent[]): string | null {
 }
 
 
-function ActivityInventory({ activityState, events, threadId, hidden = false, onShowOverview, onShowEvents }: {
+function ActivityInventory({ processed, activityState, events, threadId, hidden = false, onShowOverview, onShowEvents }: {
+  processed       : React.RefObject<Set<string>>;
   activityState? : ActivitySidebarState    ;
   events          : readonly AppEvent[] ;
   threadId        : string | null       ;
@@ -69,10 +70,10 @@ function ActivityInventory({ activityState, events, threadId, hidden = false, on
     : projectActivitySidebar(fallbackEvents ?? [], effectiveThreadId), [activityState, fallbackEvents, effectiveThreadId]);
   const [reactions, setReactions]       = useState<ReadonlyMap<string, ReactionPhase>>(() => new Map());
   const [announcement, setAnnouncement] = useState("");
-  const processed = useRef(new Set<string>());
   const timers    = useRef(new Map<string, number>());
 
   useEffect(() => {
+    if (hidden && activityState) return;
     const next = new Set<string>();
     for (const pulse of consumeActivitySidebarPulses(projection.pulses, processed.current, activityState?.pulses)) {
       if (!hidden) next.add(pulse.rowId);
@@ -258,13 +259,35 @@ function TurnBody({ turn, expanded, onToggle }: { turn: ActivityTurn; expanded: 
     <section className="na-timeline" aria-label="답변 활동 시간순 기록"><div className="na-section-heading"><h3>작업의 흐름</h3><span className="na-subtle">{turn.historical ? "복원된 이력" : `${turn.entries.length}개 사건`}</span></div>{!progressProvided && <p className="na-subtle na-no-signals">공개 진행 설명 미제공 · 관측한 도구 상태만 표시합니다.</p>}{turn.entries.length ? <ol className="na-track">{turn.entries.map((entry) => <EntryView key={entry.id} entry={entry} expanded={expanded} onToggle={onToggle}/>)}</ol> : <p className="na-empty">사건을 기다리고 있습니다. Native가 보고한 활동이 이곳에 이어집니다.</p>}</section></>;
 }
 
-export function NativeActivityView({ activityState, events, threadId, session, hidden = false, onShowOverview, onShowEvents, workspacePath, onClose, onOpenVerificationEvidence, verificationPending }: { activityState?: ActivitySidebarState; events: readonly AppEvent[]; threadId: string | null; session?: MonitorSession; hidden?: boolean; onShowOverview?: () => void; onShowEvents?: () => void; workspacePath?: string; onClose?: () => void; onOpenVerificationEvidence?: (workId: string, trigger: HTMLButtonElement) => void; verificationPending?: boolean }) {
+// 첫 표시 전에는 패널의 위치만 두고, 한 번 연 뒤에는 선택·스크롤·펼침 상태를 보존한다.
+function usePanelReady(hidden: boolean) {
+  const [opened, setOpened] = useState(!hidden);
+  useEffect(() => { if (!hidden) setOpened(true); }, [hidden]);
+  return opened || !hidden;
+}
+
+type ActivityProps = { agentDiagnostics: AgentOverviewProjection; activityState?: ActivitySidebarState; events: readonly AppEvent[]; threadId: string | null; session?: MonitorSession; hidden?: boolean; onShowOverview?: () => void; onShowEvents?: () => void; workspacePath?: string; onClose?: () => void; onOpenVerificationEvidence?: (workId: string, trigger: HTMLButtonElement) => void; workVerification: ReturnType<typeof workVerificationState> };
+
+export function NativeActivityView(props: ActivityProps) {
+  const ready = usePanelReady(!!props.hidden);
+  const processed = useRef(new Set<string>());
+  const pulses = props.activityState?.pulses;
+  useEffect(() => {
+    // 숨긴 동안의 활동은 수신 위치만 갱신하고 복귀할 때 재생하지 않는다.
+    if (props.hidden && pulses) consumeActivitySidebarPulses([], processed.current, pulses);
+  }, [props.hidden, pulses]);
+  if (!ready && props.activityState) {
+    return <aside className="native-activity-panel" hidden aria-label="상세 실행 모니터" data-testid="activity-panel"/>;
+  }
+  return <ActivityContent {...props} processed={processed}/>;
+}
+
+const ActivityContent = memo(function ActivityContent({ processed, agentDiagnostics, activityState, events, threadId, session, hidden = false, onShowOverview, onShowEvents, workspacePath, onClose, onOpenVerificationEvidence, workVerification }: ActivityProps & { processed: React.RefObject<Set<string>> }) {
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => { if (!hidden) panelRef.current?.focus({ preventScroll: true }); }, [hidden]);
   const retainedEvents = session?.latestTurnEvents;
   const projection = useMemo(() => projectNativeActivity(events, threadId, workspacePath, retainedEvents), [events, threadId, workspacePath, retainedEvents]);
 
-  const agentDiagnostics = useMemo(() => hidden ? null : projectAgentOverview(events, threadId, workspacePath, retainedEvents), [events, threadId, workspacePath, hidden, retainedEvents]);
   const [selection, setSelection] = useState<{ threadId: string | null; id: string } | null>(null);
   const [now, setNow] = useState(Date.now);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
@@ -291,7 +314,6 @@ export function NativeActivityView({ activityState, events, threadId, session, h
   const hooks = [...(turn?.entries ?? []), ...projection.sessionEntries].filter((entry) => entry.kind === "hook");
   const hookFailures = hooks.filter((entry) => entry.status === "failed").length;
   const hookTrustRequired = hooks.filter((entry) => entry.status === "failed" && entry.description?.includes("hook approval required")).length;
-  const workPanel = projectWorkPanel(events, threadId);
   const nativeMemoryKey = `native-details:${turn?.id ?? "empty"}`;
   return <aside ref={panelRef} tabIndex={-1} className="native-activity-panel" hidden={hidden} aria-label="상세 실행 모니터" data-testid="activity-panel">
     <header className="na-header">
@@ -301,8 +323,8 @@ export function NativeActivityView({ activityState, events, threadId, session, h
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="활동 기록 스크롤">
       <Monitor projection={projection} session={session} now={now} following={following} onFollow={() => setSelection(null)}/>
-      <WorkPanelView panel={workPanel}/>
-      <ActivityInventory activityState={activityState} events={events} threadId={threadId} hidden={hidden}/>
+      <WorkPanelView panel={workVerification.panel}/>
+      <ActivityInventory processed={processed} activityState={activityState} events={events} threadId={threadId} hidden={hidden}/>
       <WwwFlow key={turn?.id ?? "empty"} turn={turn} expanded={expanded} onToggle={onToggle}/>
       <details className="www-native-details" key={`native-${turn?.id ?? "empty"}`} data-testid="native-activity-details" open={expanded.has(nativeMemoryKey)}>
         <summary onClick={(event) => { event.preventDefault(); onToggle(nativeMemoryKey); }}><strong>일반 Native 활동</strong><span>{hooks.length ? "Hook 관측 · 호출 횟수 미제공" : "명령·공개 과정"}{hookFailures > 0 ? " · 실패 관측" : ""}{hookTrustRequired > 0 ? " · 신뢰 검토 필요" : ""}</span></summary>
@@ -311,7 +333,7 @@ export function NativeActivityView({ activityState, events, threadId, session, h
         {turn ? <TurnBody key={turn.id} turn={turn} expanded={expanded} onToggle={onToggle}/> : <p className="na-empty">선택한 질문의 활동이 아직 없습니다.</p>}
         {projection.sessionEntries.length > 0 && <section className="na-session"><h3>턴 연결이 없는 세션 사건</h3><ol className="na-track">{projection.sessionEntries.map((entry) => <EntryView key={entry.id} entry={entry} expanded={expanded} onToggle={onToggle}/>)}</ol></section>}
       </details>
-      {agentDiagnostics && <details className="na-secondary-usage" data-testid="agent-stage-diagnostics">
+      {!hidden && <details className="na-secondary-usage" data-testid="agent-stage-diagnostics">
         <summary>단계 관측 연결</summary>
         <p className="na-subtle">{agentDiagnostics.stageConnection}</p>
         {agentDiagnostics.selectionBasis && <p className="na-subtle">{agentDiagnostics.selectionBasis}</p>}
@@ -326,10 +348,13 @@ export function NativeActivityView({ activityState, events, threadId, session, h
       </details>
       <footer className="na-source-note"><p>등록 문서와 관측한 읽기·요청을 구별합니다. 실제 역할·스킬 적용을 확인한 근거가 없으면 완료로 추정하지 않습니다.</p>{projection.historyTruncated && <p className="na-warning" data-testid="activity-history-truncated">이전 이력 일부가 제공되지 않아 앞선 활동·사용량은 확인할 수 없습니다.</p>}</footer>
     </div>
-    <WorkPanelVerification verification={workVerificationState(workPanel, verificationPending)} onOpenEvidence={onOpenVerificationEvidence}/>
+    <WorkPanelVerification verification={workVerification} onOpenEvidence={onOpenVerificationEvidence}/>
   </aside>;
-}
-
+}, (previous, next) => {
+  // 숨김으로 전환한 첫 렌더에서 시계를 멈춘다. 다시 보이면 최신 사건으로 그린다.
+  return !!previous.hidden && !!next.hidden && !!previous.activityState && !!next.activityState
+    && previous.threadId === next.threadId && previous.workspacePath === next.workspacePath;
+});
 
 const resourceGapLabels: Record<Exclude<ResourceGap, "unstable-id">, string> = {
   "native-missing": "Native 활동 정보 미제공",
@@ -344,7 +369,7 @@ const resourceGapLabels: Record<Exclude<ResourceGap, "unstable-id">, string> = {
 
 /** 반복 핸들러 ID를 호출 ID로 세지 않고, 명시 범위의 마지막 상태만 표시한다. */
 /** 기본 오른쪽 바는 관측한 Agent와 계획·진행 설명을 연결한다. */
-export function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, id, testId = "resource-sidebar" }: {
+export const ResourceActivitySidebar = memo(function ResourceActivitySidebar({ events, resources, projection, sending, hidden, onOpenMonitor, onOpenTests, id, testId = "resource-sidebar" }: {
   events: readonly AppEvent[];
   resources: ResourceSnapshot | null;
   projection: AgentOverviewProjection;
@@ -355,6 +380,10 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
   id?: string;
   testId?: string;
 }) {
+  const ready = usePanelReady(hidden);
+  if (!ready) {
+    return <aside id={id} className="native-activity-panel agent-sidebar" hidden aria-label="Agent와 작업 개요" data-testid={testId}/>;
+  }
   const unavailable = events.some((event) => event.method === "activity/resourcesUnavailable");
   const monitoring = testId === "monitoring-overview";
   const gaps = resources?.coverage.gaps ?? [];
@@ -385,4 +414,8 @@ export function ResourceActivitySidebar({ events, resources, projection, sending
       </footer>
     </div>
   </aside>;
-}
+}, (previous, next) => {
+  // 접을 때 한 번 숨기고 같은 대화에서는 펼칠 때 최신 상태를 반영한다.
+  return previous.hidden && next.hidden && previous.projection.threadId === next.projection.threadId
+    && previous.id === next.id && previous.testId === next.testId;
+});

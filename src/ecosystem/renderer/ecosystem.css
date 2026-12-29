@@ -229,6 +229,7 @@
 .health-cost p { margin: 10px 12px; font-size: 12px; }
 .health-cost small { color: var(--muted); font-weight: 400; font-size: 12px; }
 .health-cost-scroll { overflow-x: auto; }
+.health-cost .health-sample-table :is(th, td):last-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .health-cost table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .health-cost th,.health-cost td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: right; white-space: nowrap; }
 .health-cost th:first-child { text-align: left; white-space: normal; min-width: 9em; }

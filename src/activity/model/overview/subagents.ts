@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import { countFailedMcpCalls } from "../native-activity";
+import { countFailedMcpCalls } from "../resources/native-event";
 import type { AppEvent } from "../../../contracts/model/events";
 import { record, text, turnScope } from "./event";
 

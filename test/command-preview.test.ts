@@ -2,7 +2,7 @@
  * @verifies RESP-CHAT-MESSAGES-EXECUTION
  * @verifies RESP-CHAT-MESSAGES-PREVIEW
  */
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens } from "../src/chat/model/command-preview";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -78,6 +78,23 @@ test("실행 중 접힌 출력은 원문이고 종료 뒤 같은 출력은 강�
   const settled = renderCommand(block, false);
   expect(settled).toContain('class="syntax-literal">ERROR');
   expect(settled).toContain('class="syntax-number">42');
+});
+
+test("접힌 명령의 실행 중 JSON 출력은 파싱하지 않고 종료 후 강조한다", () => {
+  const output = '{"runningPreview":42}';
+  const block = project([{ seq: 1, at: "2026-12-16T00:00:00Z", kind: "notification", method: "item/completed", params: {
+    item: { id: "json-output", type: "commandExecution", command: "node inspect", status: "completed", exitCode: 0, aggregatedOutput: output },
+  } }]).blocks[0];
+  if (block?.kind !== "command") throw Error("명령 없음");
+  const parse = spyOn(JSON, "parse");
+  try {
+    expect(renderCommand({ ...block, running: true }, false)).toContain("runningPreview");
+    expect(parse.mock.calls.some(([text]) => text === output)).toBe(false);
+    expect(renderCommand(block, false)).toContain('class="syntax-number">42');
+    expect(parse.mock.calls.some(([text]) => text === output)).toBe(true);
+  } finally {
+    parse.mockRestore();
+  }
 });
 
 test("셸 실행 파일·옵션·경로·문자열과 여러 명령을 구분하면서 heredoc 원문을 보존한다", () => {

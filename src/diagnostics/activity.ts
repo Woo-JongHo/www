@@ -161,7 +161,8 @@ async function verifyNativeActivity({ api, afterTwoFrames }: ProbeContext, texta
   activityTab.click();
   await afterTwoFrames();
 
-  const nativeProjection = projectNativeActivity(await readEvents(api), threadId, (await api.workspace())?.path);
+  const selected = await api.workspace();
+  const nativeProjection = projectNativeActivity(await api.events(selected), threadId, selected.path);
 
   const historySelectionPreserved = turnSelect.value === initialTurn.id && turnSelect.options.length === 2;
 

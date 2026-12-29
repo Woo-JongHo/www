@@ -162,6 +162,23 @@ function healthHistory() {
   return legacy ?? { version: "v3", entries: [], warning: "건전성 기록을 읽을 수 없습니다. WWW에서 npm run health를 실행해 다시 측정하세요." };
 }
 
+function validSampleDetails(rows: unknown, unreached: number, hostOnly: number, outside: number) {
+  if (!Array.isArray(rows) || rows.length !== unreached + hostOnly + outside) return false;
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (!row || typeof row.commit !== "string" || !/^[a-f0-9]{40}$/.test(row.commit)
+      || typeof row.path !== "string" || !row.path.startsWith("src/") || row.path.split("/").some((part: string) => part === ".." || part === "." || !part)) return false;
+    const key = row.commit + row.path;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    if (row.state === "unreached") unreached--;
+    else if (row.state === "hostOnly") hostOnly--;
+    else if (row.state === "outside") outside--;
+    else return false;
+  }
+  return !unreached && !hostOnly && !outside;
+}
+
 function validCost(value: unknown): boolean {
   if (!value || typeof value !== "object") return false;
   const count = (n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
@@ -170,7 +187,23 @@ function validCost(value: unknown): boolean {
     && Array.isArray(cost.tasks) && cost.tasks.length === 8 && cost.tasks.every((item: unknown) => {
       if (!item || typeof item !== "object") return false;
       const task: Record<string, unknown> = Object.fromEntries(Object.entries(item));
+      const sample = task.cochange;
+      if (sample !== undefined) {
+        if (!sample || typeof sample !== "object") return false;
+        const { direct, indirect, original, retained, hostOnly, outside, details } = Object.fromEntries(Object.entries(sample));
+        if (![direct, indirect, original, retained, hostOnly].every(count)
+          || hostOnly > retained || retained > original || retained - hostOnly > direct + indirect
+          || (outside !== undefined && (!count(outside) || direct + indirect > retained - hostOnly + outside))
+          || (details !== undefined && (!count(outside) || !validSampleDetails(details, original - retained, hostOnly, outside)))
+          || (hostOnly && !task.withHost)) return false;
+      }
+      const host = task.withHost;
+      if (host !== undefined && host !== null && (
+        typeof host !== "object" || !("direct" in host) || !("indirect" in host)
+        || !count(host.direct) || !count(host.indirect) || !count(task.direct) || !count(task.indirect)
+      )) return false;
       return typeof task.name === "string" && [task.files, task.areas, task.neighbors].every(count)
+        && ((task.direct === undefined && task.indirect === undefined) || (count(task.direct) && count(task.indirect)))
         && ((task.references === undefined && task.symbols === undefined) || (count(task.references) && count(task.symbols)))
         && Array.isArray(task.missing) && task.missing.every(file => typeof file === "string");
     });
@@ -446,7 +479,7 @@ async function captureActivity(window: BrowserWindow, directory: string) {
 }
 
 function createWindow(): void {
-  window = new BrowserWindow({ show: !(PROBE_PATH && process.env.WWW_NATIVE_PROBE === "1") || process.env.WWW_PROBE_SHOW_WINDOW === "1", width: 1440, height: 900, minWidth: 1040, minHeight: 680, backgroundColor: "#0b0b0c", webPreferences: { preload: join(DIST, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  window = new BrowserWindow({ show: !(PROBE_PATH && process.env.WWW_NATIVE_PROBE === "1") || process.env.WWW_PROBE_SHOW_WINDOW === "1", width: 1440, height: 900, minWidth: 1040, minHeight: 680, backgroundColor: "#0b0b0c", webPreferences: { additionalArguments: feedback ? ["--www-feedback-enabled"] : [], preload: join(DIST, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   window.on("close", confirmActiveQuit);
   if (PROBE_PATH && process.env.WWW_PROBE_REPORTS === "1") window.webContents.on("console-message", (_event, ...details) => console.log("report-probe-console", ...details));
   window.webContents.on("will-navigate", (event) => event.preventDefault());

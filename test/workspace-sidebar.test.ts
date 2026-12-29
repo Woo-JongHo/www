@@ -36,19 +36,22 @@ function unexpectedAction(): never {
   throw new Error("표시 중에 대화 전환이나 요청이 발생했습니다.");
 }
 
-test("채팅과 Node Map에서 첫 조회를 시작하기 전에는 빈 목록으로 단정하지 않는다", () => {
+test("목록 표시와 첫 조회의 준비 상태가 일치하고 숨은 목록은 조회를 시작하지 않는다", () => {
   const workspace = { name: "WWW", path: "/", branch: null, changes: 0, workspaceKey: "www", selectionEpoch: 1, processEpoch: "p" };
-  function InitialList({ chatVisible }: { chatVisible: boolean }) {
+  function InitialList({ catalogVisible }: { catalogVisible: boolean }) {
     const { list } = useConversationCatalog({
-      api: { listConversations: unexpectedAction }, workspace, current: () => workspace,
-      chatVisible, mapVisible: !chatVisible,
+      api: { listConversations: unexpectedAction }, workspace, capture: () => ({ selected: workspace, isCurrent: () => true }),
+      catalogVisible,
     });
+    expect(list.hidden).toBe(!catalogVisible);
+    expect(list.loading).toBe(catalogVisible);
     return createElement(ConversationList, {
-      ...list, hidden: false, threadId: null, selectionBlocked: false, switching: false, onSelect: unexpectedAction,
+      ...list, threadId: null, selectionBlocked: false, switching: false, onSelect: unexpectedAction,
     });
   }
-  for (const chatVisible of [true, false]) {
-    const html = renderToStaticMarkup(createElement(InitialList, { chatVisible }));
+  for (const catalogVisible of [true, false]) {
+    const html = renderToStaticMarkup(createElement(InitialList, { catalogVisible }));
+    if (!catalogVisible) continue;
     expect(html).not.toContain("저장된 대화가 없습니다.");
     expect(html).toContain("불러오는 중");
   }

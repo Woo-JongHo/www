@@ -34,6 +34,13 @@ function createTransitionBuffers() {
   };
 }
 
+/** 요청을 시작한 선택을 보존하고 응답을 반영할 때는 최신 탭·프로세스·프로젝트와 대조한다. */
+export function captureSelection<T extends SelectionRef>(ref: { readonly current: T | null }) {
+  const selected = ref.current;
+  if (!selected) return null;
+  return { selected, isCurrent: () => ref.current !== null && sameSelection(selected, ref.current) };
+}
+
 export function useSelection() {
   const [view, setView] = useState<SelectionView>({ workspace: null, threadId: null, resources: null });
   const [switching, setSwitching] = useState(false);
@@ -112,6 +119,7 @@ export function useSelection() {
   return {
     ...view, projectStorageWarnings, switching, transition,
     selectWorkspace, selectThread, requireSelection, matchesSelection,
+    capture: () => captureSelection(selectionRef),
     acceptResources, beginResourceLoad, liveConnection,
   };
 }

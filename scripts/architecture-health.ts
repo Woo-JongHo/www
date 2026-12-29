@@ -89,9 +89,10 @@ export function feature(file: string) {
 }
 
 // 경로는 최신 위치 우선. 과거 커밋에 역할이 없으면 비용 비교를 중단한다.
+const sessionPaths = "session/main/native-session.ts session/main/workspace-metadata.ts";
 const scenarios = [
   ["추가 지시와 승인·중단", "session/main/turn-control.ts"],
-  ["대화 전환과 Git 조회", "session/main/native-session.ts session/main/workspace-metadata.ts"],
+  ["대화 전환과 Git 조회", sessionPaths],
   ["세션 탭 관리", "projects/session-tabs.tsx projects/use-sessions.ts"],
   ["프로젝트 등록", "node-map/main/node-map-store.ts projects/main/project-catalog.ts projects/project-list-view.tsx"],
   ["채팅 상단 상태", "chat/chat-stage.tsx workspace/selection/conversation-stream.ts verification/use-verification.ts"],
@@ -108,7 +109,80 @@ function previousPath(file: string) {
     .replace(/^(sidebar|verification)\//, "workspace/$1/");
 }
 
-function changeCost(graph: ReturnType<typeof symbolGraph>, dependencies: Map<string, Set<string>>, runtimeTargets: Map<string, Set<string>>) {
+function staticReach(anchors: ReadonlySet<string>, runtimeTargets: ReadonlyMap<string, Set<string>>) {
+  // 먼저 모든 진입점의 이웃을 모아 최단 거리가 1인 파일을 간접 집계에서 제외한다.
+  const reached = new Set(anchors);
+  for (const file of anchors) {
+    for (const target of runtimeTargets.get(file) ?? []) reached.add(target);
+  }
+  const first = new Set(reached);
+  // Set 순회 중 추가된 파일도 방문하므로 순환과 중복 경로를 한 번씩만 처리한다.
+  for (const file of reached) {
+    if (anchors.has(file)) continue;
+    for (const target of runtimeTargets.get(file) ?? []) reached.add(target);
+  }
+  return {
+    counts: { direct: first.size - anchors.size, indirect: reached.size - first.size },
+    distance: (path: string) => anchors.has(path) ? 0 : first.has(path) ? 1 : reached.has(path) ? 2 : undefined,
+  };
+}
+
+type Reach = ReturnType<typeof staticReach>;
+
+// 같은 작업·커밋·파일을 추적한다. 다른 경로의 증가가 원래 관계의 감소를 가리지 않게 한다.
+type SampleFile = { commit: string; path: string };
+type SampleDetail = SampleFile & { state: "unreached" | "hostOnly" | "outside" };
+
+export function fixedSample(commits: readonly { id: string; changes: readonly { target: string }[] }[]) {
+  const samples = new Map<string, SampleFile[]>();
+  const baseline = new Map<string, Set<string>>();
+  for (const [name, paths] of scenarios) {
+    const anchors = new Set(paths.split(" ").map(path => "src/" + path));
+    samples.set(name, commits.flatMap(({ id, changes }) => {
+      const files = [...new Set(changes.map(change => change.target))];
+      if (!files.some(path => anchors.has(path))) return [];
+      return files.filter(path => !anchors.has(path)).map(path => ({ commit: id, path }));
+    }));
+  }
+  return (name: string, reach: Reach, extended: Reach | undefined, files: ReadonlyMap<string, unknown>) => {
+    const sample = samples.get(name) ?? [];
+    const initial = baseline.get(name) ?? new Set(sample.filter(row => reach.distance(row.path) !== undefined).map(row => row.path));
+    baseline.set(name, initial);
+    // 삭제와 경로 변경을 구별할 수 없으면 개선으로 집계하지 않는다.
+    if ([...initial].some(path => !files.has(path))) return undefined;
+    let direct   = 0;
+    let indirect = 0;
+    let original = 0;
+    let retained = 0;
+    let hostOnly = 0;
+    let outside  = 0;
+    const details: SampleDetail[] = [];
+    for (const row of sample) {
+      const { path } = row;
+      const distance = reach.distance(path);
+      if (distance === 1) direct++;
+      if (distance === 2) indirect++;
+      const viaHost = distance === undefined && !!extended?.distance(path);
+      if (!initial.has(path)) {
+        if (distance || viaHost) {
+          outside++;
+          details.push({ ...row, state: "outside" });
+        }
+        continue;
+      }
+      original++;
+      if (distance !== undefined) retained++;
+      else if (viaHost) {
+        retained++;
+        hostOnly++;
+        details.push({ ...row, state: "hostOnly" });
+      } else details.push({ ...row, state: "unreached" });
+    }
+    return { direct, indirect, original, retained, hostOnly, outside, details };
+  };
+}
+
+function changeCost(graph: ReturnType<typeof symbolGraph>, dependencies: Map<string, Set<string>>, runtimeTargets: Map<string, Set<string>>, sample?: ReturnType<typeof fixedSample>) {
   let edges = 0;
   let runtime = 0;
   let cross = 0;
@@ -139,13 +213,21 @@ function changeCost(graph: ReturnType<typeof symbolGraph>, dependencies: Map<str
     for (const file of anchors) {
       for (const target of dependencies.get(file) ?? []) if (!anchors.has(target)) neighbors.add(target);
     }
-    return { name, ...graph.cost(anchors), files: anchors.size, areas: areas.size, neighbors: neighbors.size, missing };
+    const reach = staticReach(anchors, runtimeTargets);
+    // 호스트로 옮긴 참조를 작업 범위 감소와 구분한다. 원래 기준 파일과 지표는 유지한다.
+    const host = "src/host/main/session-host.ts";
+    const extended = paths !== sessionPaths ? undefined
+      : missing.length || !dependencies.has(host) ? null
+      : staticReach(new Set([...anchors, host]), runtimeTargets);
+    const withHost = extended ? extended.counts : extended;
+    const cochange = missing.length || extended === null ? undefined : sample?.(name, reach, extended, dependencies);
+    return { name, ...graph.cost(anchors), files: anchors.size, areas: areas.size, neighbors: neighbors.size, ...reach.counts, withHost, cochange, missing };
   });
   return { edges, runtime, cross, crossRuntime, tasks };
 }
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function evaluate(files: ReadonlyMap<string, Facts>) {
+export function evaluate(files: ReadonlyMap<string, Facts>, sample?: ReturnType<typeof fixedSample>) {
   const product = [...files.keys()].filter(f => f.startsWith("src/")).sort();
   if (!product.length) throw Error("분석할 제품 소스가 없습니다.");
   const dependencies = new Map<string, Set<string>>();
@@ -230,5 +312,5 @@ export function evaluate(files: ReadonlyMap<string, Facts>) {
     metric("장애 격리", 7, "정적 순환 참조에 포함된 파일 수", excess(cyclic), 8),
     metric("확장성", 5, "파일별 내보내기 선언 12개 초과분", excess((_,v) => v.exports, 12), 160),
   ];
-  return { productFiles: product.length, directlyTested: tested.size, cost: changeCost(symbolGraph(files), dependencies, runtimeTargets), metrics, total: round(metrics.reduce((sum,m) => sum + m.score, 0)) };
+  return { productFiles: product.length, directlyTested: tested.size, cost: changeCost(symbolGraph(files), dependencies, runtimeTargets, sample), metrics, total: round(metrics.reduce((sum,m) => sum + m.score, 0)) };
 }

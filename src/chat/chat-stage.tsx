@@ -169,8 +169,9 @@ function ChatBody({ chat, active, switching, sessionId, threadId, connected, pro
         />
       )}
       <SideQuestionView question={commands.sideQuestion} onClose={commands.closeQuestion}/>
-      <FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/>
+      <FeedbackControl active={active} sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/>
       <ChatComposer
+        active           = {active                                                                   }
         snapshot         = {promptSnapshot                                                           }
         inputRef         = {promptInput                                                              }
         images           = {draftImage                                                               }

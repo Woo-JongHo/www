@@ -33,6 +33,9 @@ export function advanceConversationStream(current: ConversationStream, arrival: 
   const previous = reset ? { events: [], reconnect: null } : current;
   const batch = reduceConversationEvents(previous, snapshot, live, selection, threadId);
   const activity = resetActivity || batch.replaced ? createActivitySidebarState() : current.activity;
+  if (batch.events === current.events && batch.reconnect === current.reconnect && activity === current.activity) {
+    return { next: current, newContent: false, generation: batch.generation };
+  }
   const next: ConversationStream = {
     events: batch.events,
     reconnect: batch.reconnect,

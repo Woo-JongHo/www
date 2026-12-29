@@ -3,10 +3,10 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { evaluate, inspect, feature } from "../scripts/architecture-health.ts";
+import { evaluate, inspect, feature, fixedSample } from "../scripts/architecture-health.ts";
 import { scoreHealth, testRuns } from "../scripts/health-score.ts";
 import { symbolGraph } from "../scripts/symbol-impact.ts";
-import { history, installHook } from "../scripts/health-history.ts";
+import { history, installHook, sampleCommits, sampleFiles } from "../scripts/health-history.ts";
 
 function score(sources: Record<string,string>) {
   return evaluate(new Map(Object.entries(sources).map(([file,code]) => [file,inspect(file,code)])));
@@ -92,6 +92,13 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     expect(savedRuns[0].metrics[3].score).toBeLessThan(savedRuns[1].metrics[3].score);
     expect(savedRuns[0].metrics[0]).toEqual(savedRuns[1].metrics[0]);
     expect(savedRuns[1].metrics[3].measure).toContain("기록 없음");
+    git("mv","src/b.ts","src/moved file.ts");
+    git("commit","-m","경로만 변경");
+    const renamed = history(root,false).entries[0];
+    expect(renamed.changed.slice().sort()).toEqual(["src/b.ts","src/moved file.ts"]);
+    expect(renamed.metrics[0].measure).toContain("이동 1쌍을 합치면 평균 1파일");
+    expect(renamed.metrics[0].measure).toContain("이동 없는 2건 평균 1파일");
+    expect(renamed.cost.edges).toBe(commits[0].cost.edges);
     writeFileSync(hook,"# existing");
     expect(() => installHook(root)).toThrow("보존");
     expect(readFileSync(hook,"utf8")).toBe("# existing");
@@ -138,6 +145,40 @@ test("세션 탭의 위치가 바뀌어도 공통 외부 파일은 한 번만 �
   }
 });
 
+test("실행 의존은 순환과 중복을 제외하고 모든 진입점의 최단 거리로 센다", () => {
+  const report = score({
+    "src/projects/session-tabs.tsx": 'import "./a"; import type { T } from "./types";',
+    "src/projects/use-sessions.ts": 'import "./b"; import "./session-tabs";',
+    "src/projects/a.ts": 'import "./b"; import "./c";',
+    "src/projects/b.ts": 'import "./c";',
+    "src/projects/c.ts": 'import "./a"; import "./use-sessions";',
+    "src/projects/types.ts": "export type T = number;",
+  });
+  expect(report.cost.tasks[2]).toMatchObject({ neighbors: 3, direct: 2, indirect: 1, missing: [] });
+});
+
+test("작업판 참조를 세션 호스트로 옮겨도 호스트 포함 집계에 남는다", () => {
+  const session = "src/session/main/native-session.ts";
+  const host    = "src/host/main/session-host.ts";
+  const files = {
+    [session]: 'import "./panel";',
+    "src/session/main/workspace-metadata.ts": "export {};",
+    "src/session/main/panel.ts": 'import "./binding";',
+    "src/session/main/binding.ts": 'import "./native-session";',
+  };
+  const before = score({ ...files, [host]: 'import "../../session/main/native-session";' });
+  const after = score({
+    ...files,
+    [session]: 'import type { Panel } from "./panel";',
+    [host]: 'import "../../session/main/native-session"; import "../../session/main/panel";',
+  });
+  expect(before.cost.tasks[1]).toMatchObject({ files: 2, direct: 1, indirect: 1, withHost: { direct: 1, indirect: 1 } });
+  expect(after.cost.tasks[1]).toMatchObject({ files: 2, direct: 0, indirect: 0, withHost: { direct: 1, indirect: 1 } });
+  expect(after.cost.tasks.filter(task => task.withHost !== undefined)).toHaveLength(1);
+  expect(score(files).cost.tasks[1].withHost).toBeNull();
+  expect(score({ [host]: "export {};" }).cost.tasks[1].withHost).toBeNull();
+});
+
 test("이전 소유 폴더와 현재 역할을 구분하고 같은 기능의 의존 수를 보존한다", () => {
   for (const [oldPath, newPath] of [
     ["workspace/switcher/session-tabs.tsx", "projects/session-tabs.tsx"],
@@ -178,6 +219,15 @@ test("실제 제품의 대표 작업 8개와 Code Map 의존 그래프를 대조
   expect(reachable("src/activity/model/native-activity.ts").has("src/activity/model/resources/ledger.ts")).toBe(false);
   expect(reachable("src/workspace/use-workspace-tab.ts").has("src/monitor/monitoring-view.tsx")).toBe(false);
   expect(report.cost.tasks).toHaveLength(8);
+  const anchors = ["src/session/main/native-session.ts", "src/session/main/workspace-metadata.ts", "src/host/main/session-host.ts"];
+  const reached = new Set(anchors.flatMap(file => [...reachable(file)]));
+  expect(reached.has("src/activity/model/sidebar/catalog.ts")).toBe(true);
+  for (const file of ["activity-sidebar.ts", "sidebar/lifecycle.ts", "sidebar/snapshot.ts"]) {
+    expect(reached.has("src/activity/model/" + file)).toBe(false);
+  }
+  expect(reachable("src/activity/model/overview/subagents.ts").has("src/activity/model/native-activity.ts")).toBe(false);
+  const direct = new Set(runtime.filter(edge => anchors.includes(edge.from) && !anchors.includes(edge.to)).map(edge => edge.to));
+  expect(report.cost.tasks[1].withHost).toEqual({ direct: direct.size, indirect: reached.size - anchors.length - direct.size });
   for (const task of report.cost.tasks) {
     expect(task.missing).toEqual([]);
     expect(task.files).toBeGreaterThan(0);
@@ -207,6 +257,9 @@ test("v3는 기능을 가로지르는 변경과 한 파일에 집중된 변경�
   const b = { id: "b", files: ["src/sidebar/b.ts"] };
   const spread = { id: "c", files: [...a.files, ...b.files] };
   const base = scoreHealth(snapshot, [a,b], []);
+  const moved = scoreHealth(snapshot, [{ ...spread, moves: 1 }], []);
+  expect(moved.metrics[0].measure).toContain("이동 없는 0건 평균 표본 없음");
+  expect(moved.total).toBe(scoreHealth(snapshot, [spread], []).total);
   expect(scoreHealth(snapshot, [a,spread], []).metrics[0].score).toBeLessThan(base.metrics[0].score);
   expect(scoreHealth(snapshot, [a,a], []).metrics[5].score).toBeLessThan(base.metrics[5].score);
   const recent = Array.from({length: 30}, () => a);
@@ -226,4 +279,53 @@ test("심볼 영향은 별칭과 간접 소비자를 따라가며 지역 가림�
   expect(graph.impact(new Set(["src/a.ts#limit"]))).toEqual(["src/b.ts#ok", "src/c.tsx#View"]);
   expect(graph.cost(new Set(["src/b.ts"]))).toEqual({ symbols: 1, references: 1 });
   expect(graph.impact(new Set(["src/a.ts#other"]))).toEqual([]);
+});
+
+test("Git 표본은 이름 변경을 연결하고 한 커밋의 중복과 큰 변경을 제외한다", () => {
+  const first  = "a".repeat(40);
+  const second = "b".repeat(40);
+  const log = [second, "\nR100", "src/a.ts", "src/b.ts", first, "\nM", "src/a.ts", "M", "src/x.css",
+    first, ...Array.from({ length: 11 }, (_, i) => ["M", "src/" + i + ".ts"]).flat(), ""].join("\0");
+  expect(sampleFiles(log)).toEqual([["src/b.ts"], ["src/b.ts"]]);
+});
+
+test("호스트로 옮긴 동시 변경과 새로 생긴 참조를 기준 관계의 소멸과 구별한다", () => {
+  const entry = "src/session/main/native-session.ts";
+  const host  = "src/host/main/session-host.ts";
+  const old   = "src/old.ts";
+  const next  = "src/next.ts";
+  const ids = ["a".repeat(40), "b".repeat(40)];
+  const sample = fixedSample([[entry, old, old], [entry, old, next]].map((paths, index) => ({
+    id: ids[index], changes: paths.map(target => ({ target })),
+  })));
+  const outside = { commit: ids[1], path: next, state: "outside" as const };
+  const moved = (state: "unreached" | "hostOnly") => [...ids.map(commit => ({ commit, path: old, state })), outside];
+  function run(main: string, sessionHost: string, keep = true) {
+    const source = { [entry]: main, [host]: sessionHost, [next]: "", "src/session/main/workspace-metadata.ts": "" };
+    if (keep) Object.assign(source, { [old]: "" });
+    return evaluate(new Map(Object.entries(source).map(([file, code]) => [file, inspect(file, code)])), sample).cost.tasks[1].cochange;
+  }
+  expect(run('import "../../old";', "")).toEqual({ direct: 2, indirect: 0, original: 2, retained: 2, hostOnly: 0, outside: 0, details: [] });
+  expect(run('import "../../next";', 'import "../../old";')).toEqual({ direct: 1, indirect: 0, original: 2, retained: 2, hostOnly: 2, outside: 1, details: moved("hostOnly") });
+  expect(run('import "../../next";', "")).toEqual({ direct: 1, indirect: 0, original: 2, retained: 0, hostOnly: 0, outside: 1, details: moved("unreached") });
+  expect(run("", 'import "../../next";')).toEqual({ direct: 0, indirect: 0, original: 2, retained: 0, hostOnly: 0, outside: 1, details: moved("unreached") });
+  expect(run("", "", false)).toBeUndefined();
+});
+
+test("이동한 파일과 이전 이름을 재사용한 새 파일은 변경 시점에 따라 분리한다", () => {
+  const log = ["f".repeat(40), "\nA", "src/a.ts",
+    "e".repeat(40), "\nR100", "src/b.ts", "src/c.ts",
+    "d".repeat(40), "\nR095", "src/a.ts", "src/b.ts",
+    "c".repeat(40), "\nM", "src/a.ts", ""].join("\0");
+  expect(sampleFiles(log)).toEqual([["src/a.ts"], ["src/c.ts"], ["src/c.ts"], ["src/c.ts"]]);
+  expect(sampleCommits(log)[2]).toEqual({
+    id: "d".repeat(40), changes: [{ status: "R095", from: "src/a.ts", path: "src/b.ts", target: "src/c.ts" }],
+  });
+});
+
+test("이동 이력과 같은 이름의 새 파일에는 과거 폴더 별칭을 적용하지 않는다", () => {
+  const old = "src/workspace/switcher/new.ts";
+  const log = ["f".repeat(40), "\nA", old, "e".repeat(40), "\nR100", old, "src/projects/moved.ts",
+    "d".repeat(40), "\nM", old, ""].join("\0");
+  expect(sampleFiles(log)).toEqual([[old], ["src/projects/moved.ts"], ["src/projects/moved.ts"]]);
 });

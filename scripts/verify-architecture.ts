@@ -320,7 +320,33 @@ verification: try {
     await click('[data-testid="health-cost"] summary');
     await assert("document.querySelectorAll('[data-testid=health-task]').length === 8 && !document.querySelector('[data-testid=health-cost]').innerText.includes('측정 불가')", "대표 작업 8개 측정과 파일 매핑 확인");
     await evaluate("document.querySelector('[data-testid=health-cost]').scrollIntoView({block:'center'})");
-    await assert("Array.from(document.querySelectorAll('[data-testid=health-task]')).every(row => row.cells.length === 6 && [4,5].every(i => /^\\d+/.test(row.cells[i].innerText)))", "심볼 수와 선언별 연결 수가 8개 작업에 표시됨");
+    await assert("Array.from(document.querySelectorAll('[data-testid=health-task]')).every(row => row.cells.length === 8 && [4,5,6,7].every(i => /^\\d+/.test(row.cells[i].innerText)))", "직접·간접 정적 참조와 심볼 및 연결 수가 8개 작업에 표시됨");
+    await assert("/직접 \\d+.*간접 \\d+/.test(document.querySelector('[data-testid=health-session-host]')?.innerText)", "세션 호스트를 포함한 직접·간접 참조를 별도 표시");
+    const history: ReturnType<typeof import("./health-history.ts").history> = JSON.parse(await fs.readFile(path.join(root, "dist/health-history.json"), "utf8"));
+    if (!history.warning && history.entries.some(entry => entry.id === "5772b1a719f482ad50803763c74abfb36c818515")) {
+      const rows = history.entries[0].cost?.tasks.map(({ name, cochange }) => {
+        if (!cochange) throw Error(name + " 동시 변경 집계 누락");
+        const { direct, indirect, original, retained, hostOnly } = cochange;
+        return [name, direct, indirect, original, retained, hostOnly, original - retained, cochange.outside ?? "—"].map(String);
+      });
+      if (rows?.length !== 8) throw Error("Git 표본 작업 수 불일치");
+      const totals = [1,2,3,4,5,6,7].map(i =>
+        rows.some(row => row[i] === "—") ? "—" : String(rows.reduce((n, row) => n + Number(row[i]), 0)));
+      if (totals[2] !== "97") throw Error("기준 Git 교집합 재현 실패");
+      const expected = JSON.stringify([...rows, ["합계", ...totals]]);
+      await assert(`JSON.stringify(Array.from(document.querySelectorAll('[data-testid=health-cochange] tr')).slice(1).map(row => Array.from(row.cells, cell => cell.innerText))) === ${JSON.stringify(expected)}`, "Git 교집합 8개 작업의 모든 수치와 합계 대조");
+      const reasons = { unreached: "미검출", hostOnly: "호스트에만 잔존", outside: "기준 외" };
+      const details = history.entries[0].cost?.tasks.flatMap(task => (task.cochange?.details ?? []).map(row =>
+        [task.name, reasons[row.state], row.commit.slice(0, 7), row.path])) ?? [];
+      const detailCount = Number(totals[4]) + Number(totals[5]) + Number(totals[6]);
+      if (totals[6] !== "—" && details.length !== detailCount) throw Error("Git 경로별 상세 수와 합계 불일치");
+      if (details.length) {
+        await click('[data-testid="health-sample-details"] summary');
+        await assert(`JSON.stringify(Array.from(document.querySelectorAll('[data-testid=health-sample-details][open] tbody tr')).map(row => Array.from(row.cells, cell => cell.innerText))) === ${JSON.stringify(JSON.stringify(details))}`, "Git 경로별 구분·동시 변경 커밋·파일 대조");
+        await capture("health-sample-details");
+        await click('[data-testid="health-sample-details"] summary');
+      }
+    }
     await capture("health");
     await click('[data-testid="health-cost"] summary');
     await click('[data-testid="health-metric"] summary');

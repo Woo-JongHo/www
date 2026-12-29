@@ -3,33 +3,7 @@
  * @architecture arch.chat.sessions.requests
  * @implements RESP-CHAT-SESSIONS-REQUESTS
  */
-import { CHAT_IMAGE_REQUIREMENT, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from "../../contracts/model/chat";
-
-export function validateChatImage(value: unknown): string | undefined {
-  if (value === undefined) return undefined;
-  const invalid = () => new Error(`${CHAT_IMAGE_REQUIREMENT} 보낼 수 있습니다.`);
-  if (typeof value !== "string" || value.length > Math.ceil(MAX_CHAT_IMAGE_BYTES / 3) * 4 + 32) throw invalid();
-  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
-  if (!match?.[2]) throw invalid();
-  const bytes = Buffer.from(match[2], "base64");
-  if (bytes.length > MAX_CHAT_IMAGE_BYTES || bytes.toString("base64") !== match[2]) throw invalid();
-  const valid = match[1] === "png" ? bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
-    : match[1] === "jpeg" ? bytes.subarray(0, 3).toString("hex") === "ffd8ff"
-    : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
-  if (!valid) throw invalid();
-  return value;
-}
-
-export function validateChatImages(value: unknown): string[] {
-  if (value === undefined) return [];
-  const images = Array.isArray(value) ? value : [value];
-  if (images.length > MAX_CHAT_IMAGES) throw new Error(`이미지는 메시지당 ${MAX_CHAT_IMAGES}장까지 보낼 수 있습니다.`);
-  return images.map(image => {
-    const valid = validateChatImage(image);
-    if (!valid) throw new Error("유효한 이미지를 첨부해 주세요.");
-    return valid;
-  });
-}
+import { validateChatImages } from "../../contracts/model/chat-input";
 
 function nativeUserInput(text: string, image?: string | readonly string[]) {
   const message = { type: "text", text, text_elements: [] };

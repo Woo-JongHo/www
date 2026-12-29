@@ -5,9 +5,8 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { useEffect, useState         } from "react"            ;
+import      { useEffect, useMemo, useState} from "react"            ;
 import type { useChatDraft                } from "../renderer/chat-draft" ;
-import      { conversationKey             } from "../model/chat-state" ;
 import type { FoldedDraft                 } from "../composer/input" ;
 import      { createReadingMemory         } from "./memory"         ;
 import      { useScroll                   } from "./use-scroll"     ;
@@ -21,7 +20,7 @@ interface ReadingInput extends ScrollInput {
 
 export function useReading({ path, threadId, draft, ...viewport }: ReadingInput) {
   const [memory] = useState(createReadingMemory);
-  const currentKey = conversationKey(path, threadId);
+  const { currentKey, rowMemory } = useMemo(() => memory.open(path, threadId), [memory, path, threadId]);
   const { composer, promptSnapshot, draftImage } = draft;
   const scroll = useScroll(viewport, currentKey, save);
 
@@ -49,7 +48,6 @@ export function useReading({ path, threadId, draft, ...viewport }: ReadingInput)
     composer.restore(state);
   }
 
-  const rowMemory     = memory.rowMemory(currentKey)                 ;
   const hasOtherDraft = () => memory.hasOtherDraft(currentKey)       ;
   const adoptThread   = (id: string) => memory.adoptThread(path, id) ;
 

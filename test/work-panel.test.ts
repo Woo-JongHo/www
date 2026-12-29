@@ -103,6 +103,7 @@ test("완료 표시는 현재 실행과 필수 기준이 유효하고 확인이 
     criteria: [{ ...detail.criteria[0], applicability: { status: "current", reasons: [] } }],
   };
   const panel: WorkPanelSnapshot = { threadId: "a", state: "available", workId: done.workId, detail: done, reason: null, capturedAt: done.capturedAt };
+  expect(workVerificationState(panel).panel).toBe(panel);
   expect(workVerificationState(panel).complete).toBe(true);
   expect(workVerificationState(panel, true)).toMatchObject({ checking: true, complete: false });
   expect(workVerificationState({ ...panel, verificationPending: true }).complete).toBe(false);

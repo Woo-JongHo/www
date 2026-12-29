@@ -4,7 +4,7 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { parseHooksListResponse, parseSkillsListResponse } from "../model/activity-sidebar";
+import { parseHooksListResponse, parseSkillsListResponse } from "../model/sidebar/catalog";
 import type { AppEvent } from "../../contracts/model/events";
 
 interface Client {

@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { evaluate, healthVersion, inspect, sourceFile, type Facts } from "./architecture-health.ts";
+import { evaluate, fixedSample, healthVersion, inspect, sourceFile, type Facts } from "./architecture-health.ts";
 
 import { scoreHealth, testRuns } from "./health-score.ts";
 
@@ -28,7 +28,7 @@ function committed(root: string, id: string): Tree {
 // 병합도 첫 부모 기준으로 diff를 받아 다른 브랜치의 직전 출력과 혼동하지 않는다.
 function revisions(root: string) {
   const raw = git(root, ["log","--topo-order","--format=@@%H%x00%P%x00%cI%x00%s","--raw","-z",
-    "--no-renames","--no-abbrev","--diff-merges=first-parent","--root","HEAD"]);
+    "--find-renames=50%","--no-abbrev","--diff-merges=first-parent","--root","HEAD"]);
   const fields = raw.toString().split("\0");
   const rows = [];
   let i = 0;
@@ -40,14 +40,77 @@ function revisions(root: string) {
     const date = fields[i++];
     const subject = fields[i++];
     const updates: Tree = new Map();
+    let moves = 0;
     while (fields[i]?.trimStart().startsWith(":")) {
-      const [,mode,,hash] = fields[i++].trimStart().split(" ");
-      const file = fields[i++];
+      const [,mode,,hash,status] = fields[i++].trimStart().split(" ");
+      let file = fields[i++];
+      if (status.startsWith("R")) {
+        const previous = file;
+        file = fields[i++];
+        if (tracked(previous)) updates.set(previous, "");
+        // 양쪽 모두 제품 코드일 때만 삭제·추가 두 경로를 한 파일로 대응한다.
+        if ([previous, file].every(path => path.startsWith("src/") && sourceFile(path))) moves++;
+      }
       if (tracked(file)) updates.set(file,mode.startsWith("100") ? hash : "");
     }
-    rows.push({ id, parent, date, subject, updates });
+    rows.push({ id, parent, date, subject, updates, moves });
   }
   return rows.reverse();
+}
+
+const reference = "5772b1a719f482ad50803763c74abfb36c818515";
+const cutoff    = "6a471c74d2fef6ccfee51456a9d6500a268523cf";
+
+function samplePath(path: string) {
+  return path.replace(/^src\/workspace\/switcher\//, "src/projects/")
+    .replace(/^src\/workspace\/monitoring\//, "src/monitor/")
+    .replace(/^src\/workspace\/(sidebar\/|verification\/)/, "src/$1")
+    .replace("src/workspace/line-icon.", "src/sidebar/line-icon.")
+    .replace(/^src\/workspace\/(workspace-app|status-bar)\./, "src/workspace/layout/$1.")
+    .replace("src/workspace/chat-stage.", "src/chat/chat-stage.")
+    .replace(/^src\/(main|preload|renderer)\./, "src/app/$1.");
+}
+
+// 최신 커밋부터 거슬러 올라간다. 옛 경로에 새로 생긴 파일은 과거 이동을 따라가지 않는다.
+export function sampleCommits(log: string) {
+  const fields = log.split("\0");
+  const moves = new Map<string, string>();
+  const commits = [];
+  const renamed = new Set<string>();
+  const hash = /^[a-f0-9]{40}$/;
+  let i = 0;
+  while (i < fields.length - 1) {
+    const id = fields[i++];
+    if (!hash.test(id)) throw Error("동시 변경 커밋 형식 오류");
+    const changes = [];
+    const origins = new Map<string, string>();
+    const added = new Set<string>();
+    while (i < fields.length - 1 && !hash.test(fields[i])) {
+      const status = fields[i++].trimStart();
+      const from = status.startsWith("R") ? fields[i++] : undefined;
+      const path = fields[i++];
+      const target = moves.get(path) ?? path;
+      if (from) {
+        origins.set(from, target);
+        renamed.add(from);
+      }
+      if (from || status === "A") added.add(path);
+      if (/\.(tsx?|mts)$/.test(path)) changes.push({ status, from, path, target });
+    }
+    // 같은 커밋의 이동은 동시에 적용한다. 표본 밖의 대규모 폴더 이동도 연결한다.
+    for (const path of added) moves.delete(path);
+    for (const [from, target] of origins) moves.set(from, target);
+    if (changes.length && changes.length <= 10) commits.push({ id, changes });
+  }
+  // 명시적인 이동 기록이 없는 옛 디렉터리만 위치 별칭으로 보완한다.
+  for (const { changes } of commits) {
+    for (const change of changes) if (!renamed.has(change.target)) change.target = samplePath(change.target);
+  }
+  return commits;
+}
+
+export function sampleFiles(log: string) {
+  return sampleCommits(log).map(commit => commit.changes.map(change => change.target));
 }
 
 function working(root: string, cache: Map<string, Facts>, evidence: Evidence): Tree {
@@ -73,7 +136,7 @@ function working(root: string, cache: Map<string, Facts>, evidence: Evidence): T
 }
 
 // 변경된 파일만 Git 객체에서 읽는다. 과거 커밋의 코드는 실행하지 않는다.
-function readFacts(root: string, tree: Tree, cache: Map<string, Facts>, evidence: Evidence) {
+function readFacts(root: string, tree: Tree, cache: Map<string, Facts>, evidence: Evidence, sample?: ReturnType<typeof fixedSample>) {
   const missing = [...tree].filter(([file,id]) => !(ledger(file) ? evidence : cache).has(file+":"+id));
   if (missing.length) {
     const data = git(root, ["cat-file","--batch"], missing.map(([,id]) => id+"\n").join(""));
@@ -100,7 +163,7 @@ function readFacts(root: string, tree: Tree, cache: Map<string, Facts>, evidence
     if (!fact) throw Error("파일 분석 결과 누락");
     facts.set(file,fact);
   }
-  return { snapshot: evaluate(facts), runs };
+  return { snapshot: evaluate(facts, sample), runs };
 }
 
 function changes(current: Tree, parent: Tree) {
@@ -119,8 +182,9 @@ export function history(root: string, includeWork = true) {
   const local = includeWork ? working(root,cache,evidence) : null;
   type Window = Parameters<typeof scoreHealth>[1];
   const windows = new Map<string, Window>();
-  function measure(tree: Tree, recent: Window) {
-    const { snapshot, runs } = readFacts(root,tree,cache,evidence);
+  const samples = new Map<string, ReturnType<typeof fixedSample>>();
+  function measure(tree: Tree, recent: Window, sample?: ReturnType<typeof fixedSample>) {
+    const { snapshot, runs } = readFacts(root,tree,cache,evidence,sample);
     return scoreHealth(snapshot,recent,runs);
   }
   const entries = [];
@@ -129,7 +193,12 @@ export function history(root: string, includeWork = true) {
   let head: string | null = null;
   try {
     const trees = new Map<string, Tree>();
-    for (const {id,parent,date,subject,updates} of revisions(root)) {
+    const shallow = git(root,["rev-parse","--is-shallow-repository"]).toString().trim() === "true";
+    for (const {id,parent,date,subject,updates,moves} of revisions(root)) {
+      if (id === reference && !shallow && trees.has(cutoff)) {
+        const log = git(root, ["log","--topo-order","--no-merges","-M50%","--name-status","-z","--format=%H",cutoff,"--","src"]);
+        samples.set(id, fixedSample(sampleCommits(log.toString())));
+      } else if (parent && samples.has(parent)) samples.set(id, samples.get(parent)!);
       const base = parent ? trees.get(parent) : new Map<string,string>();
       if (!base) throw Error("부모 커밋 누락");
       const tree = new Map(base);
@@ -141,16 +210,16 @@ export function history(root: string, includeWork = true) {
       const changed = changes(tree,base).filter(sourceFile);
       const product = changed.filter(file => file.startsWith("src/"));
       const prior = parent ? windows.get(parent) ?? [] : [];
-      const recent = parent && product.length ? [...prior,{ id, files: product }].slice(-30) : prior;
+      const recent = parent && product.length ? [...prior,{ id, files: product, moves }].slice(-30) : prior;
       windows.set(id,recent);
       if ([...tree.keys()].some(file => file.startsWith("src/"))) {
-        entries.push({ id, parent, subject, date, changed, ...measure(tree,recent) });
+        entries.push({ id, parent, subject, date, changed, ...measure(tree,recent,samples.get(id)) });
       }
       previous = tree;
       head = id;
     }
     if (head && changes(previous,committed(root,head)).length) throw Error("Git 트리 대조 실패");
-    if (git(root,["rev-parse","--is-shallow-repository"]).toString().trim() === "true") warning = "얕은 복제에서 확인 가능한 이력만 표시합니다.";
+    if (shallow) warning = "얕은 복제에서 확인 가능한 이력만 표시합니다.";
   } catch (error) {
     if (!local || existsSync(join(root,".git")) && gitHasHead(root)) throw error;
     warning = "Git 이력을 불러올 수 없어 작업본만 표시합니다.";
@@ -161,7 +230,7 @@ export function history(root: string, includeWork = true) {
     const changed = head ? changes(local,previous) : [];
     if (!entries.length || changed.length) entries.push({
       id: "working", parent: head, subject: "측정 시점의 작업본", date: new Date().toISOString(),
-      changed: changed.filter(sourceFile), ...measure(local,head ? windows.get(head) ?? [] : []),
+      changed: changed.filter(sourceFile), ...measure(local,head ? windows.get(head) ?? [] : [],head ? samples.get(head) : undefined),
     });
   }
   return { version: healthVersion, entries: entries.reverse(), warning };

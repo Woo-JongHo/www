@@ -116,9 +116,17 @@ export function createTurnUsage(turns: readonly UsageTurn[], historyTruncated: b
     totals.set(threadId, { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, reasoningOutputTokens: 0, totalTokens: 0, cacheWriteInputTokens: 0 });
   }
 
+  function latestTurn(threadId: string) {
+    for (let index = turns.length - 1; index >= 0; index--) {
+      const turn = turns[index];
+      if (turn?.threadId === threadId) return turn;
+    }
+    return undefined;
+  }
+
   function begin(turn: UsageTurn) {
     const { threadId } = turn;
-    const previous = turns.filter((turn) => turn.threadId === threadId).at(-1)                                              ;
+    const previous = latestTurn(threadId);
     const baseline = previous ? (previous.endedAt ? turnTotals.get(previous) ?? null : null) : totals.get(threadId) ?? null ;
     baselines.set(turn, historyTruncated || unsafeUsageThreads.has(threadId) ? null : baseline);
   }
@@ -139,7 +147,7 @@ export function createTurnUsage(turns: readonly UsageTurn[], historyTruncated: b
     const last       = usage (tokenUsage.last ) ;
     if (!total || !last) return false;
     const previous  = turnTotals.get(turn)                                                                             ;
-    const latest    = turns.filter((candidate) => candidate.threadId === threadId).at(-1) ;
+    const latest    = latestTurn(threadId);
     const reference = previous ?? (latest === turn ? totals.get(threadId) : undefined)                                 ;
     turnTotals.set(turn, total);
     turn.lastRequestUsage = last;

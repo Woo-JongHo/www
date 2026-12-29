@@ -6,7 +6,7 @@
  */
 import type { ResourceObservationInput, ResourceScope, ResourceSnapshot, AppEvent, ScopedAppEvent, RpcId, SelectionRef, WorkspaceSelection, SideQuestionContext, NativeReportJob, NativeGoalStatus, NativeGoalResult } from "../../shared";
 import { type ChildProcessWithoutNullStreams } from "node:child_process";
-import { createTurnPanel } from "./turn-panel";
+import type { createTurnPanel } from "./turn-panel";
 import { registerTurnControl, type StartInput } from "./turn-control";
 import { createSessionRuntime, type SessionClient, type SessionMessage } from "./session-runtime";
 import { createNativeLifecycle } from "./native-lifecycle";
@@ -24,6 +24,7 @@ import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, type NativeCompactio
 
 
 export interface NativeSessionOptions extends SessionProjectOptions {
+  createTurnPanel: typeof createTurnPanel;
   id: string;
   processEpoch: string;
   appVersion: string;
@@ -60,7 +61,7 @@ interface CompactTurn {
 }
 
 export function createNativeSession(options: NativeSessionOptions) {
-  const { ledger, projects, processEpoch } = options;
+  const { ledger, projects, processEpoch, createTurnPanel } = options;
   let title  = "새 대화" ;
   let failed = false     ;
   let selectionEpoch = 0;
