@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-33d924aa-f09c-4ef8-b87d-a65f9d281ce8",
+  "title"        : "Code Map 심볼 의존성과 대표 작업 재현 비교",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "커밋별 심볼 연결 비교",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-2",
+      "description": "8개 작업의 동일 변경 전후 재현과 영향 범위 집계",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-3",
+      "description": "공유 정책 개선과 회귀 검증",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "code-map-replay-20261230",
+    "requestHash": "b056a818307a2b61f488c2c16a961bd611598a3f57d921a5c5c7d62ebd626aea",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src",
+        "test",
+        "scripts",
+        "docs/specs/ecosystem.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"npm\",\"run\",\"check\"]"
+      ],
+      "commit"     : true,
+      "publish"    : true,
+      "source"     : "direct_user_request",
+      "requestHash": "b056a818307a2b61f488c2c16a961bd611598a3f57d921a5c5c7d62ebd626aea"
+    },
+    "inputs": [
+      "scripts",
+      "src",
+      "test"
+    ],
+    "nextAction": "verify",
+    "verifications": [],
+    "reviews": []
+  }
+}

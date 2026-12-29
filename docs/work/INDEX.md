@@ -510,6 +510,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Ecosystem/009-Code%20Map%20Git%20%EB%B3%80%EA%B2%BD%EA%B3%BC%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%8B%A4%ED%8C%A8%20%EC%9D%B4%EB%A0%A5%20%EA%B8%B0%EB%B0%98%20%EC%97%AC%EC%84%AF%20%EC%98%81%EC%97%AD%20%ED%8F%89%EA%B0%80/spec.md)
 - [작업 레코드](Ecosystem/009-Code%20Map%20Git%20%EB%B3%80%EA%B2%BD%EA%B3%BC%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%8B%A4%ED%8C%A8%20%EC%9D%B4%EB%A0%A5%20%EA%B8%B0%EB%B0%98%20%EC%97%AC%EC%84%AF%20%EC%98%81%EC%97%AD%20%ED%8F%89%EA%B0%80/work.json)
 
+### 010 — Code Map 심볼 의존성과 대표 작업 재현 비교
+
+- [명세](Ecosystem/010-Code%20Map%20%EC%8B%AC%EB%B3%BC%20%EC%9D%98%EC%A1%B4%EC%84%B1%EA%B3%BC%20%EB%8C%80%ED%91%9C%20%EC%9E%91%EC%97%85%20%EC%9E%AC%ED%98%84%20%EB%B9%84%EA%B5%90/spec.md)
+- [작업 레코드](Ecosystem/010-Code%20Map%20%EC%8B%AC%EB%B3%BC%20%EC%9D%98%EC%A1%B4%EC%84%B1%EA%B3%BC%20%EB%8C%80%ED%91%9C%20%EC%9E%91%EC%97%85%20%EC%9E%AC%ED%98%84%20%EB%B9%84%EA%B5%90/work.json)
+
 ## Reports
 
 ### 001 — 작업 종료 보고서와 앱 리포트
