@@ -455,6 +455,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Ecosystem/007-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20GitHub%20%EC%A0%80%EC%9E%A5%EC%86%8C%20%EC%A3%BC%EC%86%8C/spec.md)
 - [작업 레코드](Ecosystem/007-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20GitHub%20%EC%A0%80%EC%9E%A5%EC%86%8C%20%EC%A3%BC%EC%86%8C/work.json)
 
+### 008 — Code Map 커밋별 아키텍처 건전성 추적과 화면 결합 완화
+
+- [명세](Ecosystem/008-Code%20Map%20%EC%BB%A4%EB%B0%8B%EB%B3%84%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EA%B1%B4%EC%A0%84%EC%84%B1%20%EC%B6%94%EC%A0%81%EA%B3%BC%20%ED%99%94%EB%A9%B4%20%EA%B2%B0%ED%95%A9%20%EC%99%84%ED%99%94/spec.md)
+- [작업 레코드](Ecosystem/008-Code%20Map%20%EC%BB%A4%EB%B0%8B%EB%B3%84%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EA%B1%B4%EC%A0%84%EC%84%B1%20%EC%B6%94%EC%A0%81%EA%B3%BC%20%ED%99%94%EB%A9%B4%20%EA%B2%B0%ED%95%A9%20%EC%99%84%ED%99%94/work.json)
+
 ## Reports
 
 ### 001 — 작업 종료 보고서와 앱 리포트
