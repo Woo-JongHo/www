@@ -86,6 +86,9 @@ try {
     await command("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", buttons: 0, clickCount: 1 });
   };
   await wait("Boolean(window.www && document.querySelector('[data-testid=global-dashboard-nav]')?.checkVisibility())", "실제 Electron 및 프로젝트 목록 준비");
+  // 프로젝트 목록이 채워지면 버튼 위치가 달라져 이전 좌표가 다른 행을 가리킬 수 있다.
+  await wait("document.querySelector('[data-testid=open-current-workspace]:not(:disabled)')?.checkVisibility()", "프로젝트 카탈로그 로드 완료");
+  await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
   await click('[data-testid="global-dashboard-nav"]');
   await wait("document.querySelector('[data-testid=view-page]')?.checkVisibility()", "전체 대시보드 진입");
   await evaluate(await fs.readFile(bundle, "utf8"));

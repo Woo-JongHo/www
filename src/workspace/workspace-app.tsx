@@ -19,7 +19,7 @@ import { ChatTranscript } from "../chat/transcript/transcript";
 import type { SidebarPage, WorkspaceView } from "./sidebar/navigation";
 import { WorkspaceSidebar } from "./sidebar/sidebar";
 import { useSelection } from "./selection/use-selection";
-import { createWorkspaceNavigation } from "./selection/use-workspace-navigation";
+import { createTransitions } from "./selection/transitions";
 import { useConversationStream } from "./selection/use-conversation-stream";
 import { WorkspaceSurfaces } from "./workspace-surfaces";
 import { FeedbackControl } from "../feedback/renderer/feedback-view";
@@ -30,17 +30,14 @@ import { DashboardSurface } from "./dashboard/dashboard-surface";
 import { useDashboard } from "./dashboard/use-dashboard";
 import { useSessionApi } from "../bridge/renderer/session-api";
 import { ProjectList, projectTabsFor, useProjectList } from "./switcher/project-list";
-import { SessionSwitcher, SessionTabs } from "./switcher/session-tabs";
-import type { SessionCloseState, SessionTabsProps } from "./switcher/session-tabs";
+import { SessionSwitcher, SessionTabs, type SessionCloseState, type SessionTabsProps } from "./switcher/session-tabs";
 import { ChatComposer, createChatThumbnail } from "../chat/composer/composer";
 import { useChatDraft } from "../chat/renderer/chat-draft";
-import { sendChat } from "../chat/renderer/chat-send";
-import type { ChatSendState } from "../chat/renderer/chat-send";
+import { sendChat, type ChatSendState } from "../chat/renderer/chat-send";
 import { chatStatus } from "../chat/model/chat-status";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Block } from "../chat/model/projection";
-import type { TurnState, SelectionRef, ResourceScope, ProjectInfo } from "../shared";
-import type { ChatTheme, NativeSessionSummary } from "../shared";
+import type { ChatTheme, NativeSessionSummary, ProjectInfo, ResourceScope, SelectionRef, TurnState } from "../shared";
 
 function turnLabel(turn: TurnState): string {
   if (turn === "idle"       ) return "요청 전";
@@ -158,15 +155,45 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const currentProject  = projects.find(project => project.path && project.workspaceKey === workspace?.workspaceKey) ;
   const showRpaStandard = workspace?.hasRpaProfile === true && Boolean(currentProject)                               ;
 
-  const { selectConversation, changeProject, openDashboardProject } = createWorkspaceNavigation({
+  const { selectConversation, changeProject } = createTransitions({
     api, selectionBlocked, reopen: session.requiresReopen ? session : null,
     ...selection.transition,
     rememberReading, setError, setProjectError, consumeEvents,
     projectListOpen: () => listPanel.current !== null,
-    workspace, view, setView, setTargetKey, setProjectListOpen, closeProjectList,
-    setProjectStorageWarnings, clearConversations, clearReportHint, restoreReading,
-    setInputNotice, refreshConversations, refreshProjects, refreshDashboard,
+    restoreReadingState(result, projectChanged) {
+      if (projectChanged) {
+        if (result.resourceStorageWarnings?.length) setProjectStorageWarnings(result.resourceStorageWarnings);
+        clearConversations();
+        clearReportHint();
+      }
+      restoreReading(threadRef.current, result.workspace.path);
+      setInputNotice("");
+    },
+    onProject(project, destination) {
+      setError("");
+      setProjectError("");
+      setTargetKey(project.projectId);
+      setView(destination);
+      setProjectListOpen(false);
+    },
+    onConversation() {
+      setView("chat");
+      void refreshConversations();
+      void refreshProjects();
+    },
   });
+
+  function openDashboardProject(project: ProjectInfo) {
+    if (!workspace || !selectionRef.current) return;
+    if (project.workspaceKey === workspace.workspaceKey) {
+      if (view === "home" || view === "start") {
+        setTargetKey(project.projectId);
+        setView("dashboard");
+        if (view === "home") void refreshDashboard();
+      }
+      closeProjectList();
+    } else { void changeProject(project, "dashboard"); }
+  }
 
   const toggleChatPanel = (panel: "navigation" | "agent") => {
     scroll.capturePanelAnchor();

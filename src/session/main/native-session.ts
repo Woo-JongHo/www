@@ -33,7 +33,7 @@ import { nativeWorkPanelContext, type WorkPanelSnapshot } from "../../work-panel
 import { createWorkPanelSession } from "../../work-panel/main/work-panel-session";
 import { readWorkPanelBinding } from "../../work-panel/main/work-panel-binding";
 import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "../../activity/model/native-activity";
-import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "../../shared";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "../../shared";
 
 
 export interface NativeSessionOptions {
@@ -126,12 +126,6 @@ export function createNativeSession(options: NativeSessionOptions) {
   let compaction  : NativeSessionSummary["compaction"] = { state: "idle" }                   ;
   let compactTurn : CompactTurn | null                 = null                                ;
   const compactionHistories = new Map<string, NativeCompactionRecord[]>();
-
-  function nativeTimestamp(value: unknown): string | null {
-    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return null;
-    const date = new Date(value);
-    return Number.isFinite(date.getTime()) ? date.toISOString() : null;
-  }
 
   function finishCompaction(result: NativeSessionSummary["compaction"]): void {
     if (compactTurn) {
@@ -688,8 +682,8 @@ export function createNativeSession(options: NativeSessionOptions) {
     if ((method === "item/started" || method === "item/completed") && item?.type === "contextCompaction"
       && params?.threadId === activeThreadId && typeof params.turnId === "string" && compactTurn?.id === params.turnId) {
       if (typeof item.id === "string" && item.id) compactTurn.record.id = item.id;
-      compactTurn.record.startedAt = nativeTimestamp(item.startedAtMs) ?? compactTurn.record.startedAt ?? (method === "item/started" ? new Date().toISOString() : null);
-      if (method === "item/completed") compactTurn.record.completedAt = nativeTimestamp(item.completedAtMs) ?? compactTurn.record.completedAt;
+      compactTurn.record.startedAt = compactionTimestamp(item.startedAtMs) ?? compactTurn.record.startedAt ?? (method === "item/started" ? new Date().toISOString() : null);
+      if (method === "item/completed") compactTurn.record.completedAt = compactionTimestamp(item.completedAtMs) ?? compactTurn.record.completedAt;
     }
     if (method === "item/completed" && item?.type === "contextCompaction" && params?.threadId === activeThreadId
       && typeof params.turnId === "string" && compactTurn && compactTurn.id === params.turnId) {

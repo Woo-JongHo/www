@@ -194,7 +194,7 @@ export function architectureBoxboxMode(root: string, tool: CanonicalTool): strin
   if (result.error || result.status !== 0) throw Error(`BoxBox mode 조회 실패: ${result.error?.message ?? `${result.stdout}\n${result.stderr}`}`);
   const report = jsonObject(JSON.parse(result.stdout));
   if (report.tool !== "boxbox" || report.command !== "mode" || report.scope !== "project" || report.ok !== true || report.error
-    || typeof report.mode !== "string" || !["off", "check", "align", "refactor"].includes(report.mode)) throw Error("BoxBox project mode 응답이 잘못됐습니다.");
+    || typeof report.mode !== "string" || !["off", "auto", "check", "align", "refactor"].includes(report.mode)) throw Error("BoxBox project mode 응답이 잘못됐습니다.");
   return report.mode;
 }
 

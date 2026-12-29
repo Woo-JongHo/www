@@ -4,8 +4,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect, useRef, useState } from "react";
-import type { OperationsCommand, OperationsSnapshot } from "../../shared";
-import type { DashboardSnapshot, DashboardWorkDetail, WorkspaceSelection } from "../../shared";
+import type { DashboardSnapshot, DashboardWorkDetail, OperationsCommand, OperationsSnapshot, WorkspaceSelection } from "../../shared";
 import { WorkDetailContent } from "../../dashboard/renderer/dashboard-view";
 import { useSessionApi } from "../../bridge/renderer/session-api";
 

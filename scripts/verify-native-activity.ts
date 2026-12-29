@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 실제 Electron과 합성 subprocess의 활동 표시 연결을 검사한다. 실제 모델·계정 검증은 아니다.
+import { createPressPrompt } from "./verification/prompt-key.ts";
 import { seedProbeProjects } from "./verification/project-catalog-fixture.ts";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -160,17 +161,7 @@ async function verifyObservability(): Promise<void> {
     const command = (method: string, params: Record<string, unknown> = {}): Promise<unknown> => new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); socket!.send(JSON.stringify({ id, method, params })); });
     const evaluate = async (expression: string): Promise<unknown> => { const result = await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (!object(result) || result.exceptionDetails) throw new Error(JSON.stringify(result)); return object(result.result) ? result.result.value : null; };
     const wait = async (expression: string, label: string) => { for (let attempt = 0; attempt < (usesLiveModel ? 1_800 : 300); attempt++) { if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw new Error(`${label}: ${String(await evaluate("document.body.innerText"))}`); };
-    const pressPrompt = async (key: "Enter" | "Escape", scope = ".session-surface:not([hidden])") => {
-      const selector = scope + ' [data-testid="prompt-input"]';
-      await evaluate(`(() => {
-        const input = document.querySelector(${JSON.stringify(selector)});
-        if (!(input instanceof HTMLTextAreaElement) || input.closest('[hidden]') || input.disabled) throw Error('입력창을 사용할 수 없습니다.');
-        input.focus();
-      })()`);
-      const code = key === "Enter" ? 13 : 27;
-      await command("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code });
-      await command("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code });
-    };
+    const pressPrompt = createPressPrompt(evaluate, command);
     const click = async (selector: string) => { await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!(e instanceof HTMLElement)||e.closest('[hidden]')||e.disabled)throw Error('클릭 불가');e.click()})()`); };
     const screenshot = async (name: string) => { const result = await command("Page.captureScreenshot", { format: "png" }); if (!object(result) || typeof result.data !== "string") throw new Error("화면 캡처 실패"); await fs.writeFile(path.join(directory, name), Buffer.from(result.data, "base64")); };
 

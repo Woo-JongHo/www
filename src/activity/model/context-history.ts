@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import type { AppEvent, NativeCompactionRecord } from "../../shared";
+import { compactionTimestamp, type AppEvent, type NativeCompactionRecord } from "../../shared";
 
 export interface ContextHistoryProjection {
   occupiedTokens : null                         ;
@@ -14,12 +14,6 @@ export interface ContextHistoryProjection {
 
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-}
-
-function timestamp(value: unknown): string | null {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return null;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
 
 function tokens(value: unknown): number | null {
@@ -38,8 +32,8 @@ function eventRecord(event: AppEvent, threadId: string, rows: ReadonlyMap<string
     id                  : item.id,
     threadId,
     observedAt          : event.at,
-    startedAt           : timestamp(item.startedAtMs) ?? previous?.startedAt ?? (completed ? null : observed),
-    completedAt         : completed ? timestamp(item.completedAtMs) ?? previous?.completedAt ?? observed : null,
+    startedAt           : compactionTimestamp(item.startedAtMs) ?? previous?.startedAt ?? (completed ? null : observed),
+    completedAt         : completed ? compactionTimestamp(item.completedAtMs) ?? previous?.completedAt ?? observed : null,
     cause               : "unknown",
     outcome             : completed ? item.success === false || item.error ? "failed" : "completed" : "unknown",
     beforeContextTokens : null,

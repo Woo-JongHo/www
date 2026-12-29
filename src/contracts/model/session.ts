@@ -97,6 +97,12 @@ export type NativeCompaction =
   | { state: "idle" | "pending" | "running" | "completed" }
   | { state: "failed" | "unknown" | "timed_out"; message: string };
 
+export function compactionTimestamp(value: unknown): string | null {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
+}
+
 export interface NativeCompactionRecord {
   id                  : string                                  ;
   threadId            : string                                  ;

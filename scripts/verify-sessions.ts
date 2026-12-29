@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 실제 Electron·IPC·stdio 검증이며 Native는 합성 fixture다.
+import { createPressPrompt } from "./verification/prompt-key.ts";
 import      { seedProbeProjects } from "./verification/project-catalog-fixture.ts" ;
 import      { spawn             } from "node:child_process"                        ;
 import      { promises as fs    } from "node:fs"                                   ;
@@ -44,17 +45,7 @@ try {
   const command  = (method: string, params: Data = {}): Promise<unknown> => new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); socket!.send(JSON.stringify({ id, method, params })); })                                                                       ;
   const evaluate = async (expression: string) => { const value = obj(await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true })); if (value.exceptionDetails) throw Error(JSON.stringify(value.exceptionDetails)); return obj(value.result).value; }  ;
   const wait     = async (expression: string, label: string) => { for (let i = 0; i < 400; i++) { if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; } await pause(50); } throw Error(`${label}: ${String(await evaluate("document.body.innerText"))}`); } ;
-  const pressPrompt = async (key: "Enter" | "Escape", scope = ".session-surface:not([hidden])") => {
-    const selector = scope + ' [data-testid="prompt-input"]';
-    await evaluate(`(() => {
-      const input = document.querySelector(${JSON.stringify(selector)});
-      if (!(input instanceof HTMLTextAreaElement) || input.closest('[hidden]') || input.disabled) throw Error('입력창을 사용할 수 없습니다.');
-      input.focus();
-    })()`);
-    const code = key === "Enter" ? 13 : 27;
-    await command("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code });
-    await command("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code });
-  };
+  const pressPrompt = createPressPrompt(evaluate, command);
   const click         = async (selector: string) => { await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!(n instanceof HTMLElement)||n.closest('[hidden]')||('disabled' in n&&n.disabled))throw Error('클릭 불가: '+${JSON.stringify(selector)});n.click()})()`); }                                                                   ;
   const input         = async (id: string, value: string) => { await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(`[data-session-id="${id}"] [data-testid="prompt-input"]`)});Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(n,${JSON.stringify(value)});n.dispatchEvent(new Event('input',{bubbles:true}))})()`); } ;
   const surface       = (id: string) => `[data-session-id="${id}"]`                                                                                                                                                                                                                                                                                                      ;

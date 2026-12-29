@@ -9,9 +9,8 @@ import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import { parseGitHubIssueConfig, type GitHubIssueLink } from "../../dashboard/main/dashboard-github.mts";
-import type { DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork } from "../../shared";
+import type { DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, ItemSource, TodoItem } from "../../shared";
 
-import type { TodoItem, ItemSource } from "../../shared";
 export type { TodoItem, ItemSource } from "../../shared";
 
 type Issue = { number: number; title: string; updatedAt: string };

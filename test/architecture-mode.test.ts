@@ -74,7 +74,7 @@ test("정규 JSON이 같으면 쓰기 모드에서도 snapshot을 교체하지 �
   expect(after.mode).toBe(before.mode);
 }));
 
-for (const modeName of ["check", "align", "refactor"]) test(`${modeName}는 기존 staged canonical 왕복을 유지한다`, () => fixture((root, tool, mode, calls) => {
+for (const modeName of ["auto", "check", "align", "refactor"]) test(`${modeName}는 기존 staged canonical 왕복을 유지한다`, () => fixture((root, tool, mode, calls) => {
   mode({ tool: "boxbox", command: "mode", scope: "project", ok: true, mode: modeName });
   expect(canonicalArchitectureJson(root, value, tool)).toBe(JSON.stringify(value, null, "\t") + "\n");
   expect(calls()).toEqual(["mode", "align", "align", "align", "check"]);

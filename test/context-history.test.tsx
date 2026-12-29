@@ -6,7 +6,15 @@ import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ContextHistoryView } from "../src/activity/renderer/context-history-view";
 import { projectContextHistory } from "../src/activity/model/context-history";
-import type { AppEvent, NativeCompactionRecord } from "../src/shared";
+import { compactionTimestamp, type AppEvent, type NativeCompactionRecord } from "../src/shared";
+
+test("압축 시각은 유효한 밀리초만 UTC로 변환한다", () => {
+  expect(compactionTimestamp(0)).toBe("1970-01-01T00:00:00.000Z");
+  expect(compactionTimestamp(1234)).toBe("1970-01-01T00:00:01.234Z");
+  for (const value of [null, "1", -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
+    expect(compactionTimestamp(value)).toBeNull();
+  }
+});
 
 function event(seq: number, method: string, params: unknown, historical = false): AppEvent {
   return { seq, method, params, at: `2026-12-23T00:00:${String(seq).padStart(2, "0")}Z`, kind: "notification", ...(historical ? { historical: true } : {}) };

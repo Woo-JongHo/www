@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 실제 Electron 화면·IPC·stdio와 디스크를 유지한 재시작을 검증한다. 모델은 합성 fixture다.
+import { createPressPrompt } from "./verification/prompt-key.ts";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
@@ -256,17 +257,7 @@ async function start(round: number, selectedWorkspace = workspace) {
       }
       throw Error("화면 조건 실패: " + label + " / " + String(await evaluate("document.body.innerText")));
     };
-    const pressPrompt = async (key: "Enter" | "Escape", scope = ".session-surface:not([hidden])") => {
-      const selector = scope + ' [data-testid="prompt-input"]';
-      await evaluate(`(() => {
-        const input = document.querySelector(${JSON.stringify(selector)});
-        if (!(input instanceof HTMLTextAreaElement) || input.closest('[hidden]') || input.disabled) throw Error('입력창을 사용할 수 없습니다.');
-        input.focus();
-      })()`);
-      const code = key === "Enter" ? 13 : 27;
-      await command("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code });
-      await command("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code });
-    };
+    const pressPrompt = createPressPrompt(evaluate, command);
     const click = async (selector: string) => {
       await evaluate("(() => { const selector=" + JSON.stringify(selector) + "; const node=document.querySelector(selector); if(!(node instanceof HTMLElement))throw Error('요소 없음: '+selector); if(node instanceof HTMLButtonElement && node.disabled)throw Error('비활성 요소: '+selector); node.click(); })()");
     };
