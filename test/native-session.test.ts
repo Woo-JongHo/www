@@ -445,6 +445,35 @@ test("탭의 시작·추가 지시·중단이 모두 주입된 턴 엔진을 사
   } finally { await s.close(); }
 });
 
+for (const reason of ["승인", "중단"]) {
+  test(`추가 지시 준비 중 ${reason} 요청이 도착하면 엔진에 보내지 않는다`, async () => {
+    let sent = 0;
+    const s = await setup({ createTurnEngine: () => ({
+      async start() { return { turn: { id: "active" } }; },
+      async steer(input) { sent++; return { turnId: input.turnId }; },
+      async interrupt() { return {}; },
+    }) });
+    try {
+      const session = s.add("race", s.first);
+      const thread = await start(session);
+      const ref = selected(session);
+      await session.invoke("turn:start", [ref, thread, "시작"]);
+      const pending = session.invoke("turn:steer", [ref, thread, "active", "추가", "race-id"]);
+      expect(s.events.at(-1)?.method).toBe("turn/steerPending");
+      if (reason === "승인") {
+        inject(s.children[0], "item/commandExecution/requestApproval", { threadId: thread, turnId: "active", command: "승인 대기" }, 71);
+        expect(session.summary().approvalCount).toBe(1);
+      } else {
+        await session.invoke("turn:interrupt", [ref, thread, "active"]);
+        expect(session.summary().interrupting).toBe(true);
+      }
+      await expect(pending).rejects.toThrow("전송 전에 실행 상태");
+      expect(sent).toBe(0);
+      expect(s.events.some(event => event.method === "turn/steerFailed")).toBe(true);
+    } finally { await s.close(); }
+  });
+}
+
 test("Git 조회기가 실패해도 확정된 프로젝트를 성공 응답으로 돌려준다", async () => {
   const s = await setup();
   try {

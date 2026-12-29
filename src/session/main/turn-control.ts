@@ -90,7 +90,8 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
     if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid steer input");
     if (steerIds.has(id)) throw new Error("이미 전송한 추가 지시 ID입니다.");
     if (steering) throw new Error("이전 추가 지시의 접수를 확인하고 있습니다.");
-    if (current().busy || turnStarting || current().approvals > 0 || interruptingTurn !== null) throw new Error("시작·승인·중단·압축 처리가 끝난 뒤 추가 지시를 보낼 수 있습니다.");
+    const blocked = () => current().busy || turnStarting || current().approvals > 0 || interruptingTurn !== null;
+    if (blocked()) throw new Error("시작·승인·중단·압축 처리가 끝난 뒤 추가 지시를 보낼 수 있습니다.");
     const client = current().client;
     if (!client || thread !== current().activeThreadId || turn !== current().activeTurnId) throw new Error("현재 실행 중인 턴을 확인할 수 없습니다.");
     const params         = { threadId: thread, turnId: turn, clientUserMessageId: id, text }                         ;
@@ -107,7 +108,7 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
     try {
       publish({ kind: "notification", method: "turn/steerPending", params });
       ctx.selection(expected);
-      if (current().client !== client || current().activeThreadId !== thread || current().activeTurnId !== turn || current().approvals > 0 || interruptingTurn !== null) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
+      if (current().client !== client || current().activeThreadId !== thread || current().activeTurnId !== turn || blocked()) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
       const panelSnapshot = developmentAvailable() ? await workPanel.load(root, thread, planWorkIds) : null                        ;
       const panelContext  = nativeWorkPanelContext(panelSnapshot) ?? (panelSnapshot || workPanel.snapshot?.threadId === thread ? null : undefined) ;
       if (panelSnapshot && planWorkIds.length) {
@@ -120,6 +121,7 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
       }
       ctx.selection(expected);
       if (!panelCurrent() || current().activeTurnId !== turn) throw new Error("추가 지시 전송 전에 작업 연결이 변경됐습니다.");
+      if (blocked()) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
       if (planDecision) pendingPlanSteer = planDecision;
       sent = true;
       let timer: ReturnType<typeof setTimeout> | undefined;

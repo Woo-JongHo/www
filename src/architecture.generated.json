@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "b6bd681f6b2d5e3ac5de8b5b25e2487ad96d660587880351bb49b5931ac21864",
+  "digest"       : "f39eeccc2dda159f07f44dc235dc05c768cf391c4266ba1233983cccd185ade2",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1885,8 +1885,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · turn-control",
       "line"       : 1,
-      "lines"      : 215,
-      "digest"     : "75ca1db3e0025cae852ed863fbbe5c155b0ac85e140a1e8cc8eea34a352e74ce",
+      "lines"      : 217,
+      "digest"     : "f27b7195d079049e7f3289a9dd250933ba55eac0213d937b12fc12aa78c6b8f6",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -14971,7 +14971,7 @@
         "line": 1
       }
     ],
-    "digest": "236e88c6ccf1a545e7ba174dee780e3b0989b7aeeb79cc843e6f3d6c70d57bbb",
+    "digest": "21abd343fcb091c639d41995ad43f9432d71a5fc75d4d941a9086584cba1b1c5",
     "statecharts": {
       "models": [
         {
