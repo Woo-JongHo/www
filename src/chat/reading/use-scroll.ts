@@ -22,12 +22,10 @@ export interface ScrollInput {
   chatVisible        : boolean                   ;
   switchingRef       : RefObject<boolean>        ;
   events             : readonly ScopedAppEvent[] ;
-  chatNavigationOpen : boolean                   ;
-  chatAgentOpen      : boolean                   ;
 }
 
 export function useScroll(input: ScrollInput, currentKey: string, save: (position: ScrollPosition) => void) {
-  const { active, chatVisible, switchingRef, events, chatNavigationOpen, chatAgentOpen } = input;
+  const { active, chatVisible, switchingRef, events } = input;
   const transcriptRef     = useRef<HTMLDivElement>(null)                                                    ;
   const panelScrollAnchor = useRef<{ node: HTMLElement; caret: Range | null; offset: number } | null>(null) ;
 
@@ -113,17 +111,18 @@ export function useScroll(input: ScrollInput, currentKey: string, save: (positio
     }
   };
 
-  useLayoutEffect(() => {
+  const restorePanelAnchor = useCallback(() => {
     const anchor = panelScrollAnchor.current;
+    if (!anchor) return;
     panelScrollAnchor.current = null;
     const transcript = transcriptRef.current;
-    if (!anchor || !transcript?.contains(anchor.node)) return;
+    if (!transcript?.contains(anchor.node)) return;
     const bounds = anchor.caret?.getClientRects().length
       ? anchor.caret.getBoundingClientRect()
       : anchor.node.getBoundingClientRect();
     transcript.scrollTop += bounds.top - transcript.getBoundingClientRect().top - anchor.offset;
     transcriptScrollTop.current = transcript.scrollTop;
-  }, [chatNavigationOpen, chatAgentOpen]);
+  }, []);
 
   const resumeTranscriptTail = () => {
     followTail.current = true;
@@ -171,6 +170,7 @@ export function useScroll(input: ScrollInput, currentKey: string, save: (positio
     position               ,
     restorePosition        ,
     capturePanelAnchor     ,
+    restorePanelAnchor     ,
     rememberTranscript     ,
     revealCommand          ,
     handleTranscriptScroll ,

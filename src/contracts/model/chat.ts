@@ -6,6 +6,7 @@
 export const MAX_CHAT_IMAGES = 8;
 
 export const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
+export const CHAT_IMAGE_REQUIREMENT = `${MAX_CHAT_IMAGE_BYTES / (1024 * 1024)}MiB 이하의 PNG, JPEG, WebP 이미지만`;
 
 export const CHAT_IMAGE_TYPES: readonly string[] = ["image/png", "image/jpeg", "image/webp"];
 

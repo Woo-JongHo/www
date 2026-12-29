@@ -12,7 +12,7 @@ import { useConversationStream } from "./selection/use-conversation-stream";
 type CommandInput = Parameters<typeof useCommands>[0];
 
 type ChatInput = Pick<Parameters<typeof useConversationStream>[0],
-  "session" | "active" | "view" | "chatNavigationOpen" | "chatAgentOpen"> & {
+  "session" | "active" | "view" | "mapVisible"> & {
   agentToggleRef: RefObject<HTMLButtonElement | null>;
   themeReady: boolean;
   onThemeChange: CommandInput["onThemeChange"];
@@ -21,7 +21,7 @@ type ChatInput = Pick<Parameters<typeof useConversationStream>[0],
 
 /** 한 탭의 입력, 전송, 승인과 검증 동작은 같은 선택과 사건 흐름을 사용한다. */
 export function useWorkspaceChat(input: ChatInput) {
-  const { session, active, view, chatNavigationOpen, chatAgentOpen, agentToggleRef, themeReady, onThemeChange, setView } = input;
+  const { session, active, view, mapVisible, agentToggleRef, themeReady, onThemeChange, setView } = input;
   const draft = useChatDraft();
   const { composer, failedDraft } = draft;
   const [inputNotice, setInputNotice] = useState("");
@@ -33,7 +33,7 @@ export function useWorkspaceChat(input: ChatInput) {
   const [pendingPrompt  , setPendingPrompt ] = useState<string | null>(null);
   const sendState = useRef<ChatSendState>({ generation: 0, sending: false }).current;
   const stream = useConversationStream({
-    session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
+    session, sendState, sending, draft, active, view, mapVisible, setError,
   });
   const { api, selection } = stream;
   const { threadId, switching, requireSelection, matchesSelection, selectThread, beginResourceLoad } = selection;

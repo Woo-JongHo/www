@@ -20,7 +20,7 @@ import {
   handlePromptKeyDown, normalizeCompositionEnd, pasteOverflow, replaceComposerText,
   type ChatAttachment, type FoldedDraft, type FoldedPaste,
 } from "./input";
-import      { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
+import      { CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
 import type { chatStatus                                              } from '../model/chat-status' ;
 
 interface ComposerProps {
@@ -162,7 +162,7 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
       return;
     }
     if (files.some(file => !CHAT_IMAGE_TYPES.includes(file.type) || file.size === 0 || file.size > MAX_CHAT_IMAGE_BYTES)) {
-      setNotice('8MiB 이하의 PNG, JPEG, WebP 이미지만 첨부할 수 있습니다.');
+      setNotice(`${CHAT_IMAGE_REQUIREMENT} 첨부할 수 있습니다.`);
       return;
     }
     attachmentPending.current = true;

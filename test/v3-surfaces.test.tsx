@@ -38,7 +38,7 @@ const props: WorkspaceTabProps = {
 function withWindow(run: () => void) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
   try {
-    Object.defineProperty(globalThis, "window", { value: { www: {} }, configurable: true });
+    Object.defineProperty(globalThis, "window", { value: { www: {}, matchMedia: () => ({ matches: false }) }, configurable: true });
     run();
   } finally {
     if (previous) Object.defineProperty(globalThis, "window", previous);
@@ -47,7 +47,7 @@ function withWindow(run: () => void) {
 }
 
 test("시작 탭과 대화 탭은 서로 다른 화면을 열고 빌드 식별자를 유지한다", () => withWindow(() => {
-  expect(render(<SessionShell panels={props.panels}/>)).toContain("대화 탭을 준비");
+  expect(render(<SessionShell/>)).toContain("대화 탭을 준비");
   const start = render(<WorkspaceApp {...props}/>);
   const chat = render(<WorkspaceApp {...props} initial={false}/>);
   expect(start).toContain("workbench-start");
@@ -55,6 +55,30 @@ test("시작 탭과 대화 탭은 서로 다른 화면을 열고 빌드 식별�
   expect(chat).toContain("workspace-agent-tab");
   expect(chat).toContain("fixture-build");
   expect(render(<FeedbackControl sessionId="tab" threadId={null} canApply={false}/>)).toBe("");
+}));
+
+test("패널 버튼은 선택한 쪽만 전환하고 현재 탭의 열림 상태를 반영한다", () => withWindow(() => {
+  const calls: string[] = [];
+  const panels = {
+    ...props.panels,
+    navigationOpen: false,
+    toggleNavigation: () => { calls.push("navigation"); },
+    agentOpen: (inChat: boolean) => inChat,
+    setAgentOpen: (open: boolean) => { calls.push("agent:" + open); },
+  };
+  function View() {
+    const tab = useWorkspaceTab({ ...props, panels, initial: false });
+    expect(tab.navigation.open).toBe(false);
+    expect(tab.agent.open).toBe(true);
+    tab.navigation.toggle();
+    tab.agent.toggle();
+    return null;
+  }
+  render(<View/>);
+  expect(calls).toEqual(["navigation", "agent:false"]);
+  const markup = render(<WorkspaceApp {...props} panels={panels} initial={false}/>);
+  expect(markup).toContain('aria-label="사이드바 펼치기" aria-expanded="false"');
+  expect(markup).toContain('aria-label="오른쪽 Agent 패널" aria-expanded="true"');
 }));
 
 test("탭 구성은 현재 대화의 초안·스크롤·명령과 비어 있는 검증 목록을 구분한다", () => withWindow(() => {

@@ -3,7 +3,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useRendererProbe } from "../diagnostics/renderer-probe";
 import { useProjectList } from "../projects/project-list";
 import { useWorkspaceChat } from "./use-workspace-chat";
@@ -108,7 +108,8 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const agentToggleRef = useRef<HTMLButtonElement>(null);
   const chat = useWorkspaceChat({
-    session, active, view, chatNavigationOpen, chatAgentOpen, agentToggleRef, themeReady, onThemeChange, setView,
+    session, active, view, agentToggleRef, themeReady, onThemeChange, setView,
+    mapVisible: view === "ecosystem" && chatNavigationOpen,
   });
 
   const monitoring = useMonitoring(view, chat.promptInput, active && view === "monitoring",
@@ -128,14 +129,20 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
     }));
   }, [sessionId, reading.currentKey, sending, switching, status.compacting, working, approvals, failedDraft, hasDraft, onCloseState]);
 
-  const toggleChatPanel = (panel: "navigation" | "agent") => {
-    chat.stream.reading.scroll.capturePanelAnchor();
-    if (panel === "navigation") panels.toggleNavigation();
-    else panels.setAgentOpen(!chatAgentOpen);
-  };
-
+  // 사건 수신 등 다른 렌더가 먼저 끝나도 패널이 바뀔 때까지 읽기 위치를 보존한다.
+  const { capturePanelAnchor, restorePanelAnchor } = chat.stream.reading.scroll;
+  useLayoutEffect(restorePanelAnchor, [restorePanelAnchor, chatNavigationOpen, chatAgentOpen]);
   return {
     api, selection, chat, projectList, monitoring, view, setView,
-    chatNavigationToggle, agentToggleRef, chatNavigationOpen, chatAgentOpen, toggleChatPanel,
+    navigation: {
+      open: chatNavigationOpen,
+      button: chatNavigationToggle,
+      toggle() { capturePanelAnchor(); panels.toggleNavigation(); },
+    },
+    agent: {
+      open: chatAgentOpen,
+      button: agentToggleRef,
+      toggle() { capturePanelAnchor(); panels.setAgentOpen(!chatAgentOpen); },
+    },
   };
 }

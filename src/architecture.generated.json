@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "aa6cae2b80910c3fe88ae1ba80eb146b7f8c8937d7c65e511fe2871e47c2cb31",
+  "digest"       : "766139ebc60fe0690820de0f8c3803d72c21acbf83067539cafe73a035f92dd0",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -785,8 +785,8 @@
       "layer"      : "presentation",
       "role"       : "창 초기화와 테마·세션 탭 연결",
       "line"       : 1,
-      "lines"      : 44,
-      "digest"     : "9fddafc7a77fbfe11d98ea65597d15d7a3253d9a1dcfaee595995c76ad750846",
+      "lines"      : 17,
+      "digest"     : "aa4287172b139832619cca0560e25416a2e28e642544130c676ae05a44457115",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -874,7 +874,7 @@
       "role"       : "앱 모듈 · composer",
       "line"       : 1,
       "lines"      : 393,
-      "digest"     : "626b5acfe1e1b1d835273e08b45f5a54b38fedba9f23885c2747e8af60384972",
+      "digest"     : "7cea94a264dcb45814496a65884bf694f1a8bbb3326848a7a8b56c68bd33fa36",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1050,7 +1050,7 @@
       "role"       : "하단 추적과 패널 폭 변경 시 읽기 위치 보정",
       "line"       : 1,
       "lines"      : 182,
-      "digest"     : "352d40c115ab8fe1dd65cb1c3c097610b59ce5875099619aa2558913df343a38",
+      "digest"     : "a2f16b51d56bdbc11e4d4dbbd3cf5d1e0962b843ec2adaa760519fae33504217",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1192,8 +1192,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · native-chat",
       "line"       : 1,
-      "lines"      : 251,
-      "digest"     : "152b6d3a06045ce81821466321e85ac646cc7b310de201deeae37f761ac6110e",
+      "lines"      : 250,
+      "digest"     : "37fc27c52fdf1b1c729cd5aab53c94bab2235d96a5c586d05f55a9222ef190c3",
       "structureId": "arch.chat.sessions.requests"
     },
     {
@@ -1214,8 +1214,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · chat",
       "line"       : 1,
-      "lines"      : 58,
-      "digest"     : "e6d4310bd5065aad9d1cf42c20228a289edd79b00ab4e7bc764ac0e1901e179c",
+      "lines"      : 59,
+      "digest"     : "b95e591616b2b3c286f0cd03e8ac07d4da50f571d44c658e80c618fdefd8a26d",
       "structureId": "arch.native.protocol"
     },
     {
@@ -2303,8 +2303,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · session-shell",
       "line"       : 1,
-      "lines"      : 66,
-      "digest"     : "ef77fac3df2873f48c2b05bdc60ecd352e67e04d414e6b8c0c199a5df5ac87ef",
+      "lines"      : 88,
+      "digest"     : "a274c674800407c56dbb50b10c68088a779d1ee8c33ec4bba4a2f9f2189159f7",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2325,8 +2325,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 91,
-      "digest"     : "428aaa4334079f910e9d562d8837a88b3ca1397f3acc2c9b85358f55a15950f9",
+      "lines"      : 95,
+      "digest"     : "a6f2285b1bc215edfbd93286fadc0123ddb8f427752586676abefe5183e9bc3a",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2402,8 +2402,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · use-conversation-stream",
       "line"       : 1,
-      "lines"      : 102,
-      "digest"     : "b38010847907f233a2b6ae3a4428a315abd8342deeeffb32d7fbda5d2979dbbb",
+      "lines"      : 101,
+      "digest"     : "15355bd3a28c233056be97de365c6872802d9cc6c5e3a2ea962c450e5bd48ea2",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2436,7 +2436,7 @@
       "role"       : "앱 모듈 · use-project-navigation",
       "line"       : 1,
       "lines"      : 155,
-      "digest"     : "c434e20d3ade608ca72f15e7abafc71d6daef052dac34cfd9d12d914a98fe7d3",
+      "digest"     : "52e5be3f2aa5ec48ef74e398d9f6ceb54a945dd1206d57db5e7bd9343a0a9661",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2447,7 +2447,7 @@
       "role"       : "앱 모듈 · use-workspace-chat",
       "line"       : 1,
       "lines"      : 161,
-      "digest"     : "928c5d290e4e78a977a5b923702c1d24646b1da9a9f0a478829d142e761721f7",
+      "digest"     : "49646034b14ac3105e6f4dc9132a71cacea50c1090166c6fd2bdbc06cb536482",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2457,8 +2457,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · use-workspace-tab",
       "line"       : 1,
-      "lines"      : 142,
-      "digest"     : "c235d9d3f250c7de8668ce67db3794fa71f52489882bc75d9a98f44f644cb7b5",
+      "lines"      : 149,
+      "digest"     : "416224d6656ed0d9811395ac7ef07afd0d7d75f59dd4c1864819bd5591ac67c9",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -4862,36 +4862,36 @@
       "statement": "import type { NativeSessionSummary, ResourceSnapshot, ScopedAppEvent, WwwApi } from \"../shared\";"
     },
     {
-      "id"       : "src/app/renderer.tsx:313",
+      "id"       : "src/app/renderer.tsx:170",
       "from"     : "src/app/renderer.tsx",
       "to"       : "src/platform/model/build-info.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../platform/model/build-info",
-      "line"     : 9,
-      "endLine"  : 9,
-      "statement": "import      { appBuildInfo        } from \"../platform/model/build-info\"                      ;"
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import { appBuildInfo } from \"../platform/model/build-info\";"
     },
     {
-      "id"       : "src/app/renderer.tsx:408",
+      "id"       : "src/app/renderer.tsx:231",
       "from"     : "src/app/renderer.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../shared",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 9,
+      "endLine"  : 9,
       "statement": "import type { WwwApi } from \"../shared\";"
     },
     {
-      "id"       : "src/app/renderer.tsx:449",
+      "id"       : "src/app/renderer.tsx:272",
       "from"     : "src/app/renderer.tsx",
       "to"       : "src/workspace/layout/session-shell.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../workspace/layout/session-shell",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 10,
+      "endLine"  : 10,
       "statement": "import { SessionShell } from \"../workspace/layout/session-shell\";"
     },
     {
@@ -5156,10 +5156,10 @@
       "specifier": "../../contracts/model/chat",
       "line"     : 23,
       "endLine"  : 23,
-      "statement": "import      { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;"
+      "statement": "import      { CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;"
     },
     {
-      "id"       : "src/chat/composer/composer.tsx:1265",
+      "id"       : "src/chat/composer/composer.tsx:1289",
       "from"     : "src/chat/composer/composer.tsx",
       "to"       : "src/chat/model/chat-status.ts",
       "mode"     : "type",
@@ -6015,6 +6015,17 @@
       "line"     : 6,
       "endLine"  : 6,
       "statement": "import { nativeTurnStartParams, nativeTurnSteerParams } from \"../model/native-chat\";"
+    },
+    {
+      "id"       : "src/codex/model/native-chat.ts:110",
+      "from"     : "src/codex/model/native-chat.ts",
+      "to"       : "src/contracts/model/chat.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/chat",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { CHAT_IMAGE_REQUIREMENT, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from \"../../contracts/model/chat\";"
     },
     {
       "id"       : "src/contracts/model/dashboard.ts:96",
@@ -9581,7 +9592,7 @@
       "statement": "import { useConversationStream } from \"./selection/use-conversation-stream\";"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:208",
+      "id"       : "src/workspace/use-workspace-tab.ts:225",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/diagnostics/renderer-probe.tsx",
       "mode"     : "runtime",
@@ -9592,7 +9603,7 @@
       "statement": "import { useRendererProbe } from \"../diagnostics/renderer-probe\";"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:274",
+      "id"       : "src/workspace/use-workspace-tab.ts:291",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/projects/project-list.tsx",
       "mode"     : "runtime",
@@ -9603,7 +9614,7 @@
       "statement": "import { useProjectList } from \"../projects/project-list\";"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:333",
+      "id"       : "src/workspace/use-workspace-tab.ts:350",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/workspace/use-workspace-chat.tsx",
       "mode"     : "runtime",
@@ -9614,7 +9625,7 @@
       "statement": "import { useWorkspaceChat } from \"./use-workspace-chat\";"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:390",
+      "id"       : "src/workspace/use-workspace-tab.ts:407",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/projects/session-tabs.tsx",
       "mode"     : "type",
@@ -9625,7 +9636,7 @@
       "statement": "import type { SessionCloseState, SessionTabsProps } from \"../projects/session-tabs\";"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:475",
+      "id"       : "src/workspace/use-workspace-tab.ts:492",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -10574,12 +10585,6 @@
     {
       "file"     : "src/app/renderer.tsx",
       "line"     : 7,
-      "specifier": "react",
-      "reason"   : "external"
-    },
-    {
-      "file"     : "src/app/renderer.tsx",
-      "line"     : 8,
       "specifier": "react-dom/client",
       "reason"   : "external"
     },
@@ -15447,7 +15452,7 @@
         "line": 1
       }
     ],
-    "digest": "4d1a0c78a6648c38e2aa05e56643ad5b75d50632427c661883b50c5ea1b00cc6",
+    "digest": "dfefe22c8f18e541d486fea64e909b711b8295ed318707bcd02628ad82bfd6d3",
     "statecharts": {
       "models": [
         {

@@ -15,7 +15,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
   props: Pick<WorkspaceTabProps, "session" | "active" | "sessionTabs" | "panels">,
   renderToggle: (id: string) => React.ReactNode) {
   const { session, active, sessionTabs, panels } = props;
-  const { api, selection, chat, view, setView, monitoring, chatNavigationOpen } = tab;
+  const { api, selection, chat, view, setView, monitoring, navigation } = tab;
   const { projectListOpen, setProjectListOpen, projectListButton, listPanel, closeProjectList } = tab.projectList;
   const { monitorButton } = monitoring;
   const { workspace, threadId, switching } = selection;
@@ -84,7 +84,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
   const sessionSwitcher = sessionTabs && view !== "chat" && <SessionSwitcher {...sessionTabs} {...projectTabs}/>;
 
   const sidebarId = `${projectListOpen ? "project-list" : "workspace-sidebar"}-${sessionId}`;
-  const sidebarMode = chatNavigationOpen ? "expanded" : "rail";
+  const sidebarMode = navigation.open ? "expanded" : "rail";
   const brand = <WorkspaceBrand projectListOpen={projectListOpen}>{renderToggle(sidebarId)}</WorkspaceBrand>;
   const projectList = {
     id           : `project-list-${sessionId}` ,
@@ -120,7 +120,7 @@ export function useProjectNavigation(tab: ReturnType<typeof useWorkspaceTab>,
     header        : {
       brand: !projectListOpen && brand,
       projectButton   : projectListButton                   ,
-      openProjects    : () => { if (!chatNavigationOpen) panels.expandNavigation(); setProjectListOpen(true); }      ,
+      openProjects    : () => { if (!navigation.open) panels.expandNavigation(); setProjectListOpen(true); }      ,
       sessionSwitcher : !projectListOpen && sessionSwitcher ,
     },
     navigation    : {

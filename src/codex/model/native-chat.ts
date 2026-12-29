@@ -3,12 +3,11 @@
  * @architecture arch.chat.sessions.requests
  * @implements RESP-CHAT-SESSIONS-REQUESTS
  */
-const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
-const MAX_CHAT_IMAGES = 8;
+import { CHAT_IMAGE_REQUIREMENT, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from "../../contracts/model/chat";
 
 export function validateChatImage(value: unknown): string | undefined {
   if (value === undefined) return undefined;
-  const invalid = () => new Error("8MiB 이하의 PNG, JPEG, WebP 이미지만 보낼 수 있습니다.");
+  const invalid = () => new Error(`${CHAT_IMAGE_REQUIREMENT} 보낼 수 있습니다.`);
   if (typeof value !== "string" || value.length > Math.ceil(MAX_CHAT_IMAGE_BYTES / 3) * 4 + 32) throw invalid();
   const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
   if (!match?.[2]) throw invalid();

@@ -23,15 +23,14 @@ interface StreamInput {
   sending: boolean;
   active: boolean;
   view: WorkspaceView;
-  chatNavigationOpen: boolean;
-  chatAgentOpen: boolean;
+  mapVisible: boolean;
   setError(message: string): void;
 }
 
 export function useConversationStream(input: StreamInput) {
   const api = useSessionApi();
   const selection = useSelection();
-  const { session, sendState, draft, active, view, chatNavigationOpen, chatAgentOpen, setError } = input;
+  const { session, sendState, draft, active, view, mapVisible, setError } = input;
   const { workspace, threadId, liveConnection, requireSelection } = selection;
   const { selectionRef, threadRef, switchingRef } = selection.transition;
   const latestSession = useRef(session);
@@ -45,7 +44,7 @@ export function useConversationStream(input: StreamInput) {
   const { events, historyControls, viewedPage } = useHistoryPage(api, workspace, threadId, stream.events);
   const reading = useReading({
     path: workspace?.path ?? "", chatVisible: view === "chat", threadId, draft, active,
-    switchingRef, events, chatNavigationOpen, chatAgentOpen,
+    switchingRef, events,
   });
   const { currentKey, scroll } = reading;
   const { transcriptRef, handleTranscriptScroll, resumeTranscriptTail } = scroll;
@@ -76,7 +75,7 @@ export function useConversationStream(input: StreamInput) {
 
   const catalog = useConversationCatalog({
     api, workspace, current: () => selectionRef.current, chatVisible: view === "chat",
-    mapVisible: view === "ecosystem" && chatNavigationOpen,
+    mapVisible,
   });
   useEffect(() => {
     if (!workspace || view !== "chat") return;

@@ -10,7 +10,29 @@ import { SessionApiProvider } from "../../bridge/renderer/session-api";
 import { useSessions } from "../../projects/use-sessions";
 import { WorkspaceApp } from "./workspace-app";
 
-export function SessionShell({ panels }: Pick<ComponentProps<typeof WorkspaceApp>, "panels">) {
+// 좌우 패널의 수동 선택과 화면 너비는 창당 한 번만 구독하고, 탭별 화면과 포커스는 유지한다.
+function useWindowPanels(): ComponentProps<typeof WorkspaceApp>["panels"] {
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [agentOverride, onAgentChange] = useState<boolean | null>(null);
+  const [media] = useState(() => window.matchMedia("(max-width: 1040px)"));
+  const [compactChat, setCompactChat] = useState(media.matches);
+  useEffect(() => {
+    const update = () => setCompactChat(media.matches)      ;
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [media]);
+  return {
+    navigationOpen: sidebarExpanded,
+    toggleNavigation: () => setSidebarExpanded(open => !open),
+    expandNavigation: () => setSidebarExpanded(true),
+    agentOpen: inChat => agentOverride ?? (inChat && !compactChat),
+    setAgentOpen: onAgentChange,
+  };
+}
+
+export function SessionShell() {
+  const panels = useWindowPanels();
   const [theme, setTheme] = useState<ChatTheme | null>(null);
   useEffect(() => {
     let disposed = false;

@@ -4,6 +4,7 @@
 import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
+import { MAX_CHAT_IMAGES, MAX_CHAT_IMAGE_BYTES } from "../src/contracts/model/chat";
 import { nativeModelOption } from "../src/shared";
 import { NATIVE_TODO_TOOL, nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/codex/model/native-chat";
 import { project } from "../src/chat/model/projection";
@@ -56,6 +57,15 @@ test("Native 이미지 입력은 텍스트와 함께 또는 이미지 단독으�
   expect(() => validateChatImage("https://example.com/screenshot.png")).toThrow();
   expect(() => validateChatImage("data:image/png;base64,QUJDRA==")).toThrow();
   expect(() => validateChatImage(url.replace("image/png", "image/svg+xml"))).toThrow();
+});
+
+test("Native는 첨부 크기 경계를 바이트 단위로 검사하고 한도를 안내한다", () => {
+  const bytes = Buffer.alloc(MAX_CHAT_IMAGE_BYTES + 1);
+  bytes.write("89504e470d0a1a0a", "hex");
+  const url = (size: number) => "data:image/png;base64," + bytes.subarray(0, size).toString("base64");
+  const valid = url(MAX_CHAT_IMAGE_BYTES);
+  expect(validateChatImage(valid)).toBe(valid);
+  expect(() => validateChatImage(url(MAX_CHAT_IMAGE_BYTES + 1))).toThrow(`${MAX_CHAT_IMAGE_BYTES / (1024 * 1024)}MiB`);
 });
 
 test("실제 stdio 사건의 공개 요약과 commentary를 투영하고 비공개 원문을 제외한다", async () => {
@@ -153,7 +163,9 @@ test("복수 이미지는 입력 순서를 보존하고 새 턴과 추가 지시
   expect(nativeTurnStartParams("thread", "설명", undefined, images).input).toEqual([{ type: "text", text: "설명", text_elements: [] }, ...attachments]);
   expect(validateChatImages(undefined)).toEqual([]);
   expect(validateChatImages([])).toEqual([]);
-  expect(() => validateChatImages(Array(9).fill(png))).toThrow("8장");
+  const limit = Array(MAX_CHAT_IMAGES).fill(png);
+  expect(validateChatImages(limit)).toEqual(limit);
+  expect(() => validateChatImages([...limit, png])).toThrow(`${MAX_CHAT_IMAGES}장`);
   expect(() => validateChatImages([png, undefined])).toThrow();
   expect(() => validateChatImages([png, "data:image/png;base64,QUJDRA=="])).toThrow();
 });
