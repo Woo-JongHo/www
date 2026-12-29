@@ -70,7 +70,7 @@ test("off는 disabled·비성공 종료이며 외부 검사 프로세스를 한 
 
 test("허용 mode는 명시 외부 묶음만 실행하고 제품 검사를 중복 실행하지 않는다", async () => {
   await fixture(async root => {
-    for (const selected of ["check", "align", "refactor"]) {
+    for (const selected of ["auto", "check", "align", "refactor"]) {
       const calls: string[][] = [];
       expect(await runTestSuite({ root, args: ["--boxbox"], readMode: async () => mode(selected), run: (_command, args) => { calls.push(args); return { status: 0 }; }, output: () => {} })).toBe(0);
       expect(calls).toEqual([["test", "./test/boxbox/work-json.test.ts"]]);

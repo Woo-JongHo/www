@@ -147,19 +147,19 @@ test('mode off여도 사후 타입·소스 정책·미선언 변경은 실패한
   }
 });
 
-test('같은 도구의 project mode를 check로 복원하면 정렬 결과를 기록하고 계속한다', async () => {
+test.each(['auto', 'check'])('project mode를 %s로 복원하면 정렬 결과를 기록하고 계속한다', async (mode) => {
   const repo = await fixture();
   const tools = fakeTools();
   tools.faults.mode = 'off';
   tools.faults.postRefuse = true;
   const disabled = await runTypedWorkflow(options(repo), tools);
   assert.equal(record(disabled.harness).ok, true);
-  tools.faults.mode = 'check';
+  tools.faults.mode = mode;
   const restored = await runTypedWorkflow(options(repo), tools);
   const harness = record(restored.harness);
   assert.equal(harness.ok, true);
   assert.equal(record(harness.post).boxboxStatus, 'checked');
-  assert.equal(record(harness.post).boxboxMode, 'check');
+  assert.equal(record(harness.post).boxboxMode, mode);
   assert.match(JSON.stringify(record(harness.post).boxbox), /"misaligned":1,"refused":1/);
   assert.ok(tools.commands.some(args => args.includes('guide')));
   assert.ok(tools.commands.some(args => args.includes('check') && args.includes('--source')));
@@ -188,7 +188,7 @@ test('잘못된 mode 응답과 조회 실패는 호스트 전에 거부한다', 
   }
 });
 
-test.each(['check', 'align', 'refactor'])('%s mode는 자동 정렬 없이 기존 guide와 source check를 수행한다', async (mode) => {
+test.each(['auto', 'check', 'align', 'refactor'])('%s mode는 자동 정렬 없이 기존 guide와 source check를 수행한다', async (mode) => {
   const tools = fakeTools();
   tools.faults.mode = mode;
   const result = await runTypedWorkflow(options(await fixture()), tools);

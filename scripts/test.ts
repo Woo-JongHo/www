@@ -44,12 +44,12 @@ export function testGroups(entries: string[], suite: Suite): Record<Runner, stri
   return groups;
 }
 
-export function boxboxMode(value: unknown): "off" | "check" | "align" | "refactor" {
+export function boxboxMode(value: unknown): "off" | "auto" | "check" | "align" | "refactor" {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("BoxBox mode 응답이 객체가 아닙니다.");
   if (!("tool" in value) || value.tool !== "boxbox" || !("command" in value) || value.command !== "mode"
     || !("ok" in value) || value.ok !== true || !("scope" in value) || value.scope !== "project"
     || ("error" in value && value.error) || !("mode" in value)) throw new Error("BoxBox mode 응답의 출처·상태가 올바르지 않습니다.");
-  if (value.mode !== "off" && value.mode !== "check" && value.mode !== "align" && value.mode !== "refactor") throw new Error("지원하지 않는 BoxBox mode입니다.");
+  if (value.mode !== "off" && value.mode !== "auto" && value.mode !== "check" && value.mode !== "align" && value.mode !== "refactor") throw new Error("지원하지 않는 BoxBox mode입니다.");
   return value.mode;
 }
 

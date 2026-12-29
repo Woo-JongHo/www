@@ -123,7 +123,7 @@ async function boxbox(repo: string, local: LocalSettings, files: string[], befor
   if (result.code !== 0 || result.outputTruncated) throw new Error("BoxBox mode 조회 실행 실패");
   const report: unknown = JSON.parse(result.stdout);
   if (!object(report) || report.tool !== "boxbox" || report.command !== "mode" || report.scope !== "project"
-    || report.error || report.ok === false || typeof report.mode !== "string" || !["off", "check", "align", "refactor"].includes(report.mode)) {
+    || report.error || report.ok === false || typeof report.mode !== "string" || !["off", "auto", "check", "align", "refactor"].includes(report.mode)) {
     throw new Error("BoxBox mode 결과 출처·프로젝트·mode 오류");
   }
   const mode = report.mode;
