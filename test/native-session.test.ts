@@ -423,6 +423,28 @@ test("프로젝트 전환을 준비하는 동안 도착한 하위 작업 시작�
 
 test("실패 표시는 실제 전송 실패를 관측한 탭에만 남고 새 대화에서 초기화한다", () => runNodeFixture("native-session-node.ts", ["failure-isolation", join(import.meta.dir, "fixtures")], 4_750), 5_000);
 
+test("탭의 시작·추가 지시·중단이 모두 주입된 턴 엔진을 사용한다", async () => {
+  const calls: unknown[] = [];
+  const s = await setup({ createTurnEngine: () => ({
+    async start(input) { calls.push(["start", input]); return { turn: { id: "custom" } }; },
+    async steer(input) { calls.push(["steer", input]); return { turnId: input.turnId }; },
+    async interrupt(input) { calls.push(["interrupt", input]); return {}; },
+  }) });
+  try {
+    const a = s.add("tab-a", s.first);
+    const thread = await start(a);
+    const ref = selected(a);
+    await a.invoke("turn:start", [ref, thread, "첫 요청"]);
+    await a.invoke("turn:steer", [ref, thread, "custom", "추가 요청", "message-1"]);
+    await a.invoke("turn:interrupt", [ref, thread, "custom"]);
+    expect(calls).toEqual([
+      ["start", expect.objectContaining({ threadId: thread, prompt: "첫 요청" })],
+      ["steer", expect.objectContaining({ threadId: thread, turnId: "custom", text: "추가 요청", clientUserMessageId: "message-1" })],
+      ["interrupt", { threadId: thread, turnId: "custom" }],
+    ]);
+  } finally { await s.close(); }
+});
+
 test("Git 조회기가 실패해도 확정된 프로젝트를 성공 응답으로 돌려준다", async () => {
   const s = await setup();
   try {
