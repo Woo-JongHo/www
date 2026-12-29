@@ -51,16 +51,43 @@ export function isTranscriptUpdate(event: AppEvent): boolean {
     && string(params.delta).length > 0 && publicMessageKind(event.method, item, params) !== null;
 }
 
+type Summary = {
+  sections     : Map<number, string>;
+  completed    : boolean;
+  truncated    : boolean;
+  firstTextSeq : number | null;
+  lastPart?    : number;
+};
+type Explanation = Extract<Block, { kind: "explanation" }>;
+type Warning = Projection["protocolWarning"];
+
+function replaceSections(state: Summary, snapshot: string[]) {
+  state.sections.clear();
+  state.truncated = false;
+  let remaining = MAX_OUTPUT_CODE_UNITS;
+  for (const [section, value] of snapshot.entries()) {
+    const separator = state.sections.size ? 2 : 0        ;
+    const available = Math.max(0, remaining - separator) ;
+    if (value.length > available) state.truncated = true;
+    const text = value.slice(0, available);
+    if (text) {
+      state.sections.set(section, text);
+      remaining -= separator + text.length;
+    }
+  }
+}
+
 /** 한 번의 투영에서만 요약 섹션과 설명 조각의 동일성을 보존한다. */
 export function createPublicMessages(blocks: Block[]) {
-  const summaries   = new Map<string, { sections: Map<number, string>; completed: boolean; truncated: boolean; firstTextSeq: number | null; lastPart?: number }>() ;
+  const summaries = new Map<string, Summary>();
   // fragment 소유권은 공개 Block 타입 대신 투영 내부에서 항목·섹션에 연결한다.
   const fragments = new Map<string, { owner: string; section: number }>();
   const messages = new Map<string, { source: "answer" | "commentary" | "publicPlan"; completed: boolean }>();
-  const removeFragments = (owner: string) => {
+  const removeFragments = (owner: string, emptyOnly = false) => {
     for (let index = blocks.length - 1; index >= 0; index--) {
       const block = blocks[index]!;
       if (fragments.get(block.id)?.owner !== owner) continue;
+      if (emptyOnly && (block.kind !== "explanation" || block.text)) continue;
       fragments.delete(block.id);
       blocks.splice(index, 1);
     }
@@ -92,169 +119,152 @@ export function createPublicMessages(blocks: Block[]) {
     }
   }
 
-  function observe({ event, params, item, relatedThreadId, relatedTurnId, blockId, closed }: ProjectionEvent) {
-    let protocolWarning: Projection["protocolWarning"] = null;
-    const summaryDelta    = event.method === "item/reasoning/summaryTextDelta"                                                  ;
-    const summaryPart     = event.method === "item/reasoning/summaryPartAdded"                                                  ;
-    const summarySnapshot = (event.method === "item/started" || event.method === "item/completed") && item.type === "reasoning" ;
-    if ((summaryDelta || summaryPart || summarySnapshot) && params.phase !== "analysis" && item.phase !== "analysis") {
-      // 공개 필드만 읽고 식별 metadata는 본문에 섞지 않는다.
-      const explicitItemId = string(item.id) || string(params.itemId)                                               ;
-      const explicitScope  = !!string(params.threadId) && !!string(params.turnId)                                   ;
-      const summaryId      = `reasoningSummary:${JSON.stringify([relatedThreadId, relatedTurnId, explicitItemId])}` ;
-      const prior      = summaries.get(summaryId)                                                   ;
-      const index      = typeof params.summaryIndex === "number" ? params.summaryIndex : -1         ;
-      const validIndex = Number.isSafeInteger(index) && index >= 0 && index < MAX_OUTPUT_CODE_UNITS ;
-      const snapshot   = isSummary(item.summary) ? item.summary : null                              ;
-      if (explicitScope && explicitItemId && summarySnapshot && event.method === "item/completed" && snapshot === null) {
-        const state = prior ?? { sections: new Map<number, string>(), completed: false, truncated: false, firstTextSeq: null };
-        state.completed = true;
-        summaries.set(summaryId, state);
-        for (const block of blocks) {
-          if (block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId) block.streaming = false;
-        }
-      }
-      if (explicitScope && explicitItemId && ((summarySnapshot && snapshot !== null && (event.method === "item/completed" || (!closed && !prior?.completed))) ||
-          (summaryDelta && validIndex && typeof params.delta === "string" && !closed && !prior?.completed))) {
-        const state = prior ?? { sections: new Map<number, string>(), completed: false, truncated: false, firstTextSeq: null };
-        let acceptedDelta = "";
-        if (summarySnapshot) {
-          // 완료 snapshot은 빈 배열도 포함해 이전 공개 요약을 대체한다.
-          if (event.method === "item/completed" || !state.completed) {
-            state.sections.clear();
-            state.truncated = false;
-            let remaining = MAX_OUTPUT_CODE_UNITS;
-            for (const [section, value] of (snapshot ?? []).entries()) {
-              const separator = state.sections.size ? 2 : 0        ;
-              const available = Math.max(0, remaining - separator) ;
-              if (value.length > available) state.truncated = true;
-              const text = value.slice(0, available);
-              if (text) {
-                state.sections.set(section, text);
-                remaining -= separator + text.length;
-              }
-            }
-          }
-          if (event.method === "item/completed") state.completed = true;
-        } else {
-          const used      = [...state.sections.values()].reduce((total, text) => total + text.length + 2, -2)                                    ;
-          const available = Math.max(0, MAX_OUTPUT_CODE_UNITS - Math.max(0, used) - (!state.sections.has(index) && state.sections.size ? 2 : 0)) ;
-          const delta     = string(params.delta)                                                                                                 ;
-          if (delta.length > available) state.truncated = true;
-          acceptedDelta = delta.slice(0, available);
-          if (acceptedDelta) state.sections.set(index, (state.sections.get(index) ?? "") + acceptedDelta);
-        }
-        summaries.set(summaryId, state);
-        if (summarySnapshot) {
-          const text = [...state.sections.values()].join("\n\n");
-          state.lastPart = [...state.sections.keys()].at(-1);
-          const owned = blocks.filter((block): block is Extract<Block, { kind: "explanation" }> => block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId);
-          if (text.trim()) state.firstTextSeq ??= event.seq;
-          if (!text.trim()) removeFragments(summaryId);
-          else if (!owned.length) appendFragment(summaryId, -1, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, text, !closed && !state.completed, state.truncated);
-          else {
-            const previous = owned.map(block => block.text).join("");
-            if (previous !== text && !text.startsWith(previous) && owned.length > 1) protocolWarning = { at: event.at, message: "공개 요약 완료 내용이 정정되어 조각별 시간 위치의 대응은 미확인입니다." };
-            const first = owned[0]!;
-            const last = owned.at(-1)!;
-            const crossesProcess = first !== last && blocks.slice(blocks.indexOf(first), blocks.indexOf(last))
-              .some(block => !isProcessBlock(block) || !sameProcessTurn(first, block));
-            let offset = 0;
-            for (const [position, block] of owned.entries()) {
-              // 완료 요약에는 작업 과정별 경계가 없으므로 구간이 나뉘면 수신 조각을 유지한다.
-              block.summaryReceived ??= block.text;
-              block.streaming = !closed && !state.completed;
-              if (crossesProcess) {
-                block.text = block.summaryReceived;
-                continue;
-              }
-              const end = position === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
-              block.text = text.slice(offset, end);
-              offset = end;
-            }
-            for (let position = blocks.length - 1; position >= 0; position--) {
-              const block = blocks[position]!;
-              if (block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId && !block.text) {
-                fragments.delete(block.id);
-                blocks.splice(position, 1);
-              }
-            }
-          }
-        } else {
-          if (acceptedDelta.trim()) state.firstTextSeq ??= event.seq;
-          const startsPart = state.lastPart !== undefined && state.lastPart !== index;
-          if (acceptedDelta) state.lastPart = index;
-          appendFragment(summaryId, index, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, acceptedDelta, true, state.truncated, startsPart);
-        }
-        for (const block of blocks) {
-          if (block.kind === "explanation" && fragments.get(block.id)?.owner === summaryId) block.summaryTruncated = state.truncated;
-        }
-      }
-    }
+  function fragmentsOf(owner: string) {
+    return blocks.filter((block): block is Explanation => block.kind === "explanation" && fragments.get(block.id)?.owner === owner);
+  }
 
+  function replaceFragments(input: ProjectionEvent, owner: string, source: Explanation["source"],
+    text: string, streaming: boolean, truncated = false): Warning {
+    if (!text.trim()) {
+      removeFragments(owner);
+      return null;
+    }
+    const { event, relatedThreadId, relatedTurnId } = input;
+    const summary = source === "reasoningSummary";
+    const owned = fragmentsOf(owner);
+    if (!owned.length) {
+      appendFragment(owner, summary ? -1 : 0, event.seq, source, relatedThreadId, relatedTurnId, text, streaming, truncated);
+      return null;
+    }
+    const previous = owned.map(block => block.text).join("");
+    const first = owned[0]!;
+    const last = owned.at(-1)!;
+    const crossesProcess = summary && first !== last && blocks.slice(blocks.indexOf(first), blocks.indexOf(last))
+      .some(block => !isProcessBlock(block) || !sameProcessTurn(first, block));
+    let offset = 0;
+    for (const [position, block] of owned.entries()) {
+      block.streaming = streaming;
+      // 완료 요약에는 작업 과정별 경계가 없으므로 구간이 나뉘면 수신 조각을 유지한다.
+      if (summary) block.summaryReceived ??= block.text;
+      if (crossesProcess) {
+        block.text = block.summaryReceived ?? block.text;
+        continue;
+      }
+      const end = position === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
+      block.text = text.slice(offset, end);
+      offset = end;
+    }
+    removeFragments(owner, true);
+    if (owned.length < 2 || text.startsWith(previous)) return null;
+    const label = summary ? "공개 요약" : "설명";
+    return { at: event.at, message: label + " 완료 내용이 정정되어 조각별 시간 위치의 대응은 미확인입니다." };
+  }
+
+  function appendSummary(input: ProjectionEvent, state: Summary, summaryId: string, index: number, delta: string) {
+    const { event, relatedThreadId, relatedTurnId } = input;
+    const used      = [...state.sections.values()].reduce((total, text) => total + text.length + 2, -2)                                    ;
+    const available = Math.max(0, MAX_OUTPUT_CODE_UNITS - Math.max(0, used) - (!state.sections.has(index) && state.sections.size ? 2 : 0)) ;
+    if (delta.length > available) state.truncated = true;
+    const acceptedDelta = delta.slice(0, available);
+    if (acceptedDelta) state.sections.set(index, (state.sections.get(index) ?? "") + acceptedDelta);
+    if (acceptedDelta.trim()) state.firstTextSeq ??= event.seq;
+    const startsPart = state.lastPart !== undefined && state.lastPart !== index;
+    if (acceptedDelta) state.lastPart = index;
+    appendFragment(summaryId, index, event.seq, "reasoningSummary", relatedThreadId, relatedTurnId, acceptedDelta, true, state.truncated, startsPart);
+  }
+
+  function observeSummary(input: ProjectionEvent): Warning {
+    const { event, params, item, relatedThreadId, relatedTurnId, closed } = input;
+    const summaryDelta    = event.method === "item/reasoning/summaryTextDelta"                                                  ;
+    const summarySnapshot = (event.method === "item/started" || event.method === "item/completed") && item.type === "reasoning" ;
+    if ((!summaryDelta && !summarySnapshot) || params.phase === "analysis" || item.phase === "analysis") return null;
+    // 공개 필드만 읽고 식별 metadata는 본문에 섞지 않는다.
+    const explicitItemId = string(item.id) || string(params.itemId)                                               ;
+    const explicitScope  = !!string(params.threadId) && !!string(params.turnId)                                   ;
+    if (!explicitScope || !explicitItemId) return null;
+    const summaryId      = `reasoningSummary:${JSON.stringify([relatedThreadId, relatedTurnId, explicitItemId])}` ;
+    const prior      = summaries.get(summaryId)                                                   ;
+    const completed = event.method === "item/completed";
+    if (!completed && (closed || prior?.completed)) return null;
+    const state: Summary = prior ?? { sections: new Map(), completed: false, truncated: false, firstTextSeq: null };
+    let warning: Warning = null;
+    if (summarySnapshot) {
+      if (!isSummary(item.summary)) {
+        if (completed) {
+          state.completed = true;
+          summaries.set(summaryId, state);
+          for (const block of fragmentsOf(summaryId)) block.streaming = false;
+        }
+        return null;
+      }
+      replaceSections(state, item.summary);
+      state.completed = completed;
+      const text = [...state.sections.values()].join("\n\n");
+      state.lastPart = [...state.sections.keys()].at(-1);
+      if (text.trim()) state.firstTextSeq ??= event.seq;
+      warning = replaceFragments(input, summaryId, "reasoningSummary", text, !closed && !completed, state.truncated);
+    } else {
+      const index = typeof params.summaryIndex === "number" ? params.summaryIndex : -1;
+      if (!Number.isSafeInteger(index) || index < 0 || index >= MAX_OUTPUT_CODE_UNITS || typeof params.delta !== "string") return null;
+      appendSummary(input, state, summaryId, index, params.delta);
+    }
+    summaries.set(summaryId, state);
+    for (const block of fragmentsOf(summaryId)) block.summaryTruncated = state.truncated;
+    return warning;
+  }
+
+  function writeAnswer(input: ProjectionEvent, existingIndex: number, text: string, explicitText: boolean) {
+    const { event, blockId, relatedThreadId, relatedTurnId } = input;
+    const isDelta = event.method.endsWith("/delta");
+    const isCompleted = event.method === "item/completed";
+    const isMessageStarted = event.method === "item/started";
+    const block = blocks[existingIndex];
+    const existing = block?.kind === "answer" ? block : undefined;
+    const replacement: Block = { kind: "answer", id: blockId, threadId: relatedThreadId, turnId: relatedTurnId,
+      text: isMessageStarted && existing ? existing.text : isDelta ? (existing?.text ?? "") + text : explicitText ? text : existing?.text ?? "",
+      streaming: !isCompleted, answerFirstSeq: existing?.answerFirstSeq ?? event.seq };
+    if (existingIndex < 0) blocks.push(replacement);
+    else blocks[existingIndex] = replacement;
+  }
+
+  function observeMessage(input: ProjectionEvent): Warning {
+    const { event, params, item, relatedThreadId, relatedTurnId, blockId, closed } = input;
     const messageKind = publicMessageKind(event.method, item, params);
     const isDelta = event.method.endsWith("/delta");
     const isCompleted = event.method === "item/completed";
     const isMessageStarted = event.method === "item/started" && (item.type === "agentMessage" || item.type === "publicPlan" || item.type === "plan");
-    if (messageKind && (isDelta || isCompleted || isMessageStarted)) {
-      const prior = messages.get(blockId);
-      if (isCompleted || (!closed && !prior?.completed)) {
-        const phase = string(params.phase) || string(item.phase);
-        const explicitPlan = item.type === "publicPlan" || item.type === "plan" || event.method.includes("publicPlan");
-        const preservesSource = !phase && !explicitPlan && !(prior?.source === "publicPlan" && item.type === "agentMessage");
-        const explicitText = typeof item.text === "string" || typeof item.content === "string";
-        const source = !isDelta && !explicitText && prior ? prior.source : preservesSource ? prior?.source ?? messageKind : messageKind;
-        let existingIndex = blocks.findIndex((block) => block.kind === "answer" && block.id === blockId);
-        if (prior && prior.source !== source) {
-          removeFragments(blockId);
-          if (existingIndex >= 0) blocks.splice(existingIndex, 1);
-          existingIndex = -1;
-        }
-        messages.set(blockId, { source, completed: isCompleted });
-        const text = isDelta ? string(params.delta) : typeof item.text === "string" ? item.text : string(item.content);
-        if (source !== "answer") {
-          const owned = blocks.filter((block): block is Extract<Block, { kind: "explanation" }> =>
-            block.kind === "explanation" && fragments.get(block.id)?.owner === blockId);
-          if (!isDelta && explicitText && (!isMessageStarted || !prior || prior.source !== source)) {
-            if (!text.trim()) removeFragments(blockId);
-            else if (!owned.length) appendFragment(blockId, 0, event.seq, source, relatedThreadId, relatedTurnId, text, !isCompleted);
-            else {
-              const previous = owned.map(block => block.text).join("");
-              // 정정 snapshot의 조각별 대응은 알 수 없다. 기존 시간 위치를 유지하고 경계를 알린다.
-              if (previous !== text && !text.startsWith(previous) && owned.length > 1) {
-                protocolWarning = { at: event.at, message: "설명 완료 내용이 정정되어 조각별 시간 위치의 대응은 미확인입니다." };
-              }
-              let offset = 0;
-              for (const [index, block] of owned.entries()) {
-                const end = index === owned.length - 1 ? text.length : Math.min(text.length, offset + block.text.length);
-                block.text = text.slice(offset, end);
-                block.streaming = !isCompleted;
-                offset = end;
-              }
-              for (let index = blocks.length - 1; index >= 0; index--) {
-                const block = blocks[index]!;
-                if (block.kind === "explanation" && fragments.get(block.id)?.owner === blockId && !block.text) {
-                  fragments.delete(block.id);
-                  blocks.splice(index, 1);
-                }
-              }
-            }
-          } else if (isDelta) {
-            appendFragment(blockId, 0, event.seq, source, relatedThreadId, relatedTurnId, text, true);
-          }
-          if (isCompleted) for (const block of owned) block.streaming = false;
-        } else {
-          const block = blocks[existingIndex];
-          const existing = block?.kind === "answer" ? block : undefined;
-          const replacement: Block = { kind: "answer", id: blockId, threadId: relatedThreadId, turnId: relatedTurnId,
-            text: isMessageStarted && existing ? existing.text : isDelta ? (existing?.text ?? "") + text : explicitText ? text : existing?.text ?? "",
-            streaming: !isCompleted, answerFirstSeq: existing?.answerFirstSeq ?? event.seq };
-          if (existingIndex < 0) blocks.push(replacement);
-          else blocks[existingIndex] = replacement;
-        }
-      }
+    if (!messageKind || (!isDelta && !isCompleted && !isMessageStarted)) return null;
+    const prior = messages.get(blockId);
+    if (!isCompleted && (closed || prior?.completed)) return null;
+    const phase = string(params.phase) || string(item.phase);
+    const explicitPlan = item.type === "publicPlan" || item.type === "plan" || event.method.includes("publicPlan");
+    const preservesSource = !phase && !explicitPlan && !(prior?.source === "publicPlan" && item.type === "agentMessage");
+    const explicitText = typeof item.text === "string" || typeof item.content === "string";
+    const source = !isDelta && !explicitText && prior ? prior.source : preservesSource ? prior?.source ?? messageKind : messageKind;
+    let existingIndex = blocks.findIndex((block) => block.kind === "answer" && block.id === blockId);
+    if (prior && prior.source !== source) {
+      removeFragments(blockId);
+      if (existingIndex >= 0) blocks.splice(existingIndex, 1);
+      existingIndex = -1;
     }
-    return protocolWarning;
+    messages.set(blockId, { source, completed: isCompleted });
+    const text = isDelta ? string(params.delta) : typeof item.text === "string" ? item.text : string(item.content);
+    if (source === "answer") {
+      writeAnswer(input, existingIndex, text, explicitText);
+      return null;
+    }
+    if (isDelta) appendFragment(blockId, 0, event.seq, source, relatedThreadId, relatedTurnId, text, true);
+    else if (explicitText && (!isMessageStarted || prior?.source !== source)) {
+      return replaceFragments(input, blockId, source, text, !isCompleted);
+    } else if (isCompleted) {
+      for (const block of fragmentsOf(blockId)) block.streaming = false;
+    }
+    return null;
+  }
+
+  function observe(input: ProjectionEvent) {
+    const warning = observeSummary(input);
+    return observeMessage(input) ?? warning;
   }
 
   function finish() {

@@ -5,11 +5,11 @@
  */
 import { randomUUID } from "node:crypto";
 import { createDevelopmentService } from "./development";
-import { readDashboard, readDashboardPlan } from "../../dashboard/main/dashboard";
+import type { RegisterChannel } from "../../bridge/main/channels";
+import { developmentProject } from "./session-projects";
 import { parseNativeTodo, NATIVE_TODO_TOOL, WWW_HARNESS_TOOL, WWW_PLAN_TOOL, WWW_STAGE_TOOL } from "../../codex/model/native-chat";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanLink } from "../../activity/model/www-activity";
 import type { AppEvent, SelectionRef } from "../../shared";
-import type { RegisterChannel } from "../../bridge/main/channels";
 
 interface Observation {
   expected: SelectionRef;
@@ -29,10 +29,16 @@ interface DevelopmentOptions {
   publish(event: Omit<AppEvent, "seq" | "at">): void;
 }
 
+function planMessage(status: string) {
+  return status === "available" ? "현재 턴에 확인한 계획 문서 버전을 연결했습니다."
+    : status === "changed" ? "계획 문서의 버전이 달라졌습니다. 다시 확인하세요."
+    : status === "missing" ? "현재 작업의 계획 문서가 없습니다." : "현재 작업의 계획 문서를 읽지 못했습니다.";
+}
+
 export function registerDevelopment(handle: RegisterChannel, options: DevelopmentOptions) {
   const { publish } = options;
   let developmentQueue = Promise.resolve();
-  const developmentCalls = new Map<string, { signature: string; message: string }>();
+  let developmentCalls = new Map<string, { signature: string; message: string }>();
   const developmentAttempts = new Map<string, { status: string; eventId: string | null; observed: boolean }>();
   const latestDevelopmentAttempts = new Map<string, string>();
   const declaredDevelopmentWorks = new Set<string>();
@@ -47,7 +53,7 @@ export function registerDevelopment(handle: RegisterChannel, options: Developmen
   });
 
   function startTurn(requested: readonly string[] = []) {
-    developmentCalls.clear();
+    developmentCalls = new Map();
     developmentAttempts.clear();
     latestDevelopmentAttempts.clear();
     declaredDevelopmentWorks.clear();
@@ -71,7 +77,41 @@ export function registerDevelopment(handle: RegisterChannel, options: Developmen
     const plan        = params?.tool === WWW_PLAN_TOOL.name ? parseWwwPlanLink(params.arguments) : null          ;
     const observation = params?.tool === WWW_HARNESS_TOOL.name ? parseWwwHarnessAttempt(params.arguments) : null ;
     const todo = params?.tool === NATIVE_TODO_TOOL.name ? parseNativeTodo(params.arguments) : null;
+    const project = developmentProject(expected.workspaceKey, workspace);
     const valid = () => call.valid(!!todo);
+    async function recordHarness(observation: NonNullable<ReturnType<typeof parseWwwHarnessAttempt>>, turnId: string) {
+      const workKey    = JSON               .stringify([activeThreadId, turnId, observation.workId]       ) ;
+      const attemptKey = JSON               .stringify([workKey, observation.phase, observation.attemptId]) ;
+      const attempt    = developmentAttempts.get      (attemptKey                                         ) ;
+      if (!attempt?.eventId || latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("unlinked_harness_attempt");
+      if (!attempt.observed) {
+        const receipt = await development.harnessReceipt(observation.workId, observation.phase, attempt.eventId);
+        if (!valid() || !receipt || latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("unconfirmed_harness_execution");
+        attempt.observed = true;
+        publish({ kind: "notification", method: "www/harnessObserved", params: { threadId: activeThreadId, turnId, source: "workflow_receipt", ...observation, outcome: receipt.outcome, completedAt: receipt.completedAt } });
+      }
+      return "같은 턴의 공식 실행 영수증을 확인했습니다. 업무 수용은 별도 판정입니다.";
+    }
+
+    async function recordStage(stage: NonNullable<ReturnType<typeof parseWwwDevelopmentStage>>, turnId: string) {
+      // main이 승인한 현재 저장소만 안전하게 읽는다. 불완전한 목록에서는 UUID 유일성을 추측하지 않는다.
+      const linked = await project.hasUniqueWork(stage.workId);
+      if (!valid() || !linked) throw new Error("unlinked_development_work");
+      const workKey    = JSON               .stringify([activeThreadId, turnId, stage.workId] ) ;
+      const attemptKey = JSON               .stringify([workKey, stage.phase, stage.attemptId]) ;
+      const prior      = developmentAttempts.get      (attemptKey                             ) ;
+      if (prior && latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("superseded_development_attempt");
+      if (prior && !["selected", "running"].includes(prior.status) && prior.status !== stage.status) throw new Error("settled_development_attempt");
+      if (prior?.status === "running" && stage.status === "selected") throw new Error("reversed_development_attempt");
+      const eventId = prior?.eventId ?? (["selected", "running"].includes(stage.status) ? `www-chat-${randomUUID()}` : null);
+      developmentAttempts.set(attemptKey, { status: stage.status, eventId, observed: prior?.observed ?? false });
+      latestDevelopmentAttempts.set(workKey, attemptKey);
+      declaredDevelopmentWorks.add(stage.workId);
+      if (prior?.status !== stage.status) publish({ kind: "notification", method: "www/developmentStage", params: { threadId: activeThreadId, turnId, source: "role_declaration", ...stage } });
+      return "공개 역할 선언을 관측했습니다. 하네스 실행·검증·업무 수용은 이 선언으로 확인하지 않습니다."
+        + (eventId ? ` 현재 시도 실행 ID: ${eventId}` : "");
+    }
+
     developmentQueue = developmentQueue.then(async () => {
       let success = false                                                                               ;
       let message = "관측 요청을 수용하지 않았습니다. 현재 연결·작업 UUID·공개 입력 형식을 확인하세요." ;
@@ -82,7 +122,8 @@ export function registerDevelopment(handle: RegisterChannel, options: Developmen
           || typeof params.callId !== "string" || !params.callId || params.callId.length > 200) throw new Error("invalid_development_observation");
         const callKey   = JSON            .stringify([expected.selectionEpoch, connectionGeneration, params.callId]) ;
         const signature = JSON            .stringify([turnId, params.tool, todo ?? stage ?? plan ?? observation]           ) ;
-        const priorCall = developmentCalls.get      (callKey                                                       ) ;
+        const calls = developmentCalls;
+        const priorCall = calls.get      (callKey                                                       ) ;
         if (priorCall) {
           if (priorCall.signature !== signature) throw new Error("reused_development_call");
           message = priorCall.message;
@@ -99,45 +140,17 @@ export function registerDevelopment(handle: RegisterChannel, options: Developmen
             message = "현재 턴에서 사용자가 /plan으로 지정한 작업 UUID가 필요합니다.";
             throw new Error("unlinked_plan_work");
           }
-          const result = await readDashboardPlan({ key: expected.workspaceKey, name: "WWW", path: workspace, kind: "www" }, plan.workId, plan.sha256)
+          const result = await project.readPlan(plan.workId, plan.sha256)
             .catch(() => ({ ...plan, path: null, status: "failed" as const, content: null }));
           if (!valid()) throw new Error("stale_plan_link");
           publish({ kind: "notification", method: "www/planLinked", params: { threadId: activeThreadId, turnId, source: "work_document", ...result } });
-          message = result.status === "available" ? "현재 턴에 확인한 계획 문서 버전을 연결했습니다."
-            : result.status === "changed" ? "계획 문서의 버전이 달라졌습니다. 다시 확인하세요."
-            : result.status === "missing" ? "현재 작업의 계획 문서가 없습니다." : "현재 작업의 계획 문서를 읽지 못했습니다.";
+          message = planMessage(result.status);
         } else if (observation) {
-          const workKey    = JSON               .stringify([activeThreadId, turnId, observation.workId]       ) ;
-          const attemptKey = JSON               .stringify([workKey, observation.phase, observation.attemptId]) ;
-          const attempt    = developmentAttempts.get      (attemptKey                                         ) ;
-          if (!attempt?.eventId || latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("unlinked_harness_attempt");
-          if (!attempt.observed) {
-            const receipt = await development.harnessReceipt(observation.workId, observation.phase, attempt.eventId);
-            if (!valid() || !receipt || latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("unconfirmed_harness_execution");
-            attempt.observed = true;
-            publish({ kind: "notification", method: "www/harnessObserved", params: { threadId: activeThreadId, turnId, source: "workflow_receipt", ...observation, outcome: receipt.outcome, completedAt: receipt.completedAt } });
-          }
-          message = "같은 턴의 공식 실행 영수증을 확인했습니다. 업무 수용은 별도 판정입니다.";
+          message = await recordHarness(observation, turnId);
         } else if (stage) {
-          // main이 승인한 현재 저장소만 안전하게 읽는다. 불완전한 목록에서는 UUID 유일성을 추측하지 않는다.
-          const snapshot = await readDashboard([{ key: expected.workspaceKey, name: "WWW", path: workspace, kind: "www" }]) ;
-          const project  = snapshot.projects[0]                                                                             ;
-          if (!valid() || project?.coverage !== "complete" || project.cards.filter(card => card.id === stage.workId).length !== 1) throw new Error("unlinked_development_work");
-          const workKey    = JSON               .stringify([activeThreadId, turnId, stage.workId] ) ;
-          const attemptKey = JSON               .stringify([workKey, stage.phase, stage.attemptId]) ;
-          const prior      = developmentAttempts.get      (attemptKey                             ) ;
-          if (prior && latestDevelopmentAttempts.get(workKey) !== attemptKey) throw new Error("superseded_development_attempt");
-          if (prior && !["selected", "running"].includes(prior.status) && prior.status !== stage.status) throw new Error("settled_development_attempt");
-          if (prior?.status === "running" && stage.status === "selected") throw new Error("reversed_development_attempt");
-          const eventId = prior?.eventId ?? (["selected", "running"].includes(stage.status) ? `www-chat-${randomUUID()}` : null);
-          developmentAttempts.set(attemptKey, { status: stage.status, eventId, observed: prior?.observed ?? false });
-          latestDevelopmentAttempts.set(workKey, attemptKey);
-          declaredDevelopmentWorks.add(stage.workId);
-          if (prior?.status !== stage.status) publish({ kind: "notification", method: "www/developmentStage", params: { threadId: activeThreadId, turnId, source: "role_declaration", ...stage } });
-          message = "공개 역할 선언을 관측했습니다. 하네스 실행·검증·업무 수용은 이 선언으로 확인하지 않습니다."
-            + (eventId ? ` 현재 시도 실행 ID: ${eventId}` : "");
+          message = await recordStage(stage, turnId);
         }
-        if (!priorCall) developmentCalls.set(callKey, { signature, message });
+        if (!priorCall) calls.set(callKey, { signature, message });
         success = true;
       } catch { /* 거부한 입력은 관측 사건으로 게시하지 않는다. */ }
       await call.respond(success, message);

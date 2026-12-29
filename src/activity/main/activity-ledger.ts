@@ -158,6 +158,23 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 
 /** 외부 JSON은 좁힌 뒤 허용 필드만 재구성한다. 추가 필드도 거부하여 원문 저장을 차단한다. */
+function decodeObservations(rows: unknown[], scope: ResourceScope) {
+  const observations: ResourceObservation[] = [];
+  const ids = new Set<string>();
+  for (const row of rows) {
+    if (!object(row) || !object(row.source) || !object(row.resource)) throw new Error("corrupt");
+    const source = row.source;
+    const resource = row.resource;
+    if (!["hook", "item"].includes(String(source.kind)) || !["skill", "hook", "document", "tool"].includes(String(resource.kind))) throw new Error("corrupt");
+    // JSON 구조를 아래 좁히기로 검증하며 assertion으로 외부 타입을 신뢰하지 않는다.
+    const candidate = parseObservation(row);
+    if (!candidate || candidate.id !== observationId(scope, candidate) || ids.has(candidate.id)) throw new Error("corrupt");
+    ids.add(candidate.id);
+    observations.push(candidate);
+  }
+  return observations;
+}
+
 function decode(raw: string, scope: ResourceScope): DiskRecord {
   let value: unknown;
   try { value = JSON.parse(raw); } catch { throw new Error("corrupt"); }
@@ -170,19 +187,7 @@ function decode(raw: string, scope: ResourceScope): DiskRecord {
   const coverage = value.coverage;
   if (Object.keys(coverage).sort().join() !== "completeness,gaps,startedAt" || !(coverage.startedAt === null || (typeof coverage.startedAt === "string" && coverage.startedAt.length <= 64 && Number.isFinite(Date.parse(coverage.startedAt))))) throw new Error("corrupt");
   if (!["partial", "complete-for-covered-range"].includes(String(coverage.completeness)) || !Array.isArray(coverage.gaps) || coverage.gaps.length > gaps.length || !coverage.gaps.every((gap) => gaps.includes(gap))) throw new Error("corrupt");
-  const observations: ResourceObservation[] = [];
-  const ids = new Set<string>();
-  for (const row of value.observations) {
-    if (!object(row) || !object(row.source) || !object(row.resource)) throw new Error("corrupt");
-    const source = row.source;
-    const resource = row.resource;
-    if (!["hook", "item"].includes(String(source.kind)) || !["skill", "hook", "document", "tool"].includes(String(resource.kind))) throw new Error("corrupt");
-    // JSON 구조를 아래 좁히기로 검증하며 assertion으로 외부 타입을 신뢰하지 않는다.
-    const candidate = parseObservation(row);
-    if (!candidate || candidate.id !== observationId(scope, candidate) || ids.has(candidate.id)) throw new Error("corrupt");
-    ids.add(candidate.id);
-    observations.push(candidate);
-  }
+  const observations = decodeObservations(value.observations, scope);
   const parsedCoverage: ResourceCoverage = {
     startedAt: typeof coverage.startedAt === "string" ? coverage.startedAt : null,
     completeness: coverage.completeness === "complete-for-covered-range" ? "complete-for-covered-range" : "partial",
@@ -196,6 +201,17 @@ function decode(raw: string, scope: ResourceScope): DiskRecord {
   return { ...parsed, checksum };
 }
 
+function parseSource(source: Record<string, unknown>): ResourceObservation["source"] | null {
+  if (source.kind === "hook") {
+    if (Object.keys(source).sort().join() !== "hookRunId,kind,providerRunNamespace,turnId" || !text(source.hookRunId) || !text(source.providerRunNamespace) || !(source.turnId === null || text(source.turnId))) return null;
+    return { kind: "hook", hookRunId: source.hookRunId, providerRunNamespace: source.providerRunNamespace, turnId: source.turnId };
+  } else {
+    if (source.kind !== "item" || !text(source.itemId) || !text(source.turnId) || (source.nativeInvocationId !== undefined && !text(source.nativeInvocationId))) return null;
+    if (Object.keys(source).some((name) => !["kind", "itemId", "turnId", "nativeInvocationId"].includes(name))) return null;
+    return { kind: "item", itemId: source.itemId, turnId: source.turnId, ...(source.nativeInvocationId === undefined ? {} : { nativeInvocationId: source.nativeInvocationId }) };
+  }
+}
+
 function parseObservation(row: Record<string, unknown>): ResourceObservation | null {
   if (!object(row.source) || !object(row.resource) || typeof row.id !== "string") return null;
   if (Object.keys(row).some((name) => !["id", "source", "resource", "action", "status", "conflicts"].includes(name))) return null;
@@ -205,15 +221,8 @@ function parseObservation(row: Record<string, unknown>): ResourceObservation | n
   if (resource.kind !== "skill" && resource.kind !== "hook" && resource.kind !== "document" && resource.kind !== "tool") return null;
   if (row.action !== "invoke" && row.action !== "read") return null;
   if (row.status !== "observed" && row.status !== "running" && row.status !== "completed" && row.status !== "failed" && row.status !== "unknown") return null;
-  let parsedSource: ResourceObservation["source"];
-  if (source.kind === "hook") {
-    if (Object.keys(source).sort().join() !== "hookRunId,kind,providerRunNamespace,turnId" || !text(source.hookRunId) || !text(source.providerRunNamespace) || !(source.turnId === null || text(source.turnId))) return null;
-    parsedSource = { kind: "hook", hookRunId: source.hookRunId, providerRunNamespace: source.providerRunNamespace, turnId: source.turnId };
-  } else {
-    if (source.kind !== "item" || !text(source.itemId) || !text(source.turnId) || (source.nativeInvocationId !== undefined && !text(source.nativeInvocationId))) return null;
-    if (Object.keys(source).some((name) => !["kind", "itemId", "turnId", "nativeInvocationId"].includes(name))) return null;
-    parsedSource = { kind: "item", itemId: source.itemId, turnId: source.turnId, ...(source.nativeInvocationId === undefined ? {} : { nativeInvocationId: source.nativeInvocationId }) };
-  }
+  const parsedSource = parseSource(source);
+  if (!parsedSource) return null;
   const result: ResourceObservation = { id: row.id, source: parsedSource, resource: { kind: resource.kind, identity: resource.identity, label: resource.label }, action: row.action, status: row.status };
   if (row.conflicts !== undefined) {
     if (!object(row.conflicts) || Object.entries(row.conflicts).some(([name, flag]) => !["turn", "terminal"].includes(name) || flag !== true)) return null;
@@ -392,6 +401,33 @@ export function createActivityLedger(options: ActivityLedgerOptions): ActivityLe
     }, 100);
   }
 
+  async function recoverReadError(state: State, path: string | null, error: unknown) {
+    if (errorCode(error) === "ENOENT" && path) {
+      try {
+        const prefix = `${hash(state.scope.threadId)}.json.`;
+        const preserved = (await fs.readdir(join(root, state.scope.workspaceKey))).filter((name) => name.startsWith(prefix) && name.endsWith(".quarantine"));
+        if (preserved.length > 0) {
+          addGap(state, preserved.some((name) => name.endsWith(".unsupported-version.quarantine")) ? "unsupported-version" : "corrupt");
+          state.protected = true;
+          state.storage = "corrupt";
+        }
+      } catch {
+        addGap(state, "read-failed");
+        state.protected = true;
+        state.storage = "unavailable";
+      }
+    } else if (errorCode(error) !== "ENOENT") {
+      const reason: ResourceGap = error instanceof Error && error.message === "unsupported-version" ? "unsupported-version" : error instanceof Error && error.message === "corrupt" ? "corrupt" : "read-failed";
+      addGap(state, reason);
+      state.storage = reason === "read-failed" ? "unavailable" : "corrupt";
+      // 같은 최종 파일을 그대로 격리한다. 보전 bytes는 전역 용량에 계속 포함된다.
+      state.protected = true;
+      if (path && reason !== "read-failed") {
+        try { await fs.rename(path, `${path}.${randomUUID()}.${reason}.quarantine`); } catch { /* 원본을 제자리에 보전하고 계속 쓰기 금지 */ }
+      }
+    }
+  }
+
   async function load(state: State): Promise<void> {
     let disk: DiskRecord | null = null;
     let path: string | null = null;
@@ -408,30 +444,7 @@ export function createActivityLedger(options: ActivityLedgerOptions): ActivityLe
       } finally { await handle.close(); }
       disk = decode(raw, state.scope);
     } catch (error) {
-      if (errorCode(error) === "ENOENT" && path) {
-        try {
-          const prefix = `${hash(state.scope.threadId)}.json.`;
-          const preserved = (await fs.readdir(join(root, state.scope.workspaceKey))).filter((name) => name.startsWith(prefix) && name.endsWith(".quarantine"));
-          if (preserved.length > 0) {
-            addGap(state, preserved.some((name) => name.endsWith(".unsupported-version.quarantine")) ? "unsupported-version" : "corrupt");
-            state.protected = true;
-            state.storage = "corrupt";
-          }
-        } catch {
-          addGap(state, "read-failed");
-          state.protected = true;
-          state.storage = "unavailable";
-        }
-      } else if (errorCode(error) !== "ENOENT") {
-        const reason: ResourceGap = error instanceof Error && error.message === "unsupported-version" ? "unsupported-version" : error instanceof Error && error.message === "corrupt" ? "corrupt" : "read-failed";
-        addGap(state, reason);
-        state.storage = reason === "read-failed" ? "unavailable" : "corrupt";
-        // 같은 최종 파일을 그대로 격리한다. 보전 bytes는 전역 용량에 계속 포함된다.
-        state.protected = true;
-        if (path && reason !== "read-failed") {
-          try { await fs.rename(path, `${path}.${randomUUID()}.${reason}.quarantine`); } catch { /* 원본을 제자리에 보전하고 계속 쓰기 금지 */ }
-        }
-      }
+      await recoverReadError(state, path, error);
     }
     if (disk) {
       const restored = new Map<string, ResourceObservation>();
@@ -445,9 +458,11 @@ export function createActivityLedger(options: ActivityLedgerOptions): ActivityLe
       const startedAt = disk.coverage.startedAt ?? state.coverage.startedAt;
       state.coverage = { ...disk.coverage, startedAt, gaps: [...new Set([...disk.coverage.gaps, ...liveGaps])] };
       if (disk.dirty) addGap(state, "unclean-exit");
-      if (disk.observations.some((row) => row.status === "running")) state.revision++;
+      if (disk.observations.some((row) => row.status === "running")) {
+        state.revision++;
+        state.pending = true;
+      }
       if (state.coverage.gaps.length > 0) state.coverage.completeness = "partial";
-      if (disk.observations.some((row) => row.status === "running")) state.pending = true;
     }
     state.ready = true;
     // 초기 복원과 dirty 확정 시도를 마친 뒤에만 대기 중 관측을 수용한다.

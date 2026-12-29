@@ -171,6 +171,25 @@ export function ReportsView() {
     interrupted : "앱 종료로 중단됨"
   };
 
+  function renderEntries() {
+    if (!catalog && !error) return <div className="reports-empty-list">보고서를 읽고 있습니다.</div>;
+    if (!visible.length) {
+      const message = query.trim() ? "일치하는 보고서가 없습니다."
+        : mode === "authored" ? "이 프로젝트에 작성 보고서가 아직 없습니다. 작업 종료 시 저자가 보고서를 작성하면 여기에 쌓입니다."
+        : "검증·검토·하네스 종료 때 생성한 자동 기록이 아직 없습니다.";
+      return <div className="reports-empty-list">{message}</div>;
+    }
+    return visible.map((report) =>
+      <button className="report-entry" key={report.id} aria-current={activeId === report.id ? "true" : undefined}
+        onClick={() => setFilter({ ...filter, selectedId: report.id })}>
+        <div><span className={`report-outcome outcome-${report.outcome}`}>{outcomes[report.outcome]}</span>
+          <time dateTime={report.createdAt}>{new Date(report.createdAt).toLocaleDateString("ko-KR")}</time></div>
+        <strong>{report.title}</strong>
+        <p>{report.summary}</p>
+        <span className="report-entry-kind">{report.kind === "authored" ? "작성자가 남긴 설명" : "실행 시점 자동 기록"}</span>
+      </button>);
+  }
+
   return <main className="reports-work" aria-label="작업 보고서">
     <header className="reports-header"><div><h1>작업 보고서</h1><p>무엇을 바꾸고, 왜 선택했고, 어디까지 확인했는지.</p></div><div className="reports-actions"><button onClick={() => void choose()}>프로젝트 선택</button><button onClick={() => setRevision((value) => value + 1)}>새로고침</button><button onClick={() => void exportHtml()} disabled={!document || exporting}>{exporting ? "저장 중" : "HTML 저장"}</button></div></header>
     <div className="reports-location"><span>읽는 프로젝트</span><code>{catalog?.repository ?? "확인 중"}</code><span>작성 기록과 실행 근거를 함께 읽습니다</span></div>
@@ -181,7 +200,7 @@ export function ReportsView() {
     {notice && <div className="reports-notice" role="status">{notice}</div>}
     <div className="reports-layout">
       <aside className="reports-library" aria-label="보고서 목록"><div className="reports-modes"><button aria-pressed={mode === "authored"} onClick={() => setFilter({ ...filter, mode: "authored" })}>작성 보고서</button><button aria-pressed={mode === "snapshot"} onClick={() => setFilter({ ...filter, mode: "snapshot" })}>자동 기록</button></div><label className="reports-search"><span>보고서 찾기</span><input type="search" value={query} onChange={(event) => setFilter({ ...filter, query: event.target.value })} placeholder="작업 제목이나 내용"/></label><div className="reports-list" aria-live="polite">
-        {!catalog && !error ? <div className="reports-empty-list">보고서를 읽고 있습니다.</div> : visible.length ? visible.map((report) => <button className="report-entry" key={report.id} aria-current={activeId === report.id ? "true" : undefined} onClick={() => setFilter({ ...filter, selectedId: report.id })}><div><span className={`report-outcome outcome-${report.outcome}`}>{outcomes[report.outcome]}</span><time dateTime={report.createdAt}>{new Date(report.createdAt).toLocaleDateString("ko-KR")}</time></div><strong>{report.title}</strong><p>{report.summary}</p><span className="report-entry-kind">{report.kind === "authored" ? "작성자가 남긴 설명" : "실행 시점 자동 기록"}</span></button>) : <div className="reports-empty-list">{query.trim() ? "일치하는 보고서가 없습니다." : mode === "authored" ? "이 프로젝트에 작성 보고서가 아직 없습니다. 작업 종료 시 저자가 보고서를 작성하면 여기에 쌓입니다." : "검증·검토·하네스 종료 때 생성한 자동 기록이 아직 없습니다."}</div>}
+        {renderEntries()}
       </div><footer>보고서는 저장 당시의 기록입니다.<br/>새 검증과 다음 작업은 별도 이력으로 남습니다.</footer></aside>
       <section className="reports-reader" aria-label="보고서 읽기">
         {reader.status === "reading" ? <div className="reports-placeholder" role="status"><h2>보고서를 펼치고 있습니다.</h2></div> : reader.status === "failed" ? <div className="reports-placeholder" role="alert"><h2>이 보고서를 읽지 못했습니다.</h2><p>{reader.error}</p><button className="secondary" onClick={() => setRevision((value) => value + 1)}>다시 읽기</button></div> : document ? <>

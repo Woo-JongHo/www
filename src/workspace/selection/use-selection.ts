@@ -16,21 +16,34 @@ import type {
               WorkspaceSelection
                                       } from "../../shared"     ;
 
+interface SelectionView {
+  workspace : WorkspaceSelection | null;
+  threadId  : string | null;
+  resources : ResourceSnapshot | null;
+}
+
+function createTransitionBuffers() {
+  const queuedEvents   : ScopedAppEvent[]   = [];
+  const resourceQueue  : ResourceSnapshot[] = [];
+  return {
+    switchingRef     : { current: false         },
+    switchGeneration : { current: 0             },
+    queuedEvents     : { current: queuedEvents  },
+    resourceQueue    : { current: resourceQueue },
+  };
+}
+
 export function useSelection() {
-  const [workspace, setWorkspace] = useState<WorkspaceSelection | null>(null);
-  const selectionRef = useRef<WorkspaceSelection | null>(null);
-  const [threadId  , setThreadId ] = useState<string | null>(null);
-  const [switching , setSwitching] = useState(false);
-  const threadRef        = useRef<string | null>(null)  ;
-  const switchingRef     = useRef(false)                ;
-  const switchGeneration = useRef(0)                    ;
-  const queuedEvents     = useRef<ScopedAppEvent[]>([]) ;
+  const [view, setView] = useState<SelectionView>({ workspace: null, threadId: null, resources: null });
+  const [switching, setSwitching] = useState(false);
   const [projectStorageWarnings, setProjectStorageWarnings] = useState<readonly ResourceScope[]>([]);
-  const [resources, setResources] = useState<ResourceSnapshot | null>(null);
-  const resourceRef     = useRef<ResourceSnapshot | null>(null) ;
-  const resourceVersion = useRef(0)                             ;
-  const liveConnection  = useRef(0)                             ;
-  const resourceQueue   = useRef<ResourceSnapshot[]>([])        ;
+
+  const selectionRef    = useRef<WorkspaceSelection | null>(null);
+  const threadRef       = useRef<string | null>(null);
+  const liveConnection  = useRef(0);
+  const resourceCursor  = useRef<{ snapshot: ResourceSnapshot | null; version: number }>({ snapshot: null, version: 0 });
+  const buffers         = useRef<ReturnType<typeof createTransitionBuffers> | null>(null);
+  if (!buffers.current) buffers.current = createTransitionBuffers();
 
   const requireSelection = (): WorkspaceSelection => {
     if (!selectionRef.current) throw new Error("프로젝트 선택을 기다려 주세요.");
@@ -40,25 +53,25 @@ export function useSelection() {
   const acceptResources = (snapshot: ResourceSnapshot) => {
     const scope = { ...snapshot, workspaceKey: snapshot.scope.workspaceKey };
     if (!matchesSelection(scope) || snapshot.scope.threadId !== threadRef.current) return false;
-    const previous = resourceRef.current;
+    const previous = resourceCursor.current.snapshot;
     if (previous && previous.scope.workspaceKey === snapshot.scope.workspaceKey
       && previous.scope.threadId === snapshot.scope.threadId && previous.selectionEpoch === snapshot.selectionEpoch
       && (previous.revision > snapshot.revision
         || (previous.revision === snapshot.revision && previous.durableRevision > snapshot.durableRevision))) return false;
-    resourceRef.current = snapshot;
-    resourceVersion.current++;
-    setResources(snapshot);
+    resourceCursor.current.snapshot = snapshot;
+    resourceCursor.current.version++;
+    setView(previous => ({ ...previous, resources: snapshot }));
     return true;
   };
 
   // 조회 도중 실시간 갱신이 왔다면 같은 버전의 응답으로 그 상태를 덮지 않는다.
   function beginResourceLoad(selected: SelectionRef) {
-    const version = resourceVersion.current;
+    const version = resourceCursor.current.version;
     return (snapshot: ResourceSnapshot | null) => {
       if (!snapshot || !matchesSelection(selected)) return false;
-      const latest = resourceRef.current;
+      const latest = resourceCursor.current.snapshot;
       if (
-        version !== resourceVersion.current && latest
+        version !== resourceCursor.current.version && latest
         && snapshot.revision <= latest.revision
         && snapshot.durableRevision <= latest.durableRevision
       ) return false;
@@ -68,12 +81,12 @@ export function useSelection() {
 
   function selectWorkspace(next: WorkspaceSelection) {
     selectionRef.current = next;
-    setWorkspace(next);
+    setView(previous => ({ ...previous, workspace: next }));
   }
 
   function selectThread(id: string | null) {
     threadRef.current = id;
-    setThreadId(id);
+    setView(previous => ({ ...previous, threadId: id }));
   }
 
   function applySelection(result: ConversationSelection, projectChanged: boolean) {
@@ -81,20 +94,22 @@ export function useSelection() {
       liveConnection.current = 0;
       if (result.resourceStorageWarnings?.length) setProjectStorageWarnings(result.resourceStorageWarnings);
     }
-    selectWorkspace(result.workspace);
-    selectThread(projectChanged ? null : result.threadId);
-    resourceRef.current = null;
-    setResources(null);
+    const workspace = result.workspace;
+    const threadId  = projectChanged ? null : result.threadId;
+    selectionRef.current = workspace;
+    threadRef.current = threadId;
+    resourceCursor.current.snapshot = null;
+    setView({ workspace, threadId, resources: null });
     if (!projectChanged && result.resources) acceptResources(result.resources);
   }
 
   const transition = {
-    selectionRef, threadRef, switchingRef, switchGeneration, queuedEvents, resourceQueue,
+    ...buffers.current, selectionRef, threadRef,
     setSwitching, applySelection, acceptResources,
   };
 
   return {
-    workspace, threadId, resources, projectStorageWarnings, switching, transition,
+    ...view, projectStorageWarnings, switching, transition,
     selectWorkspace, selectThread, requireSelection, matchesSelection,
     acceptResources, beginResourceLoad, liveConnection,
   };

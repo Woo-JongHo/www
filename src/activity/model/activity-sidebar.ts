@@ -157,13 +157,7 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
   const ordered = orderedEvents(events);
   const lifecycle = beginActivityLifecycle(current);
   const { resetDedupe, remember, hookLifecycle } = lifecycle;
-  if (options.historySnapshot) {
-    const marker = [...ordered].reverse().find(event => event.historical && event.method === "conversation/restored");
-    if (marker) state.historyTruncated = record(marker.params).complete !== true;
-    else if (ordered[0] && ordered[0].seq > state.processedThrough + 1) state.historyTruncated = true;
-  }
-  for (const event of ordered) {
-    const params = record(event.params);
+  function updateTransport(event: AppEvent, params: Record<string, unknown>) {
     if (event.method === "transport/connected" || event.method === "transport/status") {
       const explicitGeneration = Number.isSafeInteger(params.connectionGeneration) && Number(params.connectionGeneration) > 0
         ? Number(params.connectionGeneration)
@@ -185,7 +179,40 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
       state.transportThrough = event.seq;
       state.transport = event.method === "transport/closed" ? "closed" : "error";
     }
+  }
 
+  function observeReads(event: AppEvent, threadId: string, params: Record<string, unknown>) {
+    const item   = record(params.item);
+    const itemId = text(item.id);
+    if (itemId && item.type === "commandExecution") {
+      for (const value of list(item.commandActions)) {
+        const action = record(value);
+        const rawPath = normalizedPath(action.path);
+        const cwd = absolutePath(item.cwd);
+        const joined = absolutePath(rawPath) || (cwd ? `${cwd}/${rawPath}` : rawPath);
+        const segments: string[] = [];
+        for (const segment of joined.split("/")) {
+          if (segment === ".") continue;
+          if (segment === ".." && segments.length > 1) segments.pop();
+          else if (segment !== "..") segments.push(segment);
+        }
+        const path = segments.join("/");
+        if (action.type !== "read" || !/(^|\/)SKILL\.md$/.test(path)) continue;
+        const readId = `${threadId}\u0000${text(params.turnId)}\u0000${itemId}\u0000${path}`;
+        if (!remember(`read\u0000${readId}`)) continue;
+        observe(state, { threadId, kind: "skill", identity: path, at: event.at, seq: event.seq, label: "읽기" }, options.emitPulses === true);
+      }
+    }
+  }
+
+  if (options.historySnapshot) {
+    const marker = [...ordered].reverse().find(event => event.historical && event.method === "conversation/restored");
+    if (marker) state.historyTruncated = record(marker.params).complete !== true;
+    else if (ordered[0] && ordered[0].seq > state.processedThrough + 1) state.historyTruncated = true;
+  }
+  for (const event of ordered) {
+    const params = record(event.params);
+    updateTransport(event, params);
     const skills = skillCatalog(event);
     if (skills && newer(state.skillsCatalog, skills)) state.skillsCatalog = skills;
     const hooks = hookCatalog(event);
@@ -201,29 +228,7 @@ export function updateActivitySidebarState(current: ActivitySidebarState, events
       if (threadId && runId) hookLifecycle(`hook\u0000${threadId}\u0000${runId}`, record(params.run), text(params.turnId), false, options.historySnapshot === true || event.historical === true, event.seq);
       continue;
     }
-    if (event.method === "item/started" && threadId) {
-      const item   = record(params.item);
-      const itemId = text(item.id);
-      if (itemId && item.type === "commandExecution") {
-        for (const value of list(item.commandActions)) {
-          const action = record(value);
-          const rawPath = normalizedPath(action.path);
-          const cwd = absolutePath(item.cwd);
-          const joined = absolutePath(rawPath) || (cwd ? `${cwd}/${rawPath}` : rawPath);
-          const segments: string[] = [];
-          for (const segment of joined.split("/")) {
-            if (segment === ".") continue;
-            if (segment === ".." && segments.length > 1) segments.pop();
-            else if (segment !== "..") segments.push(segment);
-          }
-          const path = segments.join("/");
-          if (action.type !== "read" || !/(^|\/)SKILL\.md$/.test(path)) continue;
-          const readId = `${threadId}\u0000${text(params.turnId)}\u0000${itemId}\u0000${path}`;
-          if (!remember(`read\u0000${readId}`)) continue;
-          observe(state, { threadId, kind: "skill", identity: path, at: event.at, seq: event.seq, label: "읽기" }, options.emitPulses === true);
-        }
-      }
-    }
+    if (event.method === "item/started" && threadId) observeReads(event, threadId, params);
     if (event.method !== "hook/started" || !threadId) continue;
     const run    = record(params.run)          ;
     const runId  = text(run.id)                ;

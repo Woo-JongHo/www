@@ -271,34 +271,40 @@ function appendNativeIndex(source: string, block: string): string {
   return `${source.slice(0, end).trimEnd()}\n\n${block}\n\n${source.slice(end)}`;
 }
 
+async function findNativeWork(root: string, directory: string, entry: Entry) {
+  const folders = await fs.readdir(directory, { withFileTypes: true });
+  if (folders.length > 2000) throw new Error("Native 작업 폴더 수가 제한을 초과했습니다.");
+  let found: { id: string; directory: string } | null = null;
+  for (const folder of folders) {
+    if (folder.isSymbolicLink()) throw new Error("Native 작업 폴더의 심볼릭 링크는 허용되지 않습니다.");
+    if (!folder.isDirectory()) continue;
+    const workFile = path.join(directory, folder.name, "work.json");
+    try {
+      await safePath(root, workFile);
+      const stat = await fs.stat(workFile);
+      if (!stat.isFile() || stat.size > WORK_RECORD_JSON_LIMIT) throw new Error("Native 작업 기록 파일 크기가 제한을 초과했습니다.");
+      const value: unknown = JSON.parse(await fs.readFile(workFile, "utf8"));
+      if (object(value) && object(value.native) && value.native.key === entry.job.key) {
+        if (value.native.threadId !== entry.input.threadId || value.native.turnId !== entry.input.turnId) throw new Error("Native 작업의 원래 턴이 일치하지 않습니다.");
+        if (found || typeof value.id !== "string" || !UUID.test(value.id)) throw new Error("같은 Native 턴의 작업 기록이 중복되거나 손상됐습니다.");
+        found = { id: value.id, directory: path.dirname(workFile) };
+      }
+    } catch (error: unknown) { if (code(error) !== "ENOENT") throw error; }
+  }
+  return { folders, found };
+}
+
 async function registerWork(entry: Entry, decision: NativeReportDecision): Promise<string> {
   return withWorkLock(entry.repository, async (root) => {
     const directory = await safePath(root, "docs/work/Native", true);
     await fs.mkdir(directory, { recursive: true });
     await safePath(root, directory);
-    const folders = await fs.readdir(directory, { withFileTypes: true });
-    if (folders.length > 2000) throw new Error("Native 작업 폴더 수가 제한을 초과했습니다.");
-    let found: { id: string; directory: string } | null = null;
-    for (const folder of folders) {
-      if (folder.isSymbolicLink()) throw new Error("Native 작업 폴더의 심볼릭 링크는 허용되지 않습니다.");
-      if (!folder.isDirectory()) continue;
-      const workFile = path.join(directory, folder.name, "work.json");
-      try {
-        await safePath(root, workFile);
-        const stat = await fs.stat(workFile);
-        if (!stat.isFile() || stat.size > WORK_RECORD_JSON_LIMIT) throw new Error("Native 작업 기록 파일 크기가 제한을 초과했습니다.");
-        const value: unknown = JSON.parse(await fs.readFile(workFile, "utf8"));
-        if (object(value) && object(value.native) && value.native.key === entry.job.key) {
-          if (value.native.threadId !== entry.input.threadId || value.native.turnId !== entry.input.turnId) throw new Error("Native 작업의 원래 턴이 일치하지 않습니다.");
-          if (found || typeof value.id !== "string" || !UUID.test(value.id)) throw new Error("같은 Native 턴의 작업 기록이 중복되거나 손상됐습니다.");
-          found = { id: value.id, directory: path.dirname(workFile) };
-        }
-      } catch (error: unknown) { if (code(error) !== "ENOENT") throw error; }
-    }
+    const existing = await findNativeWork(root, directory, entry);
+    let found = existing.found;
     const title = safeTitle(decision.title);
     if (!found) {
       const columns = await workOutputColumns(root)                                                                  ;
-      const next    = Math.max(0, ...folders.map((folder) => Number(folder.name.match(/^(\d{3,})-/)?.[1] ?? 0))) + 1 ;
+      const next    = Math.max(0, ...existing.folders.map((folder) => Number(folder.name.match(/^(\d{3,})-/)?.[1] ?? 0))) + 1 ;
       const target  = path.join(directory, `${String(next).padStart(3, "0")}-${title}`)                              ;
       await safePath(root, target, true);
       await fs.mkdir(target);

@@ -198,3 +198,26 @@ test("구독을 해제한 뒤 도착한 초기 리소스는 복원하지 않는�
   await tab.initial.promise;
   expect(tab.calls).not.toContain("restored");
 });
+
+test("프로젝트 전환 때 이전 리소스 커서를 비우고 탭별 대기열과 연결 세대를 격리한다", () => {
+  const tab   = createSelection();
+  const other = createSelection();
+  tab.selectWorkspace(workspace);
+  tab.selectThread("a");
+  tab.liveConnection.current = 3;
+  tab.transition.queuedEvents.current.push(event(1));
+  tab.transition.resourceQueue.current.push(resource(1));
+  expect(tab.acceptResources(resource(10))).toBe(true);
+  const restore = tab.beginResourceLoad(workspace);
+  const next = { ...workspace, selectionEpoch: 2 };
+  tab.transition.applySelection({ workspace: next, threadId: "a", resources: resource(3), events: [] }, true);
+  expect(tab.requireSelection()).toBe(next);
+  expect(tab.transition.threadRef.current).toBeNull();
+  expect(tab.liveConnection.current).toBe(0);
+  expect(restore(resource(11))).toBe(false);
+  expect(other.transition.queuedEvents.current).toEqual([]);
+  expect(other.transition.resourceQueue.current).toEqual([]);
+  expect(other.transition.selectionRef.current).toBeNull();
+  tab.selectThread("a");
+  expect(tab.acceptResources({ ...resource(1), selectionEpoch: 2 })).toBe(true);
+});

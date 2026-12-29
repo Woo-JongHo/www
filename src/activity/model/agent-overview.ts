@@ -222,12 +222,16 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
     if (event.method === "www/subagentTurnOutcome" || event.method === "www/subagentObserved") continue;
     if (!current?.turnId || eventTurnId !== current.turnId) continue;
     if (!progress.accepts(event, data, current.historical, planIndex)) continue;
+    updateProgress(event, data, current.historical);
+  }
+
+  function updateProgress(event: AppEvent, data: Record<string, unknown>, historical: boolean) {
     if (event.method === "www/developmentStage" || event.method === "www/planLinked"
       || event.method === "www/planAmbiguous" || event.method === "www/harnessObserved") {
       stages.observe(event, data);
-      continue;
+      return;
     }
-    if (event.method === "www/todoPublished" && !event.historical && !current.historical) {
+    if (event.method === "www/todoPublished" && !event.historical && !historical) {
       if (Array.isArray(data.items)) {
         const items = publishedTodoRows(data.items);
         if (items.length > 0) {
@@ -235,7 +239,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
           todoPublishedAt = event.at;
         }
       }
-      continue;
+      return;
     }
     if (event.method === "turn/plan/updated") {
       nativePlanAt = event.at;
@@ -245,7 +249,7 @@ export function projectAgentOverview(events: readonly AppEvent[], threadId: stri
       plan = parsed.rows;
       planIndex = activeIndex(plan);
       progress.updatePlan(event, plan, planIndex, text(data.explanation));
-      continue;
+      return;
     }
     progress.observe(event, data, planIndex);
   }

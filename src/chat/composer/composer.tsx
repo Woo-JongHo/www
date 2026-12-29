@@ -91,28 +91,34 @@ function clipboardImages(data: DataTransfer): File[] {
   return images;
 }
 
+function snapshotDraft(snapshot: ComposerProps["snapshot"]): FoldedDraft {
+  return snapshot.foldedDraft ?? { text: snapshot.text, folds: [] };
+}
+
+interface Composition {
+  composing     : boolean;
+  compositionEnd: number | null;
+  endedInHangul : boolean;
+  enterGesture  : { released: boolean; koreanCommitted: boolean } | null;
+}
+
 // 입력값은 이 경계 안에서 즉시 갱신한다. 부모에는 ref와 빈 초안 여부만 전달한다.
 export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
-  const [draft, setDraft] = useState(props.snapshot.foldedDraft?.text ?? props.snapshot.text);
-  const [folds, setFolds] = useState<readonly FoldedPaste[]>(props.snapshot.foldedDraft?.folds ?? []);
+  const [{ text: draft, folds }, setDraft] = useState(() => snapshotDraft(props.snapshot));
   const selection = useRef<number | null>(null);
   const [notice, setNotice] = useState('');
   const [dismissedSlash, setDismissedSlash] = useState('');
   const [selectedSlash, setSelectedSlash] = useState(0);
   const attachmentPending = useRef(false)                                                        ;
   const fileInput         = useRef<HTMLInputElement>(null)                                       ;
-  const composing         = useRef(false)                                                        ;
-  const compositionEnd    = useRef<number | null>(null)                                          ;
-  const endedInHangul     = useRef(false)                                                        ;
-  const enterGesture      = useRef<{ released: boolean; koreanCommitted: boolean } | null>(null) ;
+  const ime = useRef<Composition>({ composing: false, compositionEnd: null, endedInHangul: false, enterGesture: null });
 
   // ── 초안 복원과 편집 ────────────────────────────────────────
 
   useLayoutEffect(() => {
-    enterGesture.current = null;
-    endedInHangul.current = false;
-    setDraft(props.snapshot.foldedDraft?.text ?? props.snapshot.text);
-    setFolds(props.snapshot.foldedDraft?.folds ?? []);
+    ime.current.enterGesture = null;
+    ime.current.endedInHangul = false;
+    setDraft(snapshotDraft(props.snapshot));
     setNotice('');
     setDismissedSlash('');
     setSelectedSlash(0);
@@ -129,8 +135,7 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
       return;
     }
     if (caret !== undefined) selection.current = caret;
-    setDraft(next);
-    setFolds(nextFolds);
+    setDraft({ text: next, folds: nextFolds });
     setDismissedSlash('');
     setSelectedSlash(0);
     props.onDraft(text, nextFolds.length ? { text: next, folds: nextFolds } : undefined);
@@ -160,8 +165,7 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
     if (actionBlocked || (props.working && command !== 'btw')) return;
     if (!command) return;
     setDismissedSlash(value);
-    setDraft(value);
-    setFolds([]);
+    setDraft({ text: value, folds: [] });
     props.onDraft(value);
     props.onSubmit();
   };
@@ -171,8 +175,8 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
       ? { text: draft, folds }
       : editComposerText(draft, folds, input.value, input.selectionEnd);
     const text = expandComposerText(edit.text, edit.folds);
-    enterGesture.current = null;
-    endedInHangul.current = false;
+    ime.current.enterGesture = null;
+    ime.current.endedInHangul = false;
     // 조합 종료 시 DOM에 확정된 본문으로 전송 조건을 다시 확인한다.
     if (document.activeElement !== input || cannotSubmit(text, text)) return;
     props.onDraft(text, edit.folds.length ? edit : undefined);
@@ -257,109 +261,114 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
   // ── 한글 조합과 키 입력 ─────────────────────────────────────
 
   function onCompositionStart() {
-    composing.current     = true  ;
-    endedInHangul.current = false ;
-    enterGesture.current  = null  ;
+    ime.current.composing     = true  ;
+    ime.current.endedInHangul = false ;
+    ime.current.enterGesture  = null  ;
   }
 
   function onCompositionEnd(event: CompositionEvent<HTMLTextAreaElement>) {
-    composing.current      = false                                                ;
-    compositionEnd.current = normalizeCompositionEnd(event.nativeEvent.timeStamp) ;
-    endedInHangul.current  = /\p{Script=Hangul}/u.test(event.data)                ;
-    const gesture = enterGesture.current;
+    ime.current.composing      = false                                                ;
+    ime.current.compositionEnd = normalizeCompositionEnd(event.nativeEvent.timeStamp) ;
+    ime.current.endedInHangul  = /\p{Script=Hangul}/u.test(event.data)                ;
+    const gesture = ime.current.enterGesture;
     if (!gesture) return;
-    if (!endedInHangul.current) { enterGesture.current = null; return; }
+    if (!ime.current.endedInHangul) { ime.current.enterGesture = null; return; }
     gesture.koreanCommitted = true;
     if (gesture.released) {
       const input = event.currentTarget;
-      queueMicrotask(() => { if (enterGesture.current === gesture) sendCommitted(input); });
+      queueMicrotask(() => { if (ime.current.enterGesture === gesture) sendCommitted(input); });
     }
   }
 
   function onPointerDown() {
-    endedInHangul.current = false;
-    enterGesture.current = null;
+    ime.current.endedInHangul = false;
+    ime.current.enterGesture = null;
   }
 
   function onBlur() {
-    endedInHangul.current = false ;
-    composing.current     = false ;
-    enterGesture.current  = null  ;
+    ime.current.endedInHangul = false ;
+    ime.current.composing     = false ;
+    ime.current.enterGesture  = null  ;
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    const composingKey = composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
-    if (!composingKey && event.shiftKey && (event.metaKey || event.ctrlKey) && event.code === 'KeyO') {
+  function handleShortcut(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.shiftKey && (event.metaKey || event.ctrlKey) && event.code === 'KeyO') {
       event.preventDefault();
       if (!event.repeat && !fileDisabled) fileInput.current?.click();
-      return;
+      return true;
     }
-    if (slashOpen && !composingKey && ['ArrowDown', 'ArrowUp'].includes(event.key)                  ) {
+    if (slashOpen && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
       event.preventDefault();
       setSelectedSlash((current) => (current + (event.key === 'ArrowDown' ? 1 : slashOptions.length - 1)) % slashOptions.length);
-      return;
+      return true;
     }
-    if (slashOpen && !composingKey && event.key === 'Escape'                                        ) {
+    if (slashOpen && event.key === 'Escape') {
       event.preventDefault();
       setDismissedSlash(draft);
-      return;
+      return true;
     }
-    if (!composingKey && event.key === 'Escape' && props.working                                    ) {
+    if (event.key === 'Escape' && props.working) {
       event.preventDefault();
       if (!event.repeat && !props.interruptPending) props.onInterrupt();
-      return;
+      return true;
     }
-    if (!composingKey && event.key === 'Backspace' && draft === '' && props.images.length > 0       ) {
+    if (event.key === 'Backspace' && draft === '' && props.images.length > 0) {
       event.preventDefault();
       if (!event.repeat) props.onRemoveImage(props.images.length - 1);
-      return;
+      return true;
     }
     const { selectionStart, selectionEnd } = event.currentTarget;
-    if (!composingKey && selectionStart === selectionEnd && (event.key === 'Backspace' || event.key === 'Delete')) {
+    if (selectionStart === selectionEnd && (event.key === 'Backspace' || event.key === 'Delete')) {
       const adjacent = folds.find((fold) => (event.key === 'Backspace' ? fold.end : fold.start) === selectionStart);
       if (adjacent) {
         event.preventDefault();
         const next = replaceComposerText(draft, folds, adjacent.start, adjacent.end, '');
         updateDraft(next.text, next.folds, next.caret);
-        return;
+        return true;
       }
     }
+    return false;
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    const composingKey = ime.current.composing || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
+    if (!composingKey && handleShortcut(event)) return;
     const enter = event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter';
     if (!enter || event.shiftKey) {
-      endedInHangul.current = false;
-      enterGesture.current = null;
+      ime.current.endedInHangul = false;
+      ime.current.enterGesture = null;
       return;
     }
     // 일부 IME는 같은 물리 Enter의 keydown보다 compositionend를 먼저 전달한다.
-    const boundary = compositionEnd.current;
-    if (!enterGesture.current && !composing.current && endedInHangul.current
+    const boundary = ime.current.compositionEnd;
+    if (!ime.current.enterGesture && !ime.current.composing && ime.current.endedInHangul
       && (event.nativeEvent.keyCode === 229 || (boundary !== null && event.nativeEvent.timeStamp <= boundary))) {
-      if (!event.repeat) enterGesture.current = { released: false, koreanCommitted: true };
-      endedInHangul.current = false;
+      if (!event.repeat) ime.current.enterGesture = { released: false, koreanCommitted: true };
+      ime.current.endedInHangul = false;
       event.preventDefault();
       return;
     }
     if (composingKey                        ) {
-      if (!event.repeat && (!enterGesture.current || enterGesture.current.released)) {
-        enterGesture.current = { released: false, koreanCommitted: false };
+      if (!event.repeat && (!ime.current.enterGesture || ime.current.enterGesture.released)) {
+        ime.current.enterGesture = { released: false, koreanCommitted: false };
       }
       return;
     }
-    if (enterGesture.current || event.repeat) { event.preventDefault(); return; }
+    if (ime.current.enterGesture || event.repeat) { event.preventDefault(); return; }
     if (slashOpen                           ) {
       event.preventDefault();
       chooseSlash(slashOptions[selectedSlash] ?? slashOptions[0]!);
       return;
     }
-    handlePromptKeyDown(event, () => { if (!actionBlocked) props.onSubmit(); }, false, compositionEnd.current);
+    handlePromptKeyDown(event, () => { if (!actionBlocked) props.onSubmit(); }, false, ime.current.compositionEnd);
   }
 
   function onKeyUp(event: KeyboardEvent<HTMLTextAreaElement>) {
-    const gesture = enterGesture.current;
+    const gesture = ime.current.enterGesture;
     if (!gesture || !(event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter')) return;
     gesture.released = true;
     if (gesture.koreanCommitted) sendCommitted(event.currentTarget);
-    else if (!composing.current) enterGesture.current = null;
+    else if (!ime.current.composing) ime.current.enterGesture = null;
     // OS에서 compositionend를 나중에 전달할 수 있다. 취소·새 입력·포커스 이동에서 이 제스처를 지운다.
   }
 

@@ -131,6 +131,20 @@ export function useCommands(input: CommandInput) {
       if (sidePending.current === request) sidePending.current = null;
     }
   };
+  async function openModelPicker(selected: SelectionRef, isCurrent: () => boolean) {
+    setInputNotice("모델 목록을 불러오는 중");
+    const models = await api.listModels(selected);
+    if (!isCurrent()) return;
+    const configured      = [...transcriptState.current.events].reverse().find(event => event.method === "thread/configured")?.params                               ;
+    const configuredModel = configured && typeof configured === "object" && "model" in configured && typeof configured.model === "string" ? configured.model : null ;
+
+    const currentModel = configuredModel ?? models.find(item => item.isDefault)?.model          ;
+    const current      = modelChoice.current ?? (currentModel ? { model: currentModel } : null) ;
+    if (!models.length && current === null) throw new Error("선택할 수 있는 모델이 없습니다.");
+    setModelPicker({ models, current });
+    setInputNotice("");
+  }
+
 
   const runSlash = async (command: Command, text: string) => {
     if (command === "btw"  ) {
@@ -160,40 +174,34 @@ export function useCommands(input: CommandInput) {
     setSending(true);
     setInputNotice("");
     setPrompt("");
+    async function applyGoal(action: NonNullable<ReturnType<typeof goalAction>>) {
+      if (thread === null && action.operation === "set") {
+        thread = await startSelectedThread(selected, () => matchesSelection(selected));
+        if (!isCurrent()) return;
+      }
+      if (thread === null) {
+        setInputNotice("설정된 대화 목표가 없습니다. /goal <목표>로 설정할 수 있습니다.");
+        return;
+      }
+      const result = await api.controlGoal(selected, thread, action);
+      if (!isCurrent()) return;
+      const notice = "cleared" in result && result.cleared ? "대화 목표를 해제했습니다."
+        : "goal" in result && result.goal ? `대화 목표 · ${goalStatusLabels[result.goal.status]} · ${result.goal.objective}`
+        : "설정된 대화 목표가 없습니다.";
+      setInputNotice(notice);
+      if (action.operation === "set") void refreshConversations();
+    }
+
     try {
       if (action) {
-        if (thread === null && action.operation === "set") {
-          thread = await startSelectedThread(selected, () => matchesSelection(selected));
-          if (!isCurrent()) return;
-        }
-        if (thread === null) {
-          setInputNotice("설정된 대화 목표가 없습니다. /goal <목표>로 설정할 수 있습니다.");
-          return;
-        }
-        const result = await api.controlGoal(selected, thread, action);
-        if (!isCurrent()) return;
-        const notice = "cleared" in result && result.cleared ? "대화 목표를 해제했습니다."
-          : "goal" in result && result.goal ? `대화 목표 · ${goalStatusLabels[result.goal.status]} · ${result.goal.objective}`
-          : "설정된 대화 목표가 없습니다.";
-        setInputNotice(notice);
-        if (action.operation === "set") void refreshConversations();
+        await applyGoal(action);
         return;
       }
       if (command === "compact" && thread !== null) {
         await api.compactThread(selected, thread);
         return;
       }
-      setInputNotice("모델 목록을 불러오는 중");
-      const models = await api.listModels(selected);
-      if (!isCurrent()) return;
-      const configured      = [...transcriptState.current.events].reverse().find(event => event.method === "thread/configured")?.params                               ;
-      const configuredModel = configured && typeof configured === "object" && "model" in configured && typeof configured.model === "string" ? configured.model : null ;
-
-      const currentModel = configuredModel ?? models.find(item => item.isDefault)?.model          ;
-      const current      = modelChoice.current ?? (currentModel ? { model: currentModel } : null) ;
-      if (!models.length && current === null) throw new Error("선택할 수 있는 모델이 없습니다.");
-      setModelPicker({ models, current });
-      setInputNotice("");
+      await openModelPicker(selected, isCurrent);
     } catch (failure) {
       if (isCurrent()) setInputNotice(failure instanceof Error ? failure.message : String(failure));
     } finally {

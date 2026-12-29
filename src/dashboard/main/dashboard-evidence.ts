@@ -162,10 +162,7 @@ export async function dashboardApplicability(root: string, value: Record<string,
   if (reason || !observations || !attempts) return new Map(criteria.map(c => [c.id, unknown(reason)]));
   try {
     const read = createCriterionEvidenceReader({ repo: root, record: value, attempts, continuation: workflow.continuations?.at(-1), observations });
-    for (const c of criteria) {
-      if (!c.required) { result.set(c.id, unknown("선택 기준입니다.")); continue; }
-      const latest = await read(c.id);
-      if (!latest.length) { result.set(c.id, { status: "missing", reasons: ["검증 시도 없음"] }); continue; }
+    const assess = (latest: Awaited<ReturnType<typeof read>>): DashboardApplicability => {
       const reasons = new Set<string>();
       for (const { attempt, reasons: attemptReasons } of latest) {
         for (const reason of attemptReasons) {
@@ -175,8 +172,15 @@ export async function dashboardApplicability(root: string, value: Record<string,
         }
       }
       const status = !reasons.size ? "current" : [...reasons].every(r => r.endsWith("_unavailable")) ? "unassessed" : "stale";
-      result.set(c.id, { status, reasons: [...reasons].map(r => reasonText[r] ?? r) });
-      if (status === "current" && currentRuns) for (const { attempt } of latest) currentRuns.add(attempt.id);
+      return { status, reasons: [...reasons].map(r => reasonText[r] ?? r) };
+    };
+    for (const c of criteria) {
+      if (!c.required) { result.set(c.id, unknown("선택 기준입니다.")); continue; }
+      const latest = await read(c.id);
+      if (!latest.length) { result.set(c.id, { status: "missing", reasons: ["검증 시도 없음"] }); continue; }
+      const applicability = assess(latest);
+      result.set(c.id, applicability);
+      if (applicability.status === "current" && currentRuns) for (const { attempt } of latest) currentRuns.add(attempt.id);
     }
   } catch { for (const c of criteria) if (!result.has(c.id)) result.set(c.id, unknown("검증 기록을 해석할 수 없습니다.")); }
   return result;

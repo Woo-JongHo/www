@@ -42,9 +42,9 @@ function currentCriteriaLabel(valid: number | undefined, unknown: number | undef
 export function DashboardView({ snapshot, loading, error, projectKey, onRefresh, onOpenWork, onLoadWork, responseWorkKeys = [] }: DashboardViewProps) {
   const [filter, setFilter] = useState("");
   const [showCancelled, setShowCancelled] = useState(false);
-  const [selected, setSelected] = useState<{ card: DashboardWork; project: DashboardProject; scope: string } | null>(null);
+  const [selected, setSelected] = useState<{ card: DashboardWork; project: DashboardProject; scope: string; retry: number } | null>(null);
   const [loaded, setLoaded] = useState<{ key: string; scope: string; snapshot: DashboardSnapshot | null; value: DashboardWorkDetail | null; error: string | null; loading: boolean } | null>(null);
-  const [retry, setRetry] = useState(0);
+  const retry = selected?.retry ?? 0;
   const request = useRef(0);
   const cardButton = useRef<HTMLButtonElement | null>(null);
   const board = useRef<HTMLElement | null>(null);
@@ -61,26 +61,32 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
   const responseKeys = new Set(responseWorkKeys);
   const needsResponse = (card: DashboardWork) => responseKeys.has(`${card.projectKey}:${card.id}`);
   const scope = projectKey === undefined ? `filter:${filter}` : `project:${projectKey}`;
-  const selectedProject = selected && selected.scope === scope ? visible.find(item => item.project.key === selected.project.key) : undefined;
-  const listedDetail = selectedProject && selected ? cards.find(({ card }) => card.id === selected.card.id && card.projectKey === selected.card.projectKey) : undefined;
-  const selectionIncomplete = selectedProject?.coverage === "partial" || selectedProject?.coverage === "failed";
-  const candidate = listedDetail ?? (selectionIncomplete && selected && selectedProject ? { card: selected.card, project: selectedProject.project, canonicalKey: selectedProject.canonicalKey } : undefined);
-  const detail = candidate && (showCancelled || candidate.card.status !== "cancelled") ? candidate : undefined;
-  const detailKey = detail ? `${detail.card.projectKey}:${detail.card.id}` : null;
-  const currentLoad = loaded && loaded.key === detailKey && loaded.scope === scope ? loaded : null;
-  const detailSummary = detail && currentLoad?.value ? {
-    ...detail.card,
-    title: currentLoad.value.title,
-    status: currentLoad.value.status,
-    sourcePath: currentLoad.value.sourcePath,
-    owner: currentLoad.value.owner,
-    areas: currentLoad.value.areas,
-    blockedReason: currentLoad.value.blockedReason,
-    requiredCriteria: currentLoad.value.criteria.filter((criterion) => criterion.required).length,
-    currentCriteria: currentLoad.value.criteria.filter(c => c.required && c.applicability?.status === "current").length,
-    unassessedCriteria: currentLoad.value.criteria.filter(c => c.required && (!c.applicability || c.applicability.status === "unassessed")).length,
-    passedCriteria: currentLoad.value.criteria.filter((criterion) => criterion.required && criterion.result === "passed").length,
-  } : detail?.card;
+  const { detail, detailKey, currentLoad, detailSummary, listedDetail, selectionIncomplete } = selectedDetail();
+
+  function selectedDetail() {
+    const selectedProject = selected && selected.scope === scope ? visible.find(item => item.project.key === selected.project.key) : undefined;
+    const listedDetail = selectedProject && selected ? cards.find(({ card }) => card.id === selected.card.id && card.projectKey === selected.card.projectKey) : undefined;
+    const selectionIncomplete = selectedProject?.coverage === "partial" || selectedProject?.coverage === "failed";
+    const candidate = listedDetail ?? (selectionIncomplete && selected && selectedProject ? { card: selected.card, project: selectedProject.project, canonicalKey: selectedProject.canonicalKey } : undefined);
+    const detail = candidate && (showCancelled || candidate.card.status !== "cancelled") ? candidate : undefined;
+    const detailKey = detail ? `${detail.card.projectKey}:${detail.card.id}` : null;
+    const currentLoad = loaded && loaded.key === detailKey && loaded.scope === scope ? loaded : null;
+    const detailSummary = detail && currentLoad?.value ? {
+      ...detail.card,
+      title: currentLoad.value.title,
+      status: currentLoad.value.status,
+      sourcePath: currentLoad.value.sourcePath,
+      owner: currentLoad.value.owner,
+      areas: currentLoad.value.areas,
+      blockedReason: currentLoad.value.blockedReason,
+      requiredCriteria: currentLoad.value.criteria.filter((criterion) => criterion.required).length,
+      currentCriteria: currentLoad.value.criteria.filter(c => c.required && c.applicability?.status === "current").length,
+      unassessedCriteria: currentLoad.value.criteria.filter(c => c.required && (!c.applicability || c.applicability.status === "unassessed")).length,
+      passedCriteria: currentLoad.value.criteria.filter((criterion) => criterion.required && criterion.result === "passed").length,
+    } : detail?.card;
+    return { detail, detailKey, currentLoad, detailSummary, listedDetail, selectionIncomplete };
+  }
+
   useEffect(() => {
     if (selected && !detailKey) {
       request.current++;
@@ -153,7 +159,7 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
     {snapshot && visible.length > 0 && <div className="dashboard-board" aria-label="업무 상태별 작업">{displayColumns.map((column) => {
       const items = cards.filter(({ card }) => workColumn(card, needsResponse(card)) === column);
       return <section className="dashboard-column" key={column} aria-label={`${column} 작업`}><div className="dashboard-column-heading"><h2>{column}</h2><span aria-label={incomplete ? `확인 ${items.length}개, 전체 미확인` : `${items.length}개`}>{incomplete ? `확인 ${items.length}개` : items.length}</span></div>
-        {items.length === 0 ? <p className="dashboard-column-empty">{incomplete ? "수집된 작업 없음 · 전체 미확인" : "표시할 작업 없음"}</p> : <ul>{items.map(({ card, project, canonicalKey }) => <li key={`${card.projectKey}:${card.id}`}><button type="button" className="dashboard-card" data-testid="dashboard-work-card" data-project-key={card.projectKey} data-work-id={card.id} onClick={(event) => { cardButton.current = event.currentTarget; if (detailKey !== `${card.projectKey}:${card.id}`) { request.current++; setLoaded(null); setSelected({ card, project, scope }); } }}>
+        {items.length === 0 ? <p className="dashboard-column-empty">{incomplete ? "수집된 작업 없음 · 전체 미확인" : "표시할 작업 없음"}</p> : <ul>{items.map(({ card, project, canonicalKey }) => <li key={`${card.projectKey}:${card.id}`}><button type="button" className="dashboard-card" data-testid="dashboard-work-card" data-project-key={card.projectKey} data-work-id={card.id} onClick={(event) => { cardButton.current = event.currentTarget; if (detailKey !== `${card.projectKey}:${card.id}`) { request.current++; setLoaded(null); setSelected({ card, project, scope, retry: 0 }); } }}>
           <span className="dashboard-card-project" title={project.path}>{canonicalKey ? `연결 체크아웃 · ${project.name}` : project.name}</span><strong>{card.title}</strong><span className="dashboard-card-meta"><span>{statusLabels[card.status]}</span>{needsResponse(card) && <span className="dashboard-response">응답 필요</span>}{card.status === "verifying" && <span data-testid="dashboard-next-action">{nextActionLabel(card)}</span>}{(project.kind === "www" || canonicalKey) && github?.repository && <span>{githubLinks.has(card.id.toLowerCase()) ? `GitHub #${githubLinks.get(card.id.toLowerCase())}` : "GitHub 이슈 미연결"}</span>}</span>{card.blockedReason && <span className="dashboard-card-blocked">차단: {card.blockedReason}</span>}<small>기록된 필수 기준 {card.passedCriteria}/{card.requiredCriteria} · {currentCriteriaLabel(card.currentCriteria, card.unassessedCriteria, card.requiredCriteria)}</small>{card.assessmentReason && <small>{card.assessmentReason}</small>}
         </button></li>)}</ul>}
       </section>;
@@ -162,7 +168,7 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
       {selectionIncomplete && !listedDetail && <p role="status">현재 목록 수집이 불완전해 이 작업을 확인하지 못했습니다.{currentLoad?.value ? " 마지막으로 수집한 상세를 표시합니다." : " 상세 조회 결과를 확인해 주세요."}</p>}
       {onLoadWork && (!currentLoad || (!currentLoad.value && currentLoad.loading)) && <p role="status">작업 상세를 불러오는 중입니다.</p>}
       {currentLoad?.value && <p className="dashboard-detail-captured">상세 수집 시각 <time dateTime={currentLoad.value.capturedAt}>{currentLoad.value.capturedAt}</time>{(currentLoad.loading || (currentLoad.snapshot !== snapshot && currentLoad.error === null)) && <span role="status"> · 이전 수집 내용을 표시하며 갱신 중입니다.</span>}{(currentLoad.error !== null || error !== null) && <span> · 갱신 전 수집 내용입니다.</span>}</p>}
-      {currentLoad && currentLoad.error !== null && <div role="alert"><p>작업 상세를 불러오지 못했습니다: {currentLoad.error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>다시 시도</button></div>}
+      {currentLoad && currentLoad.error !== null && <div role="alert"><p>작업 상세를 불러오지 못했습니다: {currentLoad.error}</p><button type="button" onClick={() => setSelected(value => value && { ...value, retry: value.retry + 1 })}>다시 시도</button></div>}
       {currentLoad?.value && <WorkDetailContent detail={currentLoad.value}/>}
       {onOpenWork && <button type="button" onClick={() => onOpenWork(detail.card)}>연결된 작업 열기</button>}
     </aside>}

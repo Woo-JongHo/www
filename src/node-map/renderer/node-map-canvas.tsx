@@ -2,7 +2,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MapIO, MapNode } from "../../shared";
 
 const paths = {
@@ -29,6 +29,26 @@ const columns = 3;
 const columnGap = 32;
 const rowGap = 44;
 type Offsets = Record<string, Point>;
+
+interface Drag {
+  id      : string | null;
+  pointer : number;
+  start   : Point;
+  at      : Point;
+  cursor  : Point;
+  camera  : Camera;
+  liveCamera : Camera;
+  offsets : Offsets;
+  frame   : number;
+}
+
+export function draggedPosition(drag: Pick<Drag, "start" | "at" | "cursor" | "camera" | "liveCamera">): Point {
+  const { start, at, cursor, camera, liveCamera } = drag;
+  return {
+    x: at.x + (cursor.x - start.x + camera.x - liveCamera.x) / liveCamera.scale,
+    y: at.y + (cursor.y - start.y + camera.y - liveCamera.y) / liveCamera.scale,
+  };
+}
 
 function savedOffsets(): Offsets {
   try {
@@ -106,25 +126,25 @@ function projectResources(cards:TaskCard[]) {
 
 export function MapCanvas({cards,selected,onSelect,focus,localPaths={}}:{cards:TaskCard[]; selected:string; onSelect:(id:string,anchor:HTMLElement)=>void; focus:{id:string;seq:number}|null;localPaths?:Record<string,string>}) {
   const canvas=useRef<HTMLElement>(null);
-  const [size,setSize]=useState({width:1000,height:600});
+  const [size,setSize]=useState({width:1000,height:600,inputHeight:0});
   const resources=useMemo(()=>projectResources(cards),[cards]);
   const inputs=resources.filter(r=>r.io.direction==="input");
   const outputs=resources.filter(r=>r.io.direction==="output");
-  const inputCard=useRef<HTMLElement>(null);
-  const [measuredHeight,setMeasuredHeight]=useState(0);
-  const inputHeight=measuredHeight || boundaryHeight(inputs);
+  const inputHeight=size.inputHeight || boundaryHeight(inputs);
   const homeY=origin.y+(inputs.length?inputHeight+40:0);
   const [camera,setCamera]=useState(()=>({...origin,y:homeY}));
   const previousHome=useRef(homeY);
-  useLayoutEffect(()=>{
-    const el=inputCard.current;
-    if(!el)return;
-    const measure=()=>setMeasuredHeight(el.offsetHeight);
+  const inputCard=useCallback((element:HTMLElement|null)=>{
+    if(!element) return;
+    const measure=()=>{
+      const height=element.offsetHeight;
+      setSize(previous=>previous.inputHeight===height?previous:{...previous,inputHeight:height});
+    };
     measure();
     const observer=new ResizeObserver(measure);
-    observer.observe(el);
+    observer.observe(element);
     return ()=>observer.disconnect();
-  },[inputs.length]);
+  },[]);
   useLayoutEffect(()=>{
     const oldY=previousHome.current;
     previousHome.current=homeY;
@@ -135,14 +155,18 @@ export function MapCanvas({cards,selected,onSelect,focus,localPaths={}}:{cards:T
   const linked=resources.find(r=>r.io.direction===resourceFocus?.direction && r.io.id===resourceFocus?.id);
   useLayoutEffect(()=>{if(resourceFocus)resourceSelector.current?.focus({preventScroll:true});},[resourceFocus]);
   const [offsets,setOffsets]=useState<Offsets>(savedOffsets);
-  const latestOffsets=useRef(offsets);
-  const drag=useRef<{id:string|null;start:Point;at:Point;pointer:number;camera:Camera;cursor:Point}|null>(null);
-  const frame=useRef(0);
-  useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
+  const drag=useRef<Drag|null>(null);
+  useEffect(()=>()=>{
+    if(drag.current) cancelAnimationFrame(drag.current.frame);
+    drag.current=null;
+  },[]);
   useLayoutEffect(()=>{
     const el=canvas.current;
     if (!el) return;
-    const measure=()=>{ if(el.clientWidth && el.clientHeight) setSize({width:el.clientWidth,height:el.clientHeight}); };
+    const measure=()=>{
+      const {clientWidth:width,clientHeight:height}=el;
+      if(width && height) setSize(previous=>previous.width===width && previous.height===height?previous:{...previous,width,height});
+    };
     measure();
     const ro=new ResizeObserver(measure);ro.observe(el);
     return ()=>ro.disconnect();
@@ -169,47 +193,39 @@ export function MapCanvas({cards,selected,onSelect,focus,localPaths={}}:{cards:T
     setResourceFocus({id:resource.io.id,direction:resource.io.direction,task});
     setCamera({scale:1,x:(size.width-box.width)/2-box.x,y:68-box.y});
   }
-  const cameraRef=useRef(camera);
-  cameraRef.current=camera;
+  useLayoutEffect(()=>{if(drag.current) drag.current.liveCamera=camera;},[camera]);
   function moveCard() {
     const d=drag.current;
     if (!d?.id) return;
-    const c=cameraRef.current;
-    const point={
-      x:d.at.x+(d.cursor.x-d.start.x+d.camera.x-c.x)/c.scale,
-      y:d.at.y+(d.cursor.y-d.start.y+d.camera.y-c.y)/c.scale
-    };
-    latestOffsets.current={...latestOffsets.current,[d.id]:point};
-    setOffsets(latestOffsets.current);
+    d.offsets={...d.offsets,[d.id]:draggedPosition(d)};
+    setOffsets(d.offsets);
   }
   function finishDrag(pointer:number) {
     const d=drag.current;
     if (!d || d.pointer!==pointer) return;
-    cancelAnimationFrame(frame.current);
-    frame.current=0;
+    cancelAnimationFrame(d.frame);
     drag.current=null;
     if (d.id) {
-      try { localStorage.setItem(storageKey,JSON.stringify(latestOffsets.current)); } catch {}
+      try { localStorage.setItem(storageKey,JSON.stringify(d.offsets)); } catch {}
     }
   }
-  function followEdge(el:HTMLElement) {
+  function followEdge(el:HTMLElement,d:Drag) {
     let previous=performance.now();
     function step(now:number) {
-      const d=drag.current;
-      if (!d?.id) return;
+      if (drag.current!==d) return;
       const r=el.getBoundingClientRect(), elapsed=Math.min(now-previous,50)/1000;
       previous=now;
       const dx=edgeSpeed(d.cursor.x-r.left,r.width)*elapsed;
       const dy=edgeSpeed(d.cursor.y-r.top,r.height)*elapsed;
       if (dx || dy) {
-        const c=cameraRef.current;
-        cameraRef.current={...c,x:c.x-dx,y:c.y-dy};
-        setCamera(cameraRef.current);
+        const c=d.liveCamera;
+        d.liveCamera={...c,x:c.x-dx,y:c.y-dy};
+        setCamera(d.liveCamera);
         moveCard();
       }
-      frame.current=requestAnimationFrame(step);
+      d.frame=requestAnimationFrame(step);
     }
-    frame.current=requestAnimationFrame(step);
+    d.frame=requestAnimationFrame(step);
   }
   function zoom(factor:number,point:Point) {
     setCamera(c=>{
@@ -288,7 +304,7 @@ export function MapCanvas({cards,selected,onSelect,focus,localPaths={}}:{cards:T
       if(!header && e.target.closest("article")) return;
       const id=header?.dataset.drag || null;
       const cursor={x:e.clientX,y:e.clientY};
-      drag.current={id,start:cursor,cursor,camera,at:id?(offsets[id]??{x:0,y:0}):camera,pointer:e.pointerId};
+      drag.current={id,start:cursor,cursor,camera,liveCamera:camera,offsets,frame:0,at:id?(offsets[id]??{x:0,y:0}):camera,pointer:e.pointerId};
       e.currentTarget.setPointerCapture(e.pointerId);
     }}
     onPointerMove={e=>{
@@ -296,7 +312,7 @@ export function MapCanvas({cards,selected,onSelect,focus,localPaths={}}:{cards:T
       if(!d || d.pointer!==e.pointerId) return;
       const dx=e.clientX-d.start.x,dy=e.clientY-d.start.y;
       if(d.id) {
-        if (!frame.current) followEdge(e.currentTarget);
+        if (!d.frame) followEdge(e.currentTarget,d);
         d.cursor={x:e.clientX,y:e.clientY};
         moveCard();
       } else setCamera(c=>({...c,x:d.at.x+dx,y:d.at.y+dy}));
@@ -336,7 +352,7 @@ export function MapCanvas({cards,selected,onSelect,focus,localPaths={}}:{cards:T
       <button className="icon-button" aria-label="확대" onClick={()=>zoom(1.2,mid)}><MapIcon name="plus"/></button><span className="control-divider"/>
       <button className="control-label" onClick={()=>fit(boxes)}><MapIcon name="fit"/>흐름 보기</button>
       <button className="control-label" onClick={()=>fit(allBoxes)}>전체 보기</button>
-      <button className="icon-button" aria-label="카드 배치 초기화" onClick={()=>{try{localStorage.removeItem(storageKey);}catch{}latestOffsets.current={};setOffsets(latestOffsets.current);setResourceFocus(null);setCamera({...origin,y:homeY});}}><MapIcon name="reset"/></button></div>
+      <button className="icon-button" aria-label="카드 배치 초기화" onClick={()=>{try{localStorage.removeItem(storageKey);}catch{}setOffsets({});setResourceFocus(null);setCamera({...origin,y:homeY});}}><MapIcon name="reset"/></button></div>
     <div className="minimap-panel"><div className="minimap-label">NAVIGATOR <span>{cards.length} TASKS</span></div>
       <svg id="minimap" viewBox={`${left} ${top} ${width} ${height}`} aria-label="미니맵 위치 이동" role="img" onClick={e=>{
         const matrix=e.currentTarget.getScreenCTM();if(!matrix) return;

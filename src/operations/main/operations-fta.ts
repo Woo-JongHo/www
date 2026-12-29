@@ -81,6 +81,10 @@ class ParsedRun {
       this.add(excluded[1],"excluded","제외 사유 확인",reason,at,this.currentUnit);
     }
 
+    this.archiveLine(message, at);
+  }
+
+  private archiveLine(message: string, at: string) {
     const archive = /^\[입력자료\] TEMP 이동 실패 — (\d{4}-\d{4}): (.*)/.exec(message);
     if (archive) {
       const [,key,detail]=archive;

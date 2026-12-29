@@ -83,149 +83,115 @@ export function createExecutionBlocks(blocks: Block[]) {
     }
   }
 
-  function observe(
-    { event, params, item, relatedThreadId, relatedTurnId, blockId, closed }: ProjectionEvent,
-    scope: string, threadId: string | null, mayResume: boolean,
-  ) {
-    if ((event.method === "item/started" && item.type === "commandExecution") || event.method === "item/commandExecution/outputDelta") {
-      if (closed) return;
-      let command = blocks.find(
-        (block): block is Extract<Block, { kind: "command" }> =>
-          block.kind === "command" && block.id === blockId
-      );
-      if (command && !command.running) {
-        if (mayResume && command.status === "unknown") {
-          command.running = true;
-          command.status = "running";
-          command.endedAt = null;
-        } else return;
-      }
-      if (!command) {
-        command = {
-          kind            : "command"                ,
-          id              : blockId                  ,
-          threadId        : relatedThreadId          ,
-          turnId          : relatedTurnId            ,
-          command         : string(item.command)     ,
-          cwd             : nullableString(item.cwd) ,
-          output          : ""                       ,
-          outputTruncated : false                    ,
-          running         : true                     ,
-          status          : "running"                ,
-          exitCode        : null                     ,
-          startedAt: event.method === "item/started" ? observedTime(event) : null,
-          endedAt: null,
-        };
-        blocks.push(command);
-      } else {
-        command.command ||= string(item.command);
-        command.cwd ||= nullableString(item.cwd);
-        if (command.running && event.method === "item/started") command.startedAt ??= observedTime(event);
-      }
-      if (event.method === "item/commandExecution/outputDelta") {
-        const delta = string(params.delta);
-        let testReader = testReaders.get(blockId);
-        if (!testReader) {
-          testReader = createTestOutputReader();
-          testReaders.set(blockId, testReader);
-        }
-        testReader.push(delta);
-        if (testReader.observation.recognized) command.testObservation = testReader.observation;
-        const limited = limitOutput(command.output + delta);
-        command.output = limited.output;
-        command.outputTruncated ||= limited.truncated;
-      }
-    }
-    if (event.method === "www/commandTerminationConfirmed" && !event.historical && params.threadId && params.turnId && params.itemId) {
-      const command = blocks.find(
-        (block): block is Extract<Block, { kind: "command" }> =>
-          block.kind === "command" && block.id === blockId
-      );
-      if (command) command.terminationConfirmed = true;
-    }
-    if (event.method === "item/completed" && item.type === "commandExecution") {
-      let command = blocks.find(
-        (block): block is Extract<Block, { kind: "command" }> =>
-          block.kind === "command" && block.id === blockId
-      );
-      if (!command) {
-        command = {
-          kind            : "command"                ,
-          id              : blockId                  ,
-          threadId        : relatedThreadId          ,
-          turnId          : relatedTurnId            ,
-          command         : string(item.command)     ,
-          cwd             : nullableString(item.cwd) ,
-          output          : ""                       ,
-          outputTruncated : false                    ,
-          running         : false                    ,
-          status          : "unknown"                ,
-          exitCode        : null                     ,
-          startedAt       : null,
-          endedAt         : null,
-        };
-        blocks.push(command);
-      }
-      command.command ||= string(item.command);
-      command.cwd ||= nullableString(item.cwd);
-      command.endedAt ??= observedTime(event);
-      command.running  = false                                                    ;
-      command.exitCode = typeof item.exitCode === "number" ? item.exitCode : null ;
-      command.status   = itemStatus(item)                                         ;
-      command.earlierOutputOmitted = event.retainedCommandOutputOmitted === true || undefined;
-      const streamedTests = testReaders.get(blockId)?.finish();
-      testReaders.delete(blockId);
-      const aggregatedOutput = string(item.aggregatedOutput);
-      if (typeof item.aggregatedOutput === "string") {
-        const observedTests = readTestOutput(aggregatedOutput);
-        if (observedTests.recognized) command.testObservation = mergeTestObservations(streamedTests, observedTests);
-        const limited = limitOutput(aggregatedOutput);
-        command.output = limited.output;
-        command.outputTruncated = limited.truncated;
-      }
-      if (!command.testObservation && streamedTests?.recognized) command.testObservation = streamedTests;
-    }
+  type Command = Extract<Block, { kind: "command" }>;
 
-    if (event.method === "item/started" && item.type === "fileChange") {
-      if (closed) return;
-      let files = blocks.find(
-        (block): block is Extract<Block, { kind: "files" }> =>
-          block.kind === "files" && block.id === blockId
-      );
-      if (files && !files.running) {
-        if (mayResume && files.status === "unknown") {
-          files.running = true;
-          files.status = "running";
-        } else return;
-      }
-      if (!files) {
-        files = { kind: "files", id: blockId, threadId: relatedThreadId, turnId: relatedTurnId, changes: [], running: true, status: "running" };
-        blocks.push(files);
-      }
-      const changes = fileChanges(item);
-      if (changes !== null) {
-        files.changes = changes;
-        if (!event.historical) {
-          const fileKey = fileApprovalKey(scope, params, string(item.id));
-          if (fileKey !== null) fileApprovalPaths.set(fileKey, [...new Set(changes.map(change => change.path))]);
-        }
-      }
-    }
-    if (event.method === "item/completed" && item.type === "fileChange") {
-      let files = blocks.find(
-        (block): block is Extract<Block, { kind: "files" }> =>
-          block.kind === "files" && block.id === blockId
-      );
-      if (!files) {
-        files = { kind: "files", id: blockId, threadId: relatedThreadId, turnId: relatedTurnId, changes: [], running: false, status: "unknown" };
-        blocks.push(files);
-      }
-      const changes = fileChanges(item);
-      if (changes !== null) files.changes = changes;
-      files.running = false;
-      files.status = item.status === "completed" || item.status === "failed" || item.status === "declined" ? item.status : "unknown";
-    }
+  function findCommand(id: string) {
+    return blocks.find((block): block is Command => block.kind === "command" && block.id === id);
+  }
 
+  function commandFor({ item, blockId, relatedThreadId, relatedTurnId }: ProjectionEvent, existing: Command | undefined): Command {
+    if (existing) {
+      existing.command ||= string(item.command);
+      existing.cwd ||= nullableString(item.cwd);
+      return existing;
+    }
+    const command: Command = {
+      kind            : "command"                ,
+      id              : blockId                  ,
+      threadId        : relatedThreadId          ,
+      turnId          : relatedTurnId            ,
+      command         : string(item.command)     ,
+      cwd             : nullableString(item.cwd) ,
+      output          : ""                       ,
+      outputTruncated : false                    ,
+      running         : false                    ,
+      status          : "unknown"                ,
+      exitCode        : null                     ,
+      startedAt       : null,
+      endedAt         : null,
+    };
+    blocks.push(command);
+    return command;
+  }
+
+  function appendOutput(command: Command, delta: string) {
+    const blockId = command.id;
+    let testReader = testReaders.get(blockId);
+    if (!testReader) {
+      testReader = createTestOutputReader();
+      testReaders.set(blockId, testReader);
+    }
+    testReader.push(delta);
+    if (testReader.observation.recognized) command.testObservation = testReader.observation;
+    const limited = limitOutput(command.output + delta);
+    command.output = limited.output;
+    command.outputTruncated ||= limited.truncated;
+  }
+
+  function finishCommand({ event, item, blockId }: ProjectionEvent, command: Command) {
+    command.endedAt ??= observedTime(event);
+    command.running  = false                                                    ;
+    command.exitCode = typeof item.exitCode === "number" ? item.exitCode : null ;
+    command.status   = itemStatus(item)                                         ;
+    command.earlierOutputOmitted = event.retainedCommandOutputOmitted === true || undefined;
+    const streamedTests = testReaders.get(blockId)?.finish();
+    testReaders.delete(blockId);
+    const aggregatedOutput = string(item.aggregatedOutput);
+    if (typeof item.aggregatedOutput === "string") {
+      const observedTests = readTestOutput(aggregatedOutput);
+      if (observedTests.recognized) command.testObservation = mergeTestObservations(streamedTests, observedTests);
+      const limited = limitOutput(aggregatedOutput);
+      command.output = limited.output;
+      command.outputTruncated = limited.truncated;
+    }
+    if (!command.testObservation && streamedTests?.recognized) command.testObservation = streamedTests;
+  }
+
+  function observeCommand(input: ProjectionEvent, mayResume: boolean) {
+    const { event, params, blockId, closed } = input;
+    const existing = findCommand(blockId);
+    if (event.method === "item/completed") {
+      finishCommand(input, commandFor(input, existing));
+      return true;
+    }
+    if (closed) return false;
+    if (existing && !existing.running && !(mayResume && existing.status === "unknown")) return false;
+    const command = commandFor(input, existing);
+    command.running = true;
+    command.status = "running";
+    command.endedAt = null;
+    if (event.method === "item/started") command.startedAt ??= observedTime(event);
+    else appendOutput(command, string(params.delta));
+    return true;
+  }
+
+  function observeFiles({ event, params, item, relatedThreadId, relatedTurnId, blockId, closed }: ProjectionEvent,
+    scope: string, mayResume: boolean) {
+    const starting = event.method === "item/started";
+    if (starting && closed) return false;
+    let files = blocks.find(
+      (block): block is Extract<Block, { kind: "files" }> =>
+        block.kind === "files" && block.id === blockId
+    );
+    if (starting && files && !files.running && !(mayResume && files.status === "unknown")) return false;
+    if (!files) {
+      files = { kind: "files", id: blockId, threadId: relatedThreadId, turnId: relatedTurnId, changes: [], running: false, status: "unknown" };
+      blocks.push(files);
+    }
+    const changes = fileChanges(item);
+    if (changes !== null) {
+      files.changes = changes;
+      if (starting && !event.historical) {
+        const fileKey = fileApprovalKey(scope, params, string(item.id));
+        if (fileKey !== null) fileApprovalPaths.set(fileKey, [...new Set(changes.map(change => change.path))]);
+      }
+    }
+    files.running = starting;
+    files.status = starting ? "running" : item.status === "completed" || item.status === "failed" || item.status === "declined" ? item.status : "unknown";
+    return true;
+  }
+
+  function observeApproval({ event, params, relatedThreadId, relatedTurnId }: ProjectionEvent, scope: string, threadId: string | null) {
     const approvalToken = "approvalToken" in event && typeof event.approvalToken === "string" && event.approvalToken ? event.approvalToken : null;
     const approvalScope = {
       generation: "connectionGeneration" in event ? event.connectionGeneration : undefined,
@@ -272,6 +238,20 @@ export function createExecutionBlocks(blocks: Block[]) {
         approval.open = false;
       }
     }
+  }
+
+  function observe(input: ProjectionEvent, scope: string, threadId: string | null, mayResume: boolean) {
+    const { event, params, item, blockId } = input;
+    const itemUpdate = event.method === "item/started" || event.method === "item/completed";
+    if (itemUpdate && item.type === "commandExecution" || event.method === "item/commandExecution/outputDelta") {
+      if (!observeCommand(input, mayResume)) return;
+    }
+    if (itemUpdate && item.type === "fileChange" && !observeFiles(input, scope, mayResume)) return;
+    if (event.method === "www/commandTerminationConfirmed" && !event.historical && params.threadId && params.turnId && params.itemId) {
+      const command = findCommand(blockId);
+      if (command) command.terminationConfirmed = true;
+    }
+    observeApproval(input, scope, threadId);
   }
 
   return { close, observe };

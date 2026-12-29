@@ -4,12 +4,68 @@
 import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { publishWorkReport } from "../scripts/workflow/reports.ts";
+import { developmentProject } from "../src/session/main/session-projects";
+import { createTurnPanel } from "../src/session/main/turn-panel";
+import { readWorkPanelBinding, saveWorkPanelBinding } from "../src/work-panel/main/work-panel-binding";
 import { createNativeProcesses } from "../src/session/main/processes";
 import { selected, setup, start } from "./fixtures/native-session-setup";
+
+test("개발 도구는 선택한 프로젝트에서 유일한 작업과 일치하는 계획만 읽는다", async () => {
+  const fixture = await setup();
+  try {
+    const workId = "work-" + randomUUID();
+    const folder = join(fixture.first, "docs/work/Development/001-계획");
+    const content = "선택한 프로젝트 계획";
+    const hash = createHash("sha256").update(content).digest("hex");
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, "work.json"), JSON.stringify({
+      schemaVersion: 2, id: workId, title: "계획", status: "verifying", blockedReason: null, areas: ["ui"], owner: "ui",
+      criteria: [{ id: "AC-1", description: "선택 범위", required: true, result: "unverified", evidence: [] }],
+    }));
+    await writeFile(join(folder, "tasks.md"), content);
+    const project = developmentProject("fixture", fixture.first);
+    expect(await project.hasUniqueWork(workId)).toBe(true);
+    expect(await developmentProject("other", fixture.second).hasUniqueWork(workId)).toBe(false);
+    expect(await project.readPlan(workId, hash)).toMatchObject({ status: "available", content });
+    await writeFile(join(folder, "tasks.md"), "수정된 계획");
+    expect(await project.readPlan(workId, hash)).toMatchObject({ status: "changed", content: null });
+  } finally { await fixture.close(); }
+});
+
+test("추가 지시가 거부되면 기존 연결을 복구하고 접수 불명은 준비 기록을 유지한다", async () => {
+  const fixture = await setup();
+  try {
+    const root = fixture.first;
+    const thread = "turn-panel-thread";
+    const previous = "work-" + randomUUID();
+    const next = "work-" + randomUUID();
+    const states: string[] = [];
+    const panel = createTurnPanel({
+      publish: snapshot => states.push(snapshot.state),
+      enabled: () => true, busy: () => false, switching: () => false,
+      thread: () => thread, workspace: () => root, selectionGuard: () => () => true,
+    });
+    await saveWorkPanelBinding(root, thread, previous, () => true);
+    const steer = () => panel.steer(thread, "/plan " + next, () => true, () => true, () => true);
+    const rejected = steer();
+    await rejected.prepare();
+    expect(await readWorkPanelBinding(root, thread)).toMatchObject({ state: "pending", workId: next });
+    await rejected.reject(false);
+    expect(await readWorkPanelBinding(root, thread)).toMatchObject({ state: "bound", workId: previous });
+    const unknown = steer();
+    await unknown.prepare();
+    await unknown.reject(true);
+    expect(await readWorkPanelBinding(root, thread)).toMatchObject({ state: "pending", workId: next });
+    expect(states).toEqual(["failed"]);
+    await panel.restore(root, thread, () => false);
+    expect(states).toEqual(["failed"]);
+    panel.workPanel.reset();
+  } finally { await fixture.close(); }
+});
 
 test("대시보드는 등록 프로젝트만 조회하고 경로 주입과 이전 선택의 검증 원문을 거부한다", async () => {
   const fixture = await setup();

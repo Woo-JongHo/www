@@ -5,6 +5,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import { type ChildProcessWithoutNullStreams } from "node:child_process";
+import { createTurnPanel } from "./turn-panel";
 import { registerTurnControl, type StartInput } from "./turn-control";
 import { createCodexTurnEngine, type TurnEngineFactory } from "../../codex/main/turn-engine";
 import { createWorkspaceMetadataReader } from "./workspace-metadata";
@@ -14,41 +15,28 @@ import { basename, join, resolve } from "node:path";
 import { type JsonRpcClient, type RpcMessage } from "../../codex/main/rpc";
 import { createConversationService, type ConversationEvent } from "./conversations";
 import { registerDevelopment } from "./development-tools";
-import { registerSessionReports } from "../../reports/main/session";
-import type { createNativeReportHarness } from "../../reports/main/native-reports";
+import { registerSessionProjects, type SessionProjectOptions } from "./session-projects";
 import { createNativeConnection } from "./connection";
 import { createThreadTransition, type ThreadTransition, type TransitionKind } from "./thread-transition";
 import { createSessionChannels } from "../../bridge/main/channels";
-import { registerProjectQueries } from "../../dashboard/main/queries";
-import { registerVerificationRead } from "../../work-panel/main/verification";
 import { runNativeSideQuestion } from "./native-side-question";
 import { nativeThreadStartParams } from "../../codex/model/native-chat";
-import { requestedWwwPlanWorkIds } from "../../activity/model/www-activity";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "./native-lifecycle";
 import { createNativeTiming } from "./native-timing";
 import { createActivityInventory } from "../../activity/main/inventory";
 import type { ActivityLedger } from "../../activity/main/activity-ledger";
-import type { createCatalogProjects } from "../../projects/main/project-catalog";
-import { nativeWorkPanelContext, type WorkPanelSnapshot } from "../../work-panel/model/work-panel";
-import { createWorkPanelSession } from "../../work-panel/main/work-panel-session";
-import { readWorkPanelBinding } from "../../work-panel/main/work-panel-binding";
 import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "../../activity/model/native-activity";
-import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "../../shared";
+import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob } from "../../shared";
 
 
-export interface NativeSessionOptions {
+export interface NativeSessionOptions extends SessionProjectOptions {
   id: string;
-  workspace: string;
   processEpoch: string;
   appVersion: string;
   ledger: ActivityLedger;
-  projects: ReturnType<typeof createCatalogProjects>;
   projectId: string | null;
-  wwwRoot: string;
   allowDevelopmentTools?: boolean;
   dist: string;
-  reports: { enabled: boolean };
-  reportHarness(root: string): ReturnType<typeof createNativeReportHarness>;
   ownership: {
     reserve(sessionId: string, workspaceKey: string, threadId: string): { commit(): void; rollback(): void };
     release(sessionId: string): void;
@@ -56,12 +44,9 @@ export interface NativeSessionOptions {
   onEvent        (event: ScopedAppEvent                  ): void;
   onResources    (snapshot: ResourceSnapshot             ): void;
   onChanged      ()                                       : void;
-  chooseDirectory(title: string, createDirectory: boolean): Promise<string | null>;
-  exportReport   (document: WorkReportDocument           ): Promise<string | null>;
   openExternal   (url: string                            ): Promise<void>;
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
-  ftaNodeMap?(): Promise<import("../../shared").FtaNodeMap>;
   createTurnEngine?: TurnEngineFactory;
   workspaceMetadata?(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
 }
@@ -210,8 +195,31 @@ export function createNativeSession(options: NativeSessionOptions) {
       context.retainedTurn = { id: null, events: [entry], commandOutputLength: 0 };
       return;
     }
+    if (method === "item/started" || method === "item/completed" || method === "www/todoPublished" || method === "turn/plan/updated") {
+      rememberProgress(context.retainedTurn, entry, params);
+      return;
+    }
+    const turn   = optionalRecord(params.turn)                                ;
+    const turnId = method === "turn/startAccepted" ? params.turnId : turn?.id ;
+    if (typeof turnId !== "string") return;
+    if (method === "turn/started" || method === "turn/startAccepted") {
+      const prior    = context.retainedTurn                                                                                             ;
+      const retained = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 } ;
+      retained.id = turnId;
+      if (!retained.events.some(event => event.method === method)) retained.events.push(entry);
+      context.retainedTurn = retained;
+    }
+    if (method === "turn/completed" && context.retainedTurn?.id === turnId
+      && !context.retainedTurn.events.some(event => event.method === method)) context.retainedTurn.events.push(entry);
+    const timing = context.latestTurnTiming;
+    if (method === "turn/started" && turnId === activeTurnId && timing?.turnId !== turnId) {
+      context.latestTurnTiming = { turnId, startedAt: entry.at, endedAt: null };
+    }
+    if (method === "turn/completed" && timing?.turnId === turnId && timing.endedAt === null) timing.endedAt = entry.at;
+  }
+  function rememberProgress(retained: RetainedTurn | undefined, entry: ScopedAppEvent, params: Record<string, unknown>): void {
+    const { method } = entry;
     const item     = optionalRecord(params.item) ;
-    const retained = context.retainedTurn        ;
     if (method === "item/completed" && item?.type === "commandExecution") {
       if (retained?.id && retained.id === params.turnId) rememberCommandCompletion(retained, entry, params, item);
       return;
@@ -239,24 +247,8 @@ export function createNativeSession(options: NativeSessionOptions) {
           event.method === "item/started" && optionalRecord(optionalRecord(event.params)?.item)?.id === item.id)) retained.events.push(entry);
       return;
     }
-    const turn   = optionalRecord(params.turn)                                ;
-    const turnId = method === "turn/startAccepted" ? params.turnId : turn?.id ;
-    if (typeof turnId !== "string") return;
-    if (method === "turn/started" || method === "turn/startAccepted") {
-      const prior    = context.retainedTurn                                                                                             ;
-      const retained = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 } ;
-      retained.id = turnId;
-      if (!retained.events.some(event => event.method === method)) retained.events.push(entry);
-      context.retainedTurn = retained;
-    }
-    if (method === "turn/completed" && context.retainedTurn?.id === turnId
-      && !context.retainedTurn.events.some(event => event.method === method)) context.retainedTurn.events.push(entry);
-    const timing = context.latestTurnTiming;
-    if (method === "turn/started" && turnId === activeTurnId && timing?.turnId !== turnId) {
-      context.latestTurnTiming = { turnId, startedAt: entry.at, endedAt: null };
-    }
-    if (method === "turn/completed" && timing?.turnId === turnId && timing.endedAt === null) timing.endedAt = entry.at;
   }
+
   function observeSummary(entry: ScopedAppEvent): void {
     rememberMonitorContext(entry);
     const params = optionalRecord(entry.params) ;
@@ -538,25 +530,19 @@ export function createNativeSession(options: NativeSessionOptions) {
   function publishPlanAmbiguity(turnId: string, reason?: "steer_uncertain"): void {
     publish({ kind: "notification", method: "www/planAmbiguous", params: { threadId: activeThreadId, turnId, source: "work_document", reason } });
   }
-  const workPanel = createWorkPanelSession({
+  const panel = createTurnPanel({
     publish: snapshot => publish({ kind: "notification", method: "www/workPanel", params: snapshot }),
-    verificationPending: threadId => threadId === activeThreadId && (turns.starting || turns.steering || activeTurnId !== null),
-    canRefresh: () => !switchingConversation && !turns.starting && !turns.steering && activeTurnId === null,
-    refresh: (threadId, workId) => selectWorkPanel(threadId, [workId], false),
+    enabled: developmentAvailable,
+    busy: () => turns.starting || turns.steering || activeTurnId !== null,
+    switching: () => switchingConversation,
+    thread: () => activeThreadId,
+    workspace: () => workspace,
+    selectionGuard() {
+      const expected = selection();
+      return () => isCurrent(expected);
+    },
   });
-
-  function showUnconfirmedWorkPanel(threadId: string, reason: string): void {
-    workPanel.apply({ threadId, state: "failed", workId: null, detail: null, reason, capturedAt: new Date().toISOString() });
-  }
-
-  async function selectWorkPanel(threadId: string, ids: readonly string[], persist = true): Promise<WorkPanelSnapshot | null> {
-    if (!developmentAvailable()) return null;
-    if (!persist && (turns.starting || turns.steering || activeTurnId !== null)) return null;
-    const expected = selection();
-    const root = workspace;
-    return workPanel.select(root, threadId, ids, persist, () =>
-      isCurrent(expected) && workspace === root && activeThreadId === threadId);
-  }
+  const { workPanel } = panel;
 
   function observeDevelopmentCall(client: JsonRpcClient, requestId: RpcId, raw: unknown): void {
     const expected = selection();
@@ -622,6 +608,41 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   function receiveMessage(client: JsonRpcClient, message: RpcMessage) {
+    if (holdSubagentMessage(client, message)) return;
+    // 검증한 사건으로 main이 생산하는 알림이다. Native의 동명 알림을 받지 않는다.
+    if (message.method === "www/developmentStage" || message.method === "www/planLinked" || message.method === "www/planAmbiguous" || message.method === "www/harnessObserved" || message.method === "www/subagentTurnOutcome" || message.method === "www/subagentObserved") return;
+    if (message.method === "item/tool/call" && (typeof message.id === "string" || typeof message.id === "number")) {
+      observeDevelopmentCall(client, message.id, message.params);
+      return;
+    }
+    if (message.method === "www/workPanel" || message.method === "www/todoPublished") return;
+    if (holdOrIgnoreThread(client, message)) return;
+    const method = String(message.method) ;
+    if (method === "account/rateLimits/updated" && message.id === undefined) {
+      publishAccountLimits(client, message.params);
+      return;
+    }
+    nativeTiming.observe(method, message.params);
+    const params = optionalRecord(message.params)        ;
+    const turn   = params && optionalRecord(params.turn) ;
+    const completesActiveTurn = method === "turn/completed" && params?.threadId === activeThreadId
+      && typeof turn?.id === "string" && turn.id === activeTurnId
+      && ["completed", "interrupted", "failed"].includes(String(turn.status));
+    const interruptedByUser = completesActiveTurn && turn?.status === "interrupted"
+      && typeof turn.id === "string" && turn.id === turns.interruptingTurn && typeof params?.threadId === "string"
+      ? { threadId: params.threadId, turnId: turn.id } : null;
+    if (method === "turn/started" && params?.threadId === activeThreadId && turn && typeof turn.id === "string") {
+      if (!beginTurn(client, turn.id)) return;
+    }
+    observeCompaction(method, params);
+    if (method === "turn/completed" && turn && typeof turn.id === "string") completeTurn(client, params?.threadId, turn.id, turn.status);
+    deliverMessage(client, message, method, completesActiveTurn);
+    if (interruptedByUser) void stopInterruptedTerminals(client, interruptedByUser.threadId, interruptedByUser.turnId);
+    if (method === "serverRequest/resolved") lifecycle.resolved(client, message.params);
+    if (method === "skills/changed") void loadSkills(client, true);
+  }
+
+  function holdSubagentMessage(client: JsonRpcClient, message: RpcMessage): boolean {
     if (message.id === undefined && typeof message.method === "string") {
       const before  = subagentActivity.count                                                   ;
       const outcome = subagentActivity.observe(message.method, message.params, activeThreadId) ;
@@ -632,52 +653,36 @@ export function createNativeSession(options: NativeSessionOptions) {
         if (threadTransition) {
           heldSubagentEvents.set(message, event);
           threadTransition.hold(client, outcome.threadId, message);
-          return;
+          return true;
         }
         publish(event);
       }
     }
-    // 검증한 사건으로 main이 생산하는 알림이다. Native의 동명 알림을 받지 않는다.
-    if (message.method === "www/developmentStage" || message.method === "www/planLinked" || message.method === "www/planAmbiguous" || message.method === "www/harnessObserved" || message.method === "www/subagentTurnOutcome" || message.method === "www/subagentObserved") return;
-    if (message.method === "item/tool/call" && (typeof message.id === "string" || typeof message.id === "number")) {
-      observeDevelopmentCall(client, message.id, message.params);
-      return;
-    }
-    if (message.method === "www/workPanel" || message.method === "www/todoPublished") return;
+    return false;
+  }
+
+  function holdOrIgnoreThread(client: JsonRpcClient, message: RpcMessage): boolean {
     const threadId = eventThread(message.params);
-    if (threadId !== null) {
-      if (threadTransition) {
-        threadTransition.hold(client, threadId, message);
-        return;
-      }
-      if (threadId !== activeThreadId) return;
+    if (threadId === null) return false;
+    if (!threadTransition) return threadId !== activeThreadId;
+    threadTransition.hold(client, threadId, message);
+    return true;
+  }
+
+  function beginTurn(client: JsonRpcClient, turnId: string): boolean {
+    if (uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch) return false;
+    if (terminalSelection?.client === client && terminalSelection.epoch === selectionEpoch && terminalSelection.turns.has(turnId)) return false;
+    activeTurnId = turnId;
+    if (workPanel.snapshot?.threadId === activeThreadId) workPanel.apply(workPanel.snapshot);
+    if (compactTurn && compactTurn.id === null) {
+      compactTurn.id = turnId;
+      compaction = { state: "running" };
+      if (!compactTurn.timedOut) compactTurn.timeout.refresh();
     }
-    const method = String(message.method) ;
-    if (method === "account/rateLimits/updated" && message.id === undefined) {
-      publishAccountLimits(client, message.params);
-      return;
-    }
-    nativeTiming.observe(method, message.params);
-    const id     = message.id                            ;
-    const params = optionalRecord(message.params)        ;
-    const turn   = params && optionalRecord(params.turn) ;
-    const completesActiveTurn = method === "turn/completed" && params?.threadId === activeThreadId
-      && typeof turn?.id === "string" && turn.id === activeTurnId
-      && ["completed", "interrupted", "failed"].includes(String(turn.status));
-    const interruptedByUser = completesActiveTurn && turn?.status === "interrupted"
-      && typeof turn.id === "string" && turn.id === turns.interruptingTurn && typeof params?.threadId === "string"
-      ? { threadId: params.threadId, turnId: turn.id } : null;
-    if (method === "turn/started" && params?.threadId === activeThreadId && turn && typeof turn.id === "string") {
-      if (uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch) return;
-      if (terminalSelection?.client === client && terminalSelection.epoch === selectionEpoch && terminalSelection.turns.has(turn.id)) return;
-      activeTurnId = turn.id;
-      if (workPanel.snapshot?.threadId === activeThreadId) workPanel.apply(workPanel.snapshot);
-      if (compactTurn && compactTurn.id === null) {
-        compactTurn.id = turn.id;
-        compaction = { state: "running" };
-        if (!compactTurn.timedOut) compactTurn.timeout.refresh();
-      }
-    }
+    return true;
+  }
+
+  function observeCompaction(method: string, params: Record<string, unknown> | null): void {
     const item = optionalRecord(params?.item);
     if ((method === "item/started" || method === "item/completed") && item?.type === "contextCompaction"
       && params?.threadId === activeThreadId && typeof params.turnId === "string" && compactTurn?.id === params.turnId) {
@@ -694,23 +699,28 @@ export function createNativeSession(options: NativeSessionOptions) {
       }
       if (!compactTurn.timedOut) compactTurn.timeout.refresh();
     }
-    if (method === "turn/completed" && params && turn && typeof turn.id === "string") {
-      endedTurns.add(`${String(params.threadId)}:${turn.id}`);
-      if (params.threadId === activeThreadId && ["completed", "interrupted", "failed"].includes(String(turn.status))) {
-        if (terminalSelection?.client !== client || terminalSelection.epoch !== selectionEpoch) terminalSelection = { client, epoch: selectionEpoch, turns: new Set() };
-        terminalSelection.turns.add(turn.id);
-      }
-      if (params.threadId === activeThreadId && activeTurnId === turn.id) activeTurnId = null;
-      if (params.threadId === activeThreadId && turns.interruptingTurn === turn.id) turns.clearInterrupt();
-      if (params.threadId === activeThreadId && compactTurn?.id === turn.id) {
-        finishCompaction(turn.status === "completed" && compactTurn.itemCompleted && !compactTurn.itemFailed
-          ? { state: "completed" }
-          : { state: "failed", message: compactTurn.itemMessage ?? "대화 압축을 완료했다는 확인을 받지 못했습니다." });
-      }
+  }
+
+  function completeTurn(client: JsonRpcClient, threadId: unknown, turnId: string, status: unknown): void {
+    endedTurns.add(`${String(threadId)}:${turnId}`);
+    if (threadId === activeThreadId && ["completed", "interrupted", "failed"].includes(String(status))) {
+      if (terminalSelection?.client !== client || terminalSelection.epoch !== selectionEpoch) terminalSelection = { client, epoch: selectionEpoch, turns: new Set() };
+      terminalSelection.turns.add(turnId);
     }
+    if (threadId === activeThreadId && activeTurnId === turnId) activeTurnId = null;
+    if (threadId === activeThreadId && turns.interruptingTurn === turnId) turns.clearInterrupt();
+    if (threadId === activeThreadId && compactTurn?.id === turnId) {
+      finishCompaction(status === "completed" && compactTurn.itemCompleted && !compactTurn.itemFailed
+        ? { state: "completed" }
+        : { state: "failed", message: compactTurn.itemMessage ?? "대화 압축을 완료했다는 확인을 받지 못했습니다." });
+    }
+  }
+
+  function deliverMessage(client: JsonRpcClient, message: RpcMessage, method: string, completesActiveTurn: boolean): void {
+    const id = message.id;
     if (typeof id === "string" || typeof id === "number") {
       const supported = SUPPORTED.has(method)                                               ;
-      const token     = supported ? lifecycle.approval(client, id, params?.threadId) : null ;
+      const token     = supported ? lifecycle.approval(client, id, optionalRecord(message.params)?.threadId) : null ;
       publish({ kind: "request", method, params: message.params, requestId: id, ...(token === null ? {} : { approvalToken: token }), supported: token !== null });
     } else publish({
       kind   : "notification"                                                                              ,
@@ -718,9 +728,6 @@ export function createNativeSession(options: NativeSessionOptions) {
       params : method === "account/rateLimits/updated" ? rateLimitPayload(message.params) : message.params ,
       ...(completesActiveTurn ? { completedActiveTurn: true as const } : {}),
     });
-    if (interruptedByUser) void stopInterruptedTerminals(client, interruptedByUser.threadId, interruptedByUser.turnId);
-    if (method === "serverRequest/resolved") lifecycle.resolved(client, message.params);
-    if (method === "skills/changed") void loadSkills(client, true);
   }
 
   function assertConversationIdle(): void {
@@ -892,21 +899,9 @@ export function createNativeSession(options: NativeSessionOptions) {
     } finally { drainPreviousThread(transition); threadTransition = null; if (isCurrent(expected) || selectionEpoch === expected.selectionEpoch + 1) switchingConversation = false; }
   }
 
-  registerProjectQueries(handle, {
-    assertSelection, workspace: () => workspace, wwwRoot: options.wwwRoot,
-    projects: () => projects.list(), nodeMap: options.ftaNodeMap,
-  });
-  registerVerificationRead(handle, assertSelection, () => ({
-    root: workspace, threadId: activeThreadId, binding: workPanel.snapshot, bindingEpoch: workPanel.bindingEpoch,
-  }));
-  handle("projects:www", async (_event, expected: unknown) => {
-    assertSelection(expected);
-    assertConversationIdle();
-    return switchWorkspace(expected, "www");
-  });
-  const reports = registerSessionReports(handle, {
-    workspace, reports: options.reports, reportHarness: options.reportHarness,
-    chooseDirectory: options.chooseDirectory, exportReport: options.exportReport, publish, isCurrent,
+  panel.register(handle, assertSelection);
+  const reports = registerSessionProjects(handle, options, {
+    workspace: () => workspace, assertSelection, assertConversationIdle, switchWorkspace, publish, isCurrent,
   });
   const development = registerDevelopment(handle, {
     policyRoot: options.dist, workspace: () => workspace, activeProject,
@@ -982,26 +977,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       restored.accept(() => isCurrent(acceptedSelection) && connection.client === client && workspace === root && activeThreadId === restored.threadId);
       if (restoredStageEligible) developmentBinding = { client, root, threadId: restored.threadId };
       if (restoredStageEligible) {
-        try {
-          const binding = await readWorkPanelBinding(root, restored.threadId);
-          if (binding && isCurrent(acceptedSelection) && activeThreadId === restored.threadId) {
-            if (binding.state === "pending") {
-              showUnconfirmedWorkPanel(restored.threadId, "이전 추가 지시의 작업 연결이 확정되지 않았습니다. /plan으로 작업을 선택하세요.");
-            } else if (binding.state === "bound") {
-              await selectWorkPanel(restored.threadId, [binding.workId], false);
-            } else {
-              workPanel.apply({
-                threadId: restored.threadId, state: "ambiguous", workId: null, detail: null,
-                reason: "한 턴에는 하나의 하네스 작업만 연결할 수 있습니다.", capturedAt: new Date().toISOString(),
-              });
-            }
-          }
-        } catch (error) {
-          if (isCurrent(acceptedSelection) && activeThreadId === restored.threadId) workPanel.publish({
-            threadId: restored.threadId, state: "failed", workId: null, detail: null,
-            reason: `하네스 작업 연결을 복원하지 못했습니다: ${String(error)}`, capturedAt: new Date().toISOString(),
-          });
-        }
+        await panel.restore(root, restored.threadId, () => isCurrent(acceptedSelection) && activeThreadId === restored.threadId);
       }
       void loadSkills(client);
       void loadHooks(client, restored.threadId);
@@ -1035,30 +1011,6 @@ export function createNativeSession(options: NativeSessionOptions) {
   handle("workspace:get", () => refreshWorkspace(true));
   handle("activity:refresh", (_event, expected: unknown) => { assertSelection(expected); return refreshActivityInventory(); });
   handle("activity:resources", (_event, expected: unknown) => { assertSelection(expected); return currentResources(expected); });
-  handle("projects:list", async (_event, expected: unknown) => {
-    assertSelection(expected);
-    const result = await projects.list();
-    assertSelection(expected);
-    return result;
-  });
-  handle("projects:favorite", async (_event, expected: unknown, key: unknown, favorite: unknown) => {
-    assertSelection(expected);
-    if (typeof key !== "string" || typeof favorite !== "boolean") throw new Error("프로젝트 즐겨찾기 값이 올바르지 않습니다.");
-    await projects.setFavorite(key, favorite); assertSelection(expected);
-  });
-  handle("projects:switch", async (_event, expected: unknown, key: unknown) => {
-    assertSelection(expected); assertConversationIdle();
-    if (typeof key !== "string") throw Error("프로젝트 ID가 올바르지 않습니다.");
-    return switchWorkspace(expected, key);
-  });
-  handle("projects:connect", async (_event, expected: unknown, key: unknown) => {
-    assertSelection(expected); assertConversationIdle();
-    const project = projects.requireRow(key);
-    const path = await options.chooseDirectory(project.name + " 폴더 연결", false);
-    assertSelection(expected);
-    if (!path) return null;
-    return switchWorkspace(expected, project.projectId, path);
-  });
   handle("thread:start", async (_event, expected: unknown) => {
     assertSelection(expected);
     assertConversationIdle();
@@ -1123,6 +1075,19 @@ export function createNativeSession(options: NativeSessionOptions) {
     return [...models.values()];
   });
 
+  function goalResult(operation: string, threadId: string, response: Record<string, unknown>): NativeGoalResult {
+    if (operation === "clear" && typeof response.cleared === "boolean") return { cleared: response.cleared };
+    if (operation === "get" && response.goal === null) return { goal: null };
+    const goal = optionalRecord(response.goal);
+    if (operation === "clear" || !goal || goal.threadId !== threadId || typeof goal.objective !== "string") {
+      throw new Error("Native 대화 목표 응답을 확인할 수 없습니다.");
+    }
+    const statuses: readonly NativeGoalStatus[] = ["active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"] ;
+    const resultStatus                          = statuses.find(value => value === goal.status)                                ;
+    if (!resultStatus) throw new Error("Native 대화 목표 응답을 확인할 수 없습니다.");
+    return { goal: { objective: goal.objective, status: resultStatus } };
+  }
+
   handle("thread:goal", async (_event, expected: unknown, threadId: unknown, raw: unknown): Promise<NativeGoalResult> => {
     assertSelection(expected);
     assertConversationIdle();
@@ -1150,16 +1115,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       if (connection.client !== client || threadId !== activeThreadId) throw new Error("현재 Native 대화 연결이 변경됐습니다.");
 
-      if (operation === "clear" && typeof response.cleared === "boolean") return { cleared: response.cleared };
-      if (operation === "get" && response.goal === null) return { goal: null };
-      const goal = optionalRecord(response.goal);
-      if (operation === "clear" || !goal || goal.threadId !== threadId || typeof goal.objective !== "string") {
-        throw new Error("Native 대화 목표 응답을 확인할 수 없습니다.");
-      }
-      const statuses: readonly NativeGoalStatus[] = ["active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"] ;
-      const resultStatus                          = statuses.find(value => value === goal.status)                                ;
-      if (!resultStatus) throw new Error("Native 대화 목표 응답을 확인할 수 없습니다.");
-      return { goal: { objective: goal.objective, status: resultStatus } };
+      return goalResult(operation, threadId, response);
     } catch (error) {
       let rpcCode: unknown;
       if (error instanceof Error) {
@@ -1251,14 +1207,15 @@ export function createNativeSession(options: NativeSessionOptions) {
     const trace           = nativeTiming.forTurn(validThreadId, () => isCurrent(expected)) ;
     compaction = { state: "idle" };
     endedTurns.clear();
-    development.startTurn(requestedWwwPlanWorkIds(prompt));
+    const ids = panel.requestedIds(prompt);
+    development.startTurn(ids);
     let startedClient       : JsonRpcClient | null    = null  ;
     let reconnectTransition : ThreadTransition | null = null  ;
     let promptPublished                               = false ;
     try {
       const root          = workspace                                                                                           ;
-      const panelSnapshot = await selectWorkPanel(validThreadId, requestedWwwPlanWorkIds(prompt))                               ;
-      const panelContext  = nativeWorkPanelContext(panelSnapshot) ?? (workPanel.snapshot?.threadId === validThreadId ? null : undefined) ;
+      const panelSnapshot = await panel.select(validThreadId, ids, true);
+      const panelContext = panel.startContext(validThreadId, panelSnapshot);
       assertSelection(expected);
       const result = record(await lifecycle.start({
         connect : async () => {
@@ -1327,8 +1284,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   const turns = registerTurnControl(handle, {
-    createEngine, connect, publish, startTurn, assertConversationIdle, isCurrent, workPanel, development,
-    developmentAvailable, publishPlanAmbiguity, showUnconfirmedWorkPanel,
+    createEngine, connect, publish, startTurn, assertConversationIdle, isCurrent, panel, development, publishPlanAmbiguity,
     cancelTiming: () => nativeTiming.cancel(),
     selection(value) { assertSelection(value); return value; },
     current: () => ({

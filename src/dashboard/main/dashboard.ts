@@ -418,6 +418,17 @@ function dashboardTests(value: unknown): TestObservation | undefined {
   return { recognized: true, cases, omitted, ...(summary ? { summary } : {}) };
 }
 
+function verificationTests(attempt: Record<string, unknown>): Pick<WorkVerificationRun, "tests" | "registeredTests" | "testSource"> {
+  const tests = attempt.testObservationSource === "process-output" ? dashboardTests(attempt.testObservation) : undefined;
+  const registeredTests = dashboardTests(attempt.registeredTests ?? (attempt.testObservationSource === "registered-artifact" ? attempt.testObservation : undefined));
+  const testSource = attempt.testObservationSource;
+  return {
+    ...(tests ? { tests } : {}),
+    ...(registeredTests ? { registeredTests } : {}),
+    ...(testSource === "process-output" || testSource === "registered-artifact" ? { testSource } : {}),
+  };
+}
+
 function workVerification(value: Record<string, unknown>, current: Set<string>, report: string | null): WorkVerification | undefined {
   const entered = verificationAttempts(value).reverse();
   if (!entered.length) return undefined;
@@ -433,9 +444,6 @@ function workVerification(value: Record<string, unknown>, current: Set<string>, 
     const artifacts = verificationArtifacts(attempt).slice(0, 12).map(artifact => ({ path: artifact.path, available: artifact.size <= ARTIFACT_LIMIT, kind: artifact.kind }));
     const hasReport = attemptReport(report, attempt.id) !== null;
     const args = Array.isArray(attempt.args) ? attempt.args.filter((arg): arg is string => typeof arg === "string").slice(0, 24).map(arg => arg.slice(0, 512)) : [];
-    const tests = attempt.testObservationSource === "process-output" ? dashboardTests(attempt.testObservation) : undefined;
-    const registeredTests = dashboardTests(attempt.registeredTests ?? (attempt.testObservationSource === "registered-artifact" ? attempt.testObservation : undefined));
-    const testSource = attempt.testObservationSource;
     runs.push({
       id: attempt.id, name: text(attempt.requestedCommand, 2048) ? attempt.requestedCommand : "검증 실행",
       args, result: attempt.result,
@@ -450,9 +458,7 @@ function workVerification(value: Record<string, unknown>, current: Set<string>, 
       startedAt: attempt.startedAt,
       sourceHead: text(attempt.source.head, 64) ? attempt.source.head : null, sourceDigest: attempt.source.digest,
       criterionIds: Array.isArray(attempt.criterionIds) ? attempt.criterionIds.filter((id): id is string => text(id, 128)).slice(0, 500) : [],
-      ...(tests ? { tests } : {}),
-      ...(registeredTests ? { registeredTests } : {}),
-      ...(testSource === "process-output" || testSource === "registered-artifact" ? { testSource } : {}),
+      ...verificationTests(attempt),
       artifacts,
       ...(hasReport ? { reportPath } : {}),
     });
@@ -490,6 +496,26 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
 
 export async function readDashboardWorkPanel(project: DashboardProject, workId: string): Promise<DashboardWorkDetail> {
   return readWorkDetail([project], project.key, workId, ["tasks", "verification"]);
+}
+
+async function readWorkDocuments(project: DashboardProject, file: string,
+  documentKinds: readonly DashboardWorkDetail["documents"][number]["kind"][]) {
+  const budget = { bytes: 1024 * 1024 };
+  const documents: DashboardWorkDetail["documents"] = [];
+  for (const kind of documentKinds) {
+    const path = join(resolve(file, ".."), `${kind}.md`);
+    const source = sourcePath(project.path, path);
+    try {
+      const content = await readBytes(project.path, path, budget, 256 * 1024);
+      const decoded = content.toString("utf8");
+      if (!content.equals(Buffer.from(decoded, "utf8"))) throw new ReadFailure("invalid_utf8", "UTF-8 문서가 아닙니다.");
+      documents.push({ kind, path: source, status: "available", content: decoded, message: null });
+    } catch (error) {
+      if (code(error) === "ENOENT") documents.push({ kind, path: source, status: "missing", content: null, message: "문서가 없습니다." });
+      else documents.push({ kind, path: source, status: "failed", content: null, message: issue(error, source).message });
+    }
+  }
+  return documents;
 }
 
 async function readWorkDetail(
@@ -534,21 +560,7 @@ async function readWorkDetail(
     return [{ taskId: unit.taskId, goal: unit.goal, dependencies: [...unit.dependencies], criterionIds: [...unit.criterionIds], verification: [unit.verification.command, ...unit.verification.args].join(" ") }];
   });
   const currentTaskId = workflow && typeof workflow.currentTaskId === "string" && plan.some(unit => unit.taskId === workflow.currentTaskId) ? workflow.currentTaskId : null;
-  const budget = { bytes: 1024 * 1024 };
-  const documents: DashboardWorkDetail["documents"] = [];
-  for (const kind of documentKinds) {
-    const path = join(resolve(file, ".."), `${kind}.md`);
-    const source = sourcePath(project.path, path);
-    try {
-      const content = await readBytes(project.path, path, budget, 256 * 1024);
-      const decoded = content.toString("utf8");
-      if (!content.equals(Buffer.from(decoded, "utf8"))) throw new ReadFailure("invalid_utf8", "UTF-8 문서가 아닙니다.");
-      documents.push({ kind, path: source, status: "available", content: decoded, message: null });
-    } catch (error) {
-      if (code(error) === "ENOENT") documents.push({ kind, path: source, status: "missing", content: null, message: "문서가 없습니다." });
-      else documents.push({ kind, path: source, status: "failed", content: null, message: issue(error, source).message });
-    }
-  }
+  const documents = await readWorkDocuments(project, file, documentKinds);
   const finalBytes = await readBytes(project.path, file, { bytes: DASHBOARD_LIMITS.fileBytes }, DASHBOARD_LIMITS.fileBytes);
   if (!finalBytes.equals(bytes)) throw new Error("작업 기록이 수집 중 변경되었습니다.");
   const tasks = documents.find(document => document.kind === "tasks");

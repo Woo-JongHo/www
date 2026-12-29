@@ -43,14 +43,7 @@ export async function verifyChat({ api, afterTwoFrames }: Pick<ProbeContext, "ap
   textarea.setSelectionRange(3, 7);
   await afterTwoFrames();
 
-  const runningCommand = document.querySelector('[data-testid="command-card"]');
-  if (!(runningCommand instanceof HTMLElement)) throw new Error("Probe expected running command");
-  const outputToggle = runningCommand.querySelector('button[aria-expanded]');
-  if (!(outputToggle instanceof HTMLButtonElement)) throw new Error("Probe expected command output toggle");
-  if (outputToggle.getAttribute("aria-expanded") !== "true") outputToggle.click();
-  await afterTwoFrames();
-  outputToggle.click();
-  await afterTwoFrames();
+  await toggleRunningCommand(afterTwoFrames);
 
   // 이전 대화를 읽는 동안 새 출력이 도착해도 화면이 맨 아래로 이동하면 안 된다.
   const transcript = document.querySelector(".transcript");
@@ -113,6 +106,20 @@ export async function verifyChat({ api, afterTwoFrames }: Pick<ProbeContext, "ap
   }
   await afterTwoFrames();
 
+  const command = await verifyInterruptedTranscript(textarea, afterTwoFrames);
+  return { textarea, transcript, command, approval, completed, interruptPending };
+}
+
+async function interruptCounts(api: WwwApi) {
+  return (await readEvents(api))
+    .filter((event) => event.method === "fixture/interruptRequest")
+    .map   ((event) => (event.params as { count?: number }).count );
+}
+
+
+export type ChatProbe = Pick<Awaited<ReturnType<typeof verifyChat>>, "textarea" | "transcript" | "command">;
+
+async function verifyInterruptedTranscript(textarea: HTMLTextAreaElement, afterTwoFrames: FrameWait) {
   const command     = document.querySelector('[data-testid="command-card"] button[aria-expanded]') ;
   const userRequest = document.querySelector('[data-testid="user-request"]')                       ;
   if (!(command instanceof HTMLButtonElement) || !userRequest) {
@@ -153,14 +160,16 @@ export async function verifyChat({ api, afterTwoFrames }: Pick<ProbeContext, "ap
   failedToggle.click();
   await afterTwoFrames();
 
-  return { textarea, transcript, command, approval, completed, interruptPending };
+  return command;
 }
 
-async function interruptCounts(api: WwwApi) {
-  return (await readEvents(api))
-    .filter((event) => event.method === "fixture/interruptRequest")
-    .map   ((event) => (event.params as { count?: number }).count );
+async function toggleRunningCommand(afterTwoFrames: FrameWait) {
+  const runningCommand = document.querySelector('[data-testid="command-card"]');
+  if (!(runningCommand instanceof HTMLElement)) throw new Error("Probe expected running command");
+  const outputToggle = runningCommand.querySelector('button[aria-expanded]');
+  if (!(outputToggle instanceof HTMLButtonElement)) throw new Error("Probe expected command output toggle");
+  if (outputToggle.getAttribute("aria-expanded") !== "true") outputToggle.click();
+  await afterTwoFrames();
+  outputToggle.click();
+  await afterTwoFrames();
 }
-
-
-export type ChatProbe = Pick<Awaited<ReturnType<typeof verifyChat>>, "textarea" | "transcript" | "command">;

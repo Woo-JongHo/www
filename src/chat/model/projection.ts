@@ -41,9 +41,7 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     }
   };
 
-  for (const event of ordered) {
-    if (seen.has(event.seq)) continue;
-    seen.add(event.seq);
+  function resolveEvent(event: AppEvent) {
     const params          = object(event.params)                                                      ;
     const item            = object(params.item)                                                       ;
     const relatedTurnId   = eventTurnId(params, turnId)                                               ;
@@ -57,21 +55,28 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     const key = turnKey(relatedThreadId, relatedTurnId);
     // 복원 unknown의 소유권은 재개·종료·EOF 뒤 정산에도 유지한다.
     const restoredScope = restoredTurnScopes.get(key);
-    if (restoredScope !== undefined && restoredScope !== scope) continue;
+    if (restoredScope !== undefined && restoredScope !== scope) return null;
     const liveScope = liveTurnScopes.get(key);
     const foreignScope = liveScope !== undefined && liveScope !== scope;
     if (foreignScope && (event.method === "turn/started" || event.method === "turn/completed"
-      || typeof params.turnId === "string" || typeof object(params.turn).id === "string")) continue;
+      || typeof params.turnId === "string" || typeof object(params.turn).id === "string")) return null;
     if (event.method === "turn/started" && !event.historical && (transport === "closed"
       || restoredItems.get(key)?.suspended && restoredItems.get(key)?.scope !== scope
-      || closedTurns.has(key) && !terminalScopes.has(key) && !restoredItems.get(key)?.suspended)) continue;
-    if (event.method === "turn/started" && terminalScopes.get(key) === scope) continue;
+      || closedTurns.has(key) && !terminalScopes.has(key) && !restoredItems.get(key)?.suspended)) return null;
+    if (event.method === "turn/started" && terminalScopes.get(key) === scope) return null;
     if (event.method === "turn/started" && terminalScopes.has(key)) closedTurns.delete(key);
     if (event.method === "turn/completed" && ["completed", "interrupted", "failed"].includes(string(object(params.turn).status))) terminalScopes.set(key, scope);
+    return { event, params, item, relatedThreadId, relatedTurnId, itemId, blockId, activeTurn, identity, scope, key, foreignScope };
+  }
+
+  type Context = NonNullable<ReturnType<typeof resolveEvent>>;
+
+  function trackRestoredItem({ event, item, relatedThreadId, relatedTurnId, itemId, blockId, scope, key }: Context) {
+    if (event.method !== "item/completed") return;
     const recordedCompletion = typeof item.completedAtMs === "number" && Number.isSafeInteger(item.completedAtMs)
       || item.type === "commandExecution" && ["completed", "failed", "declined"].includes(string(item.status))
       || item.type === "fileChange" && ["completed", "failed", "declined"].includes(string(item.status));
-    if (event.historical && event.method === "item/completed" && !recordedCompletion) {
+    if (event.historical && !recordedCompletion) {
       let restored = restoredItems.get(key);
       if (!restored) {
         restored = { scope, ids: new Set(), suspended: false, resumed: false };
@@ -79,16 +84,23 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
       }
       restored.ids.add(blockId);
       if (item.type === "reasoning") restored.ids.add(`reasoningSummary:${JSON.stringify([relatedThreadId, relatedTurnId, itemId])}`);
-    }
-    if (event.method === "item/completed" && (!event.historical || recordedCompletion) && restoredItems.get(key)?.scope === scope) {
+    } else if (restoredItems.get(key)?.scope === scope) {
       restoredItems.get(key)?.ids.delete(blockId);
       restoredItems.get(key)?.ids.delete(`reasoningSummary:${JSON.stringify([relatedThreadId, relatedTurnId, itemId])}`);
+    }
+  }
+
+  function observeSteer({ event, params, item, relatedThreadId, relatedTurnId }: Context) {
+    function findRequest(clientId: string) {
+      return blocks.find((block): block is Extract<Block, { kind: "user" }> =>
+        block.kind === "user" && block.clientUserMessageId === clientId
+        && block.threadId === relatedThreadId && block.turnId === relatedTurnId);
     }
 
     if (/^turn\/steer(Pending|Accepted|Failed|Uncertain)$/.test(event.method)) {
       const clientId = string(params.clientUserMessageId);
       if (clientId && relatedThreadId && relatedTurnId) {
-        let request = blocks.find((block): block is Extract<Block, {kind:'user'}> => block.kind === 'user' && block.clientUserMessageId === clientId && block.threadId === relatedThreadId && block.turnId === relatedTurnId);
+        let request = findRequest(clientId);
         const steerStatus = event.method === 'turn/steerPending' ? 'pending' : event.method === 'turn/steerAccepted' ? 'accepted' : event.method === 'turn/steerUncertain' ? 'uncertain' : 'failed';
         if (!request) {
           request = {kind:'user',id:`steer:${relatedThreadId}:${relatedTurnId}:${clientId}`,threadId:relatedThreadId,turnId:relatedTurnId,text:string(params.text),state:'sending',error:null,clientUserMessageId:clientId,steerStatus};
@@ -103,10 +115,13 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
     if ((event.method === 'item/started' || event.method === 'item/completed') && item.type === 'userMessage') {
       const clientId = string(item.clientId) || string(item.clientUserMessageId) || string(params.clientUserMessageId);
       if (clientId) {
-        const request = blocks.find((block): block is Extract<Block, {kind:'user'}> => block.kind === 'user' && block.clientUserMessageId === clientId && block.threadId === relatedThreadId && block.turnId === relatedTurnId);
+        const request = findRequest(clientId);
         if (request) request.nativeItemId = string(item.id) || request.nativeItemId;
       }
     }
+  }
+
+  function observePrompt({ event, params, relatedThreadId, relatedTurnId, activeTurn }: Context) {
     if (event.method === "turn/userPrompt"             ) {
       const id = string(params.clientRequestId) || `request-${event.seq}`;
       blocks.push({
@@ -150,59 +165,59 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
         authenticationFailed = false;
       }
     }
-    if (event.method === "turn/started" && !activeTurn && turnId !== null) closeMessages(threadId, turnId);
-    if (event.method === "turn/completed") {
-      closeMessages(relatedThreadId, relatedTurnId);
-      if (relatedThreadId && relatedTurnId) {
-        const status = object(params.turn).status;
-        terminalTurns.set(key, status === "completed" || status === "failed" || status === "interrupted" ? status : "unknown");
-      }
-      if (event.historical && object(params.turn).status === "unknown") {
-        restoredTurnScopes.set(key, scope);
-        const restored = restoredItems.get(key) ?? { scope, ids: new Set<string>(), suspended: false, resumed: false };
-        restored.suspended = true;
-        restoredItems.set(key, restored);
-      } else restoredItems.delete(key);
-      execution.close(event, { threadId: relatedThreadId, turnId: relatedTurnId, interrupted: object(params.turn).status === "interrupted" });
+  }
+
+  function startTurn({ event, params, relatedThreadId, relatedTurnId, activeTurn, identity, key, scope }: Context) {
+    if (!activeTurn && turnId !== null) closeMessages(threadId, turnId);
+    terminalTurns.delete(key);
+    if (!event.historical && relatedThreadId && relatedTurnId && identity.some(value => value !== undefined && value !== null)) {
+      liveTurnScopes.set(key, scope);
     }
-    if (event.method === "turn/started"                ) {
-      terminalTurns.delete(key);
-      if (!event.historical && relatedThreadId && relatedTurnId && identity.some(value => value !== undefined && value !== null)) {
-        liveTurnScopes.set(key, scope);
-      }
-      const restored = restoredItems.get(key);
-      // 과거 unknown은 실행 증거가 아니다. 같은 선택의 실제 시작만 합성 종료를 해제한다.
-      if (!event.historical && activeTurn && turn === "unknown" && typeof params.threadId === "string" && typeof object(params.turn).id === "string"
-        && restored?.suspended && restored.scope === scope) {
-        closedTurns.delete(key);
-        restored.suspended = false;
-        restored.resumed = true;
-        messages.resume(restored.ids);
-      }
-      threadId  = relatedThreadId ;
-      turnId    = relatedTurnId   ;
-      turn      = "running"       ;
-      interrupt = "idle"          ;
+    const restored = restoredItems.get(key);
+    // 과거 unknown은 실행 증거가 아니다. 같은 선택의 실제 시작만 합성 종료를 해제한다.
+    if (!event.historical && activeTurn && turn === "unknown" && typeof params.threadId === "string" && typeof object(params.turn).id === "string"
+      && restored?.suspended && restored.scope === scope) {
+      closedTurns.delete(key);
+      restored.suspended = false;
+      restored.resumed = true;
+      messages.resume(restored.ids);
     }
+    threadId  = relatedThreadId ;
+    turnId    = relatedTurnId   ;
+    turn      = "running"       ;
+    interrupt = "idle"          ;
+  }
+
+  function completeTurn({ event, params, relatedThreadId, relatedTurnId, activeTurn, key, scope }: Context) {
+    const completed = object(params.turn);
+    const status = completed.status;
+    const final = status === "completed" || status === "failed" || status === "interrupted" ? status : "unknown";
+    closeMessages(relatedThreadId, relatedTurnId);
+    if (relatedThreadId && relatedTurnId) terminalTurns.set(key, final);
+    if (event.historical && status === "unknown") {
+      restoredTurnScopes.set(key, scope);
+      const restored = restoredItems.get(key) ?? { scope, ids: new Set<string>(), suspended: false, resumed: false };
+      restored.suspended = true;
+      restoredItems.set(key, restored);
+    } else restoredItems.delete(key);
+    execution.close(event, { threadId: relatedThreadId, turnId: relatedTurnId, interrupted: status === "interrupted" });
+
     const confirmedActiveCompletion = event.kind === "notification" && event.completedActiveTurn === true && !event.historical;
-    if (event.method === "turn/completed" && (activeTurn || confirmedActiveCompletion)) {
-      if (confirmedActiveCompletion) {
-        threadId = relatedThreadId;
-        turnId = relatedTurnId;
-      }
-      const completed = object(params.turn);
-      const status = string(completed.status);
-      if (status === "completed") turn = "completed";
-      else if (status === "interrupted") turn = "interrupted";
-      else if (status === "failed") turn = "failed";
-      else turn = "unknown";
-      authenticationFailed = status === "failed" && (event.historical
-        ? completed.authenticationFailed === true
-        : isNativeAuthenticationFailure(completed.error));
-      if (interrupt !== "idle") {
-        interrupt = status === "interrupted" ? "acknowledged" : "uncertain";
-      }
+    if (!activeTurn && !confirmedActiveCompletion) return;
+    if (confirmedActiveCompletion) {
+      threadId = relatedThreadId;
+      turnId = relatedTurnId;
     }
+    turn = final;
+    authenticationFailed = status === "failed" && (event.historical
+      ? completed.authenticationFailed === true
+      : isNativeAuthenticationFailure(completed.error));
+    if (interrupt !== "idle") {
+      interrupt = status === "interrupted" ? "acknowledged" : "uncertain";
+    }
+  }
+
+  function observeTransport({ event, params, activeTurn }: Context) {
     if (event.method === "turn/interruptRequested" && activeTurn && turn === "running"                                ) interrupt = "requested";
     if (event.method === "turn/interruptAcknowledged" && activeTurn && turn === "running" && interrupt === "requested") interrupt = "accepted";
     if (event.method === "turn/interruptUncertain" && activeTurn && turn === "running" && interrupt !== "idle"        ) interrupt = "uncertain";
@@ -226,7 +241,24 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
       execution.close(event);
     }
     if (event.method === "transport/error") protocolWarning = { at: event.at, message: string(params.message).slice(0, 500) || "프로토콜 경고" };
+  }
 
+  for (const event of ordered) {
+    if (seen.has(event.seq)) continue;
+    seen.add(event.seq);
+    const context = resolveEvent(event);
+    if (!context) continue;
+    trackRestoredItem(context);
+    observeSteer(context);
+    observePrompt(context);
+    if (event.method === "turn/started") startTurn(context);
+    if (event.method === "turn/completed") completeTurn(context);
+    observeTransport(context);
+
+    observeBlocks(context);
+  }
+
+  function observeBlocks({ event, params, item, relatedThreadId, relatedTurnId, activeTurn, blockId, key, foreignScope, scope }: Context) {
     const closed = closedTurns.has(key) || transport === "closed" || (turnId !== null && !activeTurn);
     const input = { event, params, item, relatedThreadId, relatedTurnId, blockId, closed };
     if (!foreignScope) protocolWarning = messages.observe(input) ?? protocolWarning;
@@ -236,33 +268,37 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
   }
 
   messages.finish();
-  const working          = turn === "starting" || turn === "running" ;
-  const restored = events.find((event) => event.method === "conversation/restored" && event.historical);
-  const restoredParams = object(restored?.params);
-  const historyGaps: Projection["historyGaps"] = Array.isArray(restoredParams.gaps) ? restoredParams.gaps.flatMap(value => {
-    const gap = object(value);
-    if (typeof gap.turnId !== "string" || (gap.reason !== "not_loaded" && gap.reason !== "source_omitted")) return [];
-    return [{ turnId: gap.turnId, reason: gap.reason }];
-  }) : [];
-  const historyNextCursor = typeof restoredParams.nextCursor === "string" ? restoredParams.nextCursor : null;
-  const historyReload = restoredParams.reload === true;
-  const viewingOlder = restoredParams.viewingOlder === true;
-  const historyTruncated = restored ? restoredParams.complete !== true || historyNextCursor !== null || historyReload || viewingOlder : events.length > 0 && events[0]!.seq > 1;
-  return {
-    blocks           ,
-    terminalTurns    ,
-    working          ,
-    threadId         ,
-    turnId           ,
-    transport        ,
-    turn             ,
-    authenticationFailed: turn === "failed" && authenticationFailed,
-    interrupt        ,
-    historyTruncated ,
-    historyGaps      ,
-    historyNextCursor,
-    historyReload    ,
-    viewingOlder     ,
-    protocolWarning,
-  };
+  return result();
+
+  function result(): Projection {
+    const working          = turn === "starting" || turn === "running" ;
+    const restored = events.find((event) => event.method === "conversation/restored" && event.historical);
+    const restoredParams = object(restored?.params);
+    const historyGaps: Projection["historyGaps"] = Array.isArray(restoredParams.gaps) ? restoredParams.gaps.flatMap(value => {
+      const gap = object(value);
+      if (typeof gap.turnId !== "string" || (gap.reason !== "not_loaded" && gap.reason !== "source_omitted")) return [];
+      return [{ turnId: gap.turnId, reason: gap.reason }];
+    }) : [];
+    const historyNextCursor = typeof restoredParams.nextCursor === "string" ? restoredParams.nextCursor : null;
+    const historyReload = restoredParams.reload === true;
+    const viewingOlder = restoredParams.viewingOlder === true;
+    const historyTruncated = restored ? restoredParams.complete !== true || historyNextCursor !== null || historyReload || viewingOlder : events.length > 0 && events[0]!.seq > 1;
+    return {
+      blocks           ,
+      terminalTurns    ,
+      working          ,
+      threadId         ,
+      turnId           ,
+      transport        ,
+      turn             ,
+      authenticationFailed: turn === "failed" && authenticationFailed,
+      interrupt        ,
+      historyTruncated ,
+      historyGaps      ,
+      historyNextCursor,
+      historyReload    ,
+      viewingOlder     ,
+      protocolWarning,
+    };
+  }
 }

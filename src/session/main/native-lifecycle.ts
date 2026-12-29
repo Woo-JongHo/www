@@ -43,6 +43,52 @@ export function createNativeSubagentActivity() {
     return true;
   }
 
+  function observeChildTurn(method: string, sender: string, turnId: string, rootTurnId: unknown, status: unknown): SubagentTurnOutcome | undefined {
+    const key = JSON.stringify([sender, turnId]);
+    const first = firstTurns.get(sender);
+    if (method === "turn/started" && !terminalTurns.has(key) && active.get(sender) !== turnId) {
+      active.set(sender, turnId);
+      if (first && typeof rootTurnId === "string" && parentTurns.get(rootTurnId) === first.threadId) childRootTurns.set(sender, rootTurnId);
+      else childRootTurns.delete(sender);
+      if (first && !first.ended) first.agentTurnId ??= turnId;
+      if (first?.ended && typeof rootTurnId === "string" && parentTurns.get(rootTurnId) === first.threadId) {
+        const outcome: SubagentTurnOutcome = { threadId: first.threadId, turnId: rootTurnId, activityId: first.activityId, agentThreadId: sender, agentTurnId: turnId, status: "running", followup: true };
+        followups.set(sender, outcome);
+        return outcome;
+      }
+    }
+    if (method === "turn/completed" && (status === "completed" || status === "interrupted" || status === "failed")) {
+      terminalTurns.add(key);
+      const activeTurn = active.get(sender);
+      if (activeTurn === turnId || activeTurn === null) {
+        active.delete(sender);
+        childRootTurns.delete(sender);
+      }
+      if (first && !first.ended && first.agentTurnId === turnId) {
+        first.ended = true;
+        if (activeTurn === turnId && rootTurnId === first.turnId && (status === "failed" || first.parentThreadId !== first.threadId)) {
+          return { threadId: first.threadId, turnId: first.turnId, activityId: first.activityId, agentThreadId: sender, agentTurnId: turnId, status };
+        }
+      }
+      const followup = followups.get(sender);
+      if (followup?.agentTurnId === turnId && activeTurn === turnId) {
+        followups.delete(sender);
+        if (followup.turnId === rootTurnId) return { ...followup, status };
+      }
+    }
+  }
+
+  function observeCollaboration(method: string, sender: string, item: Record<string, unknown>, remember: (id: unknown) => void): void {
+    if (item.type !== "collabAgentToolCall" || item.senderThreadId !== sender || !Array.isArray(item.receiverThreadIds) || !object(item.agentsStates)) return;
+    for (const id of item.receiverThreadIds) {
+      if (typeof id !== "string") continue;
+      const state = item.agentsStates[id];
+      if (!object(state) || typeof state.status !== "string") continue;
+      if (item.tool === "spawnAgent" && (state.status === "pendingInit" || state.status === "running")) remember(id);
+      if (method === "item/completed" && terminalAgentStatuses.has(state.status) && active.get(id) === null) active.delete(id);
+    }
+  }
+
   return {
     get count() { return active.size; },
     restoreChildren(threadId: string, events: readonly ConversationEvent[]): void {
@@ -64,42 +110,7 @@ export function createNativeSubagentActivity() {
         parentTurns.set(params.turn.id, sender);
       }
       if ((method === "turn/started" || method === "turn/completed") && child && object(params.turn) && typeof params.turn.id === "string") {
-        const turnId = params.turn.id;
-        const key = JSON.stringify([sender, turnId]);
-        const first = firstTurns.get(sender);
-        const rootTurnId = params.turn.rootTurnId;
-        if (method === "turn/started" && !terminalTurns.has(key) && active.get(sender) !== turnId) {
-          active.set(sender, turnId);
-          if (first && typeof rootTurnId === "string" && parentTurns.get(rootTurnId) === first.threadId) childRootTurns.set(sender, rootTurnId);
-          else childRootTurns.delete(sender);
-          if (first && !first.ended) first.agentTurnId ??= turnId;
-          if (first?.ended && typeof rootTurnId === "string" && parentTurns.get(rootTurnId) === first.threadId) {
-            const outcome: SubagentTurnOutcome = { threadId: first.threadId, turnId: rootTurnId, activityId: first.activityId, agentThreadId: sender, agentTurnId: turnId, status: "running", followup: true };
-            followups.set(sender, outcome);
-            return outcome;
-          }
-        }
-        const status = params.turn.status;
-        if (method === "turn/completed" && (status === "completed" || status === "interrupted" || status === "failed")) {
-          terminalTurns.add(key);
-          const activeTurn = active.get(sender);
-          if (activeTurn === turnId || activeTurn === null) {
-            active.delete(sender);
-            childRootTurns.delete(sender);
-          }
-          if (first && !first.ended && first.agentTurnId === turnId) {
-            first.ended = true;
-            if (activeTurn === turnId && rootTurnId === first.turnId && (status === "failed" || first.parentThreadId !== first.threadId)) {
-              return { threadId: first.threadId, turnId: first.turnId, activityId: first.activityId, agentThreadId: sender, agentTurnId: turnId, status };
-            }
-          }
-          const followup = followups.get(sender);
-          if (followup?.agentTurnId === turnId && activeTurn === turnId) {
-            followups.delete(sender);
-            if (followup.turnId === rootTurnId) return { ...followup, status };
-          }
-        }
-        return;
+        return observeChildTurn(method, sender, params.turn.id, params.turn.rootTurnId, params.turn.status);
       }
       if ((method !== "item/started" && method !== "item/completed") || (sender !== root && !child) || !object(params.item)) return;
       const item = params.item;
@@ -121,14 +132,7 @@ export function createNativeSubagentActivity() {
         }
         if ((item.kind === "interrupted" || item.kind === "completed") && active.get(item.agentThreadId) === null) active.delete(item.agentThreadId);
       }
-      if (item.type !== "collabAgentToolCall" || item.senderThreadId !== sender || !Array.isArray(item.receiverThreadIds) || !object(item.agentsStates)) return;
-      for (const id of item.receiverThreadIds) {
-        if (typeof id !== "string") continue;
-        const state = item.agentsStates[id];
-        if (!object(state) || typeof state.status !== "string") continue;
-        if (item.tool === "spawnAgent" && (state.status === "pendingInit" || state.status === "running")) remember(id);
-        if (method === "item/completed" && terminalAgentStatuses.has(state.status) && active.get(id) === null) active.delete(id);
-      }
+      observeCollaboration(method, sender, item, remember);
     },
   };
 }

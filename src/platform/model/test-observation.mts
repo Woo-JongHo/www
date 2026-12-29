@@ -183,6 +183,35 @@ export function createTestOutputReader() {
     pendingTapCase = null;
   };
 
+  function acceptTapLine(line: string, label: string, indent: number, oversized: boolean) {
+    if (/^Bail out!/.test(label) || (tapResultsSeen && /^1\.\.\d+(?:\s|$)/.test(line))) {
+      reporter = null;
+      return;
+    }
+    const subtest = /^# Subtest:\s+(.+)$/.exec(label);
+    const result = tapCase(line);
+    tapResultsSeen ||= result !== null || /^(?:not ok|ok)(?:\s|$)/.test(label);
+    if (!subtest && !result) return;
+
+    const scope = tapScopes.at(-1);
+    const closingScope = scope?.indent === indent ? scope : undefined;
+    while ((tapScopes.at(-1)?.indent ?? -1) >= indent) tapScopes.pop();
+    const parent = tapScopes.at(-1);
+    if (parent) parent.hasChildren = true;
+    if (subtest) {
+      tapScopes.push({ indent, name: subtest[1], hasChildren: false });
+    } else if (result) {
+      if (closingScope?.hasChildren) return;
+      const outer = tapScopes[0]?.name ?? (closingScope?.name === result.name ? closingScope.name : undefined);
+      if (outer && TEST_FILE.test(outer)) result.file = outer;
+      const suite = tapScopes[result.file ? 1 : 0]?.name;
+      if (suite) result.suite = suite;
+      if (!oversized && tapScopes.length) result.name = [...tapScopes.map(scope => scope.name), result.name].join(" > ");
+      if (closingScope) pendingTapCase = { result, oversized };
+      else recordCase(result, oversized);
+    }
+  }
+
   const acceptLine = (raw: string, oversized: boolean) => {
     const line = raw.replace(/\x1b\[[0-9;]*m/g, "").trimEnd();
     acceptBunSummaryLine(line);
@@ -219,32 +248,7 @@ export function createTestOutputReader() {
     }
 
     if (reporter === "tap") {
-      if (/^Bail out!/.test(label) || (tapResultsSeen && /^1\.\.\d+(?:\s|$)/.test(line))) {
-        reporter = null;
-        return;
-      }
-      const subtest = /^# Subtest:\s+(.+)$/.exec(label);
-      const result = tapCase(line);
-      tapResultsSeen ||= result !== null || /^(?:not ok|ok)(?:\s|$)/.test(label);
-      if (!subtest && !result) return;
-
-      const scope = tapScopes.at(-1);
-      const closingScope = scope?.indent === indent ? scope : undefined;
-      while ((tapScopes.at(-1)?.indent ?? -1) >= indent) tapScopes.pop();
-      const parent = tapScopes.at(-1);
-      if (parent) parent.hasChildren = true;
-      if (subtest) {
-        tapScopes.push({ indent, name: subtest[1], hasChildren: false });
-      } else if (result) {
-        if (closingScope?.hasChildren) return;
-        const outer = tapScopes[0]?.name ?? (closingScope?.name === result.name ? closingScope.name : undefined);
-        if (outer && TEST_FILE.test(outer)) result.file = outer;
-        const suite = tapScopes[result.file ? 1 : 0]?.name;
-        if (suite) result.suite = suite;
-        if (!oversized && tapScopes.length) result.name = [...tapScopes.map(scope => scope.name), result.name].join(" > ");
-        if (closingScope) pendingTapCase = { result, oversized };
-        else recordCase(result, oversized);
-      }
+      acceptTapLine(line, label, indent, oversized);
     } else if (reporter === "bun") {
       if (/^Ran \d+ tests? across\b/.test(line) || (bunFailureSeen && /^\d+ tests? failed:$/.test(line))) {
         reporter = null;

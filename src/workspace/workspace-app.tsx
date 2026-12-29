@@ -7,34 +7,26 @@
  */
 import { MonitoringView, useMonitoring } from "./monitoring/monitoring-view";
 import { StatusBar } from "./status-bar";
-import { FailedRequest } from "../chat/composer/failed-request";
-import { afterTwoFrames } from "../chat/events/use-frame-timing";
 import { appBuildInfo } from "../platform/model/build-info";
 import { useRendererProbe } from "../diagnostics/renderer-probe";
-import { useVerification } from "./verification/use-verification";
 import { VerificationPanel } from "./verification/verification-panel";
 import { useProjectCatalog } from "./switcher/use-project-catalog";
 import { ResourceActivitySidebar } from "../activity/renderer/native-activity-view";
-import { ChatTranscript } from "../chat/transcript/transcript";
 import type { SidebarPage, WorkspaceView } from "./sidebar/navigation";
 import { WorkspaceSidebar } from "./sidebar/sidebar";
 import { useSelection } from "./selection/use-selection";
 import { createTransitions } from "./selection/transitions";
-import { useConversationStream } from "./selection/use-conversation-stream";
+import { useWorkspaceChat } from "./use-workspace-chat";
+import { ChatStage } from "./chat-stage";
+import { CommandPickers } from "../chat/commands/command-view";
 import { WorkspaceSurfaces } from "./workspace-surfaces";
-import { FeedbackControl } from "../feedback/renderer/feedback-view";
-import { CommandPickers, SideQuestionView } from "../chat/commands/command-view";
-import { useCommands } from "../chat/commands/use-commands";
 import { DashboardSurface } from "./dashboard/dashboard-surface";
 import { useDashboard } from "./dashboard/use-dashboard";
 import { useSessionApi } from "../bridge/renderer/session-api";
 import { ProjectList, projectTabsFor, useProjectList } from "./switcher/project-list";
 import { SessionSwitcher, SessionTabs, type SessionCloseState, type SessionTabsProps } from "./switcher/session-tabs";
-import { ChatComposer, createChatThumbnail } from "../chat/composer/composer";
-import { useChatDraft } from "../chat/renderer/chat-draft";
-import { sendChat, type ChatSendState } from "../chat/renderer/chat-send";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { ChatTheme, NativeSessionSummary, ProjectInfo, SelectionRef } from "../shared";
+import { useEffect, useRef, useState } from "react";
+import type { ChatTheme, NativeSessionSummary, ProjectInfo } from "../shared";
 
 export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarToggle, agentOverride, onAgentChange, session, active, initial, theme, themeReady, onThemeChange, onCloseState, sessionTabs }: {
   sidebarExpanded: boolean;
@@ -62,48 +54,23 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   const [view              , setView             ] = useState<WorkspaceView>(initial ? "start" : "chat");
   const chatAgentOpen = agentOverride ?? (view === "chat" && !compactChat);
   const selection = useSelection();
-  const {
-    workspace, threadId, resources, projectStorageWarnings, switching,
-    requireSelection, matchesSelection, selectThread,
-    beginResourceLoad,
-  } = selection;
-  const { selectionRef, threadRef, switchingRef, switchGeneration } = selection.transition;
+  const { workspace, threadId, resources, projectStorageWarnings, switching } = selection;
+  const { selectionRef, threadRef } = selection.transition;
   const chatNavigationToggle = useRef<HTMLButtonElement>(null)  ;
   const agentToggleRef = useRef<HTMLButtonElement>(null);
   const monitoring = useMonitoring(active && view === "monitoring", projectListOpen, setView, agentToggleRef, chatNavigationToggle) ;
   const { monitorButton, setPanel } = monitoring;
-  const draft = useChatDraft();
-  const { composer, promptSnapshot, draftImage, imageReading, failedDraft, hasDraft } = draft;
-  const [inputNotice, setInputNotice] = useState("");
-
-  const promptInput = useRef<HTMLTextAreaElement>(null);
-
-  const [error          , setError         ] = useState("");
-  const [sending        , setSending       ] = useState(false);
-  const [pendingPrompt  , setPendingPrompt ] = useState<string | null>(null);
-  const sendState = useRef<ChatSendState>({ generation: 0, sending: false }).current;
-  const {
-    reading, events, historyControls, activityState, projection, agentOverview,
-    chatInput, visibleTurnId, turn, status, sameSession, autoReportHint, clearReportHint,
-    catalog, consumeEvents, transcriptState, currentSendInput, sendEventStart, markSendStart,
-  } = useConversationStream({
-    selection, session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
+  const chat = useWorkspaceChat({
+    api, selection, session, active, view, chatNavigationOpen, chatAgentOpen, agentToggleRef, themeReady, onThemeChange, setView,
   });
+  const { stream, selectionBlocked, sending, pendingPrompt, promptInput, setInputNotice, error, setError } = chat;
+  const { failedDraft, hasDraft } = chat.draft;
+  const { reading, events, activityState, projection, agentOverview, chatInput, sameSession, autoReportHint, clearReportHint, catalog, consumeEvents } = stream;
   const { list, refresh: refreshConversations, clear: clearConversations } = catalog;
-  const { currentKey, rowMemory, editDraft, rememberReading, restoreReading, scroll } = reading;
-  const {
-    transcriptRef          ,
-    readingEarlier         ,
-    newContent             ,
-    handleTranscriptScroll ,
-    resumeTranscriptTail   ,
-  } = scroll;
-
-  const { activeBlocks, finalAnswer, showAnswerJump, approvalCount, startedAt, lastActivityAt } = turn;
-  const { compacting, compactionNotice, composerStatus, topStatus, statusText } = status;
-  const busy = chatInput.working || chatInput.approvals > 0 || compacting;
-  const selectionBlocked = failedDraft !== null || busy || sending || switching;
-  const canApplyFeedback = !selectionBlocked && !hasDraft && approvalCount === 0;
+  const { currentKey, rememberReading, restoreReading, scroll } = reading;
+  const { activeBlocks, approvalCount } = stream.turn;
+  const { compacting, statusText } = stream.status;
+  const { testSummary, verificationPending, openTests, openWorkVerification, panel } = chat.verification;
 
   useEffect(() => {
     const reason = compacting ? "대화 압축이 끝난 뒤 닫을 수 있습니다."
@@ -115,18 +82,6 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
               ? "이 탭의 대화에 남은 초안을 보내거나 비운 뒤 닫아 주세요." : undefined;
     onCloseState(sessionId, { allowed: reason === undefined, ...(reason ? { reason } : {}) });
   }, [sessionId, currentKey, sending, switching, compacting, chatInput.working, chatInput.approvals, failedDraft, hasDraft, onCloseState]);
-
-  const quote = useCallback((text: string) => {
-    const caret = composer.quote(text);
-    if (caret === null) {
-      setInputNotice("인용문이 입력 한도를 넘어 추가하지 않았습니다.");
-      return;
-    }
-    requestAnimationFrame(() => {
-      promptInput.current?.focus();
-      promptInput.current?.setSelectionRange(caret, caret);
-    });
-  }, [composer]);
 
   const dashboard = useDashboard(api, selection, view, setView);
   const { refreshDashboard, setTargetKey, openOperations, openMap } = dashboard;
@@ -181,113 +136,13 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     else onAgentChange(!chatAgentOpen);
   };
 
-  const adoptThread = (id: string, selected: SelectionRef) => {
-    selectThread(id);
-    reading.adoptThread(id);
-    const restore = beginResourceLoad(selected);
-    void api.activityResources(selected).then(restore).catch((failure: unknown) => {
-      if (matchesSelection(selected)) setError(`리소스 복원 실패: ${String(failure)}`);
-    });
-  };
-
-  const commands = useCommands({
-    api                                                                    ,
-    selection                                                              ,
-    sendState                                                              ,
-    transcriptState                                                        ,
-    promptInput                                                            ,
-    blocks    : projection.blocks                                          ,
-    active                                                                 ,
-    busy                                                                   ,
-    themeReady                                                             ,
-    onThemeChange                                                          ,
-    setInputNotice                                                         ,
-    setPrompt : composer.setPrompt                                         ,
-    setSending                                                             ,
-    adoptThread                                                            ,
-    refreshConversations                                                   ,
-  });
-
-  const run = () => {
-    return sendChat({
-      api, composer,
-      state      : sendState                                                                                           ,
-      selection  : () => selectionRef.current                                                                          ,
-      threadId   : threadRef.current                                                                                   ,
-      ...currentSendInput(),
-      model      : commands.modelChoice.current                                                                        ,
-      switching  : switchingRef.current                                                                                ,
-      runSlash   : commands.runSlash                                                                                   ,
-      view: {
-        setError, setInputNotice,
-        onStart(pending) {
-          markSendStart();
-          performance.clearMarks("www:renderer-send");
-          performance.mark("www:renderer-send");
-          setSending(true);
-          setPendingPrompt(pending);
-          resetRequest();
-          setError("");
-        },
-        onThread: adoptThread,
-        onSent() { void refreshConversations(); },
-        onFinish() {
-          setPendingPrompt(null);
-          setSending(false);
-        },
-      },
-    });
-  };
-
-  // 화면이 선택한 대화와 전송 시점이 그대로일 때만 썸네일을 받는다.
-  const attachImage = async (file: File) => {
-    const selected = selectionRef.current;
-    if (!selected || switchingRef.current) return false;
-    const generation  = switchGeneration.current ;
-    const sendAtStart = sendState.generation     ;
-    return composer.attach(file, createChatThumbnail, () =>
-      matchesSelection(selected) && switchGeneration.current === generation && sendState.generation === sendAtStart);
-  };
-
-  const removeImage = (index: number) => {
-    composer.removeImage(index);
-    promptInput.current?.focus();
-  };
-
-  const restoreFailedDraft = () => {
-    if (composer.restoreFailed()) promptInput.current?.focus();
-  };
-
-  const decide = useCallback(async (id: string | number, decision: string, approvalToken: string | null) => {
-    if (approvalToken === null) return;
-    const selected = requireSelection();
-    try { await api.respond(selected, id, decision, approvalToken); }
-    catch (failure) { if (matchesSelection(selected)) setError(String(failure)); }
-  }, [api]);
-  const interrupt = async () => {
-    if (!threadId || !chatInput.turnId) return;
-    const selected = requireSelection();
-    setError("");
-    try { await api.interrupt(selected, threadId, chatInput.turnId); }
-    catch (failure) { if (matchesSelection(selected)) setError(String(failure)); }
-  };
-
   useRendererProbe({
     api                                       ,
     initial                                   ,
-    afterTwoFrames                            ,
     openActivity : () => setPanel("activity") ,
     onError      : setError
   });
 
-  const {
-    eligible, showTestSummary, testLinkTurn, testSummary, verificationPending,
-    openTurnTests, openTests, openWorkVerification, resetRequest, panel,
-  } = useVerification({
-    selection, events, projection, visibleTurnId, activeBlocks, working: chatInput.working,
-    sending, pending: pendingPrompt !== null, compacting, view, setView, scroll, agentToggleRef, promptInput,
-  });
-  const answerId = useId();
   const projectTabs = projectTabsFor({
     projects,
     workspaceKey     : workspace?.workspaceKey                               ,
@@ -372,7 +227,7 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
   };
 
   return <>
-    {active && <CommandPickers theme={theme} {...commands.pickers}/>}
+    {active && <CommandPickers theme={theme} {...chat.commands.pickers}/>}
     {projectListOpen && <ProjectList {...projectList} />}
     <WorkspaceSidebar {...sidebar}/>
     {view === "start" && <main className="workbench-start" aria-label="대화 시작" data-testid="workbench-start">
@@ -382,78 +237,9 @@ export function WorkspaceApp({ sidebarExpanded: chatNavigationOpen, onSidebarTog
     <DashboardSurface active={active} workspace={workspace} view={view} dashboard={dashboard}/>
     <main className="work" data-chat-theme={theme} hidden={view !== "chat"}>
       {sessionTabs && view === "chat" && <SessionTabs {...sessionTabs} {...projectTabs}/>}
-      <section className="stage"><div className="pane focused"><div className="title chat-pane-title">
-        <span className="name">Codex</span><span className="path">{currentProject?.name ?? workspace?.name}</span>{showAnswerJump && <button type="button" className="chat-answer-jump" aria-controls={answerId} onClick={() => {
-        const answer = document.getElementById(answerId);
-        answer?.scrollIntoView({ block: "start", inline: "nearest" });
-        answer?.focus({ preventScroll: true });
-      }}>최종 답변으로 이동</button>}
-        {historyControls}
-      </div>
-      <div className="chat-top-status">
-        <div role="status" className="chat-top-status-text">
-          <strong data-tone={topStatus.tone}>{topStatus.label}</strong>
-          {!switching && chatInput.approvals > 0 && <span>미결 승인 {chatInput.approvals}건</span>}
-          {showTestSummary && testSummary && <span>{testSummary}</span>}
-        </div>
-        {testLinkTurn && <button type="button" className="secondary"
-          onClick={event => openTurnTests(testLinkTurn, event.currentTarget, true)}>TEST 보기</button>}
-      </div>
-      <div className="body conversation">
-        <div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef}
-          data-reading-earlier={readingEarlier} onScroll={event => handleTranscriptScroll(event.currentTarget)}>
-          <ChatTranscript
-            turnTests={{ eligible, open: openTurnTests }}
-            projection     = {projection               }
-            events         = {events                   }
-            agentOverview  = {agentOverview            }
-            activeBlocks   = {activeBlocks             }
-            visibleTurnId  = {visibleTurnId            }
-            working        = {chatInput.working        }
-            finalAnswer    = {finalAnswer              }
-            answerId       = {answerId                 }
-            currentKey     = {currentKey               }
-            rowMemory      = {rowMemory                }
-            active         = {active && view === "chat"}
-            switching      = {switching                }
-            pendingPrompt  = {pendingPrompt            }
-            sendEventStart = {sendEventStart           }
-            decide         = {decide                   }
-            quote          = {quote                    }
-          />
-        </div>
-        {newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}
-        {failedDraft && (
-          <FailedRequest
-            draft     = {failedDraft           }
-            hasDraft  = {hasDraft              }
-            onRestore = {restoreFailedDraft    }
-            onDiscard = {composer.discardFailed}
-          />
-        )}
-        <SideQuestionView question={commands.sideQuestion} onClose={commands.closeQuestion}/>
-        <FeedbackControl sessionId={sessionId} threadId={threadId} canApply={canApplyFeedback}/>
-        <ChatComposer
-          snapshot         = {promptSnapshot                                                           }
-          inputRef         = {promptInput                                                              }
-          images           = {draftImage                                                               }
-          imageReading     = {imageReading                                                             }
-          onImage          = {attachImage                                                              }
-          onRemoveImage    = {removeImage                                                              }
-          onDraft          = {editDraft                                                                }
-          onSubmit         = {() => { void run(); }                                                    }
-          onInterrupt      = {() => { void interrupt(); }                                              }
-          status           = {composerStatus                                                           }
-          disabled         = {switching || compacting                                                  }
-          blocked          = {!workspace || failedDraft !== null                                       }
-          sending          = {sending                                                                  }
-          working          = {chatInput.working                                                        }
-          interruptPending = {chatInput.interrupt === 'requested' || chatInput.interrupt === 'accepted'}
-          notice           = {inputNotice || compactionNotice                                          }
-          startedAt        = {startedAt                                                                }
-          lastActivityAt   = {lastActivityAt                                                           }
-        />
-      </div></div></section></main>
+      <ChatStage chat={chat} active={active && view === "chat"} switching={switching} sessionId={sessionId}
+        threadId={threadId} connected={!!workspace} projectName={currentProject?.name ?? workspace?.name}/>
+    </main>
     <div className="workspace-agent-rail">
       <button type="button" ref={agentToggleRef} className="sidebar-toggle workspace-agent-toggle"
         aria-label="오른쪽 Agent 패널" aria-expanded={chatAgentOpen} aria-controls={agentPanelId}

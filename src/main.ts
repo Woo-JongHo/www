@@ -6,23 +6,17 @@ import { appBuildInfo } from "./platform/model/build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { loadWwwNodeMap, openProjectMaps } from "./projects/main/project-maps";
 import { acceptedFeedbackRequest, createFeedbackService } from "./feedback/main/feedback-service";
 import { createNativeSession } from "./session/main/native-session";
 import { createSessionRegistry } from "./session/main/session-registry";
 import { createActivityLedger, type ActivityLedger } from "./activity/main/activity-ledger";
-import { createProjectRegistry } from "./projects/main/projects.mts";
-import { createCatalogProjects } from "./projects/main/project-catalog";
 import { createNativeReportHarness } from "./reports/main/native-reports";
 import { judgeNativeReport } from "./reports/main/report-judge";
 import type { ChatTheme, DashboardSnapshot } from "./shared";
 import { commandFrom, operationsService } from "./operations/main/operations";
-import { openMapStore, prepareDevelopmentCatalog } from "./node-map/main/node-map-store";
-import { readWwwMap } from "./node-map/main/www-map-store";
-import { localMapPaths } from "./node-map/main/node-map-resources";
-import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map/main/node-map";
 import { DEFAULT_CHAT_THEME, isChatTheme } from "./shared";
 import { reportFileStem } from "../scripts/workflow/report-names.ts";
 
@@ -45,7 +39,7 @@ const nativeEntry = process.hrtime.bigint();
 let stopping = false;
 let window: BrowserWindow | null = null;
 let ledger: ActivityLedger;
-let projects: ReturnType<typeof createCatalogProjects>;
+let maps: ReturnType<typeof openProjectMaps>;
 const sessions = createSessionRegistry<ReturnType<typeof createNativeSession>>();
 const closing = new Set<string>();
 const reports = { enabled: !PROBE_PATH || process.env.WWW_PROBE_NATIVE_REPORTS === "1" };
@@ -89,34 +83,14 @@ function publishSessions(): void {
   lastSessions = fingerprint;
   window?.webContents.send("sessions:changed", snapshot);
 }
-let mapDatabase: string;
-let mapRefresh: Promise<string | undefined> | undefined;
 let mapTimer: ReturnType<typeof setInterval> | undefined;
-
-function refreshFtaMap() {
-  if (!mapRefresh) mapRefresh = (async () => {
-    const registered = await projects.list();
-    const fta = registered.find(project => project.projectId === "fta-origin");
-    if (fta && existsSync(fta.path)) {
-      const map = await updateFtaNodeMap(fta.path, mapDatabase);
-      if (!map.error) return new Date().toISOString();
-    }
-  })().finally(() => { mapRefresh = undefined; });
-  return mapRefresh;
-}
 
 function addSession(workspace: string, projectId: string | null) {
   const session = createNativeSession({
-    id: randomUUID(), workspace, processEpoch, appVersion: appBuildInfo.version, ledger, projects, wwwRoot: WWW_ROOT, dist: DIST, reports, reportHarness, ownership: sessions,
+    id: randomUUID(), workspace, processEpoch, appVersion: appBuildInfo.version, ledger, projects: maps.projects, wwwRoot: WWW_ROOT, dist: DIST, reports, reportHarness, ownership: sessions,
     projectId,
     allowDevelopmentTools: !ARCHIVED_APP,
-    async ftaNodeMap() {
-      const liveCheckedAt = await refreshFtaMap();
-      const fta=(await projects.list()).find(project => project.projectId === "fta-origin");
-      const localPaths=fta?.path ? await localMapPaths(fta.path) : {};
-      const map=loadFtaNodeMap(mapDatabase);
-      return { ...map,liveCheckedAt,localPaths };
-    },
+    ftaNodeMap: maps.ftaNodeMap,
     onEvent: event => window?.webContents.send("app:event", event),
     onResources: snapshot => window?.webContents.send("activity:resources", snapshot),
     onChanged: publishSessions,
@@ -212,23 +186,6 @@ function validEntry(value: unknown): boolean {
     });
 }
 
-function loadWwwNodeMap() {
-  const bundled = app.isPackaged || !!PROBE_PATH;
-  const source = join(DIST, "projects.sqlite3");
-  // SQLite는 ASAR 내부 파일을 직접 열 수 없어 현재 번들의 사본을 조회 동안만 유지한다.
-  const archived = bundled && extname(app.getAppPath()) === ".asar";
-  const directory = archived ? mkdtempSync(join(app.getPath("temp"), "www-node-map-")) : undefined;
-  try {
-    const file = directory ? join(directory, "projects.sqlite3") : source;
-    if (directory) copyFileSync(source, file);
-    const db = new DatabaseSync(file, { readOnly: true });
-    try { return readWwwMap(db); }
-    finally { db.close(); }
-  } finally {
-    if (directory) rmSync(directory, { recursive: true, force: true });
-  }
-}
-
 function registerIpc(): void {
   const operations=operationsService(app.getPath("userData"));
   ipcMain.handle("operations:run", (_event, expected:unknown, value:unknown) => {
@@ -245,7 +202,8 @@ function registerIpc(): void {
   ipcMain.handle("www:node-map", async (event, refresh: unknown) => {
     if (!window || event.senderFrame !== window.webContents.mainFrame) throw new Error("WWW 창에서만 지도를 조회할 수 있습니다.");
     if (refresh === true && !app.isPackaged && !PROBE_PATH) await measureWorkingTree();
-    return { ...loadWwwNodeMap(), health: healthHistory() };
+    const archiveTemp = (app.isPackaged || PROBE_PATH) && extname(APP_PATH) === ".asar" ? app.getPath("temp") : undefined;
+    return { ...loadWwwNodeMap(DIST, archiveTemp), health: healthHistory() };
   });
   const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:older", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
@@ -336,7 +294,8 @@ function registerIpc(): void {
     let reportArtifacts: Record<string, unknown> | null = null;
     if (process.env.WWW_PROBE_REPORTS === "1" && record(result).reportId) {
       const meaningReportId = process.env.WWW_PROBE_REPORT_MEANING_ID;
-      if (meaningReportId) {
+      if (meaningReportId) await selectReport(window, meaningReportId);
+      async function selectReport(window: BrowserWindow, meaningReportId: string) {
         if (!/^report-[a-f0-9-]+$/.test(meaningReportId)) throw new Error("Invalid meaning probe report ID");
         const selected = await sessions.get().readReport(meaningReportId);
         const mode = selected.report.kind === "authored" ? "작성 보고서" : "자동 기록";
@@ -349,6 +308,7 @@ function registerIpc(): void {
         }
         if (!selectedFrame) throw new Error("Meaning probe did not select the requested report through ReportsView");
       }
+
       const saved = await sessions.get().readReport(meaningReportId ?? record(result).reportId);
       // Verification-only DOM observation, reused in the real sandbox frame and independent document.
       const meaningExpression = `(() => {
@@ -366,6 +326,52 @@ function registerIpc(): void {
         const node = record(value);
         return [node, ...(Array.isArray(node.children) ? node.children : []).flatMap(walk), ...walk(node.contentDocument)];
       };
+      async function readEmbeddedReport(window: BrowserWindow, childSession: string) {
+        const tree          = record(await window.webContents.debugger.sendCommand("DOM.getDocument", { depth: -1, pierce: true }, childSession))                                                                                                                  ;
+        const frameDocument = walk(tree.root).find((node) => node.documentURL === "about:srcdoc")                                                                                                                                                                  ;
+        const heading       = frameDocument ? walk(frameDocument).find((node) => node.nodeName === "H1") : undefined                                                                                                                                               ;
+        const title         = heading ? walk(heading).map((node) => typeof node.nodeValue === "string" ? node.nodeValue : "").join("") : ""                                                                                                                        ;
+        const storyNode     = frameDocument ? walk(frameDocument).find((node) => Array.isArray(node.attributes) && node.attributes.some((value: unknown, index: number, values: unknown[]) => value === "id" && values[index + 1] === "report-story")) : undefined ;
+        const story         = storyNode ? walk(storyNode).map((node) => typeof node.nodeValue === "string" ? node.nodeValue : "").join("") : ""                                                                                                                    ;
+        if (heading && title === saved.report.title) {
+          const box   = record(await window.webContents.debugger.sendCommand("DOM.getBoxModel", { backendNodeId: heading.backendNodeId }, childSession)) ;
+          const model = record(box.model)                                                                                                                ;
+          if (typeof model.height === "number" && model.height > 0 && storyNode && story) {
+            const storyBox   = record(await window.webContents.debugger.sendCommand("DOM.getBoxModel", { backendNodeId: storyNode.backendNodeId }, childSession)) ;
+            const storyModel = record(storyBox.model)                                                                                                             ;
+            const storyTop   = Array.isArray(storyModel.border) && typeof storyModel.border[1] === "number" ? storyModel.border[1] : null                         ;
+            if (typeof storyModel.height === "number" && storyModel.height > 0) return { title, height: model.height, story, storyHeight: storyModel.height, storyTop, url: "about:srcdoc" };
+          }
+        }
+        return null;
+      }
+
+      async function inspectReportLinks(window: BrowserWindow, childSession: string, embedded: Record<string, unknown>) {
+        if (saved.report.kind === "authored") {
+          // Separate observer samples; remove temporary nodes before reading the actual report.
+          const sampleExpression = `(() => { const faded=document.createElement('div'),sample=document.createElement('p'); faded.style.opacity='0.1'; faded.innerHTML='<span>당시 통과로 기록</span>'; sample.textContent='literal-s s   sample   keeps'; document.querySelector('article.document').prepend(faded); document.querySelector('#section-1').prepend(sample); try { return ${meaningExpression}; } finally { faded.remove(); sample.remove(); } })()`;
+          const sampled = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression: sampleExpression, returnByValue: true }, childSession));
+          if (sampled.exceptionDetails) throw new Error(`Meaning observer sample failed: ${JSON.stringify(sampled.exceptionDetails)}`);
+          embedded.observerSamples = record(sampled.result).value;
+        }
+        const observed = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression: meaningExpression, returnByValue: true }, childSession));
+        if (observed.exceptionDetails) throw new Error(`Meaning iframe observation failed: ${JSON.stringify(observed.exceptionDetails)}`);
+        embedded.meaning = record(observed.result).value;
+        const parentBefore = await window.webContents.executeJavaScript("location.href");
+        const anchors: unknown[] = [];
+        for (let index = 1; index <= 6; index++) {
+          const clickExpression = `(() => { const link=document.querySelector('.toc a[href="about:srcdoc#section-${index}"]'); if(!link)throw Error('iframe anchor missing'); const before=scrollY; link.click(); return {before}; })()`;
+          const clicked = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression: clickExpression, returnByValue: true }, childSession));
+          if (clicked.exceptionDetails) throw new Error(`iframe anchor click failed: ${JSON.stringify(clicked.exceptionDetails)}`);
+          await new Promise(resolve => setTimeout(resolve, 100));
+          const expression = `(() => { const target=document.querySelector('#section-${index}'); if(!target)throw Error('iframe section missing'); const top=target.getBoundingClientRect().top; return {index:${index},hash:location.hash,top,viewport:innerHeight,after:scrollY,visible:top>=-1&&top<innerHeight}; })()`;
+          const navigation = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression, returnByValue: true }, childSession));
+          if (navigation.exceptionDetails) throw new Error(`iframe anchor navigation failed: ${JSON.stringify(navigation.exceptionDetails)}`);
+          anchors.push({ ...record(record(navigation.result).value), before: record(record(clicked.result).value).before });
+        }
+        embedded.anchorNavigation = { anchors, parentUnchanged: parentBefore === await window.webContents.executeJavaScript("location.href") };
+      }
+
       window.webContents.debugger.attach("1.3");
       try {
         let childSession: string | undefined;
@@ -382,49 +388,10 @@ function registerIpc(): void {
             }
           }
           if (!childSession) { await new Promise((resolve) => setTimeout(resolve, 40)); continue; }
-          const tree          = record(await window.webContents.debugger.sendCommand("DOM.getDocument", { depth: -1, pierce: true }, childSession))                                                                                                                  ;
-          const frameDocument = walk(tree.root).find((node) => node.documentURL === "about:srcdoc")                                                                                                                                                                  ;
-          const heading       = frameDocument ? walk(frameDocument).find((node) => node.nodeName === "H1") : undefined                                                                                                                                               ;
-          const title         = heading ? walk(heading).map((node) => typeof node.nodeValue === "string" ? node.nodeValue : "").join("") : ""                                                                                                                        ;
-          const storyNode     = frameDocument ? walk(frameDocument).find((node) => Array.isArray(node.attributes) && node.attributes.some((value: unknown, index: number, values: unknown[]) => value === "id" && values[index + 1] === "report-story")) : undefined ;
-          const story         = storyNode ? walk(storyNode).map((node) => typeof node.nodeValue === "string" ? node.nodeValue : "").join("") : ""                                                                                                                    ;
-          if (heading && title === saved.report.title) {
-            const box   = record(await window.webContents.debugger.sendCommand("DOM.getBoxModel", { backendNodeId: heading.backendNodeId }, childSession)) ;
-            const model = record(box.model)                                                                                                                ;
-            if (typeof model.height === "number" && model.height > 0 && storyNode && story) {
-              const storyBox   = record(await window.webContents.debugger.sendCommand("DOM.getBoxModel", { backendNodeId: storyNode.backendNodeId }, childSession)) ;
-              const storyModel = record(storyBox.model)                                                                                                             ;
-              const storyTop   = Array.isArray(storyModel.border) && typeof storyModel.border[1] === "number" ? storyModel.border[1] : null                         ;
-              if (typeof storyModel.height === "number" && storyModel.height > 0) embedded = { title, height: model.height, story, storyHeight: storyModel.height, storyTop, url: "about:srcdoc" };
-            }
-          }
+          embedded = await readEmbeddedReport(window, childSession);
           if (!embedded) await new Promise((resolve) => setTimeout(resolve, 40));
         }
-        if (embedded && meaningReportId && childSession) {
-          if (saved.report.kind === "authored") {
-            // Separate observer samples; remove temporary nodes before reading the actual report.
-            const sampleExpression = `(() => { const faded=document.createElement('div'),sample=document.createElement('p'); faded.style.opacity='0.1'; faded.innerHTML='<span>당시 통과로 기록</span>'; sample.textContent='literal-s s   sample   keeps'; document.querySelector('article.document').prepend(faded); document.querySelector('#section-1').prepend(sample); try { return ${meaningExpression}; } finally { faded.remove(); sample.remove(); } })()`;
-            const sampled = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression: sampleExpression, returnByValue: true }, childSession));
-            if (sampled.exceptionDetails) throw new Error(`Meaning observer sample failed: ${JSON.stringify(sampled.exceptionDetails)}`);
-            embedded.observerSamples = record(sampled.result).value;
-          }
-          const observed = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression: meaningExpression, returnByValue: true }, childSession));
-          if (observed.exceptionDetails) throw new Error(`Meaning iframe observation failed: ${JSON.stringify(observed.exceptionDetails)}`);
-          embedded.meaning = record(observed.result).value;
-          const parentBefore = await window.webContents.executeJavaScript("location.href");
-          const anchors: unknown[] = [];
-          for (let index = 1; index <= 6; index++) {
-            const clickExpression = `(() => { const link=document.querySelector('.toc a[href="about:srcdoc#section-${index}"]'); if(!link)throw Error('iframe anchor missing'); const before=scrollY; link.click(); return {before}; })()`;
-            const clicked = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression: clickExpression, returnByValue: true }, childSession));
-            if (clicked.exceptionDetails) throw new Error(`iframe anchor click failed: ${JSON.stringify(clicked.exceptionDetails)}`);
-            await new Promise(resolve => setTimeout(resolve, 100));
-            const expression = `(() => { const target=document.querySelector('#section-${index}'); if(!target)throw Error('iframe section missing'); const top=target.getBoundingClientRect().top; return {index:${index},hash:location.hash,top,viewport:innerHeight,after:scrollY,visible:top>=-1&&top<innerHeight}; })()`;
-            const navigation = record(await window.webContents.debugger.sendCommand("Runtime.evaluate", { expression, returnByValue: true }, childSession));
-            if (navigation.exceptionDetails) throw new Error(`iframe anchor navigation failed: ${JSON.stringify(navigation.exceptionDetails)}`);
-            anchors.push({ ...record(record(navigation.result).value), before: record(record(clicked.result).value).before });
-          }
-          embedded.anchorNavigation = { anchors, parentUnchanged: parentBefore === await window.webContents.executeJavaScript("location.href") };
-        }
+        if (embedded && meaningReportId && childSession) await inspectReportLinks(window, childSession, embedded);
       } finally { window.webContents.debugger.detach(); }
       if (!embedded) {
         writeFileSync(join(PROBE_PATH, "..", "embedded-frames.json"), JSON.stringify(window.webContents.mainFrame.frames.map((frame) => ({ url: frame.url, processId: frame.processId, routingId: frame.routingId })), null, 2));
@@ -492,10 +459,8 @@ if (ownsInstance) void app.whenReady().then(async () => {
   const userData = realpathSync(app.getPath("userData"));
   app.setPath("userData", userData);
   const workspace = realpathSync(PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? resolve(process.env.WWW_PROBE_WORKSPACE) : app.getPath("home"));
-  mapDatabase = app.isPackaged || PROBE_PATH ? join(userData,"projects.sqlite3") : prepareDevelopmentCatalog(WWW_ROOT);
-  if (!existsSync(mapDatabase)) copyFileSync(join(DIST,"projects.sqlite3"), mapDatabase, constants.COPYFILE_EXCL);
-  openMapStore(mapDatabase).close();
-  projects = createCatalogProjects({ database: mapDatabase, local: createProjectRegistry({ userData }), wwwRoot: WWW_ROOT });
+  maps = openProjectMaps(userData, WWW_ROOT, DIST, app.isPackaged || !!PROBE_PATH);
+  const { projects, refreshFtaMap } = maps;
   const refresh = () => { void refreshFtaMap().catch(error => console.warn("Node Map 갱신 실패", error)); };
   refresh();
   mapTimer = setInterval(refresh, 10000);

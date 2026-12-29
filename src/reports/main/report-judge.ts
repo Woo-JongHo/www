@@ -293,6 +293,36 @@ export async function judgeNativeReport(input: NativeReportInput, options: Repor
         resolve(parsed);
       } catch (error: unknown) { rejectOnce(new ReportJudgeError("REPORT_JUDGE_INVALID_RESPONSE", error instanceof Error ? error.message : String(error))); }
     };
+
+    function observedTurn(id: string) {
+      const current = observed.get(id);
+      if (current) return current;
+      if (observed.size >= 4) {
+        rejectOnce(new Error("보고서 판단에서 예상하지 못한 여러 턴을 관찰했습니다."));
+        return null;
+      }
+      const turn: ObservedTurn = { messages: new Map() };
+      observed.set(id, turn);
+      return turn;
+    }
+
+    function observeResult(method: RpcMessage["method"], item: Record<string, unknown>, params: Record<string, unknown>) {
+      const completedTurn = object(params.turn) ? params.turn : {};
+      const id =
+        typeof params.turnId === "string" ? params.turnId
+        : typeof completedTurn.id === "string" ? completedTurn.id
+        : null;
+      if (!id) return;
+      const turn = observedTurn(id);
+      if (!turn) return;
+      if (method === "item/completed" && item.type === "agentMessage" && (item.phase === undefined || item.phase === null || item.phase === "final_answer")) {
+        if (typeof item.id !== "string" || typeof item.text !== "string" || item.text.length > 96_000 || turn.messages.size >= 4) { rejectOnce(new ReportJudgeError("REPORT_JUDGE_INVALID_RESPONSE", "보고서 판단 최종 메시지가 올바르지 않습니다.")); return; }
+        turn.messages.set(item.id, item.text);
+      }
+      if (method === "turn/completed") turn.status = typeof completedTurn.status === "string" ? completedTurn.status : "unknown";
+      finish();
+    }
+
     const onMessage = (message: RpcMessage) => {
       if (stopped) return;
       if (typeof message.id === "string" || typeof message.id === "number") { rejectOnce(new Error("보고서 판단 중 서버 도구·승인 요청이 발생했습니다.")); return; }
@@ -304,24 +334,7 @@ export async function judgeNativeReport(input: NativeReportInput, options: Repor
         rejectOnce(new Error(`보고서 판단 중 도구 또는 지원하지 않는 항목이 발생했습니다: ${String(item.type)}`));
         return;
       }
-      const completedTurn = object(params.turn) ? params.turn : {};
-      const id =
-        typeof params.turnId === "string" ? params.turnId
-        : typeof completedTurn.id === "string" ? completedTurn.id
-        : null;
-      if (!id) return;
-      if (!observed.has(id)) {
-        if (observed.size >= 4) { rejectOnce(new Error("보고서 판단에서 예상하지 못한 여러 턴을 관찰했습니다.")); return; }
-        observed.set(id, { messages: new Map() });
-      }
-      const turn = observed.get(id);
-      if (!turn) return;
-      if (message.method === "item/completed" && item.type === "agentMessage" && (item.phase === undefined || item.phase === null || item.phase === "final_answer")) {
-        if (typeof item.id !== "string" || typeof item.text !== "string" || item.text.length > 96_000 || turn.messages.size >= 4) { rejectOnce(new ReportJudgeError("REPORT_JUDGE_INVALID_RESPONSE", "보고서 판단 최종 메시지가 올바르지 않습니다.")); return; }
-        turn.messages.set(item.id, item.text);
-      }
-      if (message.method === "turn/completed") turn.status = typeof completedTurn.status === "string" ? completedTurn.status : "unknown";
-      finish();
+      observeResult(message.method, item, params);
     };
     client.on("message", onMessage);
     client.on("protocolError", (message: string) => rejectOnce(new ReportJudgeError("REPORT_JUDGE_INVALID_RESPONSE", message)));

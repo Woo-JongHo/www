@@ -178,6 +178,10 @@ function publicItem(value: unknown): Record<string, unknown> | null {
     const failure = value.success === false || value.error ? { success: false } : {};
     return { ...completion, ...started, ...failure, id, type: value.type };
   }
+  return publicExecutionItem(value, id, completion);
+}
+
+function publicExecutionItem(value: Record<string, unknown>, id: string, completion: { completedAtMs?: number }): Record<string, unknown> | null {
   if (value.type === "commandExecution") {
     return {
       ...completion, id, type: "commandExecution",

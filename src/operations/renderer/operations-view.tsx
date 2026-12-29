@@ -22,8 +22,9 @@ export function OperationsView({workspace,project,focused,dashboard,onFta,onMap}
   const [error,setError]=useState("");
   const [filter,setFilter]=useState("");
   const [active,setActive]=useState(focused);
-  const [work,setWork]=useState<DashboardWorkDetail|null>(null);
-  const [workSummary,setWorkSummary]=useState<Item|null>(null);
+  const [selection, setSelection] = useState<{ item: Item; detail: DashboardWorkDetail | null } | null>(null);
+  const workSummary = selection?.item;
+  const work = selection?.detail;
   const generation=useRef(0);
   const detailRequest=useRef(0);
   async function run(command:OperationsCommand) {
@@ -42,11 +43,11 @@ export function OperationsView({workspace,project,focused,dashboard,onFta,onMap}
   },[project,active,data,workspace.sessionId]);
   async function openWork(item:Item){
     const seq=++detailRequest.current;
-    setWorkSummary(item);setWork(null);setError("");
+    setSelection({ item, detail: null });setError("");
     const matches=dashboard?.projects.flatMap(p=>p.cards).filter(c=>c.id.toLowerCase()===item.workId?.toLowerCase())??[];
     const card=matches.find(c=>c.projectKey===item.localProjectKey)??(matches.length===1?matches[0]:null);
     if(!card)return;
-    try{const detail=await api.dashboardWork(workspace,card.projectKey,card.id);if(seq===detailRequest.current)setWork(detail);}
+    try{const detail=await api.dashboardWork(workspace,card.projectKey,card.id);if(seq===detailRequest.current)setSelection({ item, detail });}
     catch(cause){if(seq===detailRequest.current)setError(String(cause));}
   }
   function openUrl(url:string){void api.openExternal(url).catch(cause=>setError(String(cause)));}
@@ -92,7 +93,7 @@ export function OperationsView({workspace,project,focused,dashboard,onFta,onMap}
         <span className="op-project">{item.projectName}</span><button className="op-title" onClick={()=>open(item)}>{item.title}<small>{item.reason}</small></button>
         {item.workId && item.url && <button onClick={()=>openUrl(item.url!)}>GitHub 이슈</button>}
         <button disabled={busy} aria-pressed={item.pinned} onClick={()=>void run({action:"pin",id:item.id,pinned:!item.pinned})}>{item.pinned?"고정 해제":"고정"}</button></article>)}</section>)}
-      {workSummary && <aside className="op-detail" aria-label="작업 상세"><button onClick={()=>{detailRequest.current++;setWork(null);setWorkSummary(null);}}>닫기</button><h2>{workSummary.title}</h2><p>{workSummary.reason}</p>{work?<WorkDetailContent detail={work}/>:<p>수집된 작업 요약 · {time(workSummary.at)}</p>}</aside>}
+      {workSummary && <aside className="op-detail" aria-label="작업 상세"><button onClick={()=>{detailRequest.current++;setSelection(null);}}>닫기</button><h2>{workSummary.title}</h2><p>{workSummary.reason}</p>{work?<WorkDetailContent detail={work}/>:<p>수집된 작업 요약 · {time(workSummary.at)}</p>}</aside>}
       <details className="op-history"><summary>출처별 수집 상태</summary>{data.sources.map(s=><p key={s.projectId+s.source}>{s.projectName} · {s.source} · {time(s.checkedAt)} · {s.error??"수집 완료"}</p>)}<p>FTA 로그 · {time(data.fta.lastChecked)} · {data.fta.error??(data.fta.lastChecked?"수집 완료":"미수집")}</p></details>
       {(data.sources.some(s=>s.error)||data.fta.error) && <p role="status">일부 출처의 수집에 실패해 마지막으로 확인한 할 일을 표시합니다.</p>}
     </>)}

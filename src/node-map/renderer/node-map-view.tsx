@@ -3,26 +3,63 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FtaNodeMap, MapNode, WorkspaceSelection } from "../../shared";
 import { UnitDetail, type MapAnchor } from "./node-map-detail";
 import { MapCanvas, MapIcon } from "./node-map-canvas";
 import { useSessionApi } from "../../bridge/renderer/session-api";
 
+type MapMode = "map" | "list";
+interface MapNavigation {
+  mode      : MapMode;
+  selection : string;
+  anchor    : MapAnchor | null;
+  query     : string;
+  focus     : { id: string; seq: number } | null;
+  opened    : string;
+}
+type MapAction =
+  | { type: "mode"; mode: MapMode }
+  | { type: "query"; query: string }
+  | { type: "choose"; id: string }
+  | { type: "initial"; id: string; parent: string }
+  | { type: "open"; id: string; anchor: MapAnchor; parent?: string | null };
+
+export const initialMapNavigation: MapNavigation = {
+  mode: "map", selection: "", anchor: null, query: "", focus: null, opened: "",
+};
+
+export function navigateMap(state: MapNavigation, action: MapAction): MapNavigation {
+  switch (action.type) {
+    case "mode":   return { ...state, mode: action.mode, selection: "", anchor: null };
+    case "query":  return { ...state, query: action.query };
+    case "choose": return { ...state, selection: action.id, anchor: action.id ? state.anchor : null };
+    case "initial":
+      if (state.opened === action.id) return state;
+      return {
+        ...state, selection: action.id, opened: action.id, anchor: null,
+        focus: { id: action.parent, seq: (state.focus?.seq ?? 0) + 1 },
+      };
+    case "open":
+      return {
+        ...state, selection: action.id, anchor: action.anchor, query: "",
+        focus: action.parent ? { id: action.parent, seq: (state.focus?.seq ?? 0) + 1 } : state.focus,
+      };
+  }
+}
+
 export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelection;initialUnit?:string}) {
   const api=useSessionApi();
   const {sessionId,workspaceKey,selectionEpoch,processEpoch}=workspace;
   const [root,setRoot]=useState<ShadowRoot|null>(null);
   const host=useCallback((el:HTMLElement|null)=>{if(el) setRoot(el.shadowRoot || el.attachShadow({mode:"open"}));},[]);
-  const [map,setMap]=useState<FtaNodeMap>();
-  const [error,setError]=useState("");
+  const [{map,error},setSnapshot]=useState<{map?:FtaNodeMap; error:string}>({error:""});
   const [revision,setRevision]=useState(0);
-  const [mode,setMode]=useState<"map"|"list">("map");
-  const [selection,select]=useState("");
-  const [anchor,setAnchor]=useState<MapAnchor|null>(null);
-  const [query,setQuery]=useState("");
-  const [focus,setFocus]=useState<{id:string;seq:number}|null>(null);
+  const [navigation,dispatch]=useReducer(navigateMap,initialMapNavigation);
+  const {mode,selection,anchor,query,focus}=navigation;
+  const select=(id:string)=>dispatch({type:"choose",id});
+  const setQuery=(query:string)=>dispatch({type:"query",query});
   const searchInput=useRef<HTMLInputElement>(null);
   const returnButton=useRef<HTMLElement|null>(null);
   useEffect(()=>{
@@ -32,8 +69,8 @@ export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelectio
       reading=true;
       try {
         const data=await api.ftaNodeMap({sessionId,workspaceKey,selectionEpoch,processEpoch});
-        if(current){setMap(data);setError("");}
-      } catch(cause){if(current) setError(String(cause));}
+        if(current) setSnapshot({map:data,error:""});
+      } catch(cause){if(current) setSnapshot(previous=>({...previous,error:String(cause)}));}
       finally{reading=false;}
     }
     void read();const timer=window.setInterval(read,10000);
@@ -42,25 +79,17 @@ export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelectio
   const nodes=map?.nodes??[], units=nodes.filter(n=>n.kind==="unit");
   const cards=nodes.filter(n=>n.kind==="task").map(task=>({task,units:units.filter(u=>u.parent===task.id)}));
   const unit=units.find(n=>n.id===selection),task=cards.find(c=>c.task.id===unit?.parent);
-  const openedUnit=useRef("");
   useEffect(()=>{
-    if (!initialUnit || openedUnit.current===initialUnit) return;
-    const found=units.find(item=>item.id===initialUnit);
-    if(found?.parent){
-      openedUnit.current=initialUnit;
-      select(found.id);
-      setFocus({id:found.parent,seq:1});
-    }
-  },[initialUnit,map]);
+    if (!initialUnit || navigation.opened===initialUnit) return;
+    const found=map?.nodes.find(item=>item.kind==="unit" && item.id===initialUnit);
+    if(found?.parent) dispatch({type:"initial",id:found.id,parent:found.parent});
+  },[initialUnit,map,navigation.opened]);
   const term=query.trim().toLocaleLowerCase();
   const matches=(n:MapNode)=>[n.name,n.id,n.symbol,n.path].some(s=>s?.toLocaleLowerCase().includes(term));
   const results=cards.flatMap(c=>c.units.filter(u=>matches(c.task)||matches(u)));
   function openUnit(u:MapNode,trigger:HTMLElement,fromSearch=false) {
     returnButton.current=fromSearch?searchInput.current:trigger;
-    setAnchor(trigger.getBoundingClientRect());
-    select(u.id);
-    setQuery("");
-    if(fromSearch && u.parent) setFocus(f=>({id:u.parent!,seq:(f?.seq??0)+1}));
+    dispatch({type:"open",id:u.id,anchor:trigger.getBoundingClientRect(),parent:fromSearch?u.parent:null});
   }
   function close(){
     select("");requestAnimationFrame(()=>returnButton.current?.focus({preventScroll:true}));
@@ -84,8 +113,8 @@ export function NodeMapView({workspace,initialUnit}:{workspace:WorkspaceSelectio
       {(error||map?.error) && <p className="map-message" role="alert">{nodes.length>0 && "직전 저장 지도 표시 · "}{issue}</p>}
       {!nodes.length ? <p className="map-message" role="status">{map?"저장된 지도가 없습니다. 프로젝트 목록에서 FTA 폴더를 연결하면 이 기기에서 지도를 생성합니다.":"지도를 읽고 있습니다…"}</p> : <>
         <div className="workspace-toolbar"><div className="view-switch" aria-label="지도 보기 방식">
-          <button className={mode==="map"?"active":""} aria-pressed={mode==="map"} onClick={()=>{select("");setMode("map");}}><MapIcon name="map"/>프로세스 지도</button>
-          <button className={mode==="list"?"active":""} aria-pressed={mode==="list"} onClick={()=>{select("");setMode("list");}}><MapIcon name="list"/>Unit 목록</button></div>
+          <button className={mode==="map"?"active":""} aria-pressed={mode==="map"} onClick={()=>{dispatch({type:"mode",mode:"map"});}}><MapIcon name="map"/>프로세스 지도</button>
+          <button className={mode==="list"?"active":""} aria-pressed={mode==="list"} onClick={()=>{dispatch({type:"mode",mode:"list"});}}><MapIcon name="list"/>Unit 목록</button></div>
           <div className="search-wrap"><MapIcon name="search"/><input ref={searchInput} type="search" aria-label="지도 검색" placeholder="Task·Unit·함수 검색" value={query}
             onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter" && results[0])openUnit(results[0],e.currentTarget,true); }}/><kbd>/</kbd>
             {term && <div className="search-results">{results.length ? results.map(u=><button key={u.id} className="search-result" onClick={e=>openUnit(u,e.currentTarget,true)}>

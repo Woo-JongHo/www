@@ -130,76 +130,92 @@ export function createSubagentTracker(threadId: string | null, currentTurnId: st
       completions.push(event);
       mcpCompletionsByTurn.set(eventTurnId, completions);
     }
-    if ((event.method === "item/started" || event.method === "item/completed") && item.type === "collabAgentToolCall" && text(item.senderThreadId) === threadId) {
-      const states = record(item.agentsStates);
-      const receivers = Array.isArray(item.receiverThreadIds) ? item.receiverThreadIds.filter((id): id is string => typeof id === "string" && !!id) : [];
-      const scope = operationScope(event, data.turnId);
-      const callId = text(item.id);
-      const callKey = JSON.stringify([scope, callId]);
-      const tool = text(item.tool);
-      const workOperation = !!callId && ["spawnAgent", "sendInput", "resumeAgent", "followupTask"].includes(tool);
-      if (workOperation && event.method === "item/started" && !operationStarts.has(callKey)) operationStarts.set(callKey, event.seq);
-      if (!workOperation && callId && event.method === "item/started" && !observationOperations.has(callKey)) {
-        observationOperations.set(callKey, new Map([...agents.keys()].map(id => [id, currentOperations.get(id)?.key ?? null])));
-      }
-      const startSeq = operationStarts.get(callKey);
-      for (const id of new Set(receivers)) {
-        const state = record(states[id]);
-        const existing = agents.get(id);
-        if (!existing && !workOperation) continue;
-        const agent: Subagent = existing ?? { id, parentId: threadId, path: null, status: "unknown", message: null, model: null, historical: event.historical === true };
-        const explicit = text(state.status);
-        const operationKey = JSON.stringify([scope, callId, id]);
-        const currentOperation = currentOperations.get(id);
-        // 대상이 늦게 확인된 호출도 최초 시작 순서로 귀속한다.
-        if (workOperation && !event.historical && currentOperation
-          && currentOperation.key !== operationKey && !operations.has(operationKey)
-          && (startSeq === undefined || startSeq <= currentOperation.seq)) continue;
-        // 저장 이력의 새 호출도 앞선 결과를 대체한다. 실행 중 이력은 observeAgent에서 미확인으로 바꾼다.
-        const newOperation = workOperation && !operations.has(operationKey) && !transportClosed && (!event.historical || !existing || existing.historical);
-        if (workOperation) operations.add(operationKey);
-        if (newOperation && tool !== "spawnAgent" && !event.historical) {
-          const unbound = unboundFollowups.get(id) ?? new Set<string>();
-          unbound.add(operationKey);
-          unboundFollowups.set(id, unbound);
-        }
-        if (newOperation || (workOperation && !currentOperation)) currentOperations.set(id, {
-          key: operationKey, seq: startSeq ?? event.seq, firstSpawn: !currentOperation && tool === "spawnAgent",
-        });
-        // 이전 호출의 재전송은 현재 후속 작업의 상태 근거가 아니다.
-        if (workOperation && currentOperations.get(id)?.key !== operationKey) continue;
-        if (!workOperation) {
-          const operation = currentOperations.get(id)?.key ?? null;
-          // wait 등의 관측 호출은 시작 시점의 작업만 정산할 수 있다.
-          const observed = observationOperations.get(callKey)?.get(id);
-          if (operation !== null && (event.method !== "item/completed" || observed !== operation)) continue;
-          if (observed !== undefined && observed !== operation) continue;
-        }
-        const reopening = newOperation && !!existing && boundaries.get(id) !== "open";
-        // started의 agentsStates는 마지막 상태다. 새 작업을 이전 결과로 완료시키지 않는다.
-        const priorResult = newOperation && (reopening || tool !== "spawnAgent") && event.method === "item/started"
-          && !["running", "pendingInit"].includes(explicit);
-        const conclusive = !priorResult && ["completed", "errored", "interrupted"].includes(explicit);
-        const status = priorResult ? "pending" : explicit ? agentStatus(explicit)
-          : event.method === "item/completed" && item.status === "failed" ? "unknown"
-          : newOperation || (!existing && event.method === "item/started") ? "pending" : agent.status;
-        if (observeAgent(agent, status, conclusive, event.historical === true, newOperation, !priorResult && ["shutdown", "notFound"].includes(explicit))) {
-          // 호출이 확정한 현재 결과를 기준으로 앞선 미귀속 호출의 경계를 닫는다.
-          if (conclusive && !event.historical && event.method === "item/completed") {
-            unboundFollowups.delete(id);
-            if (workOperation && tool !== "spawnAgent") completedFollowupScopes.set(operationKey, scope);
-          }
-          agent.parentId = threadId;
-          if (!priorResult) agent.message = text(state.message) || agent.message;
-          if (workOperation || explicit) rememberAgentStatus(eventTurnId, agent, newOperation);
-        } else if (!workOperation && event.method === "item/completed" && conclusive && agent.status === status) {
-          // 같은 작업의 확정 결과를 확인한 턴에도 관측을 남긴다.
-          rememberAgentStatus(eventTurnId, agent);
-        }
-        agents.set(id, agent);
-        if (eventTurnId && eventTurnId === currentTurnId) currentSubagentIds.add(id);
-      }
+    observeCall(event, eventTurnId, data, item);
+    observeActivity(event, eventTurnId, data, item, threadId);
+    observeOutcome(event, eventTurnId, data);
+  }
+
+  function observeCall(event: AppEvent, eventTurnId: string, data: Record<string, unknown>, item: Record<string, unknown>) {
+    if (event.method !== "item/started" && event.method !== "item/completed") return;
+    if (item.type !== "collabAgentToolCall" || text(item.senderThreadId) !== threadId) return;
+    const states = record(item.agentsStates);
+    const receivers = Array.isArray(item.receiverThreadIds) ? item.receiverThreadIds.filter((id): id is string => typeof id === "string" && !!id) : [];
+    const scope = operationScope(event, data.turnId);
+    const callId = text(item.id);
+    const callKey = JSON.stringify([scope, callId]);
+    const tool = text(item.tool);
+    const workOperation = !!callId && ["spawnAgent", "sendInput", "resumeAgent", "followupTask"].includes(tool);
+    if (workOperation && event.method === "item/started" && !operationStarts.has(callKey)) operationStarts.set(callKey, event.seq);
+    if (!workOperation && callId && event.method === "item/started" && !observationOperations.has(callKey)) {
+      observationOperations.set(callKey, new Map([...agents.keys()].map(id => [id, currentOperations.get(id)?.key ?? null])));
     }
+    const startSeq = operationStarts.get(callKey);
+    for (const id of new Set(receivers)) observeReceiver(id);
+
+    function observeReceiver(id: string) {
+      const existing = agents.get(id);
+      if (!existing && !workOperation) return;
+      const agent: Subagent = existing ?? { id, parentId: threadId, path: null, status: "unknown", message: null, model: null, historical: event.historical === true };
+      const operationKey = JSON.stringify([scope, callId, id]);
+      const currentOperation = currentOperations.get(id);
+      // 대상이 늦게 확인된 호출도 최초 시작 순서로 귀속한다.
+      if (workOperation && !event.historical && currentOperation
+        && currentOperation.key !== operationKey && !operations.has(operationKey)
+        && (startSeq === undefined || startSeq <= currentOperation.seq)) return;
+      // 저장 이력의 새 호출도 앞선 결과를 대체한다. 실행 중 이력은 observeAgent에서 미확인으로 바꾼다.
+      const newOperation = workOperation && !operations.has(operationKey) && !transportClosed && (!event.historical || !existing || existing.historical);
+      if (workOperation) operations.add(operationKey);
+      if (newOperation && tool !== "spawnAgent" && !event.historical) {
+        const unbound = unboundFollowups.get(id) ?? new Set<string>();
+        unbound.add(operationKey);
+        unboundFollowups.set(id, unbound);
+      }
+      if (newOperation || (workOperation && !currentOperation)) currentOperations.set(id, {
+        key: operationKey, seq: startSeq ?? event.seq, firstSpawn: !currentOperation && tool === "spawnAgent",
+      });
+      // 이전 호출의 재전송은 현재 후속 작업의 상태 근거가 아니다.
+      if (workOperation && currentOperations.get(id)?.key !== operationKey) return;
+      if (!workOperation) {
+        const operation = currentOperations.get(id)?.key ?? null;
+        // wait 등의 관측 호출은 시작 시점의 작업만 정산할 수 있다.
+        const observed = observationOperations.get(callKey)?.get(id);
+        if (operation !== null && (event.method !== "item/completed" || observed !== operation)) return;
+        if (observed !== undefined && observed !== operation) return;
+      }
+      settleReceiver(agent, operationKey, newOperation, !!existing);
+    }
+
+    function settleReceiver(agent: Subagent, operationKey: string, newOperation: boolean, existing: boolean) {
+      const id = agent.id;
+      const state = record(states[id]);
+      const explicit = text(state.status);
+      const reopening = newOperation && existing && boundaries.get(id) !== "open";
+      // started의 agentsStates는 마지막 상태다. 새 작업을 이전 결과로 완료시키지 않는다.
+      const priorResult = newOperation && (reopening || tool !== "spawnAgent") && event.method === "item/started"
+        && !["running", "pendingInit"].includes(explicit);
+      const conclusive = !priorResult && ["completed", "errored", "interrupted"].includes(explicit);
+      const status = priorResult ? "pending" : explicit ? agentStatus(explicit)
+        : event.method === "item/completed" && item.status === "failed" ? "unknown"
+        : newOperation || (!existing && event.method === "item/started") ? "pending" : agent.status;
+      if (observeAgent(agent, status, conclusive, event.historical === true, newOperation, !priorResult && ["shutdown", "notFound"].includes(explicit))) {
+        // 호출이 확정한 현재 결과를 기준으로 앞선 미귀속 호출의 경계를 닫는다.
+        if (conclusive && !event.historical && event.method === "item/completed") {
+          unboundFollowups.delete(id);
+          if (workOperation && tool !== "spawnAgent") completedFollowupScopes.set(operationKey, scope);
+        }
+        agent.parentId = threadId;
+        if (!priorResult) agent.message = text(state.message) || agent.message;
+        if (workOperation || explicit) rememberAgentStatus(eventTurnId, agent, newOperation);
+      } else if (!workOperation && event.method === "item/completed" && conclusive && agent.status === status) {
+        // 같은 작업의 확정 결과를 확인한 턴에도 관측을 남긴다.
+        rememberAgentStatus(eventTurnId, agent);
+      }
+      agents.set(id, agent);
+      if (eventTurnId && eventTurnId === currentTurnId) currentSubagentIds.add(id);
+    }
+  }
+
+  function observeActivity(event: AppEvent, eventTurnId: string, data: Record<string, unknown>, item: Record<string, unknown>, threadId: string) {
     const nestedBirth = event.method === "www/subagentObserved" && item.kind === "started";
     const parentId = nestedBirth ? text(data.parentThreadId) : threadId;
     if (nestedBirth && (!text(data.parentTurnId) || !agents.has(parentId) || agentStarts.get(parentId)?.connection !== operationScope(event, null))) return;
@@ -240,6 +256,9 @@ export function createSubagentTracker(threadId: string | null, currentTurnId: st
         if (eventTurnId && eventTurnId === currentTurnId) currentSubagentIds.add(id);
       }
     }
+  }
+
+  function observeOutcome(event: AppEvent, eventTurnId: string, data: Record<string, unknown>) {
     if (event.method === "www/subagentTurnOutcome" && text(data.agentTurnId)) {
       const id = text(data.agentThreadId);
       const agent = agents.get(id);

@@ -61,6 +61,11 @@ export function normalizeNativeResources(event: AppEvent, workspacePath: string,
     });
     return result;
   }
+  return observeTool(event, data, turnId, result, workspacePath, options);
+}
+
+function observeTool(event: AppEvent, data: Record<string, unknown>, turnId: string | null,
+  result: NativeResourceNormalization, workspacePath: string, options: NativeResourceOptions) {
   const item = record(data.item);
   const type = text(item.type);
   const toolLabel = nativeToolLabel(item);
@@ -85,7 +90,9 @@ export function normalizeNativeResources(event: AppEvent, workspacePath: string,
   const outcome = explicitFailure ? "failed" : nativeItemOutcome(item, event.method === "item/completed");
   const observedStatus = resourceStatus(outcome, event.historical === true);
   result.observations.push({ source, resource: { kind: "tool", identity, label }, action: "invoke", status: observedStatus });
-  if (type === "commandExecution") {
+  if (type === "commandExecution") observeDocuments();
+
+  function observeDocuments() {
     for (const { path, artifact } of nativeDocumentReads(item, workspacePath)) {
       const identity = artifact?.path ?? documentIdentity(path, text(item.cwd) || workspacePath, options.documentIdentity);
       if (!identity) {

@@ -123,7 +123,9 @@ export async function collectItems(db: DatabaseSync,snapshot: DashboardSnapshot,
     DO UPDATE SET name=excluded.name,checked=excluded.checked,error=excluded.error`);
   // 같은 저장소의 체크아웃들을 먼저 모아 한 번만 교체한다.
   const sources=new Map<string,{repo:string|null;project:DashboardProject;group:DashboardProjectSnapshot[]}>();
-  for(const [key,group] of groups){
+  for (const [key, group] of groups) await identifySource(key, group);
+
+  async function identifySource(key: string, group: DashboardProjectSnapshot[]) {
     const project=(group.find(p=>p.project.key===key)??group[0]).project;
     let repo: string|null=null;
     try {repo=await readers.repository(project);} catch { /* 이전에 확인한 저장소를 유지한다. */ }
@@ -132,15 +134,18 @@ export async function collectItems(db: DatabaseSync,snapshot: DashboardSnapshot,
     const lower=repo?.toLowerCase();
     const named=[...groups.values()].filter(g=>g[0].project.name===project.name);
     const previous=db.prepare("SELECT DISTINCT project FROM ops_sources WHERE name=?").all(project.name);
-    const oldProjects=new Set<string>();
-    if(!repo) {
-      const owner=db.prepare("SELECT project FROM ops_work WHERE work=?");
-      for(const {cards} of group) for(const card of cards){
-        for(const row of owner.all(card.id.toLowerCase())) oldProjects.add(String(row.project));
+    const remembered = previousSource();
+    function previousSource() {
+      const oldProjects=new Set<string>();
+      if(!repo) {
+        const owner=db.prepare("SELECT project FROM ops_work WHERE work=?");
+        for(const {cards} of group) for(const card of cards){
+          for(const row of owner.all(card.id.toLowerCase())) oldProjects.add(String(row.project));
+        }
       }
+      return oldProjects.size===1 ? [...oldProjects][0] :
+        named.length===1 && previous.length===1 ? String(previous[0].project) : null;
     }
-    const remembered=oldProjects.size===1 ? [...oldProjects][0] :
-      named.length===1 && previous.length===1 ? String(previous[0].project) : null;
     const firstWork=group.flatMap(entry=>entry.cards.map(card=>card.id.toLowerCase())).sort()[0];
     const localIdentity=named.length===1?project.name.normalize("NFC"):firstWork??key;
     const sourceId=project.kind==="www"?"www":lower==="woo-world/gmbkorea-fta"?"fta-origin":
@@ -149,6 +154,7 @@ export async function collectItems(db: DatabaseSync,snapshot: DashboardSnapshot,
     if(current) current.group.push(...group);
     else sources.set(sourceId,{repo,project,group:[...group]});
   }
+
   for(const [sourceId,{repo,project,group}] of sources){
     const workError=group.some(p=>p.coverage==="failed"||p.coverage==="partial")?"작업 기록 일부 수집 실패":null;
     const candidates=group.flatMap(p=>p.cards.map(card=>({card,project:p.project})));

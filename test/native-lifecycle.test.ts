@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "../src/session/main/native-lifecycle";
 import { JsonRpcClient } from "../src/codex/main/rpc";
 import { createDevelopmentService } from "../src/session/main/development";
-import { createWorkPanelSession } from "../src/work-panel/main/work-panel-session";
+import { createTurnPanel } from "../src/session/main/turn-panel";
 import { runInNewContext } from "node:vm";
 import type { ConversationEvent } from "../src/session/main/conversations";
 import type { RpcId } from "../src/shared";
@@ -544,7 +544,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     delivered: import("../src/shared").ScopedAppEvent[];
     selection(): import("../src/shared").SelectionRef;
     setAccountGeneration(generation: number): void;
-  } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { createRestoredMessageFilter, createWorkPanelSession });
+  } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { createRestoredMessageFilter, createTurnPanel });
   const history: ConversationEvent[] = [{ kind: "notification", method: "turn/userPrompt", params: { threadId, text: "저장 입력" }, historical: true }];
   const value = { threadId, model: "saved", provider: "provider", approvalPolicy: "never", sandbox: "readOnly", events: history };
   for (let pass = 0; pass < 3; pass++) {

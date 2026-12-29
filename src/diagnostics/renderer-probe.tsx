@@ -10,6 +10,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect } from "react";
+import { afterTwoFrames } from "../chat/events/use-frame-timing";
 import type { WwwApi } from "../shared";
 import { captureNativeActivity } from "./activity";
 import { openChat, verifyChat } from "./chat";
@@ -20,7 +21,8 @@ import { readEvents, type ProbeContext, type ProbeOptions } from "./probe";
  * 탭을 전환해도 검증을 다시 시작하지 않도록 마운트 시점의 세션을 사용한다.
  * 오류를 메인 프로세스에 전달할 수 없으면 해당 세션의 화면에 표시한다.
  */
-export function useRendererProbe(context: ProbeContext) {
+export function useRendererProbe(input: Omit<ProbeContext, "afterTwoFrames">) {
+  const context = { ...input, afterTwoFrames };
   useEffect(() => {
     void runRendererProbe(context).catch(async (failure) => {
       try {
