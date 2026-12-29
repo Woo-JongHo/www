@@ -8,15 +8,10 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
-import { loadWwwNodeMap, openProjectMaps } from "./projects/main/project-maps";
+import { openProjectHost } from "./host/main/project-host";
+import { createSessionHost } from "./host/main/session-host";
 import { acceptedFeedbackRequest, createFeedbackService } from "./feedback/main/feedback-service";
-import { createNativeSession } from "./session/main/native-session";
-import { createSessionRegistry } from "./session/main/session-registry";
-import { createActivityLedger, type ActivityLedger } from "./activity/main/activity-ledger";
-import { createNativeReportHarness } from "./reports/main/native-reports";
-import { judgeNativeReport } from "./reports/main/report-judge";
 import type { ChatTheme, DashboardSnapshot } from "./shared";
-import { commandFrom, operationsService } from "./operations/main/operations";
 import { DEFAULT_CHAT_THEME, isChatTheme } from "./shared";
 import { reportFileStem } from "../scripts/workflow/report-names.ts";
 
@@ -34,17 +29,14 @@ if (!ownsInstance) app.exit(0);
 const workspacePath = ARCHIVED_APP ? join(app.getPath("userData"), "workspace") : APP_PATH;
 if (ownsInstance && ARCHIVED_APP) mkdirSync(workspacePath, { recursive: true, mode: 0o700 });
 const WWW_ROOT = ownsInstance ? realpathSync(workspacePath) : workspacePath;
-const processEpoch = randomUUID();
+const sessionHost = createSessionHost(randomUUID(), !!PROBE_PATH);
+const { sessions, reportAbort } = sessionHost;
 const nativeEntry = process.hrtime.bigint();
 let stopping = false;
 let window: BrowserWindow | null = null;
-let ledger: ActivityLedger;
-let maps: ReturnType<typeof openProjectMaps>;
-const sessions = createSessionRegistry<ReturnType<typeof createNativeSession>>();
+let ledger: ReturnType<typeof sessionHost.openLedger>;
+let projectHost: ReturnType<typeof openProjectHost>;
 const closing = new Set<string>();
-const reports = { enabled: !PROBE_PATH || process.env.WWW_PROBE_NATIVE_REPORTS === "1" };
-const reportAbort = new AbortController();
-const reportHarnesses = new Map<string, ReturnType<typeof createNativeReportHarness>>();
 let lastSessions = "";
 let feedback: ReturnType<typeof createFeedbackService> | null = null;
 const feedbackReadiness = new Map<string, boolean>();
@@ -64,17 +56,6 @@ function feedbackThread(value: unknown): string {
 }
 
 function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== "object") throw new Error("Invalid app-server response"); return value as Record<string, unknown>; }
-function reportHarness(root: string) {
-  let harness = reportHarnesses.get(root);
-  if (!harness) {
-    harness = createNativeReportHarness({
-      judge: input => judgeNativeReport(input, { signal: reportAbort.signal, ...(PROBE_PATH && process.env.WWW_PROBE_REPORT_JUDGE_BIN ? { binary: process.env.WWW_PROBE_REPORT_JUDGE_BIN } : {}) }),
-      onState: job => { for (const session of sessions.list()) session.reportState(root, job); }
-    });
-    reportHarnesses.set(root, harness);
-  }
-  return harness;
-}
 function publishSessions(): void {
   if (stopping) return;
   const snapshot = sessions.list().map(session => session.summary());
@@ -86,11 +67,11 @@ function publishSessions(): void {
 let mapTimer: ReturnType<typeof setInterval> | undefined;
 
 function addSession(workspace: string, projectId: string | null) {
-  const session = createNativeSession({
-    id: randomUUID(), workspace, processEpoch, appVersion: appBuildInfo.version, ledger, projects: maps.projects, wwwRoot: WWW_ROOT, dist: DIST, reports, reportHarness, ownership: sessions,
-    projectId,
+  return sessionHost.addSession({
+    id: randomUUID(), workspace, projectId, appVersion: appBuildInfo.version,
+    ledger, projects: projectHost.projects, wwwRoot: WWW_ROOT, dist: DIST,
     allowDevelopmentTools: !ARCHIVED_APP,
-    ftaNodeMap: maps.ftaNodeMap,
+    ftaNodeMap: projectHost.ftaNodeMap,
     onEvent: event => window?.webContents.send("app:event", event),
     onResources: snapshot => window?.webContents.send("activity:resources", snapshot),
     onChanged: publishSessions,
@@ -106,9 +87,6 @@ function addSession(workspace: string, projectId: string | null) {
     },
     openExternal: url => shell.openExternal(url)
   });
-  sessions.add(session);
-  publishSessions();
-  return session;
 }
 function sessionId(value: unknown): string | undefined {
   if (value === undefined) return undefined;
@@ -187,10 +165,9 @@ function validEntry(value: unknown): boolean {
 }
 
 function registerIpc(): void {
-  const operations=operationsService(app.getPath("userData"));
   ipcMain.handle("operations:run", (_event, expected:unknown, value:unknown) => {
     const {session,selection}=selectedSession(expected);
-    return operations(commandFrom(value),{
+    return projectHost.run(value, {
       check:()=>session.assertSelection(selection),
       dashboard:async()=>await session.invoke("dashboard:get",[selection]) as DashboardSnapshot,
       choose:async()=>{
@@ -203,7 +180,7 @@ function registerIpc(): void {
     if (!window || event.senderFrame !== window.webContents.mainFrame) throw new Error("WWW 창에서만 지도를 조회할 수 있습니다.");
     if (refresh === true && !app.isPackaged && !PROBE_PATH) await measureWorkingTree();
     const archiveTemp = (app.isPackaged || PROBE_PATH) && extname(APP_PATH) === ".asar" ? app.getPath("temp") : undefined;
-    return { ...loadWwwNodeMap(DIST, archiveTemp), health: healthHistory() };
+    return { ...projectHost.wwwNodeMap(archiveTemp), health: healthHistory() };
   });
   const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:older", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
   for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
@@ -376,17 +353,7 @@ function registerIpc(): void {
       try {
         let childSession: string | undefined;
         while (!embedded && Date.now() < deadline) {
-          if (!childSession) {
-            const targets = record(await window.webContents.debugger.sendCommand("Target.getTargets"))                                                                                                                                                   ;
-            const target  = (Array.isArray(targets.targetInfos) ? targets.targetInfos : []).find((value: unknown) => value && typeof value === "object" && "type" in value && value.type === "iframe" && "url" in value && value.url === "about:srcdoc") ;
-            if (target) {
-              const attached = record(await window.webContents.debugger.sendCommand("Target.attachToTarget", { targetId: record(target).targetId, flatten: true }));
-              if (typeof attached.sessionId === "string") {
-                childSession = attached.sessionId;
-                await window.webContents.debugger.sendCommand("DOM.enable", {}, childSession);
-              }
-            }
-          }
+          if (!childSession) childSession = await attachReportFrame(window);
           if (!childSession) { await new Promise((resolve) => setTimeout(resolve, 40)); continue; }
           embedded = await readEmbeddedReport(window, childSession);
           if (!embedded) await new Promise((resolve) => setTimeout(resolve, 40));
@@ -416,22 +383,41 @@ function registerIpc(): void {
     }
     const screenshot = await window.webContents.capturePage();
     writeFileSync(join(PROBE_PATH, "..", "electron-chat.png"), screenshot.toPNG());
-    let activityArtifacts: unknown = null;
-    if (process.env.WWW_PROBE_ACTIVITY === "1") {
-      window.setContentSize(1040, 800);
-      await window.webContents.executeJavaScript("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
-      writeFileSync(join(PROBE_PATH, "..", "activity-narrow.png"), (await window.webContents.capturePage()).toPNG());
-      window.webContents.debugger.attach("1.3");
-      try {
-        await window.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-        activityArtifacts = await window.webContents.executeJavaScript("(() => { const panel=document.querySelector('[data-testid=activity-panel]:not([hidden])'); const row=panel?.querySelector('.na-row'); if(!panel||!row) throw Error('활동 패널 행 없음'); const wasReacting=row.classList.contains('is-reacting'); row.classList.add('has-activity','is-reacting'); const animation=getComputedStyle(row).animationName; if(!wasReacting) row.classList.remove('is-reacting'); return {width:panel.getBoundingClientRect().width,overflow:panel.scrollWidth>panel.clientWidth,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,rowAnimation:animation}; })()");
-      } finally { window.webContents.debugger.detach(); }
-      const observed = record(activityArtifacts);
-      if (observed.overflow !== false || observed.reducedMotion !== true || observed.rowAnimation !== "none") throw new Error("활동 패널 좁은 화면·모션 축소 검사 실패");
-    }
+    const activityArtifacts = await captureActivity(window, PROBE_PATH);
     writeFileSync(PROBE_PATH, `${JSON.stringify({ shell: "electron", ...record(result), reportArtifacts, activityArtifacts }, null, 2)}\n`);
     finishProbe();
   });
+}
+
+async function attachReportFrame(window: BrowserWindow): Promise<string | undefined> {
+  const targets = record(await window.webContents.debugger.sendCommand("Target.getTargets"));
+  const frames  = Array.isArray(targets.targetInfos) ? targets.targetInfos : [];
+  const target  = frames.find((value: unknown) => value && typeof value === "object" && "type" in value
+    && value.type === "iframe" && "url" in value && value.url === "about:srcdoc");
+  if (!target) return;
+  const attached = record(await window.webContents.debugger.sendCommand("Target.attachToTarget", {
+    targetId: record(target).targetId, flatten: true,
+  }));
+  if (typeof attached.sessionId !== "string") return;
+  await window.webContents.debugger.sendCommand("DOM.enable", {}, attached.sessionId);
+  return attached.sessionId;
+}
+
+async function captureActivity(window: BrowserWindow, directory: string) {
+  let activityArtifacts: unknown = null;
+  if (process.env.WWW_PROBE_ACTIVITY === "1") {
+    window.setContentSize(1040, 800);
+    await window.webContents.executeJavaScript("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    writeFileSync(join(directory, "..", "activity-narrow.png"), (await window.webContents.capturePage()).toPNG());
+    window.webContents.debugger.attach("1.3");
+    try {
+      await window.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      activityArtifacts = await window.webContents.executeJavaScript("(() => { const panel=document.querySelector('[data-testid=activity-panel]:not([hidden])'); const row=panel?.querySelector('.na-row'); if(!panel||!row) throw Error('활동 패널 행 없음'); const wasReacting=row.classList.contains('is-reacting'); row.classList.add('has-activity','is-reacting'); const animation=getComputedStyle(row).animationName; if(!wasReacting) row.classList.remove('is-reacting'); return {width:panel.getBoundingClientRect().width,overflow:panel.scrollWidth>panel.clientWidth,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,rowAnimation:animation}; })()");
+    } finally { window.webContents.debugger.detach(); }
+    const observed = record(activityArtifacts);
+    if (observed.overflow !== false || observed.reducedMotion !== true || observed.rowAnimation !== "none") throw new Error("활동 패널 좁은 화면·모션 축소 검사 실패");
+  }
+  return activityArtifacts;
 }
 
 function createWindow(): void {
@@ -459,17 +445,10 @@ if (ownsInstance) void app.whenReady().then(async () => {
   const userData = realpathSync(app.getPath("userData"));
   app.setPath("userData", userData);
   const workspace = realpathSync(PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? resolve(process.env.WWW_PROBE_WORKSPACE) : app.getPath("home"));
-  maps = openProjectMaps(userData, WWW_ROOT, DIST, app.isPackaged || !!PROBE_PATH);
-  const { projects, refreshFtaMap } = maps;
-  const refresh = () => { void refreshFtaMap().catch(error => console.warn("Node Map 갱신 실패", error)); };
-  refresh();
-  mapTimer = setInterval(refresh, 10000);
-  mapTimer.unref();
-  ledger = createActivityLedger({ userData, processEpoch, onSnapshot: snapshot => { for (const session of sessions.list()) session.acceptResourceSnapshot(snapshot); } });
-  const initial = PROBE_PATH && process.env.WWW_PROBE_WORKSPACE
-    ? (await projects.list()).find(project => project.path === workspace)
-    : undefined;
-  if (PROBE_PATH && process.env.WWW_PROBE_WORKSPACE && !initial) throw Error("초기 검증 폴더가 프로젝트 카탈로그에 연결되지 않았습니다.");
+  projectHost = openProjectHost(userData, WWW_ROOT, DIST, app.isPackaged || !!PROBE_PATH);
+  mapTimer = projectHost.startRefresh();
+  ledger = sessionHost.openLedger(userData);
+  const initial = PROBE_PATH && process.env.WWW_PROBE_WORKSPACE ? await projectHost.initialProject(workspace) : null;
   if (!stopping) {
     if (process.platform === "darwin" && !PROBE_PATH) feedback = createFeedbackService({
       userData,
@@ -479,7 +458,7 @@ if (ownsInstance) void app.whenReady().then(async () => {
       canApply: feedbackCanApply,
       quit: () => app.quit(),
     });
-    addSession(workspace, initial?.projectId ?? null);
+    addSession(workspace, initial);
     registerChatTheme();
     registerIpc();
     createWindow();

@@ -5,7 +5,7 @@
  */
 import { ObservedTests, WorkVerificationResults } from "../../chat/renderer/command-card";
 import { workVerificationComplete } from "../../work-panel/renderer/work-panel-view";
-import type { ChatTheme } from "../../shared";
+import type { ChatTheme } from "../../contracts/model/chat";
 import type { useVerification } from "./use-verification";
 
 interface PanelProps {

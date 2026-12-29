@@ -7,7 +7,9 @@ import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../..
 import { currentTurnEvents, isSubagentStateEvent, reduceConversationEvents, type ConversationEventState } from "../../chat/model/chat-state";
 import { chatStatus, type ChatStatusInput } from "../../chat/model/chat-status";
 import { isProcessBlock, isTranscriptUpdate, type Block } from "../../chat/model/projection";
-import type { AppEvent, NativeCompaction, ScopedAppEvent, SelectionRef, TurnState } from "../../shared";
+import type { AppEvent, ScopedAppEvent, TurnState } from "../../contracts/model/events";
+import type { NativeCompaction } from "../../contracts/model/session";
+import type { SelectionRef } from "../../contracts/model/workspace";
 
 interface ConversationStream extends ConversationEventState {
   activity: ReturnType<typeof createActivitySidebarState>;

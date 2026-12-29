@@ -2,7 +2,7 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type { AppEvent } from "../../../shared";
+import type { AppEvent } from "../../../contracts/model/events";
 
 /** 턴 소유권을 확인한 뒤 출력 종류별로 전달하는 한 사건의 해석 결과. */
 export interface ProjectionEvent {

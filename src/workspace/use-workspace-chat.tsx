@@ -3,8 +3,8 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useCallback, useRef, useState, type RefObject } from "react";
-import type { ChatTheme, SelectionRef } from "../shared";
-import type { useSessionApi } from "../bridge/renderer/session-api";
+import type { ChatTheme } from "../contracts/model/chat";
+import type { SelectionRef } from "../contracts/model/workspace";
 import { createChatThumbnail } from "../chat/composer/composer";
 import { useCommands } from "../chat/commands/use-commands";
 import { useChatDraft } from "../chat/renderer/chat-draft";
@@ -13,8 +13,7 @@ import { useVerification } from "./verification/use-verification";
 import { useConversationStream } from "./selection/use-conversation-stream";
 
 type ChatInput = Pick<Parameters<typeof useConversationStream>[0],
-  "selection" | "session" | "active" | "view" | "chatNavigationOpen" | "chatAgentOpen"> & {
-  api: ReturnType<typeof useSessionApi>;
+  "api" | "selection" | "session" | "active" | "view" | "chatNavigationOpen" | "chatAgentOpen"> & {
   agentToggleRef: RefObject<HTMLButtonElement | null>;
   themeReady: boolean;
   onThemeChange(theme: ChatTheme): Promise<void>;
@@ -38,7 +37,7 @@ export function useWorkspaceChat(input: ChatInput) {
   const [pendingPrompt  , setPendingPrompt ] = useState<string | null>(null);
   const sendState = useRef<ChatSendState>({ generation: 0, sending: false }).current;
   const stream = useConversationStream({
-    selection, session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
+    api, selection, session, sendState, sending, draft, active, view, chatNavigationOpen, chatAgentOpen, setError,
   });
   const { reading, events, projection, chatInput, visibleTurnId, transcriptState, currentSendInput, markSendStart } = stream;
   const { compacting } = stream.status;

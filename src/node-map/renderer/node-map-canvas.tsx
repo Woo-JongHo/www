@@ -3,7 +3,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { MapIO, MapNode } from "../../shared";
+import type { MapIO, MapNode } from "../../contracts/model/node-map";
 
 const paths = {
   map:"M3 3h6v6H3z M15 15h6v6h-6z M9 6h7q2 0 2 2v7 M6 9v7q0 2 2 2h7",

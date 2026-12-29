@@ -5,7 +5,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { Block               } from "../model/projection" ;
-import type { SideQuestionContext } from "../../shared"     ;
+import type { SideQuestionContext } from "../../contracts/model/conversation"     ;
 
 export function sideContext(blocks: readonly Block[], thread: string) {
   return blocks.flatMap<SideQuestionContext>(block => {

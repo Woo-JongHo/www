@@ -8,7 +8,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { FunctionContract, MapStep, MapLog, UnitMapDetail } from "../../shared";
+import type { FunctionContract, MapStep, MapLog, UnitMapDetail } from "../../contracts/model/node-map";
 import { resourcesForUnit,mapResourceConfig } from "./node-map-resources.ts";
 import { parseMap, parseRpaYaml } from "./rpa-standard.ts";
 import { FTA_ID, latestFtaRun, openMapStore, publishMap, readStoredMap, type CapturedNode } from "./node-map-store.ts";

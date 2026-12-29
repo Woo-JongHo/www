@@ -6,8 +6,8 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useCallback, useEffect, useRef, useState } from "react"          ;
-import      { ACTIVE_SUBAGENT_CLOSE_REASON             } from "../../shared"   ;
-import type { NativeSessionSummary                     } from "../../shared"   ;
+import      { ACTIVE_SUBAGENT_CLOSE_REASON             } from "../../contracts/model/session"   ;
+import type { NativeSessionSummary                     } from "../../contracts/model/session"   ;
 import      { sessionsInWorkspace                     } from "./session-tabs" ;
 import type { SessionCloseState, SessionTabsProps      } from "./session-tabs" ;
 

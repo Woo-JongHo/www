@@ -4,7 +4,7 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { examplesForUnit } from "./node-map-log-examples";
-import type { FunctionContract, MapIO, MapLog, MapLogExample, MapNode, UnitMapDetail } from "../../shared";
+import type { FunctionContract, MapIO, MapLog, MapLogExample, MapNode, UnitMapDetail } from "../../contracts/model/node-map";
 import { MapIcon } from "./node-map-canvas";
 
 type Point = {x:number; y:number};

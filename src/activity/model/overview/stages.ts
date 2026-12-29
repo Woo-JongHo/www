@@ -3,7 +3,7 @@
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
 import type { ActivityTurn } from "../native-activity";
-import type { AppEvent } from "../../../shared";
+import type { AppEvent } from "../../../contracts/model/events";
 import { parseWwwDevelopmentStage, parseWwwHarnessAttempt, parseWwwPlanSnapshot, type WwwDevelopmentStage, type WwwPlanSnapshot } from "../www-activity";
 
 export const WWW_AGENT_SKILLS = [

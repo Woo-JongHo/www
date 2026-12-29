@@ -97,7 +97,7 @@ export function EcosystemGuide({ search, onLocate, active, namespace }: { search
             const to     = ecosystemNodes.find((node) => node.id === edge.to)!               ;
             const active = edge.from === selectedId || edge.to === selectedId                ;
             const dimmed = filtering && (!matchIds.has(edge.from) || !matchIds.has(edge.to)) ;
-            return <path key={`${edge.from}-${edge.to}`} d={edgePath(from, to)} className={`eco-edge ${active ? "is-connected" : ""} ${edge.planned ? "is-planned" : ""} ${dimmed ? "is-dimmed" : ""}`} markerEnd={`url(#${arrowId})`}><title>{from.title} → {to.title}: {edge.label}</title></path>;
+            return <path key={`${edge.from}-${edge.to}`} d={edgePath(from, to)} className={`eco-edge ${active ? "is-connected" : ""} ${edge.planned ? "is-planned" : ""} ${dimmed ? "is-dimmed" : ""}`} markerEnd={`url(#${arrowId})`}><title>{`${from.title} → ${to.title}: ${edge.label}`}</title></path>;
           })}</g>
           {ecosystemNodes.map((node) => <g key={node.id} transform={`translate(${node.x} ${node.y})`} role="button" tabIndex={0} aria-label={`${node.title}, ${node.subtitle}`} aria-pressed={selectedId === node.id}
             className={`eco-node eco-${node.group} ${selectedId === node.id ? "is-selected" : ""} ${neighborhood.has(node.id) ? "is-neighbor" : ""} ${filtering && !matchIds.has(node.id) ? "is-dimmed" : ""}`}

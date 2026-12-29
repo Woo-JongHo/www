@@ -4,7 +4,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { WorkspaceInfo                   } from "../../shared"        ;
+import type { WorkspaceInfo                   } from "../../contracts/model/workspace"        ;
 import type { ConversationListProps           } from "./conversation-list" ;
 import      { sidebarNavigation               } from "./navigation"        ;
 import type { NavigationState                 } from "./navigation"        ;

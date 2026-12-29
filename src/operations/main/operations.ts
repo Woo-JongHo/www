@@ -6,7 +6,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
-import type { OperationsCommand, OperationsSnapshot, DashboardSnapshot } from "../../shared";
+import type { OperationsCommand, OperationsSnapshot } from "../../contracts/model/operations";
+import type { DashboardSnapshot } from "../../contracts/model/dashboard";
 import { initFta, importFtaLogs, monitoring, resolveFta } from "./operations-fta";
 import { initItems, collectItems, listItems, listItemSources, pinItem } from "./operations-items";
 import { syncOperations, rememberEmptyOperations, operationsSyncedAt } from "./operations-sync";

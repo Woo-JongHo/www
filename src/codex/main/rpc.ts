@@ -5,7 +5,7 @@
  */
 import { EventEmitter } from "node:events";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
-import type { RpcId } from "../../shared";
+import type { RpcId } from "../../contracts/model/events";
 
 const MAX_FRAME_BYTES = 4 * 1024 * 1024;
 export type RpcMessage = Record<string, unknown>;

@@ -6,7 +6,7 @@
 import { constants, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { FtaNodeMap, MapNode, RpaStandardUnit } from "../../shared";
+import type { FtaNodeMap, MapNode, RpaStandardUnit } from "../../contracts/model/node-map";
 
 export const FTA_ID = "fta-origin";
 

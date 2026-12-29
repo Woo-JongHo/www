@@ -8,7 +8,7 @@
 import      { useId, useLayoutEffect, useRef, useState } from "react"           ;
 import type { ReactNode                                } from "react"           ;
 import type { ModelChoice                              } from "../renderer/chat-send" ;
-import type { ChatTheme, NativeModelOption             } from "../../shared"    ;
+import type { ChatTheme, NativeModelOption             } from "../../contracts/model/chat"    ;
 import type { useCommands                              } from "./use-commands"  ;
 
 type Commands = ReturnType<typeof useCommands>;

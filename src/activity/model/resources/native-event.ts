@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import type { AppEvent } from "../../../shared";
+import type { AppEvent } from "../../../contracts/model/events";
 import { identifyWwwArtifact, type WwwArtifact } from "../www-activity";
 
 export type ActivityStatus = "pending" | "running" | "completed" | "failed" | "blocked" | "interrupted" | "unknown";

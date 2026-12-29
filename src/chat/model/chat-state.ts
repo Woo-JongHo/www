@@ -6,7 +6,9 @@
 // 입력 한도와 인용 결합은 Ovis에서 개작. Copyright (c) 2026 devswha, MIT.
 // 원본 revision: d505c75e26c54f31573057d1e9aa431ecc56677f
 // src/lib/composerLength.ts, src/lib/chatQuote.ts. docs/third-party/ovis.md 참고.
-import type { AppEvent, InterruptState, NativeSessionSummary, ScopedAppEvent, SelectionRef, TransportState, TurnState } from "../../shared";
+import type { AppEvent, InterruptState, ScopedAppEvent, TransportState, TurnState } from "../../contracts/model/events";
+import type { NativeSessionSummary } from "../../contracts/model/session";
+import type { SelectionRef } from "../../contracts/model/workspace";
 
 export const MAX_PROMPT_CHARS = 100_000;
 export const FOLD_PASTE_AFTER = 1000;

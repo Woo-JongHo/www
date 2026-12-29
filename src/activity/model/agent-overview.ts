@@ -4,7 +4,7 @@
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
 import { projectNativeActivity, type ActivityTurn, type PlanStep } from "./native-activity";
-import { mergeRetainedEvents, type AppEvent } from "../../shared";
+import { mergeRetainedEvents, type AppEvent } from "../../contracts/model/events";
 import type { WwwDevelopmentStage, WwwPlanSnapshot } from "./www-activity";
 import { completedCommentary, createTurnFilter, record, text } from "./overview/event";
 import { activeIndex, displayPlan, nativePlan, publishedTodoRows, type AgentPlanStep } from "./overview/plans";

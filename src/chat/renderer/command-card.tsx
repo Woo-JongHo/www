@@ -8,7 +8,7 @@ import { useChatRowToggle, useCommandCardToggle } from "./chat-row-state";
 import { commandLogTokens, commandOutput, jsonTokens, shellTokens, type SyntaxToken } from "../model/command-preview";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "../model/projection";
 import { groupTestCases, unobservedTestCount, type TestCaseObservation, type TestCaseStatus, type TestObservation } from "../../platform/model/test-observation.mts";
-import type { WorkVerification, WorkVerificationRun } from "../../shared";
+import type { WorkVerification, WorkVerificationRun } from "../../contracts/model/dashboard";
 
 type CommandBlock = Extract<Block, { kind: "command" }>;
 

@@ -3,7 +3,7 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import { mergeRetainedEvents, type AppEvent, type TransportState } from "../../contracts/model/session";
+import { mergeRetainedEvents, type AppEvent, type TransportState } from "../../contracts/model/events";
 import { identifyWwwArtifact, referencedWwwArtifacts, type WwwArtifact } from "./www-activity";
 import { integer, list, nativeDocumentReads, nativeHookRun, nativeItemOutcome, nativeToolLabel, record, status, text, type ActivityStatus } from "./resources/native-event";
 import { createTurnUsage, mergeAccountLimits, type LimitBucket, type UsageBreakdown } from "./resources/quota";

@@ -3,7 +3,7 @@
  * @architecture arch.chat.sessions.reading
  * @implements RESP-CHAT-SESSIONS-READING
  */
-import type { NativeGoalAction } from "../../shared";
+import type { NativeGoalAction } from "../../contracts/model/chat";
 
 const commands = [
   { name: "model",   arguments: false, duringTurn: false },

@@ -8,7 +8,7 @@ import path from "node:path";
 import { homedir } from "node:os";
 import { captureSource, createCriterionEvidenceReader } from "../../../scripts/workflow/evidence.ts";
 import type { Artifact, EvidenceObservations, ExecutionEnvironment, VerificationAttempt } from "../../../scripts/workflow/evidence.ts";
-import type { DashboardApplicability } from "../../shared";
+import type { DashboardApplicability } from "../../contracts/model/dashboard";
 
 type ReadBytes = (file: string) => Promise<Buffer>;
 type CheckDirectory = (file: string) => Promise<void>;

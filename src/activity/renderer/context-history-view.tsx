@@ -3,7 +3,8 @@
  * @implements RESP-CHAT-ACTIVITY-VIEW
  */
 import { projectContextHistory } from "../model/context-history";
-import type { AppEvent, NativeCompaction, NativeCompactionRecord } from "../../shared";
+import type { AppEvent } from "../../contracts/model/events";
+import type { NativeCompaction, NativeCompactionRecord } from "../../contracts/model/session";
 
 function number(value: number | null): string {
   return value === null ? "미확인" : value.toLocaleString("ko-KR");

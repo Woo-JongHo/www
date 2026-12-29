@@ -18,7 +18,7 @@ import      { conversationKey                                                   
 import      { CommandView                                                           } from "../renderer/command-card"   ;
 import      { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS,  } from "../model/projection"     ;
 import type { Block, ProcessBlock, Projection                                       } from "../model/projection"     ;
-import type { AppEvent, TurnState                                                   } from "../../shared"         ;
+import type { AppEvent, TurnState                                                   } from "../../contracts/model/events"         ;
 import      { transcriptProcessRows                                                 } from "./rows"               ;
 import type { TurnResult                                                            } from "./rows"               ;
 import      { preparationTrace, workTimes                                           } from "./timing"             ;

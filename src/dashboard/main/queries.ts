@@ -6,7 +6,8 @@
  */
 import { readDashboard, readDashboardWork } from "./dashboard";
 import { readRpaStandard } from "../../node-map/main/rpa-standard";
-import type { FtaNodeMap, ProjectInfo } from "../../shared";
+import type { FtaNodeMap } from "../../contracts/model/node-map";
+import type { ProjectInfo } from "../../contracts/model/workspace";
 import type { RegisterChannel } from "../../bridge/main/channels";
 
 interface ProjectQueries {

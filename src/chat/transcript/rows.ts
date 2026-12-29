@@ -7,7 +7,7 @@
 import      { conversationKey                 } from "../model/chat-state" ;
 import      { isProcessBlock, sameProcessTurn } from "../model/projection" ;
 import type { Block, ProcessBlock, Projection } from "../model/projection" ;
-import type { TurnState                       } from "../../shared"     ;
+import type { TurnState                       } from "../../contracts/model/events"     ;
 
 type TranscriptRow = { block: Block; process?: ProcessBlock[] };
 

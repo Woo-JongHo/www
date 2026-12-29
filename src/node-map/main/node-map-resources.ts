@@ -6,7 +6,7 @@
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { isAbsolute, join, posix, relative, resolve, win32 } from "node:path";
 import { parseEnv } from "node:util";
-import type { MapIO } from "../../shared";
+import type { MapIO } from "../../contracts/model/node-map";
 import { parseDocument } from "yaml";
 
 const legacy = {

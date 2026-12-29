@@ -6,7 +6,7 @@ import { loadReviewPolicy } from "../../../scripts/workflow/review.ts";
 import { assessReportedWork as assessWork, completeReportedWork as completeWork } from "../../../scripts/workflow/report-lifecycle.ts";
 import { readChatHarnessReceipt, type ChatHarnessPhase } from "../../../scripts/workflow/record.ts";
 import { readWork } from "../../../scripts/workflow/work.ts";
-import type { DevelopmentPolicyInfo, DevelopmentWorkStatus } from "../../shared";
+import type { DevelopmentPolicyInfo, DevelopmentWorkStatus } from "../../contracts/model/report";
 
 const WORK_ID = /^work-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

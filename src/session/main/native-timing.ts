@@ -3,8 +3,8 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 
-import type { NativeTimingEvent, NativeTimingPhase, NativeTimingStatus } from "../../shared";
-export type { NativeTimingEvent, NativeTimingPhase, NativeTimingStatus } from "../../shared";
+import type { NativeTimingEvent, NativeTimingPhase, NativeTimingStatus } from "../../contracts/model/session";
+export type { NativeTimingEvent, NativeTimingPhase, NativeTimingStatus } from "../../contracts/model/session";
 export interface NativeTimingTrace {
   readonly threadId: string | null;
   readonly armed: boolean;

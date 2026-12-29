@@ -4,7 +4,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import type { JsonRpcClient, RpcMessage } from "../../codex/main/rpc";
-import type { SelectionRef } from "../../shared";
+import type { SelectionRef } from "../../contracts/model/workspace";
 
 type TransitionKind = "open" | "start" | "clear" | "reconnect";
 const changedConnection = "대화 전환 중 Native 연결이 변경됐습니다. 다시 열어 주세요.";

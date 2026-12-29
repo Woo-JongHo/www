@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { DatabaseSync } from "node:sqlite";
 
-import type { FtaRun, FtaCase, FtaAction, FtaMonitoring } from "../../shared";
-export type { FtaRun, FtaCase, FtaAction, FtaMonitoring } from "../../shared";
+import type { FtaRun, FtaCase, FtaAction, FtaMonitoring } from "../../contracts/model/operations";
+export type { FtaRun, FtaCase, FtaAction, FtaMonitoring } from "../../contracts/model/operations";
 
 export function initFta(db: DatabaseSync) {
   db.exec(`

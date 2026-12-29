@@ -4,7 +4,7 @@
  */
 import { createConversationService, subagentObservation, type ConversationEvent, type RestoredConversation, type SubagentObservation, type SubagentTurnOutcome } from "./conversations";
 import { createCodexTurnEngine, type TurnEngineFactory } from "../../codex/main/turn-engine";
-import type { RpcId } from "../../shared";
+import type { RpcId } from "../../contracts/model/events";
 
 type Client = {
   request(method: string, params: unknown): Promise<unknown>;

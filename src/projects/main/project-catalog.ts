@@ -11,7 +11,7 @@ import { homedir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import type { createProjectRegistry } from "./projects.mts";
-import type { ProjectInfo } from "../../shared";
+import type { ProjectInfo } from "../../contracts/model/workspace";
 
 const git = promisify(execFile);
 type Local = ReturnType<typeof createProjectRegistry>;

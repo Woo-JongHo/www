@@ -2,7 +2,7 @@
  * @architecture arch.chat.activity.catalog
  * @implements RESP-CHAT-ACTIVITY-CATALOG
  */
-import type { AppEvent } from "../../../shared";
+import type { AppEvent } from "../../../contracts/model/events";
 
 export type HookTrustStatus = "managed" | "untrusted" | "trusted" | "modified";
 

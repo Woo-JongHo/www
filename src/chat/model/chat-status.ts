@@ -3,7 +3,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { InterruptState, TransportState, TurnState } from '../../shared';
+import type { InterruptState, TransportState, TurnState } from '../../contracts/model/events';
 
 export interface ChatStatusInput {
   sending: boolean;

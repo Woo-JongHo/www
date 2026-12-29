@@ -7,7 +7,7 @@
 import { type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createTurnPanel } from "./turn-panel";
 import { registerTurnControl, type StartInput } from "./turn-control";
-import { createCodexTurnEngine, type TurnEngineFactory } from "../../codex/main/turn-engine";
+import { createSessionRuntime, type SessionRuntimeOptions } from "./session-runtime";
 import { createWorkspaceMetadataReader } from "./workspace-metadata";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
@@ -16,14 +16,10 @@ import { type JsonRpcClient, type RpcMessage } from "../../codex/main/rpc";
 import { createConversationService, type ConversationEvent } from "./conversations";
 import { registerDevelopment } from "./development-tools";
 import { registerSessionProjects, type SessionProjectOptions } from "./session-projects";
-import { createNativeConnection } from "./connection";
 import { createThreadTransition, type ThreadTransition, type TransitionKind } from "./thread-transition";
 import { createSessionChannels } from "../../bridge/main/channels";
 import { runNativeSideQuestion } from "./native-side-question";
 import { nativeThreadStartParams } from "../../codex/model/native-chat";
-import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "./native-lifecycle";
-import { createNativeTiming } from "./native-timing";
-import { createActivityInventory } from "../../activity/main/inventory";
 import type { ActivityLedger } from "../../activity/main/activity-ledger";
 import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "../../activity/model/native-activity";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, compactionTimestamp, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob } from "../../shared";
@@ -47,7 +43,7 @@ export interface NativeSessionOptions extends SessionProjectOptions {
   openExternal   (url: string                            ): Promise<void>;
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
-  createTurnEngine?: TurnEngineFactory;
+  createTurnEngine?: SessionRuntimeOptions["createTurnEngine"];
   workspaceMetadata?(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
 }
 
@@ -126,27 +122,18 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   let seq                           = 0                                                                                                                                                               ;
   const eventLog : ScopedAppEvent[] = []                                                                                                                                                              ;
-  const createEngine = options.createTurnEngine ?? createCodexTurnEngine;
-  const lifecycle = createNativeLifecycle(publish, createEngine);
-  let subagentActivity              = createNativeSubagentActivity()                                                                                                                                  ;
-  const nativeTiming                = createNativeTiming({ now: () => performance.now(), id: randomUUID, emit: (params) => publish({ kind: "notification", method: "diagnostics/timing", params }) }) ;
-  const connection = createNativeConnection({
-    appVersion: options.appVersion, spawnNative: options.spawnNative, activeProject,
-    starting() { subagentActivity = createNativeSubagentActivity(); },
-    ready(client, connectionGeneration) {
-      publish({ kind: "transport", method: "transport/connected", params: { connectionGeneration } });
-      void loadRateLimits(client);
+  const runtime = createSessionRuntime({
+    appVersion: options.appVersion, spawnNative: options.spawnNative, createTurnEngine: options.createTurnEngine,
+    activeProject, publish, loadRateLimits,
+    closed: connectionClosed, failed: () => options.onChanged(), message: receiveMessage,
+    captureWorkspace() {
+      const expected = selection();
+      const cwd      = workspace;
+      return { cwd, current: () => isCurrent(expected) && workspace === cwd };
     },
-    closed: connectionClosed, failed: () => options.onChanged(),
-    diagnostic(method, params) { publish({ kind: "transport", method, params }); },
-    message: receiveMessage,
   });
+  const { connection, createEngine, lifecycle, nativeTiming, inventory } = runtime;
   const { connect } = connection;
-  const inventory = createActivityInventory(client => {
-    const expected = selection();
-    const cwd = workspace;
-    return { cwd, current: () => isCurrent(expected) && connection.client === client && workspace === cwd };
-  }, publish);
   const { loadSkills, loadHooks } = inventory;
 
   const SUPPORTED = new Set(["item/commandExecution/requestApproval", "item/fileChange/requestApproval"]) ;
@@ -271,7 +258,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       threadId            : activeThreadId                                                                                                    ,
       busy                : goalPending || turns.starting || turns.steering || activeTurnId !== null || switchingConversation || compactTurn !== null ,
       ...(uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch ? { requiresReopen: true } : {}),
-      activeSubagentCount : connection.client ? subagentActivity.count : 0                                                                                  ,
+      activeSubagentCount : connection.client ? runtime.subagents.count : 0                                                                                  ,
       approvalCount       : lifecycle.approvalCount                                                                                           ,
       ...(pendingApprovalEvents.size ? { pendingApprovalEvents: [...pendingApprovalEvents.values()].flat() } : {}),
       failed               ,
@@ -307,7 +294,6 @@ export function createNativeSession(options: NativeSessionOptions) {
     return typeof params?.threadId === "string" ? params.threadId : typeof thread?.id === "string" ? thread.id : typeof turn?.threadId === "string" ? turn.threadId : null;
   }
   function rememberRestoredTerminals(client: JsonRpcClient, threadId: string, events: readonly ConversationEvent[]): void {
-    subagentActivity.restoreChildren(threadId, events);
     terminalSelection = { client, epoch: selectionEpoch, turns: new Set(events.flatMap(event => {
       const params = optionalRecord(event.params) ;
       const turn   = optionalRecord(params?.turn) ;
@@ -644,9 +630,9 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   function holdSubagentMessage(client: JsonRpcClient, message: RpcMessage): boolean {
     if (message.id === undefined && typeof message.method === "string") {
-      const before  = subagentActivity.count                                                   ;
-      const outcome = subagentActivity.observe(message.method, message.params, activeThreadId) ;
-      if (subagentActivity.count !== before) options.onChanged();
+      const before  = runtime.subagents.count                                                   ;
+      const outcome = runtime.subagents.observe(message.method, message.params, activeThreadId) ;
+      if (runtime.subagents.count !== before) options.onChanged();
       if (outcome && outcome.threadId === activeThreadId) {
         const method = "item" in outcome ? "www/subagentObserved" : "www/subagentTurnOutcome";
         const event: Omit<AppEvent, "seq" | "at"> = { kind: "notification", method, params: outcome };
@@ -835,7 +821,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   function assertSubagentWorkIdle(message: string): void {
-    if (connection.client && subagentActivity.count > 0) throw new Error(message);
+    if (connection.client && runtime.subagents.count > 0) throw new Error(message);
   }
 
   // 준비·예약 검사가 끝난 뒤에만 호출한다. 선택 세대와 대화 상태는 한 번에 바꾼다.
@@ -966,7 +952,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       const acceptedSelection = selection()                      ;
       const messages          = threadTransition?.takeIncoming() ?? [] ;
       threadTransition = null;
-      const covered = createRestoredMessageFilter(restored.events);
+      const covered = runtime.prepareReplay(restored.threadId, restored.events);
       rememberRestoredTerminals(client, restored.threadId, restored.events);
       replaceConversationEvents([
         { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration: connection.generation }, historical: true },
@@ -1234,7 +1220,7 @@ export function createNativeSession(options: NativeSessionOptions) {
           assertThreadTransition();
           const messages = threadTransition?.takeIncoming() ?? [];
           threadTransition = null;
-          const covered = createRestoredMessageFilter(restored.events);
+          const covered = runtime.prepareReplay(startedClient ? restored.threadId : null, restored.events);
           if (startedClient) rememberRestoredTerminals(startedClient, restored.threadId, restored.events);
           const restoredStageEligible = startedClient !== null && developmentAvailable();
           developmentBinding = null;

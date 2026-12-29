@@ -3,8 +3,9 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { KeyboardEvent                     } from "react"        ;
-import      { ACTIVE_SUBAGENT_CLOSE_REASON      } from "../../shared" ;
-import type { NativeSessionSummary, ProjectInfo } from "../../shared" ;
+import      { ACTIVE_SUBAGENT_CLOSE_REASON      } from "../../contracts/model/session" ;
+import type { NativeSessionSummary } from "../../contracts/model/session";
+import type { ProjectInfo } from "../../contracts/model/workspace";
 
 
 export interface SessionCloseState {

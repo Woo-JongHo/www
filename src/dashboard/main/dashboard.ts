@@ -13,7 +13,7 @@ import { promisify } from "node:util";
 import { dashboardApplicability, dashboardObservations } from "./dashboard-evidence";
 import { parseGitHubIssueConfig, parseGitHubIssueSnapshot } from "./dashboard-github.mts";
 import { isTestSummary, type TestCaseObservation, type TestObservation } from "../../platform/model/test-observation.mts";
-import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus, WorkVerification, WorkVerificationRun } from "../../shared";
+import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus, WorkVerification, WorkVerificationRun } from "../../contracts/model/dashboard";
 
 export const DASHBOARD_LIMITS = {
   projects: 100, files: 500, entries: 5000, depth: 5,

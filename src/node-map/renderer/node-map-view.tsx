@@ -5,7 +5,8 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { FtaNodeMap, MapNode, WorkspaceSelection } from "../../shared";
+import type { FtaNodeMap, MapNode } from "../../contracts/model/node-map";
+import type { WorkspaceSelection } from "../../contracts/model/workspace";
 import { UnitDetail, type MapAnchor } from "./node-map-detail";
 import { MapCanvas, MapIcon } from "./node-map-canvas";
 import { useSessionApi } from "../../bridge/renderer/session-api";

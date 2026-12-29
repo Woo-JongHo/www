@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "../src/session/main/native-lifecycle";
 import { JsonRpcClient } from "../src/codex/main/rpc";
 import { createDevelopmentService } from "../src/session/main/development";
+import { createSessionRuntime } from "../src/session/main/session-runtime";
 import { createTurnPanel } from "../src/session/main/turn-panel";
 import { runInNewContext } from "node:vm";
 import type { ConversationEvent } from "../src/session/main/conversations";
@@ -15,6 +16,14 @@ import { runConversationRestart } from "./fixtures/conversations-restart-runner"
 
 const cwd      = "/workspace/project" ;
 const threadId = "thread-persisted"   ;
+
+function replayRuntime() {
+  const unexpected = () => { throw Error("이력 재생 중 외부 연결이나 알림이 발생했습니다."); };
+  return createSessionRuntime({
+    appVersion: "fixture", activeProject: unexpected, closed: unexpected, failed: unexpected,
+    message: unexpected, publish: unexpected, loadRateLimits: unexpected, captureWorkspace: unexpected,
+  });
+}
 
 test("실제 하위 턴을 부모 중단, 다른 대화, 늦은 이전 종료와 구분한다", () => {
   const activity = createNativeSubagentActivity();
@@ -75,8 +84,9 @@ test("같은 직접 하위의 새 턴 시작·종료를 현재 부모 요청에 
   expect(observe("turn/completed", "child", "child-next", "failed", "parent-next")).toBeUndefined();
   expect(activity.count).toBe(0);
 
-  const resumed = createNativeSubagentActivity();
-  resumed.restoreChildren(threadId, [{ kind: "notification", method: "item/completed", historical: true, params: { threadId, turnId: "parent-first", item: birth } }]);
+  const runtime = replayRuntime();
+  runtime.prepareReplay(threadId, [{ kind: "notification", method: "item/completed", historical: true, params: { threadId, turnId: "parent-first", item: birth } }]);
+  const resumed = runtime.subagents;
   expect(resumed.count).toBe(0);
   const turn = { id: "parent-next" };
   resumed.observe("turn/started", { threadId, turn }, threadId);
@@ -340,7 +350,10 @@ test("respond 직전 선택과 request 객체 재검사 및 실패 후 재시도
 
 test("실제 main은 같은 lifecycle seam을 사용하고 closed에서 준비 잠금을 내리지 않는다", async () => {
   const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
-  for (const call of ["createNativeLifecycle(publish, createEngine)", "registerTurnControl(handle,", "lifecycle.open(", "lifecycle.markReady(", "lifecycle.start({", "lifecycle.respond(", "lifecycle.resolved(client, message.params)", "lifecycle.reset()"])
+  const runtime = await readFile(join(import.meta.dir, "../src/session/main/session-runtime.ts"), "utf8");
+  expect(runtime).toContain("createNativeLifecycle(publish, createEngine)");
+  expect(runtime).toContain("createNativeConnection({");
+  for (const call of ["createSessionRuntime({", "registerTurnControl(handle,", "lifecycle.open(", "lifecycle.markReady(", "lifecycle.start({", "lifecycle.respond(", "lifecycle.resolved(client, message.params)", "lifecycle.reset()"])
     expect(main).toContain(call);
   const transport = await readFile(join(import.meta.dir, "../src/session/main/connection.ts"), "utf8");
   const closed = main.slice(main.indexOf("function connectionClosed("), main.indexOf("function replay("));
@@ -544,7 +557,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     delivered: import("../src/shared").ScopedAppEvent[];
     selection(): import("../src/shared").SelectionRef;
     setAccountGeneration(generation: number): void;
-  } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { createRestoredMessageFilter, createTurnPanel });
+  } = runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(source), { runtime: replayRuntime(), createTurnPanel });
   const history: ConversationEvent[] = [{ kind: "notification", method: "turn/userPrompt", params: { threadId, text: "저장 입력" }, historical: true }];
   const value = { threadId, model: "saved", provider: "provider", approvalPolicy: "never", sandbox: "readOnly", events: history };
   for (let pass = 0; pass < 3; pass++) {
@@ -600,7 +613,7 @@ test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicat
     ${main.slice(from, to)}
     register(message => receiveMessage(client, message));
   `), {
-    options: { onChanged() {} }, subagentActivity: createNativeSubagentActivity(),
+    options: { onChanged() {} }, runtime: replayRuntime(),
     client: s.client, register(listener: typeof handle) { handle = listener; },
     lifecycle: { approval(_client: unknown, id: RpcId, thread: unknown) { return s.lifecycle.approval(s.client, id, thread); } },
     publish(event: ConversationEvent) { entries.push(event); }

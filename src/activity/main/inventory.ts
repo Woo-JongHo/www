@@ -5,7 +5,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import { parseHooksListResponse, parseSkillsListResponse } from "../model/activity-sidebar";
-import type { AppEvent } from "../../shared";
+import type { AppEvent } from "../../contracts/model/events";
 
 interface Client {
   request(method: string, params: unknown): Promise<unknown>;

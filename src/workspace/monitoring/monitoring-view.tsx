@@ -9,7 +9,7 @@ import type { liveChatInput                               } from "../../chat/mod
 import      { isVerificationCommand                       } from "../../chat/model/chat-status"          ;
 import      { executionResultCounts                       } from "../../chat/model/projection"           ;
 import type { Block, Projection, ExecutionResultCounts    } from "../../chat/model/projection"           ;
-import type { ScopedAppEvent                              } from "../../shared"               ;
+import type { ScopedAppEvent                              } from "../../contracts/model/events"               ;
 
 import type { WorkspaceView } from "../sidebar/navigation";
 

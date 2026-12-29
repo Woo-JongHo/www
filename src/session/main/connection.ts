@@ -5,7 +5,7 @@
  */
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { JsonRpcClient, type RpcMessage } from "../../codex/main/rpc";
-import type { TransportState } from "../../shared";
+import type { TransportState } from "../../contracts/model/events";
 import type { NativeTimingTrace } from "./native-timing";
 import { createNativeProcesses } from "./processes";
 

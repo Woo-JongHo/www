@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSessionApi } from "../../bridge/renderer/session-api";
-import type { NativeReportJob, WorkReportCatalog, WorkReportDocument, WorkReportSummary } from "../../shared";
+import type { NativeReportJob, WorkReportCatalog, WorkReportDocument, WorkReportSummary } from "../../contracts/model/report";
 
 const outcomes: Record<WorkReportSummary["outcome"], string> = {
   completed   : "완료"      ,

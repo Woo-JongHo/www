@@ -3,27 +3,24 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { projectAgentOverview } from "../../activity/model/agent-overview";
-import { useSessionApi } from "../../bridge/renderer/session-api";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { subscribeSessionEvents } from "../../chat/events/session-events";
 import { useFrameTiming } from "../../chat/events/use-frame-timing";
-import { liveChatInput } from "../../chat/model/chat-state";
-import { project } from "../../chat/model/projection";
 import { useReading } from "../../chat/reading/use-reading";
-import type { useChatDraft } from "../../chat/renderer/chat-draft";
-import type { NativeSessionSummary, ScopedAppEvent } from "../../shared";
+import type { NativeSessionSummary, ScopedAppEvent, WwwApi } from "../../shared";
 import type { WorkspaceView } from "../sidebar/navigation";
 import { useHistoryPage } from "../use-history-page";
-import { advanceConversationStream, conversationStatus, initialConversationStream, visibleTurnSummary } from "./conversation-stream";
+import { advanceConversationStream, initialConversationStream } from "./conversation-stream";
+import { useConversationProjection } from "./use-conversation-projection";
 import { useConversationCatalog } from "./use-conversation-catalog";
 import type { useSelection } from "./use-selection";
 
 interface StreamInput {
+  api: WwwApi;
   selection: ReturnType<typeof useSelection>;
   session: NativeSessionSummary;
   sendState: { sending: boolean };
-  draft: ReturnType<typeof useChatDraft>;
+  draft: Parameters<typeof useReading>[0]["draft"];
   sending: boolean;
   active: boolean;
   view: WorkspaceView;
@@ -33,10 +30,9 @@ interface StreamInput {
 }
 
 export function useConversationStream(input: StreamInput) {
-  const { selection, session, sendState, draft, active, view, chatNavigationOpen, chatAgentOpen, setError } = input;
-  const { workspace, threadId, liveConnection, matchesSelection, requireSelection } = selection;
+  const { api, selection, session, sendState, draft, active, view, chatNavigationOpen, chatAgentOpen, setError } = input;
+  const { workspace, threadId, liveConnection, requireSelection } = selection;
   const { selectionRef, threadRef, switchingRef } = selection.transition;
-  const api = useSessionApi();
   const latestSession = useRef(session);
   latestSession.current = session;
   const [stream, setStream] = useState(initialConversationStream);
@@ -93,35 +89,12 @@ export function useConversationStream(input: StreamInput) {
   }), []);
   useFrameTiming(timingReceipts, events, sendEventStart, view === "chat");
 
-  const sameThread = matchesSelection(session.workspace, workspace) && session.threadId === threadId;
-  const sameSession = sameThread && session.connectionGeneration >= liveConnection.current;
-  const retainedApprovals  = sameSession ? session.pendingApprovalEvents : undefined ;
-  const retainedTurnEvents = sameSession ? session.latestTurnEvents : undefined      ;
-  const projection = useMemo(() => project(events, [...(retainedApprovals ?? []), ...(retainedTurnEvents ?? [])]),
-    [events, retainedApprovals, retainedTurnEvents]);
-  const agentOverview = useMemo(() => projectAgentOverview(events, threadId, workspace?.path, retainedTurnEvents, projection.blocks),
-    [events, threadId, workspace?.path, retainedTurnEvents, projection.blocks]);
-  const chatInput  = liveChatInput(session, workspace, threadId, liveConnection.current, projection)                             ;
-  const visibleTurnId = chatInput.turnId ?? projection.turnId;
-
-  const turn = useMemo(() => visibleTurnSummary(events, projection.blocks, visibleTurnId),
-    [events, projection.blocks, visibleTurnId]);
-  const status = conversationStatus({ ...chatInput, sending: input.sending, switching: selection.switching },
-    sameThread ? session.compaction : null, turn.approvalCount);
-
-  function currentSendInput() {
-    const latest = latestSession.current;
-    return {
-      input: liveChatInput(latest, selectionRef.current, threadRef.current, liveConnection.current, projection),
-      compacting: latest.compaction.state === "pending" || latest.compaction.state === "running",
-    };
-  }
+  const projected = useConversationProjection(session, latestSession, selection, events, input.sending);
 
   return {
-    reading, events, historyControls, activityState: stream.activity, projection, agentOverview,
-    chatInput, visibleTurnId, turn, status, sameSession, autoReportHint,
+    ...projected, reading, events, historyControls, activityState: stream.activity, autoReportHint,
     clearReportHint: () => setAutoReportHint(""),
-    catalog, consumeEvents, transcriptState, currentSendInput, sendEventStart,
+    catalog, consumeEvents, transcriptState, sendEventStart,
     markSendStart: () => setSendEventStart((transcriptState.current.events.at(-1)?.seq ?? 0) + 1),
   };
 }

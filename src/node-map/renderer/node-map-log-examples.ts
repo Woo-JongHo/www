@@ -2,7 +2,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { MapLog, MapLogExample } from "../../shared";
+import type { MapLog, MapLogExample } from "../../contracts/model/node-map";
 
 // 연결한 지도의 로그 형식에만 가상 값을 넣는다. 실제 실행값은 번들에 저장하지 않는다.
 export function examplesForUnit(unitId: string, logs: MapLog[]): MapLogExample[] {

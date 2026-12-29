@@ -5,7 +5,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useEffect, useRef, useState } from "react"                 ;
-import type { ProjectInfo                 } from "../../shared"          ;
+import type { ProjectInfo                 } from "../../contracts/model/workspace"          ;
 import type { WorkspaceView               } from "../sidebar/navigation" ;
 import      { ProjectListView             } from "./project-list-view"   ;
 import type { ProjectListViewProps        } from "./project-list-view"   ;

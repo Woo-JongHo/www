@@ -2,7 +2,7 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type { ApprovalState, InterruptState, RequestState, RpcId, TransportState, TurnState } from "../../../shared";
+import type { ApprovalState, InterruptState, RequestState, RpcId, TransportState, TurnState } from "../../../contracts/model/events";
 import type { TestObservation } from "../../../platform/model/test-observation.mts";
 
 export const MAX_OUTPUT_CODE_UNITS = 32_768;

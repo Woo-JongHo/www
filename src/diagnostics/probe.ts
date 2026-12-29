@@ -3,7 +3,8 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { AppEvent, WwwApi } from "../shared";
+import type { AppEvent } from "../contracts/model/events";
+import type { WwwApi } from "../shared";
 
 export type ProbeOptions = Awaited<ReturnType<WwwApi["probeReady"]>>;
 export type FrameWait = () => Promise<void>;

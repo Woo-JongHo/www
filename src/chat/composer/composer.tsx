@@ -27,7 +27,7 @@ import      {
               slashCommand
                                                                       } from '../model/chat-state'  ;
 import      { handlePromptKeyDown, normalizeCompositionEnd            } from './input'           ;
-import      { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../shared'      ;
+import      { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
 import type { ChatAttachment, FoldedDraft, FoldedPaste                } from '../model/chat-state'  ;
 import type { chatStatus                                              } from '../model/chat-status' ;
 

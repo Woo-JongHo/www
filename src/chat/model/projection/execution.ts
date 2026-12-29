@@ -2,7 +2,7 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import type { AppEvent } from "../../../shared";
+import type { AppEvent } from "../../../contracts/model/events";
 import { createTestOutputReader, mergeTestObservations, readTestOutput } from "../../../platform/model/test-observation.mts";
 import { MAX_OUTPUT_CODE_UNITS, type Block } from "./blocks";
 import { eventThreadId, nullableString, object, string, type ProjectionEvent } from "./event";

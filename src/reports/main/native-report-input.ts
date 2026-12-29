@@ -3,7 +3,7 @@
  * @implements RESP-REPORTS-COLLECTION
  */
 import { project } from "../../chat/model/projection";
-import type { AppEvent } from "../../shared";
+import type { AppEvent } from "../../contracts/model/events";
 import type { NativeReportInput } from "./report-judge";
 
 function object(value: unknown): Record<string, unknown> {

@@ -2,7 +2,8 @@
  * @architecture arch.chat.activity.projection
  * @implements RESP-CHAT-ACTIVITY-PROJECTION
  */
-import { compactionTimestamp, type AppEvent, type NativeCompactionRecord } from "../../shared";
+import { compactionTimestamp, type NativeCompactionRecord } from "../../contracts/model/session";
+import type { AppEvent } from "../../contracts/model/events";
 
 export interface ContextHistoryProjection {
   occupiedTokens : null                         ;

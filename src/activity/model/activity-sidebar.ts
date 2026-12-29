@@ -3,7 +3,7 @@
  * @architecture arch.chat.activity.catalog
  * @implements RESP-CHAT-ACTIVITY-CATALOG
  */
-import type { AppEvent, TransportState } from "../../shared";
+import type { AppEvent, TransportState } from "../../contracts/model/events";
 import { absolutePath, hookCatalog, list, newer, normalizedPath, record, skillCatalog, text } from "./sidebar/catalog";
 import type { CatalogSnapshot, HookCatalogItem, HookTrustStatus, SkillCatalogItem } from "./sidebar/catalog";
 import { beginActivityLifecycle, createActivityLifecycle, type ActivityLifecycleState } from "./sidebar/lifecycle";

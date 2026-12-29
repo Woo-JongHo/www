@@ -4,7 +4,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { ConversationCatalog } from "../../shared";
+import type { ConversationCatalog } from "../../contracts/model/conversation";
 
 export type RefreshMode = "background" | "reset" | "more";
 

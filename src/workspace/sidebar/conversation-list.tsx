@@ -4,7 +4,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { ConversationSummary } from "../../shared";
+import type { ConversationSummary } from "../../contracts/model/conversation";
 
 export interface ConversationListProps {
   hidden           : boolean                        ;

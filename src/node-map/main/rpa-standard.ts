@@ -8,7 +8,7 @@ import { constants } from "node:fs";
 import { lstat, open, opendir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { parseDocument } from "yaml";
-import type { RpaStandardCase, RpaStandardRun, RpaStandardSnapshot, RpaStandardUnit } from "../../shared";
+import type { RpaStandardCase, RpaStandardRun, RpaStandardSnapshot, RpaStandardUnit } from "../../contracts/model/node-map";
 
 const coreFiles = {
   "core/logger/session.py": "4e06701d72e7ac4a52c1ef7f668544e6c18860bd5c47885ed86f96ba7971e8a1",

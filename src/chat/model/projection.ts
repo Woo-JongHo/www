@@ -3,7 +3,7 @@
  * @architecture arch.chat.messages.projection
  * @implements RESP-CHAT-MESSAGES-PROJECTION
  */
-import { isNativeAuthenticationFailure, mergeRetainedEvents, type AppEvent, type InterruptState, type TransportState, type TurnState } from "../../shared";
+import { isNativeAuthenticationFailure, mergeRetainedEvents, type AppEvent, type InterruptState, type TransportState, type TurnState } from "../../contracts/model/events";
 import type { Block, Projection } from "./projection/blocks";
 import { eventThreadId, eventTurnId, object, string } from "./projection/event";
 import { createExecutionBlocks } from "./projection/execution";

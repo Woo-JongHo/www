@@ -4,7 +4,8 @@
  */
 import { isAbsolute, resolve } from "node:path";
 import { NATIVE_PERMISSIONS } from "../../codex/model/native-chat";
-import { isNativeAuthenticationFailure, type AppEvent, type ConversationCatalog, type ConversationSummary } from "../../shared";
+import { isNativeAuthenticationFailure, type AppEvent } from "../../contracts/model/events";
+import type { ConversationCatalog, ConversationSummary } from "../../contracts/model/conversation";
 
 export type ConversationEvent = Omit<AppEvent, "seq" | "at">;
 

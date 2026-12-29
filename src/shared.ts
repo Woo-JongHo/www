@@ -33,8 +33,13 @@ export interface HealthHistory {
 
 export type WwwMapSnapshot = typeof architectureSnapshot & { health?: HealthHistory };
 export type WwwApi = ContractWwwApi<WwwMapSnapshot>;
-export * from "./contracts/model/dashboard";
-export * from "./contracts/model/activity";
+export * from "./contracts/model/events";
+export type * from "./contracts/model/workspace";
+export * from "./contracts/model/chat";
+export type * from "./contracts/model/operations";
+export type * from "./contracts/model/node-map";
+export type * from "./contracts/model/dashboard";
+export type * from "./contracts/model/activity";
 export * from "./contracts/model/session";
-export * from "./contracts/model/conversation";
-export * from "./contracts/model/report";
+export type * from "./contracts/model/conversation";
+export type * from "./contracts/model/report";

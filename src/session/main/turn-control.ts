@@ -4,7 +4,8 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import type { RegisterChannel } from "../../bridge/main/channels";
-import type { AppEvent, SelectionRef } from "../../shared";
+import type { AppEvent } from "../../contracts/model/events";
+import type { SelectionRef } from "../../contracts/model/workspace";
 import type { TurnEngineFactory } from "../../codex/main/turn-engine";
 import { type JsonRpcClient, RpcClosedError, RpcResponseError } from "../../codex/main/rpc";
 import { validateChatImages } from "../../codex/model/native-chat";

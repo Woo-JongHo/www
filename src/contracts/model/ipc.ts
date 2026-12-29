@@ -3,9 +3,14 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
-import type { DashboardSnapshot, OperationsCommand, OperationsSnapshot, FtaNodeMap, RpaStandardSnapshot, DashboardWorkDetail } from "./dashboard";
+import type { DashboardSnapshot, DashboardWorkDetail } from "./dashboard";
+import type { OperationsCommand, OperationsSnapshot } from "./operations";
+import type { FtaNodeMap, RpaStandardSnapshot } from "./node-map";
 import type { ResourceSnapshot } from "./activity";
-import type { ChatTheme, NativeSessionSummary, SelectionRef, ScopedAppEvent, ConversationSelection, WorkspaceSelection, ProjectInfo, NativeModelOption, NativeGoalAction, NativeGoalResult, RpcId } from "./session";
+import type { ChatTheme, NativeModelOption, NativeGoalAction, NativeGoalResult } from "./chat";
+import type { NativeSessionSummary, ConversationSelection } from "./session";
+import type { SelectionRef, WorkspaceSelection, ProjectInfo } from "./workspace";
+import type { ScopedAppEvent, RpcId } from "./events";
 import type { ConversationCatalog, SideQuestionContext } from "./conversation";
 import type { DevelopmentPolicyInfo, DevelopmentWorkStatus, WorkReportCatalog, WorkReportDocument, NativeReportJob } from "./report";
 

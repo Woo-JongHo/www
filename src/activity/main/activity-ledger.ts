@@ -8,7 +8,7 @@ import { createHash, randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { constants } from "node:fs";
 import { join, resolve } from "node:path";
-import type { ResourceScope, ResourceObservation, ResourceObservationInput, ResourceSnapshot, ResourceCoverage, ResourceGap } from "../../shared";
+import type { ResourceScope, ResourceObservation, ResourceObservationInput, ResourceSnapshot, ResourceCoverage, ResourceGap } from "../../contracts/model/activity";
 
 const THREAD_BYTES = 4 * 1024 * 1024;
 const GLOBAL_BYTES = 64 * 1024 * 1024;
