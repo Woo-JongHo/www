@@ -207,7 +207,7 @@ verification: try {
     const assert = async (expression: string, label: string) => {
       const until = Date.now() + 10_000;
       while (Date.now() < until) {
-        if (await evaluate(`Boolean(${expression})`)) { checks.push(label); return; }
+        if (await evaluate(`(async()=>Boolean(await (${expression})))()`)) { checks.push(label); return; }
         await pause(40);
       }
       const state = await evaluate(`({
@@ -259,11 +259,15 @@ verification: try {
     await assert("(()=>{const b=document.querySelector('[data-testid=open-current-workspace]');return document.querySelector('[data-testid=view-page]') && b && !b.disabled && b.getBoundingClientRect().width>0})()", "전체 보기와 현재 프로젝트 활성 버튼 준비");
     const homeEntry = await evaluate("(async()=>{const b=document.querySelector('[data-testid=open-current-workspace]');return {label:b.textContent,disabled:b.disabled,rect:b.getBoundingClientRect().toJSON(),workspace:await window.www.workspace()}})()");
     await fs.writeFile(path.join(directory, "home-entry.json"), JSON.stringify(homeEntry, null, 2));
+    await assert("!document.querySelector('[data-project-id=fta-origin], [data-testid=fta-map-saved]')", "이전 프로필의 FTA는 프로젝트 탐색에서 제외");
     await click('[data-testid="open-current-workspace"]');
     await assert("document.querySelector('[data-testid=target-dashboard]:not([hidden])')", "현재 프로젝트 대시보드 진입");
     await click('[data-testid="sidebar-toggle"]');
     await click('[data-testid="ecosystem-nav"]');
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await assert("document.querySelector('[data-testid=system-map]')?.getBoundingClientRect().width>0 && document.querySelectorAll('[data-testid^=system-question-]').length===5", "Node Map에서 시스템 구조와 핵심 질문 다섯 개로 시작");
+    await click('[data-testid="architecture-tab"]');
+    await assert("document.querySelector('.blueprint-work')?.getBoundingClientRect().width>0", "기능·책임 지도로 전환");
     if (checkViolation) {
       await click('[data-testid="architecture-workflow-locate"]');
       await assert(`(() => {
@@ -342,6 +346,81 @@ verification: try {
     const listVisible = await evaluate("(()=>{const panel=document.querySelector('.chat-conversations');const search=document.querySelector('[data-testid=conversation-search]');return panel instanceof HTMLElement && !panel.closest('[hidden]') && panel.getBoundingClientRect().height>0 && search instanceof HTMLInputElement && search.getBoundingClientRect().width>0})()");
     await capture("navigation-conversation-panel");
     if (listVisible !== true) throw Error("탐색을 펼친 지도에서 저장 대화 구획·검색이 실제 보이지 않습니다.");
+    await click('[data-testid="system-map-tab"]');
+    await assert(`(() => {
+      const canvas = document.querySelector('.sm-canvas').getBoundingClientRect();
+      const map = document.querySelector('.system-map').getBoundingClientRect();
+      const nodes = [...document.querySelectorAll('.sm-node')];
+      return canvas.width >= map.width * .97 && canvas.height >= map.height * .75 && nodes.length === 6
+        && nodes.every(node => {
+          const r = node.getBoundingClientRect();
+          return r.left >= canvas.left && r.right <= canvas.right && r.top >= canvas.top && r.bottom <= canvas.bottom;
+        });
+    })()`, "전체 구조는 지도 폭과 높이를 확보하고 첫 화면에서 여섯 영역을 모두 표시");
+    await capture("system-map");
+    const systemZoom = "parseInt(document.querySelector('[data-testid=system-zoom]').textContent)";
+    const initialZoom = Number(await evaluate(systemZoom));
+    await click('[data-testid="system-wide"]');
+    await assert(`document.querySelector('.system-map').clientWidth===innerWidth && document.querySelector('.system-map').clientHeight===innerHeight && ${systemZoom}>${initialZoom}`, "지도만 보기에서 창 전체 사용");
+    await capture("system-wide");
+    await key("Escape");
+    await assert(`document.querySelector('[data-testid=system-wide]').getAttribute('aria-pressed')==='false' && ${systemZoom}===${initialZoom}`, "Escape로 원래 지도 크기와 탐색 복구");
+    const wheelAnchor = "(() => {const r=document.querySelector('.sm-board').getBoundingClientRect();return [(730-r.left)/r.width,(425-r.top)/r.height]})()";
+    const beforeWheel = await evaluate(wheelAnchor);
+    await command("Input.dispatchMouseEvent", { type: "mouseWheel", x: 730, y: 425, deltaX: 0, deltaY: -100 });
+    await assert(`${systemZoom} > ${initialZoom}`, "휠로 지도 확대");
+    await assert(`${wheelAnchor}.every((v,i)=>Math.abs(v-${JSON.stringify(beforeWheel)}[i]) < .003)`, "휠 확대 기준점 유지");
+    await click('[data-testid="system-fit"]');
+    await click('[data-testid="system-plus"]');
+    await assert(`${systemZoom} > ${initialZoom}`, "시스템 구조 확대");
+    const mapPoint = object(await evaluate(`(() => {
+      const canvas = document.querySelector('.sm-canvas');
+      const r = canvas.getBoundingClientRect();
+      return {x:r.left + r.width/2 + 90,y:r.top + r.height/2,scroll:canvas.scrollLeft};
+    })()`));
+    if (typeof mapPoint.x !== "number" || typeof mapPoint.y !== "number" || typeof mapPoint.scroll !== "number") throw Error("배경 좌표 없음");
+    await command("Input.dispatchMouseEvent", { type: "mousePressed", x: mapPoint.x, y: mapPoint.y, button: "left", buttons: 1, clickCount: 1 });
+    await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: mapPoint.x - 70, y: mapPoint.y, button: "left", buttons: 1 });
+    await command("Input.dispatchMouseEvent", { type: "mouseReleased", x: mapPoint.x - 70, y: mapPoint.y, button: "left", buttons: 0, clickCount: 1 });
+    await assert(`document.querySelector('.sm-canvas').scrollLeft > ${mapPoint.scroll + 55}`, "배경을 끌어 지도 이동");
+    const dragged = Number(await evaluate("document.querySelector('.sm-canvas').scrollLeft"));
+    await click('[data-testid="architecture-tab"]');
+    await click('[data-testid="system-map-tab"]');
+    await assert(`${systemZoom} > ${initialZoom} && Math.abs(document.querySelector('.sm-canvas').scrollLeft - ${dragged}) < 2`, "다른 구조 탭을 오가도 확대와 이동 유지");
+    await click('[data-testid="system-minus"]');
+    await assert(`${systemZoom} === ${initialZoom}`, "시스템 구조 축소");
+    await click('[data-testid="system-fit"]');
+    await assert("Math.abs(document.querySelector('.sm-canvas').scrollLeft - document.querySelector('.sm-board').getBoundingClientRect().width / 2) < 2", "크기 맞춤으로 전체 지도 중앙 복귀");
+    await click('[data-testid="system-node-main"]');
+    await assert("document.querySelectorAll('.sm-detail .sm-child').length===3 && document.querySelector('.sm-detail').textContent.includes('턴 실행과 승인')", "메인 프로세스의 내부 구성 펼침");
+    await click('.sm-detail .sm-child:nth-of-type(2)');
+    await assert("document.querySelector('.sm-source').textContent.includes('src/session/main/conversations.ts')", "내부 대화 복원의 담당 파일");
+    await click('[data-testid="system-map-locate"]');
+    await assert(`${selected("arch.chat.sessions.restore")} && !document.querySelector('.blueprint-detail').hidden`, "내부 책임에서 코드 상세 진입");
+    await click('[data-testid="system-map-tab"]');
+    await assert("document.querySelector('.sm-source').textContent.includes('src/session/main/conversations.ts')", "지도 복귀 시 내부 선택 보존");
+    await click('[data-testid="system-close"]');
+    for (const [index, total, edge] of [[0, 9, "bridge-renderer"], [1, 9, "rpc-main"], [2, 8, "engine-harness"]] as const) {
+      await click(`[data-testid="system-flow-${index}"]`);
+      await assert(`document.querySelectorAll('.sm-steps li').length===${total} && document.querySelector('[data-edge="${edge}"]').dataset.active==='true' && document.querySelector('[data-node=storage]').dataset.active==='false'`, `흐름 ${index + 1}의 처리 순서와 경로 강조`);
+      await click('.sm-steps li:nth-child(2) button');
+      await assert(`document.querySelector('.sm-steps [aria-current=step] strong').textContent===document.querySelector('.sm-board [aria-pressed=true] strong, .sm-board [data-selected=true] strong').textContent`, "단계에서 지도 위치 선택");
+      await capture("system-flow-" + index);
+    }
+    await click('[data-testid="system-questions"]');
+    await click('[data-testid="system-question-1"]');
+    await assert("document.querySelector('[data-testid=system-question-1]').getAttribute('aria-pressed')==='true' && document.querySelector('.sm-source').textContent.includes('arch.chat.work.panel')", "질문을 선택해 작업판의 실제 책임 ID 확인");
+    await capture("system-question");
+    await command("Emulation.setDeviceMetricsOverride", { width: 860, height: 680, deviceScaleFactor: 1, mobile: false });
+    await assert("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.system-map').scrollWidth<=document.querySelector('.system-map').clientWidth+1", "좁은 창에서 시스템 구조 및 질문 가로 넘침 없음");
+    await assert("document.querySelector('.sm-board').dataset.density==='small' && [...document.querySelectorAll('.sm-node-title strong')].every(n=>n.scrollHeight<=n.closest('button').clientHeight && n.scrollWidth<=n.closest('button').clientWidth)", "좁은 창에서도 노드 제목은 카드 안에서 표시");
+    await capture("system-narrow");
+    await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await click('[data-testid="system-map-locate"]');
+    await assert(`${selected("arch.chat.work.panel")} && !document.querySelector('.blueprint-detail').hidden`, "질문에서 담당 코드 상세로 이동");
+    await click('[data-testid="architecture-detail-close"]');
+    await click('[data-testid="architecture-root"]');
+    await assert(current(rootId), "코드 지도에서 루트로 돌아오기");
     await assert("(()=>{const row=Array.from(document.querySelectorAll('[data-testid=conversation-item]')).find(node=>node.dataset.threadId===" + JSON.stringify(seeded.threadId) + ");return row instanceof HTMLButtonElement && row.getBoundingClientRect().height>0 && !row.closest('[hidden]')})()", '지도 탐색에 실제 합성 thread/list의 고유 대화 항목 표시');
     await evaluate("document.querySelector('[data-testid=conversation-search]').focus()");
     await command("Input.insertText", { text: seeded.threadId });
@@ -351,6 +430,10 @@ verification: try {
     await assert("document.querySelector('.sidebar').getBoundingClientRect().width===64 && document.querySelector('.chat-conversations').getBoundingClientRect().height===0", '탐색 접기 후 지도 폭 복구와 대화 목록 비가시');
     await key('Enter');
     await assert("document.querySelector('[data-testid=conversation-search]').value===" + JSON.stringify(seeded.threadId) + " && document.querySelector('[data-testid=conversation-item]')?.getBoundingClientRect().height>0", '탐색 재열기 뒤 검색·대화 항목 보존');
+    await evaluate("document.querySelector('[data-testid=conversation-search]').focus()");
+    await key("Escape");
+    await assert("document.activeElement===document.querySelector('[data-testid=conversation-search]') && document.activeElement.value===''", "Escape로 대화 검색어 초기화 및 초점 유지");
+    await evaluate("document.querySelector('[data-testid=sidebar-toggle]').focus()");
     await key(' ', 'Space');
     await assert("document.querySelector('.sidebar').getBoundingClientRect().width===64", '다시 접고 원래 지도 검사 계속');
 
@@ -587,6 +670,39 @@ verification: try {
     await assert("document.querySelector('[data-testid=prompt-input]').value==='지도 왕복 초안'", '지도 탐색·상세 닫기 후 채팅 초안 유지');
     await click('[data-testid="ecosystem-nav"]');
     await capture('node-map-final');
+    const destinations = ["arch.development.execution", "arch.native.lifecycle", "arch.chat.sessions.restore", "arch.development.review"];
+    for (const [offset, id] of destinations.entries()) {
+      await click('[data-testid="system-map-tab"]');
+      await click('[data-testid="system-questions"]');
+      await click(`[data-testid="system-question-${offset + 2}"]`);
+      await assert("document.querySelectorAll('.sm-steps li').length>1 && document.querySelectorAll('.sm-lines [data-active=true]').length>0 && document.querySelectorAll('.sm-board [data-node][data-active=true]').length>1", "핵심 질문의 처리 단계와 관련 노드·연결선 표시");
+      await click('[data-testid="system-map-locate"]');
+      await assert(`${selected(id)} && !document.querySelector('.blueprint-detail').hidden`, `질문 ${offset + 2}에서 ${id} 담당 코드로 이동`);
+    }
+    await click('[data-testid="sidebar-toggle"]');
+    await click('[data-testid="new-conversation"]');
+    await assert("!document.querySelector('main.work').hidden && document.querySelector('[data-testid=prompt-input]').value==='지도 왕복 초안'", "같은 빈 대화로 돌아와도 기존 초안 유지");
+    // 앞에서 IPC로 만든 대화를 실제 목록에서 열고 새 대화를 선택해 화면과 Native의 선택을 맞춘다.
+    const setDraft = async (value: string) => evaluate(`(() => {
+      const input = document.querySelector('[data-testid=prompt-input]');
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,${JSON.stringify(value)});
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.focus();
+    })()`);
+    await setDraft("");
+    await click('[data-testid="conversation-item"]');
+    await assert("document.querySelector('[data-testid=conversation-item][aria-current=true]') && !document.querySelector('[data-testid=new-conversation]').disabled", "합성 저장 대화 선택");
+    await click('[data-testid="new-conversation"]');
+    await assert("!document.querySelector('[data-testid=conversation-item][aria-current=true]') && !document.querySelector('[data-testid=prompt-input]').disabled", "실행할 새 대화 준비");
+    await setDraft("승인 대기 중 복귀 확인");
+    await key("Enter");
+    const approvalPending = "window.www.listSessions().then(s=>s.some(tab=>tab.approvalCount===1))";
+    await assert(approvalPending, "합성 실행이 승인 대기에 진입");
+    await click('[data-testid="ecosystem-nav"]');
+    const currentRow = '[data-testid=conversation-item][aria-current=true]';
+    await assert(`document.querySelector('${currentRow}')?.disabled===false && document.querySelector('[data-testid=new-conversation]').disabled && document.querySelector('[data-testid=conversation-item]:not([aria-current])')?.disabled`, "실행 중 현재 대화만 복귀 가능");
+    await click(currentRow);
+    await assert(`!document.querySelector('main.work').hidden && ${approvalPending}`, "현재 대화 복귀 후 승인 대기 유지");
     const result = { result: "passed", checks, evidence: path.relative(root, directory), coverage: "실제 Electron DOM·CDP 입력·화면 캡처, Native는 합성 fixture" };
     await fs.writeFile(path.join(directory, "result.json"), JSON.stringify(result, null, 2) + "\n");
     console.log(JSON.stringify(result));

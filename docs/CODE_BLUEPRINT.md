@@ -1,6 +1,6 @@
 # WWW 코드 설계도
 
-WWW는 Electron의 권한 있는 main, 제한된 preload, React renderer와 로컬 Codex app-server를 연결한다. WWW Node Map의 **기능·책임 지도**는 현재 번들에 대응하는 책임 계층과 명세·구현·검증 선언, 실제 TypeScript 모듈 참조를 보여 준다. 별도 **개념 처리 관계**는 개발 역할·작업 기록·후속 방향을 수동으로 설명하고 실제 source 근거가 있으면 같은 구조 ID의 담당 코드 지도로 연결한다.
+WWW는 Electron의 권한 있는 main, 제한된 preload, React renderer와 로컬 Codex app-server를 연결한다. WWW Node Map의 **시스템 구조**에서는 세 가지 실행 흐름과 다섯 가지 핵심 질문을 따라가며 관련 구성 요소와 처리 순서를 확인한다. 구성 요소와 내부 역할을 선택하면 해당 구조 ID와 대표 파일을 확인하고 담당 코드로 이동할 수 있다. **기능·책임 지도**는 현재 번들에 대응하는 책임 계층과 명세·구현·검증 선언, 실제 TypeScript 모듈 참조를 보여 준다. 별도 **개념 처리 관계**는 개발 역할·작업 기록·후속 방향을 수동으로 설명하고 실제 source 근거가 있으면 같은 구조 ID의 담당 코드 지도로 연결한다.
 
 ## 코드 근거와 생성
 
@@ -45,8 +45,8 @@ flowchart LR
   Main -->|AppEvent| UI
 ```
 
-- `src/preload.ts`의 `contextBridge.exposeInMainWorld`가 `WwwApi`만 노출한다. `src/main.ts`의 `ipcMain.handle`이 입력 확인과 실제 동작을 소유한다. renderer의 Node 접근을 추가하지 않는다.
-- `src/main.ts`의 `connect`와 `src/codex/main/rpc.ts`가 Native subprocess·JSONL 요청과 응답을 다룬다. renderer는 사건을 `projection`에 전달해 대화 블록을 만든다.
+- `src/app/preload.ts`의 `contextBridge.exposeInMainWorld`가 `WwwApi`만 노출한다. `src/app/main.ts`의 `ipcMain.handle`이 입력 확인과 실제 동작을 소유한다. renderer의 Node 접근을 추가하지 않는다.
+- `src/session/main/connection.ts`의 `connectNative`와 `src/codex/main/rpc.ts`가 Native subprocess·JSONL 요청과 응답을 다룬다. renderer는 사건을 `projection`에 전달해 대화 블록을 만든다.
 - `src/session/main/conversations.ts`가 Native 대화 목록·이력 복원을 맡는다. renderer의 대화별 초안·읽기 상태는 그래프와 분리되어 있다.
 - 보고서와 개발 기능은 `reports-service`, `development`에서 workflow core에 연결된다. 별도 읽기 전용 보고서 판단 subprocess의 책임은 `report-judge`가 갖는다.
 
@@ -83,6 +83,6 @@ flowchart LR
 
 ## 중앙 지도와 선택 요약
 
-기능·책임 지도는 64px 화면 전환 rail을 기본으로 사용한다. 지도 상태인 navigationOpen이 탐색 열림을 소유하고 CSS는 보이는 생태계에서만 프로젝트·대화 목록을 접는다. renderer의 화면 전환 버튼은 숨기는 텍스트 label과 별도의 접근 가능한 이름·툴팁을 유지한다. 원래 DOM은 보존하므로 Chat·리포트로 복귀할 때 탐색과 대화 상태가 유지된다.
+왼쪽 탐색은 워크스페이스의 상태를 공유한다. 접으면 프로젝트·대화 목록이 숨겨지고 64px 아이콘 레일이 남는다. renderer의 화면 전환 버튼은 숨기는 텍스트 label과 별도의 접근 가능한 이름·툴팁을 유지한다. 원래 DOM은 보존하므로 Chat·리포트로 복귀할 때 탐색과 대화 상태가 유지된다.
 
-노드·검색·참조 선택은 닫힌 상세를 열지 않고 선택 요약을 갱신한다. 자세히 보기는 명시적인 열림이며 개념 안내에서 담당 코드 보기 역시 상세를 연다. 상단 제목·경로·조작은 압축하고 snapshot 식별 정보는 기본 화면에서 숨긴다. 실제 Electron probe는 기본 viewport 가로 90%·main 높이 60% 이상, rail 64px, 선택 후 폭 유지, 탐색 복구·상세 명시 열기·기존 상태 보존을 검사한다. 이 비율은 1440×900 기본 기능·책임 지도 기준이며 모든 창·개념 안내에 일반화하지 않는다.
+노드·검색·참조 선택은 닫힌 상세를 열지 않고 선택 요약을 갱신한다. 자세히 보기는 명시적인 열림이며 시스템 구조와 개념 안내의 담당 코드 보기 역시 상세를 연다. 상단 제목·경로·조작은 압축하고 snapshot 식별 정보는 기본 화면에서 숨긴다. 실제 Electron probe는 기본 viewport 가로 90%·main 높이 60% 이상, rail 64px, 선택 후 폭 유지, 탐색 복구·상세 명시 열기·기존 상태 보존을 검사한다. 이 비율은 1440×900 기본 기능·책임 지도 기준이며 모든 창·개념 안내에 일반화하지 않는다.

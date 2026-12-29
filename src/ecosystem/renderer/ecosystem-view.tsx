@@ -8,6 +8,7 @@ import { EcosystemGuide, useMapDrag } from "./ecosystem-guide";
 import type { WwwMapSnapshot } from "../../shared";
 import { useSessionApi } from "../../bridge/renderer/session-api";
 import { developmentStatechart, readWorkflowReport, statechartSnapshotState, workflowModelFor } from "../model/workflow-statechart";
+import { SystemMap } from "./system-map";
 import { HealthView } from "./health-view";
 import { WorkflowStatechartView } from "./workflow-statechart-view";
 import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from "../model/architecture-tree";
@@ -19,14 +20,14 @@ type MapRead =
   | { status: "loading"; map: MapData | null }
   | { status: "ready"; map: MapData }
   | { status: "failed"; map: MapData | null; error: string };
-type Tab = { page: "map" | "guide" | "health"; requested: { id: string; revision: number } | null };
+type Tab = { page: "system" | "map" | "guide" | "health"; requested: { id: string; revision: number } | null };
 
 export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "default" }: { hidden: boolean; namespace?: string }) {
   const api = useSessionApi();
   const [read, setRead] = useState<MapRead>({status:"loading", map:null});
   const {map, status} = read;
   const error = read.status === "failed" ? read.error : null;
-  const [{page, requested}, setTab] = useState<Tab>({ page: "map", requested: null });
+  const [{page, requested}, setTab] = useState<Tab>({ page: "system", requested: null });
   function setPage(page: Tab["page"]) {
     setTab(previous => ({ ...previous, page }));
   }
@@ -63,16 +64,22 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
   }
   return <section className="ecosystem-shell" hidden={hidden} aria-label="WWW 구조 탐색">
     <nav className="blueprint-tabs" aria-label="구조 보기">
+      <button aria-pressed={page === "system"} onClick={() => setPage("system")} data-testid="system-map-tab">시스템 구조</button>
       <button aria-pressed={page === "map"} onClick={() => setPage("map")} data-testid="architecture-tab">기능·책임 지도</button>
       <button aria-pressed={guide} onClick={() => setPage("guide")} data-testid="ecosystem-guide-tab">개념 처리 관계</button>
       <button aria-pressed={page === "health"} onClick={() => setPage("health")} data-testid="health-tab">Code Map · 건전성</button>
-      <span>{page === "health" ? "커밋별 코드 구조 변화" : guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
+      <span>{page === "system" ? "실행 경계와 핵심 질문" : page === "health" ? "커밋별 코드 구조 변화" : guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
     </nav>
-    <div className="ecosystem-page" hidden={page !== "map"}>
-      {map ? <CodeBlueprintView architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
-        : error !== null ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={refresh}>다시 시도</button></div>
-        : <p role="status">WWW 구조 지도를 불러오는 중입니다.</p>}
-    </div>
+    {map ? <>
+      <div className="system-map-page" hidden={page !== "system"}>
+        <SystemMap structure={map.architecture.structure} onLocate={locate}/>
+      </div>
+      <div className="ecosystem-page" hidden={page !== "map"}>
+        <CodeBlueprintView architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
+      </div>
+    </> : (page === "map" || page === "system") && (error !== null
+      ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={refresh}>다시 시도</button></div>
+      : <p role="status">WWW 구조 지도를 불러오는 중입니다.</p>)}
     <div className="ecosystem-page" hidden={!guide}><EcosystemGuide search={map?.tree.search} onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>
     {page === "health" && <HealthView history={map?.architecture.health} loading={status === "loading"} error={error} refresh={refresh}/>}
   </section>;

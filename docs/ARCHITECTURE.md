@@ -10,7 +10,7 @@
 
 ## 진입 화면과 작업 보드
 
-renderer는 프로젝트 선택 전 View Page와 선택 대상의 대시보드·대화·생태계·리포트를 구분한다. main의 `dashboard:get`만 등록 프로젝트와 WWW 실제 경로를 정해 `dashboard.ts`의 제한된 work.json reader로 넘긴다. renderer는 `DashboardSnapshot`을 필터·표시하며 업무 원장이나 임의 파일 경로를 쓰지 않는다. View Page 조회는 Native 연결을 요구하지 않고 대화 진입에서 목록·활동을 조회한다. 같은 대상 보기 전환은 실행 컨텍스트 전환과 분리한다.
+renderer는 프로젝트 선택 전 View Page와 선택 대상의 대시보드·대화·Node Map·리포트를 구분한다. main의 `dashboard:get`만 등록 프로젝트와 WWW 실제 경로를 정해 `dashboard.ts`의 제한된 work.json reader로 넘긴다. renderer는 `DashboardSnapshot`을 필터·표시하며 업무 원장이나 임의 파일 경로를 쓰지 않는다. View Page 조회는 Native 연결을 요구하지 않고 대화 진입에서 목록·활동을 조회한다. 같은 대상 보기 전환은 실행 컨텍스트 전환과 분리한다.
 
 프로젝트 목록 표시와 중앙 `view`는 별도 상태다. 모니터링은 현재 대화 탭의 기존 관측을 독립 화면으로 보여 주고 대화·보고서·지도는 목록 탐색이나 모니터 왕복만으로 다시 만들지 않는다. 칸반 상세는 기존 `dashboard:get`에 projectKey/workId만 추가하며 main이 같은 승인 범위에서 문서를 읽는다. 같은 작업 재수집은 상세 내용을 유지하고 다른 선택의 늦은 응답은 renderer와 화면의 선택 경계에서 거부한다. 업무 상태를 조회 중 자동 변경하지 않는다.
 
@@ -40,7 +40,8 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 
 | 모듈 | 책임과 소유 상태 |
 |---|---|
-| `src/main.ts` | Electron 창·단일 인스턴스, 공유 프로젝트/리소스 원장, 세션 생성·조회·종료, 검증된 IPC 라우팅과 앱 전체 종료 |
+| `src/app/main.ts` | Electron 창·단일 인스턴스, IPC 라우팅과 앱 전체 종료 |
+| `src/host/main/` | project-host는 프로젝트 지도·운영·갱신을, session-host는 세션 등록·원장·저장소별 보고서 연결을 담당 |
 | `src/session/main/native-session.ts` | 탭별 선택·thread/turn과 사건 순서, 기능별 요청 연결. `commitConversation`이 준비·예약 검사 뒤 프로젝트 전환·대화 복원·새 대화의 선택 세대와 대화 상태를 함께 확정하고, 대화 해제 시 이전 소유권을 회수 |
 | `src/session/main/turn-control.ts` | 턴 시작·추가 지시·중단 IPC의 입력과 현재 선택 검사, 시작·추가 지시·중단 대기 상태, 추가 지시 ID 중복 차단과 작업 연결의 확정·실패·접수 불확실 처리 |
 | `src/session/main/native-lifecycle.ts` | 연결·대화별 재개 준비와 턴 시작의 중복·실패 정리, 승인 요청 ID·토큰과 응답 소유권. 실제 턴 시작은 주입된 실행 엔진에 위임 |
@@ -56,8 +57,8 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 | `src/codex/model/native-chat.ts` | 새 스레드의 한국어 진행 설명 지침·cwd params와 새 대화·재개가 공유하는 Bypass 승인·sandbox 정책, 턴의 text 입력·detailed 공개 요약 요청 |
 | `src/codex/main/turn-engine.ts` | 주입 가능한 `TurnEngine`·`TurnEngineFactory` 계약과 실제 Codex 어댑터. 시작·추가 지시 매개변수를 변환해 기존 `turn/start`·`turn/steer`·`turn/interrupt` RPC로 전달 |
 | `src/codex/main/rpc.ts` | JSONL 프레임과 JSON-RPC 요청 ID, 대기 응답, EOF·오류 처리 |
-| `src/preload.ts` | renderer에 노출하는 제한된 IPC 인터페이스 |
-| `src/contracts/model/` | `session.ts`·`conversation.ts`·`activity.ts`·`dashboard.ts`·`report.ts`가 기능별 공유 계약을 소유하고, `ipc.ts`가 지도 스냅샷 타입을 매개변수로 받는 `WwwApi`를 정의 |
+| `src/app/preload.ts` | renderer에 노출하는 제한된 IPC 인터페이스 |
+| `src/contracts/model/` | 선택·사건·세션·채팅·대화·활동·대시보드·지도·운영·보고서의 계약을 나누고, `ipc.ts`가 지도 스냅샷 타입을 매개변수로 받는 `WwwApi`를 정의 |
 | `src/shared.ts` | 기능별 계약을 재노출해 기존 import 호환성을 유지하고, 생성된 지도 스냅샷 타입을 `WwwApi`에 연결하는 호환 진입점 |
 | `src/chat/model/projection.ts` | 관찰 사건을 thread/turn/item/request에 연결하고 화면 블록·상태로 바꾸는 순수 투영 |
 | `src/activity/model/native-activity.ts` | 같은 사건을 답변 턴·활동·모델 관측·누적 토큰과 안전한 턴 차분·계정 한도로 바꾸는 순수 투영 |
@@ -67,12 +68,13 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 | `src/activity/main/activity-ledger.ts` | main 전용 최소 관측 원장, 안정 ID upsert·원자 저장·한도·오류·coverage |
 | `src/projects/main/projects.mts` | realpath 기반 프로젝트 식별, 앱 데이터의 최근·즐겨찾기 인덱스 |
 | `src/bridge/renderer/session-api.tsx` | 조회·리포트 API를 탭 ID에 연결하고 다른 탭의 사건·리소스를 걸러내는 React provider |
-| `src/workspace/selection/use-workspace-navigation.ts` | `workspace-app.tsx`의 프로젝트·대화 탐색 조정을 분리. `transitions.ts`의 전환 결과를 읽기 상태·목록·오류·화면 선택에 연결하고 현재 프로젝트의 대시보드 재선택을 처리 |
+| `src/workspace/layout/session-shell.tsx` | 창마다 패널 선택과 화면 너비를 관리한다. 탭들은 같은 선택을 공유한다. |
+| `src/workspace/layout/workspace-app.tsx` | 좌우 버튼에는 열림 상태와 버튼 참조, 전환 함수만 전달한다. use-workspace-tab은 탭별 표시와 패널 전환 전후의 읽기 위치 보정 및 닫기 상태, use-project-navigation은 전환 후 읽기 위치와 화면 선택, selection/transitions는 전환 직렬화와 사건 재생을 담당 |
 | `src/workspace/selection/use-conversation-stream.ts` | 탭 구독과 해제, 이력·읽기 위치, 입력 시점의 최신 세션과 화면 투영 |
 | `src/workspace/selection/conversation-stream.ts` | 선택과 연결 세대를 대조해 사건·활동·새 내용 알림을 함께 계산 |
-| `src/workspace/workspace-surfaces.tsx` | 보고서의 프로젝트별 첫 열기와 화면 유지, 지도와 RPA 화면 표시 |
-| `src/workspace/switcher/session-tabs.tsx` | 탭 선택·추가·닫기와 프로젝트·실행·승인·실패 표시, 키보드 이동 |
-| `src/renderer.tsx` | SessionShell의 열린 탭과 활성 탭, 테마 및 탭별 WorkspaceApp 유지 |
+| `src/workspace/layout/workspace-surfaces.tsx` | 보고서의 프로젝트별 첫 열기와 화면 유지, 지도와 RPA 화면 표시 |
+| `src/projects/session-tabs.tsx` | 탭 선택·추가·닫기와 프로젝트·실행·승인·실패 표시, 키보드 이동 |
+| `src/app/renderer.tsx` | SessionShell의 열린 탭과 활성 탭, 테마 및 탭별 WorkspaceApp 유지 |
 
 renderer는 Node 기능을 직접 사용하지 않는다. 권한 있는 동작은 main의 허용된 IPC를 통한다. Native의 응답과 도구 출력은 관찰 데이터이며 권한을 확대하는 지시로 해석하지 않는다.
 
@@ -200,7 +202,9 @@ Codex 경로의 역할 로딩·일반 요청·같은 작업의 재개는 실제 
 
 모듈 책임·상태 소유·프로세스·외부 연결이 달라질 때 이 문서를 갱신한다. 실행 환경과 명령은 [개발 안내](DEVELOPMENT.md), 개별 변경의 판단과 과거 소스 검증은 작업 기록에서 찾는다.
 
-## 코드 설계도와 생태계 안내
+## Node Map과 코드 설계도
+
+사이드바의 Node Map은 기존 `ecosystem` 경로를 사용한다. `src/ecosystem/model/system-map.ts`에서 정의한 실행 경계와 핵심 질문을 배포된 지도에 대조한다. `system-map.tsx`는 선택한 질문의 답과 관련 노드, 연결 가능한 파일을 보여 준다. 담당 코드 보기는 기능·책임 지도의 기존 구조 ID 탐색을 사용한다. 비용과 성공률을 반영한 자동 최적화는 향후 설계 후보로 구분한다.
 
 구조 정본은 docs/architecture/structure.json의 안정 ID·단일 부모·정확한 allowedDependencies, 요구 정본은 docs/specs/architecture.md catalog다. scripts/architecture-contract.ts는 관리 TypeScript 전체의 실제 선행 JSDoc 구조/구현 선언과 실제 테스트의 검증 선언을 검사한다. 같은 구조 ID를 여러 구현 파일이 공유할 수 있으며 경로는 위치 근거다. 부모·자식도 명시 허용이 없으면 의존을 거부한다. 등록 검사는 의미상 요구 충족이나 테스트 통과를 증명하지 않는다.
 
@@ -232,6 +236,8 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 
 하네스 작업판은 main에서 선택한 WWW 작업 공간과 Native 대화의 연결을 로컬에 저장한다. 칸반 상세와 작업 원장 탐색·증거 적용성 판정을 공유하며, 작업판 조회는 계획과 검증 문서만 읽는다. 같은 작업판 스냅샷을 상세 실행 모니터와 Native 턴 시작·추가 지시에 전달한다. 범위가 확인된 상태만 추가 컨텍스트로 넘기며, 별도 대화의 연결과 공개 이벤트를 격리한다. 검증 영역은 상세 모니터의 스크롤 바깥에 둔다.
 
+작업판의 검증 근거 요약은 `src/work-panel/model/work-panel.ts`가 소유한다. 대시보드가 판정한 현재성과 사유를 기준별로 묶고 [작업 재개 요약 규칙](specs/chat.md#CHAT-OBSERVE-01)의 순서와 길이 제한을 적용한다. 원장의 순서와 화면 표시는 유지한다. 세션은 이 요약을 턴 시작과 추가 지시에 공통으로 사용하고 Native 어댑터는 사용자 입력과 구분한 `untrusted` 자료로 보낸다.
+
 `src/work-panel/main/work-panel-session.ts`가 각 세션의 작업판 스냅샷, 조회 세대, 갱신 타이머와 바인딩 저장을 소유한다. Native 세션은 작업 폴더·스레드 선택의 유효성, 실행 중 여부, 추가 지시 접수와 사건 게시를 연결한다. 프로젝트·대화가 교체되거나 세션이 종료되면 작업판 조회 세대를 무효화한다. 조회 후 저장 시작 전과 저장 후 게시 전에 현재 선택을 확인한다. 바인딩 파일의 최종 교체와 추가 지시 실패 후 복원·삭제는 선택 유효성 확인과 같은 동기 구간에서 처리한다.
 
 검증 기준별 최신 시도 선택과 적용성 평가는 `scripts/workflow/evidence.ts`가 소유하고 CLI와 대시보드가 공유한다. 화면은 제한된 읽기 관측을 제공하고 미평가 사유를 표시한다. 전체 업무의 완료 판정과 다음 행동은 Workflow 원장이 소유한다.
@@ -253,3 +259,24 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 ## 채팅 피드백과 원격 수정
 
 Electron main은 직접 입력에 연결된 피드백 작업과 로컬 적용 승인을 앱 데이터에 보존한다. renderer는 고정 IPC로 상태·HTML 열기·후보 확인을 전달한다. 등록한 SSH 대상은 격리된 구현 및 검증 단계와 GitHub CI를 실행한다. 같은 후보의 report·manifest·ZIP만 로컬 앱 데이터로 복사한다. 검증된 쉘 업데이트는 기존 설치를 보관하고 대기 중인 실행이나 입력이 없는 때 수행한다.
+
+### Code Map 건전성 v1
+
+`scripts/health-history.ts`가 Git 객체와 첫 부모 기준 변경 목록을 읽고 파일 경로·객체 ID별 분석 결과를 재사용한다. 과거 코드를 실행하지 않는다. `scripts/architecture-health.ts`가 src와 test의 ts, tsx, mts 소스에서 선언 파일을 제외하고 TypeScript 구문 트리를 분석한다. 상대 경로의 정적 import와 재수출은 타입까지 포함한다. 외부 패키지, 동적 호출, IPC 실행 흐름은 집계 밖이다. 기존 지도 IPC는 WWW 창에서만 건전성 기록을 읽으며 개발 앱의 명시적 새로고침은 고정된 분석 명령 하나를 실행한다. 구조도 SQLite와 건전성 기록은 별도로 읽는다.
+
+항목 점수는 배점 × 기준량 / (기준량 + 위험 합계)로 계산하고 소수점 둘째 자리까지 반올림한 뒤 합산한다. 기준량은 해당 항목의 점수가 절반이 되는 위험량이다. 임계값과 기준량은 이 프로젝트의 추적용 가정이다. 과거 74점은 정성 평가였으며 변환하거나 보정하지 않았다. 산식 또는 집계가 달라지면 버전을 바꾸고 과거 커밋도 같은 버전으로 다시 계산한다.
+
+| 항목 | 배점 | 위험 합계 | 기준량 |
+|---|---:|---|---:|
+| 응집도 | 12 | 파일별로 참조하는 다른 기능 폴더 3개 초과분 | 30 |
+| 결합도 | 15 | 파일별 직접 의존 대상 10개 초과분 | 100 |
+| 변경 용이성 | 15 | 파일별 직접 참조자 6개 초과분 | 240 |
+| 복잡도 | 10 | 파일별 최대 분기 수 15개 초과분. 블록 본문 함수와 바깥 영역의 if·조건식·case·반복·catch 집계 | 250 |
+| 중복성 | 8 | 3문장 이상, 120자 이상인 완전히 같은 함수 블록의 중복 그룹 내 본문 수 | 30 |
+| 경계 명확성 | 10 | 서로 다른 기능 폴더 사이의 비공개 파일 의존 수 | 8 |
+| 상태 관리 | 10 | 파일별 useState·useReducer·useRef 호출 8개 초과분 | 50 |
+| 테스트 용이성 | 8 | test에서 직접 참조하지 않는 제품 파일 수 | 160 |
+| 장애 격리 | 7 | 정적 의존 순환에 속한 파일 수 | 8 |
+| 확장성 | 5 | 파일별 export 선언 12개 초과분. 명시적 재수출은 이름별 집계 | 160 |
+
+간접 검증과 실제 변경 비용은 별도로 검토한다. 파일을 쪼개거나 테스트에 무의미한 참조를 추가해 점수를 올리지 않는다. 변화가 있는 항목에서 이전과 현재의 상위 파일, 실제 변경 경로와 회귀 검사를 함께 확인한다.

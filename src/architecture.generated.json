@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "3fac13695ff8a1f48e01dcc26379f5521994f39e65a6764c24b0e5fd62b4314c",
+  "digest"       : "d78e3a75d75565f87e63ab008b130c5dabe84ca8a96d39500132290a006d3ab5",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1461,6 +1461,17 @@
       "structureId": "arch.blueprint.ecosystem"
     },
     {
+      "id"         : "src/ecosystem/model/system-map.ts",
+      "file"       : "src/ecosystem/model/system-map.ts",
+      "title"      : "system-map",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · system-map",
+      "line"       : 1,
+      "lines"      : 183,
+      "digest"     : "2ebf1c69fe2ff3b823fc2391d78bfe5dfb7037cf62ffcfb5a54038a79de66965",
+      "structureId": "arch.blueprint.ecosystem"
+    },
+    {
       "id"         : "src/ecosystem/model/workflow-statechart.ts",
       "file"       : "src/ecosystem/model/workflow-statechart.ts",
       "title"      : "workflow-statechart",
@@ -1489,8 +1500,8 @@
       "layer"      : "presentation",
       "role"       : "코드 설계도와 생태계 안내 탐색",
       "line"       : 1,
-      "lines"      : 256,
-      "digest"     : "d09b5abd4218e34634822d124fad58b041de0990924ab599c9038ca20cc9298a",
+      "lines"      : 263,
+      "digest"     : "e647af82c3f671a5f138655aad92188abda8ff91f8ea09669157baad0477de61",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -1502,6 +1513,17 @@
       "line"       : 1,
       "lines"      : 147,
       "digest"     : "26afb55ca69f68a7f375f86dea9fbde8e302f482c2efe165d220703e5d958cd1",
+      "structureId": "arch.blueprint.view"
+    },
+    {
+      "id"         : "src/ecosystem/renderer/system-map.tsx",
+      "file"       : "src/ecosystem/renderer/system-map.tsx",
+      "title"      : "system-map",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · system-map",
+      "line"       : 1,
+      "lines"      : 258,
+      "digest"     : "9067575715f5d4b71c97110cfdc0817b25518447fc6798f014df017529e84797",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -6558,34 +6580,45 @@
     {
       "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:503",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
+      "to"       : "src/ecosystem/renderer/system-map.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./system-map",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import { SystemMap } from \"./system-map\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:545",
+      "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/renderer/health-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./health-view",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import { HealthView } from \"./health-view\";"
     },
     {
-      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:547",
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:589",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/renderer/workflow-statechart-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./workflow-statechart-view",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import { WorkflowStatechartView } from \"./workflow-statechart-view\";"
     },
     {
-      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:616",
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:658",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/model/architecture-tree.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../model/architecture-tree",
-      "line"     : 13,
-      "endLine"  : 13,
+      "line"     : 14,
+      "endLine"  : 14,
       "statement": "import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from \"../model/architecture-tree\";"
     },
     {
@@ -6598,6 +6631,28 @@
       "line"     : 6,
       "endLine"  : 6,
       "statement": "import type { HealthHistory } from \"../../shared\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/system-map.tsx:146",
+      "from"     : "src/ecosystem/renderer/system-map.tsx",
+      "to"       : "src/ecosystem/model/system-map.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "../model/system-map",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import { systemFlows, systemNodes, systemParts, systemQuestions, systemSource, type SystemNode, type SystemPart, type SystemRoute } from \"../model/system-map\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/system-map.tsx:306",
+      "from"     : "src/ecosystem/renderer/system-map.tsx",
+      "to"       : "src/ecosystem/model/architecture-tree.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../model/architecture-tree",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import type { TreeData } from \"../model/architecture-tree\";"
     },
     {
       "id"       : "src/ecosystem/renderer/workflow-statechart-view.tsx:154",
@@ -10904,6 +10959,12 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/ecosystem/renderer/system-map.tsx",
+      "line"     : 5,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/ecosystem/renderer/workflow-statechart-view.tsx",
       "line"     : 5,
       "specifier": "react",
@@ -13975,6 +14036,14 @@
         "line": 2
       },
       {
+        "file": "src/ecosystem/model/system-map.ts",
+        "nodeId": "arch.blueprint.ecosystem",
+        "requirementIds": [
+          "RESP-BLUEPRINT-ECOSYSTEM"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/ecosystem/model/workflow-statechart.ts",
         "nodeId": "arch.blueprint.layout",
         "requirementIds": [
@@ -14000,6 +14069,14 @@
       },
       {
         "file": "src/ecosystem/renderer/health-view.tsx",
+        "nodeId": "arch.blueprint.view",
+        "requirementIds": [
+          "RESP-BLUEPRINT-VIEW"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/ecosystem/renderer/system-map.tsx",
         "nodeId": "arch.blueprint.view",
         "requirementIds": [
           "RESP-BLUEPRINT-VIEW"
@@ -15188,6 +15265,14 @@
         "line": 1
       },
       {
+        "file": "test/system-map.test.ts",
+        "requirementIds": [
+          "RESP-BLUEPRINT-ECOSYSTEM",
+          "RESP-BLUEPRINT-VIEW"
+        ],
+        "line": 2
+      },
+      {
         "file": "test/test-observation.test.ts",
         "requirementIds": [
           "RESP-VERIFICATION-OBSERVATION"
@@ -15491,7 +15576,7 @@
         "line": 1
       }
     ],
-    "digest": "6c0bffa7b948326cdb8af3cf46500da5b87039e80eef205d2dd2190174bad3ef",
+    "digest": "6a52233306f2b50b0c8d7fad0cbce5874d48a15e368305801a6305db8ca106dd",
     "statecharts": {
       "models": [
         {

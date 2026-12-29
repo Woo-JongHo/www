@@ -53,9 +53,9 @@ macOS에서 Electron이 채팅과 자동 보고서의 Native 프로세스를 실
 
 WWW가 소유하는 새 실행 코드·테스트·개발 도구는 TypeScript(`.ts`, `.tsx`, 명시적 ESM 확장자가 필요할 때 `.mts`)로 작성하고 실제 strict 타입 검사 대상에 포함한다. 새 `.js`·`.jsx`·`.mjs`·`.cjs`는 허용하지 않는다. 기존 JavaScript는 `source-policy.json`의 정확한 경로와 SHA로 현재 내용을 동결한다. 그 파일을 수정해야 하면 호출부·테스트와 함께 TypeScript로 이관하며, baseline 자동 갱신이나 새 JavaScript 허용으로 검사를 통과시키지 않는다. 하네스는 저작 전 동결 목록을 보관하고, `source-policy.json`을 쓰기 계획에 선언했더라도 허용 항목 추가·해시 갱신은 거부한다. 예외 제거는 선언된 파일 삭제 또는 과거 TS 실험의 실제 검사 편입에만 허용한다. 직접 관리하던 JavaScript 소스·테스트·fixture·비교 도구는 TypeScript로 이관했고 현재 legacyJavaScript 허용 목록은 비어 있다. 외부 vendor와 빌드 생성물은 이관 대상이 아니다.
 
-소스 정책은 Git에 보이는 추적·미추적 파일을 함께 검사하고 Git이 무시하는 생성물과 `skill-library/`의 vendor 자료는 제외한다. 현행 앱·Node 소스는 실제 `strict: true`, `noEmit: true` 프로젝트의 파일 목록에 포함돼야 한다. 과거 비교 실험인 `spikes/tauri/build.ts`와 `spikes/tauri/src/bridge.ts` 두 파일만 `source-policy.json`의 `archivedTypeScript`에 정확한 경로와 SHA로 동결한다. 현행 `WwwApi`의 개발·보고서 메서드를 구현하지 않은 당시 실험을 그대로 보존하는 예외이며 디렉터리 전체 제외가 아니다. 두 파일을 수정하려면 실제 타입 검사 프로젝트에 편입하고 예외를 제거한다. 새 `spikes/**/*.ts`를 포함해 새 파일이 타입 검사 `include` 밖에 있으면 실패한다. 경계 입력은 `unknown`에서 좁히고 타입 assertion으로 검사를 우회하지 않는다. 실제 `@ts-nocheck`, `@ts-ignore` 지시문과 `noCheck`, strict 하위 옵션의 명시적 해제는 허용하지 않으며 정당한 타입 negative test의 설명 있는 `@ts-expect-error`만 허용한다.
+소스 정책은 Git에 보이는 추적·미추적 파일을 함께 검사하고 Git이 무시하는 생성물과 `skill-library/`의 vendor 자료는 제외한다. 현행 앱·Node 소스는 실제 `strict: true`, `noEmit: true` 프로젝트의 파일 목록에 포함돼야 한다. 과거 비교 실험인 `spikes/tauri/src/bridge.ts`만 `source-policy.json`의 `archivedTypeScript`에 정확한 경로와 SHA로 동결한다. 현행 `WwwApi`의 개발·보고서 메서드를 구현하지 않은 당시 실험을 그대로 보존하는 예외이며 디렉터리 전체 제외가 아니다. 이 파일을 수정하려면 실제 타입 검사 프로젝트에 편입하고 예외를 제거한다. 새 `spikes/**/*.ts`를 포함해 새 파일이 타입 검사 `include` 밖에 있으면 실패한다. 경계 입력은 `unknown`에서 좁히고 타입 assertion으로 검사를 우회하지 않는다. 실제 `@ts-nocheck`, `@ts-ignore` 지시문과 `noCheck`, strict 하위 옵션의 명시적 해제는 허용하지 않으며 정당한 타입 negative test의 설명 있는 `@ts-expect-error`만 허용한다.
 
-루트 `Bundler` 프로젝트는 `src`·`test`·`build.ts`를, 도구용 `NodeNext` 프로젝트는 `scripts/`와 `spikes/tauri/scripts/`를 실제 strict 타입 검사한다. `allowJs`·`checkJs` 예외는 제거했고 새 JavaScript는 소스 정책이 거부한다. 기존 `.d.mts`의 독립 선언은 해당 `.ts` 구현에 흡수해 구현과 타입 정의를 함께 검사한다. 개발 도구의 모듈 경계는 `scripts/package.json`의 `type: "module"`과 `tsconfig.tools.json`의 `NodeNext`, `allowImportingTsExtensions`, `erasableSyntaxOnly` 설정이 소유한다. `scripts/*.ts`는 Node로 직접 실행하고 Bun은 기존 테스트·빌드 역할을 유지한다. 이 방식에 `.mjs` 확장자는 필요하지 않다. 실행 전 Node 버전을 확인하며 이 작업에서 확인한 런타임은 Node 22.22.3이다.
+루트 `Bundler` 프로젝트는 `src`·`test`·`build.ts`·`spikes/tauri/build.ts`를, 도구용 `NodeNext` 프로젝트는 `scripts/`와 `spikes/tauri/scripts/`를 실제 strict 타입 검사한다. `allowJs`·`checkJs` 예외는 제거했고 새 JavaScript는 소스 정책이 거부한다. 기존 `.d.mts`의 독립 선언은 해당 `.ts` 구현에 흡수해 구현과 타입 정의를 함께 검사한다. 개발 도구의 모듈 경계는 `scripts/package.json`의 `type: "module"`과 `tsconfig.tools.json`의 `NodeNext`, `allowImportingTsExtensions`, `erasableSyntaxOnly` 설정이 소유한다. `scripts/*.ts`는 Node로 직접 실행하고 Bun은 기존 테스트·빌드 역할을 유지한다. 이 방식에 `.mjs` 확장자는 필요하지 않다. 실행 전 Node 버전을 확인하며 이 작업에서 확인한 런타임은 Node 22.22.3이다.
 
 - `npm run check:source`는 `node scripts/source-policy.ts`로 소스 정책을 검사한다.
 - `npm run typecheck`는 기존 타입 검사와 도구 프로젝트 검사를 함께 실행한다.
@@ -121,7 +121,7 @@ Sol이 통합 책임을 유지하며 내부 단위를 Luna·Terra·Sol로 나누
 
 BoxBox는 제품 의존성이 아니라 작성 시 가독성 검사 도구다. 머신별 설치 경로는 Git에서 무시하는 `.www/development.local.json`의 `boxboxLauncher`, `boxboxNode`에 각각 절대경로로 둔다. 런처와 Node의 파일 실재를 확인하고 저장소 내부에 복사한 런처 대신 외부 설치본을 사용한다. BoxBox가 고정한 Node는 설치본의 `runtime.json`과 대조한다. 이 작업에서 확인한 설치본 런타임은 Node 22.22.3이다. 로컬 설정 누락이나 도구 고장은 성공으로 건너뛰지 않는다.
 
-TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일> --authoring --json`과 `check --source --file <파일> --json`을 먼저 실행해 `columnSets`·`axisNotes`의 역할 행·열과 구문 경계를 읽고, 수정 후 같은 source check를 실행한다. 하네스는 코드 대상 `writes`의 `.ts`·`.tsx`·`.mts`·`.cts` 파일에 guide와 사전 검사 결과를 호스트 context로 전달한다. 사후 구문 오류와 도구 실행·응답 오류는 실패로 처리한다. `check` 모드에서는 미정렬과 정렬 거부 건수를 기록하고 다음 단계로 진행한다. `align`과 `refactor`에서는 미정렬이나 정렬 거부가 남으면 하네스가 실패하고 CLI는 exit 1로 끝난다.
+TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일> --authoring --json`과 `check --source --file <파일> --json`을 먼저 실행해 `columnSets`·`axisNotes`의 역할 행·열과 구문 경계를 읽고, 수정 후 같은 source check를 실행한다. 하네스는 코드 대상 `writes`의 `.ts`·`.tsx`·`.mts`·`.cts` 파일에 guide와 사전 검사 결과를 호스트 context로 전달한다. 사후 구문 오류와 도구 실행·응답 오류는 실패로 처리한다. `auto`는 호스트 훅이 직접 편집한 승인 범위의 정렬을 맡는다. 하네스는 `auto`와 `check`에서 파일 전체의 미정렬과 정렬 거부 건수를 기록하고 다음 단계로 진행한다. `align`과 `refactor`에서는 미정렬이나 정렬 거부가 남으면 하네스가 실패하고 CLI는 exit 1로 끝난다.
 
 공식 설치 런처의 `mode off --json`은 현재 프로젝트의 BoxBox 작성을 임시 중지한다. typed 하네스는 사전·사후마다 같은 런처의 `mode --json`을 검증하고, project mode가 `off`이면 guide와 source check를 호출하지 않는다. 작성 context에는 `status: "disabled"`, `mode: "off"`와 빈 관측을, `harness.pre/post`에는 `boxboxStatus: "disabled"`, `boxboxMode: "off"`와 빈 `boxbox` 배열을 기록하며 BoxBox PASS로 해석하지 않는다. 소스 정책·strict 타입·지문·미선언 변경·구조 검사와 도구 출처 검증은 유지하고 로컬 설정·mode 조회 실패도 성공으로 바꾸지 않는다. 같은 런처에서 `mode check --json`으로 복원하면 다음 실행부터 guide와 source check가 다시 적용된다. `align`·`refactor` mode에서도 하네스는 검사만 하며 자동 정렬하지 않는다. 전역 mode는 변경하지 않는다.
 
@@ -135,14 +135,14 @@ TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일>
 
 ### 제품 파일과 전송 경계
 
-- `src/main.ts`: Electron 생명주기, 공유 원장·프로젝트 registry, 세션 생성·종료·IPC 라우팅
+- `src/app/main.ts`: Electron 생명주기, 공유 원장·프로젝트 registry, 세션 생성·종료·IPC 라우팅
 - `src/session/main/native-session.ts`: 탭별 cwd·Native child/RPC·thread/turn·승인·사건·계측·리포트 조회
 - `src/session/main/session-registry.ts`: 세션 목록과 같은 프로젝트/thread의 단일 소유권 예약·해제
 - `src/codex/main/rpc.ts`: 크기 제한 JSONL/JSON-RPC 전송, 요청 라우팅, EOF/오류 처리
 - `src/chat/model/projection.ts`: 이벤트를 화면 블록으로 바꾸는 순수 투영
-- `src/preload.ts`, `src/shared.ts`: context-isolated 브리지와 공유 계약
+- `src/app/preload.ts`, `src/shared.ts`: context-isolated 브리지와 공유 계약
 - `src/bridge/renderer/session-api.tsx`: 탭 ID에 묶인 API와 사건·리소스 구독 필터
-- `src/workspace/switcher/session-tabs.tsx`, `src/renderer.tsx`: 탭 조작과 비활성 App 유지, 탭별 React 화면 상태
+- `src/projects/session-tabs.tsx`, `src/app/renderer.tsx`: 탭 조작과 비활성 App 유지, 탭별 React 화면 상태
 - `test/`: 가짜 JSONL child transport와 이벤트 투영의 행동 테스트
 
 전송 프레임은 연결마다 4 MiB로 제한한다. EOF나 오류가 나면 해당 세션의 대기 요청을 실패시키며, 결과가 불확실한 변경 요청을 자동 재시도하지 않는다. 탭별 이력은 Native가 제공하는 저장 턴을 페이지 순서대로 읽어 복원하며, 전환 중의 임시 사건 큐는 별도로 제한한다. main 단일 소유자가 앱 userData에 프로젝트 인덱스와 최소 리소스 관측 메타데이터를 원자 저장하며 본문·명령·출력·reasoning을 저장하지 않는다. 이 공유 저장 소유권과 탭별 Native 실행 상태는 구분한다. 저장 한도·오류·coverage와 revision은 성공 여부를 분리해 표시한다. 계약은 [Chat 명세](specs/chat.md)를 따른다.
@@ -271,7 +271,7 @@ node scripts/workflow/work.ts '{"action":"read","workId":"work-d5528c42-2849-48b
 
 ## 과거 Electron과 Tauri v2 비교 스파이크
 
-`spikes/tauri`는 제품 마이그레이션이 아니라 격리된 비교 구현이다. `src/renderer.tsx`, `src/chat/model/projection.ts`, `src/index.html`의 React UI·투영·스타일을 그대로 빌드하고, `src/shared.ts`의 `WwwApi`와 동일한 API를 `@tauri-apps/api` invoke/event 위에 얇게 연결한다. 기존 Electron 실행 경로는 바꾸지 않았다. Tauri 백엔드는 Node sidecar가 아니라 Rust가 직접 `codex app-server`를 spawn하고 JSONL JSON-RPC를 처리한다.
+`spikes/tauri`는 제품 마이그레이션이 아니라 격리된 비교 구현이다. `src/app/renderer.tsx`, `src/chat/model/projection.ts`, `src/index.html`의 React UI·투영·스타일을 그대로 빌드하고, `src/shared.ts`의 `WwwApi`와 동일한 API를 `@tauri-apps/api` invoke/event 위에 얇게 연결한다. 기존 Electron 실행 경로는 바꾸지 않았다. Tauri 백엔드는 Node sidecar가 아니라 Rust가 직접 `codex app-server`를 spawn하고 JSONL JSON-RPC를 처리한다.
 
 ### 설정과 실행
 
@@ -350,9 +350,9 @@ renderer는 초기 bootstrap과 대화 전환 전에 활동 snapshot 경계를 �
 
 `bun test/verify-native-activity-live.ts`는 실제 인증과 모델 사용량을 쓰는 명시적 검사다. 임시 읽기 전용 작업 폴더에서 공개 답변·토큰·구조화된 Skill 문서 읽기·Hook 관측을 확인하고 요약만 증거 폴더에 저장한다. 일반 `bun test`에는 포함하지 않는다. 합성 시나리오의 성공과 실제 Native 표본을 구분하고, 비동기 Hook·모델별 청구 비용·모든 플랫폼 동작까지 확인했다고 확대하지 않는다.
 
-## 생태계 지도 유지보수
+## WWW Node Map 유지보수
 
-사이드바의 생태계는 src/ecosystem/model/ecosystem.ts의 정적 안내와 src/ecosystem/renderer/ecosystem-view.tsx의 SVG 화면으로 구성된다. 구조 변경 시 노드의 역할·근거 경로·방향 관계·후속 구분을 갱신한다. bun test test/ecosystem.test.ts로 출처 경로·관계 무결성과 검색을 확인하고, 실제 Electron에서 전환·초안 보존·노드·필터·배율을 확인한다. 정적 지도와 실시간 상태는 구분한다.
+시스템 구조의 실행 경계와 핵심 질문은 `src/ecosystem/model/system-map.ts`에 정의한다. 구조 ID와 파일이 실제 선언에 일치하는지 `bun test test/system-map.test.ts`로 확인한다. 개념 처리 관계는 src/ecosystem/model/ecosystem.ts의 정적 안내와 src/ecosystem/renderer/ecosystem-view.tsx의 SVG 화면으로 구성된다. 구조 변경 시 노드의 역할·근거 경로·방향 관계·후속 구분을 갱신한다. bun test test/ecosystem.test.ts로 출처 경로·관계 무결성과 검색을 확인하고, 실제 Electron에서 전환·초안 보존·노드·필터·배율을 확인한다. 정적 지도와 실시간 상태는 구분한다.
 
 ## 작업 보고서 실행과 유지보수
 
@@ -418,7 +418,7 @@ HookRunSummary의 statusMessage와 entries 중 error/warning/stop만 제한된 �
 
 `node scripts/generate-architecture.ts`는 현재 WWW TypeScript의 실제 모듈 참조와 파일·행·원문·내용 해시를 `src/architecture.generated.json`에 생성한다. `--check`는 소스를 바꾸지 않고 생성 자료가 현재 소스와 일치하는지 확인한다. `npm run www-map:publish`는 기기별 개발 DB에도 지도를 발행할 때 사용한다. `npm run build`는 JSON의 현재성을 검사하고 새 배포 DB를 생성해 무결성과 지도 일치를 확인한다. 기존 개발 체크아웃은 [업데이트 전 백업 절차](specs/ecosystem.md)를 따른다. 생성 JSON을 손으로 수정하지 않는다. 구조 ID 계약·등록 검사·분석 범위와 한계는 [코드 설계도](CODE_BLUEPRINT.md)에 설명한다.
 
-지도에 포함되는 코드 편집 후에는 `node scripts/generate-architecture.ts`, `bun test test/architecture.test.ts test/architecture-tree.test.ts test/architecture-contract.test.ts test/architecture-harness.test.ts test/ecosystem.test.ts`, `npm run typecheck`, `npm run build`를 실행한다. `node scripts/verify-architecture.ts`는 빌드된 실제 Electron에 CDP로 연결해 정본 root 직계 자식·균일 노드·기본 64px rail과 지도 면적·선택 요약·명시적 상세 열기·탐색 복구·구성/의존 보기·방향별 참조 강조·대화 세션 역할/구성/담당 코드·3단계 branch/leaf 선택·요구 ID 검색·ancestor 복귀·실제 키보드·참조 근거·배율·drag·860/760px 좁은 화면을 검사하고 `.www/evidence/architecture-*`에 JSON과 PNG를 남긴다. 먼저 현재 소스 snapshot을 대조하므로 편집 후 재생성을 생략하면 실패한다. `node scripts/verify-ecosystem.ts`는 별도 생태계 안내와 기존 대화 초안·읽기 위치 보존을 확인한다. Native는 합성 fixture이며 실제 모델·계정 검증과 구분한다.
+지도에 포함되는 코드 편집 후에는 `node scripts/generate-architecture.ts`, `bun test test/architecture.test.ts test/architecture-tree.test.ts test/architecture-contract.test.ts test/architecture-harness.test.ts test/ecosystem.test.ts`, `npm run typecheck`, `npm run build`를 실행한다. `node scripts/verify-architecture.ts`는 빌드된 실제 Electron에 CDP로 연결해 정본 root 직계 자식·균일 노드·질문별 담당 코드 이동·사이드바 접기와 64px 레일·지도 면적·선택 요약·명시적 상세 열기·탐색 복구·구성/의존 보기·방향별 참조 강조·대화 세션 역할/구성/담당 코드·3단계 branch/leaf 선택·요구 ID 검색·ancestor 복귀·실제 키보드·참조 근거·배율·drag·860/760px 좁은 화면을 검사하고 `.www/evidence/architecture-*`에 JSON과 PNG를 남긴다. 먼저 현재 소스 snapshot을 대조하므로 편집 후 재생성을 생략하면 실패한다. `node scripts/verify-ecosystem.ts`는 별도 생태계 안내와 기존 대화 초안·읽기 위치 보존을 확인한다. Native는 합성 fixture이며 실제 모델·계정 검증과 구분한다.
 
 GUI 프로세스와 루프백 디버깅 포트를 허용하는 데스크톱 실행 환경이 필요하다. 포트·프로세스 권한이 제한된 자식 샌드박스에서 실패하면 해당 원문과 증거 경로를 보존하고 허용된 부모 실행 환경에서 검사를 이어간다. 정적 테스트·타입 검사만으로 Electron 시나리오를 통과했다고 기록하지 않는다.
 
@@ -459,3 +459,10 @@ enabled의 write/check는 동일 논리경로 `src/architecture.generated.json`�
 ## 빌드 버전과 배포
 
 `npm start`의 main·renderer에는 같은 Git 기반 `0.1.n` 빌드 식별이 주입된다. `npm run version:info`, `npm run release:verify`, macOS arm64의 `npm run release:package`와 CI 전용 `npm run setup:ci`의 사용·설치 전제·제한은 [릴리즈 안내](RELEASING.md)를 따른다. 빌드는 구조 snapshot 생성 후 소스 digest를 잡고 `dist/build-info.json`을 남긴다. 개발 중 dirty 빌드는 허용하며 정식 패키징은 거부한다.
+
+## Code Map 건전성 측정
+
+- 각 개발 사본에서 `npm run health:install`로 저장소 전용 post-commit 훅을 설치한다. 다른 훅과 사용자 정의 hooksPath는 덮어쓰지 않는다. 훅은 커밋된 Git 객체만 읽어 `.www/health-history.json`을 교체한다. 검사 실패가 이미 생성된 커밋을 되돌리지는 않는다.
+- `npm run health`와 개발 앱의 건전성 새로고침은 작업본도 비교한다. Git에서 무시한 미추적 파일은 제외한다. `npm run build`는 현재 HEAD에서 도달 가능한 이력을 다시 계산해 `dist/health-history.json`을 포함한다. 훅을 건너뛰었거나 다른 기기에서 가져온 이력도 다시 수집한다. 전체 과거가 필요하면 얕은 복제를 해제한 사본에서 측정한다.
+- 결과에는 커밋 ID, 첫 부모, 제목, 시각, 변경 경로와 집계가 담긴다. 소스 본문과 작성자 이메일은 담지 않는다. 배포본에도 커밋 제목과 경로가 포함되므로 배포 전에 공개 범위를 확인한다.
+- 테스트는 `bun test test/architecture-health.test.ts test/health-view.test.tsx test/workspace-conversation-stream.test.ts`, Electron 연결은 빌드 뒤 `node scripts/verify-architecture.ts`로 확인한다.
