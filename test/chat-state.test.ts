@@ -4,18 +4,18 @@
  * @verifies RESP-CHAT-SESSIONS-READING
  * @verifies RESP-CHAT-WORKSPACE
  */
-import type { ChatAttachment } from '../src/chat-state';
+import type { ChatAttachment } from '../src/chat/model/chat-state';
 import { describe, expect, test } from "bun:test";
-import { createChatDraft } from "../src/chat-draft";
-import type { SendDraft } from "../src/chat-draft";
-import { sendChat } from "../src/chat-send";
-import type { ChatSendContext } from "../src/chat-send";
+import { createChatDraft } from "../src/chat/renderer/chat-draft";
+import type { SendDraft } from "../src/chat/renderer/chat-draft";
+import { sendChat } from "../src/chat/renderer/chat-send";
+import type { ChatSendContext } from "../src/chat/renderer/chat-send";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ChatMessage } from "../src/chat-message";
-import { reduceConversationEvents, type FoldedDraft, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat-state";
-import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../src/activity-sidebar";
-import { project, type Block, type Projection } from "../src/projection";
+import { ChatMessage } from "../src/chat/renderer/chat-message";
+import { reduceConversationEvents, type FoldedDraft, slashCommand, type ConversationEventState, blankReadingState, belongsToConversation, composerFull, conversationKey, currentTurnEvents, draftWithQuote, editComposerText, expandComposerText, replaceComposerText, eventTurnId, externalChatUrl, MAX_PROMPT_CHARS, pasteOverflow } from "../src/chat/model/chat-state";
+import { createActivitySidebarState, updateActivitySidebarSnapshot } from "../src/activity/model/activity-sidebar";
+import { project, type Block, type Projection } from "../src/chat/model/projection";
 import { ChatTranscript } from "../src/chat/transcript/transcript";
 import type { ComponentProps } from "react";
 import type { AppEvent, ScopedAppEvent, SelectionRef } from "../src/shared";

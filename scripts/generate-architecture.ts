@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { architecturePath, checkArchitectureContract, managedArchitectureSources } from "./architecture-contract.ts";
+import { architecturePath, checkArchitectureContract, managedArchitectureSources, productRuntime } from "./architecture-contract.ts";
 
 export const layers = [
   { id : "presentation" , title : "화면과 상호작용"   , description : "React 화면 · 입력 · 읽기 상태"       , color : "#91baff" },
@@ -53,19 +53,13 @@ const roles: Record<string, string> = {
 function layerFor(file: string): string {
   if (file === "scripts/workflow.ts" || file === "scripts/source-policy.ts" || file === "build.ts" || file === "scripts/generate-architecture.ts" || file === "scripts/architecture-contract.ts" || file === "scripts/check-architecture.ts") return "tooling";
   if (file.startsWith("scripts/workflow/")) return "workflow";
-  const name = path.basename(file, path.extname(file));
-  if (file === "src/chat/commands/side-context.ts"                                                                                                       ) return "model";
-  if (file.startsWith("src/chat/commands/") || file.startsWith("src/workspace/dashboard/")                                                               ) return "presentation";
-  if (file.startsWith("src/chat/events/")                                                                                                                ) return "presentation";
-  if (file.startsWith("src/chat/reading/")                                                                                                               ) return "presentation";
-  if (file === "src/workspace/selection/catalog.ts"                                                                                                      ) return "model";
-  if (file.startsWith("src/workspace/selection/")                                                                                                        ) return "presentation";
-  if (file === "src/workspace/sidebar/navigation.ts" || file === "src/workspace/switcher/use-sessions.ts"                                                ) return "presentation";
-  if (file === "src/chat/transcript/rows.ts" || file === "src/chat/transcript/timing.ts"                                                                 ) return "model";
-  if (["shared", "preload"].includes(name)                                                                                                               ) return "contract";
-  if (file.endsWith(".tsx") || name === "input"                                                                                                          ) return "presentation";
-  if (["projection", "chat-state", "activity-sidebar", "architecture", "architecture-tree", "ecosystem", "native-activity", "native-chat"].includes(name)) return "model";
-  return "host";
+  if (file === "src/shared.ts" || file === "src/preload.ts") return "contract";
+  if (file.startsWith("src/") && file.split("/").length > 2) {
+    const runtime = productRuntime(file);
+    if (runtime === "model") return "model";
+    if (runtime === "renderer") return "presentation";
+  }
+  return file === "src/renderer.tsx" ? "presentation" : "host";
 }
 
 /** import 분석만 필요한 parser fixture용. 제품 생성은 generateArchitecture를 사용한다. */
@@ -85,15 +79,30 @@ export function extractArchitectureImports(root: string, inputFiles: string[]) {
     const source = ts.createSourceFile(file, texts.get(file)!, ts.ScriptTarget.Latest, true);
     function record(node: ts.Node, specifier: string, mode: string, syntax: string) {
       const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-      if (!specifier.startsWith(".")) { excluded.push({ file, line, specifier, reason: "external" }); return; }
-      if (path.resolve(root, path.dirname(file), specifier) === path.join(root, "src/architecture.generated.json")) {
+      // 로컬 참조는 이식 가능한 상대 경로로만 쓴다. 별칭과 URL도 외부 패키지로 간주하지 않는다.
+      if (!specifier.startsWith("./") && !specifier.startsWith("../")) {
+        const packageName = /^(?:@[\w.-]+\/)?[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/;
+        if (!packageName.test(specifier) && !/^node:[\w-]+(?:\/[\w-]+)*$/.test(specifier)) {
+          diagnostics.push(`${file}:${line}: 로컬 참조에는 상대 경로가 필요합니다 ${specifier}`);
+          return;
+        }
+        excluded.push({ file, line, specifier, reason: "external" });
+        return;
+      }
+      if (file === "src/shared.ts" && mode === "type"
+        && path.resolve(root, path.dirname(file), specifier) === path.join(root, "src/architecture.generated.json")) {
         excluded.push({ file, line, specifier, reason: "generated-data" });
         return;
       }
       const resolved = ts.resolveModuleName(specifier, path.join(root, file), options, ts.sys).resolvedModule;
       if (!resolved) { diagnostics.push(`${file}:${line}: 해석하지 못한 로컬 참조 ${specifier}`); return; }
       const target = path.relative(root, resolved.resolvedFileName).split(path.sep).join("/");
-      if (!texts.has(target)) { excluded.push({ file, line, specifier, reason: target.endsWith(".json") ? "generated-data" : "outside-scope" }); return; }
+      if (!texts.has(target)) {
+        const statechart = file === "src/ecosystem/model/workflow-statechart.ts"
+          && target === "docs/architecture/statecharts/development-work.json";
+        excluded.push({ file, line, specifier, reason: statechart ? "statechart-data" : "outside-scope" });
+        return;
+      }
       edges.push({ id: `${file}:${node.getStart(source)}`, from: file, to: target, mode, syntax, specifier, line, endLine: source.getLineAndCharacterOfPosition(node.end).line + 1, statement: node.getText(source) });
     }
     function visit(node: ts.Node) {
@@ -130,7 +139,7 @@ export function generateArchitecture(root: string, legacyInputFiles?: string[]) 
   if (legacyInputFiles) throw new Error("부분 import 분석은 extractArchitectureImports를 사용하세요. 제품 계약은 생략할 수 없습니다.");
   const imports = extractArchitectureImports(root, managedArchitectureSources(root));
   if (imports.diagnostics.length) throw new Error(imports.diagnostics.join("\n"));
-  const structure = checkArchitectureContract(root, imports.edges)                                                                                    ;
+  const structure = checkArchitectureContract(root, imports.edges, imports.excluded)                                                                                    ;
   const nodes     = imports.nodes.map((node) => ({ ...node, structureId: structure.declarations.find((entry) => entry.file === node.file)!.nodeId })) ;
   const digest    = createHash("sha256").update(JSON.stringify({ imports: imports.digest, structure: structure.digest })).digest("hex")               ;
   return { ...imports, schemaVersion: 2, scope: "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts", digest, nodes, structure, ...(structure.statecharts ? { statecharts: structure.statecharts } : {}) };

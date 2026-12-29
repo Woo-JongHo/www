@@ -260,6 +260,8 @@ describe("구조·요구 계약 fixture", () => {
     change(root, "build.ts", (source) => source + '\nimport "./src/entry.ts";\n');
     expect(() => generateArchitecture(root)).toThrow("미허용 의존성");
     changeContract(root, (value) => { value.nodes[0]!.allowedDependencies = ["arch.feature"]; });
+    expect(() => generateArchitecture(root)).toThrow("비공개 모듈 접근");
+    change(root, "src/entry.ts", source => source.replace("@architecture", "@moduleApi\n * @architecture"));
     expect(checkArchitectureContract(root, edges).declarations.length).toBe(7);
     expect(generateArchitecture(root).edges).toHaveLength(1);
   }));

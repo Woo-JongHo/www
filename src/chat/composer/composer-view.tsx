@@ -12,8 +12,8 @@ import type {
               RefObject                ,
               TextareaHTMLAttributes
                                          } from "react"             ;
-import type { ChatAttachment             } from "../../chat-state"  ;
-import type { chatStatus                 } from "../../chat-status" ;
+import type { ChatAttachment             } from "../model/chat-state"  ;
+import type { chatStatus                 } from "../model/chat-status" ;
 
 interface IndicatorProps {
   status         : ReturnType<typeof chatStatus> ;

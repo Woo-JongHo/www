@@ -54,7 +54,7 @@ const result = {
       [
         join(root, "src/main.ts"),
         join(root, "src/preload.ts"),
-        join(root, "src/rpc.ts")
+        join(root, "src/codex/main/rpc.ts")
       ],
       [".ts"]
     ),

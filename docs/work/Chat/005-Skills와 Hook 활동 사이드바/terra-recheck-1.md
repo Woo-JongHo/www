@@ -7,27 +7,27 @@ FAIL
 
 ### 최초 지적별 판정
 
-1. **2,000건 이후 목록 유지 — 해결 확인.** 등록 snapshot을 사건 이력과 별도로 보존합니다. 직접 실행한 회귀에서 절단 후에도 목록이 유지됐고, renderer가 이 상태를 실제 사이드바에 전달합니다. [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L393), [renderer.tsx](../../../../src/renderer.tsx#L309)
+1. **2,000건 이후 목록 유지 — 해결 확인.** 등록 snapshot을 사건 이력과 별도로 보존합니다. 직접 실행한 회귀에서 절단 후에도 목록이 유지됐고, renderer가 이 상태를 실제 사이드바에 전달합니다. [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L393), [renderer.tsx](../../../../src/renderer.tsx#L309)
 
 2. **Hook 목록 우선순위·오래된 응답 — 부분 해결.** 선택된 thread 목록이 workspace 목록보다 우선하고, *이미 더 새로운 응답을 받은 뒤* 도착한 이전 응답은 거부합니다. 다만 새 요청이 시작됐지만 아직 응답하지 않은 동안에는 이전 요청의 응답이 수용됩니다. 아래 발견 사항을 참조하세요.
 
-3. **한 사건의 여러 Skill 읽기 — 해결 확인.** 각 읽기가 별도 pulse로 유지되고 UI가 pulse들을 각각 처리합니다. 직접 집중 회귀가 통과했고, 저자의 Electron 합성 실행 기록에도 두 행 반응이 남아 있습니다. [native-activity-view.tsx](../../../../src/native-activity-view.tsx#L58)
+3. **한 사건의 여러 Skill 읽기 — 해결 확인.** 각 읽기가 별도 pulse로 유지되고 UI가 pulse들을 각각 처리합니다. 직접 집중 회귀가 통과했고, 저자의 Electron 합성 실행 기록에도 두 행 반응이 남아 있습니다. [native-activity-view.tsx](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity-view.tsx#L58)
 
 4. **Hook 중복·늦은 시작 및 수명주기 — 미해결.** 같은 연결에서 단순 이력 절단 후의 중복과 늦은 시작은 집중 회귀가 통과했습니다. 그러나 대화 복원이 실제 재연결처럼 중복 집합을 지우는 반례가 있습니다. 상태의 무한 증가도 확인했습니다.
 
-5. **연속 강조와 모션 축소 — 수정 확인, GUI 재실행은 미실시.** 행의 애니메이션 이름을 교대로 바꾸고 760ms 타이머를 갱신합니다. 저자의 합성 Electron 기록은 730ms 재활동 뒤 강조와 모션 축소 시 애니메이션 제거를 보고합니다. 정적 최근 관측 스타일도 코드에 있습니다. [native-activity.css](../../../../src/native-activity.css#L2)
+5. **연속 강조와 모션 축소 — 수정 확인, GUI 재실행은 미실시.** 행의 애니메이션 이름을 교대로 바꾸고 760ms 타이머를 갱신합니다. 저자의 합성 Electron 기록은 730ms 재활동 뒤 강조와 모션 축소 시 애니메이션 제거를 보고합니다. 정적 최근 관측 스타일도 코드에 있습니다. [native-activity.css](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity.css#L2)
 
-6. **cwd·필수 배열·응답 형식 — 해결 확인.** 정확히 일치하는 cwd와 필수 배열·항목 형식을 검사하고, 오류·경고 또는 누락이 있으면 `complete: true`로 표시하지 않습니다. 반례 집중 테스트가 통과했습니다. [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L165)
+6. **cwd·필수 배열·응답 형식 — 해결 확인.** 정확히 일치하는 cwd와 필수 배열·항목 형식을 검사하고, 오류·경고 또는 누락이 있으면 `complete: true`로 표시하지 않습니다. 반례 집중 테스트가 통과했습니다. [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L165)
 
 ### 발견 사항
 
-- **중간 — 대화 복원이 같은 Hook 실행의 중복 방지를 해제합니다.** [main.ts](../../../../src/main.ts#L265), [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L385)  
+- **중간 — 대화 복원이 같은 Hook 실행의 중복 방지를 해제합니다.** [main.ts](../../../../src/main.ts#L265), [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L385)\
   대화를 열거나 새 대화를 만들 때 실제 연결이 유지돼도 합성 `transport/connected`를 만듭니다. 이를 처리하면 `hookRuns`가 비워집니다. 같은 thread의 run 시작·완료 → 합성 연결 사건 → 같은 run의 늦은 시작을 직접 입력하자 pulse가 `[2, 5]`로 두 번 생성됐습니다. 사용자는 이미 끝난 Hook을 새 실행으로 볼 수 있습니다. 실제 연결 세대와 화면 복원용 연결 표시를 분리하고, 같은 연결의 중복 상태를 보존해야 합니다.
 
-- **중간 — 모든 사건의 처리 기록이 제한 없이 늘고 매 사건 복사됩니다.** [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L346), [renderer.tsx](../../../../src/renderer.tsx#L307)  
+- **중간 — 모든 사건의 처리 기록이 제한 없이 늘고 매 사건 복사됩니다.** [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L346), [renderer.tsx](../../../../src/renderer.tsx#L307)\
   일반 사건 10,000개를 순차 입력하자 `processedSequences`가 10,000개로 증가했습니다. 이 집합은 연결 시에도 비워지지 않고 매 업데이트에서 복사됩니다. `seenReads`, `hookRuns`, 관측·UI 처리 집합에도 증가 경계가 없습니다. 긴 세션에서는 메모리와 처리 비용이 계속 늘어 화면 반응이 느려질 수 있습니다. 실제 연결·복원 수명과 사건 순서 보장을 이용해 불필요한 기록을 압축·정리하되, 이력 절단 뒤 중복 방지 기준은 유지해야 합니다.
 
-- **중간 — 최신 요청이 대기 중일 때 이전 목록이 표시될 수 있습니다.** [main.ts](../../../../src/main.ts#L172), [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L334)  
+- **중간 — 최신 요청이 대기 중일 때 이전 목록이 표시될 수 있습니다.** [main.ts](../../../../src/main.ts#L172), [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L334)\
   요청 1을 보낸 뒤 요청 2를 시작하고, 요청 2의 응답 전에 요청 1이 도착하면 main은 이를 발행하고 reducer는 아직 받은 최신 응답이 없으므로 수용합니다. 요청 2가 오래 걸리거나 응답하지 않으면 사용자는 오래된 목록을 계속 볼 수 있습니다. 요청 시작 시 scope별 최신 세대를 소유하고, 발행 전 그 세대와 일치하는 응답만 받아야 합니다. 이 경합은 호출 경로와 상태 판정으로 확인했으며 Electron에서 지연 응답을 주입해 재실행하지는 않았습니다.
 
 ### 검증 범위

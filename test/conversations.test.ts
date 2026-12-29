@@ -10,9 +10,9 @@ import ts from "typescript";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HistoryWarning } from "../src/chat/transcript/transcript-view";
-import { createConversationService, restoreConversationEvents } from "../src/conversations";
-import { projectNativeActivity } from "../src/native-activity";
-import { project } from "../src/projection";
+import { createConversationService, restoreConversationEvents } from "../src/session/main/conversations";
+import { projectNativeActivity } from "../src/activity/model/native-activity";
+import { project } from "../src/chat/model/projection";
 import type { AppEvent } from "../src/shared";
 import { runConversationRestart } from "./fixtures/conversations-restart-runner";
 
@@ -373,7 +373,7 @@ test("작업 폴더 경계는 실제 플랫폼 Node path 절대·정규화 의�
   ], nextCursor: null }));
   expect((await createConversationService(client, nativeCwd).list()).threads.map(value => value.id)).toEqual([thread.id]);
   // 실제 소유 함수에 win32 의존성만 주입한다. Windows OS 실행 증거는 아니다.
-  const source = await readFile(join(import.meta.dir, "../src/conversations.ts"), "utf8") ;
+  const source = await readFile(join(import.meta.dir, "../src/session/main/conversations.ts"), "utf8") ;
   const fn     = source.match(/function sameWorkspace[\s\S]*?\n}/)?.[0]                   ;
   if (!fn) throw new Error("sameWorkspace 함수를 찾지 못했습니다.");
   const compiled = ts.transpile(fn + "; result = sameWorkspace(value, cwd);", { target: ts.ScriptTarget.ES2022 });

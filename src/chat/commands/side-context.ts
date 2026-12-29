@@ -4,7 +4,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { Block               } from "../../projection" ;
+import type { Block               } from "../model/projection" ;
 import type { SideQuestionContext } from "../../shared"     ;
 
 export function sideContext(blocks: readonly Block[], thread: string) {

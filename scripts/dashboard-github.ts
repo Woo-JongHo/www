@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { githubIssueRows, parseGitHubIssueConfig, parseGitHubIssueSnapshot } from "../src/dashboard-github.mts";
+import { githubIssueRows, parseGitHubIssueConfig, parseGitHubIssueSnapshot } from "../src/dashboard/main/dashboard-github.mts";
 
 const root = realpathSync(new URL("..", import.meta.url));
 const file = join(root, "docs", "github-issues.json");

@@ -4,7 +4,9 @@ WWW는 Electron의 권한 있는 main, 제한된 preload, React renderer와 로�
 
 ## 코드 근거와 생성
 
-구조 정본은 `docs/architecture/structure.json`의 `rootId`·`nodes`·정확한 대상의 `allowedDependencies`다. 명세 요구의 정본은 [architecture catalog](specs/architecture.md)다. 관리 소스의 첫 문장 앞 실제 JSDoc에 `@architecture arch.…`와 `@implements RESP-…`, 실제 테스트에는 `@verifies RESP-…`를 선언한다. 파일 이동은 책임 ID 변경 사유가 아니다. 하나의 책임에 여러 구현 파일을 연결할 수 있다. `src/architecture.ts`와 `src/architecture-tree.ts`는 같은 `arch.blueprint.layout` 책임을 공유한다.
+[기능별 변경 안내](architecture/modules.md)의 경로와 검사는 테스트에서 실제 파일과 대조한다. 생성기는 기능별 공개 선언과 Electron 실행 경계, 파일·기능 순환을 검사한다. `npm run check:architecture`는 지도에 표시하지 않는 scripts까지 포함해 파일 순환을 검사한다.
+
+구조 정본은 `docs/architecture/structure.json`의 `rootId`·`nodes`·정확한 대상의 `allowedDependencies`다. 명세 요구의 정본은 [architecture catalog](specs/architecture.md)다. 관리 소스의 첫 문장 앞 실제 JSDoc에 `@architecture arch.…`와 `@implements RESP-…`, 실제 테스트에는 `@verifies RESP-…`를 선언한다. 파일 이동은 책임 ID 변경 사유가 아니다. 하나의 책임에 여러 구현 파일을 연결할 수 있다. `src/ecosystem/model/architecture.ts`와 `src/ecosystem/model/architecture-tree.ts`는 같은 `arch.blueprint.layout` 책임을 공유한다.
 
 계약 검사는 중복·미정의 ID·부모 누락과 순환·선언 누락·필수 구현/테스트 참조 누락·미허용 의존을 거부한다. 같은 ID 내부만 자동 허용하며 부모·자식도 명시 의존 대상이어야 한다. 등록의 완전성과 참조 일관성을 검사할 뿐 구현 의미의 정확성이나 테스트의 통과를 증명하지 않는다.
 
@@ -28,7 +30,7 @@ npm run build
 
 구조 ID·요구 ID·제목·구현 및 테스트 파일 검색은 전역으로 찾고 대상 경로를 연다. 참조 대상 선택도 해당 부모 경로와 선택을 맞춘다. 현재 단계의 직계 자식 사이 import는 방향과 runtime/mixed/type별로 집계한다. 선택 범위 밖 참조는 상세에서 실제 원문으로 읽는다. 같은 책임을 공유하는 파일 사이 참조는 책임 경계선을 만들지 않는다.
 
-`src/architecture-tree.ts`가 순수 계층·ancestor·검색·현재 단계 의존 집계·leaf 근거 모델을 소유한다. 기존 `src/architecture.ts`의 파일 참조 API와 배치는 호환을 위해 유지한다. 노드는 Tab·방향키·Home·End·Enter·Space로 탐색하고 확대·축소·크기 맞춤·배경 드래그를 제공한다. 좁거나 낮은 창은 상세 패널까지 내부 스크롤한다. 기존 어두운 팔레트와 시스템 글꼴·의미 토큰을 유지한다.
+`src/ecosystem/model/architecture-tree.ts`가 순수 계층·ancestor·검색·현재 단계 의존 집계·leaf 근거 모델을 소유한다. 기존 `src/ecosystem/model/architecture.ts`의 파일 참조 API와 배치는 호환을 위해 유지한다. 노드는 Tab·방향키·Home·End·Enter·Space로 탐색하고 확대·축소·크기 맞춤·배경 드래그를 제공한다. 좁거나 낮은 창은 상세 패널까지 내부 스크롤한다. 기존 어두운 팔레트와 시스템 글꼴·의미 토큰을 유지한다.
 
 ## 주요 실행 흐름과 권한 경계
 
@@ -44,8 +46,8 @@ flowchart LR
 ```
 
 - `src/preload.ts`의 `contextBridge.exposeInMainWorld`가 `WwwApi`만 노출한다. `src/main.ts`의 `ipcMain.handle`이 입력 확인과 실제 동작을 소유한다. renderer의 Node 접근을 추가하지 않는다.
-- `src/main.ts`의 `connect`와 `src/rpc.ts`가 Native subprocess·JSONL 요청과 응답을 다룬다. renderer는 사건을 `projection`에 전달해 대화 블록을 만든다.
-- `src/conversations.ts`가 Native 대화 목록·이력 복원을 맡는다. renderer의 대화별 초안·읽기 상태는 그래프와 분리되어 있다.
+- `src/main.ts`의 `connect`와 `src/codex/main/rpc.ts`가 Native subprocess·JSONL 요청과 응답을 다룬다. renderer는 사건을 `projection`에 전달해 대화 블록을 만든다.
+- `src/session/main/conversations.ts`가 Native 대화 목록·이력 복원을 맡는다. renderer의 대화별 초안·읽기 상태는 그래프와 분리되어 있다.
 - 보고서와 개발 기능은 `reports-service`, `development`에서 workflow core에 연결된다. 별도 읽기 전용 보고서 판단 subprocess의 책임은 `report-judge`가 갖는다.
 
 이 흐름의 정본 구조·권한 설명은 [ARCHITECTURE.md](ARCHITECTURE.md)다. 개별 import의 정확한 행 번호와 원문은 생성 JSON을 사용한다. 실행 시 IPC와 JSON-RPC 호출의 성공을 import로 입증하지 않는다.
@@ -63,7 +65,7 @@ flowchart LR
 
 ### 현재 단계의 가시성과 이동
 
-직계 자식 배치는 `src/architecture-tree.ts`의 순수 `layoutResponsibilities`가 소유한다. 부모·자식은 모두 폭 360px·높이 112px이며 제목·역할 두 줄·구성 개수의 정보 위치를 유지한다. 구성 보기의 여백은 24px·열 사이 36px·행 사이 48px다. 자식 여섯 개 이상이며 1200px 이상이면 세 열, 자식 두 개 이상이며 804px 이상이면 두 열, 그 외는 한 열이다. 원문과 ID는 상세·툴팁에 보존한다.
+직계 자식 배치는 `src/ecosystem/model/architecture-tree.ts`의 순수 `layoutResponsibilities`가 소유한다. 부모·자식은 모두 폭 360px·높이 112px이며 제목·역할 두 줄·구성 개수의 정보 위치를 유지한다. 구성 보기의 여백은 24px·열 사이 36px·행 사이 48px다. 자식 여섯 개 이상이며 1200px 이상이면 세 열, 자식 두 개 이상이며 804px 이상이면 두 열, 그 외는 한 열이다. 원문과 ID는 상세·툴팁에 보존한다.
 
 기본 구성 보기의 포함 관계와 코드 의존 보기를 분리한다. 의존 보기에서는 표시할 간선 수 n에 따라 바깥 여백 24+12n, 열 통로 36+12n, 행 간격 48+6n px로 넓힌다. 간선별 6px 간격의 통로와 별도 포트를 사용하며 오른쪽에서 출발해 왼쪽으로 도착한다. 간선 번호는 방향·대상 제목·참조 종류별 수를 가진 목록에 대응한다. 책임 하나로 참조를 좁힐 수 있다. 간선이 많으면 지도가 커지므로 내부 스크롤하고, 강조 대상 선택으로 읽는 범위를 줄인다.
 

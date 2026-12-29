@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { JsonRpcClient, RpcClosedError } from "../src/rpc";
+import { JsonRpcClient, RpcClosedError } from "../src/codex/main/rpc";
 
 class FakeChild extends EventEmitter {
   stdin = new PassThrough(); stdout = new PassThrough(); stderr = new PassThrough();

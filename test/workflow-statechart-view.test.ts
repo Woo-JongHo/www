@@ -2,8 +2,8 @@
 import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { developmentStatechart, statechartSnapshotState, workflowEvidenceState, workflowModelFor, readWorkflowReport, type WorkflowStatechart, type WorkflowEvidence, type WorkflowReportDocument, type StatechartSnapshotStatus } from "../src/workflow-statechart";
-import { WorkflowStatechartView } from "../src/workflow-statechart-view";
+import { developmentStatechart, statechartSnapshotState, workflowEvidenceState, workflowModelFor, readWorkflowReport, type WorkflowStatechart, type WorkflowEvidence, type WorkflowReportDocument, type StatechartSnapshotStatus } from "../src/ecosystem/model/workflow-statechart";
+import { WorkflowStatechartView } from "../src/ecosystem/renderer/workflow-statechart-view";
 
 const base: WorkflowEvidence = { workId: "work-example", status: "verifying", canComplete: false, reasons: [], sourceDigest: "source-digest" };
 function render(options: { evidence?: WorkflowEvidence; model?: WorkflowStatechart; empty?: boolean; stale?: boolean; report?: WorkflowReportDocument; snapshot?: StatechartSnapshotStatus } = {}) {

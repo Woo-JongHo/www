@@ -8,8 +8,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
-import { prepareDevelopmentCatalog } from "./node-map-store.ts";
-import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map.ts";
+import { prepareDevelopmentCatalog } from "./node-map/main/node-map-store.ts";
+import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map/main/node-map.ts";
 
 const cli = fileURLToPath(import.meta.url);
 const database = resolve(process.env.WWW_NODE_MAP_DB || join(dirname(cli),"../data/projects.sqlite3"));

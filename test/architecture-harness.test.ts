@@ -33,7 +33,7 @@ async function fixture(active: boolean, mutate: (repo: string) => void, inspect:
     put(".gitignore", ".www/\nnode_modules/\n");
     put("docs/work/INDEX.md", "# 작업 목차\n");
     put("package.json", JSON.stringify({ scripts: active ? { "check:architecture": "node scripts/check-architecture.ts" } : {} }));
-    put("src/item.ts", "export const item = 1;\n");
+    put("src/fixture/model/item.ts", "export const item = 1;\n");
     put("tsconfig.json", JSON.stringify({ compilerOptions: { strict: true, noEmit: true }, include: ["src/**/*.ts", "scripts/**/*.ts", "build.ts", "test/**/*.ts"] }));
     put("source-policy.json", JSON.stringify({ schemaVersion: 1, typecheckProjects: ["tsconfig.json"], legacyJavaScript: [], archivedTypeScript: [], excludedVendorPaths: ["skill-library/"] }));
     // 타입·BoxBox와 호스트만 시험 대역이다. 계약 생성·현재성 판정은 실제 원본 함수를 실행한다.
@@ -46,7 +46,7 @@ async function fixture(active: boolean, mutate: (repo: string) => void, inspect:
     if (active) {
       mkdirSync(path.join(repo, "scripts/workflow"), { recursive: true });
       const declaration = "/**\n * @architecture arch.feature\n * @implements FEATURE-OWNERSHIP\n */\nexport const item = 1;\n";
-      for (const file of ["src/item.ts", "build.ts", "scripts/workflow.ts", "scripts/source-policy.ts", "scripts/generate-architecture.ts", "scripts/architecture-contract.ts", "scripts/check-architecture.ts"]) put(file, declaration);
+      for (const file of ["src/fixture/model/item.ts", "build.ts", "scripts/workflow.ts", "scripts/source-policy.ts", "scripts/generate-architecture.ts", "scripts/architecture-contract.ts", "scripts/check-architecture.ts"]) put(file, declaration);
       put("test/feature.test.ts", "/** @verifies FEATURE-OWNERSHIP */\nimport { test, expect } from 'bun:test';\ntest('행동', () => expect(1 + 1).toBe(2));\n");
       put("docs/architecture/structure.json", JSON.stringify({ schemaVersion: 1, rootId: "arch.www", specFiles: ["docs/specs/architecture.md"], nodes: [
         { id: "arch.www", parent: null, title: "전체", description: "전체 책임", allowedDependencies: [] },
@@ -64,8 +64,8 @@ async function fixture(active: boolean, mutate: (repo: string) => void, inspect:
     const result = await runTypedWorkflow({
       repo, role: "www-dev", direct: true, execute: true, eventId: id, requestId: id, request: "선언한 항목을 구현해줘",
       decision : { intent: "build", area: "Workflow", title: "계약 사후 검사", kind: "maintenance", areas: ["dev"], owner: "dev", criteria: [{ id: "AC-1", description: "계약 위반 차단", required: true }] }                                                                                                                   ,
-      approval : { implementation: true, writePaths: ["src/item.ts", "docs/architecture/structure.json", "scripts/check-architecture.ts", "package.json", ...(regenerate && !denyGeneratedWrite ? ["src/architecture.generated.json"] : [])], mutationSurfaces: ["edit"], verifierCommands: [], commit: false, publish: false } ,
-      inputs   : ["src"]                                                                                                                                                                                                                                                                                                        , writes: ["src/item.ts", "docs/architecture/structure.json", "scripts/check-architecture.ts", "package.json", ...(regenerate ? ["src/architecture.generated.json"] : [])],
+      approval : { implementation: true, writePaths: ["src/fixture/model/item.ts", "docs/architecture/structure.json", "scripts/check-architecture.ts", "package.json", ...(regenerate && !denyGeneratedWrite ? ["src/architecture.generated.json"] : [])], mutationSurfaces: ["edit"], verifierCommands: [], commit: false, publish: false } ,
+      inputs   : ["src"]                                                                                                                                                                                                                                                                                                        , writes: ["src/fixture/model/item.ts", "docs/architecture/structure.json", "scripts/check-architecture.ts", "package.json", ...(regenerate ? ["src/architecture.generated.json"] : [])],
     }, {
       runCommand: async (_command, args): Promise<CommandResult> => {
         await observeCommand?.(args);
@@ -115,7 +115,7 @@ test("승인된 생성물은 신뢰한 공식 생성기로 갱신한 뒤 사후 
   let root = "";
   let previous = "";
   await fixture(true, (repo) => {
-    writeFileSync(path.join(repo, "src/item.ts"), readFileSync(path.join(repo, "src/item.ts"), "utf8").replace("= 1", "= 2"));
+    writeFileSync(path.join(repo, "src/fixture/model/item.ts"), readFileSync(path.join(repo, "src/fixture/model/item.ts"), "utf8").replace("= 1", "= 2"));
   }, (harness) => {
     expect(record(record(harness.pre).architecture).accepted                       )    .toBe(true    ) ;
     expect(record(record(harness.post).architecture).accepted                      )    .toBe(true    ) ;
@@ -161,13 +161,13 @@ test("변경 권한이 거부되면 stale 생성물을 쓰지 않고 호스트�
   }, repo => {
     root = repo;
     previous = readFileSync(path.join(repo, "src/architecture.generated.json"), "utf8");
-    writeFileSync(path.join(repo, "src/item.ts"), readFileSync(path.join(repo, "src/item.ts"), "utf8").replace("= 1", "= 2"));
+    writeFileSync(path.join(repo, "src/fixture/model/item.ts"), readFileSync(path.join(repo, "src/fixture/model/item.ts"), "utf8").replace("= 1", "= 2"));
   }, true, true);
 }, 60_000);
 
 test("재생성 요청 후 child 실패는 생성기 실행 여부를 미확인으로 남긴다", async () => {
   await fixture(true, (repo) => {
-    writeFileSync(path.join(repo, "src/item.ts"), "export const missing = 2;\n");
+    writeFileSync(path.join(repo, "src/fixture/model/item.ts"), "export const missing = 2;\n");
   }, (harness) => {
     const post = record(record(harness.post).architecture);
     expect(post.generatorExecuted).toBeNull();
@@ -180,8 +180,8 @@ test("재생성 요청 후 child 실패는 생성기 실행 여부를 미확인�
 for (const scenario of ["contract", "stale", "manifest", "all-signals"]) {
   test(`실제 typed 사후 경로가 ${scenario} 위반을 거부한다`, async () => {
     await fixture(true, (repo) => {
-      if (scenario === "contract") writeFileSync(path.join(repo, "src/item.ts"), "export const missing = 2;\n");
-      if (scenario === "stale") writeFileSync(path.join(repo, "src/item.ts"), readFileSync(path.join(repo, "src/item.ts"), "utf8").replace("= 1", "= 2"));
+      if (scenario === "contract") writeFileSync(path.join(repo, "src/fixture/model/item.ts"), "export const missing = 2;\n");
+      if (scenario === "stale") writeFileSync(path.join(repo, "src/fixture/model/item.ts"), readFileSync(path.join(repo, "src/fixture/model/item.ts"), "utf8").replace("= 1", "= 2"));
       if (["manifest", "all-signals"].includes(scenario)) rmSync(path.join(repo, "docs/architecture/structure.json"));
       if (scenario === "all-signals") {
         rmSync(path.join(repo, "scripts/check-architecture.ts"));
@@ -217,7 +217,7 @@ for (const fault of ["contract", "stale"]) {
   test(`사전 ${fault} 오류가 작성 context에 전달되고 실제 수정 후 수용된다`, async () => {
     let original = "";
     await fixture(true, (repo) => {
-      writeFileSync(path.join(repo, "src/item.ts"), original);
+      writeFileSync(path.join(repo, "src/fixture/model/item.ts"), original);
     }, (harness, prompt) => {
       const pre  = record(record(harness.pre).architecture ) ;
       const post = record(record(harness.post).architecture) ;
@@ -228,8 +228,8 @@ for (const fault of ["contract", "stale"]) {
       expect(harness.ok            ).toBe     (true                                            ) ;
       expect(harness.toolExecutor  ).toBe     ("injected"                                      ) ;
     }, (repo) => {
-      original = readFileSync(path.join(repo, "src/item.ts"), "utf8");
-      writeFileSync(path.join(repo, "src/item.ts"), fault === "contract" ? "export const item = 2;\n" : original.replace("= 1", "= 2"));
+      original = readFileSync(path.join(repo, "src/fixture/model/item.ts"), "utf8");
+      writeFileSync(path.join(repo, "src/fixture/model/item.ts"), fault === "contract" ? "export const item = 2;\n" : original.replace("= 1", "= 2"));
     });
   }, 60_000);
 }

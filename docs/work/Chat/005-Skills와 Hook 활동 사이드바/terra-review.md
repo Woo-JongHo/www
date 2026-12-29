@@ -7,19 +7,19 @@ FAIL
 
 ### 발견 사항
 
-1. **높음 — 사건 2,000개 이후 등록 목록이 사라집니다.** [activity-sidebar.ts:67](../../../../src/activity-sidebar.ts)  
+1. **높음 — 사건 2,000개 이후 등록 목록이 사라집니다.** [activity-sidebar.ts:67](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts)\
    등록 목록도 제한된 사건 배열에서 다시 구성합니다. 합성 검사에서 등록 Skill이 있던 상태에 다른 사건 2,000개를 추가하자 목록이 비고 `skillsComplete`가 `false`가 됐습니다. 긴 대화에서는 실제로 등록된 미사용 항목이 화면에서 사라집니다. 최신 목록 snapshot을 사건 이력과 별도로 보존하고, 절단 후에도 유지되는지 검사해야 합니다.
 
-2. **높음 — 늦게 도착한 작업공간 Hook 목록이 스레드 목록을 덮습니다.** [activity-sidebar.ts:90](../../../../src/activity-sidebar.ts)  
+2. **높음 — 늦게 도착한 작업공간 Hook 목록이 스레드 목록을 덮습니다.** [activity-sidebar.ts:90](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts)\
    선택 스레드의 목록을 받은 뒤 `threadId: null`인 작업공간 목록이 도착하면 마지막 snapshot을 채택합니다. 합성 입력에서 `thread-specific` 행이 `workspace` 행으로 바뀌는 것을 확인했습니다. 실제 목록 요청은 비동기로 겹칠 수 있어 선택 환경의 Hook이 빠지거나 다른 목록이 표시될 수 있습니다. 선택 스레드 전용 응답의 우선순위와 요청 세대를 분리해야 합니다.
 
-3. **중간 — 한 사건의 여러 Skill 읽기 중 마지막 행만 반응합니다.** [native-activity-view.tsx:56](../../../../src/native-activity-view.tsx)  
+3. **중간 — 한 사건의 여러 Skill 읽기 중 마지막 행만 반응합니다.** [native-activity-view.tsx:56](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity-view.tsx)\
    하나의 `commandActions`에 두 `SKILL.md` 읽기를 넣으면 투영은 같은 `seq`의 pulse 두 개를 생성하지만, UI의 `Map`이 하나만 남깁니다. 앞선 Skill의 읽기 표시가 누락됩니다. 사건 번호별 pulse를 배열로 처리하고 여러 행이 동시에 반응하는 사례를 추가해야 합니다.
 
-4. **중간 — 이력 절단 뒤 같은 Hook 실행이 다시 반응합니다.** [activity-sidebar.ts:155](../../../../src/activity-sidebar.ts)  
+4. **중간 — 이력 절단 뒤 같은 Hook 실행이 다시 반응합니다.** [activity-sidebar.ts:155](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts)\
    run ID 중복 집합을 매번 최근 2,000개 사건에서만 만듭니다. 시작 사건이 범위 밖으로 밀린 뒤 같은 run ID의 시작을 다시 넣자 새 pulse가 생성됐습니다. 오래 지속된 세션에서 중복 수신을 새 호출로 오인할 수 있습니다. 실행 식별 상태를 이력 절단과 독립적으로 유지하거나, 중복 여부가 불확실한 범위를 명시적으로 처리해야 합니다.
 
-5. **중간 — 빠른 연속 호출의 강조가 충분히 연장되지 않습니다.** [native-activity-view.tsx:65](../../../../src/native-activity-view.tsx), [native-activity.css:2](../../../../src/native-activity.css)  
+5. **중간 — 빠른 연속 호출의 강조가 충분히 연장되지 않습니다.** [native-activity-view.tsx:65](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity-view.tsx), [native-activity.css:2](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/native-activity.css)\
    같은 행이 이미 `is-reacting`인 동안 새 활동이 오면 타이머만 연장되고 CSS 애니메이션은 다시 시작하지 않습니다. 특히 애니메이션 종료 약 720ms와 상태 제거 760ms 사이의 새 활동은 배경 강조 없이 지나갈 수 있습니다. 새 pulse에 맞춰 강조를 재시작하거나 시각적 강조 자체가 연장되도록 조정하고 GUI에서 확인해야 합니다.
 
 6. **중간 — 잘못된 목록 응답을 완전한 빈 목록으로 표시할 수 있습니다.** [main.ts:140](../../../../src/main.ts)  

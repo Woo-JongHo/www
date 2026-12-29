@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { architectureCanonicalTool, architectureBoxboxMode, canonicalArchitectureJson, writeCanonicalArchitecture, extractArchitectureImports, generateArchitecture } from "../scripts/generate-architecture.ts";
 import architecture from "../src/architecture.generated.json";
-import { architectureConnections, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/architecture";
+import { architectureConnections, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/ecosystem/model/architecture";
 import { managedArchitectureSources } from "../scripts/architecture-contract.ts";
 
 describe("코드 기반 설계도", () => {
@@ -59,8 +59,9 @@ describe("코드 기반 설계도", () => {
       ].join("\n"));
       mkdirSync(path.join(root, "scripts"));
       for (const name of ["architecture-contract", "check-architecture"]) writeFileSync(path.join(root, `scripts/${name}.ts`), "export const marker = 1;\n");
-      writeFileSync(path.join(root, "src/architecture-tree.ts"), "export const marker = 1;\n");
-      const tooling = extractArchitectureImports(root, ["scripts/architecture-contract.ts", "scripts/check-architecture.ts", "src/architecture-tree.ts"]);
+      mkdirSync(path.join(root, "src/ecosystem/model"), { recursive: true });
+      writeFileSync(path.join(root, "src/ecosystem/model/architecture-tree.ts"), "export const marker = 1;\n");
+      const tooling = extractArchitectureImports(root, ["scripts/architecture-contract.ts", "scripts/check-architecture.ts", "src/ecosystem/model/architecture-tree.ts"]);
       expect(tooling.nodes.map(({ layer, role }) => [layer, role])).toEqual([
         ["tooling", "구조 ID·요구 선언과 허용 의존 계약 검사"],
         ["tooling", "구조 계약과 생성 snapshot 현재성 검사"],

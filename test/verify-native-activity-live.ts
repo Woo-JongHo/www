@@ -3,9 +3,9 @@ import { spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { JsonRpcClient, type RpcMessage } from "../src/rpc";
-import { resolveNativeCodex } from "../src/native-command";
-import { projectNativeActivity } from "../src/native-activity";
+import { JsonRpcClient, type RpcMessage } from "../src/codex/main/rpc";
+import { resolveNativeCodex } from "../src/codex/main/native-command";
+import { projectNativeActivity } from "../src/activity/model/native-activity";
 import type { AppEvent } from "../src/shared";
 
 function object(value: unknown): value is Record<string, unknown> {

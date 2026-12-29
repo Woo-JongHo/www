@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { loadReviewPolicy } from "../scripts/workflow/review.ts";
-import { createDevelopmentService } from "../src/development";
+import { createDevelopmentService } from "../src/session/main/development";
 
 const exec           = promisify(execFile)                         ;
 const root           = join(import.meta.dir, "..")                 ;

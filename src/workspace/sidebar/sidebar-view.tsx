@@ -5,7 +5,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import type { ReactNode, Ref        } from "react"               ;
-import      { appBuildInfo          } from "../../build-info"    ;
+import      { appBuildInfo          } from "../../platform/model/build-info"    ;
 import type { WorkspaceInfo         } from "../../shared"        ;
 import      { LineIcon              } from "../line-icon"        ;
 import      { ConversationList      } from "./conversation-list" ;
@@ -141,7 +141,7 @@ function NavigationButton(props: NavigationButtonProps) {
     >
       <LineIcon kind={icon}/>
       <span className="nav-label">{label}</span>
-      {hint && <span className="nav-hint">{hint}</span>}
+      {hint && <span className={id === "chat" ? "nav-failure" : "nav-hint"}>{hint}</span>}
     </button>
   );
 }

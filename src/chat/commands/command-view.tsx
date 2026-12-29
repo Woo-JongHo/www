@@ -1,12 +1,13 @@
 /**
  * 테마·모델 선택창과 사이드 질문의 응답을 표시한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useId, useLayoutEffect, useRef, useState } from "react"           ;
 import type { ReactNode                                } from "react"           ;
-import type { ModelChoice                              } from "../../chat-send" ;
+import type { ModelChoice                              } from "../renderer/chat-send" ;
 import type { ChatTheme, NativeModelOption             } from "../../shared"    ;
 import type { useCommands                              } from "./use-commands"  ;
 

@@ -2,7 +2,7 @@
  * @verifies RESP-BLUEPRINT-LAYOUT
  */
 import { describe, expect, test } from 'bun:test';
-import { createArchitectureTree, layoutResponsibilities, layoutResponsibilityGraph, responsibilityHierarchyPoints, responsibilityHierarchyPath, responsibilityEdgePoints, responsibilityEdgePath, responsibilityFit, responsibilityLines, type TreeData } from '../src/architecture-tree';
+import { createArchitectureTree, layoutResponsibilities, layoutResponsibilityGraph, responsibilityHierarchyPoints, responsibilityHierarchyPath, responsibilityEdgePoints, responsibilityEdgePath, responsibilityFit, responsibilityLines, type TreeData } from '../src/ecosystem/model/architecture-tree';
 
 function fixture(): TreeData {
   return {

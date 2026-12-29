@@ -6,8 +6,8 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { createProjectRegistry } from "../src/projects";
-import type { ProjectRegistryIO } from "../src/projects";
+import { createProjectRegistry } from "../src/projects/main/projects.mts";
+import type { ProjectRegistryIO } from "../src/projects/main/projects.mts";
 
 function hash(value: string): string {
   return createHash("sha256").update(value, "utf8").digest("hex");

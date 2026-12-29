@@ -1,9 +1,11 @@
 /**
  * 입력 초안, 첨부와 전송 조건을 관리한다. 화면 구성은 ChatComposerView에 맡긴다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import { slashOptionsFor } from "../model/commands";
 import      { memo, useLayoutEffect, useRef, useState                 } from 'react'             ;
 import type {
               ChangeEvent                                           ,
@@ -23,11 +25,11 @@ import      {
               pasteOverflow                                         ,
               replaceComposerText                                   ,
               slashCommand
-                                                                      } from '../../chat-state'  ;
+                                                                      } from '../model/chat-state'  ;
 import      { handlePromptKeyDown, normalizeCompositionEnd            } from './input'           ;
 import      { CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../shared'      ;
-import type { ChatAttachment, FoldedDraft, FoldedPaste                } from '../../chat-state'  ;
-import type { chatStatus                                              } from '../../chat-status' ;
+import type { ChatAttachment, FoldedDraft, FoldedPaste                } from '../model/chat-state'  ;
+import type { chatStatus                                              } from '../model/chat-status' ;
 
 interface ComposerProps {
   snapshot         : { text: string; revision: number; foldedDraft?: FoldedDraft } ;
@@ -150,8 +152,7 @@ export const ChatComposer = memo(function ChatComposer(props: ComposerProps) {
 
   const actionBlocked = cannotSubmit(expandComposerText(draft, folds), draft);
 
-  const slashOptions = ['/model', '/compact', '/btw', '/goal', '/theme']
-    .filter((value) => /^\/\S*$/.test(draft) && value.startsWith(draft) && (!props.working || value === '/btw'));
+  const slashOptions = slashOptionsFor(draft, props.working);
   const slashOpen = props.images.length === 0 && !actionBlocked && slashOptions.length > 0 && dismissedSlash !== draft;
 
   const chooseSlash = (value: string) => {

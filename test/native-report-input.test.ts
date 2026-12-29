@@ -2,7 +2,7 @@
  * @verifies RESP-REPORTS-COLLECTION
  */
 import { expect, test } from "bun:test";
-import { completedNativeReportInput, NativeCompletionCollector } from "../src/native-report-input";
+import { completedNativeReportInput, NativeCompletionCollector } from "../src/reports/main/native-report-input";
 import type { AppEvent } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown): AppEvent {

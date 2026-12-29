@@ -90,12 +90,34 @@ export function feedbackPreset(request: string): JsonObject | null {
   const launch = /(finder|dock|파인더|독|앱을? (?:열|실행)|아이콘)/.test(normalized);
   const codex = /codex|코덱스/.test(normalized);
   const failure = /(연결|실행|찾|안 ?됨|실패|못)/.test(normalized);
+  const projectionFiles = [
+    "src/chat/model/projection/blocks.ts",
+    "src/chat/model/projection/event.ts",
+    "src/chat/model/projection/execution.ts",
+    "src/chat/model/projection/public-messages.ts"
+  ];
+  const sidebarFiles = [
+    "src/activity/model/sidebar/catalog.ts",
+    "src/activity/model/sidebar/lifecycle.ts",
+    "src/activity/model/sidebar/snapshot.ts"
+  ];
+  const overviewFiles = [
+    "src/activity/model/overview/event.ts",
+    "src/activity/model/overview/plans.ts",
+    "src/activity/model/overview/stages.ts",
+    "src/activity/model/overview/subagents.ts"
+  ];
+  const resourcesFiles = [
+    "src/activity/model/resources/ledger.ts",
+    "src/activity/model/resources/native-event.ts",
+    "src/activity/model/resources/quota.ts"
+  ];
   const presets = [
     {
       id: "finder-codex",
       matches: launch && codex && failure,
-      inputs: ["src/native-command.ts", "test/native-command.test.ts"],
-      writes: ["src/native-command.ts", "test/native-command.test.ts", "src/architecture.generated.json"],
+      inputs: ["src/codex/main/native-command.ts", "test/native-command.test.ts"],
+      writes: ["src/codex/main/native-command.ts", "test/native-command.test.ts", "src/architecture.generated.json"],
     },
     {
       id: "chat-live",
@@ -103,11 +125,11 @@ export function feedbackPreset(request: string): JsonObject | null {
         && /(실시간|진행|스트리밍|중단|추가 ?지시|working|stream)/.test(normalized)
         && /(안 ?보|안 ?됨|못|멈|사라|틀|불편|실패|느리)/.test(normalized),
       inputs: [
-        "scripts/verify-chat.ts", "src/chat/composer/input.ts", "src/projection.ts", "src/renderer.tsx",
-        "src/native-activity-view.tsx", "test/input.test.ts", "test/projection.test.ts", "test/native-activity.test.ts",
+        "scripts/verify-chat.ts", "src/chat/composer/input.ts", "src/chat/model/projection.ts", ...projectionFiles, "src/renderer.tsx",
+        "src/activity/renderer/native-activity-view.tsx", "test/input.test.ts", "test/projection.test.ts", "test/native-activity.test.ts",
       ],
       writes: [
-        "src/chat/composer/input.ts", "src/projection.ts", "src/renderer.tsx", "src/native-activity-view.tsx", "src/chat.css",
+        "src/chat/composer/input.ts", "src/chat/model/projection.ts", ...projectionFiles, "src/renderer.tsx", "src/activity/renderer/native-activity-view.tsx", "src/chat/renderer/chat.css",
         "test/input.test.ts", "test/projection.test.ts", "test/native-activity.test.ts", "src/architecture.generated.json",
       ],
     },
@@ -117,11 +139,11 @@ export function feedbackPreset(request: string): JsonObject | null {
         && /(답변|채팅|형식|패턴|정리|결과|보고|answer)/.test(normalized)
         && /(안 ?보|안 ?됨|못|누락|빠|틀|제각각|일관|불편|실패)/.test(normalized),
       inputs: [
-        "scripts/verify-chat.ts", "src/native-activity.ts", "src/native-activity-view.tsx", "src/projection.ts",
+        "scripts/verify-chat.ts", "src/activity/model/native-activity.ts", ...resourcesFiles, "src/activity/renderer/native-activity-view.tsx", "src/chat/model/projection.ts", ...projectionFiles,
         "test/native-activity.test.ts", "test/projection.test.ts",
       ],
       writes: [
-        "src/native-activity.ts", "src/native-activity-view.tsx", "src/projection.ts", "src/chat.css",
+        "src/activity/model/native-activity.ts", ...resourcesFiles, "src/activity/renderer/native-activity-view.tsx", "src/chat/model/projection.ts", ...projectionFiles, "src/chat/renderer/chat.css",
         "test/native-activity.test.ts", "test/projection.test.ts", "src/architecture.generated.json",
       ],
     },
@@ -131,13 +153,13 @@ export function feedbackPreset(request: string): JsonObject | null {
         && /(skill|스킬|단계|todo|할 ?일|체크|진행|활동)/.test(normalized)
         && /(안 ?(?:보|됨|돼|들어|떠|바뀌|켜)|못|꺼|멈|사라|틀|불편|실패|갱신)/.test(normalized),
       inputs: [
-        "scripts/verify-chat.ts", "src/activity-sidebar.ts", "src/agent-overview.ts",
-        "src/agent-overview-view.tsx", "src/native-activity-view.tsx",
+        "scripts/verify-chat.ts", "src/activity/model/activity-sidebar.ts", ...sidebarFiles, "src/activity/model/agent-overview.ts", ...overviewFiles,
+        "src/activity/renderer/agent-overview-view.tsx", "src/activity/renderer/native-activity-view.tsx",
         "test/activity-sidebar.test.ts", "test/agent-overview.test.ts", "test/native-activity.test.ts",
       ],
       writes: [
-        "src/activity-sidebar.ts", "src/agent-overview.ts", "src/agent-overview-view.tsx",
-        "src/native-activity-view.tsx", "src/chat.css", "test/activity-sidebar.test.ts",
+        "src/activity/model/activity-sidebar.ts", ...sidebarFiles, "src/activity/model/agent-overview.ts", ...overviewFiles, "src/activity/renderer/agent-overview-view.tsx",
+        "src/activity/renderer/native-activity-view.tsx", "src/chat/renderer/chat.css", "test/activity-sidebar.test.ts",
         "test/agent-overview.test.ts", "test/native-activity.test.ts", "src/architecture.generated.json",
       ],
     },

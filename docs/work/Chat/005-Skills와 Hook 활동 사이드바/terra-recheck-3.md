@@ -7,13 +7,13 @@ FAIL
 
 ### 이전 두 결함
 
-1. **확률적 중복 판정 — 해결.** `run-0`부터 `run-19999`까지 모두 pulse를 만들었습니다. 같은 연결 복원 뒤 오래된 run과 완료 뒤 늦은 시작은 억제됐고, 새 연결에서는 같은 ID가 다시 허용됐습니다. 20,000건 처리에는 약 130ms가 걸렸습니다. 일반 사건 순번은 scalar로 관리하며, 고유 run/read ID는 정확한 문자열로 보존합니다. 변경된 버킷만 복사하고 이전 state가 변하지 않는 것도 확인했습니다. [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L452)
+1. **확률적 중복 판정 — 해결.** `run-0`부터 `run-19999`까지 모두 pulse를 만들었습니다. 같은 연결 복원 뒤 오래된 run과 완료 뒤 늦은 시작은 억제됐고, 새 연결에서는 같은 ID가 다시 허용됐습니다. 20,000건 처리에는 약 130ms가 걸렸습니다. 일반 사건 순번은 scalar로 관리하며, 고유 run/read ID는 정확한 문자열로 보존합니다. 변경된 버킷만 복사하고 이전 state가 변하지 않는 것도 확인했습니다. [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L452)
 
 2. **snapshot/live 순서 경합 — 최초 반례는 해결, 복원 중 live는 미해결.** renderer가 snapshot 요청 전에 사건을 큐에 넣는 경계를 열고, 성공·실패 시 병합하는 연결을 확인했습니다. `seq: 3` live 뒤 `seq: 1` 연결과 `seq: 2` 목록을 받는 반례에서는 목록과 연결을 유지하고 `seq: 3`만 반응했습니다. 그러나 아래 순서에서는 새 활동을 놓칩니다.
 
 ### 추가 발견
 
-- **중간 — 대화 복원 중 관측한 새 활동이 점멸하지 않습니다.** [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L558), [renderer.tsx](../../../../src/renderer.tsx#L294)  
+- **중간 — 대화 복원 중 관측한 새 활동이 점멸하지 않습니다.** [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L558), [renderer.tsx](../../../../src/renderer.tsx#L294)\
   연결 `seq: 1` 처리 후 대화 전환을 시작하고, 전환 대상 thread B의 새 Hook 시작 `seq: 2`를 live 큐에 넣었습니다. 이어 복원 snapshot에만 속한 연결 상태 `seq: 3`과 thread 설정 `seq: 4`를 전달하자, Hook의 최근 관측은 `seq: 2`로 기록됐지만 pulse는 빈 배열이었습니다.  
   main은 대화 복원 시 사건 로그를 교체하므로, 복원 중 받은 live 사건이 반환 snapshot에 없으면서 그 snapshot보다 낮은 seq를 갖는 경로가 있습니다. 현재 코드는 snapshot의 최대 seq 이하라는 이유만으로 그 live 사건을 복원 이력으로 처리합니다. 사용자는 실제 새 Hook 활동을 놓칠 수 있습니다. snapshot에 실제 포함된 사건과 큐에만 있는 live 사건을 구별해 순서대로 병합하고, 중복 snapshot 사건은 재점멸시키지 않는 회귀가 필요합니다. 재현은 실제 renderer가 호출하는 boundary·상태 함수를 이용한 합성 입력이며, Electron IPC 주입까지는 실행하지 못했습니다.
 

@@ -2,7 +2,7 @@
  * @verifies RESP-NATIVE-LIFECYCLE
  */
 import { expect, test } from "bun:test";
-import { createSessionRegistry } from "../src/session-registry";
+import { createSessionRegistry } from "../src/session/main/session-registry";
 
 function setup() {
   const registry = createSessionRegistry<{ id: string }>();

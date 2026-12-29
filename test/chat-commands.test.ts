@@ -1,7 +1,7 @@
 /** @verifies RESP-CHAT-WORKSPACE */
 import      { expect, test } from "bun:test"                          ;
 import      { sideContext  } from "../src/chat/commands/side-context" ;
-import type { Block        } from "../src/projection"                 ;
+import type { Block        } from "../src/chat/model/projection"                 ;
 
 function answer(text: string, streaming = false, threadId = "a"): Block {
   return { kind: "answer", id: text, turnId: "turn", threadId, text, streaming };

@@ -10,7 +10,7 @@
 
 | 단계 | 담당 스킬 | 생성 | 갱신 | 읽기 | 핵심 판단 |
 |---|---|---|---|---|---|
-| 1. 접수 | `www-spec` | `work.json`, `spec.md` | — | 현재 `src/shared.ts`, `src/renderer.tsx`, `src/main.ts`, `src/preload.ts`, `src/rpc.ts`, `src/projection.ts`, 기존 테스트 | “Native”가 현재 로컬 app-server 승인 요청임을 확인하고 화면·응답 범위를 고정한다. |
+| 1. 접수 | `www-spec` | `work.json`, `spec.md` | — | 현재 `src/shared.ts`, `src/renderer.tsx`, `src/main.ts`, `src/preload.ts`, `src/codex/main/rpc.ts`, `src/chat/model/projection.ts`, 기존 테스트 | “Native”가 현재 로컬 app-server 승인 요청임을 확인하고 화면·응답 범위를 고정한다. |
 | 2. 설계 | `www-design` | `design.md`, 복수 단위면 `tasks.md` | `work.json`을 `ready`로 바꿀 수 있음 | 명세와 기존 IPC/JSON-RPC 경계 | 승인 ID 보존, 중복 클릭, EOF 불확실성을 설계한다. |
 | 3. 구현 | `www-build` | 필요한 경우 실제 테스트 파일 | 기존 소스·테스트, `work.json: in_progress` | 설계와 작업 목록 | 승인된 범위만 구현한다. |
 | 4. 검증 | `www-verify` | `verification.md` | 기준 결과, 성공할 때만 `done` | diff, 테스트, 소스 상태 | 합성 fixture 통과와 실제 사용자 수용을 구분한다. |
@@ -68,8 +68,8 @@ src/main.ts            # 현재 Electron 프로세스·승인 연결 후보
 src/preload.ts         # 현재 격리 브리지 후보
 src/shared.ts          # 현재 공유 타입 후보
 src/renderer.tsx       # 현재 채팅 카드 UI 후보
-src/rpc.ts             # 현재 JSON-RPC ID·응답·EOF 처리
-src/projection.ts      # 현재 이벤트 화면 투영
+src/codex/main/rpc.ts             # 현재 JSON-RPC ID·응답·EOF 처리
+src/chat/model/projection.ts      # 현재 이벤트 화면 투영
 test/rpc.test.ts       # 현재 전송 행동 테스트
 ```
 

@@ -5,7 +5,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useEffect, useRef, useState } from "react"            ;
-import      { sameSelection               } from "../../chat-state" ;
+import      { sameSelection               } from "../../chat/model/chat-state" ;
 import type { WorkspaceSelection, WwwApi  } from "../../shared"     ;
 import      { mergeCatalog                } from "./catalog"        ;
 import type { LoadedCatalog, RefreshMode  } from "./catalog"        ;

@@ -11,7 +11,7 @@ import { promisify } from "node:util";
 import test, { type TestContext } from "node:test";
 import { assessWork, completeWork, openWork, readWork, recordDocumentReview, recordReview, resumeWork, verifyWork } from "../scripts/workflow/work.ts";
 import { assessReportedWork, completeReportedWork, finishWorkReport, runReportedStage } from "../scripts/workflow/report-lifecycle.ts";
-import { createDevelopmentService } from "../src/development.ts";
+import { createDevelopmentService } from "../src/session/main/development.ts";
 import { criteriaDigest } from "../scripts/workflow/evidence.ts";
 import { loadReviewPolicy, runReview } from "../scripts/workflow/review.ts";
 import type { GitHubCompletion } from "../scripts/workflow/github-completion.ts";

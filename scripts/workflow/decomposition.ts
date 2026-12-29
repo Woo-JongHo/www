@@ -10,19 +10,9 @@ import { evaluateEvidence, type VerificationAttempt } from "./evidence.ts";
 import { currentVerifications, latestVerificationGroup, type CurrentWorkRecord } from "./types.ts";
 import { readRuntime, runtimePaths } from "./record.ts";
 
-export interface DecompositionUnit {
-  taskId: string;
-  goal: string;
-  inputs: string[];
-  writePaths: string[];
-  excludedPaths: string[];
-  dependencies: string[];
-  artifacts: string[];
-  criterionIds: string[];
-  verification: { command: string; args: string[] };
-  resultPath: string;
-}
-export interface DecompositionPlan { units: DecompositionUnit[] }
+import type { DecompositionUnit, DecompositionPlan } from "./decomposition-contract.ts";
+export type { DecompositionUnit, DecompositionPlan } from "./decomposition-contract.ts";
+
 interface PlanContext { repo: string; inputs: string[]; writePaths: string[]; criterionIds: string[]; verifierCommands: string[] }
 export interface UnitAcceptance { status: "accepted" | "rejected"; reasons: string[]; attemptId?: string }
 function object(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }

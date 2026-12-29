@@ -1,0 +1,42 @@
+/** @verifies RESP-CHAT-WORKSPACE */
+import { expect, test } from "bun:test";
+import type { Block } from "../src/chat/model/projection";
+import { conversationKey } from "../src/chat/model/chat-state";
+import { testLinksFor, testRequestsFor } from "../src/workspace/verification/requests";
+
+function command(turnId: string, text = "bun test", threadId = "one"): Block {
+  return {
+    kind: "command", id: text, threadId, turnId, command: text, cwd: null, output: "", outputTruncated: false,
+    running: false, status: "completed", exitCode: 0, startedAt: null, endedAt: null,
+  };
+}
+
+test("TEST는 선택한 대화의 검사만 요청별로 묶고 최근 순서와 요청 제목을 유지한다", () => {
+  const blocks: Block[] = [
+    { kind: "user", id: "u", threadId: "one", turnId: "a", text: "  점검  ", state: "accepted", error: null },
+    command("a"), command("a", "npm run test"), command("b", "node --test"), command("b", "echo test"),
+    command("b", "bun test", "two"),
+  ];
+  const requests = testRequestsFor(blocks, "one", "b", false);
+  expect(requests.map(({ label, commands }) => [label, commands.map(block => block.command)])).toEqual([
+    ["최근 요청 · 요청 2", ["node --test"]],
+    ["이전 요청 · 점검", ["bun test", "npm run test"]],
+  ]);
+  expect(testRequestsFor(blocks, "one", "c", false)[0]).toEqual({ turnId: "c", label: "최근 요청 · 관측 결과 없음", commands: [] });
+  expect(testRequestsFor(blocks, "one", "b", true)[0]).toEqual({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
+});
+
+test("TEST 링크는 성공한 턴과 중단된 최근 턴을 구분하며 전환·실행 중에는 잘못된 요청을 노출하지 않는다", () => {
+  const requests = testRequestsFor([command("a"), command("b")], "one", "b", false);
+  const context = {
+    projection: {
+      threadId: "one",
+      terminalTurns: new Map([[conversationKey("one", "a"), "completed"], [conversationKey("one", "b"), "interrupted"]] as const),
+    },
+    threadId: "one", visibleTurnId: "b", working: false, summaryBlocked: false,
+  };
+  expect(testLinksFor(requests, context)).toEqual({ eligible: new Set(["a"]), showTestSummary: true, testLinkTurn: "b" });
+  expect(testLinksFor(requests, { ...context, threadId: "two" })).toEqual({ eligible: new Set(), showTestSummary: false, testLinkTurn: null });
+  expect(testLinksFor(requests, { ...context, summaryBlocked: true }).testLinkTurn).toBeNull();
+  expect(testLinksFor(requests, { ...context, visibleTurnId: "a", working: true }).eligible.size).toBe(0);
+});

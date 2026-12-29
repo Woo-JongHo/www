@@ -3,13 +3,13 @@
  * @verifies RESP-CHAT-MESSAGES-PREVIEW
  */
 import { describe, expect, test } from "bun:test";
-import { commandLogTokens, commandOutput, jsonTokens, shellTokens } from "../src/command-preview";
+import { commandLogTokens, commandOutput, jsonTokens, shellTokens } from "../src/chat/model/command-preview";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readTestOutput } from "../src/test-observation.mts";
-import { summarizeTestRuns, CommandView } from "../src/command-card";
-import { ChatRowMemoryContext } from "../src/chat-row-state";
-import { project } from "../src/projection";
+import { readTestOutput } from "../src/platform/model/test-observation.mts";
+import { summarizeTestRuns, CommandView } from "../src/chat/renderer/command-card";
+import { ChatRowMemoryContext } from "../src/chat/renderer/chat-row-state";
+import { project } from "../src/chat/model/projection";
 import type { AppEvent } from "../src/shared";
 
 function renderCommand(block: Extract<ReturnType<typeof project>["blocks"][number], { kind: "command" }>, open = true, raw = false) {

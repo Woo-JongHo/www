@@ -4,12 +4,12 @@
 import { expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { projectAgentOverview } from "../src/agent-overview";
-import { NativeActivityView, ResourceActivitySidebar } from "../src/native-activity-view";
-import { ObservedTests } from "../src/command-card";
-import { restoreConversationEvents } from "../src/conversations";
-import { projectNativeActivity } from "../src/native-activity";
-import { project } from "../src/projection";
+import { projectAgentOverview } from "../src/activity/model/agent-overview";
+import { NativeActivityView, ResourceActivitySidebar } from "../src/activity/renderer/native-activity-view";
+import { ObservedTests } from "../src/chat/renderer/command-card";
+import { restoreConversationEvents } from "../src/session/main/conversations";
+import { projectNativeActivity } from "../src/activity/model/native-activity";
+import { project } from "../src/chat/model/projection";
 import type { AppEvent, ResourceSnapshot } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown): AppEvent {

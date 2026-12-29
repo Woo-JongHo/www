@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 import { expect, test } from "bun:test";
 import { DatabaseSync } from "node:sqlite";
-import { prepareDevelopmentCatalog, initializeMapStore, latestFtaRun, publishMap, readStoredMap, type CapturedNode } from "../src/node-map-store";
+import { prepareDevelopmentCatalog, initializeMapStore, latestFtaRun, publishMap, readStoredMap, type CapturedNode } from "../src/node-map/main/node-map-store";
 
 test("조회는 정상 스냅샷만 보며 중복 입력과 부분 쓰기 실패를 처리한다", async () => {
   const db = new DatabaseSync(":memory:");

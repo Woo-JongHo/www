@@ -6,8 +6,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import snapshot from "../src/architecture.generated.json";
-import { initializeMapStore, publishMap, readStoredMap } from "../src/node-map-store";
-import { checkWwwMap, publishWwwMap, readWwwMap } from "../src/www-map-store";
+import { initializeMapStore, publishMap, readStoredMap } from "../src/node-map/main/node-map-store";
+import { checkWwwMap, publishWwwMap, readWwwMap } from "../src/node-map/main/www-map-store";
 
 test("WWW 지도 전체를 관계·근거·상태 모델로 보존해 읽기 전용 파일에서 복원한다", async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "www-map-"));

@@ -1,26 +1,33 @@
 /**
  * 탭별 슬래시 명령 실행과 선택창 상태, 입력창 포커스 복귀를 관리한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { goalAction } from "../../chat-state";
-import type { ConversationEventState } from "../../chat-state";
-import type { ChatSendContext, ChatSendState, ModelChoice } from "../../chat-send";
-import type { Block } from "../../projection";
+import { goalAction } from "../model/chat-state";
+import type { ConversationEventState } from "../model/chat-state";
+import type { ChatSendContext, ChatSendState, ModelChoice } from "../renderer/chat-send";
+import type { Block } from "../model/projection";
 import type { ChatTheme, NativeGoalStatus, NativeModelOption, SelectionRef, WwwApi } from "../../shared";
-import type { useSelection } from "../../workspace/selection/use-selection";
 import { sideContext } from "./side-context";
 
 type Command      = Parameters<ChatSendContext["runSlash"]>[0]                          ;
 type SideRequest  = { selection: SelectionRef; thread: string }                         ;
 type SideQuestion = SideRequest & { question: string; answer?: string; error?: string } ;
 
+interface CommandSelection {
+  threadId   : string | null;
+  transition : { threadRef: Readonly<RefObject<string | null>> };
+  requireSelection(): SelectionRef;
+  matchesSelection(value: SelectionRef): boolean;
+}
+
 interface CommandInput {
-  api             : WwwApi                                ;
-  selection       : ReturnType<typeof useSelection>       ;
+  api             : Pick<WwwApi, "startThread" | "askSideQuestion" | "controlGoal" | "compactThread" | "listModels">;
+  selection       : CommandSelection                      ;
   sendState       : ChatSendState                         ;
   transcriptState : RefObject<ConversationEventState>     ;
   promptInput     : RefObject<HTMLTextAreaElement | null> ;

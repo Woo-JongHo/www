@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { openMapStore, prepareDevelopmentCatalog } from "./node-map-store.ts";
-import { checkWwwMap, publishWwwMap, type WwwMapSnapshot } from "./www-map-store.ts";
+import { openMapStore, prepareDevelopmentCatalog } from "./node-map/main/node-map-store.ts";
+import { checkWwwMap, publishWwwMap, type WwwMapSnapshot } from "./node-map/main/www-map-store.ts";
 
 function verifyCatalog(db: DatabaseSync): void {
   const integrity = db.prepare("PRAGMA integrity_check").all();

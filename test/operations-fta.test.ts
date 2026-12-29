@@ -3,7 +3,7 @@ import { mkdtemp,writeFile,rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { initFta,importFtaLogs,monitoring,resolveFta } from "../src/operations-fta";
+import { initFta,importFtaLogs,monitoring,resolveFta } from "../src/operations/main/operations-fta";
 
 const name="fta_20261201_131950.log";
 const example=[

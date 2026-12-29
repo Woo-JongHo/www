@@ -4,11 +4,11 @@
  */
 import      { useCallback, useEffect, useRef, useState    } from "react"                      ;
 import type { ComponentProps, RefObject                   } from "react"                      ;
-import      { NativeActivityView, ResourceActivitySidebar } from "../../native-activity-view" ;
-import type { liveChatInput                               } from "../../chat-state"           ;
-import      { isVerificationCommand                       } from "../../chat-status"          ;
-import      { executionResultCounts                       } from "../../projection"           ;
-import type { Block, Projection, ExecutionResultCounts    } from "../../projection"           ;
+import      { NativeActivityView, ResourceActivitySidebar } from "../../activity/renderer/native-activity-view" ;
+import type { liveChatInput                               } from "../../chat/model/chat-state"           ;
+import      { isVerificationCommand                       } from "../../chat/model/chat-status"          ;
+import      { executionResultCounts                       } from "../../chat/model/projection"           ;
+import type { Block, Projection, ExecutionResultCounts    } from "../../chat/model/projection"           ;
 import type { ScopedAppEvent                              } from "../../shared"               ;
 
 import type { WorkspaceView } from "../sidebar/navigation";

@@ -4,8 +4,8 @@
  */
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ContextHistoryView } from "../src/context-history-view";
-import { projectContextHistory } from "../src/context-history";
+import { ContextHistoryView } from "../src/activity/renderer/context-history-view";
+import { projectContextHistory } from "../src/activity/model/context-history";
 import type { AppEvent, NativeCompactionRecord } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown, historical = false): AppEvent {

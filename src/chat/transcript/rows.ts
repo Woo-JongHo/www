@@ -4,9 +4,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { conversationKey                 } from "../../chat-state" ;
-import      { isProcessBlock, sameProcessTurn } from "../../projection" ;
-import type { Block, ProcessBlock, Projection } from "../../projection" ;
+import      { conversationKey                 } from "../model/chat-state" ;
+import      { isProcessBlock, sameProcessTurn } from "../model/projection" ;
+import type { Block, ProcessBlock, Projection } from "../model/projection" ;
 import type { TurnState                       } from "../../shared"     ;
 
 type TranscriptRow = { block: Block; process?: ProcessBlock[] };

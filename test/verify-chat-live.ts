@@ -3,10 +3,10 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { JsonRpcClient, type RpcMessage } from "../src/rpc";
-import { resolveNativeCodex } from "../src/native-command";
-import { createConversationService } from "../src/conversations";
-import { project } from "../src/projection";
+import { JsonRpcClient, type RpcMessage } from "../src/codex/main/rpc";
+import { resolveNativeCodex } from "../src/codex/main/native-command";
+import { createConversationService } from "../src/session/main/conversations";
+import { project } from "../src/chat/model/projection";
 
 interface Session {
   child   : ChildProcessWithoutNullStreams ;

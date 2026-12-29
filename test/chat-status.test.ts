@@ -1,6 +1,6 @@
 /** @verifies RESP-CHAT-WORKSPACE */
 import { expect, test } from 'bun:test';
-import { chatStatus, isVerificationCommand, type ChatStatusInput } from '../src/chat-status';
+import { chatStatus, isVerificationCommand, type ChatStatusInput } from '../src/chat/model/chat-status';
 const idle: ChatStatusInput = {sending:false,switching:false,working:false,turn:'idle',turnId:null,transport:'disconnected',interrupt:'idle',approvals:0};
 test('고정 상태는 전송·시작·작업·승인·중단·종료·연결 미확인을 구별한다', () => {
   expect(chatStatus(idle).label).toBe('요청 대기');

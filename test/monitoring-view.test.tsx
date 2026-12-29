@@ -3,8 +3,8 @@
  */
 import      { expect, test         } from "bun:test"                                    ;
 import      { renderToStaticMarkup } from "react-dom/server"                            ;
-import      { projectAgentOverview } from "../src/agent-overview"                       ;
-import type { Block                } from "../src/projection"                           ;
+import      { projectAgentOverview } from "../src/activity/model/agent-overview"                       ;
+import type { Block                } from "../src/chat/model/projection"                           ;
 import      { MonitoringView       } from "../src/workspace/monitoring/monitoring-view" ;
 
 function command(status: "failed" | "declined" | "unknown"): Block {

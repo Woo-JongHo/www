@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
+import { isBuiltin } from "node:module";
 import ts from "typescript";
 import { collectWorkflowStatecharts } from "./workflow/statechart.ts";
 
@@ -92,7 +93,7 @@ function read(root: string, file: string): string {
   observeBuildData(file);
   return readFileSync(architecturePath(root, file), "utf8").replace(/\r\n/g, "\n");
 }
-function sources(root: string, directory: string): string[] {
+export function sources(root: string, directory: string): string[] {
   observeBuildData(directory + "/");
   return readdirSync(architecturePath(root, directory), { withFileTypes: true }).flatMap((entry) => {
     if (/^\.(?:boxbox-stage\.\d+\.[0-9a-f-]{36}\..+|.+\.boxbox-write\.lock)$/i.test(entry.name)) return [];
@@ -199,7 +200,7 @@ function annotations(file: string, sourceText: string) {
       const parsed  = ts        .createSourceFile(file, `${comment}\nexport const annotation = 0;`, ts.ScriptTarget.Latest, true) ;
       for (const tag of ts.getJSDocTags(parsed.statements[0]!)) {
         const name = tag.tagName.text;
-        if (!["architecture", "implements", "verifies"].includes(name)) continue;
+        if (!["architecture", "implements", "verifies", "moduleApi"].includes(name)) continue;
         if (!first || range.end > first.getStart(source)) fail(`${file}: 선언은 첫 문장 앞 JSDoc에만 허용합니다.`);
         const value = tag.getText(parsed).slice(name.length + 1).replace(/\r?\n[ \t]*\*?[ \t]*$/, "").trim() ;
         const line  = source.getLineAndCharacterOfPosition(range.pos + tag.getStart(parsed)).line + 1        ;
@@ -217,7 +218,7 @@ function annotations(file: string, sourceText: string) {
   const verifies       = values("verifies"    ) ;
   unique(implementsTags.map((tag) => tag.id), `${file}: 구현 선언`);
   unique(verifies.map((tag) => tag.id), `${file}: 검증 선언`);
-  return { source, architecture, implementsTags, verifies };
+  return { source, architecture, implementsTags, verifies, publicApi: tags.some(tag => tag.name === "moduleApi") };
 }
 function containsTest(source: ts.SourceFile): boolean {
   const origins = new Set<string>()                                    ;
@@ -300,7 +301,7 @@ function containsTest(source: ts.SourceFile): boolean {
   visit(source);
   return found;
 }
-export function checkArchitectureContract(root: string, dependencies: FileDependency[]) {
+export function checkArchitectureContract(root: string, dependencies: FileDependency[], excluded: DependencyGraph["excluded"] = []) {
   const contract         = loadStructure(root)                                                       ;
   const requirements     = loadRequirements(root, contract.specFiles)                                ;
   const nodes            = new Map(contract.nodes.map((node) => [node.id, node]))                    ;
@@ -309,9 +310,11 @@ export function checkArchitectureContract(root: string, dependencies: FileDepend
   for (const node of contract.nodes) {
     if (!contract.nodes.some((child) => child.parent === node.id) && !requirements.some((requirement) => requirement.nodeId === node.id)) fail(`leaf 요구 누락 ${node.id}`);
   }
+  const api = new Set<string>();
   const declarations: ArchitectureDeclaration[] = [];
   for (const file of managedArchitectureSources(root)) {
     const tags = annotations(file, read(root, file));
+    if (tags.publicApi) api.add(file);
     if (tags.architecture.length !== 1) fail(`${file}: 구조 선언은 정확히 하나여야 합니다.`);
     const declaration = tags.architecture[0]!;
     if (!nodes.has(declaration.id)) fail(`${file}: 미정의 구조 ${declaration.id}`);
@@ -348,8 +351,106 @@ export function checkArchitectureContract(root: string, dependencies: FileDepend
     if (!from || !to) fail(`관리 범위 밖 의존성 입력 ${edge.from} → ${edge.to}`);
     if (from !== to && !nodes.get(from)!.allowedDependencies.includes(to)) fail(`미허용 의존성 ${from} → ${to} (${edge.from} → ${edge.to})`);
   }
+  checkModuleBoundaries({ edges: dependencies, excluded }, api);
   const statecharts = existsSync(path.join(root, "docs/architecture/statecharts"))
     ? collectWorkflowStatecharts(root, contract.nodes.map((node) => node.id)) : undefined;
   const digest = createHash("sha256").update(JSON.stringify({ contract: contract.raw, specs: contract.specFiles.map((file) => [file, read(root, file)]), declarations, tests: tests.map((test) => ({ ...test, source: read(root, test.file) })), ...(statecharts ? { statecharts } : {}) })).digest("hex");
   return { rootId: contract.rootId, nodes: contract.nodes, requirements, declarations, tests, digest, ...(statecharts ? { statecharts } : {}) };
+}
+
+type Runtime = "main" | "preload" | "renderer" | "model" | "tool";
+const entryRuntime = new Map<string, Runtime>([
+  ["src/node-map-cli.ts", "main"], ["src/www-map-cli.ts", "main"],
+  ["src/main.ts", "main"], ["src/preload.ts", "preload"], ["src/renderer.tsx", "renderer"], ["src/shared.ts", "model"],
+]);
+
+/** 모듈의 실행 환경은 파일 위치로 결정한다. 모델과 계약은 양쪽에서 사용할 수 있다. */
+export function productRuntime(file: string): Runtime {
+  if (file === "scripts/workflow/statechart-guards.ts") return "model";
+  if (!file.startsWith("src/")) return "tool";
+  const entry = entryRuntime.get(file);
+  if (entry) return entry;
+  const [, feature, area] = file.split("/");
+  if (area === "main" || area === "renderer" || area === "model") return area;
+  if (feature === "workspace" || feature === "diagnostics" || feature === "chat") return "renderer";
+  throw Error("실행 위치가 정의되지 않았습니다: " + file);
+}
+
+export function assertAcyclic(edges: FileDependency[], label: string) {
+  const imports = new Map<string, Set<string>>();
+  for (const { from, to } of edges) {
+    const targets = imports.get(from) ?? new Set<string>();
+    targets.add(to);
+    imports.set(from, targets);
+  }
+  const done = new Set<string>();
+  const active = new Set<string>();
+  function visit(file: string) {
+    if (done.has(file)) return;
+    if (active.has(file)) {
+      const stack = [...active, file];
+      throw Error(label + " 순환 의존성: " + stack.slice(stack.indexOf(file)).join(" → "));
+    }
+    active.add(file);
+    for (const target of imports.get(file) ?? []) visit(target);
+    active.delete(file);
+    done.add(file);
+  }
+  for (const file of imports.keys()) visit(file);
+}
+
+interface DependencyGraph {
+  edges: FileDependency[];
+  excluded: { file: string; specifier: string; reason: string }[];
+}
+
+/** 지도 밖 개발 도구도 제품의 공개 파일만 읽어야 한다. */
+export function checkRepositoryDependencies(root: string, graph: DependencyGraph) {
+  const targets = new Set(graph.edges.map(edge => edge.to).filter(file => productRuntime(file) !== "tool"));
+  const api = new Set([...targets].filter(file => annotations(file, read(root, file)).publicApi));
+  checkModuleBoundaries(graph, api);
+}
+
+function featureOf(file: string) {
+  if (!file.startsWith("src/")) return "tooling";
+  return file.split("/")[1]!;
+}
+
+/** 공개 파일은 기존 구조 선언과 같은 헤더에 명시한다. 타입도 변경 시 소비자에게 영향을 준다. */
+export function checkModuleBoundaries(graph: DependencyGraph, api: ReadonlySet<string>) {
+  assertAcyclic(graph.edges, "파일");
+  const modules: FileDependency[] = [];
+  for (const { from, to } of graph.edges) {
+    const origin = productRuntime(from);
+    if (origin === "tool") {
+      if (to.startsWith("src/") && !api.has(to)) throw Error("개발 도구의 비공개 모듈 접근: " + to);
+      continue;
+    }
+    const target = productRuntime(to);
+    const feature = featureOf(from);
+    const other = featureOf(to);
+    if (target === "tool") {
+      if (origin !== "main" || !to.startsWith("scripts/workflow/")) throw Error("개발 도구 접근 위반: " + from + " → " + to);
+      continue;
+    }
+    if (origin === "preload" && to !== "src/shared.ts") throw Error("preload 실행 환경 위반: " + to);
+    if (target !== "model" && origin !== target) throw Error("실행 환경 위반: " + from + " → " + to);
+    if (feature === other) continue;
+    if (!api.has(to)) throw Error("비공개 모듈 접근: " + from + " → " + to);
+    modules.push({ from: feature, to: other });
+  }
+  assertAcyclic(modules, "기능");
+  for (const { file, specifier, reason } of graph.excluded) {
+    const runtime = productRuntime(file);
+    if (runtime === "tool") continue;
+    if (reason === "outside-scope") throw Error("검사 범위 밖 참조: " + file + " → " + specifier);
+    if (reason !== "external") continue;
+    const electron = specifier === "electron" || specifier.startsWith("electron/");
+    const react = /^(react|react-dom|react-markdown)(\/|$)/.test(specifier);
+    if ((electron && file !== "src/main.ts" && file !== "src/preload.ts")
+      || ((specifier.startsWith("node:") || isBuiltin(specifier)) && runtime !== "main")
+      || (react && runtime !== "renderer")) {
+      throw Error("외부 실행 환경 위반: " + file + " → " + specifier);
+    }
+  }
 }

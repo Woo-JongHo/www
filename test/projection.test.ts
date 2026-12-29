@@ -2,8 +2,8 @@
  * @verifies RESP-CHAT-MESSAGES-PROJECTION
  */
 import { expect, test } from "bun:test";
-import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, project } from "../src/projection";
-import { createConversationService, restoreConversationEvents } from "../src/conversations";
+import { executionResultCounts, hasUnresolvedApproval, isTranscriptUpdate, project } from "../src/chat/model/projection";
+import { createConversationService, restoreConversationEvents } from "../src/session/main/conversations";
 import type { AppEvent, ScopedAppEvent } from "../src/shared";
 const event = (seq: number, method: string, params: unknown, extra: Partial<AppEvent> & { approvalToken?: string; connectionGeneration?: number; processEpoch?: string; sessionId?: string; workspaceKey?: string; selectionEpoch?: number } = {}): AppEvent => ({ seq, at: "2026-01-01T00:00:00Z", kind: "notification", method, params, ...extra });
 

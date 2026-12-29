@@ -133,3 +133,17 @@ test("선택이 바뀐 뒤 도착한 오류는 새 대화에 표시하지 않는
   await pending;
   expect(calls).toEqual(["save", "lock", "unlock"]);
 });
+
+test("복원이 필요한 현재 대화만 다시 열며 다른 선택의 미확정 표시와 중복 클릭은 무시한다", async () => {
+  const { ctx, calls, selectConversation } = fixture();
+  ctx.reopen = { workspace: after, threadId: "old" };
+  await selectConversation("old");
+  ctx.reopen = { workspace: before, threadId: "other" };
+  await selectConversation("old");
+  expect(calls).toEqual([]);
+  ctx.reopen = { workspace: before, threadId: "old" };
+  const pending = selectConversation("old");
+  await selectConversation("old");
+  await pending;
+  expect(calls).toEqual(["save", "lock", "open", "restore", "thread", "chat", "unlock"]);
+});

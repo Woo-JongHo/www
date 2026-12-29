@@ -10,14 +10,14 @@
  */
 import      { memo, useMemo                                                         } from "react"                ;
 import type { ReactNode                                                             } from "react"                ;
-import type { AgentOverviewProjection                                               } from "../../agent-overview" ;
-import      { ChatMessage                                                           } from "../../chat-message"   ;
-import      { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle } from "../../chat-row-state" ;
-import type { ChatRowMemory                                                         } from "../../chat-row-state" ;
-import      { conversationKey                                                       } from "../../chat-state"     ;
-import      { CommandView                                                           } from "../../command-card"   ;
-import      { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS,  } from "../../projection"     ;
-import type { Block, ProcessBlock, Projection                                       } from "../../projection"     ;
+import type { AgentOverviewProjection                                               } from "../../activity/model/agent-overview" ;
+import      { ChatMessage                                                           } from "../renderer/chat-message"   ;
+import      { ChatDetails, ChatRowMemoryContext, CommandExpansion, useChatRowToggle } from "../renderer/chat-row-state" ;
+import type { ChatRowMemory                                                         } from "../renderer/chat-row-state" ;
+import      { conversationKey                                                       } from "../model/chat-state"     ;
+import      { CommandView                                                           } from "../renderer/command-card"   ;
+import      { executionResultCounts, hasUnresolvedApproval, MAX_OUTPUT_CODE_UNITS,  } from "../model/projection"     ;
+import type { Block, ProcessBlock, Projection                                       } from "../model/projection"     ;
 import type { AppEvent, TurnState                                                   } from "../../shared"         ;
 import      { transcriptProcessRows                                                 } from "./rows"               ;
 import type { TurnResult                                                            } from "./rows"               ;

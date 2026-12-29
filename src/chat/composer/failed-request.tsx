@@ -1,10 +1,11 @@
 /**
  * 전송에 실패한 원문과 첨부를 표시하고 현재 초안과의 충돌을 막는다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { SendDraft             } from "../../chat-draft" ;
+import type { SendDraft             } from "../renderer/chat-draft" ;
 import      { ChatAttachmentPreview } from "./composer-view"  ;
 
 interface FailedRequestProps {

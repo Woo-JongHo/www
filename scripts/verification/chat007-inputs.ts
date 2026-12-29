@@ -52,7 +52,7 @@ export function verifyMonitorBundle(repo: string, inputs: Record<string, BundleI
     for (const edge of info.imports) {
       if (edge.kind === "dynamic-import" && !isBuiltin(edge.path)) throw Error("미관찰 import: " + edge.path);
       if (edge.path.startsWith("scripts/") && edge.original && !path.extname(edge.original)) throw Error("해석 후보가 정해지지 않은 스크립트: " + edge.original);
-      if (edge.path.endsWith("architecture.generated.json") && relative !== "src/architecture.ts") throw Error("새 설계도 소비 경로: " + relative);
+      if (edge.path.endsWith("architecture.generated.json") && relative !== "src/ecosystem/model/architecture.ts") throw Error("새 설계도 소비 경로: " + relative);
     }
   }
 }

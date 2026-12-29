@@ -4,7 +4,7 @@
  */
 import      { useCallback, useEffect, useRef, useState               } from "react"                      ;
 import type { DashboardSnapshot, DashboardWork, SelectionRef, WwwApi } from "../../shared"               ;
-import      { sameSelection                                          } from "../../chat-state"           ;
+import      { sameSelection                                          } from "../../chat/model/chat-state"           ;
 import type { useSelection                                           } from "../selection/use-selection" ;
 import type { WorkspaceView                                          } from "../sidebar/navigation"      ;
 

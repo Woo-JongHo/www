@@ -9,22 +9,19 @@ import { inspectWorkLock, recoverWorkLock, withWorkLock, WorkLockBusyError, type
 import { createOutputSpool } from "../workflow/adapters/gjc.ts";
 import type { ReviewRunner } from "../workflow/review.ts";
 import { resolveExecutionEnvironment } from "../workflow/evidence.ts";
-import { assertEvaluationSelection, assertEvaluationSubjectRoles, evaluationArgumentValue, evaluationCommand, evaluationSearchPath, runEvaluationCheck, type CheckObservation } from "./evaluation.ts";
+import { assertEvaluationSelection, assertEvaluationSubjectRoles, evaluationArgumentValue, evaluationCommand, evaluationSearchPath, runEvaluationCheck, type CheckObservation, type EvaluationPlan } from "./evaluation.ts";
 import { evaluatorImplementationDigest, runtimeBinaryDigest, volatileEnvironment } from "./environment.ts";
 import { loadHarnessReviewPolicy, pendingReview, performReview, prepareReview, reviewCriteriaDigest, reviewEvidenceCurrent, validReviewGate, type ReviewGate } from "./review.ts";
 import { readReviewAccess, rememberReview403, reviewAccessBlocked, type AnthropicAccess } from "./review-provider.ts";
 import { captureDirectorySnapshot, captureProjectSnapshot, copyDirectorySnapshot, copyProjectSnapshot, projectHead, verifyProjectSnapshot, type Entry } from "./snapshot.ts";
+
+export type { EvaluationPlan } from "./evaluation.ts";
 
 type Mode = "QUICK" | "EXPLORE" | "VERIFY";
 type WriteScope = "read-only" | "isolated-copy";
 type Phase = "PREPARING" | "READY" | "RUNNING" | "VERIFYING" | "BLOCKED" | "COMPLETED";
 interface SnapshotManifest { digest: string; entries: Entry[] }
 interface Baseline extends SnapshotManifest { fullDigest?: string; dependency?: SnapshotManifest | null }
-export interface EvaluationPlan {
-  cases: { id: string; input: string; expected: string }[];
-  checks: { id: string; command: string; args: string[]; expectedTestIds?: string[]; subjectPaths?: string[]; verifierPaths?: string[] }[];
-  environment?: { toolsDirectory?: string; npmCache?: string };
-}
 interface FrozenEvaluationPlan {
   digest: string;
   plan: EvaluationPlan;

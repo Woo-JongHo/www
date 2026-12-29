@@ -3,14 +3,16 @@ import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { nativeWorkPanelContext, projectWorkPanel } from "../src/work-panel";
-import { createWorkPanelSession } from "../src/work-panel-session";
-import { WorkPanelVerification, WorkPanelView } from "../src/work-panel-view";
+import { nativeWorkPanelContext, projectWorkPanel } from "../src/work-panel/model/work-panel";
+import { createSessionChannels } from "../src/bridge/main/channels";
+import { registerVerificationRead } from "../src/work-panel/main/verification";
+import { createWorkPanelSession } from "../src/work-panel/main/work-panel-session";
+import { WorkPanelVerification, WorkPanelView } from "../src/work-panel/renderer/work-panel-view";
 import type { AppEvent, DashboardWorkDetail } from "../src/shared";
 import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition } from "../src/work-panel-binding";
+import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelBinding, saveWorkPanelTransition } from "../src/work-panel/main/work-panel-binding";
 
 const detail: DashboardWorkDetail = {
   projectKey: "www", workId: "work-36d312bc-a767-4e3e-a581-01898b35f75f", title: "하네스 패널", sourcePath: "docs/work/Chat/143/work.json",
@@ -168,4 +170,68 @@ test("이전 JSON은 bound로 읽고 pending·ambiguous 전이와 이전 상태 
   expect(await readWorkPanelBinding(root, thread)).toEqual(legacy);
   await restoreWorkPanelBinding(root, thread, null);
   expect(await readWorkPanelBinding(root, thread)).toBeNull();
+});
+
+test("원문을 읽는 동안 같은 작업의 패널 갱신이 실패하면 이전 결과를 반환하지 않는다", async () => {
+  const root = "/workspace";
+  const threadId = "thread";
+  let failRefresh = false;
+  const panel = createWorkPanelSession({
+    publish() {}, verificationPending: () => false, canRefresh: () => false,
+    refresh: async () => null,
+    read: async () => {
+      if (failRefresh) throw new Error("read failed");
+      return detail;
+    },
+  });
+  const refresh = () => panel.select(root, threadId, [detail.workId], false, () => true);
+  const channels = createSessionChannels(() => false, () => {});
+  const request = { threadId, workId: detail.workId, attemptId: "attempt", path: "output" };
+  const invoke = () => channels.invoke("verification:artifact", [threadId, request]);
+  let reads = 0;
+  registerVerificationRead(channels.handle, expected => expect(expected).toBe(threadId),
+    () => ({ root, threadId, binding: panel.snapshot, bindingEpoch: panel.bindingEpoch }),
+    async () => {
+      reads++;
+      await refresh();
+      return "원문";
+    });
+  try {
+    await refresh();
+    await expect(invoke()).resolves.toBe("원문");
+    failRefresh = true;
+    await expect(invoke()).rejects.toThrow("작업이 바뀌었습니다");
+    expect(panel.snapshot).toMatchObject({ state: "failed", threadId, workId: detail.workId });
+    await expect(invoke()).rejects.toThrow("현재 대화");
+    expect(reads).toBe(2);
+  } finally { panel.reset(); }
+});
+
+test("조회 중 실패·다른 작업·초기화를 거쳐 같은 연결로 돌아와도 이전 원문을 폐기한다", async () => {
+  const threadId = "thread";
+  const panel = createWorkPanelSession({
+    publish() {}, verificationPending: () => false, canRefresh: () => false,
+    refresh: async () => null, read: async () => detail,
+  });
+  const channels = createSessionChannels(() => false, () => {});
+  const request = { threadId, workId: detail.workId, attemptId: "attempt", path: "output" };
+  const invoke = () => channels.invoke("verification:artifact", [threadId, request]);
+  const root = "/workspace";
+  registerVerificationRead(channels.handle, expected => expect(expected).toBe(threadId),
+    () => ({ root, threadId, binding: panel.snapshot, bindingEpoch: panel.bindingEpoch }), async () => "원문");
+  try {
+    const initial = await panel.select(root, threadId, [detail.workId], false, () => true);
+    if (!initial) throw Error("작업 패널이 필요합니다.");
+    for (const transition of [
+      () => panel.apply({ ...initial, state: "failed", detail: null }),
+      () => panel.apply({ ...initial, workId: "another" }),
+      () => panel.reset(),
+    ]) {
+      const pending = invoke();
+      transition();
+      panel.publish(initial);
+      await expect(pending).rejects.toThrow("작업이 바뀌었습니다");
+      await expect(invoke()).resolves.toBe("원문");
+    }
+  } finally { panel.reset(); }
 });

@@ -25,7 +25,7 @@ const entry = path.join(evidence, "race-entry.tsx");
 const bundle = path.join(evidence, "race-bundle.js");
 await fs.writeFile(entry, `import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { DashboardView } from ${JSON.stringify(path.join(root, "src/dashboard-view.tsx"))};
+import { DashboardView } from ${JSON.stringify(path.join(root, "src/dashboard/renderer/dashboard-view.tsx"))};
 (async () => {
   const selection = await window.www.workspace();
   const snapshot = await window.www.dashboard(selection);

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { operationsSyncedAt, rememberEmptyOperations, syncOperations, type OperationsRemote } from "../src/operations-sync.ts";
+import { operationsSyncedAt, rememberEmptyOperations, syncOperations, type OperationsRemote } from "../src/operations/main/operations-sync.ts";
 
 if (process.versions.bun) {
   test("Electron과 동일한 Node SQLite로 운영 동기화 검증", () => {

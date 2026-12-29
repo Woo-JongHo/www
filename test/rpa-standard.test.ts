@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readRpaStandard } from "../src/rpa-standard";
+import { readRpaStandard } from "../src/node-map/main/rpa-standard";
 
 test("RPA 표준은 승인된 지도와 같은 프로젝트의 최신 종료 기록만 표시한다", async () => {
   const root = await mkdtemp(join(tmpdir(), "www-rpa-standard-"));

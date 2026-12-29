@@ -1,23 +1,33 @@
 /**
  * 탭의 실시간 구독을 먼저 열고 초기 대화 기록과 대기 중인 이벤트를 병합한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { belongsToConversation, eventThreadId         } from "../../chat-state"                        ;
-import type { NativeSessionSummary, ScopedAppEvent, WwwApi } from "../../shared"                            ;
-import type { useSelection                                 } from "../../workspace/selection/use-selection" ;
-import      { timingParams                                 } from "../transcript/timing"                    ;
+import { belongsToConversation, eventThreadId } from "../model/chat-state";
+import type { NativeSessionSummary, ResourceSnapshot, ScopedAppEvent, SelectionRef, WorkspaceSelection, WwwApi } from "../../shared";
+import { timingParams } from "../transcript/timing";
 
-type Selection = ReturnType<typeof useSelection>;
+interface EventSelection {
+  liveConnection: { readonly current: number };
+  transition: {
+    selectionRef  : { readonly current: WorkspaceSelection | null };
+    threadRef     : { current: string | null };
+    switchingRef  : { readonly current: boolean };
+    queuedEvents  : { current: ScopedAppEvent[] };
+    resourceQueue : { current: ResourceSnapshot[] };
+  };
+  matchesSelection(value: SelectionRef, selected?: WorkspaceSelection): boolean;
+  selectWorkspace(next: WorkspaceSelection): void;
+  selectThread(id: string | null): void;
+  acceptResources(snapshot: ResourceSnapshot): boolean;
+  beginResourceLoad(selected: SelectionRef): (snapshot: ResourceSnapshot | null) => boolean;
+}
+
 type SessionEvents = {
   api: Pick<WwwApi, "onEvent" | "onActivityResources" | "workspace" | "events" | "activityResources">;
-  selection: Pick<Selection,
-    "matchesSelection" | "selectWorkspace" | "selectThread" | "acceptResources" |
-    "beginResourceLoad" | "liveConnection"
-  > & {
-    transition: Pick<Selection["transition"], "selectionRef" | "threadRef" | "switchingRef" | "queuedEvents" | "resourceQueue">;
-  };
+  selection: EventSelection;
   latestSession  : { current: Pick<NativeSessionSummary, "workspace" | "threadId"> } ;
   sendState      : { sending: boolean }                                              ;
   timingReceipts : { current: Map<string, number | null> }                           ;

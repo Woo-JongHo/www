@@ -4,7 +4,7 @@ PASS
 새 source digest에 대한 공식 Electron 검증은 내부 결과 `passed`, 종료 코드 `0`, `sourceStable: true`입니다.  
 실제 probe의 활동 항목 **11개가 모두 `true`**였고, 현재 범위에서 추가 제품 결함은 발견하지 못했습니다.
 
-세 문서 모두 snapshot에 **실제 포함된 사건**과 큐에만 있는 live 사건을 구분합니다. 이는 낮은 seq의 live라도 snapshot에 없으면 반응시키는 [구현](../../../../src/activity-sidebar.ts#L558)과 같습니다. 다만 이전 `source-start.json`에는 세 문서 중 Chat 명세만 입력으로 포함돼 있어, 나머지 두 문서의 *이전 원문과의 문장 단위 차이*까지는 독립적으로 확인하지 못했습니다.
+세 문서 모두 snapshot에 **실제 포함된 사건**과 큐에만 있는 live 사건을 구분합니다. 이는 낮은 seq의 live라도 snapshot에 없으면 반응시키는 [구현](https://github.com/Woo-JongHo/www/blob/6c1def2aabd2b81b5718586f0b12073ff9b10103/src/activity-sidebar.ts#L558)과 같습니다. 다만 이전 `source-start.json`에는 세 문서 중 Chat 명세만 입력으로 포함돼 있어, 나머지 두 문서의 *이전 원문과의 문장 단위 차이*까지는 독립적으로 확인하지 못했습니다.
 
 - **정확한 ID 판정:** 직전 독립 집중 검사에서 고유 Hook run 20,000개가 모두 반응했고, 중복·늦은 시작 억제와 같은 연결 복원·새 연결 회수를 확인했습니다. 현재 검증 입력에서 직전과 달라진 파일은 Chat 명세뿐이므로 제품 코드에 해당 결과가 적용됩니다.
 - **snapshot/live 경합:** 실제 renderer가 사용하는 경계에서 늦은 snapshot의 연결·목록 보존, snapshot에 없는 낮은 seq live의 반응, 포함된 중복의 무재생을 확인한 상태입니다.

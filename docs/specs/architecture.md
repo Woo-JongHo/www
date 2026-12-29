@@ -432,7 +432,7 @@
 
 관리 범위는 `src`와 `scripts/workflow`의 TypeScript 및 루트 build, typed workflow, source policy, 지도 생성기, 계약 검사기다. 새 계약 검사 모듈도 자신의 구조·요구 선언이 필요하다. migration.json은 과거 이관 계획이며 실행기의 입력이 아니다.
 
-파일 경로를 옮기더라도 책임이 유지되면 구조 ID와 요구 ID를 유지한다. 새 파일은 직접 구조·구현을 선언해야 하며 경로 이름에서 소속을 추정하지 않는다. `src/architecture.ts`와 `src/architecture-tree.ts`는 `arch.blueprint.layout` 및 `RESP-BLUEPRINT-LAYOUT`을 함께 구현한다. 테스트는 각 실제 검증 선언 위치에 연결된다.
+파일 경로를 옮기더라도 책임이 유지되면 구조 ID와 요구 ID를 유지한다. 새 파일은 직접 구조·구현을 선언해야 하며 경로 이름에서 소속을 추정하지 않는다. `src/ecosystem/model/architecture.ts`와 `src/ecosystem/model/architecture-tree.ts`는 `arch.blueprint.layout` 및 `RESP-BLUEPRINT-LAYOUT`을 함께 구현한다. 테스트는 각 실제 검증 선언 위치에 연결된다.
 
 테스트 연결은 닫힌 AST 등록 문법으로만 수용한다. `bun:test`·`node:test`의 모든 value import(별칭·namespace·기본 가져오기 포함)를 framework-origin 루트로 식별하되, 수용 API는 named `test`·`it`·`describe`, Node named `suite`와 Node 기본 `test`의 **bare identifier 직접 호출**뿐이다. type-only import는 제외한다. property·element·call·태그 template과 괄호·`as`·타입 assertion·non-null·`satisfies` 래핑을 따라 framework 루트를 식별한다. `.if`·`.skipIf`·`.todoIf`·`.each`·태그형 each·`.only`·`.skip`·`.todo`, 깊은 `test.describe.skip`, namespace 멤버와 호출 결과 재호출 등은 조건·문자값과 무관하게 전체 하위 탐색을 중단한다. 지원 API 외의 framework API와 그 별칭도 중립 영역으로 다시 탐색하지 않는다.
 

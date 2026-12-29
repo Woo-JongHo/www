@@ -4,7 +4,7 @@
 import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { acceptedFeedbackRequest, consumeFeedbackOutput, isWwwFeedback } from "../src/feedback-service";
+import { acceptedFeedbackRequest, consumeFeedbackOutput, isWwwFeedback } from "../src/feedback/main/feedback-service";
 
 test("채팅에서 보고한 WWW 화면 문제를 자동 접수 대상으로 식별한다", () => {
   expect(isWwwFeedback("오른쪽 패널에 스킬 불이 안 들어와")).toBe(true);

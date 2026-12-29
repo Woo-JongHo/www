@@ -8,29 +8,10 @@ import path from "node:path";
 import { criteriaDigest } from "./evidence.ts";
 import type { WorkLocation } from "./types.ts";
 
-export const ARTIFACT_CHECKS = {
-  spec: ["purpose", "journeys", "boundaries", "outcomes"],
-  consistency: ["coverage", "alignment", "terminology"],
-} as const;
-export type ArtifactKind = keyof typeof ARTIFACT_CHECKS;
-export interface ArtifactReference { path: string; line: number }
-export interface ArtifactCheck {
-  id: string;
-  result: "satisfied" | "finding" | "not_applicable";
-  reason: string;
-  references: ArtifactReference[];
-}
-export interface ArtifactReview {
-  id: string;
-  version: 1;
-  kind: ArtifactKind;
-  depth: "brief" | "full";
-  summary: string;
-  reviewedAt: string;
-  digest: string;
-  checks: ArtifactCheck[];
-  coverage: { criterionId: string; tasks: ArtifactReference[] }[];
-}
+import { ARTIFACT_CHECKS, type ArtifactKind, type ArtifactReference, type ArtifactReview } from "./artifact-contract.ts";
+export { ARTIFACT_CHECKS } from "./artifact-contract.ts";
+export type * from "./artifact-contract.ts";
+
 export interface ArtifactDocument { path: string; source: string | null }
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);

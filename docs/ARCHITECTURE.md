@@ -4,6 +4,8 @@
 
 ## 범위와 읽는 방법
 
+[기능별 변경 안내](architecture/modules.md)에서 각 기능의 진입점과 테스트를 찾는다. 공개 파일은 첫 JSDoc에 `@moduleApi`가 있다. 기능 사이 타입·실행 의존성은 같은 방향을 유지한다.
+
 이 문서는 제품의 실행 구조와 WWW를 개발하는 프로세스의 연결을 설명한다. [제품 기준](PRODUCT.md)은 목적과 범위, [Chat 명세](specs/chat.md)는 의도된 동작, [공통 계약](skills/WORKFLOW.md)은 작업·권한·증거·완료 규칙을 소유한다. 코드에 존재하는 구조와 새 개발 경로의 검증 상태를 구분해서 읽는다.
 
 ## 진입 화면과 작업 보드
@@ -39,21 +41,31 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 | 모듈 | 책임과 소유 상태 |
 |---|---|
 | `src/main.ts` | Electron 창·단일 인스턴스, 공유 프로젝트/리소스 원장, 세션 생성·조회·종료, 검증된 IPC 라우팅과 앱 전체 종료 |
-| `src/native-session.ts` | 탭별 작업 폴더·Native child/RPC·thread/turn·사건 순번·승인·연결 세대·목록·계측·리포트 조회 범위 |
-| `src/session-registry.ts` | 세션 ID와 기본 세션, 프로젝트/thread의 단일 소유권 예약·커밋·회수 |
-| `src/native-chat.ts` | 새 스레드의 한국어 진행 설명 지침·cwd params와 새 대화·재개가 공유하는 Bypass 승인·sandbox 정책, 턴의 text 입력·detailed 공개 요약 요청 |
-| `src/rpc.ts` | JSONL 프레임과 JSON-RPC 요청 ID, 대기 응답, EOF·오류 처리 |
+| `src/session/main/native-session.ts` | 탭별 선택·thread/turn·승인과 사건 순서, 기능별 요청 등록 |
+| `src/session/main/connection.ts` | 프로젝트 확인, 동시 연결의 초기화 공유, RPC 소유권, 세대와 종료. 연결 교체 뒤 도착하는 이전 사건은 폐기 |
+| `src/session/main/thread-transition.ts` | 복원 중 동일 연결의 이전·후보 대화별 대기열, 합산 한도, 한 번만 꺼낼 수 있는 사건 |
+| `src/workspace/selection/transitions.ts` | 세션 요약의 선택 필드 `requiresReopen`이 참이고 탭·프로젝트·프로세스·선택 세대·대화가 일치할 때만 현재 대화 재선택으로 복원. 일반 재선택은 그대로 유지 |
+| `src/session/main/processes.ts`, `src/bridge/main/channels.ts` | 자식 종료와 drain, IPC 호출 전후 알림 |
+| `src/activity/main/inventory.ts`, `src/session/main/development-tools.ts` | 카탈로그 최신 요청과 턴별 도구 선언 |
+| `src/dashboard/main/queries.ts`, `src/work-panel/main/verification.ts` | 등록된 프로젝트의 대시보드 조회, 연결된 작업의 원문 접근과 재확인 |
+| `src/reports/main/session.ts` | 조회 저장소·완료 수집·내보내기와 선택별 결과 게시 |
+| `src/session/main/session-registry.ts` | 세션 ID와 기본 세션, 프로젝트/thread의 단일 소유권 예약·커밋·회수 |
+| `src/codex/model/native-chat.ts` | 새 스레드의 한국어 진행 설명 지침·cwd params와 새 대화·재개가 공유하는 Bypass 승인·sandbox 정책, 턴의 text 입력·detailed 공개 요약 요청 |
+| `src/codex/main/rpc.ts` | JSONL 프레임과 JSON-RPC 요청 ID, 대기 응답, EOF·오류 처리 |
 | `src/preload.ts`, `src/shared.ts` | renderer에 노출하는 제한된 인터페이스와 공유 계약 |
-| `src/projection.ts` | 관찰 사건을 thread/turn/item/request에 연결하고 화면 블록·상태로 바꾸는 순수 투영 |
-| `src/native-activity.ts` | 같은 사건을 답변 턴·활동·모델 관측·누적 토큰과 안전한 턴 차분·계정 한도로 바꾸는 순수 투영 |
-| `src/activity-sidebar.ts` | 등록 Skills·Hooks snapshot과 구조화된 읽기·동기 Hook 시작을 고정 행·pulse로 바꾸고 thread/run/중복 경계를 지키는 순수 투영 |
-| `src/agent-overview.ts`, `src/agent-overview-view.tsx`, `src/agent-overview.css` | 현재 요청·공개 진행·계획·실제 Subagent의 투영·표현 |
-| `src/native-activity-view.tsx`, `src/native-activity.css` | 기본 Agent 개요 배치·원장 경고와 별도 상세 모니터·카탈로그·누적 관측·모션 축소 표시 |
-| `src/activity-ledger.ts` | main 전용 최소 관측 원장, 안정 ID upsert·원자 저장·한도·오류·coverage |
-| `src/projects.ts` | realpath 기반 프로젝트 식별, 앱 데이터의 최근·즐겨찾기 인덱스 |
-| `src/session-api.tsx` | 조회·리포트 API를 탭 ID에 연결하고 다른 탭의 사건·리소스를 걸러내는 React provider |
-| `src/session-tabs.tsx` | 탭 선택·추가·닫기와 프로젝트·실행·승인·실패 표시, 키보드 이동 |
-| `src/renderer.tsx` | SessionShell의 열린 탭과 활성 탭, 탭별 App의 입력·전송·펼침·읽기 위치와 화면 표현 |
+| `src/chat/model/projection.ts` | 관찰 사건을 thread/turn/item/request에 연결하고 화면 블록·상태로 바꾸는 순수 투영 |
+| `src/activity/model/native-activity.ts` | 같은 사건을 답변 턴·활동·모델 관측·누적 토큰과 안전한 턴 차분·계정 한도로 바꾸는 순수 투영 |
+| `src/activity/model/activity-sidebar.ts` | 등록 Skills·Hooks snapshot과 구조화된 읽기·동기 Hook 시작을 고정 행·pulse로 바꾸고 thread/run/중복 경계를 지키는 순수 투영 |
+| `src/activity/model/agent-overview.ts`, `src/activity/renderer/agent-overview-view.tsx`, `src/activity/renderer/agent-overview.css` | 현재 요청·공개 진행·계획·실제 Subagent의 투영·표현 |
+| `src/activity/renderer/native-activity-view.tsx`, `src/activity/renderer/native-activity.css` | 기본 Agent 개요 배치·원장 경고와 별도 상세 모니터·카탈로그·누적 관측·모션 축소 표시 |
+| `src/activity/main/activity-ledger.ts` | main 전용 최소 관측 원장, 안정 ID upsert·원자 저장·한도·오류·coverage |
+| `src/projects/main/projects.mts` | realpath 기반 프로젝트 식별, 앱 데이터의 최근·즐겨찾기 인덱스 |
+| `src/bridge/renderer/session-api.tsx` | 조회·리포트 API를 탭 ID에 연결하고 다른 탭의 사건·리소스를 걸러내는 React provider |
+| `src/workspace/selection/use-conversation-stream.ts` | 탭 구독과 해제, 이력·읽기 위치, 입력 시점의 최신 세션과 화면 투영 |
+| `src/workspace/selection/conversation-stream.ts` | 선택과 연결 세대를 대조해 사건·활동·새 내용 알림을 함께 계산 |
+| `src/workspace/workspace-surfaces.tsx` | 보고서의 프로젝트별 첫 열기와 화면 유지, 지도와 RPA 화면 표시 |
+| `src/workspace/switcher/session-tabs.tsx` | 탭 선택·추가·닫기와 프로젝트·실행·승인·실패 표시, 키보드 이동 |
+| `src/renderer.tsx` | SessionShell의 열린 탭과 활성 탭, 테마 및 탭별 WorkspaceApp 유지 |
 
 renderer는 Node 기능을 직접 사용하지 않는다. 권한 있는 동작은 main의 허용된 IPC를 통한다. Native의 응답과 도구 출력은 관찰 데이터이며 권한을 확대하는 지시로 해석하지 않는다.
 
@@ -81,7 +93,7 @@ SessionShell은 비활성 App을 마운트한 채 숨긴다. 탭 선택만으로
 
 기본 사이드바는 `agent-overview.ts`가 현재 요청에 투영한 공개 할 일·판단과 실제 Subagent를 읽는다. main이 검증한 공개 Todo는 선택적인 하위 목록 한 단계까지 전달된다. 원장 DTO는 기본바의 누락·저장 실패 경고에만 쓰고 누적 리소스·Hook·전체 카탈로그는 상세 모니터에서 표시한다. 다음 목록·pulse 계약은 그 상세 모니터 카탈로그에 적용하며 누적 관측 원장과 구별한다. renderer가 제한된 IPC로 목록 새로고침을 요청하면 main은 같은 app-server 연결에서 `skills/list`와 `hooks/list`를 독립 호출하고 cwd·필수 배열·항목 shape를 검증한 최소 메타데이터를 `activity/skillsListed`·`activity/hooksListed` 사건으로 게시한다. `skills/changed`는 Skills 재조회 신호이며 스레드 시작 뒤에는 선택 환경을 포함한 Hook 목록을 다시 읽는다. workspace·thread별 최신 요청 세대는 요청을 시작할 때 main이 교체하고 응답 게시 전에 다시 대조하므로, 새 요청이 대기하거나 실패한 동안에도 이전 응답을 수용하지 않는다. 선택 thread 목록은 workspace 목록보다 우선한다. 한 목록의 실패가 다른 목록을 숨기지 않고 부분 응답은 전체 목록으로 표현하지 않는다.
 
-실제 app-server 초기화 성공만 transport 연결 세대를 증가시킨다. 대화 복원·새 대화는 `transport/status`로 현재 표시 상태와 같은 연결 세대를 전달하므로 채팅 투영의 연결 표시는 유지하면서 사이드바의 연결 수명주기 중복 방지를 지우지 않는다. 사이드바는 단조 증가 AppEvent seq를 scalar high-water mark로 압축한다. Skill 읽기와 Hook run key는 연결 세대별 실제 문자열 집합으로 정확히 보존하며, 해시는 고정 64개 bucket을 고르는 용도로만 쓴다. reducer update마다 wrapper와 bucket 배열을 한 번 복사하고 변경된 bucket의 `Set`만 copy-on-write하므로 이전 React state를 변경하지 않으면서 전체 집합 복사를 피한다. 이 필수 상태는 연결 세대의 고유 key 수에 비례해 증가하고 실제 새 연결에서만 회수한다. 관측·pulse·thread 목록 cache는 각각 512·512·32개로 제한한다.
+새 app-server 연결 시도마다 연결 세대가 증가한다. 초기화가 성공해야 transport/connected를 발행한다. 대화 복원·새 대화는 `transport/status`로 현재 표시 상태와 같은 연결 세대를 전달하므로 채팅 투영의 연결 표시는 유지하면서 사이드바의 연결 수명주기 중복 방지를 지우지 않는다. 사이드바는 단조 증가 AppEvent seq를 scalar high-water mark로 압축한다. Skill 읽기와 Hook run key는 연결 세대별 실제 문자열 집합으로 정확히 보존하며, 해시는 고정 64개 bucket을 고르는 용도로만 쓴다. reducer update마다 wrapper와 bucket 배열을 한 번 복사하고 변경된 bucket의 `Set`만 copy-on-write하므로 이전 React state를 변경하지 않으면서 전체 집합 복사를 피한다. 이 필수 상태는 연결 세대의 고유 key 수에 비례해 증가하고 실제 새 연결에서만 회수한다. 관측·pulse·thread 목록 cache는 각각 512·512·32개로 제한한다.
 
 등록 목록과 새 활동은 다른 입력이다. 최신 목록 snapshot은 대화의 AppEvent 이력과 독립한 renderer 상태로 유지한다. Skill은 등록 path와 구조화된 `commandActions.read`의 `SKILL.md` path가 일치할 때 읽기 시작에서 반응하며 한 commandActions의 여러 읽기를 각각 보존한다. Hook은 event name·source path·display order·handler type의 단일 일치와 run ID를 사용하며 시작에서만 반응한다. 읽기와 run 중복 억제는 연결 수명주기 상태라 이력 절단으로 풀리지 않고 완료 뒤 늦은 시작도 막으며, 새 `transport/connected`에서만 초기화한다. renderer는 bootstrap·대화 전환마다 snapshot 경계를 시작하고 그동안의 live 사건을 큐에 둔다. snapshot과 큐를 seq로 병합하고 snapshot에 실제 포함된 사건은 복원으로, 큐에만 있는 live 사건은 snapshot 최대 seq보다 낮아도 새 pulse로 적용한다. 실패 때도 큐를 현재 thread에 배출한다. 경계 token은 취소된 StrictMode effect나 이전 전환 응답이 새 경계를 drain하지 못하게 한다. reducer는 일반 사건 watermark보다 오래된 catalog·transport 사건도 요청/연결 세대와 별도 lifecycle watermark가 최신일 때 안전하게 수용하되 최신 catalog나 연결 상태를 역행시키지 않는다. 매핑이 없거나 불명확하면 감지 행으로 분리하고 기존 행을 추정해 켜지 않는다.
 
@@ -187,25 +199,25 @@ Codex 경로의 역할 로딩·일반 요청·같은 작업의 재개는 실제 
 
 scripts/generate-architecture.ts는 계약과 TypeScript compiler API의 실제 참조·행·원문·해시를 함께 생성한다. `npm run www-map:publish`는 진단 JSON을 생성하고 기기별 개발 DB에 발행한다. build.ts는 계약과 JSON의 현재성을 검사하고 기본 프로젝트와 WWW 구조도로 새 배포용 SQLite를 만든다. SQLite의 무결성과 외래 키, 복원한 지도와 JSON의 일치를 검사한다. scripts/check-architecture.ts와 전체 check는 재생성 없이 현재성을 검사한다. 실제 typed 저작 하네스의 사전 context와 사후 실패에도 연결된다.
 
-src/architecture-tree.ts는 structure의 rootId/nodes/requirements/declarations/tests에서 직계 자식·ancestor·breadcrumb·전역 검색·직접 근거·하위 포함 근거·현재 단계 의존 집계를 순수 계산한다. 균일 노드 배치와 간선별 출발/도착 통로도 같은 모델이 소유한다. src/architecture.ts의 기존 파일 참조 API·배치는 유지하며 두 파일은 arch.blueprint.layout 책임을 공유한다. src/ecosystem-view.tsx와 src/ecosystem.css는 arch.www부터 branch마다 직계 자식으로 내려가고 leaf의 명세/구현/검증 선언을 표시한다. 검색과 외부 참조 선택은 대상 부모 경로와 선택을 함께 맞춘다. 실제 import는 직계 자식 책임 ID로 축약하며 내부 공유 책임을 별도 경계로 그리지 않는다. 구성 보기와 코드 의존 보기를 분리하고 runtime/mixed/type를 구분한다. 범위 밖 참조는 상세에서 방향·대상별로 묶어 읽는다. 선택은 지도 아래 역할 요약을 갱신하고 명시적인 자세히 보기로 상세를 연다. 상세는 정본 역할 설명·하위 구성·담당 코드를 먼저 제공하고 직접 명세·구현·검증 선언을 접힘 근거에 보존한다. 생태계 화면이 탐색 열림을 소유하고 CSS는 보이는 지도에서만 화면 전환 rail로 접는다. renderer는 접근 가능한 화면 전환 이름과 기존 프로젝트·대화 DOM을 유지한다.
+src/ecosystem/model/architecture-tree.ts는 structure의 rootId/nodes/requirements/declarations/tests에서 직계 자식·ancestor·breadcrumb·전역 검색·직접 근거·하위 포함 근거·현재 단계 의존 집계를 순수 계산한다. 균일 노드 배치와 간선별 출발/도착 통로도 같은 모델이 소유한다. src/ecosystem/model/architecture.ts의 기존 파일 참조 API·배치는 유지하며 두 파일은 arch.blueprint.layout 책임을 공유한다. src/ecosystem/renderer/ecosystem-view.tsx와 src/ecosystem/renderer/ecosystem.css는 arch.www부터 branch마다 직계 자식으로 내려가고 leaf의 명세/구현/검증 선언을 표시한다. 검색과 외부 참조 선택은 대상 부모 경로와 선택을 함께 맞춘다. 실제 import는 직계 자식 책임 ID로 축약하며 내부 공유 책임을 별도 경계로 그리지 않는다. 구성 보기와 코드 의존 보기를 분리하고 runtime/mixed/type를 구분한다. 범위 밖 참조는 상세에서 방향·대상별로 묶어 읽는다. 선택은 지도 아래 역할 요약을 갱신하고 명시적인 자세히 보기로 상세를 연다. 상세는 정본 역할 설명·하위 구성·담당 코드를 먼저 제공하고 직접 명세·구현·검증 선언을 접힘 근거에 보존한다. 생태계 화면이 탐색 열림을 소유하고 CSS는 보이는 지도에서만 화면 전환 rail로 접는다. renderer는 접근 가능한 화면 전환 이름과 기존 프로젝트·대화 DOM을 유지한다.
 
-src/ecosystem.ts의 정적 노드·방향 관계·후속 방향은 별도 생태계 안내에 보존한다. renderer는 대화 DOM을 유지한 채 화면을 전환하며 기존 IPC 권한과 Native 실행 경로를 확장하지 않는다. 이 지도는 실시간 실행 그래프나 서버 색인 결과가 아니다. 구조 변경 시 [코드 설계도](CODE_BLUEPRINT.md), 생성 자료와 [생태계 명세](specs/ecosystem.md)를 함께 검토한다.
+src/ecosystem/model/ecosystem.ts의 정적 노드·방향 관계·후속 방향은 별도 생태계 안내에 보존한다. renderer는 대화 DOM을 유지한 채 화면을 전환하며 기존 IPC 권한과 Native 실행 경로를 확장하지 않는다. 이 지도는 실시간 실행 그래프나 서버 색인 결과가 아니다. 구조 변경 시 [코드 설계도](CODE_BLUEPRINT.md), 생성 자료와 [생태계 명세](specs/ecosystem.md)를 함께 검토한다.
 
 ## 작업 보고서 저장과 보기
 
 scripts/workflow/reports.ts는 같은 작업·NFC 제목별 묶음 JSON·독립 HTML, 안전한 읽기·목록·현재성 비교를 맡는다. schema2 entries의 각 schema1 기록은 UUID·내용·근거를 보존하고 신규 사건을 같은 파일에 누적한다. report-names.ts의 안정 제목 파일명은 저장과 내보내기가 공유한다. JSON 원자 교체를 정본 commit으로 삼고 HTML은 복구 가능한 파생 보기다. report-lifecycle.ts의 검증·검토·완료 훅과 공식 typed 하네스의 종료 훅이 실제 기록을 생성한다. 저작 서술은 report action에서 입력하고 자동 투영과 구분한다.
 
-src/reports-service.ts가 선택 저장소와 report ID만 사용해 읽으며 앱 목록은 같은 작업·제목의 최신 저작 기록을 우선한 한 항목으로 투영한다. core의 flat entry 목록은 완료 평가와 과거 UUID 조회에 유지한다. main의 제한된 reports IPC가 서비스와 저장 대화상자를 소유하며 renderer는 sandbox iframe으로 같은 제목의 누적 기록을 포함한 파생 HTML을 표시한다. 읽기 폴더 선택은 진행 중 Native 작업 폴더를 바꾸지 않는다. 보고서 생성 실패와 핵심 작업 기록 저장은 별도 결과다. 업무 완료 조건과 연결 범위는 [보고서 계약](skills/REPORTS.md)이 소유한다.
+src/reports/main/reports-service.ts가 선택 저장소와 report ID만 사용해 읽으며 앱 목록은 같은 작업·제목의 최신 저작 기록을 우선한 한 항목으로 투영한다. core의 flat entry 목록은 완료 평가와 과거 UUID 조회에 유지한다. main의 제한된 reports IPC가 서비스와 저장 대화상자를 소유하며 renderer는 sandbox iframe으로 같은 제목의 누적 기록을 포함한 파생 HTML을 표시한다. 읽기 폴더 선택은 진행 중 Native 작업 폴더를 바꾸지 않는다. 보고서 생성 실패와 핵심 작업 기록 저장은 별도 결과다. 업무 완료 조건과 연결 범위는 [보고서 계약](skills/REPORTS.md)이 소유한다.
 
-Native 자동 보고서는 src/native-report-input.ts의 공개 사건 수집 → src/native-reports.ts의 프로젝트별 중복 억제·직렬 큐 → src/report-judge.ts의 별도 읽기 전용 Codex subprocess → 구조화 보고서 저장으로 연결된다. main이 수명주기와 취소를 소유하며 renderer는 상태·이유·토글·재시도를 제공한다. 원문 재시도 입력은 메모리에만 보관하고 디스크에는 상태 메타데이터만 남긴다. Native 종료는 신규 작업의 수용·검증 결과를 만들지 않는다.
+Native 자동 보고서는 src/reports/main/native-report-input.ts의 공개 사건 수집 → src/reports/main/native-reports.ts의 프로젝트별 중복 억제·직렬 큐 → src/reports/main/report-judge.ts의 별도 읽기 전용 Codex subprocess → 구조화 보고서 저장으로 연결된다. main이 수명주기와 취소를 소유하며 renderer는 상태·이유·토글·재시도를 제공한다. 원문 재시도 입력은 메모리에만 보관하고 디스크에는 상태 메타데이터만 남긴다. Native 종료는 신규 작업의 수용·검증 결과를 만들지 않는다.
 
 보고서의 선택적인 narrative.reader는 독자용 이야기·요구와 결과·검사 시나리오·주요 결정·목적 있는 자료·해소 행동을 보존한다. 파서는 scripts/workflow/reports.ts가 소유하고 수동 저작·Native 판단·큐가 같은 타입을 보존한다. scripts/workflow/report-view.ts는 안전한 정적 HTML을 생성하며 구형 JSON의 재배치는 원본을 수정하지 않는다. 보고서 현재성과 저장된 검증 이력의 현재 적용성을 같은 판정으로 설명하지 않는다.
 
 ## 오픈소스 채팅과 저장 대화 연결
 
-src/conversations.ts는 Native thread/list·read·resume·turns/list 응답을 검증하고 공개 이력을 AppEvent snapshot으로 변환한다. Native가 대화 저장의 원본이며 WWW는 새 메시지 DB를 만들지 않는다. main은 현재 선택·진행 중 턴·승인·전환 guard를 소유하고 preload는 제한된 목록·선택·신규·외부 링크 IPC만 노출한다.
+src/session/main/conversations.ts는 Native thread/list·read·resume·turns/list 응답을 검증하고 공개 이력을 AppEvent snapshot으로 변환한다. Native가 대화 저장의 원본이며 WWW는 새 메시지 DB를 만들지 않는다. main은 현재 선택·진행 중 턴·승인·전환 guard를 소유하고 preload는 제한된 목록·선택·신규·외부 링크 IPC만 노출한다.
 
-renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상태를 소유한다. 명시적 대화 선택은 전환 세대와 사건 seq로 복원 snapshot·전환 중 도착한 live 사건을 병합하며 historical은 liveEvents에서 제외한다. 자동 재연결에서 main은 연결·선택·thread에 묶인 전환 큐로 read/resume 중 RPC 메시지를 보류하고, 복원 snapshot과 `conversation/reconnected` marker 다음에 한 번 배출한다. 큐는 2,000건·4 MiB로 제한하며 한도 초과는 명시 실패다. terminal snapshot의 같은 turn/item에 속한 늦은 started/delta는 내용과 관계없이 억제해 완료 상태를 다시 열지 않는다. 공개 완료 내용이 다른 authoritative `item/completed`, 새 turn/item과 실제 요청 ID가 있는 승인은 보존한다. 배출 중 실행·승인·중단 대기가 확인되면 새 prompt와 turn/start를 보내지 않는다. renderer는 marker 이전의 임의 사건을 받아들이도록 넓히지 않는다. 현재 `sameWorkspace`는 POSIX 절대경로를 검사하므로 Windows 드라이브·UNC 경로의 대화 재개는 지원이 입증되지 않았다. src/chat-row-state.tsx와 chat-state.ts는 Ovis의 행 상태·입력·인용 코드를 개작하고 chat-message.tsx는 react-markdown/GFM을 실제 메시지에 연결한다. 출처·고정 revision·변형은 docs/third-party/ovis.md가 소유한다.
+renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상태를 소유한다. 명시적 대화 선택은 전환 세대와 사건 seq로 복원 snapshot·전환 중 도착한 live 사건을 병합하며 historical은 liveEvents에서 제외한다. 자동 재연결에서 main은 연결·선택·thread에 묶인 전환 큐로 read/resume 중 RPC 메시지를 보류하고, 복원 snapshot과 `conversation/reconnected` marker 다음에 한 번 배출한다. 큐는 2,000건·4 MiB로 제한하며 한도 초과는 명시 실패다. terminal snapshot의 같은 turn/item에 속한 늦은 started/delta는 내용과 관계없이 억제해 완료 상태를 다시 열지 않는다. 공개 완료 내용이 다른 authoritative `item/completed`, 새 turn/item과 실제 요청 ID가 있는 승인은 보존한다. 배출 중 실행·승인·중단 대기가 확인되면 새 prompt와 turn/start를 보내지 않는다. renderer는 marker 이전의 임의 사건을 받아들이도록 넓히지 않는다. 현재 `sameWorkspace`는 POSIX 절대경로를 검사하므로 Windows 드라이브·UNC 경로의 대화 재개는 지원이 입증되지 않았다. src/chat/renderer/chat-row-state.tsx와 chat-state.ts는 Ovis의 행 상태·입력·인용 코드를 개작하고 chat-message.tsx는 react-markdown/GFM을 실제 메시지에 연결한다. 출처·고정 revision·변형은 docs/third-party/ovis.md가 소유한다.
 
 복원은 기존 publish의 실시간 자동보고 경로를 항목마다 재호출하지 않는다. 원문 reasoning·과거 승인 요청은 복원 대상이 아니다. 완전한 snapshot marker와 실제 이력 절단을 구분하며 사용자 전송 결과 불확실을 자동 재전송으로 해결하지 않는다. 재개 시 저장된 모델 설정을 보존하고 승인·sandbox 정책은 기존 WWW Native Bypass 정책인 `never`·`danger-full-access`로 전환한다.
 
@@ -213,21 +225,21 @@ renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상
 
 하네스 작업판은 main에서 선택한 WWW 작업 공간과 Native 대화의 연결을 로컬에 저장한다. 칸반 상세와 작업 원장 탐색·증거 적용성 판정을 공유하며, 작업판 조회는 계획과 검증 문서만 읽는다. 같은 작업판 스냅샷을 상세 실행 모니터와 Native 턴 시작·추가 지시에 전달한다. 범위가 확인된 상태만 추가 컨텍스트로 넘기며, 별도 대화의 연결과 공개 이벤트를 격리한다. 검증 영역은 상세 모니터의 스크롤 바깥에 둔다.
 
-`src/work-panel-session.ts`가 각 세션의 작업판 스냅샷, 조회 세대, 갱신 타이머와 바인딩 저장을 소유한다. Native 세션은 작업 폴더·스레드 선택의 유효성, 실행 중 여부, 추가 지시 접수와 사건 게시를 연결한다. 프로젝트·대화가 교체되거나 세션이 종료되면 작업판 조회 세대를 무효화한다. 조회 후 저장 시작 전과 저장 후 게시 전에 현재 선택을 확인한다. 바인딩 파일의 최종 교체와 추가 지시 실패 후 복원·삭제는 선택 유효성 확인과 같은 동기 구간에서 처리한다.
+`src/work-panel/main/work-panel-session.ts`가 각 세션의 작업판 스냅샷, 조회 세대, 갱신 타이머와 바인딩 저장을 소유한다. Native 세션은 작업 폴더·스레드 선택의 유효성, 실행 중 여부, 추가 지시 접수와 사건 게시를 연결한다. 프로젝트·대화가 교체되거나 세션이 종료되면 작업판 조회 세대를 무효화한다. 조회 후 저장 시작 전과 저장 후 게시 전에 현재 선택을 확인한다. 바인딩 파일의 최종 교체와 추가 지시 실패 후 복원·삭제는 선택 유효성 확인과 같은 동기 구간에서 처리한다.
 
 검증 기준별 최신 시도 선택과 적용성 평가는 `scripts/workflow/evidence.ts`가 소유하고 CLI와 대시보드가 공유한다. 화면은 제한된 읽기 관측을 제공하고 미평가 사유를 표시한다. 전체 업무의 완료 판정과 다음 행동은 Workflow 원장이 소유한다.
 
-`src/command-card.tsx`는 투영의 명령 상태와 관측 시각을 읽고 펼침을 기존 대화별 행 메모리에 보존한다. `src/command-preview.ts`가 원문 토큰을 보존하는 제한된 JSON 표시 정렬·구문 토큰·검토 출력 보고값 식별을 소유하며 원본 보관 한도는 `projection.ts`가 계속 소유한다. 카드의 원문 전환·복사는 수신 문자열을 사용하고 JSON 표시는 저장·투영 상태를 변경하지 않는다. `renderer.tsx`는 모니터 접힘과 본문 크기 변경 시 따라가기를 연결한다. `native-activity.ts`는 최신 작업과 과거 선택을 위한 사건 투영·연결·마지막 활동을 제공하고 뷰는 공개 과정과 실시간 상태를 구분한다.
+`src/chat/renderer/command-card.tsx`는 투영의 명령 상태와 관측 시각을 읽고 펼침을 기존 대화별 행 메모리에 보존한다. `src/chat/model/command-preview.ts`가 원문 토큰을 보존하는 제한된 JSON 표시 정렬·구문 토큰·검토 출력 보고값 식별을 소유하며 원본 보관 한도는 `projection.ts`가 계속 소유한다. 카드의 원문 전환·복사는 수신 문자열을 사용하고 JSON 표시는 저장·투영 상태를 변경하지 않는다. `renderer.tsx`는 모니터 접힘과 본문 크기 변경 시 따라가기를 연결한다. `native-activity.ts`는 최신 작업과 과거 선택을 위한 사건 투영·연결·마지막 활동을 제공하고 뷰는 공개 과정과 실시간 상태를 구분한다.
 
 [WWW 디자인 역할](../agents/www-design/AGENT.md)은 디자인 산출물·상태 규칙·개발 인계를 맡는 계약이다. 기존 `www-design` 단계 스킬과 다른 역할이며 파일 존재만으로 호스트 자동 등록을 뜻하지 않는다. 제품 Native의 모델·권한을 변경하지 않는다. 토큰과 컴포넌트 규칙은 [디자인 시스템](design-system.md)에 기록한다.
 
-`src/www-activity.ts`는 WWW 정본 역할·스킬 목록과 선택 저장소 범위의 경로 식별, 확장 없는 리터럴 cat 참조 식별을 소유한다. native-activity는 근거를 `wwwArtifact`와 source로 보존하고 renderer가 workspacePath를 전달한다. 뷰는 전용 흐름과 범용 Native 진단을 분리하며 실제 적용을 추론하지 않는다.
+`src/activity/model/www-activity.ts`는 WWW 정본 역할·스킬 목록과 선택 저장소 범위의 경로 식별, 확장 없는 리터럴 cat 참조 식별을 소유한다. native-activity는 근거를 `wwwArtifact`와 source로 보존하고 renderer가 workspacePath를 전달한다. 뷰는 전용 흐름과 범용 Native 진단을 분리하며 실제 적용을 추론하지 않는다.
 
 새 작업 revision·신규 보고서의 최초 JSON 출력 책임은 `arch.development.records.serialization`의 `scripts/workflow/work-json.ts`에 둔다. type-only 도메인 참조로 runtime 순환을 피하고 파일·기존 JSON text를 받는 formatter API는 제공하지 않는다. Node 파일시스템 정책 로드는 `preflight.ts`가 고정 `docs/architecture/work-output.json`에서 수행하며 실제 저장·잠금·외부 변경 검사·atomic publication은 기존 work/report/Native writer가 소유한다. 사건 저장 모듈 `record.ts`와 `.www` 메타데이터의 책임은 유지한다.
 
 ## 실행 버전과 릴리즈 경계
 
-`scripts/release.ts`가 기준 커밋부터 first-parent 버전·저장소 소스 digest를 계산한다. `build.ts`는 공식 구조 확인 후 동일한 식별 객체를 main·renderer와 dist metadata에 주입한다. `src/build-info.ts`는 주입 상수를 공유하고 Electron 제목과 renderer의 버전 표시가 이를 사용한다. 실행 중 작업 폴더의 Git 상태를 실행 바이너리의 버전으로 오인하지 않는다.
+`scripts/release.ts`가 기준 커밋부터 first-parent 버전·저장소 소스 digest를 계산한다. `build.ts`는 공식 구조 확인 후 동일한 식별 객체를 main·renderer와 dist metadata에 주입한다. `src/platform/model/build-info.ts`는 주입 상수를 공유하고 Electron 제목과 renderer의 버전 표시가 이를 사용한다. 실행 중 작업 폴더의 Git 상태를 실행 바이너리의 버전으로 오인하지 않는다.
 
 릴리즈 CLI는 깨끗한 소스의 검증 전후 식별과 번들 metadata를 대조하고, 번들만 격리해 Electron arm64 앱·zip·manifest·SHA256SUMS를 만든다. GitHub Actions는 main artifact 전달과 태그 Release 게시를 나눈다. BoxBox는 CI/개발 생성 경계에만 있으며 배포 runtime에는 넣지 않는다. 설치 전제·서명과 공증의 한계는 [릴리즈 안내](RELEASING.md)에 있다.
 

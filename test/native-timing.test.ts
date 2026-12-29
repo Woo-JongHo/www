@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { createNativeTiming, type NativeTimingEvent } from "../src/native-timing";
-import { createNativeLifecycle } from "../src/native-lifecycle";
+import { createNativeTiming, type NativeTimingEvent } from "../src/session/main/native-timing";
+import { createNativeLifecycle } from "../src/session/main/native-lifecycle";
 
 function setup() {
   let time = 100;

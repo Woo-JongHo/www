@@ -39,8 +39,7 @@ if (mode === "multiple") {
 await seedProbeProjects(root, profile, mode === "multiple" ? [workspace, workspaceB] : []);
 const legacyPath = path.join(evidence, "json-only-project");
 await fs.mkdir(legacyPath);
-const registryModule = "../src/projects.ts";
-const { createProjectRegistry } = await import(registryModule);
+const { createProjectRegistry } = await import("../src/projects/main/projects.mts");
 await createProjectRegistry({ userData: await fs.realpath(profile) }).register(await fs.realpath(legacyPath));
 const databasePath = path.join(profile, "projects.sqlite3");
 const fixture = new DatabaseSync(databasePath);

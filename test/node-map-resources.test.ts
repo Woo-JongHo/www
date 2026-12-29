@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { localMapPaths, mapResourceConfig, resourcesForUnit } from "../src/node-map-resources";
+import { localMapPaths, mapResourceConfig, resourcesForUnit } from "../src/node-map/main/node-map-resources";
 
 function settings(archive:string, split: string | null = "분할면장") {
   const tasks={

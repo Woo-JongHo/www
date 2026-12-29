@@ -9,8 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { captureWorkReport, listWorkReports, publishWorkReport } from "../scripts/workflow/reports.ts";
-import { createReportService } from "../src/reports-service";
-import { reportFrameHtml } from "../src/reports-view";
+import { createReportService } from "../src/reports/main/reports-service";
+import { reportFrameHtml } from "../src/reports/renderer/reports-view";
 
 async function repository(t: TestContext, withWork = true) {
   const repo = await fs.mkdtemp(path.join(os.tmpdir(), "www-report-service-"));

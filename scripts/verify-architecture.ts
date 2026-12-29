@@ -379,7 +379,7 @@ verification: try {
     await assert(`JSON.stringify([...document.querySelectorAll('.blueprint-node')].map(n=>n.dataset.nodeId).sort())===${JSON.stringify(JSON.stringify(snapshot.structure.nodes.filter((entry) => entry.parent === 'arch.chat.sessions').map((entry) => entry.id).sort()))}`, '중간 단계는 해당 책임의 직계 자식만 표시');
     await assert("document.querySelector('[aria-label=\"역할과 책임\"]').textContent.includes('대화별 초안') && document.querySelector('[aria-label=\"역할과 책임\"]').textContent.includes('요청')", '대화 세션의 구체적인 역할·책임 설명');
     await assert("document.querySelectorAll('.blueprint-component-list button').length===3 && document.querySelector('.blueprint-component-list').textContent.includes('Native 대화 요청 구성') && document.querySelector('.blueprint-component-list').textContent.includes('Native 대화 목록과 복원') && document.querySelector('.blueprint-component-list').textContent.includes('대화별 초안과 읽기 상태')", '대화 세션의 세 구성과 각 설명 표시');
-    await assert("['src/chat-state.ts','src/conversations.ts','src/native-chat.ts'].every(file=>document.querySelector('.blueprint-owned-code').textContent.includes(file))", 'branch 상세에서 하위 담당 코드까지 확인');
+    await assert("['src/chat/model/chat-state.ts','src/session/main/conversations.ts','src/codex/model/native-chat.ts'].every(file=>document.querySelector('.blueprint-owned-code').textContent.includes(file))", 'branch 상세에서 하위 담당 코드까지 확인');
     await capture('intermediate');
     await click(nodeSelector('arch.chat.sessions.restore'));
     await assert(selected('arch.chat.sessions.restore'), '실제 세 번째 클릭: 복원 leaf 선택');

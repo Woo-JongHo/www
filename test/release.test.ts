@@ -92,7 +92,7 @@ test("실제 Bun 번들의 빌드 상수가 식별 객체를 보존한다", asyn
   const f = fixture();
   try {
     const info = buildInfo(f.root);
-    const result = await Bun.build({ entrypoints: [join(import.meta.dir, "../src/build-info.ts")], target: "browser", format: "cjs", define: { __WWW_BUILD_INFO__: JSON.stringify(info) } });
+    const result = await Bun.build({ entrypoints: [join(import.meta.dir, "../src/platform/model/build-info.ts")], target: "browser", format: "cjs", define: { __WWW_BUILD_INFO__: JSON.stringify(info) } });
     expect(result.success).toBe(true);
     const output = result.outputs[0];
     if (!output) throw Error("번들 출력 누락");

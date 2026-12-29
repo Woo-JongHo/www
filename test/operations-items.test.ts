@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect,test } from "bun:test";
-import { collectItems,initItems,listItems,listItemSources,pinItem } from "../src/operations-items";
+import { collectItems,initItems,listItems,listItemSources,pinItem } from "../src/operations/main/operations-items";
 import type { DashboardSnapshot, DashboardWork } from "../src/shared";
 
 const work:DashboardWork={id:"work-302c05ac-98d2-4d0c-9a42-425d15d6e74d",projectKey:"www",title:"대시보드에서 작업 확인",

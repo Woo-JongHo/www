@@ -2,27 +2,27 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { appBuildInfo } from "./build-info";
+import { appBuildInfo } from "./platform/model/build-info";
 import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
 import { randomUUID } from "node:crypto";
 import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { acceptedFeedbackRequest, createFeedbackService } from "./feedback-service";
-import { createNativeSession } from "./native-session";
-import { createSessionRegistry } from "./session-registry";
-import { createActivityLedger, type ActivityLedger } from "./activity-ledger";
-import { createProjectRegistry } from "./projects";
-import { createCatalogProjects } from "./project-catalog";
-import { createNativeReportHarness } from "./native-reports";
-import { judgeNativeReport } from "./report-judge";
+import { acceptedFeedbackRequest, createFeedbackService } from "./feedback/main/feedback-service";
+import { createNativeSession } from "./session/main/native-session";
+import { createSessionRegistry } from "./session/main/session-registry";
+import { createActivityLedger, type ActivityLedger } from "./activity/main/activity-ledger";
+import { createProjectRegistry } from "./projects/main/projects.mts";
+import { createCatalogProjects } from "./projects/main/project-catalog";
+import { createNativeReportHarness } from "./reports/main/native-reports";
+import { judgeNativeReport } from "./reports/main/report-judge";
 import type { ChatTheme } from "./shared";
-import { commandFrom, operationsService } from "./operations";
+import { commandFrom, operationsService } from "./operations/main/operations";
 import type { DashboardSnapshot } from "./shared";
-import { openMapStore, prepareDevelopmentCatalog } from "./node-map-store";
-import { readWwwMap } from "./www-map-store";
-import { localMapPaths } from "./node-map-resources";
-import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map";
+import { openMapStore, prepareDevelopmentCatalog } from "./node-map/main/node-map-store";
+import { readWwwMap } from "./node-map/main/www-map-store";
+import { localMapPaths } from "./node-map/main/node-map-resources";
+import { loadFtaNodeMap, updateFtaNodeMap } from "./node-map/main/node-map";
 import { DEFAULT_CHAT_THEME, isChatTheme } from "./shared";
 import { reportFileStem } from "../scripts/workflow/report-names.ts";
 

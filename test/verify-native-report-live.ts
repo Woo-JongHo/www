@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { judgeNativeReport, type NativeReportInput } from "../src/report-judge";
-import { createNativeReportHarness, type NativeReportJob } from "../src/native-reports";
+import { judgeNativeReport, type NativeReportInput } from "../src/reports/main/report-judge";
+import { createNativeReportHarness, type NativeReportJob } from "../src/reports/main/native-reports";
 import { readWorkReport } from "../scripts/workflow/reports.ts";
 
 // 명시 실행하는 실제 모델 검사다. bun test의 자동 탐색 대상이 아니다.

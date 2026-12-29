@@ -1,12 +1,13 @@
 /**
  * 세션 상태에서 대화 기록 화면에 필요한 입력을 구성한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useMemo        } from "react"                ;
-import type { ChatRowMemory  } from "../../chat-row-state" ;
-import type { Block          } from "../../projection"     ;
+import type { ChatRowMemory  } from "../renderer/chat-row-state" ;
+import type { Block          } from "../model/projection"     ;
 import      { resultAnchors  } from "./rows"               ;
 import      { TranscriptView } from "./transcript-view"    ;
 import type { RowProps       } from "./transcript-view"    ;

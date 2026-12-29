@@ -4,10 +4,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createConversationService, type ConversationEvent } from "../../src/conversations";
-import { createNativeLifecycle } from "../../src/native-lifecycle";
-import { project } from "../../src/projection";
-import { JsonRpcClient } from "../../src/rpc.ts";
+import { createConversationService, type ConversationEvent } from "../../src/session/main/conversations";
+import { createNativeLifecycle } from "../../src/session/main/native-lifecycle";
+import { project } from "../../src/chat/model/projection";
+import { JsonRpcClient } from "../../src/codex/main/rpc.ts";
 
 const [scenario, fixture] = process.argv.slice(2);
 assert.ok((scenario === "conversations" || scenario === "native-lifecycle") && fixture);

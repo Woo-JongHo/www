@@ -7,7 +7,7 @@ import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { resolveNativeCodex } from "../src/native-command.ts";
+import { resolveNativeCodex } from "../src/codex/main/native-command.ts";
 
 test("현재 OS의 Codex 실행 계약과 없는 Windows 실행 파일을 구분한다", () => {
   if (process.platform !== "win32") {

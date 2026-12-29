@@ -7,8 +7,8 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
-import { judgeNativeReport, ReportJudgeError, type NativeReportInput } from "../src/report-judge";
-import { createNativeReportHarness, type NativeReportJob } from "../src/native-reports";
+import { judgeNativeReport, ReportJudgeError, type NativeReportInput } from "../src/reports/main/report-judge";
+import { createNativeReportHarness, type NativeReportJob } from "../src/reports/main/native-reports";
 import { parseReportReader, type ReportReader } from "../scripts/workflow/reports.ts";
 
 const fixtureNode = process.versions.bun ? (process.env.npm_node_execpath || "node") : process.execPath;
@@ -19,7 +19,7 @@ const input: NativeReportInput = {
   prompt    : "리포트 화면을 구현해줘"                                    ,
   answer    : "변경과 검증 결과를 보고합니다."                            ,
   commands  : [{ command: "npm test", exitCode: 0, status: "completed" }] ,
-  files     : ["src/reports-view.tsx"]                                    ,
+  files     : ["src/reports/renderer/reports-view.tsx"]                                    ,
   truncated : false                                                       ,
 };
 
@@ -27,10 +27,10 @@ const report = { needed: true, reason: "구현과 검증 내용을 다시 읽을
 
 const reader: ReportReader = {
   story        : "대화에서 작업을 찾기 어려워 보고서 화면을 요청했습니다. 공개 답변에는 화면을 연결했다는 기록이 있습니다. npm test 종료 코드 0을 관찰했지만 앱 수용은 미확인입니다. 화면 수용 여부는 별도로 확인해야 합니다." ,
-  requirements : [{ requirement: "작업을 보고서로 읽기", result: "Native 답변에 화면 연결이 기록됨", evidence: "src/reports-view.tsx", limitations: "실제 앱 확인은 미수행" }]                                                 ,
+  requirements : [{ requirement: "작업을 보고서로 읽기", result: "Native 답변에 화면 연결이 기록됨", evidence: "src/reports/renderer/reports-view.tsx", limitations: "실제 앱 확인은 미수행" }]                                                 ,
   checks       : [{ target: "보고서 관련 테스트", method: "npm test", expected: null, observed: "종료 코드 0", limitations: "업무 수용 확인과 별개" }]                                                                         ,
   decisions    : [{ problem: "확인 범위 설명", basis: "명령 관찰만 제공됨", alternatives: [], choice: "앱 수용을 미확인으로 표시", tradeoff: null }]                                                                           ,
-  references   : [{ path: "src/reports-view.tsx", purpose: "보고서 화면 변경 위치 확인" }]                                                                                                                                     ,
+  references   : [{ path: "src/reports/renderer/reports-view.tsx", purpose: "보고서 화면 변경 위치 확인" }]                                                                                                                                     ,
   nextActions  : [{ action: "앱에서 보고서 화면 확인", owner: null, doneWhen: "저장된 보고서를 화면에서 읽을 수 있음", impact: null }]                                                                                         ,
 };
 

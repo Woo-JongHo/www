@@ -1,13 +1,13 @@
 /**
  * 실시간 이벤트 수신부터 React 반영 후 두 번째 화면 프레임까지의 시간을 기록한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useEffect } from "react";
 import type { RefObject } from "react";
 import type { NativeTimingEvent, ScopedAppEvent } from "../../shared";
-import type { WorkspaceView } from "../../workspace/sidebar/navigation";
 import { timingParams } from "../transcript/timing";
 
 export const afterTwoFrames = () => new Promise<void>((resolve) =>
@@ -20,7 +20,7 @@ export function useFrameTiming(
   timingReceipts : RefObject<Map<string, number | null>> ,
   events         : readonly ScopedAppEvent[]             ,
   sendEventStart : number                                ,
-  view           : WorkspaceView                         ,
+  chatVisible    : boolean                               ,
 ) {
   useEffect(() => {
     const receipts = timingReceipts.current;
@@ -45,9 +45,9 @@ export function useFrameTiming(
         performance.mark("www:renderer-commit-frame", { detail: {
           traceId: timing.traceId, phase: timing.phase, status: timing.status, seq,
           mainElapsedMs: timing.elapsedMs, rendererReceiveToFrameMs: frameAt - receivedAt,
-          chatVisible: view === "chat", definition: "renderer receive to second animation frame after React commit; main clock is separate",
+          chatVisible, definition: "renderer receive to second animation frame after React commit; main clock is separate",
         } });
       }
     });
-  }, [events, sendEventStart, view]);
+  }, [events, sendEventStart, chatVisible]);
 }

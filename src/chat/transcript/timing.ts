@@ -4,7 +4,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { conversationKey, eventThreadId, eventTurnId } from "../../chat-state" ;
+import      { conversationKey, eventThreadId, eventTurnId } from "../model/chat-state" ;
 import type { AppEvent, NativeTimingEvent                 } from "../../shared"     ;
 
 /** 저장 이력에는 실제 시작 시간이 없을 수 있어 실시간 사건끼리만 짝짓는다. */

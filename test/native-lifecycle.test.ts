@@ -4,12 +4,12 @@
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "../src/native-lifecycle";
-import { JsonRpcClient } from "../src/rpc";
-import { createDevelopmentService } from "../src/development";
-import { createWorkPanelSession } from "../src/work-panel-session";
+import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "../src/session/main/native-lifecycle";
+import { JsonRpcClient } from "../src/codex/main/rpc";
+import { createDevelopmentService } from "../src/session/main/development";
+import { createWorkPanelSession } from "../src/work-panel/main/work-panel-session";
 import { runInNewContext } from "node:vm";
-import type { ConversationEvent } from "../src/conversations";
+import type { ConversationEvent } from "../src/session/main/conversations";
 import type { RpcId } from "../src/shared";
 import { runConversationRestart } from "./fixtures/conversations-restart-runner";
 
@@ -339,14 +339,19 @@ test("respond 직전 선택과 request 객체 재검사 및 실패 후 재시도
 });
 
 test("실제 main은 같은 lifecycle seam을 사용하고 closed에서 준비 잠금을 내리지 않는다", async () => {
-  const main = await readFile(join(import.meta.dir, "../src/native-session.ts"), "utf8");
+  const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
   for (const call of ["createNativeLifecycle(publish)", "lifecycle.open(", "lifecycle.markReady(", "lifecycle.start({", "lifecycle.respond(", "lifecycle.resolved(client, message.params)", "lifecycle.reset()"])
     expect(main).toContain(call);
-  const closed = main.slice(main.indexOf('client.once("closed"'), main.indexOf('client.on("stderr"'));
-  expect(closed).not.toContain("turnStarting = false");
+  const transport = await readFile(join(import.meta.dir, "../src/session/main/connection.ts"), "utf8");
+  const closed = main.slice(main.indexOf("function connectionClosed("), main.indexOf("function replay("));
+  expect(transport).toContain('client.once("closed"');
+  expect(transport).toContain("options.closed(client, error)");
+  expect(main).toContain("closed: connectionClosed");
+  expect(closed).toContain("lifecycle.closed(client, error.message, interruptedThread)");
+  expect(closed).not.toMatch(/turnStarting\s*=\s*false/);
   const respond = main.slice(main.indexOf('handle("approval:respond"'), main.indexOf('handle("events:get"'));
   expect(respond).not.toContain("connect()");
-  expect(main).toContain('if (rpc !== startedClient) throw');
+  expect(main).toContain('if (connection.client !== startedClient) throw');
 });
 
 test("main과 같은 lifecycle seam은 실제 subprocess 재시작 때 resume 선행 후 한 번만 전송한다", () => runConversationRestart("native-lifecycle"), 10_000);
@@ -473,7 +478,7 @@ test("개발 service.status/complete에 위조 reviewAuthority 객체를 주면 
 
 /** 실제 main의 함수·콜백 원문을 실행한다. Electron·리소스 I/O만 격리한다. */
 test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이 같은 scope의 순서를 보존한다", async () => {
-  const main = await readFile(join(import.meta.dir, "../src/native-session.ts"), "utf8");
+  const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
   const part = (from: string, to: string) => {
     const start = main.indexOf(from);
     const end = main.indexOf(to, start);
@@ -488,8 +493,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
   const source = `
     let seq = 0;
     let selectionEpoch = 3;
-    const connectionGeneration = 8;
-    const rpc = {};
+    const connection = { generation: 8, client: {} };
     let accountLimits = null;
     ${part("const MAX_LIVE_EVENTS =", ";")};
     const eventLog = [];
@@ -519,7 +523,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     const trace = { arm() {} };
     let promptPublished = false;
     ${part('function wire(', 'function loadResourceScope(')}
-    ${part('function publish(', 'async function connect(')}
+    ${part('function publish(', 'function connectionClosed(')}
     ${part('function replaceConversationEvents(', 'function workspaceInfo(')}
     const restore = ${restored}
     };
@@ -575,18 +579,16 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
 
 /** main의 실제 Native message 콜백에서 신뢰할 수 없는 params와 로컬 토큰을 분리한다. */
 test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicate를 unsupported로 내보낸다", async () => {
-  const main = await readFile(join(import.meta.dir, "../src/native-session.ts"), "utf8");
-  const from = main.indexOf('const receiveMessage = (message: RpcMessage) => {');
-  const to = main.indexOf('    void client.request("initialize"', from);
+  const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
+  const from = main.indexOf('function receiveMessage(client: JsonRpcClient, message: RpcMessage) {');
+  const to = main.indexOf('function assertConversationIdle(', from);
   expect(from).toBeGreaterThan(0);
   expect(to).toBeGreaterThan(from);
   const s = setup();
   const entries: ConversationEvent[] = [];
   let handle!: (message: { id: RpcId; method: string; params: unknown }) => void;
   runInNewContext(new Bun.Transpiler({ loader: "ts" }).transformSync(`
-    const valid = () => true;
     const threadTransition = null;
-    let nativeMessageHandler = null;
     const eventThread = params => params?.threadId ?? null;
     const SUPPORTED = new Set(["item/commandExecution/requestApproval"]);
     const optionalRecord = (value) => value && typeof value === "object" ? value : null;
@@ -596,9 +598,10 @@ test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicat
     const nativeTiming = { observe() {} };
     const trace = { mark() {} };
     ${main.slice(from, to)}
+    register(message => receiveMessage(client, message));
   `), {
     options: { onChanged() {} }, subagentActivity: createNativeSubagentActivity(),
-    client: { on(_name: string, listener: typeof handle) { handle = listener; } },
+    client: s.client, register(listener: typeof handle) { handle = listener; },
     lifecycle: { approval(_client: unknown, id: RpcId, thread: unknown) { return s.lifecycle.approval(s.client, id, thread); } },
     publish(event: ConversationEvent) { entries.push(event); }
   });
@@ -619,7 +622,7 @@ test("main 요청 발행은 raw params·typed ID를 보존하고 active duplicat
 });
 
 test("main 승인 IPC는 필수 문자열 token을 검증하고 원본 ID와 함께 lifecycle에 전달한다", async () => {
-  const main = await readFile(join(import.meta.dir, "../src/native-session.ts"), "utf8");
+  const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
   const from = main.indexOf('  handle("approval:respond"');
   const to = main.indexOf('  handle("events:get"', from);
   expect(from).toBeGreaterThan(0);
@@ -635,7 +638,7 @@ test("main 승인 IPC는 필수 문자열 token을 검증하고 원본 ID와 함
     ${main.slice(main.indexOf('function requiredString('), main.indexOf('\n', main.indexOf('function validId(')))}
     ${main.slice(from, to)}
   `), {
-    rpc: s.client, lifecycle: s.lifecycle,
+    connection: { client: s.client }, lifecycle: s.lifecycle,
     handle(_channel: string, value: typeof handler) { handler = value; }
   });
   for (const invalid of [undefined, null, 7, {}, ""]) {

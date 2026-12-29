@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { examplesForUnit } from "../src/node-map-log-examples";
+import { examplesForUnit } from "../src/node-map/renderer/node-map-log-examples";
 import type { MapLog } from "../src/shared";
 
 function entry(text: string, kind: MapLog["kind"] = "summary"): MapLog {

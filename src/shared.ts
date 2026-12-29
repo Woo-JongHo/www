@@ -1,8 +1,9 @@
 /**
+ * @moduleApi
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
-import type { TestObservation } from "./test-observation.mts";
+import type { TestObservation } from "./platform/model/test-observation.mts";
 import type architectureSnapshot from "./architecture.generated.json";
 
 export type WwwMapSnapshot = typeof architectureSnapshot;
@@ -366,6 +367,7 @@ export interface NativeSessionSummary {
   workspace              : WorkspaceSelection                                            ;
   threadId               : string | null                                                 ;
   busy                   : boolean                                                       ;
+  requiresReopen?        : boolean                                                       ;
   activeSubagentCount?   : number                                                        ;
   approvalCount          : number                                                        ;
   pendingApprovalEvents? : ScopedAppEvent[]                                              ;
@@ -390,7 +392,7 @@ export function isChatTheme(value: unknown): value is ChatTheme {
 }
 
 export interface WwwApi {
-  feedback?: import("./feedback-contract").FeedbackApi;
+  feedback?: import("./platform/model/feedback-contract").FeedbackApi;
   chatTheme(): Promise<ChatTheme>;
   setChatTheme(theme: ChatTheme): Promise<ChatTheme>;
   listSessions(): Promise<NativeSessionSummary[]>;

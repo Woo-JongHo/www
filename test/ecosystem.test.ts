@@ -5,7 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { ecosystemEdges, ecosystemGroups, ecosystemNodes, matchingNodes, nodeConnections } from "../src/ecosystem";
+import { ecosystemEdges, ecosystemGroups, ecosystemNodes, matchingNodes, nodeConnections } from "../src/ecosystem/model/ecosystem";
 
 describe("WWW 생태계 구조", () => {
   test("모든 노드·관계·출처가 실제 저장소와 연결된다", () => {

@@ -3,7 +3,7 @@
  * @implements RESP-DEVELOPMENT-RECORDS-SERIALIZATION
  */
 import type { WorkRecord } from "./types.ts";
-import type { WorkReport, ReportBundle } from "./reports.ts";
+import type { WorkReport, ReportBundle } from "./report-contract.ts";
 
 function scalar(value: unknown): boolean {
   return value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean";

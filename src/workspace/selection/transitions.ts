@@ -5,7 +5,7 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { belongsToConversation, sameSelection } from "../../chat-state" ;
+import      { belongsToConversation, sameSelection } from "../../chat/model/chat-state" ;
 import type {
               ConversationSelection              ,
               ProjectInfo                        ,
@@ -23,6 +23,7 @@ type Target =
 interface Cell<T> { current: T }
 
 export interface TransitionContext {
+  reopen?: Pick<ConversationSelection, "workspace" | "threadId"> | null;
   api              : Pick<WwwApi, "newConversation" | "openConversation" | "switchProject" | "connectProject"> ;
   selectionBlocked : boolean                                                                                   ;
   selectionRef     : Cell<WorkspaceSelection | null>                                                           ;
@@ -59,7 +60,10 @@ export function createTransitions(ctx: TransitionContext) {
     const projectChanged = target.kind === "project";
     if (projectChanged) {
       if (target.project.path && target.project.workspaceKey === selected.workspaceKey) return;
-    } else if (target.id === ctx.threadRef.current) return;
+    } else if (target.id === ctx.threadRef.current) {
+      const recovery = ctx.reopen;
+      if (!target.id || recovery?.threadId !== target.id || !sameSelection(recovery.workspace, selected)) return;
+    }
 
     ctx.rememberReading();
     ctx.switchingRef.current = true;

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { captureSource } from "../workflow/evidence.ts";
 import { loadReviewPolicy, runReview, validateReview, type ReviewRunner } from "../workflow/review.ts";
 import { captureDirectorySnapshot, copyDirectorySnapshot, type Entry } from "./snapshot.ts";
-import type { EvaluationPlan } from "./state.ts";
+import type { EvaluationPlan } from "./evaluation.ts";
 
 export interface ReviewGate {
   required: true;

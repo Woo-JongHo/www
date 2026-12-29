@@ -2,9 +2,9 @@
  * @verifies RESP-CHAT-COMPOSER
  */
 import { expect, test } from "bun:test";
-import { project } from "../src/projection";
-import { restoreConversationEvents } from "../src/conversations";
-import { chatStatus } from "../src/chat-status";
+import { project } from "../src/chat/model/projection";
+import { restoreConversationEvents } from "../src/session/main/conversations";
+import { chatStatus } from "../src/chat/model/chat-status";
 import type { ScopedAppEvent } from "../src/shared";
 import { handlePromptKeyDown, normalizeCompositionEnd, shouldSubmitPrompt } from "../src/chat/composer/input";
 

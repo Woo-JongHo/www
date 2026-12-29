@@ -12,7 +12,7 @@ import {
   projectActivitySidebarState,
   updateActivitySidebarSnapshot,
   updateActivitySidebarState,
-} from "../src/activity-sidebar";
+} from "../src/activity/model/activity-sidebar";
 import type { AppEvent } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown): AppEvent {

@@ -12,6 +12,11 @@ import { captureDirectorySnapshot, copyDirectorySnapshot } from "./snapshot.ts";
 
 export interface CheckCommand { id: string; command: string; args: string[]; expectedTestIds?: string[]; subjectPaths?: string[]; verifierPaths?: string[] }
 export interface EvaluationCase { id: string; input: string; expected: string }
+export interface EvaluationPlan {
+  cases: EvaluationCase[];
+  checks: CheckCommand[];
+  environment?: { toolsDirectory?: string; npmCache?: string };
+}
 const defaultSearchPath = "/usr/bin:/bin";
 
 export function evaluationSearchPath(toolsDirectory: string | undefined): string {

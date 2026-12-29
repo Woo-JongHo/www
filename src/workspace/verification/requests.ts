@@ -1,0 +1,79 @@
+/**
+ * 선택한 대화의 명령 관측을 요청별로 묶고 본문과 상단의 TEST 링크를 판정한다.
+ * @architecture arch.chat.workspace
+ * @implements RESP-CHAT-WORKSPACE
+ */
+import { conversationKey } from "../../chat/model/chat-state";
+import type { Block, Projection } from "../../chat/model/projection";
+
+export function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
+  if (block.kind !== "command") return false;
+  if (block.testObservation?.recognized) return true;
+  return /(?:^|[;&|\n]|\s-c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(block.command);
+}
+
+type TestRequest = { turnId: string; label: string; commands: Extract<Block, { kind: "command" }>[] };
+
+export function testRequestsFor(
+  blocks: readonly Block[],
+  threadId: string | null,
+  visibleTurnId: string | null,
+  pending: boolean,
+): TestRequest[] {
+  const currentTurnId = pending ? null : visibleTurnId;
+  const requests = new Map<string, TestRequest>();
+  const prompts = new Map<string, string>();
+  for (const block of blocks) {
+    if (block.kind === "user" && block.turnId) prompts.set(block.turnId, block.text.trim());
+  }
+  for (const block of blocks) {
+    if (!isTestRun(block) || !block.turnId || block.threadId !== threadId) continue;
+    let request = requests.get(block.turnId);
+    if (!request) {
+      const prompt = prompts.get(block.turnId);
+      request = { turnId: block.turnId, label: prompt ? (prompt.length > 80 ? `${prompt.slice(0, 79)}…` : prompt) : `요청 ${requests.size + 1}`, commands: [] };
+      requests.set(block.turnId, request);
+    }
+    request.commands.push(block);
+  }
+  const observed = [...requests.values()].reverse().map(request => ({
+    ...request,
+    label: `${request.turnId === currentTurnId ? "최근 요청" : "이전 요청"} · ${request.label}`,
+  }));
+  if (pending) observed.unshift({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
+  else if (currentTurnId && !requests.has(currentTurnId)) observed.unshift({
+    turnId: currentTurnId,
+    label: "최근 요청 · 관측 결과 없음",
+    commands: [],
+  });
+  return observed;
+}
+
+interface LinkContext {
+  projection: Pick<Projection, "threadId" | "terminalTurns">;
+  threadId: string | null;
+  visibleTurnId: string | null;
+  working: boolean;
+  summaryBlocked: boolean;
+}
+
+export function testLinksFor(
+  testRequests: readonly TestRequest[],
+  { projection, threadId, visibleTurnId, working, summaryBlocked }: LinkContext,
+) {
+  const eligible = new Set(testRequests.filter(request =>
+    threadId && projection.threadId === threadId && request.commands.length > 0
+    && projection.terminalTurns.get(conversationKey(threadId, request.turnId)) === "completed"
+    && !(working && request.turnId === visibleTurnId)
+  ).map(request => request.turnId));
+
+  // 본문 링크는 성공한 턴에만, 상단 상태 링크는 실패·중단한 최근 턴에도 제공한다.
+  const showTestSummary = !summaryBlocked && !!threadId && projection.threadId === threadId;
+  const terminalStatus = threadId && visibleTurnId
+    ? projection.terminalTurns.get(conversationKey(threadId, visibleTurnId)) : undefined;
+  const testLinkTurn = showTestSummary && !working && visibleTurnId
+    && (terminalStatus === "completed" || terminalStatus === "failed" || terminalStatus === "interrupted")
+    && testRequests.some(request => request.turnId === visibleTurnId && request.commands.length > 0)
+    ? visibleTurnId : null;
+  return { eligible, showTestSummary, testLinkTurn };
+}

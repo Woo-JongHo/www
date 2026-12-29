@@ -49,6 +49,8 @@ macOS에서 Electron이 채팅과 자동 보고서의 Native 프로세스를 실
 
 ## TypeScript 작성 및 하네스
 
+[기능별 변경 안내](architecture/modules.md)에서 소유 기능과 실행 환경을 정한다. 파일 이동은 정적 참조 외에 피드백 프리셋, 검증 입력과 지문, CSS 복사 원본, Tauri 비교 도구도 함께 대조한다. 번들 출력명과 외부 진입점은 유지한다.
+
 WWW가 소유하는 새 실행 코드·테스트·개발 도구는 TypeScript(`.ts`, `.tsx`, 명시적 ESM 확장자가 필요할 때 `.mts`)로 작성하고 실제 strict 타입 검사 대상에 포함한다. 새 `.js`·`.jsx`·`.mjs`·`.cjs`는 허용하지 않는다. 기존 JavaScript는 `source-policy.json`의 정확한 경로와 SHA로 현재 내용을 동결한다. 그 파일을 수정해야 하면 호출부·테스트와 함께 TypeScript로 이관하며, baseline 자동 갱신이나 새 JavaScript 허용으로 검사를 통과시키지 않는다. 하네스는 저작 전 동결 목록을 보관하고, `source-policy.json`을 쓰기 계획에 선언했더라도 허용 항목 추가·해시 갱신은 거부한다. 예외 제거는 선언된 파일 삭제 또는 과거 TS 실험의 실제 검사 편입에만 허용한다. 직접 관리하던 JavaScript 소스·테스트·fixture·비교 도구는 TypeScript로 이관했고 현재 legacyJavaScript 허용 목록은 비어 있다. 외부 vendor와 빌드 생성물은 이관 대상이 아니다.
 
 소스 정책은 Git에 보이는 추적·미추적 파일을 함께 검사하고 Git이 무시하는 생성물과 `skill-library/`의 vendor 자료는 제외한다. 현행 앱·Node 소스는 실제 `strict: true`, `noEmit: true` 프로젝트의 파일 목록에 포함돼야 한다. 과거 비교 실험인 `spikes/tauri/build.ts`와 `spikes/tauri/src/bridge.ts` 두 파일만 `source-policy.json`의 `archivedTypeScript`에 정확한 경로와 SHA로 동결한다. 현행 `WwwApi`의 개발·보고서 메서드를 구현하지 않은 당시 실험을 그대로 보존하는 예외이며 디렉터리 전체 제외가 아니다. 두 파일을 수정하려면 실제 타입 검사 프로젝트에 편입하고 예외를 제거한다. 새 `spikes/**/*.ts`를 포함해 새 파일이 타입 검사 `include` 밖에 있으면 실패한다. 경계 입력은 `unknown`에서 좁히고 타입 assertion으로 검사를 우회하지 않는다. 실제 `@ts-nocheck`, `@ts-ignore` 지시문과 `noCheck`, strict 하위 옵션의 명시적 해제는 허용하지 않으며 정당한 타입 negative test의 설명 있는 `@ts-expect-error`만 허용한다.
@@ -134,13 +136,13 @@ TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일>
 ### 제품 파일과 전송 경계
 
 - `src/main.ts`: Electron 생명주기, 공유 원장·프로젝트 registry, 세션 생성·종료·IPC 라우팅
-- `src/native-session.ts`: 탭별 cwd·Native child/RPC·thread/turn·승인·사건·계측·리포트 조회
-- `src/session-registry.ts`: 세션 목록과 같은 프로젝트/thread의 단일 소유권 예약·해제
-- `src/rpc.ts`: 크기 제한 JSONL/JSON-RPC 전송, 요청 라우팅, EOF/오류 처리
-- `src/projection.ts`: 이벤트를 화면 블록으로 바꾸는 순수 투영
+- `src/session/main/native-session.ts`: 탭별 cwd·Native child/RPC·thread/turn·승인·사건·계측·리포트 조회
+- `src/session/main/session-registry.ts`: 세션 목록과 같은 프로젝트/thread의 단일 소유권 예약·해제
+- `src/codex/main/rpc.ts`: 크기 제한 JSONL/JSON-RPC 전송, 요청 라우팅, EOF/오류 처리
+- `src/chat/model/projection.ts`: 이벤트를 화면 블록으로 바꾸는 순수 투영
 - `src/preload.ts`, `src/shared.ts`: context-isolated 브리지와 공유 계약
-- `src/session-api.tsx`: 탭 ID에 묶인 API와 사건·리소스 구독 필터
-- `src/session-tabs.tsx`, `src/renderer.tsx`: 탭 조작과 비활성 App 유지, 탭별 React 화면 상태
+- `src/bridge/renderer/session-api.tsx`: 탭 ID에 묶인 API와 사건·리소스 구독 필터
+- `src/workspace/switcher/session-tabs.tsx`, `src/renderer.tsx`: 탭 조작과 비활성 App 유지, 탭별 React 화면 상태
 - `test/`: 가짜 JSONL child transport와 이벤트 투영의 행동 테스트
 
 전송 프레임은 연결마다 4 MiB로 제한한다. EOF나 오류가 나면 해당 세션의 대기 요청을 실패시키며, 결과가 불확실한 변경 요청을 자동 재시도하지 않는다. 탭별 이력은 Native가 제공하는 저장 턴을 페이지 순서대로 읽어 복원하며, 전환 중의 임시 사건 큐는 별도로 제한한다. main 단일 소유자가 앱 userData에 프로젝트 인덱스와 최소 리소스 관측 메타데이터를 원자 저장하며 본문·명령·출력·reasoning을 저장하지 않는다. 이 공유 저장 소유권과 탭별 Native 실행 상태는 구분한다. 저장 한도·오류·coverage와 revision은 성공 여부를 분리해 표시한다. 계약은 [Chat 명세](specs/chat.md)를 따른다.
@@ -269,7 +271,7 @@ node scripts/workflow/work.ts '{"action":"read","workId":"work-d5528c42-2849-48b
 
 ## 과거 Electron과 Tauri v2 비교 스파이크
 
-`spikes/tauri`는 제품 마이그레이션이 아니라 격리된 비교 구현이다. `src/renderer.tsx`, `src/projection.ts`, `src/index.html`의 React UI·투영·스타일을 그대로 빌드하고, `src/shared.ts`의 `WwwApi`와 동일한 API를 `@tauri-apps/api` invoke/event 위에 얇게 연결한다. 기존 Electron 실행 경로는 바꾸지 않았다. Tauri 백엔드는 Node sidecar가 아니라 Rust가 직접 `codex app-server`를 spawn하고 JSONL JSON-RPC를 처리한다.
+`spikes/tauri`는 제품 마이그레이션이 아니라 격리된 비교 구현이다. `src/renderer.tsx`, `src/chat/model/projection.ts`, `src/index.html`의 React UI·투영·스타일을 그대로 빌드하고, `src/shared.ts`의 `WwwApi`와 동일한 API를 `@tauri-apps/api` invoke/event 위에 얇게 연결한다. 기존 Electron 실행 경로는 바꾸지 않았다. Tauri 백엔드는 Node sidecar가 아니라 Rust가 직접 `codex app-server`를 spawn하고 JSONL JSON-RPC를 처리한다.
 
 ### 설정과 실행
 
@@ -340,7 +342,7 @@ npm run benchmark:comparison
 
 ## Native 활동 패널 검증
 
-채팅 오른쪽의 최소 활동 목록은 `src/activity-sidebar.ts`의 연결 수명주기 상태와 순수 투영, `src/native-activity-view.tsx`의 화면으로 구성한다. main은 app-server의 비실험 `skills/list`·`hooks/list` 응답을 cwd·필수 shape까지 검증하고 요청 세대·scope가 있는 최소 snapshot 사건으로 게시한다. `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts`로 등록 순서·부분 목록·2,000건 초과 이력의 목록 유지와 실제 누락 판정·요청 세대와 thread 우선순위·한 사건의 여러 Skill 읽기·Hook tuple/run ID·완료 뒤 늦은 시작·연결 수명주기 중복·thread 격리와 기존 활동·대화 투영을 검사한다. 같은 검사에서 일반 사건 20,000개의 scalar watermark, 고유 Hook run 20,000개 전부의 정확한 반응, 오래된 동일 ID·완료 뒤 늦은 시작 억제, 64개 exact bucket의 copy-on-write 불변성을 확인한다. exact 상태는 실제 연결 세대의 고유 읽기/run ID 수만큼 필요하게 증가하며 새 transport 연결에서 회수된다.
+채팅 오른쪽의 최소 활동 목록은 `src/activity/model/activity-sidebar.ts`의 연결 수명주기 상태와 순수 투영, `src/activity/renderer/native-activity-view.tsx`의 화면으로 구성한다. main은 app-server의 비실험 `skills/list`·`hooks/list` 응답을 cwd·필수 shape까지 검증하고 요청 세대·scope가 있는 최소 snapshot 사건으로 게시한다. `bun test test/activity-sidebar.test.ts test/native-activity.test.ts test/projection.test.ts`로 등록 순서·부분 목록·2,000건 초과 이력의 목록 유지와 실제 누락 판정·요청 세대와 thread 우선순위·한 사건의 여러 Skill 읽기·Hook tuple/run ID·완료 뒤 늦은 시작·연결 수명주기 중복·thread 격리와 기존 활동·대화 투영을 검사한다. 같은 검사에서 일반 사건 20,000개의 scalar watermark, 고유 Hook run 20,000개 전부의 정확한 반응, 오래된 동일 ID·완료 뒤 늦은 시작 억제, 64개 exact bucket의 copy-on-write 불변성을 확인한다. exact 상태는 실제 연결 세대의 고유 읽기/run ID 수만큼 필요하게 증가하며 새 transport 연결에서 회수된다.
 
 renderer는 초기 bootstrap과 대화 전환 전에 활동 snapshot 경계를 열고, 요청 중 도착한 live 사건을 snapshot과 seq 순서로 병합한다. snapshot에 실제 포함된 사건은 pulse 없이 복원하고, snapshot에 없는 큐의 live 사건은 seq가 낮아도 새 반응으로 적용한다. 집중 검사는 snapshot보다 먼저 도착한 live, snapshot 실패, 취소된 effect 뒤 재진입, 다른 thread 전환을 실제 경계 객체와 renderer 호출 순서에서 확인한다.
 
@@ -350,7 +352,7 @@ renderer는 초기 bootstrap과 대화 전환 전에 활동 snapshot 경계를 �
 
 ## 생태계 지도 유지보수
 
-사이드바의 생태계는 src/ecosystem.ts의 정적 안내와 src/ecosystem-view.tsx의 SVG 화면으로 구성된다. 구조 변경 시 노드의 역할·근거 경로·방향 관계·후속 구분을 갱신한다. bun test test/ecosystem.test.ts로 출처 경로·관계 무결성과 검색을 확인하고, 실제 Electron에서 전환·초안 보존·노드·필터·배율을 확인한다. 정적 지도와 실시간 상태는 구분한다.
+사이드바의 생태계는 src/ecosystem/model/ecosystem.ts의 정적 안내와 src/ecosystem/renderer/ecosystem-view.tsx의 SVG 화면으로 구성된다. 구조 변경 시 노드의 역할·근거 경로·방향 관계·후속 구분을 갱신한다. bun test test/ecosystem.test.ts로 출처 경로·관계 무결성과 검색을 확인하고, 실제 Electron에서 전환·초안 보존·노드·필터·배율을 확인한다. 정적 지도와 실시간 상태는 구분한다.
 
 ## 작업 보고서 실행과 유지보수
 
@@ -370,7 +372,7 @@ Native 자동 보고서의 집중 검사는 test/native-report-input.test.ts, te
 
 ## 자연스러운 진행 설명과 공개 추론 요약
 
-`src/native-chat.ts`의 params 함수를 main 프로세스의 `src/native-session.ts`가 실제 `thread/start`·`turn/start`에 사용한다. 스레드의 `developerInstructions`에 한국어 진행 설명 지침을 더하고 턴에서 `summary: "detailed"`를 요청한다. cwd와 text 입력 구조를 보존하고 새 대화·재개에 Bypass(`danger-full-access`·`never`)를 적용하며 baseInstructions·모델·effort·전역 설정은 바꾸지 않는다. 로컬 codex-cli 0.167.2 생성 스키마에서 해당 필드를 확인했다.
+`src/codex/model/native-chat.ts`의 params 함수를 main 프로세스의 `src/session/main/native-session.ts`가 실제 `thread/start`·`turn/start`에 사용한다. 스레드의 `developerInstructions`에 한국어 진행 설명 지침을 더하고 턴에서 `summary: "detailed"`를 요청한다. cwd와 text 입력 구조를 보존하고 새 대화·재개에 Bypass(`danger-full-access`·`never`)를 적용하며 baseInstructions·모델·effort·전역 설정은 바꾸지 않는다. 로컬 codex-cli 0.167.2 생성 스키마에서 해당 필드를 확인했다.
 
 `bun test test/projection.test.ts test/native-chat.test.ts test/native-activity.test.ts test/input.test.ts test/native-report-input.test.ts`로 실제 main params 배선, 공개 요약 lifecycle·섹션·중복·snapshot·잘못된 입력·턴 격리·종료·절단과 기존 경로를 검사한다. `test/fixtures/fake-app-server.ts`는 기존 MODE에 공개 summary와 private sentinel 사건을 추가해 Electron probe에서 공개 요약 표시와 원문 미노출을 점검할 수 있게 한다. 합성 fixture·투영 검사와 실제 Native의 설명 빈도·요약 제공, 실제 DOM 확인은 구분해 기록한다. 이번 변경 자체가 새 실제 GUI·Native 검증 완료를 뜻하지 않는다.
 
@@ -380,9 +382,9 @@ Chat은 Ovis revision d505c75e26c54f31573057d1e9aa431ecc56677f의 행 상태·�
 
 집중 검사는 bun test test/chat-state.test.ts test/conversations.test.ts test/projection.test.ts test/input.test.ts다. Native thread/list/read/resume/turns/list 필드는 설치된 codex app-server generate-json-schema 결과와 대조한다. 새 프로토콜이 없으면 응답을 꾸며 완전 복원으로 표시하지 않는다.
 
-`src/native-lifecycle.ts`는 각 `src/native-session.ts`가 사용하는 연결별 thread 준비와 대기 승인의 수명주기를 소유한다. idle 프로세스 종료 뒤에는 새 연결에서 read/resume를 마치고 다음 요청을 보내며, 실행 중이거나 전송 결과가 불확실한 변경은 자동 재전송하지 않는다. `test/native-lifecycle.test.ts`는 복원 실패·stale 응답·실제 stdio 재시작과 승인 ID 재사용·서버 해소 경계를 검사한다. 승인 token은 해당 세션에서 발급하고 세션 접두부와 함께 최상위 사건 필드로 게시하며 preload·renderer의 응답 API가 해당 카드의 token을 그대로 돌려준다.
+`src/session/main/native-lifecycle.ts`는 각 `src/session/main/native-session.ts`가 사용하는 연결별 thread 준비와 대기 승인의 수명주기를 소유한다. idle 프로세스 종료 뒤에는 새 연결에서 read/resume를 마치고 다음 요청을 보내며, 실행 중이거나 전송 결과가 불확실한 변경은 자동 재전송하지 않는다. `test/native-lifecycle.test.ts`는 복원 실패·stale 응답·실제 stdio 재시작과 승인 ID 재사용·서버 해소 경계를 검사한다. 승인 token은 해당 세션에서 발급하고 세션 접두부와 함께 최상위 사건 필드로 게시하며 preload·renderer의 응답 API가 해당 카드의 token을 그대로 돌려준다.
 
-재연결의 `conversation/reconnected`는 이력을 교체하는 scoped snapshot이다. renderer가 실제 사용하는 `src/chat-state.ts`의 `reduceConversationEvents`로 bootstrap·대화 전환 큐·일반 수신을 함께 처리한다. transcript 교체와 활동 상태 초기화는 다른 수명주기이며 같은 연결의 대화 전환에서는 활동 중복 억제 상태를 보존한다. `test/chat-state.test.ts`와 `test/activity-sidebar.test.ts`는 오래된 marker·연결/선택 경계·낮은 seq의 새 live·과거 Hook turn 재수신을 검사한다. metadata가 모두 같은 동일 turn의 완료→시작은 새 실행과 재전송을 프로토콜만으로 구분할 수 없어 수신 lifecycle 전이를 수용한다.
+재연결의 `conversation/reconnected`는 이력을 교체하는 scoped snapshot이다. renderer가 실제 사용하는 `src/chat/model/chat-state.ts`의 `reduceConversationEvents`로 bootstrap·대화 전환 큐·일반 수신을 함께 처리한다. transcript 교체와 활동 상태 초기화는 다른 수명주기이며 같은 연결의 대화 전환에서는 활동 중복 억제 상태를 보존한다. `test/chat-state.test.ts`와 `test/activity-sidebar.test.ts`는 오래된 marker·연결/선택 경계·낮은 seq의 새 live·과거 Hook turn 재수신을 검사한다. metadata가 모두 같은 동일 turn의 완료→시작은 새 실행과 재전송을 프로토콜만으로 구분할 수 없어 수신 lifecycle 전이를 수용한다.
 
 `node scripts/verify-chat.ts --command-cards`는 같은 Electron 하네스에서 명령 카드·원문 전환·클립보드·폭별 레이아웃까지 실행하고 scope를 명시한 summary.json을 남긴다. 기본 실행의 후속 재연결·승인·프로젝트 시나리오는 생략하지 않고 그대로 유지하며, 제한 실행의 통과로 그 후반부를 검증했다고 쓰지 않는다.
 
@@ -404,7 +406,7 @@ WWW 디자인 역할의 계약은 `agents/www-design/AGENT.md`, 상태·토큰 �
 
 ## WWW 전용 흐름과 Hook 진단
 
-`src/www-activity.ts`의 정본 목록은 역할 둘·스킬 여섯이다. renderer가 선택 workspacePath를 활동 투영에 넘기며, 구조화 read 경로를 cwd와 함께 해당 저장소 안에서 식별한다. unknown으로 분류된 단일 리터럴 cat(여러 파일 인자 가능)은 약한 command_reference로만 보존한다. 셸 연쇄·확장·리디렉션·검색·문자열 언급은 거부한다. 읽기 명령 관측은 개별 파일 읽기나 실제 적용의 성공을 뜻하지 않는다.
+`src/activity/model/www-activity.ts`의 정본 목록은 역할 둘·스킬 여섯이다. renderer가 선택 workspacePath를 활동 투영에 넘기며, 구조화 read 경로를 cwd와 함께 해당 저장소 안에서 식별한다. unknown으로 분류된 단일 리터럴 cat(여러 파일 인자 가능)은 약한 command_reference로만 보존한다. 셸 연쇄·확장·리디렉션·검색·문자열 언급은 거부한다. 읽기 명령 관측은 개별 파일 읽기나 실제 적용의 성공을 뜻하지 않는다.
 
 집중 검사에는 `bun test test/www-activity.test.ts test/www-activity-view.test.ts test/native-activity.test.ts`를 사용한다. `scripts/verify-native-activity.ts --ui-only`의 실제 Electron probe는 WWW 역할 참조·스킬 읽기, 일반 활동의 기본 접힘, Hook의 신뢰 검토 사유를 확인한다. 합성 Hook이므로 현재 플러그인 신뢰 상태의 실제 원인은 별도 Native probe로 확인한다.
 

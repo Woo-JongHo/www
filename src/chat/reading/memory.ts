@@ -4,9 +4,9 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { ChatRowMemory                      } from "../../chat-row-state" ;
-import      { blankReadingState, conversationKey } from "../../chat-state"     ;
-import type { ConversationReadingState           } from "../../chat-state"     ;
+import type { ChatRowMemory                      } from "../renderer/chat-row-state" ;
+import      { blankReadingState, conversationKey } from "../model/chat-state"     ;
+import type { ConversationReadingState           } from "../model/chat-state"     ;
 
 export function createReadingMemory() {
   const states = new Map<string, ConversationReadingState>() ;

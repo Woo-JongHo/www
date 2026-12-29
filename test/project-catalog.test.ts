@@ -6,9 +6,9 @@ import { mkdir, mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createCatalogProjects } from "../src/project-catalog";
-import { createProjectRegistry } from "../src/projects";
-import { openMapStore } from "../src/node-map-store";
+import { createCatalogProjects } from "../src/projects/main/project-catalog";
+import { createProjectRegistry } from "../src/projects/main/projects.mts";
+import { openMapStore } from "../src/node-map/main/node-map-store";
 
 async function fixture() {
   const root = await realpath(await mkdtemp(join(tmpdir(), "www-project-catalog-")));

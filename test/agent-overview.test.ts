@@ -1,11 +1,11 @@
 /** @verifies RESP-CHAT-ACTIVITY-PROJECTION */
 import { describe, expect, test } from "bun:test";
-import { restoreConversationEvents } from "../src/conversations";
-import { projectAgentOverview, type AgentPlanStep } from "../src/agent-overview";
-import { project } from "../src/projection";
+import { restoreConversationEvents } from "../src/session/main/conversations";
+import { projectAgentOverview, type AgentPlanStep } from "../src/activity/model/agent-overview";
+import { project } from "../src/chat/model/projection";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { NativeActivityView, ResourceActivitySidebar } from "../src/native-activity-view";
+import { NativeActivityView, ResourceActivitySidebar } from "../src/activity/renderer/native-activity-view";
 import type { AppEvent } from "../src/shared";
 
 function event(seq: number, method: string, params: unknown, historical = false): AppEvent {

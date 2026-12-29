@@ -5,9 +5,9 @@ import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { nativeModelOption } from "../src/shared";
-import { NATIVE_TODO_TOOL, nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/native-chat";
-import { project } from "../src/projection";
-import { JsonRpcClient } from "../src/rpc";
+import { NATIVE_TODO_TOOL, nativeThreadStartParams, nativeTurnStartParams, nativeTurnSteerParams, parseNativeTodo, validateChatImage, validateChatImages } from "../src/codex/model/native-chat";
+import { project } from "../src/chat/model/projection";
+import { JsonRpcClient } from "../src/codex/main/rpc";
 import type { AppEvent } from "../src/shared";
 
 test("Native params는 Bypass와 진행 설명을 적용하고 턴 입력과 detailed 공개 요약을 보존한다", () => {

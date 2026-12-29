@@ -1,7 +1,7 @@
 /** @verifies RESP-NATIVE-LIFECYCLE */
 import { expect, test } from "bun:test";
 import { DatabaseSync } from "node:sqlite";
-import { initializeMapStore } from "../src/node-map-store";
+import { initializeMapStore } from "../src/node-map/main/node-map-store";
 
 test("신규 목록에 두 GitHub 저장소를 연결하고 재초기화 시 지정 주소와 NULL을 보존한다", () => {
   const db = new DatabaseSync(":memory:");

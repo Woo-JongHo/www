@@ -5,14 +5,14 @@
 import { monitorContract, monitorCriterion, previousMonitorCriterion, monitorInputs, monitorSourceInputs, validMonitorTrace, type MonitorTrace } from "../verification/chat007-contract.ts";
 import { observeTimedChild, timedPhase, timingEvent } from "./timing.ts";
 import { parseGitHubCompletion } from "./github-completion.ts";
-import { createTestOutputReader, isTestSummary, readTestOutput, type TestObservation } from "../../src/test-observation.mts";
+import { createTestOutputReader, isTestSummary, readTestOutput, type TestObservation } from "../../src/platform/model/test-observation.mts";
 import { StringDecoder } from "node:string_decoder";
 import { createHash, randomUUID }    from "node:crypto";
 import { spawn, execFile }           from "node:child_process";
 import { constants, promises as fs } from "node:fs";
 import path                          from "node:path";
 import { promisify }                 from "node:util";
-import { currentVerifications, latestVerificationGroup } from "./types.ts";
+import { currentVerifications, latestVerificationGroup } from "./verification-order.ts";
 
 
 export interface CapturedFile {

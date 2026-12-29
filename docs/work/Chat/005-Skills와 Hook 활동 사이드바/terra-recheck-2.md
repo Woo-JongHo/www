@@ -7,7 +7,7 @@ FAIL
 
 ### 이전 지적 3건
 
-1. **연결과 대화 복원 분리 — 해당 반례 해결.** 실제 연결 성공에서만 세대를 올리고, 새 대화·복원은 같은 세대의 `transport/status`를 사용합니다. 시작·완료 후 같은 세대 복원, 일반 사건 20,000건, 같은 run의 늦은 시작을 입력했을 때 pulse는 최초 `[2]`만 남았습니다. 다만 아래 snapshot 순서 경계는 별도로 남아 있습니다. [main.ts](../../../../src/main.ts#L115), [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L448)
+1. **연결과 대화 복원 분리 — 해당 반례 해결.** 실제 연결 성공에서만 세대를 올리고, 새 대화·복원은 같은 세대의 `transport/status`를 사용합니다. 시작·완료 후 같은 세대 복원, 일반 사건 20,000건, 같은 run의 늦은 시작을 입력했을 때 pulse는 최초 `[2]`만 남았습니다. 다만 아래 snapshot 순서 경계는 별도로 남아 있습니다. [main.ts](../../../../src/main.ts#L115), [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L448)
 
 2. **무한 증가 — 크기는 해결, 새 활동 정확성은 미해결.** 일반 사건 20,000건은 약 21ms에 처리됐고 순번은 scalar 하나, dedupe 필터는 128KiB였습니다. 서로 다른 Hook 20,000건은 약 190ms에 처리됐으며 pulse는 최대 512개로 유지됐습니다. 그러나 이 중 새 실행 한 건이 필터 충돌로 누락됐습니다. 고유 활동마다 필터 128KiB를 복사한다는 비용도 남습니다. 이 수치는 해당 Bun 합성 실행의 측정값입니다.
 
@@ -15,10 +15,10 @@ FAIL
 
 ### 추가 발견
 
-- **중간 — 서로 다른 새 Hook 실행이 중복으로 오인돼 반응하지 않습니다.** [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L373)  
+- **중간 — 서로 다른 새 Hook 실행이 중복으로 오인돼 반응하지 않습니다.** [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L373)\
   동일 연결·thread에서 `run-0`부터 `run-19999`까지 서로 다른 동기 Hook 시작을 순서대로 넣고 투영을 확인했습니다. `run-19789`에서 새 pulse가 생성되지 않았고, 필터 삽입도 19,999건에 그쳤습니다. 사용자는 실제 새 활동을 놓칩니다. 새 명세는 충돌에 따른 누락을 인정하지만, 이번 검토는 사용자의 “새 활동마다 반응” 기준을 완화할 권한이 없습니다. 중복과 새 실행을 구별할 수 있는 상태 관리 방식을 사용하고, 장기 세션의 정확성·자원 경계를 함께 검증해야 합니다.
 
-- **중간 — snapshot보다 나중 사건을 먼저 처리하면 snapshot이 버려집니다.** [renderer.tsx](../../../../src/renderer.tsx#L340), [activity-sidebar.ts](../../../../src/activity-sidebar.ts#L443)  
+- **중간 — snapshot보다 나중 사건을 먼저 처리하면 snapshot이 버려집니다.** [renderer.tsx](../../../../src/renderer.tsx#L340), [activity-sidebar.ts](https://github.com/Woo-JongHo/www/blob/9c0f5b2094c46250a6ccde6e87238d43735a5e4f/src/activity-sidebar.ts#L443)\
   `seq: 3` 실시간 사건을 먼저 처리한 뒤 연결 `seq: 1`과 완전한 Skills 목록 `seq: 2`가 든 snapshot을 전달하자 목록은 빈 상태이고 연결 세대는 `null`로 남았습니다. renderer는 실시간 구독과 snapshot 요청을 별도로 처리하고, 대화 전환 중에도 실시간 활동 상태를 먼저 갱신합니다. 두 전달이 이 순서로 엇갈리면 등록 목록 또는 연결 상태가 누락될 수 있습니다. **재현은 reducer 입력과 실제 호출 경로 대조 범위**이며, 이번에 Electron IPC 순서를 주입하지는 못했습니다. snapshot과 실시간 사건을 순서대로 병합한 뒤 watermark를 적용하는 경계가 필요합니다.
 
 최초 6건 중 목록 snapshot 보존, 다중 Skill pulse, 엄격한 응답 검사, CSS 연속 강조와 모션 축소 처리는 관련 코드와 집중 회귀에서 퇴행을 발견하지 못했습니다. 다만 현재 소스의 실제 화면 반응과 최초 목록의 IPC 경합은 위 한계 때문에 GUI 통과로 판정하지 않습니다. 초안·승인·중단·대화 복원 관련 집중 테스트는 통과했습니다.

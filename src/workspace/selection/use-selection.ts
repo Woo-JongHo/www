@@ -6,7 +6,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useRef, useState        } from "react"            ;
-import      { sameSelection           } from "../../chat-state" ;
+import      { sameSelection           } from "../../chat/model/chat-state" ;
 import type {
               ConversationSelection ,
               ResourceSnapshot      ,

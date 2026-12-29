@@ -6,7 +6,7 @@
 import { expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import { JsonRpcClient } from "../src/rpc";
+import { JsonRpcClient } from "../src/codex/main/rpc";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 

@@ -11,7 +11,7 @@ import test from "node:test";
 import { assessRepositoryCheck, captureRepositoryState, checkRepository } from "../scripts/workflow/consistency.ts";
 import { captureSource, criteriaDigest, evaluateEvidence, renderAttempt, verify } from "../scripts/workflow/evidence.ts";
 import { openWork, readWork, verifyWork } from "../scripts/workflow/work.ts";
-import { dashboardApplicability } from "../src/dashboard-evidence.ts";
+import { dashboardApplicability } from "../src/dashboard/main/dashboard-evidence.ts";
 
 const exec = promisify(execFile);
 type CriterionFixture = { id: string; description: string; required: boolean; result: string; evidence: { path: string }[]; requirementRefs?: string[] };

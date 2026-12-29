@@ -19,6 +19,8 @@ description: 허용된 WWW 작업을 작은 동작 단위로 구현하고 직접
 
 ## 절차
 
+제품 코드 변경은 [기능별 변경 안내](../../../docs/architecture/modules.md)의 담당 경로와 집중 검사를 대조한다. 새 기능과 경로 이동은 공개 선언·실행 환경·순환 및 실제 자동화 소비처를 확인하고 `npm run check:architecture`로 생성 지도와 비교한다.
+
 1. [공통 계약](../../../docs/skills/WORKFLOW.md), [모델·추론 노력 권고](../../../docs/skills/MODEL_POLICY.md), [데스크톱 프로필](../../../docs/skills/profiles/desktop.md)을 읽고 예상 밖 변경을 보존한다.
 2. `status`를 사실에 맞게 `in_progress`로 갱신한다.
 3. 코드·테스트·개발 도구를 변경할 때는 [TypeScript 작성 및 하네스](../../../docs/DEVELOPMENT.md#typescript-작성-및-하네스)를 읽고 공식 진입점과 파일별 사전 작성·검사 절차를 따른다.

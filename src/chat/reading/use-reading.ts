@@ -1,13 +1,14 @@
 /**
  * 입력창과 스크롤 상태를 같은 대화 키로 저장하고 전환 성공 시 함께 복원한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
 import      { useEffect, useState         } from "react"            ;
-import type { useChatDraft                } from "../../chat-draft" ;
-import      { conversationKey             } from "../../chat-state" ;
-import type { FoldedDraft                 } from "../../chat-state" ;
+import type { useChatDraft                } from "../renderer/chat-draft" ;
+import      { conversationKey             } from "../model/chat-state" ;
+import type { FoldedDraft                 } from "../model/chat-state" ;
 import      { createReadingMemory         } from "./memory"         ;
 import      { useScroll                   } from "./use-scroll"     ;
 import type { ScrollInput, ScrollPosition } from "./use-scroll"     ;

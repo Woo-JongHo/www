@@ -2,8 +2,8 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import      { DashboardView      } from "../../dashboard-view"  ;
-import      { OperationsView     } from "../../operations-view" ;
+import      { DashboardView      } from "../../dashboard/renderer/dashboard-view"  ;
+import      { OperationsView     } from "../../operations/renderer/operations-view" ;
 import type { WorkspaceSelection } from "../../shared"          ;
 import type { WorkspaceView      } from "../sidebar/navigation" ;
 import type { useDashboard       } from "./use-dashboard"       ;

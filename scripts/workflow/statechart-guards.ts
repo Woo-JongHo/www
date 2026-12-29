@@ -1,4 +1,5 @@
 /**
+ * @moduleApi
  * @architecture arch.development.records.state
  * @implements RESP-DEVELOPMENT-RECORDS-STATE
  */

@@ -9,9 +9,9 @@ import { promises as fs, readdirSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
-import { createNativeReportHarness, type NativeReportJob } from "../src/native-reports";
-import type { NativeReportDecision, NativeReportInput } from "../src/report-judge";
-import { ReportJudgeError } from "../src/report-judge";
+import { createNativeReportHarness, type NativeReportJob } from "../src/reports/main/native-reports";
+import type { NativeReportDecision, NativeReportInput } from "../src/reports/main/report-judge";
+import { ReportJudgeError } from "../src/reports/main/report-judge";
 import { listWorkReports, readWorkReport } from "../scripts/workflow/reports.ts";
 
 async function repository(t: TestContext): Promise<string> {

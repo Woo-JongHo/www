@@ -6,10 +6,10 @@
  */
 import      { useEffect, useState } from "react"                             ;
 import      { createRoot          } from "react-dom/client"                  ;
-import      { appBuildInfo        } from "./build-info"                      ;
+import      { appBuildInfo        } from "./platform/model/build-info"                      ;
 import      { DEFAULT_CHAT_THEME  } from "./shared"                          ;
 import type { ChatTheme, WwwApi   } from "./shared"                          ;
-import      { SessionApiProvider  } from "./session-api"                     ;
+import      { SessionApiProvider  } from "./bridge/renderer/session-api"                     ;
 import      { useSessions         } from "./workspace/switcher/use-sessions" ;
 import      { WorkspaceApp        } from "./workspace/workspace-app"         ;
 

@@ -6,8 +6,8 @@ import * as fs from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createActivityLedger } from "../src/activity-ledger";
-import type { ActivityLedger, ActivityLedgerIO } from "../src/activity-ledger";
+import { createActivityLedger } from "../src/activity/main/activity-ledger";
+import type { ActivityLedger, ActivityLedgerIO } from "../src/activity/main/activity-ledger";
 import type { ResourceScope, ResourceObservationInput, ResourceSnapshot } from "../src/shared";
 
 function digest(value: string): string {

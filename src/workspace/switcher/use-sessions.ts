@@ -1,6 +1,7 @@
 /**
  * 대화 탭 목록을 동기화하고 활성 탭, 생성, 닫기와 포커스를 관리한다.
  *
+ * @moduleApi
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */

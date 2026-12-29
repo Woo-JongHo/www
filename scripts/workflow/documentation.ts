@@ -8,27 +8,9 @@ import { captureSource, criteriaDigest } from "./evidence.ts";
 
 import type { WorkRecord } from './types.ts';
 
-export type DocumentDecision = 'updated' | 'unchanged' | 'not_applicable';
-export interface DocumentationDocument {
-  path     : string           ;
-  decision : DocumentDecision ;
-  reason   : string           ;
-}
-export interface DocumentationReview {
-  id              : string                  ;
-  version         : 1                       ;
-  reviewedAt      : string                  ;
-  sourceDigest    : string                  ;
-  criteriaDigest  : string                  ;
-  documentsDigest : string                  ;
-  documents       : DocumentationDocument[] ;
-}
-export interface DocumentationAssessment {
-  usable  : boolean  ;
-  reasons : string[] ;
-  paths   : string[] ;
-  id?     : string   ;
-}
+import type { DocumentDecision, DocumentationDocument, DocumentationReview, DocumentationAssessment } from "./documentation-contract.ts";
+export type * from "./documentation-contract.ts";
+
 export type DocumentationRecord = Pick<WorkRecord, 'criteria'> & {
   workflow: { inputs: string[]; documentationReviews?: DocumentationReview[] };
 };

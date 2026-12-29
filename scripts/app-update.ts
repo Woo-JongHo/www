@@ -7,7 +7,7 @@ import { cpSync, lstatSync, readFileSync, renameSync, rmSync, statSync, writeFil
 import { homedir, platform } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readUpdateBuild } from "../src/update-bundle.mts";
+import { readUpdateBuild } from "../src/platform/main/update-bundle.mts";
 
 export interface UpdateRequest {
   currentApp: string;

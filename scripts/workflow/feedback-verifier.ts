@@ -63,7 +63,7 @@ export async function verifyFinderCodex(): Promise<boolean> {
     'import { constants } from "node:fs";',
     'import { access } from "node:fs/promises";',
     'import path from "node:path";',
-    'import { resolveNativeCodex } from "./src/native-command.ts";',
+    'import { resolveNativeCodex } from "./src/codex/main/native-command.ts";',
     'process.env.PATH = "/usr/bin:/bin:/usr/sbin:/sbin";',
     'const command = resolveNativeCodex();',
     'if (!path.isAbsolute(command)) process.exit(7);',

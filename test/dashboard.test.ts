@@ -11,10 +11,10 @@ import { createHash, randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { DASHBOARD_LIMITS, readDashboard, readDashboardPlan, readDashboardWork, readDashboardWorkPanel } from "../src/dashboard";
-import { dashboardExecutableCandidates } from "../src/dashboard-evidence.ts";
-import { DashboardView, WorkDetailContent } from "../src/dashboard-view";
-import { githubIssueRows } from "../src/dashboard-github.mts";
+import { DASHBOARD_LIMITS, readDashboard, readDashboardPlan, readDashboardWork, readDashboardWorkPanel } from "../src/dashboard/main/dashboard";
+import { dashboardExecutableCandidates } from "../src/dashboard/main/dashboard-evidence.ts";
+import { DashboardView, WorkDetailContent } from "../src/dashboard/renderer/dashboard-view";
+import { githubIssueRows } from "../src/dashboard/main/dashboard-github.mts";
 import type { DashboardProject, DashboardSnapshot, WorkStatus } from "../src/shared";
 
 test("Windows bare host 명령은 실제 exe 후보도 확인한다", () => {
