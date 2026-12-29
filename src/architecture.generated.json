@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "bba5130cddae20570beebe72569d46cfa393c35b73f60f204835954af35d91bd",
+  "digest"       : "7a9f0e651910d9dc2a99eec6335c4f9af146bd3326ff2479bd7a913bf5b03261",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -599,7 +599,7 @@
       "role"       : "앱 모듈 · native-activity",
       "line"       : 1,
       "lines"      : 529,
-      "digest"     : "6ba643d1035ca9865c35a2ceeb7f298da6ce89cf9575f6f16f09920c0ffe5c8d",
+      "digest"     : "a146c2b1b022651e8d816c7aa27a87505f2508b8354a73ae31bc5c980c492e88",
       "structureId": "arch.chat.activity.projection"
     },
     {
@@ -774,8 +774,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · session-api",
       "line"       : 1,
-      "lines"      : 51,
-      "digest"     : "6aec0f16f6989f1258f1a9c4db9b21132b2b870210ed110688171a5870c419fc",
+      "lines"      : 54,
+      "digest"     : "f288e4699a028d89baabbe5f7ae75f8cca72fe5496503c843c26d7f9209ef397",
       "structureId": "arch.native.protocol"
     },
     {
@@ -1140,6 +1140,72 @@
       "lines"      : 245,
       "digest"     : "4787aa8605f893391bcdcde5e896948116445e6397fa892ffbfd858986fbded2",
       "structureId": "arch.chat.sessions.requests"
+    },
+    {
+      "id"         : "src/contracts/model/activity.ts",
+      "file"       : "src/contracts/model/activity.ts",
+      "title"      : "activity",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · activity",
+      "line"       : 1,
+      "lines"      : 49,
+      "digest"     : "3e770d562d714e39d65a2334a930c20d88fff078ecaae2631add55c859cf4f07",
+      "structureId": "arch.native.protocol"
+    },
+    {
+      "id"         : "src/contracts/model/conversation.ts",
+      "file"       : "src/contracts/model/conversation.ts",
+      "title"      : "conversation",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · conversation",
+      "line"       : 1,
+      "lines"      : 22,
+      "digest"     : "7425ec24535bc13a4eca997bc1c04452cfbb146fd9c8500b818fb7002e11b1d7",
+      "structureId": "arch.native.protocol"
+    },
+    {
+      "id"         : "src/contracts/model/dashboard.ts",
+      "file"       : "src/contracts/model/dashboard.ts",
+      "title"      : "dashboard",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · dashboard",
+      "line"       : 1,
+      "lines"      : 195,
+      "digest"     : "ada436e98b3a901490ca6cf558097e906bd3f26910c2309681cb1850fb0113ad",
+      "structureId": "arch.native.protocol"
+    },
+    {
+      "id"         : "src/contracts/model/ipc.ts",
+      "file"       : "src/contracts/model/ipc.ts",
+      "title"      : "ipc",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · ipc",
+      "line"       : 1,
+      "lines"      : 65,
+      "digest"     : "385fe1487d6547501e7daf792147b0d74e0c9062be359c51f51fddee8fbecadb",
+      "structureId": "arch.native.protocol"
+    },
+    {
+      "id"         : "src/contracts/model/report.ts",
+      "file"       : "src/contracts/model/report.ts",
+      "title"      : "report",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · report",
+      "line"       : 1,
+      "lines"      : 59,
+      "digest"     : "7abc6805cb4e2e560957318819557f9ab534804f176826ed17b7d1f43d74fdc9",
+      "structureId": "arch.native.protocol"
+    },
+    {
+      "id"         : "src/contracts/model/session.ts",
+      "file"       : "src/contracts/model/session.ts",
+      "title"      : "session",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · session",
+      "line"       : 1,
+      "lines"      : 203,
+      "digest"     : "61ce2d77d91d8f1f2f2573860c9f2eff5350b12246e7ec41fcb7958283993529",
+      "structureId": "arch.native.protocol"
     },
     {
       "id"         : "src/dashboard/main/dashboard-evidence.ts",
@@ -1808,8 +1874,8 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 524,
-      "digest"     : "d2275ece2f8e0a2b2118778ba7df91bd818be06e477f675992ba9aa5c4811603",
+      "lines"      : 16,
+      "digest"     : "77e3f3de627acc3b0e99898e8ba095fd8cb0803bef5baed9a582a5312dbca490",
       "structureId": "arch.native.protocol"
     },
     {
@@ -4061,16 +4127,16 @@
     {
       "id"       : "src/activity/model/native-activity.ts:114",
       "from"     : "src/activity/model/native-activity.ts",
-      "to"       : "src/shared.ts",
+      "to"       : "src/contracts/model/session.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
-      "specifier": "../../shared",
+      "specifier": "../../contracts/model/session",
       "line"     : 6,
       "endLine"  : 6,
-      "statement": "import { mergeRetainedEvents, type AppEvent, type TransportState } from \"../../shared\";"
+      "statement": "import { mergeRetainedEvents, type AppEvent, type TransportState } from \"../../contracts/model/session\";"
     },
     {
-      "id"       : "src/activity/model/native-activity.ts:202",
+      "id"       : "src/activity/model/native-activity.ts:219",
       "from"     : "src/activity/model/native-activity.ts",
       "to"       : "src/activity/model/www-activity.ts",
       "mode"     : "mixed",
@@ -4081,7 +4147,7 @@
       "statement": "import { identifyWwwArtifact, referencedWwwArtifacts, type WwwArtifact } from \"./www-activity\";"
     },
     {
-      "id"       : "src/activity/model/native-activity.ts:298",
+      "id"       : "src/activity/model/native-activity.ts:315",
       "from"     : "src/activity/model/native-activity.ts",
       "to"       : "src/activity/model/resources/native-event.ts",
       "mode"     : "mixed",
@@ -4092,7 +4158,7 @@
       "statement": "import { integer, list, nativeDocumentReads, nativeHookRun, nativeItemOutcome, nativeToolLabel, record, status, text, type ActivityStatus } from \"./resources/native-event\";"
     },
     {
-      "id"       : "src/activity/model/native-activity.ts:471",
+      "id"       : "src/activity/model/native-activity.ts:488",
       "from"     : "src/activity/model/native-activity.ts",
       "to"       : "src/activity/model/resources/quota.ts",
       "mode"     : "mixed",
@@ -4103,7 +4169,7 @@
       "statement": "import { createTurnUsage, mergeAccountLimits, type LimitBucket, type UsageBreakdown } from \"./resources/quota\";"
     },
     {
-      "id"       : "src/activity/model/native-activity.ts:584",
+      "id"       : "src/activity/model/native-activity.ts:601",
       "from"     : "src/activity/model/native-activity.ts",
       "to"       : "src/activity/model/resources/native-event.ts",
       "mode"     : "mixed",
@@ -4114,7 +4180,7 @@
       "statement": "export { countFailedMcpCalls, type ActivityStatus } from \"./resources/native-event\";"
     },
     {
-      "id"       : "src/activity/model/native-activity.ts:669",
+      "id"       : "src/activity/model/native-activity.ts:686",
       "from"     : "src/activity/model/native-activity.ts",
       "to"       : "src/activity/model/resources/quota.ts",
       "mode"     : "mixed",
@@ -4125,7 +4191,7 @@
       "statement": "export { mergeAccountLimits, type LimitBucket, type LimitWindow, type UsageBreakdown } from \"./resources/quota\";"
     },
     {
-      "id"       : "src/activity/model/native-activity.ts:782",
+      "id"       : "src/activity/model/native-activity.ts:799",
       "from"     : "src/activity/model/native-activity.ts",
       "to"       : "src/activity/model/resources/ledger.ts",
       "mode"     : "mixed",
@@ -4474,7 +4540,18 @@
       "specifier": "../../shared",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import type { WwwApi } from \"../../shared\";"
+      "statement": "import type { WwwMapSnapshot } from \"../../shared\";"
+    },
+    {
+      "id"       : "src/bridge/renderer/session-api.tsx:224",
+      "from"     : "src/bridge/renderer/session-api.tsx",
+      "to"       : "src/contracts/model/ipc.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/ipc",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import type { WwwApi as ContractWwwApi } from \"../../contracts/model/ipc\";"
     },
     {
       "id"       : "src/chat/commands/command-view.tsx:293",
@@ -5564,6 +5641,94 @@
       "line"     : 8,
       "endLine"  : 8,
       "statement": "import type { RpcId } from \"../../shared\";"
+    },
+    {
+      "id"       : "src/contracts/model/dashboard.ts:96",
+      "from"     : "src/contracts/model/dashboard.ts",
+      "to"       : "src/platform/model/test-observation.mts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../platform/model/test-observation.mts",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import type { TestObservation } from \"../../platform/model/test-observation.mts\";"
+    },
+    {
+      "id"       : "src/contracts/model/ipc.ts:96",
+      "from"     : "src/contracts/model/ipc.ts",
+      "to"       : "src/contracts/model/dashboard.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./dashboard",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import type { DashboardSnapshot, OperationsCommand, OperationsSnapshot, FtaNodeMap, RpaStandardSnapshot, DashboardWorkDetail } from \"./dashboard\";"
+    },
+    {
+      "id"       : "src/contracts/model/ipc.ts:243",
+      "from"     : "src/contracts/model/ipc.ts",
+      "to"       : "src/contracts/model/activity.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./activity",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import type { ResourceSnapshot } from \"./activity\";"
+    },
+    {
+      "id"       : "src/contracts/model/ipc.ts:295",
+      "from"     : "src/contracts/model/ipc.ts",
+      "to"       : "src/contracts/model/session.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./session",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import type { ChatTheme, NativeSessionSummary, SelectionRef, ScopedAppEvent, ConversationSelection, WorkspaceSelection, ProjectInfo, NativeModelOption, NativeGoalAction, NativeGoalResult, RpcId } from \"./session\";"
+    },
+    {
+      "id"       : "src/contracts/model/ipc.ts:509",
+      "from"     : "src/contracts/model/ipc.ts",
+      "to"       : "src/contracts/model/conversation.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./conversation",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import type { ConversationCatalog, SideQuestionContext } from \"./conversation\";"
+    },
+    {
+      "id"       : "src/contracts/model/ipc.ts:589",
+      "from"     : "src/contracts/model/ipc.ts",
+      "to"       : "src/contracts/model/report.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./report",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import type { DevelopmentPolicyInfo, DevelopmentWorkStatus, WorkReportCatalog, WorkReportDocument, NativeReportJob } from \"./report\";"
+    },
+    {
+      "id"       : "src/contracts/model/ipc.ts:776",
+      "from"     : "src/contracts/model/ipc.ts",
+      "to"       : "src/platform/model/feedback-contract.ts",
+      "mode"     : "type",
+      "syntax"   : "import-type",
+      "specifier": "../../platform/model/feedback-contract",
+      "line"     : 13,
+      "endLine"  : 13,
+      "statement": "import(\"../../platform/model/feedback-contract\").FeedbackApi"
+    },
+    {
+      "id"       : "src/contracts/model/session.ts:96",
+      "from"     : "src/contracts/model/session.ts",
+      "to"       : "src/contracts/model/activity.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./activity",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import type { ResourceSnapshot, ResourceScope } from \"./activity\";"
     },
     {
       "id"       : "src/dashboard/main/dashboard-evidence.ts:242",
@@ -7469,26 +7634,70 @@
       "statement": "import type { SelectionRef } from \"../../shared\";"
     },
     {
-      "id"       : "src/shared.ts:96",
+      "id"       : "src/shared.ts:167",
       "from"     : "src/shared.ts",
-      "to"       : "src/platform/model/test-observation.mts",
+      "to"       : "src/contracts/model/ipc.ts",
       "mode"     : "type",
       "syntax"   : "import",
-      "specifier": "./platform/model/test-observation.mts",
-      "line"     : 6,
-      "endLine"  : 6,
-      "statement": "import type { TestObservation } from \"./platform/model/test-observation.mts\";"
+      "specifier": "./contracts/model/ipc",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import type { WwwApi as ContractWwwApi } from \"./contracts/model/ipc\";"
     },
     {
-      "id"       : "src/shared.ts:18691",
+      "id"       : "src/shared.ts:350",
       "from"     : "src/shared.ts",
-      "to"       : "src/platform/model/feedback-contract.ts",
-      "mode"     : "type",
-      "syntax"   : "import-type",
-      "specifier": "./platform/model/feedback-contract",
-      "line"     : 395,
-      "endLine"  : 395,
-      "statement": "import(\"./platform/model/feedback-contract\").FeedbackApi"
+      "to"       : "src/contracts/model/dashboard.ts",
+      "mode"     : "runtime",
+      "syntax"   : "export",
+      "specifier": "./contracts/model/dashboard",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "export * from \"./contracts/model/dashboard\";"
+    },
+    {
+      "id"       : "src/shared.ts:395",
+      "from"     : "src/shared.ts",
+      "to"       : "src/contracts/model/activity.ts",
+      "mode"     : "runtime",
+      "syntax"   : "export",
+      "specifier": "./contracts/model/activity",
+      "line"     : 12,
+      "endLine"  : 12,
+      "statement": "export * from \"./contracts/model/activity\";"
+    },
+    {
+      "id"       : "src/shared.ts:439",
+      "from"     : "src/shared.ts",
+      "to"       : "src/contracts/model/session.ts",
+      "mode"     : "runtime",
+      "syntax"   : "export",
+      "specifier": "./contracts/model/session",
+      "line"     : 13,
+      "endLine"  : 13,
+      "statement": "export * from \"./contracts/model/session\";"
+    },
+    {
+      "id"       : "src/shared.ts:482",
+      "from"     : "src/shared.ts",
+      "to"       : "src/contracts/model/conversation.ts",
+      "mode"     : "runtime",
+      "syntax"   : "export",
+      "specifier": "./contracts/model/conversation",
+      "line"     : 14,
+      "endLine"  : 14,
+      "statement": "export * from \"./contracts/model/conversation\";"
+    },
+    {
+      "id"       : "src/shared.ts:530",
+      "from"     : "src/shared.ts",
+      "to"       : "src/contracts/model/report.ts",
+      "mode"     : "runtime",
+      "syntax"   : "export",
+      "specifier": "./contracts/model/report",
+      "line"     : 15,
+      "endLine"  : 15,
+      "statement": "export * from \"./contracts/model/report\";"
     },
     {
       "id"       : "src/work-panel/main/verification.ts:141",
@@ -10818,7 +11027,7 @@
     },
     {
       "file"     : "src/shared.ts",
-      "line"     : 7,
+      "line"     : 6,
       "specifier": "./architecture.generated.json",
       "reason"   : "generated-data"
     },
@@ -13036,6 +13245,54 @@
         "line": 3
       },
       {
+        "file": "src/contracts/model/activity.ts",
+        "nodeId": "arch.native.protocol",
+        "requirementIds": [
+          "RESP-NATIVE-PROTOCOL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/contracts/model/conversation.ts",
+        "nodeId": "arch.native.protocol",
+        "requirementIds": [
+          "RESP-NATIVE-PROTOCOL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/contracts/model/dashboard.ts",
+        "nodeId": "arch.native.protocol",
+        "requirementIds": [
+          "RESP-NATIVE-PROTOCOL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/contracts/model/ipc.ts",
+        "nodeId": "arch.native.protocol",
+        "requirementIds": [
+          "RESP-NATIVE-PROTOCOL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/contracts/model/report.ts",
+        "nodeId": "arch.native.protocol",
+        "requirementIds": [
+          "RESP-NATIVE-PROTOCOL"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/contracts/model/session.ts",
+        "nodeId": "arch.native.protocol",
+        "requirementIds": [
+          "RESP-NATIVE-PROTOCOL"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/dashboard/main/dashboard-evidence.ts",
         "nodeId": "arch.native.projects",
         "requirementIds": [
@@ -14419,7 +14676,7 @@
         "line": 1
       }
     ],
-    "digest": "065b93d3771da6887ed30f966c9e4df95697dc5b89bffae6ae2f7e7916c4d503",
+    "digest": "a9908f4bbd43de5f184553578c66821a90975113e91f893c40b59e3dc2b0698a",
     "statecharts": {
       "models": [
         {

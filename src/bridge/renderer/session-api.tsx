@@ -4,7 +4,10 @@
  * @implements RESP-NATIVE-PROTOCOL
  */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { WwwApi } from "../../shared";
+import type { WwwMapSnapshot } from "../../shared";
+import type { WwwApi as ContractWwwApi } from "../../contracts/model/ipc";
+
+type WwwApi = ContractWwwApi<WwwMapSnapshot>;
 
 const SessionApiContext = createContext<{ id: string; api: WwwApi } | null>(null);
 
