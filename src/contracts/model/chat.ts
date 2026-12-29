@@ -3,7 +3,8 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
-export const MAX_CHAT_IMAGES = 8;
+export const MAX_PROMPT_CHARS = 100_000;
+export const MAX_CHAT_IMAGES  = 8;
 
 export const MAX_CHAT_IMAGE_BYTES = 8 * 1024 * 1024;
 export const CHAT_IMAGE_REQUIREMENT = `${MAX_CHAT_IMAGE_BYTES / (1024 * 1024)}MiB 이하의 PNG, JPEG, WebP 이미지만`;

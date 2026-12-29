@@ -12,6 +12,8 @@ export function isTestRun(block: Block): block is Extract<Block, { kind: "comman
   return /(?:^|[;&|\n]|\s-c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(block.command);
 }
 
+const REQUEST_LABEL_LIMIT = 80;
+
 type TestRequest = { turnId: string; label: string; commands: Extract<Block, { kind: "command" }>[] };
 
 export function testRequestsFor(
@@ -31,7 +33,7 @@ export function testRequestsFor(
     let request = requests.get(block.turnId);
     if (!request) {
       const prompt = prompts.get(block.turnId);
-      request = { turnId: block.turnId, label: prompt ? (prompt.length > 80 ? `${prompt.slice(0, 79)}…` : prompt) : `요청 ${requests.size + 1}`, commands: [] };
+      request = { turnId: block.turnId, label: prompt ? (prompt.length > REQUEST_LABEL_LIMIT ? `${prompt.slice(0, REQUEST_LABEL_LIMIT - 1)}…` : prompt) : `요청 ${requests.size + 1}`, commands: [] };
       requests.set(block.turnId, request);
     }
     request.commands.push(block);

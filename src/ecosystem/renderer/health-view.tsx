@@ -61,19 +61,21 @@ function ChangeCost({ cost, base }: { cost: Entry["cost"]; base: Entry["cost"] }
       <span>영역 간 의존 {count(cost.cross, base?.cross)}</span>
       <span>영역 간 실행 의존 {count(cost.crossRuntime, base?.crossRuntime)}</span>
     </div>
-    <p>각 수치 옆에 기준 버전 대비 증감을 표시합니다. 작업별로 미리 정한 TypeScript 파일과 폴더 기준 영역, 그 파일들이 직접 참조하는 작업 밖의 파일을 셉니다. 외부 참조에는 타입도 포함하며 같은 파일은 한 번만 셉니다.</p>
+    <p>각 수치 옆에 기준 버전 대비 증감을 표시합니다. 작업별로 미리 정한 TypeScript 파일과 폴더 기준 영역, 그 파일들이 직접 참조하는 작업 밖의 파일을 셉니다. 외부 참조에는 타입도 포함하며 같은 파일은 한 번만 셉니다. 심볼은 기준 파일의 최상위 선언이 참조하는 외부 함수·클래스·변수 수입니다. 연결은 선언과 대상의 쌍이며 타입, 동적 호출, 이름을 해석하지 못한 대상은 제외합니다.</p>
     <div className="health-cost-scroll">
       <table aria-label="대표 작업별 변경 범위">
-        <thead><tr><th scope="col">대표 작업</th><th scope="col">기준 파일</th><th scope="col">폴더 영역</th><th scope="col">외부 참조</th></tr></thead>
+        <thead><tr><th scope="col">대표 작업</th><th scope="col">기준 파일</th><th scope="col">폴더 영역</th><th scope="col">외부 참조</th><th scope="col">심볼</th><th scope="col">연결</th></tr></thead>
         <tbody>{cost.tasks.map(task => {
           const prior = previous.get(task.name);
           const valid = prior?.missing.length === 0 ? prior : undefined;
           return <tr key={task.name} data-testid="health-task">
             <th scope="row">{task.name}</th>
-            {task.missing.length ? <td colSpan={3}>측정 불가 · 기준 파일 누락 {task.missing.join(", ")}</td> : <>
+            {task.missing.length ? <td colSpan={5}>측정 불가 · 기준 파일 누락 {task.missing.join(", ")}</td> : <>
               <td>{count(task.files,     valid?.files)}</td>
               <td>{count(task.areas,     valid?.areas)}</td>
               <td>{count(task.neighbors, valid?.neighbors)}</td>
+              <td>{task.symbols === undefined ? "—" : count(task.symbols, valid?.symbols)}</td>
+              <td>{task.references === undefined ? "—" : count(task.references, valid?.references)}</td>
             </>}
           </tr>;
         })}</tbody>

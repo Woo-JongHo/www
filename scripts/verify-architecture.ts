@@ -316,6 +316,7 @@ verification: try {
     await click('[data-testid="health-cost"] summary');
     await assert("document.querySelectorAll('[data-testid=health-task]').length === 8 && !document.querySelector('[data-testid=health-cost]').innerText.includes('측정 불가')", "대표 작업 8개 측정과 파일 매핑 확인");
     await evaluate("document.querySelector('[data-testid=health-cost]').scrollIntoView({block:'center'})");
+    await assert("Array.from(document.querySelectorAll('[data-testid=health-task]')).every(row => row.cells.length === 6 && [4,5].every(i => /^\\d+/.test(row.cells[i].innerText)))", "심볼 수와 선언별 연결 수가 8개 작업에 표시됨");
     await capture("health");
     await click('[data-testid="health-cost"] summary');
     await click('[data-testid="health-metric"] summary');

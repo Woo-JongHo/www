@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "766139ebc60fe0690820de0f8c3803d72c21acbf83067539cafe73a035f92dd0",
+  "digest"       : "d67a465442765270a8592bde4045b4c6d18c9062d65d222aca3558357a0ebf29",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -763,8 +763,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 556,
-      "digest"     : "b205aa7afb218bd5e95ed1a96e2bb75a572ac9ea878ccb7ccb5b4a67603f3981",
+      "lines"      : 557,
+      "digest"     : "c1041e23642d76db3272795199bb9aaf059262bc826128257e8835351e13ffbe",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -874,7 +874,7 @@
       "role"       : "앱 모듈 · composer",
       "line"       : 1,
       "lines"      : 393,
-      "digest"     : "7cea94a264dcb45814496a65884bf694f1a8bbb3326848a7a8b56c68bd33fa36",
+      "digest"     : "6133fdc4495ba6cd7c581f556cf52a16a2e9d3384ee50feff289a835ba5fe587",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -895,8 +895,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · input",
       "line"       : 1,
-      "lines"      : 130,
-      "digest"     : "e75be319c275e7af52dab9a692ba2ff921c4f9ed9052e2fadf94df71050487a8",
+      "lines"      : 129,
+      "digest"     : "76180cb8826adcdff4c383e778eb4379ab8e9414131034bcb17af7b697918cc3",
       "structureId": "arch.chat.composer"
     },
     {
@@ -1060,8 +1060,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-draft",
       "line"       : 1,
-      "lines"      : 196,
-      "digest"     : "4403d0798c002f1def824afdf9dbe926d2f1444f780df881baa489bfe67aeb29",
+      "lines"      : 197,
+      "digest"     : "de8291c7401041e8172709f4bc425aab0528946e2999639fdf60c217ed9879d7",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1094,7 +1094,7 @@
       "role"       : "앱 모듈 · chat-send",
       "line"       : 1,
       "lines"      : 199,
-      "digest"     : "6fd224ca39f8c298b81409694e19a4954f98cfedb0397342ca62374b8142d8f5",
+      "digest"     : "dab38bfad1f5d207ccb0564daebe95d68dd776b989325884c53ed050526fc85b",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1214,8 +1214,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · chat",
       "line"       : 1,
-      "lines"      : 59,
-      "digest"     : "b95e591616b2b3c286f0cd03e8ac07d4da50f571d44c658e80c618fdefd8a26d",
+      "lines"      : 60,
+      "digest"     : "7d2ff77c01e042c6e2e20f9d380b4bc81104ddb866630a85d194ce8ee7e953d5",
       "structureId": "arch.native.protocol"
     },
     {
@@ -1500,8 +1500,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · health-view",
       "line"       : 1,
-      "lines"      : 145,
-      "digest"     : "6041fce72f9beaf82bf2ae2e38db49c99a372f9870b2f3f31d468b90b7b50d73",
+      "lines"      : 147,
+      "digest"     : "26afb55ca69f68a7f375f86dea9fbde8e302f482c2efe165d220703e5d958cd1",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -1797,8 +1797,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · project-catalog",
       "line"       : 1,
-      "lines"      : 120,
-      "digest"     : "e5ea2e4ce29a5ed57cae4c7eda9c257d703b57f5afe2469dc738aad17f73a9a6",
+      "lines"      : 121,
+      "digest"     : "4a476fed3aabdf4cb0d1618fd2acc2e02ba42a2f10121759a8188c8f96ff2b15",
       "structureId": "arch.native.projects"
     },
     {
@@ -2094,8 +2094,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · turn-control",
       "line"       : 1,
-      "lines"      : 179,
-      "digest"     : "dc932c18ae40bcde7397890811c3362129c5c42f183f102d9941e6322c9cad2a",
+      "lines"      : 180,
+      "digest"     : "2553fa6db49354b9cf4e54306ac729f0d716cd2353557e6098f38631200c60fc",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -2127,8 +2127,8 @@
       "layer"      : "contract",
       "role"       : "프로세스 간 공용 타입 계약",
       "line"       : 1,
-      "lines"      : 59,
-      "digest"     : "069c8fb4d467e90744e463845d241154c6af3501646c192f4b728467103e9807",
+      "lines"      : 61,
+      "digest"     : "2e764b56c048687f62523c4a40d35c6276f1e70093de76415b6bedc03a86fe5e",
       "structureId": "arch.native.protocol"
     },
     {
@@ -2193,8 +2193,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · requests",
       "line"       : 1,
-      "lines"      : 111,
-      "digest"     : "6438a65efed925f616b21adcc32c41cfa77159a69b14e9d019057f557c40ad17",
+      "lines"      : 113,
+      "digest"     : "3de1fbe3f048ad8cec3668e3a360fdfa5d31e93b032a6b29aa529c695d9c43c5",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -5145,10 +5145,10 @@
       "specifier": "./input",
       "line"     : 18,
       "endLine"  : 22,
-      "statement": "import {\n  FOLD_PASTE_AFTER, MAX_PROMPT_CHARS, composerFull, editComposerText, expandComposerText,\n  handlePromptKeyDown, normalizeCompositionEnd, pasteOverflow, replaceComposerText,\n  type ChatAttachment, type FoldedDraft, type FoldedPaste,\n} from \"./input\";"
+      "statement": "import {\n  FOLD_PASTE_AFTER, composerFull, editComposerText, expandComposerText,\n  handlePromptKeyDown, normalizeCompositionEnd, pasteOverflow, replaceComposerText,\n  type ChatAttachment, type FoldedDraft, type FoldedPaste,\n} from \"./input\";"
     },
     {
-      "id"       : "src/chat/composer/composer.tsx:1152",
+      "id"       : "src/chat/composer/composer.tsx:1134",
       "from"     : "src/chat/composer/composer.tsx",
       "to"       : "src/contracts/model/chat.ts",
       "mode"     : "runtime",
@@ -5156,7 +5156,7 @@
       "specifier": "../../contracts/model/chat",
       "line"     : 23,
       "endLine"  : 23,
-      "statement": "import      { CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;"
+      "statement": "import      { MAX_PROMPT_CHARS, CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;"
     },
     {
       "id"       : "src/chat/composer/composer.tsx:1289",
@@ -5590,23 +5590,34 @@
     {
       "id"       : "src/chat/renderer/chat-draft.ts:267",
       "from"     : "src/chat/renderer/chat-draft.ts",
+      "to"       : "src/contracts/model/chat.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/chat",
+      "line"     : 12,
+      "endLine"  : 12,
+      "statement": "import { MAX_PROMPT_CHARS } from \"../../contracts/model/chat\";"
+    },
+    {
+      "id"       : "src/chat/renderer/chat-draft.ts:330",
+      "from"     : "src/chat/renderer/chat-draft.ts",
       "to"       : "src/chat/composer/input.ts",
       "mode"     : "mixed",
       "syntax"   : "import",
       "specifier": "../composer/input",
-      "line"     : 12,
-      "endLine"  : 12,
-      "statement": "import { draftWithQuote, MAX_PROMPT_CHARS, type ChatAttachment, type FoldedDraft } from \"../composer/input\";"
+      "line"     : 13,
+      "endLine"  : 13,
+      "statement": "import { draftWithQuote, type ChatAttachment, type FoldedDraft } from \"../composer/input\";"
     },
     {
-      "id"       : "src/chat/renderer/chat-draft.ts:376",
+      "id"       : "src/chat/renderer/chat-draft.ts:421",
       "from"     : "src/chat/renderer/chat-draft.ts",
       "to"       : "src/chat/reading/memory.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../reading/memory",
-      "line"     : 13,
-      "endLine"  : 13,
+      "line"     : 14,
+      "endLine"  : 14,
       "statement": "import type { ConversationReadingState } from \"../reading/memory\";"
     },
     {
@@ -5645,16 +5656,16 @@
     {
       "id"       : "src/chat/renderer/chat-send.ts:448",
       "from"     : "src/chat/renderer/chat-send.ts",
-      "to"       : "src/chat/composer/input.ts",
+      "to"       : "src/contracts/model/chat.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
-      "specifier": "../composer/input",
+      "specifier": "../../contracts/model/chat",
       "line"     : 15,
       "endLine"  : 15,
-      "statement": "import { MAX_PROMPT_CHARS } from \"../composer/input\";"
+      "statement": "import { MAX_PROMPT_CHARS } from \"../../contracts/model/chat\";"
     },
     {
-      "id"       : "src/chat/renderer/chat-send.ts:502",
+      "id"       : "src/chat/renderer/chat-send.ts:511",
       "from"     : "src/chat/renderer/chat-send.ts",
       "to"       : "src/chat/model/commands.ts",
       "mode"     : "runtime",
@@ -5665,7 +5676,7 @@
       "statement": "import { slashCommand } from \"../model/commands\";"
     },
     {
-      "id"       : "src/chat/renderer/chat-send.ts:552",
+      "id"       : "src/chat/renderer/chat-send.ts:561",
       "from"     : "src/chat/renderer/chat-send.ts",
       "to"       : "src/chat/model/chat-status.ts",
       "mode"     : "runtime",
@@ -5676,7 +5687,7 @@
       "statement": "import      { chatStatus              } from \"../model/chat-status\" ;"
     },
     {
-      "id"       : "src/chat/renderer/chat-send.ts:622",
+      "id"       : "src/chat/renderer/chat-send.ts:631",
       "from"     : "src/chat/renderer/chat-send.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -8241,34 +8252,45 @@
     {
       "id"       : "src/session/main/turn-control.ts:440",
       "from"     : "src/session/main/turn-control.ts",
+      "to"       : "src/contracts/model/chat.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/chat",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import { MAX_PROMPT_CHARS } from \"../../contracts/model/chat\";"
+    },
+    {
+      "id"       : "src/session/main/turn-control.ts:503",
+      "from"     : "src/session/main/turn-control.ts",
       "to"       : "src/codex/model/native-chat.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../codex/model/native-chat",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import { validateChatImages } from \"../../codex/model/native-chat\";"
     },
     {
-      "id"       : "src/session/main/turn-control.ts:508",
+      "id"       : "src/session/main/turn-control.ts:571",
       "from"     : "src/session/main/turn-control.ts",
       "to"       : "src/session/main/turn-panel.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./turn-panel",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import type { createTurnPanel } from \"./turn-panel\";"
     },
     {
-      "id"       : "src/session/main/turn-control.ts:561",
+      "id"       : "src/session/main/turn-control.ts:624",
       "from"     : "src/session/main/turn-control.ts",
       "to"       : "src/session/main/development-tools.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "./development-tools",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import type { registerDevelopment } from \"./development-tools\";"
     },
     {
@@ -8338,113 +8360,113 @@
       "statement": "import type { WwwApi as ContractWwwApi } from \"./contracts/model/ipc\";"
     },
     {
-      "id"       : "src/shared.ts:1139",
+      "id"       : "src/shared.ts:1190",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/events.ts",
       "mode"     : "runtime",
       "syntax"   : "export",
       "specifier": "./contracts/model/events",
-      "line"     : 49,
-      "endLine"  : 49,
+      "line"     : 51,
+      "endLine"  : 51,
       "statement": "export * from \"./contracts/model/events\";"
     },
     {
-      "id"       : "src/shared.ts:1181",
+      "id"       : "src/shared.ts:1232",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/workspace.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/workspace",
-      "line"     : 50,
-      "endLine"  : 50,
+      "line"     : 52,
+      "endLine"  : 52,
       "statement": "export type * from \"./contracts/model/workspace\";"
     },
     {
-      "id"       : "src/shared.ts:1231",
+      "id"       : "src/shared.ts:1282",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/chat.ts",
       "mode"     : "runtime",
       "syntax"   : "export",
       "specifier": "./contracts/model/chat",
-      "line"     : 51,
-      "endLine"  : 51,
+      "line"     : 53,
+      "endLine"  : 53,
       "statement": "export * from \"./contracts/model/chat\";"
     },
     {
-      "id"       : "src/shared.ts:1271",
+      "id"       : "src/shared.ts:1322",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/operations.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/operations",
-      "line"     : 52,
-      "endLine"  : 52,
+      "line"     : 54,
+      "endLine"  : 54,
       "statement": "export type * from \"./contracts/model/operations\";"
     },
     {
-      "id"       : "src/shared.ts:1322",
+      "id"       : "src/shared.ts:1373",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/node-map.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/node-map",
-      "line"     : 53,
-      "endLine"  : 53,
+      "line"     : 55,
+      "endLine"  : 55,
       "statement": "export type * from \"./contracts/model/node-map\";"
     },
     {
-      "id"       : "src/shared.ts:1371",
+      "id"       : "src/shared.ts:1422",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/dashboard.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/dashboard",
-      "line"     : 54,
-      "endLine"  : 54,
+      "line"     : 56,
+      "endLine"  : 56,
       "statement": "export type * from \"./contracts/model/dashboard\";"
     },
     {
-      "id"       : "src/shared.ts:1421",
+      "id"       : "src/shared.ts:1472",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/activity.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/activity",
-      "line"     : 55,
-      "endLine"  : 55,
+      "line"     : 57,
+      "endLine"  : 57,
       "statement": "export type * from \"./contracts/model/activity\";"
     },
     {
-      "id"       : "src/shared.ts:1470",
+      "id"       : "src/shared.ts:1521",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/session.ts",
       "mode"     : "runtime",
       "syntax"   : "export",
       "specifier": "./contracts/model/session",
-      "line"     : 56,
-      "endLine"  : 56,
+      "line"     : 58,
+      "endLine"  : 58,
       "statement": "export * from \"./contracts/model/session\";"
     },
     {
-      "id"       : "src/shared.ts:1513",
+      "id"       : "src/shared.ts:1564",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/conversation.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/conversation",
-      "line"     : 57,
-      "endLine"  : 57,
+      "line"     : 59,
+      "endLine"  : 59,
       "statement": "export type * from \"./contracts/model/conversation\";"
     },
     {
-      "id"       : "src/shared.ts:1566",
+      "id"       : "src/shared.ts:1617",
       "from"     : "src/shared.ts",
       "to"       : "src/contracts/model/report.ts",
       "mode"     : "type",
       "syntax"   : "export",
       "specifier": "./contracts/model/report",
-      "line"     : 58,
-      "endLine"  : 58,
+      "line"     : 60,
+      "endLine"  : 60,
       "statement": "export type * from \"./contracts/model/report\";"
     },
     {
@@ -15452,7 +15474,7 @@
         "line": 1
       }
     ],
-    "digest": "dfefe22c8f18e541d486fea64e909b711b8295ed318707bcd02628ad82bfd6d3",
+    "digest": "ddbafb89ea400ea7c5cc5b3b8d7a0c1c42b109234e790939770ce9fde9838831",
     "statecharts": {
       "models": [
         {

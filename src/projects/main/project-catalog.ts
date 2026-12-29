@@ -13,6 +13,7 @@ import { promisify } from "node:util";
 import type { createProjectRegistry } from "./projects.mts";
 import type { ProjectInfo } from "../../contracts/model/workspace";
 
+const PROJECT_NOT_FOUND = "등록된 프로젝트가 없습니다.";
 const git = promisify(execFile);
 type Local = ReturnType<typeof createProjectRegistry>;
 type Folder = Awaited<ReturnType<Local["list"]>>[number];
@@ -51,7 +52,7 @@ async function checkoutOrigin(path: string) {
 export function createCatalogProjects({ database, wwwRoot, local }: { database: string; wwwRoot: string; local: Local }) {
   function requireRow(id: unknown) {
     const row = rows(database).find(project => project.projectId === id);
-    if (!row) throw Error("등록된 프로젝트가 없습니다.");
+    if (!row) throw Error(PROJECT_NOT_FOUND);
     return row;
   }
 
@@ -103,7 +104,7 @@ export function createCatalogProjects({ database, wwwRoot, local }: { database: 
   async function resolve(id: unknown) {
     if (id === "www") { requireRow(id); return wwwRoot; }
     const project = (await list()).find(row => row.projectId === id);
-    if (!project) throw Error("등록된 프로젝트가 없습니다.");
+    if (!project) throw Error(PROJECT_NOT_FOUND);
     if (!project.path) throw Error("먼저 등록된 프로젝트의 폴더를 연결하세요.");
     return project.path;
   }

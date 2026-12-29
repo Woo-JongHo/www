@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { evaluate, inspect, feature } from "../scripts/architecture-health.ts";
 import { scoreHealth, testRuns } from "../scripts/health-score.ts";
+import { symbolGraph } from "../scripts/symbol-impact.ts";
 import { history, installHook } from "../scripts/health-history.ts";
 
 function score(sources: Record<string,string>) {
@@ -43,7 +44,7 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     git("init","-b","main");
     mkdirSync(join(root,"src"));
     mkdirSync(join(root,"scripts"));
-    for (const file of ["package.json","health-history.ts","architecture-health.ts","health-score.ts"]) {
+    for (const file of ["package.json","health-history.ts","architecture-health.ts","symbol-impact.ts","health-score.ts"]) {
       copyFileSync(resolve("scripts",file),join(root,"scripts",file));
     }
     symlinkSync(resolve("node_modules"),join(root,"node_modules"),"junction");
@@ -211,4 +212,18 @@ test("v3는 기능을 가로지르는 변경과 한 파일에 집중된 변경�
   const recent = Array.from({length: 30}, () => a);
   expect(scoreHealth(snapshot, [spread,...recent], [])).toEqual(scoreHealth(snapshot, recent, []));
   expect(base.total).toBeCloseTo(base.metrics.reduce((sum,m) => sum + m.score, 0), 2);
+});
+
+test("심볼 영향은 별칭과 간접 소비자를 따라가며 지역 가림과 타입을 제외한다", () => {
+  const files = new Map([
+    ["src/a.ts", "export const limit = 8; export const other = 1;"],
+    ["src/barrel.ts", 'export * from "./loop"; export {limit as max, other} from "./a";'],
+    ["src/loop.ts", 'export * from "./barrel";'],
+    ["src/b.ts", 'import {max as n, other} from "./loop"; export function ok(){return n+n} function local(n:number){return n} type T = typeof other;'],
+    ["src/c.tsx", 'import {ok} from "./b"; export function View(){return <b>{ok()}</b>}'],
+  ].map(([path, text]) => [path, inspect(path, text)]));
+  const graph = symbolGraph(files);
+  expect(graph.impact(new Set(["src/a.ts#limit"]))).toEqual(["src/b.ts#ok", "src/c.tsx#View"]);
+  expect(graph.cost(new Set(["src/b.ts"]))).toEqual({ symbols: 1, references: 1 });
+  expect(graph.impact(new Set(["src/a.ts#other"]))).toEqual([]);
 });

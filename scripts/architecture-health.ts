@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import ts from "typescript";
+import { forwards, units, symbolGraph, type Unit } from "./symbol-impact.ts";
 
 export const healthVersion = "v3";
 export const sourceFile = (file: string) => /^(src|test)\/.+\.(?:tsx?|mts)$/.test(file) && !file.endsWith(".d.ts");
 
 export interface Facts {
+  forwards: ReturnType<typeof forwards>;
+  units: Unit[];
   imports: string[];
   runtime: string[];
   functions: string[];
@@ -16,8 +19,8 @@ export interface Facts {
 }
 
 export function inspect(file: string, text: string): Facts {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false);
-  const facts: Facts = { imports: [], runtime: [], functions: [], complexity: 0, state: 0, api: /@moduleApi\b/.test(text.split("*/", 1)[0] ?? ""), exports: 0 };
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const facts: Facts = { forwards: forwards(source), units: file.startsWith("src/") ? units(source) : [], imports: [], runtime: [], functions: [], complexity: 0, state: 0, api: /@moduleApi\b/.test(text.split("*/", 1)[0] ?? ""), exports: 0 };
   for (const node of source.statements) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       const spec = node.moduleSpecifier;
@@ -105,7 +108,7 @@ function previousPath(file: string) {
     .replace(/^(sidebar|verification)\//, "workspace/$1/");
 }
 
-function changeCost(dependencies: Map<string, Set<string>>, runtimeTargets: Map<string, Set<string>>) {
+function changeCost(graph: ReturnType<typeof symbolGraph>, dependencies: Map<string, Set<string>>, runtimeTargets: Map<string, Set<string>>) {
   let edges = 0;
   let runtime = 0;
   let cross = 0;
@@ -136,7 +139,7 @@ function changeCost(dependencies: Map<string, Set<string>>, runtimeTargets: Map<
     for (const file of anchors) {
       for (const target of dependencies.get(file) ?? []) if (!anchors.has(target)) neighbors.add(target);
     }
-    return { name, files: anchors.size, areas: areas.size, neighbors: neighbors.size, missing };
+    return { name, ...graph.cost(anchors), files: anchors.size, areas: areas.size, neighbors: neighbors.size, missing };
   });
   return { edges, runtime, cross, crossRuntime, tasks };
 }
@@ -227,5 +230,5 @@ export function evaluate(files: ReadonlyMap<string, Facts>) {
     metric("장애 격리", 7, "정적 순환 참조에 포함된 파일 수", excess(cyclic), 8),
     metric("확장성", 5, "파일별 내보내기 선언 12개 초과분", excess((_,v) => v.exports, 12), 160),
   ];
-  return { productFiles: product.length, directlyTested: tested.size, cost: changeCost(dependencies, runtimeTargets), metrics, total: round(metrics.reduce((sum,m) => sum + m.score, 0)) };
+  return { productFiles: product.length, directlyTested: tested.size, cost: changeCost(symbolGraph(files), dependencies, runtimeTargets), metrics, total: round(metrics.reduce((sum,m) => sum + m.score, 0)) };
 }

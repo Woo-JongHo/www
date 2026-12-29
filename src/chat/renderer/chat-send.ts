@@ -12,7 +12,7 @@
 import      { readAttachmentDataUrl   } from "./chat-draft"  ;
 import type { SendComposer, SendDraft } from "./chat-draft"  ;
 import { sameSelection, type liveChatInput } from "../model/chat-state";
-import { MAX_PROMPT_CHARS } from "../composer/input";
+import { MAX_PROMPT_CHARS } from "../../contracts/model/chat";
 import { slashCommand } from "../model/commands";
 import      { chatStatus              } from "../model/chat-status" ;
 import type { SelectionRef, WwwApi    } from "../../shared"      ;

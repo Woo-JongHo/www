@@ -54,12 +54,14 @@ test("대표 작업의 의존 증감은 첫 부모의 같은 작업 이름으로
   const parent = entry("parent", 70, null);
   const next   = entry("next",   70, parent.id);
   const tasks  = Array.from({ length: 8 }, (_, i) => ({
-    name: "작업 " + (i + 1), files: 2, areas: 3, neighbors: 10 + i, missing: [],
+    name: "작업 " + (i + 1), files: 2, areas: 3, neighbors: 10 + i, symbols: 17, references: 25, missing: [],
   }));
   parent.cost = { edges: 411, runtime: 224, cross: 115, crossRuntime: 88, tasks: [...tasks].reverse() };
   next.cost   = { edges: 410, runtime: 224, cross: 110, crossRuntime: 89,
-    tasks: tasks.map(task => ({ ...task, neighbors: task.neighbors - 2 })) };
+    tasks: tasks.map(task => ({ ...task, neighbors: task.neighbors - 2, symbols: 14, references: 31 })) };
   const html = render({ version: "v2", entries: [next, entry("other", 80, null), parent] });
+  expect(html).toContain("14 <small>-3</small>");
+  expect(html).toContain("31 <small>+6</small>");
   expect(html.match(/data-testid="health-task"/g)).toHaveLength(8);
   expect(html.match(/<small>-2<\/small>/g)).toHaveLength(8);
   expect(html).toContain("의존 관계 410 <small>-1</small>");

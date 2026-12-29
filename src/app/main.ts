@@ -171,6 +171,7 @@ function validCost(value: unknown): boolean {
       if (!item || typeof item !== "object") return false;
       const task: Record<string, unknown> = Object.fromEntries(Object.entries(item));
       return typeof task.name === "string" && [task.files, task.areas, task.neighbors].every(count)
+        && ((task.references === undefined && task.symbols === undefined) || (count(task.references) && count(task.symbols)))
         && Array.isArray(task.missing) && task.missing.every(file => typeof file === "string");
     });
 }

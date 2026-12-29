@@ -33,6 +33,8 @@ export interface HealthEntry {
       files     : number  ;
       areas     : number  ;
       neighbors : number  ;
+      references?: number;
+      symbols?: number;
       missing   : string[];
     }>;
   };

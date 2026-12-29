@@ -7,6 +7,7 @@ import type { AppEvent, SelectionRef } from "../../shared";
 import type { RegisterChannel } from "../../bridge/main/channels";
 import type { TurnEngineFactory, TurnStartRequest } from "../../codex/main/turn-engine";
 import { type JsonRpcClient, RpcClosedError, RpcResponseError } from "../../codex/main/rpc";
+import { MAX_PROMPT_CHARS } from "../../contracts/model/chat";
 import { validateChatImages } from "../../codex/model/native-chat";
 import type { createTurnPanel } from "./turn-panel";
 import type { registerDevelopment } from "./development-tools";
@@ -59,7 +60,7 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
     ctx.assertConversationIdle();
     if (validThreadId !== current().activeThreadId) throw new Error("현재 선택한 대화에만 요청을 보낼 수 있습니다.");
     const chatImage = validateChatImages(image);
-    if (typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid prompt");
+    if (typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > MAX_PROMPT_CHARS) throw new Error("Invalid prompt");
     if (model !== undefined && (typeof model !== "string" || !model.trim() || model.length > 200)) throw new Error("유효한 모델을 선택해 주세요.");
     if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
     turnStarting = true;
@@ -71,7 +72,7 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
   });
 
   function validateSteer(id: string, text: unknown, chatImage: readonly string[]): asserts text is string {
-    if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid steer input");
+    if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > MAX_PROMPT_CHARS) throw new Error("Invalid steer input");
     if (steerIds.has(id)) throw new Error("이미 전송한 추가 지시 ID입니다.");
     if (steering) throw new Error("이전 추가 지시의 접수를 확인하고 있습니다.");
   }

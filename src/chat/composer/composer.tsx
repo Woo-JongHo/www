@@ -16,11 +16,11 @@ import type {
                                                                       } from 'react'             ;
 import      { ChatComposerView                                        } from './composer-view'   ;
 import {
-  FOLD_PASTE_AFTER, MAX_PROMPT_CHARS, composerFull, editComposerText, expandComposerText,
+  FOLD_PASTE_AFTER, composerFull, editComposerText, expandComposerText,
   handlePromptKeyDown, normalizeCompositionEnd, pasteOverflow, replaceComposerText,
   type ChatAttachment, type FoldedDraft, type FoldedPaste,
 } from "./input";
-import      { CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
+import      { MAX_PROMPT_CHARS, CHAT_IMAGE_REQUIREMENT, CHAT_IMAGE_TYPES, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_IMAGES } from '../../contracts/model/chat'      ;
 import type { chatStatus                                              } from '../model/chat-status' ;
 
 interface ComposerProps {
