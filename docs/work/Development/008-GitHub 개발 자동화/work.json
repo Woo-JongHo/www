@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-1d99cda9-68d6-4681-9205-44691627dd05",
+  "title"        : "GitHub 개발 자동화",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "ready",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "cloud",
+      "description": "기본 브랜치의 Actions에서 이슈와 PR을 연결하고 검사와 승인 및 배포 정책을 유지한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "proof",
+      "description": "자율 개선의 효과와 실패 수정 한도를 검사한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "cloud-dev-install-20261229",
+    "requestHash": "9f1a8f92e4146b15d991aff0fbd1e47888a900db89bc633f86a7d680e1822fc9",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "scripts/cloud-dev.ts",
+        "scripts/cloud-dev.test.ts",
+        ".github/workflows/ai.yml",
+        "docs/DEVELOPMENT.md"
+      ],
+      "mutationSurfaces": [],
+      "verifierCommands": [
+        "[\"node\",\"--test\",\"scripts/cloud-dev.test.ts\"]",
+        "[\"npm\",\"run\",\"check\"]"
+      ],
+      "commit"     : true,
+      "publish"    : true,
+      "source"     : "direct_user_request",
+      "requestHash": "9f1a8f92e4146b15d991aff0fbd1e47888a900db89bc633f86a7d680e1822fc9"
+    },
+    "inputs": [
+      ".github/workflows/ai.yml",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml",
+      "scripts/cloud-dev.test.ts",
+      "scripts/cloud-dev.ts"
+    ],
+    "nextAction": "build",
+    "verifications": [],
+    "reviews": []
+  }
+}
