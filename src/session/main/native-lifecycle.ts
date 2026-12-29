@@ -3,7 +3,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import { createConversationService, subagentObservation, type ConversationEvent, type RestoredConversation, type SubagentObservation, type SubagentTurnOutcome } from "./conversations";
-import { nativeTurnStartParams } from "../../codex/model/native-chat";
+import { createCodexTurnEngine, type TurnEngineFactory } from "../../codex/main/turn-engine";
 import type { RpcId } from "../../shared";
 
 type Client = {
@@ -177,7 +177,7 @@ export function createRestoredMessageFilter(events: readonly ConversationEvent[]
 }
 
 /** 연결 객체가 달라지면 저장된 thread도 read/resume 전에는 준비된 것이 아니다. */
-export function createNativeLifecycle(emit: Emit) {
+export function createNativeLifecycle(emit: Emit, createEngine: TurnEngineFactory = createCodexTurnEngine) {
   let ready: { client: Client; cwd: string; threadId: string } | null = null;
   let unacceptedOpen: { client: Client; cwd: string; threadId: unknown } | null = null;
   let starting = false;
@@ -268,7 +268,7 @@ export function createNativeLifecycle(emit: Emit) {
         if (pending.size > 0) throw new Error("복원 중 도착한 승인 요청을 먼저 처리해 주세요.");
         options.beforeStart();
         mutation = { client, threadId: options.threadId };
-        return await transport.request("turn/start", nativeTurnStartParams(options.threadId, options.prompt, options.model, options.image, options.effort, options.workContext));
+        return await createEngine(transport).start({ threadId: options.threadId, prompt: options.prompt, model: options.model, image: options.image, effort: options.effort, workContext: options.workContext });
       } finally { mutation = null; starting = false; }
     },
     approval(client: Client, requestId: RpcId, threadId: unknown): string | null {

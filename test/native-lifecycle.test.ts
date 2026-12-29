@@ -340,7 +340,7 @@ test("respond 직전 선택과 request 객체 재검사 및 실패 후 재시도
 
 test("실제 main은 같은 lifecycle seam을 사용하고 closed에서 준비 잠금을 내리지 않는다", async () => {
   const main = await readFile(join(import.meta.dir, "../src/session/main/native-session.ts"), "utf8");
-  for (const call of ["createNativeLifecycle(publish)", "lifecycle.open(", "lifecycle.markReady(", "lifecycle.start({", "lifecycle.respond(", "lifecycle.resolved(client, message.params)", "lifecycle.reset()"])
+  for (const call of ["createNativeLifecycle(publish, createEngine)", "registerTurnControl(handle,", "lifecycle.open(", "lifecycle.markReady(", "lifecycle.start({", "lifecycle.respond(", "lifecycle.resolved(client, message.params)", "lifecycle.reset()"])
     expect(main).toContain(call);
   const transport = await readFile(join(import.meta.dir, "../src/session/main/connection.ts"), "utf8");
   const closed = main.slice(main.indexOf("function connectionClosed("), main.indexOf("function replay("));
@@ -348,7 +348,7 @@ test("실제 main은 같은 lifecycle seam을 사용하고 closed에서 준비 �
   expect(transport).toContain("options.closed(client, error)");
   expect(main).toContain("closed: connectionClosed");
   expect(closed).toContain("lifecycle.closed(client, error.message, interruptedThread)");
-  expect(closed).not.toMatch(/turnStarting\s*=\s*false/);
+  expect(closed).not.toMatch(/(?:turnStarting|turns\.starting)\s*=\s*false/);
   const respond = main.slice(main.indexOf('handle("approval:respond"'), main.indexOf('handle("events:get"'));
   expect(respond).not.toContain("connect()");
   expect(main).toContain('if (connection.client !== startedClient) throw');
@@ -508,7 +508,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     const assertSelection = () => {};
     const expected = {};
     const activeTurnId = null;
-    const interruptingTurn = null;
+    const turns = { interruptingTurn: null };
     const lifecycle = { approvalCount: 0 };
     const activeThreadId = "${threadId}";
     const eventThread = params => params?.threadId ?? null;
@@ -524,7 +524,7 @@ test("main 재복구 snapshot은 기존 log를 교체하고 marker 중첩 없이
     let promptPublished = false;
     ${part('function wire(', 'function loadResourceScope(')}
     ${part('function publish(', 'function connectionClosed(')}
-    ${part('function replaceConversationEvents(', 'function workspaceInfo(')}
+    ${part('function replaceConversationEvents(', 'async function refreshWorkspace(')}
     const restore = ${restored}
     };
     const beforeStart = ${beforeStart}

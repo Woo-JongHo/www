@@ -423,6 +423,82 @@ test("프로젝트 전환을 준비하는 동안 도착한 하위 작업 시작�
 
 test("실패 표시는 실제 전송 실패를 관측한 탭에만 남고 새 대화에서 초기화한다", () => runNodeFixture("native-session-node.ts", ["failure-isolation", join(import.meta.dir, "fixtures")], 4_750), 5_000);
 
+test("탭의 시작·추가 지시·중단이 모두 주입된 턴 엔진을 사용한다", async () => {
+  const calls: unknown[] = [];
+  const s = await setup({ createTurnEngine: () => ({
+    async start(input) { calls.push(["start", input]); return { turn: { id: "custom" } }; },
+    async steer(input) { calls.push(["steer", input]); return { turnId: input.turnId }; },
+    async interrupt(input) { calls.push(["interrupt", input]); return {}; },
+  }) });
+  try {
+    const a = s.add("tab-a", s.first);
+    const thread = await start(a);
+    const ref = selected(a);
+    await a.invoke("turn:start", [ref, thread, "첫 요청"]);
+    await a.invoke("turn:steer", [ref, thread, "custom", "추가 요청", "message-1"]);
+    await a.invoke("turn:interrupt", [ref, thread, "custom"]);
+    expect(calls).toEqual([
+      ["start", expect.objectContaining({ threadId: thread, prompt: "첫 요청" })],
+      ["steer", expect.objectContaining({ threadId: thread, turnId: "custom", text: "추가 요청", clientUserMessageId: "message-1" })],
+      ["interrupt", { threadId: thread, turnId: "custom" }],
+    ]);
+  } finally { await s.close(); }
+});
+
+for (const reason of ["승인", "중단"]) {
+  test(`추가 지시 준비 중 ${reason} 요청이 도착하면 엔진에 보내지 않는다`, async () => {
+    let sent = 0;
+    const s = await setup({ createTurnEngine: () => ({
+      async start() { return { turn: { id: "active" } }; },
+      async steer(input) { sent++; return { turnId: input.turnId }; },
+      async interrupt() { return {}; },
+    }) });
+    try {
+      const session = s.add("race", s.first);
+      const thread = await start(session);
+      const ref = selected(session);
+      await session.invoke("turn:start", [ref, thread, "시작"]);
+      const pending = session.invoke("turn:steer", [ref, thread, "active", "추가", "race-id"]);
+      expect(s.events.at(-1)?.method).toBe("turn/steerPending");
+      if (reason === "승인") {
+        inject(s.children[0], "item/commandExecution/requestApproval", { threadId: thread, turnId: "active", command: "승인 대기" }, 71);
+        expect(session.summary().approvalCount).toBe(1);
+      } else {
+        await session.invoke("turn:interrupt", [ref, thread, "active"]);
+        expect(session.summary().interrupting).toBe(true);
+      }
+      await expect(pending).rejects.toThrow("전송 전에 실행 상태");
+      expect(sent).toBe(0);
+      expect(s.events.some(event => event.method === "turn/steerFailed")).toBe(true);
+    } finally { await s.close(); }
+  });
+}
+
+test("Git 조회기가 실패해도 확정된 프로젝트를 성공 응답으로 돌려준다", async () => {
+  const s = await setup();
+  try {
+    const a = s.add("tab-a", s.first, async () => { throw new Error("Git 조회 실패"); });
+    const ref = selected(a);
+    const switched = await a.invoke("projects:switch", [ref, "second"]) as ConversationSelection;
+    expect(switched.workspace).toMatchObject({ path: s.second, branch: null, changes: 0, selectionEpoch: ref.selectionEpoch + 1 });
+    expect(a.summary().workspace).toEqual(switched.workspace);
+    await expect(a.invoke("events:get", [ref])).rejects.toThrow("프로젝트 선택");
+  } finally { await s.close(); }
+});
+
+test("이전 프로젝트의 늦은 Git 조회는 새 프로젝트의 요약을 덮지 않는다", async () => {
+  const s = await setup();
+  try {
+    const first = Promise.withResolvers<{ branch: string; changes: number }>();
+    const a = s.add("tab-a", s.first, path => path === s.first ? first.promise : { branch: "second", changes: 2 });
+    const pending = a.invoke("workspace:get", []);
+    await a.invoke("projects:switch", [selected(a), "second"]);
+    first.resolve({ branch: "old", changes: 1 });
+    await expect(pending).resolves.toMatchObject({ path: s.second, branch: "second", changes: 2 });
+    expect(a.summary().workspace).toMatchObject({ path: s.second, branch: "second", changes: 2 });
+  } finally { await s.close(); }
+});
+
 test("세션 summary와 사건·IPC 경계는 git 메타데이터를 다시 조회하지 않는다", async () => {
   const s = await setup();
   try {
@@ -430,7 +506,7 @@ test("세션 summary와 사건·IPC 경계는 git 메타데이터를 다시 조�
     const a = s.add("tab-a", s.first, path => { reads++; return { branch: path === s.first ? "first-branch" : "second-branch", changes: 7 }; });
     expect(a.summary().workspace.branch).toBeNull();
     expect(reads).toBe(0);
-    const selection = a.workspaceInfo();
+    const selection = await a.invoke("workspace:get", []) as SelectionRef;
     expect(reads).toBe(1);
     for (let pass = 0; pass < 20; pass++) a.summary();
     await a.invoke("events:get", [selection]);

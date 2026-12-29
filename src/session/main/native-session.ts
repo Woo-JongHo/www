@@ -4,11 +4,14 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { execFileSync, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { type ChildProcessWithoutNullStreams } from "node:child_process";
+import { registerTurnControl, type StartInput } from "./turn-control";
+import { createCodexTurnEngine, type TurnEngineFactory } from "../../codex/main/turn-engine";
+import { createWorkspaceMetadataReader } from "./workspace-metadata";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { type JsonRpcClient, RpcClosedError, RpcResponseError, type RpcMessage } from "../../codex/main/rpc";
+import { type JsonRpcClient, type RpcMessage } from "../../codex/main/rpc";
 import { createConversationService, type ConversationEvent } from "./conversations";
 import { registerDevelopment } from "./development-tools";
 import { registerSessionReports } from "../../reports/main/session";
@@ -19,7 +22,7 @@ import { createSessionChannels } from "../../bridge/main/channels";
 import { registerProjectQueries } from "../../dashboard/main/queries";
 import { registerVerificationRead } from "../../work-panel/main/verification";
 import { runNativeSideQuestion } from "./native-side-question";
-import { nativeThreadStartParams, nativeTurnSteerParams, validateChatImages } from "../../codex/model/native-chat";
+import { nativeThreadStartParams } from "../../codex/model/native-chat";
 import { requestedWwwPlanWorkIds } from "../../activity/model/www-activity";
 import { createNativeLifecycle, createNativeSubagentActivity, createRestoredMessageFilter } from "./native-lifecycle";
 import { createNativeTiming } from "./native-timing";
@@ -28,7 +31,7 @@ import type { ActivityLedger } from "../../activity/main/activity-ledger";
 import type { createCatalogProjects } from "../../projects/main/project-catalog";
 import { nativeWorkPanelContext, type WorkPanelSnapshot } from "../../work-panel/model/work-panel";
 import { createWorkPanelSession } from "../../work-panel/main/work-panel-session";
-import { readWorkPanelBinding, restoreWorkPanelBinding, saveWorkPanelTransition, type WorkPanelBinding } from "../../work-panel/main/work-panel-binding";
+import { readWorkPanelBinding } from "../../work-panel/main/work-panel-binding";
 import { mergeAccountLimits, normalizeNativeResources, type LimitBucket } from "../../activity/model/native-activity";
 import { ACTIVE_SUBAGENT_CLOSE_REASON, nativeModelOption, type ResourceObservationInput, type AppEvent, type ScopedAppEvent, type SelectionRef, type WorkspaceSelection, type ResourceScope, type ResourceSnapshot, type RpcId, type SideQuestionContext, type NativeCompactionRecord, type NativeGoalResult, type NativeGoalStatus, type NativeSessionSummary, type NativeReportJob, type WorkReportDocument } from "../../shared";
 
@@ -59,7 +62,8 @@ export interface NativeSessionOptions {
   spawnNative?(workspace: string): ChildProcessWithoutNullStreams;
   compactionTimeoutMs?: number;
   ftaNodeMap?(): Promise<import("../../shared").FtaNodeMap>;
-  workspaceMetadata?(workspace: string): { branch: string | null; changes: number };
+  createTurnEngine?: TurnEngineFactory;
+  workspaceMetadata?(workspace: string): Pick<WorkspaceSelection, "branch" | "changes"> | Promise<Pick<WorkspaceSelection, "branch" | "changes">>;
 }
 
 const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." ;
@@ -92,6 +96,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   const collections = new Set<Promise<unknown>>();
   const resourceCollections = new Map<string, Promise<void>>();
   let workspace = options.workspace;
+  const readMetadata = options.workspaceMetadata ?? createWorkspaceMetadataReader();
   let metadata: { path: string; branch: string | null; changes: number; hasRpaProfile: boolean } | null = null;
 
   let accountLimits : { generation: number; buckets: LimitBucket[] } | null = null ;
@@ -104,11 +109,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   let threadStarted                                    = false             ;
   let activeThreadId   : string | null                 = null              ;
   let activeTurnId     : string | null                 = null              ;
-  let interruptingTurn : string | null                 = null              ;
-  let steering                                         = false             ;
-  const steerIds                                       = new Set<string>() ;
   let goalPending                                      = false             ;
-  let turnStarting                                     = false             ;
   let switchingConversation                            = false             ;
   let threadTransition     : ThreadTransition | null                                                            = null                                                                             ;
   const endedTurns                                                                                              = new Set<string>()                                                                ;
@@ -117,7 +118,6 @@ export function createNativeSession(options: NativeSessionOptions) {
   type ThreadBinding = { client: JsonRpcClient; root: string; threadId: string };
   let developmentBinding: ThreadBinding | null = null;
   let todoBinding: ThreadBinding | null = null;
-  let pendingPlanSteer     : Promise<void> | null                                                               = null                                                                             ;
 
   const wwwWorkspaceKey   = createHash("sha256").update(options.wwwRoot).digest("hex") ;
 
@@ -147,7 +147,8 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   let seq                           = 0                                                                                                                                                               ;
   const eventLog : ScopedAppEvent[] = []                                                                                                                                                              ;
-  const lifecycle                   = createNativeLifecycle(publish)                                                                                                                                  ;
+  const createEngine = options.createTurnEngine ?? createCodexTurnEngine;
+  const lifecycle = createNativeLifecycle(publish, createEngine);
   let subagentActivity              = createNativeSubagentActivity()                                                                                                                                  ;
   const nativeTiming                = createNativeTiming({ now: () => performance.now(), id: randomUUID, emit: (params) => publish({ kind: "notification", method: "diagnostics/timing", params }) }) ;
   const connection = createNativeConnection({
@@ -282,7 +283,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       title          ,
       workspace           : workspaceSnapshot()                                                                                               ,
       threadId            : activeThreadId                                                                                                    ,
-      busy                : goalPending || turnStarting || steering || activeTurnId !== null || switchingConversation || compactTurn !== null ,
+      busy                : goalPending || turns.starting || turns.steering || activeTurnId !== null || switchingConversation || compactTurn !== null ,
       ...(uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch ? { requiresReopen: true } : {}),
       activeSubagentCount : connection.client ? subagentActivity.count : 0                                                                                  ,
       approvalCount       : lifecycle.approvalCount                                                                                           ,
@@ -294,8 +295,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       ...(context?.configuredModel ? { configuredModel: context.configuredModel } : {}),
       ...(context?.latestTurnTiming ? { latestTurnTiming: { ...context.latestTurnTiming } } : {}),
       ...(context?.retainedTurn?.id ? { latestTurnEvents: [...context.retainedTurn.events] } : {}),
-      turnStarting                            ,
-      interrupting: interruptingTurn !== null ,
+      turnStarting: turns.starting,
+      interrupting: turns.interruptingTurn !== null ,
       compaction                              ,
       ...(activeThreadId && compactionHistories.has(activeThreadId) ? { compactionHistory: compactionHistories.get(activeThreadId)?.map(row => ({ ...row })) } : {}),
     };
@@ -338,7 +339,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (!error || !client || !isCurrent(transition.selection) || activeThreadId !== threadId || connection.client !== client) return;
     const uncertainTurn = activeTurnId;
     activeTurnId = null;
-    interruptingTurn = null;
+    turns.clearInterrupt();
     uncertainSelection = { threadId, epoch: selectionEpoch };
     lifecycle.closed(client, error.message, threadId);
     if (uncertainTurn !== null) publish({ kind: "notification", method: "turn/completed", params: { threadId, turn: { id: uncertainTurn, status: "unknown" }, message: error.message } });
@@ -545,8 +546,8 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
   const workPanel = createWorkPanelSession({
     publish: snapshot => publish({ kind: "notification", method: "www/workPanel", params: snapshot }),
-    verificationPending: threadId => threadId === activeThreadId && (turnStarting || steering || activeTurnId !== null),
-    canRefresh: () => !switchingConversation && !turnStarting && !steering && activeTurnId === null,
+    verificationPending: threadId => threadId === activeThreadId && (turns.starting || turns.steering || activeTurnId !== null),
+    canRefresh: () => !switchingConversation && !turns.starting && !turns.steering && activeTurnId === null,
     refresh: (threadId, workId) => selectWorkPanel(threadId, [workId], false),
   });
 
@@ -556,7 +557,7 @@ export function createNativeSession(options: NativeSessionOptions) {
 
   async function selectWorkPanel(threadId: string, ids: readonly string[], persist = true): Promise<WorkPanelSnapshot | null> {
     if (!developmentAvailable()) return null;
-    if (!persist && (turnStarting || steering || activeTurnId !== null)) return null;
+    if (!persist && (turns.starting || turns.steering || activeTurnId !== null)) return null;
     const expected = selection();
     const root = workspace;
     return workPanel.select(root, threadId, ids, persist, () =>
@@ -597,7 +598,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     todoBinding = null;
     const interruptedThread = activeTurnId !== null ? activeThreadId : null;
     activeTurnId = null;
-    interruptingTurn = null;
+    turns.clearInterrupt();
     if (compactTurn) {
       const message = compactTurn.timedOut ? COMPACTION_TIMEOUT_MESSAGE : "연결이 종료되어 압축 결과를 확인할 수 없습니다.";
       finishCompaction({ state: compactTurn.itemFailed ? "failed" : compactTurn.timedOut ? "timed_out" : "unknown", message: compactTurn.itemMessage ?? message });
@@ -670,7 +671,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       && typeof turn?.id === "string" && turn.id === activeTurnId
       && ["completed", "interrupted", "failed"].includes(String(turn.status));
     const interruptedByUser = completesActiveTurn && turn?.status === "interrupted"
-      && typeof turn.id === "string" && turn.id === interruptingTurn && typeof params?.threadId === "string"
+      && typeof turn.id === "string" && turn.id === turns.interruptingTurn && typeof params?.threadId === "string"
       ? { threadId: params.threadId, turnId: turn.id } : null;
     if (method === "turn/started" && params?.threadId === activeThreadId && turn && typeof turn.id === "string") {
       if (uncertainSelection?.threadId === activeThreadId && uncertainSelection.epoch === selectionEpoch) return;
@@ -706,7 +707,7 @@ export function createNativeSession(options: NativeSessionOptions) {
         terminalSelection.turns.add(turn.id);
       }
       if (params.threadId === activeThreadId && activeTurnId === turn.id) activeTurnId = null;
-      if (params.threadId === activeThreadId && interruptingTurn === turn.id) interruptingTurn = null;
+      if (params.threadId === activeThreadId && turns.interruptingTurn === turn.id) turns.clearInterrupt();
       if (params.threadId === activeThreadId && compactTurn?.id === turn.id) {
         finishCompaction(turn.status === "completed" && compactTurn.itemCompleted && !compactTurn.itemFailed
           ? { state: "completed" }
@@ -732,7 +733,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (switchingConversation) throw new Error("대화를 전환하고 있습니다. 잠시 기다려 주세요.");
     if (compactTurn) throw new Error("대화 압축이 끝난 뒤 다시 시도해 주세요.");
     if (goalPending) throw new Error("대화 목표 요청이 끝난 뒤 다시 시도해 주세요.");
-    if (turnStarting || steering || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("실행 또는 승인 요청이 끝난 뒤 대화를 전환할 수 있습니다.");
+    if (turns.starting || turns.steering || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("실행 또는 승인 요청이 끝난 뒤 대화를 전환할 수 있습니다.");
   }
 
   function replaceConversationEvents(records: readonly ConversationEvent[]): ScopedAppEvent[] {
@@ -755,13 +756,22 @@ export function createNativeSession(options: NativeSessionOptions) {
     const current = metadata?.path === workspace ? metadata : null;
     return { ...selection(), name: basename(workspace), path: workspace, branch: current?.branch ?? null, changes: current?.changes ?? 0, hasRpaProfile: current?.hasRpaProfile ?? false, isWww: workspace === options.wwwRoot, wwwWorkspaceKey };
   }
-  function workspaceInfo(): WorkspaceSelection {
-    const hasRpaProfile = workspace !== options.wwwRoot && existsSync(join(workspace, "rpa-workspace.json"));
-    if (options.workspaceMetadata) metadata = { path: workspace, ...options.workspaceMetadata(workspace), hasRpaProfile };
-    else {
-      const git = (args: string[]) => { try { return execFileSync("git", args, { cwd: workspace, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
-      metadata = { path: workspace, branch: git(["branch", "--show-current"]) || null, changes: git(["status", "--porcelain"]).split("\n").filter(Boolean).length, hasRpaProfile };
+
+  async function refreshWorkspace(followSelection = false): Promise<WorkspaceSelection> {
+    const expected = selection();
+    const path = workspace;
+    let info: Pick<WorkspaceSelection, "branch" | "changes">;
+    try {
+      info = await readMetadata(path);
+    } catch {
+      // 선택은 이미 확정됐으므로 부가 정보 실패로 전환 자체를 거절하지 않는다.
+      info = { branch: null, changes: 0 };
     }
+    // 단순 조회 중 선택이 바뀌면 새 탭 상태만 읽는다. 전환 응답은 원래 선택에 귀속된다.
+    if (followSelection && !stopping && !isCurrent(expected)) return workspaceSnapshot();
+    assertSelection(expected);
+    const hasRpaProfile = path !== options.wwwRoot && existsSync(join(path, "rpa-workspace.json"));
+    metadata = { path, ...info, hasRpaProfile };
     return workspaceSnapshot();
   }
   function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== "object") throw new Error("Invalid app-server response"); return value as Record<string, unknown>; }
@@ -827,6 +837,31 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (connection.client && subagentActivity.count > 0) throw new Error(message);
   }
 
+  // 준비·예약 검사가 끝난 뒤에만 호출한다. 선택 세대와 대화 상태는 한 번에 바꾼다.
+  function commitConversation(restored: { threadId: string; events: readonly ConversationEvent[] } | null): void {
+    if (!restored) {
+      options.ownership.release(options.id);
+      lifecycle.reset();
+    }
+    nativeTiming.cancel();
+    sideRequest?.abort();
+    sideRequest = null;
+    selectionEpoch++;
+    pendingApprovalEvents.clear();
+    workPanel.reset();
+    const prompt = optionalRecord(restored?.events.find(event => event.method === "turn/userPrompt")?.params);
+    title = !restored ? "새 대화" : typeof prompt?.text === "string" ? prompt.text.slice(0, 40) : "저장 대화";
+    failed = false;
+    activeThreadId = restored?.threadId ?? null;
+    activeTurnId = null;
+    uncertainSelection = null;
+    developmentBinding = null;
+    todoBinding = null;
+    hasConversationHistory = restored?.events.some(event => event.method === "turn/completed") ?? false;
+    compaction = { state: "idle" };
+    threadStarted = restored !== null;
+  }
+
   const workspaceSwitchBlocked = "하위 작업이 진행 중입니다. 작업이 끝난 뒤 폴더를 바꾸거나 다른 탭에서 열어 주세요.";
   async function switchWorkspace(expected: SelectionRef, id: string, selectedPath?: string) {
     assertSelection(expected);
@@ -846,33 +881,19 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       drainPreviousThread(transition);
       assertThreadTransition();
-      if (turnStarting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 프로젝트 전환을 취소했습니다.");
+      if (turns.starting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 프로젝트 전환을 취소했습니다.");
       assertSubagentWorkIdle(workspaceSwitchBlocked);
       // 위 검사부터 선택 확정까지 await 없는 커밋.
-      nativeTiming.cancel();
       connection.reset();
-      options.ownership.release(options.id);
-      title     = "새 대화" ;
-      failed    = false     ;
-      workspace = actual    ;
-      workPanel.reset();
-      sideRequest?.abort();
-      sideRequest = null;
-      selectionEpoch++;
-      pendingApprovalEvents.clear();
-      activeThreadId         = null              ;
-      activeTurnId           = null              ;
-      hasConversationHistory = false             ;
-      compaction             = { state: "idle" } ;
+      workspace = actual;
+      commitConversation(null);
       compactionHistories.clear();
-      lifecycle.reset();
-      threadStarted = false;
       eventLog.splice(0);
       endedTurns.clear();
       inventory.clear();
       projectId = id;
       reports.useWorkspace(actual);
-      const result = { workspace: workspaceInfo(), threadId: null, events: [...eventLog], resources: null, resourceStorageWarnings: flushed.failedScopes };
+      const result = { workspace: await refreshWorkspace(), threadId: null, events: [...eventLog], resources: null, resourceStorageWarnings: flushed.failedScopes };
       return result;
     } finally { drainPreviousThread(transition); threadTransition = null; if (isCurrent(expected) || selectionEpoch === expected.selectionEpoch + 1) switchingConversation = false; }
   }
@@ -895,7 +916,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   });
   const development = registerDevelopment(handle, {
     policyRoot: options.dist, workspace: () => workspace, activeProject,
-    publish, pendingPlanSteer: () => pendingPlanSteer,
+    publish, pendingPlanSteer: () => turns.pendingPlanSteer,
   });
   handle("link:open", async (_event, value: unknown) => {
     if (typeof value !== "string" || value.length > 8192) throw new Error("외부 링크가 올바르지 않습니다.");
@@ -946,30 +967,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       if (connection.client !== client) throw new Error("Native 연결이 종료됐습니다.");
       assertThreadTransition();
-      if (turnStarting || steering || activeTurnId !== null || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("새 실행 또는 승인 요청이 생겨 대화 전환을 취소했습니다.");
-      nativeTiming.cancel();
-      sideRequest?.abort();
-      sideRequest = null;
-      selectionEpoch++;
-      pendingApprovalEvents.clear();
+      if (turns.starting || turns.steering || activeTurnId !== null || lifecycle.approvalCount > 0 || turns.interruptingTurn !== null) throw new Error("새 실행 또는 승인 요청이 생겨 대화 전환을 취소했습니다.");
       reservation.commit();
-      const restoredPrompt = optionalRecord(restored.events.find(event => event.method === "turn/userPrompt")?.params);
-      title          = typeof restoredPrompt?.text === "string" ? restoredPrompt.text.slice(0, 40) : "저장 대화" ;
-      activeThreadId = restored.threadId                                                                         ;
-      workPanel.reset();
-      hasConversationHistory = restored.events.some(event => event.method === "turn/completed");
-      compaction = { state: "idle" };
+      commitConversation(restored);
       const restoredStageEligible = developmentAvailable();
       developmentBinding = null ;
       // Native가 대화에 저장한 동적 도구는 재개 뒤 새 활성 턴에서만 호출로 확인한다.
       todoBinding = { client, root, threadId: restored.threadId };
-      activeTurnId       = null ;
-      threadStarted      = true ;
       const acceptedSelection = selection()                      ;
       const messages          = threadTransition?.takeIncoming() ?? [] ;
       threadTransition = null;
       const covered = createRestoredMessageFilter(restored.events);
-      uncertainSelection = null;
       rememberRestoredTerminals(client, restored.threadId, restored.events);
       replaceConversationEvents([
         { kind: "transport", method: "transport/status", params: { state: "connected", connectionGeneration: connection.generation }, historical: true },
@@ -1007,7 +1015,7 @@ export function createNativeSession(options: NativeSessionOptions) {
         publish({ kind: "notification", method: "activity/resourcesUnavailable", params: { threadId: restored.threadId, message: String(error) } });
         return null;
       });
-      return { workspace: workspaceInfo(), threadId: restored.threadId, events: [...eventLog], resources };
+      return { workspace: await refreshWorkspace(), threadId: restored.threadId, events: [...eventLog], resources };
     } finally { drainPreviousThread(transition); threadTransition = null; reservation.rollback(); switchingConversation = false; }
   });
   handle("conversations:new", async (_event, expected: unknown) => {
@@ -1020,31 +1028,17 @@ export function createNativeSession(options: NativeSessionOptions) {
       assertSelection(expected);
       drainPreviousThread(transition);
       assertThreadTransition();
-      if (turnStarting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 대화 해제를 취소했습니다.");
-      options.ownership.release(options.id);
-      title = "새 대화";
-      failed = false;
-      nativeTiming.cancel();
-      sideRequest?.abort();
-      sideRequest = null;
-      selectionEpoch++;
-      pendingApprovalEvents.clear();
-      activeThreadId = null ;
-      activeTurnId   = null ;
-      workPanel.reset();
-      hasConversationHistory = false;
-      compaction = { state: "idle" };
-      lifecycle.reset();
-      threadStarted = false;
+      if (turns.starting || activeTurnId !== null || lifecycle.approvalCount > 0) throw new Error("새 실행 또는 승인 요청이 생겨 대화 해제를 취소했습니다.");
+      commitConversation(null);
       threadTransition = null;
       replaceConversationEvents([
         { kind: "notification", method: "conversation/restored", params: { threadId: null, complete: true }, historical: true },
         { kind: "transport", method: "transport/status", params: { state: connection.client ? "connected" : "closed", connectionGeneration: connection.generation }, historical: true }
       ]);
-      return { workspace: workspaceInfo(), threadId: null, events: [...eventLog], resources: null };
+      return { workspace: await refreshWorkspace(), threadId: null, events: [...eventLog], resources: null };
     } finally { drainPreviousThread(transition); threadTransition = null; switchingConversation = false; }
   });
-  handle("workspace:get", () => workspaceInfo());
+  handle("workspace:get", () => refreshWorkspace(true));
   handle("activity:refresh", (_event, expected: unknown) => { assertSelection(expected); return refreshActivityInventory(); });
   handle("activity:resources", (_event, expected: unknown) => { assertSelection(expected); return currentResources(expected); });
   handle("projects:list", async (_event, expected: unknown) => {
@@ -1257,20 +1251,10 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   });
 
-  handle("turn:start", async (_event, expected: unknown, threadId: unknown, text: unknown, model: unknown, image: unknown, effort: unknown) => {
-    assertSelection(expected);
-    const validThreadId = requiredString(threadId, "thread ID");
-    assertSelection(expected);
-    assertConversationIdle();
-    if (validThreadId !== activeThreadId) throw new Error("현재 선택한 대화에만 요청을 보낼 수 있습니다.");
-    const chatImage = validateChatImages(image);
-    if (typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid prompt");
-    if (model !== undefined && (typeof model !== "string" || !model.trim() || model.length > 200)) throw new Error("유효한 모델을 선택해 주세요.");
-    if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
-    const prompt = text;
+  async function startTurn(expected: SelectionRef, input: StartInput) {
+    const { threadId: validThreadId, prompt, model, image: chatImage, effort } = input;
     const clientRequestId = randomUUID          ()                                         ;
     const trace           = nativeTiming.forTurn(validThreadId, () => isCurrent(expected)) ;
-    turnStarting = true;
     compaction = { state: "idle" };
     endedTurns.clear();
     development.startTurn(requestedWwwPlanWorkIds(prompt));
@@ -1320,7 +1304,7 @@ export function createNativeSession(options: NativeSessionOptions) {
         beforeStart     : () => {
           if (threadTransition === reconnectTransition) finishThreadTransition();
           assertSelection(expected);
-          if (activeTurnId !== null || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("복원 중 도착한 실행 또는 승인 요청이 끝난 뒤 새 요청을 보내 주세요.");
+          if (activeTurnId !== null || lifecycle.approvalCount > 0 || turns.interruptingTurn !== null) throw new Error("복원 중 도착한 실행 또는 승인 요청이 끝난 뒤 새 요청을 보내 주세요.");
           trace.arm();
           promptPublished = true;
           publish({ kind: "notification", method: "turn/userPrompt", params: { clientRequestId, threadId: validThreadId, text: prompt } });
@@ -1345,129 +1329,18 @@ export function createNativeSession(options: NativeSessionOptions) {
         threadTransition = null;
         invalidateLostEvents(reconnectTransition, validThreadId);
       }
-      if (isCurrent(expected)) turnStarting = false;
     }
-  });
-  handle("turn:steer", async (_event, expected: unknown, threadId: unknown, turnId: unknown, text: unknown, messageId: unknown, image: unknown) => {
-    assertSelection(expected);
-    const thread    = requiredString    (threadId, "thread ID"              ) ;
-    const turn      = requiredString    (turnId, "turn ID"                  ) ;
-    const id        = requiredString    (messageId, "client user message ID") ;
-    const chatImage = validateChatImages(image                              ) ;
-    if (id.length > 200 || typeof text !== "string" || (!text.trim() && !chatImage.length) || text.length > 100_000) throw new Error("Invalid steer input");
-    if (steerIds.has(id)) throw new Error("이미 전송한 추가 지시 ID입니다.");
-    if (steering) throw new Error("이전 추가 지시의 접수를 확인하고 있습니다.");
-    if (switchingConversation || turnStarting || compactTurn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("시작·승인·중단·압축 처리가 끝난 뒤 추가 지시를 보낼 수 있습니다.");
-    const client = connection.client;
-    if (!client || thread !== activeThreadId || turn !== activeTurnId) throw new Error("현재 실행 중인 턴을 확인할 수 없습니다.");
-    const params         = { threadId: thread, turnId: turn, clientUserMessageId: id, text }                         ;
-    const planWorkIds    = requestedWwwPlanWorkIds(text)                                                             ;
-    let releasePlanSteer = () => {}                                                                                  ;
-    const planDecision   = planWorkIds.length ? new Promise<void>(resolve => { releasePlanSteer = resolve; }) : null ;
-    steerIds.add(id);
-    steering = true;
-    let sent           = false              ;
-    const root         = workspace          ;
-    const panelSelected = workPanel.guard(() => isCurrent(expected) && workspace === root && activeThreadId === thread, true);
-    const panelCurrent                                                = () => panelSelected() && connection.client === client ;
-    let preparedBinding: { previous: WorkPanelBinding | null } | null = null                                    ;
-    try {
-      publish({ kind: "notification", method: "turn/steerPending", params });
-      assertSelection(expected);
-      if (connection.client !== client || activeThreadId !== thread || activeTurnId !== turn || lifecycle.approvalCount > 0 || interruptingTurn !== null) throw new Error("추가 지시 전송 전에 실행 상태가 변경됐습니다.");
-      const panelSnapshot = developmentAvailable() ? await workPanel.load(root, thread, planWorkIds) : null                        ;
-      const panelContext  = nativeWorkPanelContext(panelSnapshot) ?? (panelSnapshot || workPanel.snapshot?.threadId === thread ? null : undefined) ;
-      if (panelSnapshot && planWorkIds.length) {
-        const previous = await readWorkPanelBinding(root, thread);
-        if (previous?.state !== "bound" || previous.workId !== panelSnapshot.workId) {
-          if (!panelCurrent() || activeTurnId !== turn) throw new Error("작업 연결을 준비하는 동안 실행 상태가 변경됐습니다.");
-          await saveWorkPanelTransition(root, thread, { state: "pending", workId: panelSnapshot.workId }, () => panelCurrent() && activeTurnId === turn);
-          preparedBinding = { previous };
-        }
-      }
-      assertSelection(expected);
-      if (!panelCurrent() || activeTurnId !== turn) throw new Error("추가 지시 전송 전에 작업 연결이 변경됐습니다.");
-      if (planDecision) pendingPlanSteer = planDecision;
-      sent = true;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      let value: unknown;
-      try {
-        value = await Promise.race([
-          client.request("turn/steer", nativeTurnSteerParams(thread, turn, text, id, chatImage, panelContext)),
-          new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new RpcClosedError("추가 지시 응답 시간 초과", true)), 30_000); })
-        ]);
-      } finally { if (timer) clearTimeout(timer); }
-      if (!isCurrent(expected) || connection.client !== client) throw new RpcClosedError("추가 지시 접수 여부를 확인할 수 없습니다.", true);
-      if (optionalRecord(value)?.turnId !== turn) throw new RpcClosedError("추가 지시 응답의 턴이 일치하지 않습니다.", true);
-      if (panelSnapshot && panelCurrent()) {
-        let saved = true;
-        if (preparedBinding) {
-          // 접수 후 저장에 실패하면 준비 기록을 보존해 재시작이 이전 작업을 현재로 복원하지 않게 한다.
-          preparedBinding = null;
-          try { await workPanel.store(root, panelSnapshot, panelCurrent); }
-          catch (error) {
-            saved = false;
-            if (panelCurrent()) showUnconfirmedWorkPanel(thread, `추가 지시는 접수됐으나 작업 연결을 저장하지 못했습니다. /plan으로 다시 선택하세요. ${String(error)}`);
-          }
-        }
-        if (saved && panelCurrent()) workPanel.apply(panelSnapshot);
-      }
-      if (activeThreadId === thread && activeTurnId === turn && planWorkIds.length) {
-        if (development.acceptSteer(planWorkIds)) {
-          publishPlanAmbiguity(turn);
-        }
-      }
-      publish({ kind: "notification", method: "turn/steerAccepted", params });
-      return { turnId: turn };
-    } catch (error) {
-      const uncertain = sent && error instanceof RpcClosedError && error.uncertain;
-      if (preparedBinding && uncertain) {
-        // 준비 기록은 접수 여부를 알 수 없는 동안에도 이전 작업의 자동 복원을 막는다.
-        if (panelSelected()) showUnconfirmedWorkPanel(thread, "추가 지시의 작업 전환 접수를 확인하지 못했습니다. /plan으로 작업을 다시 선택하세요.");
-      } else if (preparedBinding) {
-        try { await restoreWorkPanelBinding(root, thread, preparedBinding.previous, panelSelected); }
-        catch (restoreError) {
-          if (panelSelected()) showUnconfirmedWorkPanel(thread, `기존 작업 연결을 복원하지 못했습니다. /plan으로 다시 선택하세요. ${String(restoreError)}`);
-        }
-      }
-      if (isCurrent(expected) && activeThreadId === thread) {
-        if (uncertain && connection.client === client && activeTurnId === turn && development.hasNewPlan(planWorkIds)) {
-          publishPlanAmbiguity(turn, "steer_uncertain");
-        }
-        publish({ kind: "notification", method: uncertain ? "turn/steerUncertain" : "turn/steerFailed", params: { ...params, message: String(error) } });
-      }
-      throw error;
-    } finally {
-      if (planDecision) {
-        if (pendingPlanSteer === planDecision) pendingPlanSteer = null;
-        releasePlanSteer();
-      }
-      steering = false;
-    }
-  });
-  handle("turn:interrupt", async (_event, expected: unknown, threadId: unknown, turnId: unknown) => {
-    assertSelection(expected);
-    requiredString(threadId, "thread ID"); requiredString(turnId, "turn ID");
-    if (threadId !== activeThreadId || turnId !== activeTurnId) throw new Error("현재 실행 중인 턴만 중단할 수 있습니다.");
-    if (interruptingTurn !== null) throw new Error("중단 결과를 기다리고 있습니다.");
-    interruptingTurn = turnId as string;
-    nativeTiming.cancel();
-    publish({ kind: "notification", method: "turn/interruptRequested", params: { threadId, turnId } });
-    try {
-      const client = await connect();
-      assertSelection(expected);
-      await client.request("turn/interrupt", { threadId, turnId });
-      assertSelection(expected);
-      publish({ kind: "notification", method: "turn/interruptAcknowledged", params: { threadId, turnId } });
-    } catch (error) {
-      assertSelection(expected);
-      const response = error instanceof RpcResponseError ? optionalRecord(error.response) : null;
-      if (interruptingTurn === turnId && response?.code === -32600 && response.message === "no active turn to interrupt") {
-        interruptingTurn = null;
-      }
-      publish({ kind: "notification", method: "turn/interruptUncertain", params: { threadId, turnId, message: String(error) } });
-      throw error;
-    }
+  }
+
+  const turns = registerTurnControl(handle, {
+    createEngine, connect, publish, startTurn, assertConversationIdle, isCurrent, workPanel, development,
+    developmentAvailable, publishPlanAmbiguity, showUnconfirmedWorkPanel,
+    cancelTiming: () => nativeTiming.cancel(),
+    selection(value) { assertSelection(value); return value; },
+    current: () => ({
+      workspace, activeThreadId, activeTurnId, client: connection.client,
+      busy: switchingConversation || Boolean(compactTurn), approvals: lifecycle.approvalCount,
+    }),
   });
   handle("approval:respond", async (_event, expected: unknown, requestId: unknown, decision: unknown, approvalToken: unknown) => {
     assertSelection(expected);
@@ -1485,14 +1358,14 @@ export function createNativeSession(options: NativeSessionOptions) {
   return {
     id: options.id,
     summary,
-    workspaceInfo,
+    workspaceInfo: workspaceSnapshot,
     cloneContext: activeProject,
     assertSelection(value: unknown): void { assertSelection(value); },
     readReport: reports.read,
     assertClosable() {
       if (stopping) throw new Error("대화 탭을 닫고 있습니다.");
       assertSubagentWorkIdle(ACTIVE_SUBAGENT_CLOSE_REASON);
-      if (goalPending || turnStarting || steering || activeTurnId !== null || switchingConversation || compactTurn || lifecycle.approvalCount > 0) throw new Error("실행 또는 승인 요청이 남아 있습니다. 중단하고 승인 요청을 처리한 뒤 탭을 닫아 주세요.");
+      if (goalPending || turns.starting || turns.steering || activeTurnId !== null || switchingConversation || compactTurn || lifecycle.approvalCount > 0) throw new Error("실행 또는 승인 요청이 남아 있습니다. 중단하고 승인 요청을 처리한 뒤 탭을 닫아 주세요.");
     },
     invoke,
     acceptResourceSnapshot(snapshot: ResourceSnapshot): void {

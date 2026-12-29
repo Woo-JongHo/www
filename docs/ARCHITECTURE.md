@@ -41,7 +41,10 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 | 모듈 | 책임과 소유 상태 |
 |---|---|
 | `src/main.ts` | Electron 창·단일 인스턴스, 공유 프로젝트/리소스 원장, 세션 생성·조회·종료, 검증된 IPC 라우팅과 앱 전체 종료 |
-| `src/session/main/native-session.ts` | 탭별 선택·thread/turn·승인과 사건 순서, 기능별 요청 등록 |
+| `src/session/main/native-session.ts` | 탭별 선택·thread/turn과 사건 순서, 기능별 요청 연결. `commitConversation`이 준비·예약 검사 뒤 프로젝트 전환·대화 복원·새 대화의 선택 세대와 대화 상태를 함께 확정하고, 대화 해제 시 이전 소유권을 회수 |
+| `src/session/main/turn-control.ts` | 턴 시작·추가 지시·중단 IPC의 입력과 현재 선택 검사, 시작·추가 지시·중단 대기 상태, 추가 지시 ID 중복 차단과 작업 연결의 확정·실패·접수 불확실 처리 |
+| `src/session/main/native-lifecycle.ts` | 연결·대화별 재개 준비와 턴 시작의 중복·실패 정리, 승인 요청 ID·토큰과 응답 소유권. 실제 턴 시작은 주입된 실행 엔진에 위임 |
+| `src/session/main/workspace-metadata.ts` | Git 브랜치·변경 수를 비동기로 병렬 조회하고 같은 경로의 진행 중 조회를 공유. 실패한 조회는 기본값으로 처리하며, `native-session.ts`가 결과 반영 전 선택 세대를 재검사 |
 | `src/session/main/connection.ts` | 프로젝트 확인, 동시 연결의 초기화 공유, RPC 소유권, 세대와 종료. 연결 교체 뒤 도착하는 이전 사건은 폐기 |
 | `src/session/main/thread-transition.ts` | 복원 중 동일 연결의 이전·후보 대화별 대기열, 합산 한도, 한 번만 꺼낼 수 있는 사건 |
 | `src/workspace/selection/transitions.ts` | 세션 요약의 선택 필드 `requiresReopen`이 참이고 탭·프로젝트·프로세스·선택 세대·대화가 일치할 때만 현재 대화 재선택으로 복원. 일반 재선택은 그대로 유지 |
@@ -51,8 +54,11 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 | `src/reports/main/session.ts` | 조회 저장소·완료 수집·내보내기와 선택별 결과 게시 |
 | `src/session/main/session-registry.ts` | 세션 ID와 기본 세션, 프로젝트/thread의 단일 소유권 예약·커밋·회수 |
 | `src/codex/model/native-chat.ts` | 새 스레드의 한국어 진행 설명 지침·cwd params와 새 대화·재개가 공유하는 Bypass 승인·sandbox 정책, 턴의 text 입력·detailed 공개 요약 요청 |
+| `src/codex/main/turn-engine.ts` | 주입 가능한 `TurnEngine`·`TurnEngineFactory` 계약과 실제 Codex 어댑터. 시작·추가 지시 매개변수를 변환해 기존 `turn/start`·`turn/steer`·`turn/interrupt` RPC로 전달 |
 | `src/codex/main/rpc.ts` | JSONL 프레임과 JSON-RPC 요청 ID, 대기 응답, EOF·오류 처리 |
-| `src/preload.ts`, `src/shared.ts` | renderer에 노출하는 제한된 인터페이스와 공유 계약 |
+| `src/preload.ts` | renderer에 노출하는 제한된 IPC 인터페이스 |
+| `src/contracts/model/` | `session.ts`·`conversation.ts`·`activity.ts`·`dashboard.ts`·`report.ts`가 기능별 공유 계약을 소유하고, `ipc.ts`가 지도 스냅샷 타입을 매개변수로 받는 `WwwApi`를 정의 |
+| `src/shared.ts` | 기능별 계약을 재노출해 기존 import 호환성을 유지하고, 생성된 지도 스냅샷 타입을 `WwwApi`에 연결하는 호환 진입점 |
 | `src/chat/model/projection.ts` | 관찰 사건을 thread/turn/item/request에 연결하고 화면 블록·상태로 바꾸는 순수 투영 |
 | `src/activity/model/native-activity.ts` | 같은 사건을 답변 턴·활동·모델 관측·누적 토큰과 안전한 턴 차분·계정 한도로 바꾸는 순수 투영 |
 | `src/activity/model/activity-sidebar.ts` | 등록 Skills·Hooks snapshot과 구조화된 읽기·동기 Hook 시작을 고정 행·pulse로 바꾸고 thread/run/중복 경계를 지키는 순수 투영 |
@@ -61,6 +67,7 @@ Native 세션 목록의 초기 조회와 변경 알림은 현재 연결 세대, 
 | `src/activity/main/activity-ledger.ts` | main 전용 최소 관측 원장, 안정 ID upsert·원자 저장·한도·오류·coverage |
 | `src/projects/main/projects.mts` | realpath 기반 프로젝트 식별, 앱 데이터의 최근·즐겨찾기 인덱스 |
 | `src/bridge/renderer/session-api.tsx` | 조회·리포트 API를 탭 ID에 연결하고 다른 탭의 사건·리소스를 걸러내는 React provider |
+| `src/workspace/selection/use-workspace-navigation.ts` | `workspace-app.tsx`의 프로젝트·대화 탐색 조정을 분리. `transitions.ts`의 전환 결과를 읽기 상태·목록·오류·화면 선택에 연결하고 현재 프로젝트의 대시보드 재선택을 처리 |
 | `src/workspace/selection/use-conversation-stream.ts` | 탭 구독과 해제, 이력·읽기 위치, 입력 시점의 최신 세션과 화면 투영 |
 | `src/workspace/selection/conversation-stream.ts` | 선택과 연결 세대를 대조해 사건·활동·새 내용 알림을 함께 계산 |
 | `src/workspace/workspace-surfaces.tsx` | 보고서의 프로젝트별 첫 열기와 화면 유지, 지도와 RPA 화면 표시 |
