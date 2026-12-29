@@ -409,6 +409,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [설계](Development/007-%EC%84%B8%EC%85%98%20%EC%97%B0%EA%B2%B0%EA%B3%BC%20%EB%8C%80%ED%99%94%20%ED%99%94%EB%A9%B4%EC%9D%98%20%EC%83%81%ED%83%9C%20%EC%86%8C%EC%9C%A0%EA%B6%8C%20%EB%B6%84%EB%A6%AC/design.md)
 - [작업 레코드](Development/007-%EC%84%B8%EC%85%98%20%EC%97%B0%EA%B2%B0%EA%B3%BC%20%EB%8C%80%ED%99%94%20%ED%99%94%EB%A9%B4%EC%9D%98%20%EC%83%81%ED%83%9C%20%EC%86%8C%EC%9C%A0%EA%B6%8C%20%EB%B6%84%EB%A6%AC/work.json)
 
+### 008 — GitHub 개발 자동화
+
+- [명세](Development/008-GitHub%20%EA%B0%9C%EB%B0%9C%20%EC%9E%90%EB%8F%99%ED%99%94/spec.md)
+- [작업 레코드](Development/008-GitHub%20%EA%B0%9C%EB%B0%9C%20%EC%9E%90%EB%8F%99%ED%99%94/work.json)
+
 ## Ecosystem
 
 ### 001 — WWW 생태계 노드 탐색

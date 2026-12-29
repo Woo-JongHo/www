@@ -459,3 +459,35 @@ enabled의 write/check는 동일 논리경로 `src/architecture.generated.json`�
 ## 빌드 버전과 배포
 
 `npm start`의 main·renderer에는 같은 Git 기반 `0.1.n` 빌드 식별이 주입된다. `npm run version:info`, `npm run release:verify`, macOS arm64의 `npm run release:package`와 CI 전용 `npm run setup:ci`의 사용·설치 전제·제한은 [릴리즈 안내](RELEASING.md)를 따른다. 빌드는 구조 snapshot 생성 후 소스 digest를 잡고 `dist/build-info.json`을 남긴다. 개발 중 dirty 빌드는 허용하며 정식 패키징은 거부한다.
+
+## GitHub Actions에서 AI 개발 사용
+
+이 설치본은 GitHub.com의 호스팅 러너에서 작동한다. 컴퓨터를 켜 둘 필요가 없다. 설치 PR만으로는 유료 호출이나 병합이 시작되지 않는다. 수동 요청과 모델 출력, 실패 로그 일부가 공개 이슈에 기록될 수 있으므로 비밀이나 고객 데이터를 입력하지 않는다. 소스와 로그가 선택한 모델에 전달되는 범위와 과금을 먼저 확인한다.
+
+### 한 번만 준비할 것
+
+1. 저장소별로 전용 GitHub App을 설치한다. Webhook은 필요 없다. Repository permissions에서 **Contents, Issues, Pull requests, Actions**는 Read and write, **Checks, Commit statuses**는 Read-only로 둔다. 관리자 권한, Workflows 변경, 보호 규칙 예외를 주지 않는다. 선택한 저장소만 허용한다. 여러 저장소가 같은 개인 키를 쓰면 한 저장소의 키 노출이 다른 설치까지 영향을 줄 수 있다.
+2. Settings → Secrets and variables → Actions에서 Secrets에 `AI_APP_PRIVATE_KEY`(PEM 전체)와 `OPENAI_API_KEY`를 넣는다. Variables에는 `AI_APP_CLIENT_ID`(App ID와 다름)를 넣는다. Actions에서 외부 Action 사용이 가능해야 한다. 이슈 기능을 켜고 기본 브랜치의 워크플로 변경 권한을 신뢰한 사용자로 제한한다.
+3. 계정에서 호출할 수 있는 모델을 확인한다. `AI_MODEL` 기본값은 gpt-5.6-sol, `AI_REVIEW_MODEL`은 gpt-6.1-terra다. 모델 접근이 거부되면 자동으로 낮은 등급으로 바꾸지 않는다. 검토 정책을 바꿀 때는 저장소의 별도 승인을 따른다.
+4. `AI_ENABLED=true`로 켜고 Actions → AI 개발 → Run workflow에서 기본 브랜치를 선택한다. request에 “빈 검색어를 입력하면 전체 결과가 사라지는 오류를 고치고 회귀 테스트를 추가해 줘”처럼 쓴다. 먼저 자동 병합 없이 이슈, 독립 검토, PR 검사 결과를 확인한다. 비워 실행하면 진행 중인 작업을 조회한다.
+5. `AI_DISCOVER=true`면 매주 화요일 02시 09분 UTC에 버그와 기술 부채 한 건을 조사한다. `AI_AUTO_MERGE=true`면 아래 조건을 모두 만족하는 PR을 squash 방식으로 병합한다. 두 값은 개별 선택이며 기본은 꺼짐이다. `AI_ENABLED`를 끄면 새 처리와 순회가 멈춘다. 진행 중인 실행은 Actions에서 취소한다.
+
+### 처리와 복구
+
+- 요청은 전용 App의 [AI] 이슈가 된다. 이슈 코멘트에 단계, 실행 링크, PR과 커밋을 남긴다. 이슈를 닫으면 후속 처리를 멈춘다. 재실행이 필요하면 같은 이슈를 다시 열고 빈 입력으로 실행한다. 제안과 중단은 자동 재개하지 않는다. 제안을 수락할 때는 proposal에 같은 이슈 번호, request에 확정한 범위를 입력한다. 기존 제안 코멘트를 보존하고 이슈 본문을 승인 범위로 갱신한 뒤 새 시도 한도를 적용한다.
+- 매시 17분과 47분에 대기열을 확인한다. 예약 실행은 지연될 수 있다. 동시에 한 실행만 진행한다. 한 회차에서 한 건을 개발한다. 이슈, 리뷰, 검사, 댓글 목록이 100개 이상이면 일부만 보고 판단하지 않고 중단한다. 긴 대기열은 처리한 이슈를 닫아 정리한다.
+- AI는 GitHub 쓰기 토큰 없이 구현한다. 새 러너에서 허용 경로와 일반 파일 여부를 검사하고 새 Bun 테스트를 실행한다. 독립 읽기 전용 리뷰가 전체 변경을 점검한다. 정기 개선의 첫 PR은 같은 검사가 기존 구현에서 실패하고 변경 후 통과해야 한다. 제품 방향이나 계약을 바꾸는 제안은 이슈에 보류한다. 이 분류에는 모델 판단이 들어가므로 사람의 승인도 요구한다.
+- 코드 수정은 최초 포함 최대 3회다. 테스트나 리뷰 또는 CI 실패 시 다음 순회에서 진단을 전달한다. 준비 작업 자체가 중단되면 이전 개발 기록으로 다시 시도한다. GitHub API·자격 증명·권한 오류는 링크의 로그와 App 설정을 확인한다. 푸시 후 PR 생성 전 중단된 경우 고아 브랜치가 남을 수 있으므로 해당 이슈의 cloud/ 브랜치를 확인한다.
+- 자동 병합은 전용 App의 같은 저장소 PR, 기록된 SHA, 현재 SHA에 대한 쓰기 권한자의 승인, 미해결 변경 요청 없음, 필수 검사 성공, 기존 커밋 상태 및 GitHub 병합 가능 상태를 확인한다. GitHub의 규칙과 환경 승인을 그대로 따른다. 병합 큐 필수 저장소는 자동 병합을 끄고 저장소 큐에서 처리한다. 외부 커밋이 추가되면 자동 처리를 중단한다.
+- 기본 `AI_CHECKS`는 쉼표로 구분한 `validate,messages,Windows x64 검사와 패키징,PR 변경 범위와 집중 검사`다. 다른 저장소는 PR에서 실제로 보고하는 GitHub Actions 검사 이름으로 바꾼다. 브랜치 보호, CODEOWNERS, 환경 승인, 필수 검사 자체는 설치본이 변경하지 않는다.
+- 병합 후 기본 브랜치가 병합 커밋을 가리킬 때 `AI_RELEASE`(기본 release.yml)를 workflow_dispatch로 호출하고 반환된 실행 ID와 SHA, 완료 결과를 추적한다. WWW에서는 패키지 검증·보관까지 수행한다. 공개 GitHub Release는 기존 v0.1.* 태그 절차에 남겨 둔다. 대상 워크플로가 배포까지 수행하는 저장소는 해당 워크플로의 보호 환경과 승인 정책을 적용한다. 배포 실패는 남은 시도 안에서 새 수정 PR로 연결하고 인프라 문제는 제안으로 보류한다. 자동 롤백이나 태그 발행은 하지 않는다.
+
+### 다른 저장소에 설치
+
+세 파일을 같은 위치에 복사해서 설치 PR을 만든다. 기존 파일과 충돌하면 덮어쓰지 않고 먼저 병합한다.
+
+- `.github/workflows/ai.yml`
+- `scripts/cloud-dev.ts`
+- `scripts/cloud-dev.test.ts`
+
+기본 지원 범위는 npm 잠금 파일, Bun, src와 test 구조의 TypeScript 저장소다. Node 22.22.3 이상에서 `node --test scripts/cloud-dev.test.ts`로 먼저 점검한다. 다른 스택에서는 cloud-dev.ts의 paths와 diff, 워크플로의 의존성 준비, 검사 명령과 모델 지시를 함께 변경한다. WWW의 구조 생성 단계는 해당 도구가 있을 때만 실행한다. 배포 대상은 기본 브랜치에서 추가 필수 입력 없이 실행 가능한 workflow_dispatch여야 한다. 운영 배포 대상은 워크플로 내부에서도 배포할 SHA를 확인하고 보호 환경의 승인을 요구한다.
