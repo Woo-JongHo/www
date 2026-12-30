@@ -463,6 +463,8 @@ enabled의 write/check는 동일 논리경로 `src/architecture.generated.json`�
 ## Code Map 건전성 측정
 
 - 각 개발 사본에서 `npm run health:install`로 저장소 전용 post-commit 훅을 설치한다. 다른 훅과 사용자 정의 hooksPath는 덮어쓰지 않는다. 훅은 커밋된 Git 객체만 읽어 `.www/health-history.json`을 교체한다. 검사 실패가 이미 생성된 커밋을 되돌리지는 않는다.
-- `npm run health`와 개발 앱의 건전성 새로고침은 작업본도 비교한다. Git에서 무시한 미추적 파일은 제외한다. `npm run build`는 현재 HEAD에서 도달 가능한 이력을 다시 계산해 `dist/health-history.json`을 포함한다. 훅을 건너뛰었거나 다른 기기에서 가져온 이력도 다시 수집한다. 전체 과거가 필요하면 얕은 복제를 해제한 사본에서 측정한다.
+- `npm run health`와 개발 앱의 건전성 새로고침은 작업본도 비교한다. Git에서 무시한 미추적 파일은 제외한다. `npm run build`는 현재 HEAD에서 도달 가능한 이력을 읽고 HEAD 트리를 대조한 뒤 `dist/health-history.json`을 포함한다.
+- Git 관리 디렉터리의 `www-health-cache.json`에 커밋별 점수와 기준·HEAD·작업본의 파일 분석 결과를 보관한다. 경로와 Git 객체가 같은 파일은 분석을 재사용하고, 첫 부모 이력과 표본이 같은 커밋은 점수를 재사용한다. 고정 표본의 기준점과 변경된 작업본은 다시 평가한다.
+- 기준 커밋에서 한 작업이라도 표본을 평가하지 못하면 그 표본을 물려받은 커밋의 점수도 다시 계산한다. 최초 실행, 캐시 손상, 분석 코드나 TypeScript 버전 변경 시 전체 계산한다. 얕은 복제는 캐시 없이 보이는 이력만 계산한다. `npm run health -- --full`로 캐시를 읽지 않고 다시 만들 수 있다.
 - 결과에는 커밋 ID, 첫 부모, 제목, 시각, 변경 경로와 집계가 담긴다. 소스 본문과 작성자 이메일은 담지 않는다. 배포본에도 커밋 제목과 경로가 포함되므로 배포 전에 공개 범위를 확인한다.
 - 테스트는 `bun test test/architecture-health.test.ts test/health-view.test.tsx test/workspace-conversation-stream.test.ts`, Electron 연결은 빌드 뒤 `node scripts/verify-architecture.ts`로 확인한다.

@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import ts from "typescript";
 import { evaluate, fixedSample, healthVersion, inspect, sourceFile, type Facts } from "./architecture-health.ts";
 
 import { scoreHealth, testRuns } from "./health-score.ts";
@@ -128,6 +129,7 @@ function working(root: string, cache: Map<string, Facts>, evidence: Evidence): T
       const contents = readFileSync(join(root,file));
       const id = createHash(algorithm).update("blob "+contents.length+"\0").update(contents).digest("hex");
       files.set(file,id);
+      if ((ledger(file) ? evidence : cache).has(file+":"+id)) continue;
       if (ledger(file)) evidence.set(file+":"+id, testRuns(file,contents.toString()));
       else cache.set(file+":"+id, inspect(file,contents.toString()));
     }
@@ -175,9 +177,62 @@ function gitHasHead(root: string) {
   catch { return false; }
 }
 
+type Entry = ReturnType<typeof scoreHealth> & {
+  id: string; parent: string | null; date: string; subject: string; changed: string[];
+};
+
+// 기준점에 파일이 빠지면 최초 도달 범위가 이후 커밋에서 정해질 수 있다.
+export function completeSample(tasks: readonly { cochange?: unknown }[]) {
+  return tasks.length > 0 && tasks.every(task => task.cochange !== undefined);
+}
+
+interface Saved {
+  entries: [string, Entry][];
+  files: [string, Facts][];
+}
+
+// 저장소에 체크인할 수 없는 Git 관리 디렉터리에만 분석 중간값을 둔다.
+function storage(root: string) {
+  if (!existsSync(join(root,".git"))) return;
+  try {
+    if (git(root,["rev-parse","--is-shallow-repository"]).toString().trim() !== "false") return;
+    const directory = git(root,["rev-parse","--absolute-git-dir"]).toString().trim();
+    const file = join(directory,"www-health-cache.json");
+    const key = createHash("sha256").update(JSON.stringify([ts.version,process.version,process.platform]));
+    for (const name of ["health-history","architecture-health","symbol-impact","health-score"]) {
+      key.update(readFileSync(new URL("./"+name+".ts",import.meta.url)));
+    }
+    const checksum = (data: string) => key.copy().update(data).digest("hex");
+    return {
+      read(): Saved | undefined {
+        try {
+          const raw = readFileSync(file,"utf8");
+          const data = raw.slice(65);
+          if (raw[64] !== "\n" || checksum(data) !== raw.slice(0,64)) return;
+          const saved: Saved = JSON.parse(data);
+          if (Array.isArray(saved.entries) && Array.isArray(saved.files)) return saved;
+        } catch { /* 최초 실행이나 손상된 캐시는 전체 계산으로 복구한다. */ }
+      },
+      write(saved: Saved) {
+        try {
+          const data = JSON.stringify(saved);
+          atomicWrite(file,checksum(data)+"\n"+data);
+        } catch { /* 읽기 전용 Git 디렉터리에서도 결과는 발행한다. */ }
+      },
+    };
+  } catch { return; }
+}
+
 export function history(root: string, includeWork = true) {
+  return calculate(root,includeWork);
+}
+
+function calculate(root: string, includeWork: boolean, store?: ReturnType<typeof storage>, full = false) {
   root = resolve(root);
-  const cache = new Map<string, Facts>();
+  const saved = full ? undefined : store?.read();
+  const cache = new Map<string, Facts>(saved?.files);
+  const priorScores = new Map(saved?.entries);
+  const scores = new Map<string, Entry>();
   const evidence: Evidence = new Map();
   const local = includeWork ? working(root,cache,evidence) : null;
   type Window = Parameters<typeof scoreHealth>[1];
@@ -187,16 +242,21 @@ export function history(root: string, includeWork = true) {
     const { snapshot, runs } = readFacts(root,tree,cache,evidence,sample);
     return scoreHealth(snapshot,recent,runs);
   }
-  const entries = [];
+  const entries: Entry[] = [];
   let warning = "";
   let previous: Tree = new Map();
+  let baseline: Tree = new Map();
+  let sampleReady = false;
   let head: string | null = null;
   try {
     const trees = new Map<string, Tree>();
+    const keys = new Map<string, string>();
     const shallow = git(root,["rev-parse","--is-shallow-repository"]).toString().trim() === "true";
     for (const {id,parent,date,subject,updates,moves} of revisions(root)) {
+      let sampleKey = "";
       if (id === reference && !shallow && trees.has(cutoff)) {
         const log = git(root, ["log","--topo-order","--no-merges","-M50%","--name-status","-z","--format=%H",cutoff,"--","src"]);
+        sampleKey = createHash("sha256").update(log).digest("hex");
         samples.set(id, fixedSample(sampleCommits(log.toString())));
       } else if (parent && samples.has(parent)) samples.set(id, samples.get(parent)!);
       const base = parent ? trees.get(parent) : new Map<string,string>();
@@ -207,13 +267,23 @@ export function history(root: string, includeWork = true) {
         else tree.delete(file);
       }
       trees.set(id,tree);
+      if (id === reference) baseline = tree;
       const changed = changes(tree,base).filter(sourceFile);
       const product = changed.filter(file => file.startsWith("src/"));
       const prior = parent ? windows.get(parent) ?? [] : [];
       const recent = parent && product.length ? [...prior,{ id, files: product, moves }].slice(-30) : prior;
       windows.set(id,recent);
+      const key = createHash("sha256").update(JSON.stringify([
+        id, parent && keys.get(parent), date, subject, moves, [...updates], sampleKey,
+      ])).digest("hex");
+      keys.set(id,key);
       if ([...tree.keys()].some(file => file.startsWith("src/"))) {
-        entries.push({ id, parent, subject, date, changed, ...measure(tree,recent,samples.get(id)) });
+        const reusable = id !== reference && (!samples.has(id) || sampleReady);
+        const hit = reusable ? priorScores.get(key) : undefined;
+        const entry = hit ?? { id, parent, subject, date, changed, ...measure(tree,recent,samples.get(id)) };
+        if (id === reference) sampleReady = completeSample(entry.cost.tasks);
+        entries.push(entry);
+        scores.set(key,entry);
       }
       previous = tree;
       head = id;
@@ -233,15 +303,27 @@ export function history(root: string, includeWork = true) {
       changed: changed.filter(sourceFile), ...measure(local,head ? windows.get(head) ?? [] : [],head ? samples.get(head) : undefined),
     });
   }
+  if (store && head && !warning) {
+    const files = new Map<string,Facts>();
+    for (const [file,id] of [...baseline,...previous,...(local ?? [])]) {
+      const fact = cache.get(file+":"+id);
+      if (fact) files.set(file+":"+id,fact);
+    }
+    store.write({ entries: [...scores], files: [...files] });
+  }
   return { version: healthVersion, entries: entries.reverse(), warning };
 }
 
-export function publishHealth(root: string, destination: string, includeWork = true) {
-  const report = history(root,includeWork);
+function atomicWrite(destination: string, data: string) {
   mkdirSync(dirname(destination), { recursive: true });
   const temporary = destination+"."+randomUUID()+".tmp";
-  writeFileSync(temporary,JSON.stringify(report), { flag: "wx" });
+  writeFileSync(temporary,data, { flag: "wx" });
   renameSync(temporary,destination);
+}
+
+export function publishHealth(root: string, destination: string, includeWork = true, full = false) {
+  const report = calculate(root,includeWork,storage(root),full);
+  atomicWrite(destination,JSON.stringify(report));
   return report;
 }
 
@@ -264,6 +346,6 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const root = process.cwd();
   if (process.argv.includes("--install")) console.log(installHook(root));
   const directory = process.argv.includes("--build") ? "dist" : ".www";
-  const result = publishHealth(root,join(root,directory,"health-history.json"),!process.argv.includes("--committed"));
+  const result = publishHealth(root,join(root,directory,"health-history.json"),!process.argv.includes("--committed"),process.argv.includes("--full"));
   console.log("Code Map",result.version,result.entries.length,"건",result.entries[0]?.id,result.entries[0]?.total, result.warning);
 }

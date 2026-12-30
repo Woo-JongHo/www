@@ -6,7 +6,14 @@ import { join, resolve } from "node:path";
 import { evaluate, inspect, feature, fixedSample } from "../scripts/architecture-health.ts";
 import { scoreHealth, testRuns } from "../scripts/health-score.ts";
 import { symbolGraph } from "../scripts/symbol-impact.ts";
-import { history, installHook, sampleCommits, sampleFiles } from "../scripts/health-history.ts";
+import { completeSample, history, installHook, publishHealth, sampleCommits, sampleFiles } from "../scripts/health-history.ts";
+
+test("기준 커밋에 모든 작업의 도달 표본이 있어야 이후 점수를 재사용한다", () => {
+  const sampled = { cochange: { original: 0, retained: 0 } };
+  expect(completeSample([])).toBe(false);
+  expect(completeSample([sampled, { cochange: undefined }])).toBe(false);
+  expect(completeSample([sampled, sampled])).toBe(true);
+});
 
 function score(sources: Record<string,string>) {
   return evaluate(new Map(Object.entries(sources).map(([file,code]) => [file,inspect(file,code)])));
@@ -73,6 +80,14 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     expect(local.entries[0].total).toBeLessThan(saved.entries[0].total);
     git("merge","--no-ff","topic","-m","병합");
     const commits = history(root,false).entries;
+    const output = join(root,".www/health-history.json");
+    const cache = join(root,".git/www-health-cache.json");
+    expect(JSON.stringify(publishHealth(root,output,false).entries)).toBe(JSON.stringify(commits));
+    const intact = readFileSync(cache,"utf8");
+    expect(intact).toContain(commits[0].id);
+    writeFileSync(cache,intact.replace(commits[0].id,"invalid"));
+    expect(JSON.stringify(publishHealth(root,output,false).entries)).toBe(JSON.stringify(commits));
+    expect(readFileSync(cache,"utf8")).toBe(intact);
     expect(commits.length).toBe(4);
     expect(commits[0].parent).toBe(saved.entries[0].id);
     expect(commits[0].changed).toEqual(["src/b.ts"]);
@@ -83,6 +98,7 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     const attempt = { executor: "process", requestedCommand: "bun", args: ["test"], completedAt: "2026-12-29T10:00:00Z", exitCode: 1, id: "failure" };
     put(ledger, JSON.stringify({ workflow: { verifications: [attempt] } }));
     const pending = history(root).entries[0];
+    expect(publishHealth(root,output).entries[0].metrics).toEqual(pending.metrics);
     expect(pending.changed).toEqual([]);
     expect(pending.metrics[3].measure).toContain("실패 1회");
     expect(history(root,false).entries[0].metrics[3].measure).toContain("기록 없음");
@@ -95,6 +111,9 @@ test("실제 Git 훅이 커밋만 읽고 병합은 첫 부모와 비교하며 �
     git("mv","src/b.ts","src/moved file.ts");
     git("commit","-m","경로만 변경");
     const renamed = history(root,false).entries[0];
+    const incremental = publishHealth(root,output,false);
+    expect(JSON.stringify(incremental)).toBe(JSON.stringify(publishHealth(root,output,false,true)));
+    expect(incremental.entries[0].id).toBe(git("rev-parse","HEAD"));
     expect(renamed.changed.slice().sort()).toEqual(["src/b.ts","src/moved file.ts"]);
     expect(renamed.metrics[0].measure).toContain("이동 1쌍을 합치면 평균 1파일");
     expect(renamed.metrics[0].measure).toContain("이동 없는 2건 평균 1파일");
