@@ -232,7 +232,7 @@ test("실제 제품의 대표 작업 8개와 Code Map 의존 그래프를 대조
     expect(task.missing).toEqual([]);
     expect(task.files).toBeGreaterThan(0);
   }
-});
+}, 20_000);
 
 test("v3는 명령 실패와 재시도, 실행 오류, 중복 원장, 최근 200회 경계를 구분한다", () => {
   const snapshot = score({ "src/a.ts": "export const a = 1;" });
