@@ -1,6 +1,7 @@
 /** @verifies RESP-NATIVE-LIFECYCLE */
 import { expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, realpathSync } from "node:fs";
+import { mkdirSync, readdirSync } from "node:fs";
+import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import snapshot from "../src/architecture.generated.json";
@@ -10,7 +11,7 @@ import { loadWwwNodeMap, openProjectMaps } from "../src/projects/main/project-ma
 import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 
 test("번들 지도는 임시 사본에서 읽고 동시 FTA 조회는 같은 갱신을 기다린다", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "www-map-profile-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "www-map-profile-")));
   try {
     const profile = join(root, "profile");
     const scratch = join(root, "scratch");

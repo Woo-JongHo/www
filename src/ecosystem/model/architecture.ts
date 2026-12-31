@@ -67,3 +67,36 @@ export function architectureEdgePath(from: PlacedNode, to: PlacedNode, index: nu
   const corridor   = from.y - 12 - index % 3 * 3             ;
   return `M ${from.x + from.width} ${startY} H ${sourceLane} V ${corridor} H ${targetLane} V ${endY} H ${to.x - 2}`;
 }
+
+export interface ArchitectureFolder {
+  name: string;
+  path: string;
+  children: ArchitectureFolder[];
+  files: string[];
+}
+
+/** snapshot에 포함된 파일 경로만 실제 폴더 계층으로 묶는다. */
+export function architectureFolders(architecture: WwwMapSnapshot): ArchitectureFolder[] {
+  const root: ArchitectureFolder = { name: "", path: "", children: [], files: [] };
+  for (const node of architecture.nodes) {
+    const parts = node.file.split("/");
+    let folder = root;
+    for (const part of parts.slice(0, -1)) {
+      const path = folder.path ? `${folder.path}/${part}` : part;
+      let child = folder.children.find(entry => entry.path === path);
+      if (!child) {
+        child = { name: part, path, children: [], files: [] };
+        folder.children.push(child);
+      }
+      folder = child;
+    }
+    folder.files.push(node.file);
+  }
+  const sort = (folder: ArchitectureFolder) => {
+    folder.children.sort((a, b) => a.name.localeCompare(b.name));
+    folder.files.sort();
+    folder.children.forEach(sort);
+  };
+  sort(root);
+  return root.files.length ? [...root.children, { ...root, name: "루트 파일", path: ".", children: [] }] : root.children;
+}

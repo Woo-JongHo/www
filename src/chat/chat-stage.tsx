@@ -11,12 +11,14 @@ import { ChatTranscript } from "./transcript/transcript";
 import { FeedbackControl } from "../feedback/renderer/feedback-view";
 import { ChatComposer } from "./composer/composer";
 import type { ChatStatusInput } from "./model/chat-status";
+import { ChatLinkSelection } from "./renderer/chat-message";
+import type { SelectionRef } from "../contracts/model/workspace";
 
 type Transcript = ComponentProps<typeof ChatTranscript>;
 type Composer   = ComponentProps<typeof ChatComposer>;
 type Failure    = ComponentProps<typeof FailedRequest>;
 
-interface StageStream extends Pick<Transcript, "projection" | "events" | "agentOverview" | "visibleTurnId" | "sendEventStart"> {
+interface StageStream extends Pick<Transcript, "projection" | "events" | "agentOverview" | "visibleTurnId"> {
   historyControls: ReactNode;
   chatInput: Pick<ChatStatusInput, "working" | "interrupt" | "approvals">;
   turn: Pick<Transcript, "activeBlocks" | "finalAnswer"> & Pick<Composer, "startedAt" | "lastActivityAt"> & {
@@ -84,6 +86,7 @@ interface StageProps {
   sessionId: string;
   threadId: string | null;
   connected: boolean;
+  linkSelection?: SelectionRef | null;
   projectName?: string;
 }
 
@@ -97,12 +100,12 @@ export function ChatStage({ active, visible, theme, tabs, ...props }: StageProps
   </>;
 }
 
-function ChatBody({ chat, active, switching, sessionId, threadId, connected, projectName }:
+function ChatBody({ chat, active, switching, sessionId, threadId, connected, linkSelection, projectName }:
   Omit<StageProps, "visible" | "theme" | "tabs">) {
   const { draft, stream, commands, selectionBlocked, sending, pendingPrompt, promptInput, inputNotice,
     quote, decide, run, interrupt, attachImage, removeImage, restoreFailedDraft } = chat;
   const { composer, promptSnapshot, draftImage, imageReading, failedDraft, hasDraft } = draft;
-  const { historyControls, reading, projection, events, agentOverview, visibleTurnId, chatInput, sendEventStart } = stream;
+  const { historyControls, reading, projection, events, agentOverview, visibleTurnId, chatInput } = stream;
   const { currentKey, rowMemory, editDraft, scroll } = reading;
   const {
     transcriptRef          ,
@@ -139,7 +142,7 @@ function ChatBody({ chat, active, switching, sessionId, threadId, connected, pro
     <div className="body conversation">
       <div className="transcript" tabIndex={0} aria-label="대화 내용" ref={transcriptRef}
         data-reading-earlier={readingEarlier} onScroll={event => handleTranscriptScroll(event.currentTarget)}>
-        <ChatTranscript
+        <ChatLinkSelection.Provider value={linkSelection ?? null}><ChatTranscript
           turnTests={{ eligible, open: openTurnTests }}
           projection     = {projection               }
           events         = {events                   }
@@ -154,10 +157,9 @@ function ChatBody({ chat, active, switching, sessionId, threadId, connected, pro
           active         = {active}
           switching      = {switching                }
           pendingPrompt  = {pendingPrompt            }
-          sendEventStart = {sendEventStart           }
           decide         = {decide                   }
           quote          = {quote                    }
-        />
+        /></ChatLinkSelection.Provider>
       </div>
       {newContent && <button className="secondary new-content" onClick={resumeTranscriptTail}>새 내용으로 이동</button>}
       {failedDraft && (

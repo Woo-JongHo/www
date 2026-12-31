@@ -113,6 +113,13 @@ describe("실제 Markdown/GFM 메시지 렌더러", () => {
     expect(html).not.toContain("href="      ) ;
     expect(html)    .toContain("민감 이미지") ;
   });
+
+  test("절대 경로 링크와 참조형 링크의 원본 파일명을 보존한다", () => {
+    const text = "[시안](</workspace/비교 #100%20.html>) [참조][시안]\n\n[시안]: </workspace/참조 100%20.html>";
+    const html = renderToStaticMarkup(createElement(ChatMessage, { text }));
+    expect(html).toContain('data-chat-link="/workspace/비교 #100%20.html"');
+    expect(html).toContain('data-chat-link="/workspace/참조 100%20.html"');
+  });
 });
 
 
@@ -649,7 +656,7 @@ describe("대화 기록 표시", () => {
       projection, events: [], activeBlocks: blocks, visibleTurnId: scope.turnId, working: false,
       agentOverview: { current: null, threadId: scope.threadId, turnResultIssues: new Map(), subagentResultIssue: null },
       finalAnswer: answer, answerId: "answer-target", currentKey: "session", rowMemory: new Map(),
-      active: true, switching: false, pendingPrompt: null, sendEventStart: Infinity,
+      active: true, switching: false, pendingPrompt: null,
       decide: () => {}, quote: () => {}, ...options,
     };
     return renderToStaticMarkup(createElement(ChatTranscript, props));
@@ -739,5 +746,17 @@ describe("대화 기록 표시", () => {
     const html = render([{ ...approval, approvalToken: null }]);
     expect(html).toContain('data-testid="approval-card"');
     expect(html).not.toContain("data-decision=");
+  });
+
+  test("준비 시간 trace를 본문에서 숨겨도 요청 실패 상태를 유지한다", () => {
+    const events: AppEvent[] = [{
+      method: "diagnostics/timing", seq: 1, at: "2026-12-30T00:00:00Z", kind: "notification",
+      params: { traceId: "trace", phase: "request", status: "failed", elapsedMs: 2_100, source: "www", threadId: "thread" },
+    }];
+    const html = render([], { events });
+    expect(html).not.toContain("준비 시간 확인");
+    expect(html).not.toContain("Native 요청 준비");
+    expect(html).toContain('data-testid="turn-status"');
+    expect(html).toContain("요청이 실패했습니다.");
   });
 });

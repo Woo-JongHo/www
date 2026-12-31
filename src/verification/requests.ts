@@ -9,7 +9,10 @@ import type { Block, Projection } from "../chat/model/projection";
 export function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
   if (block.kind !== "command") return false;
   if (block.testObservation?.recognized) return true;
-  return /(?:^|[;&|\n]|\s-c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(block.command);
+  const shell = block.command.match(/^\s*(?:\S*\/)?(?:bash|zsh|sh)\s+-l?c\s+(["'])([\s\S]*)\1\s*$/);
+  // 인용한 인수나 이스케이프한 구분자는 새 명령을 시작하지 않는다.
+  const commands = (shell?.[2] ?? block.command).replace(/\\[\s\S]|'[^']*(?:'|$)|"(?:\\[\s\S]|[^"\\])*(?:"|$)/g, "_");
+  return /(?:^|[;&|\n])\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(commands);
 }
 
 const REQUEST_LABEL_LIMIT = 80;
@@ -21,12 +24,15 @@ export function testRequestsFor(
   threadId: string | null,
   visibleTurnId: string | null,
   pending: boolean,
+  working = false,
 ): TestRequest[] {
   const currentTurnId = pending ? null : visibleTurnId;
   const requests = new Map<string, TestRequest>();
   const prompts = new Map<string, string>();
   for (const block of blocks) {
-    if (block.kind === "user" && block.turnId) prompts.set(block.turnId, block.text.trim());
+    if (block.kind === "user" && block.threadId === threadId && block.turnId && !block.steerStatus) {
+      prompts.set(block.turnId, block.text.trim());
+    }
   }
   for (const block of blocks) {
     if (!isTestRun(block) || !block.turnId || block.threadId !== threadId) continue;
@@ -45,7 +51,7 @@ export function testRequestsFor(
   if (pending) observed.unshift({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
   else if (currentTurnId && !requests.has(currentTurnId)) observed.unshift({
     turnId: currentTurnId,
-    label: "최근 요청 · 관측 결과 없음",
+    label: working ? "최근 요청 · 실행 중" : "최근 요청 · 관측 결과 없음",
     commands: [],
   });
   return observed;
@@ -81,6 +87,10 @@ export function testLinksFor(
 }
 
 type TestObservation = NonNullable<Extract<Block, { kind: "command" }>["testObservation"]>;
+
+export function hasTestCases(commands: TestRequest["commands"]): boolean {
+  return commands.some(({ testObservation }) => testObservation && (testObservation.cases.length || testObservation.omitted));
+}
 
 export function summarizeTestRuns(runs: readonly (TestObservation | undefined)[]): string | undefined {
   if (!runs.length) return undefined;

@@ -63,7 +63,7 @@ interface CompactTurn {
 export function createNativeSession(options: NativeSessionOptions) {
   const { ledger, projects, processEpoch, createTurnPanel } = options;
   let title  = "새 대화" ;
-  let failed = false     ;
+  let failureEvent: ScopedAppEvent | undefined;
   let selectionEpoch = 0;
   let stopping = false;
   let sideRequest: AbortController | null = null;
@@ -175,6 +175,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       return;
     }
     if (method === "turn/userPrompt") {
+      delete context.latestTurnTiming;
       context.retainedTurn = { id: null, events: [entry], commandOutputLength: 0 };
       return;
     }
@@ -236,8 +237,14 @@ export function createNativeSession(options: NativeSessionOptions) {
     rememberMonitorContext(entry);
     const params = optionalRecord(entry.params) ;
     const turn   = optionalRecord(params?.turn) ;
-    if (["transport/closed", "transport/error", "turn/startFailed"].includes(entry.method) || (entry.method === "turn/completed" && turn?.status === "failed")) failed = true;
-    if (["transport/connected", "turn/startAccepted"].includes(entry.method)) failed = false;
+    // 최근 사건이 잘려도 현재 실패의 공개 사유만 유지한다.
+    if (entry.completedActiveTurn && turn?.status === "failed") {
+      const message = optionalRecord(turn.error)?.message;
+      failureEvent = { ...entry, params: { turn: { status: "failed", error: { message: typeof message === "string" ? message.slice(0, 500) : null } } } };
+    } else if (entry.method === "transport/closed" || entry.method === "turn/startFailed") {
+      failureEvent = { ...entry, params: { message: typeof params?.message === "string" ? params.message.slice(0, 500) : null } };
+    }
+    if (entry.method === "transport/connected" || entry.method === "turn/userPrompt") failureEvent = undefined;
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
     if (entry.kind === "transport" || entry.kind === "request" || entry.method.startsWith("approval/")
       || entry.method === "item/started" && optionalRecord(params?.item)?.type === "commandExecution"
@@ -257,7 +264,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       activeSubagentCount : connection.client ? lifecycle.subagents.count : 0                                                                                  ,
       approvalCount       : lifecycle.approvalCount                                                                                           ,
       ...(pendingApprovalEvents.size ? { pendingApprovalEvents: [...pendingApprovalEvents.values()].flat() } : {}),
-      failed               ,
+      failed: !!failureEvent,
+      ...(failureEvent ? { failureEvent } : {}),
       connectionGeneration: connection.generation ,
       transport: connection.transport,
       activeTurnId         ,
@@ -790,7 +798,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     workPanel.reset();
     const prompt = optionalRecord(restored?.events.find(event => event.method === "turn/userPrompt")?.params);
     title = !restored ? "새 대화" : typeof prompt?.text === "string" ? prompt.text.slice(0, 40) : "저장 대화";
-    failed = false;
+    failureEvent = undefined;
     activeThreadId = restored?.threadId ?? null;
     activeTurnId = null;
     uncertainSelection = null;
@@ -1188,7 +1196,8 @@ export function createNativeSession(options: NativeSessionOptions) {
       const turnId = requiredString(record(result.turn).id, "turn ID"                                                          ) ;
       trace.bindTurn(turnId);
       trace.mark("request", "completed");
-      if (!endedTurns.has(`${validThreadId}:${turnId}`)) activeTurnId = turnId;
+      const alreadyEnded = endedTurns.has(`${validThreadId}:${turnId}`);
+      if (!alreadyEnded) activeTurnId = turnId;
       hasConversationHistory = true;
       publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId } });
       return { turnId };

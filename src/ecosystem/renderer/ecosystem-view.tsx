@@ -11,6 +11,7 @@ import { developmentStatechart, readWorkflowReport, statechartSnapshotState, wor
 import { SystemMap } from "./system-map";
 import { ChatFlowView } from "./chat-flow-view";
 import { HealthView } from "./health-view";
+import { CodeMapView } from "./code-map-view";
 import { WorkflowStatechartView } from "./workflow-statechart-view";
 import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from "../model/architecture-tree";
 
@@ -21,7 +22,7 @@ type MapRead =
   | { status: "loading"; map: MapData | null }
   | { status: "ready"; map: MapData }
   | { status: "failed"; map: MapData | null; error: string };
-type Tab = { page: "system" | "flow" | "map" | "guide" | "health"; requested: { id: string; revision: number } | null };
+type Tab = { page: "system" | "flow" | "map" | "guide" | "health" | "files"; requested: { id: string; revision: number } | null };
 type Observation = React.ComponentProps<typeof ChatFlowView>["observation"];
 const noObservation: Observation = { turn: "idle", sending: false, approvals: 0, files: 0 };
 
@@ -76,8 +77,9 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
       <button aria-pressed={page === "flow"} onClick={() => setPage("flow")} data-testid="chat-flow-tab">Chat 흐름</button>
       <button aria-pressed={page === "map"} onClick={() => setPage("map")} data-testid="architecture-tab">기능·책임 지도</button>
       <button aria-pressed={guide} onClick={() => setPage("guide")} data-testid="ecosystem-guide-tab">개념 처리 관계</button>
+      <button aria-pressed={page === "files"} onClick={() => setPage("files")} data-testid="code-map-tab">Code Map · 파일 탐색</button>
       <button aria-pressed={page === "health"} onClick={() => setPage("health")} data-testid="health-tab">Code Map · 건전성</button>
-      <span>{page === "system" ? "파일 수정 요청은 Chat 흐름에서 단계별로 볼 수 있습니다" : page === "flow" ? "요청부터 결과까지 · 역할과 데이터 이동" : page === "health" ? "커밋별 코드 구조 변화" : guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
+      <span>{page === "files" ? "WWW 파일과 정적 참조" : page === "system" ? "파일 수정 요청은 Chat 흐름에서 단계별로 볼 수 있습니다" : page === "flow" ? "요청부터 결과까지 · 역할과 데이터 이동" : page === "health" ? "커밋별 코드 구조 변화" : guide ? "개념 관계와 실제 코드 근거를 구별합니다" : "기능 → 처리 책임 → 담당 코드 · 안정 구조 ID"}</span>
     </nav>
     {map ? <>
       <div className="system-map-page" hidden={page !== "system"}>
@@ -89,7 +91,10 @@ export const EcosystemView = memo(function EcosystemView({ hidden, namespace = "
       <div className="ecosystem-page" hidden={page !== "map"}>
         <CodeBlueprintView active={!hidden && page === "map"} architecture={map.architecture} tree={map.tree} requested={requested} namespace={namespace}/>
       </div>
-    </> : (page === "map" || page === "system" || page === "flow") && (error !== null
+      <div className="ecosystem-page" hidden={page !== "files"}>
+        <CodeMapView architecture={map.architecture}/>
+      </div>
+    </> : (page === "map" || page === "system" || page === "flow" || page === "files") && (error !== null
       ? <div role="alert"><p>WWW 구조 지도를 불러올 수 없습니다. {error}</p><button onClick={refresh}>다시 시도</button></div>
       : <p role="status">WWW 구조 지도를 불러오는 중입니다.</p>)}
     {guideOpened && <div className="ecosystem-page" hidden={!guide}><EcosystemGuide search={map?.tree.search} onLocate={locate} active={guide && !hidden} namespace={namespace}/></div>}

@@ -3,7 +3,7 @@
  * @implements RESP-NATIVE-LIFECYCLE
  */
 import { appBuildInfo } from "../platform/model/build-info";
-import { app, BrowserWindow, dialog, ipcMain, shell, type MessageBoxOptions } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, session as electronSession, shell, type MessageBoxOptions } from "electron";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -13,6 +13,7 @@ import { createSessionHost } from "../host/main/session-host";
 import { DEFAULT_CHAT_THEME, isChatTheme } from "../contracts/model/chat";
 import type { DashboardSnapshot } from "../contracts/model/dashboard";
 import { reportFileStem } from "../../scripts/workflow/report-names.ts";
+import { chatWindowWebUrl, resolveChatLinkWindow } from "./main/chat-link-window";
 
 const APP_PATH = app.getAppPath();
 const DIST = join(APP_PATH, "dist");
@@ -37,6 +38,7 @@ let ledger: ReturnType<typeof sessionHost.openLedger>;
 let projectHost: ReturnType<typeof openProjectHost>;
 const closing = new Set<string>();
 let lastSessions = "";
+let previewSession: Electron.Session | undefined;
 let feedback: ReturnType<typeof projectHost.openFeedback> | null = null;
 const feedbackReadiness = new Map<string, boolean>();
 
@@ -226,6 +228,74 @@ function validEntry(value: unknown, version: "v1" | "v2" | "v3"): boolean {
 }
 
 function registerIpc(): void {
+  ipcMain.handle("link:open-window", async (event, value: unknown, expected: unknown) => {
+    if (!window || event.senderFrame !== window.webContents.mainFrame) {
+      return { ok: false, message: "채팅의 대화 탭에서 링크를 열어 주세요." };
+    }
+    let workspacePath: string;
+    try {
+      if (typeof record(expected).sessionId !== "string") throw new Error("대화 탭 식별자가 필요합니다.");
+      workspacePath = selectedSession(expected).session.summary().workspace.path;
+    } catch {
+      return { ok: false, message: "대화 탭의 선택이 바뀌었습니다. 현재 대화에서 다시 열어 주세요." };
+    }
+    const target = await resolveChatLinkWindow(value, [workspacePath, app.getPath("downloads")]);
+    try {
+      if (!window || window.isDestroyed()) throw new Error("대화 창이 닫혔습니다.");
+      selectedSession(expected);
+    } catch {
+      return { ok: false, message: "링크를 읽는 동안 대화 탭의 선택이 바뀌었습니다." };
+    }
+    if (!target.ok) return target;
+    if (!previewSession) {
+      previewSession = electronSession.fromPartition("www-chat-link-preview", { cache: false });
+      previewSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+      previewSession.setPermissionCheckHandler(() => false);
+      previewSession.on("will-download", event => event.preventDefault());
+    }
+    const preview = new BrowserWindow({ show: false, width: 1100, height: 800, webPreferences: {
+      session: previewSession, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false,
+    } });
+    preview.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    const restrict = (details: { url: string; preventDefault(): void }) => {
+      if (target.kind === "local" || !chatWindowWebUrl(details.url)) details.preventDefault();
+    };
+    preview.webContents.on("will-frame-navigate", restrict);
+    preview.webContents.on("will-redirect", restrict);
+    const selectionChanged = "링크를 읽는 동안 대화 탭의 선택이 바뀌었습니다.";
+    let failure = "새 창에서 링크를 불러오지 못했습니다.";
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let watchSelection: ReturnType<typeof setInterval> | undefined;
+    const guard = new Promise<never>((_resolve, reject) => {
+      const abort = (message: string) => {
+        failure = message;
+        reject(new Error(message));
+      };
+      deadline = setTimeout(() => abort("새 창에서 링크 응답을 기다리는 시간이 초과됐습니다."), 12_000);
+      watchSelection = setInterval(() => {
+        try { selectedSession(expected); }
+        catch { abort(selectionChanged); }
+      }, 125);
+    });
+    try {
+      const ready = new Promise<void>(resolveReady => preview.webContents.once("dom-ready", resolveReady));
+      await Promise.race([ready, preview.loadURL(target.url), guard]);
+      try {
+        selectedSession(expected);
+      } catch {
+        failure = selectionChanged;
+        throw new Error(failure);
+      }
+      preview.show();
+      return { ok: true };
+    } catch {
+      if (!preview.isDestroyed()) preview.destroy();
+      return { ok: false, message: failure };
+    } finally {
+      clearTimeout(deadline);
+      clearInterval(watchSelection);
+    }
+  });
   ipcMain.handle("operations:run", (_event, expected:unknown, value:unknown) => {
     const {session,selection}=selectedSession(expected);
     return projectHost.run(value, {
@@ -481,6 +551,14 @@ async function captureActivity(window: BrowserWindow, directory: string) {
 function createWindow(): void {
   window = new BrowserWindow({ show: !(PROBE_PATH && process.env.WWW_NATIVE_PROBE === "1") || process.env.WWW_PROBE_SHOW_WINDOW === "1", width: 1440, height: 900, minWidth: 1040, minHeight: 680, backgroundColor: "#0b0b0c", webPreferences: { additionalArguments: feedback ? ["--www-feedback-enabled"] : [], preload: join(DIST, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   window.on("close", confirmActiveQuit);
+  window.once("closed", () => {
+    if (previewSession) {
+      for (const preview of BrowserWindow.getAllWindows()) {
+        if (preview.webContents.session === previewSession) preview.destroy();
+      }
+    }
+    window = null;
+  });
   if (PROBE_PATH && process.env.WWW_PROBE_REPORTS === "1") window.webContents.on("console-message", (_event, ...details) => console.log("report-probe-console", ...details));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));

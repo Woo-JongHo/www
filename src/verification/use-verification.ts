@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject }
 import { projectWorkPanel, workVerificationState } from "../work-panel/model/work-panel";
 import type { AppEvent, SelectionRef, WorkspaceView } from "../shared";
 import type { Block, Projection } from "../chat/model/projection";
-import { summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from "./requests";
+import { hasTestCases, summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from "./requests";
 
 interface VerificationInput {
   selection: {
@@ -54,8 +54,8 @@ export function useVerification({
   const testWorkDetail = testWorkScope && !switching && testWorkScope.threadId === threadId
     && matchesSelection(testWorkScope.selection) && linkedWork?.detail?.workId === testWorkScope.workId
     ? linkedWork.detail : null;
-  const testRequests = useMemo(() => testRequestsFor(projection.blocks, projection.threadId, visibleTurnId, pending),
-    [projection.blocks, projection.threadId, visibleTurnId, pending]);
+  const testRequests = useMemo(() => testRequestsFor(projection.blocks, projection.threadId, visibleTurnId, pending, working),
+    [projection.blocks, projection.threadId, visibleTurnId, pending, working]);
   const summaryBlocked = switching || compacting || sending || pending;
   const { eligible, showTestSummary, testLinkTurn } = useMemo(() => testLinksFor(testRequests, {
     projection, threadId, visibleTurnId, working, summaryBlocked,
@@ -117,7 +117,7 @@ export function useVerification({
     setTurnTarget(null);
     testOrigin.current = { view, trigger };
     const detail = linkedWork?.detail;
-    if (!recentTestCommands.length && !pending && !switching && detail?.verification?.runs.length) {
+    if (!hasTestCases(recentTestCommands) && !pending && !switching && detail?.verification?.runs.length) {
       openWorkVerification(detail.workId, trigger);
       return;
     }
@@ -173,7 +173,7 @@ export function useVerification({
     panel: {
       visible: view === "tests" && (!turnTarget || !!strictRequest),
       testPanel, testHeading, testWorkScope, testWorkDetail, turnTarget, linkedWork, switching,
-      pending, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
+      pending, working, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
       openWorkVerification, openTestOutput, closeTests, readArtifact,
       selectRequest: setTestTurnId,
       showRecent() { setTestWorkScope(null); focusTestHeading(); },

@@ -29,6 +29,8 @@ const api: WwwApi = {
   openConversation: (selection, threadId) => ipcRenderer.invoke("conversations:open", selection, threadId),
   newConversation: (selection) => ipcRenderer.invoke("conversations:new", selection),
   openExternal: (url, sessionId) => ipcRenderer.invoke("link:open", url, sessionId),
+  openChatLinkWindow: (url, { sessionId, workspaceKey, selectionEpoch, processEpoch }) =>
+    ipcRenderer.invoke("link:open-window", url, { sessionId, workspaceKey, selectionEpoch, processEpoch }),
   connectProject: (selection, id) => ipcRenderer.invoke("projects:connect", selection, id),
   workspace: (sessionId) => ipcRenderer.invoke("workspace:get", sessionId),
   listProjects: (selection) => ipcRenderer.invoke("projects:list", selection),

@@ -27,7 +27,7 @@ function PanelToggle({ panel, side, controls }: PanelToggleProps) {
   return <button type="button" ref={button}
     className={left ? "sidebar-toggle" : "sidebar-toggle workspace-agent-toggle"}
     data-testid={left ? "sidebar-toggle" : undefined} title={label}
-    aria-label={left ? label : "오른쪽 Agent 패널"} aria-expanded={open} aria-controls={controls}
+    aria-label={label} aria-expanded={open} aria-controls={controls}
     onClick={toggle}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
       <rect x="3" y="5" width="18" height="14" rx="2"/><path d={left ? "M9 5v14" : "M15 5v14"}/>
@@ -59,6 +59,7 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
     <DashboardSurface active={active} workspace={workspace} view={view} dashboard={dashboard}/>
     <ChatStage chat={chat} active={active} visible={view === "chat"} theme={theme} tabs={chatTabs}
       switching={switching} sessionId={sessionId} threadId={threadId} connected={!!workspace}
+      linkSelection={switching ? null : workspace}
       projectName={currentProject?.name ?? workspace?.name}/>
     <AgentRail events={events} resources={resources} projection={agentOverview}
       toggle={<PanelToggle panel={agent} side="agent" controls={agentPanelId}/>}
@@ -71,13 +72,15 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
       theme      = {theme     }
       workspace  = {workspace }
       sessionId  = {sessionId }
+      sessions   = {props.monitorSessions ?? [session]}
+      onSelectSession = {props.onMonitorSelect ?? (() => {})}
       activity={{
         activityState, events, threadId, session: sameSession ? session : undefined,
         onOpenVerificationEvidence: openWorkVerification, workVerification,
       }}
       sidebar={{ resources, projection: agentOverview, onOpenTests: openTests, sending }}
       overview={{ turn: stream.turn, projection, chatInput, statusText, testSummary }}
-      onReturnChat={monitoring.returnChat}
+      onReturnChat={() => monitoring.returnChat()}
     />
     <WorkspaceSurfaces active={active} view={view} workspace={workspace} sessionId={sessionId}
       chat={switching ? undefined : chat}

@@ -54,6 +54,10 @@ export function loadWwwNodeMap(dist: string, archiveTemp?: string) {
     try { return readWwwMap(db); }
     finally { db.close(); }
   } finally {
-    if (directory) rmSync(directory, { recursive: true, force: true });
+    if (directory) {
+      // Windows의 Bun은 close 후에도 준비된 SQL 문이 수거될 때까지 파일을 잠근다.
+      if (process.platform === "win32" && typeof Bun !== "undefined") Bun.gc(true);
+      rmSync(directory, { recursive: true, force: true, maxRetries: 3 });
+    }
   }
 }

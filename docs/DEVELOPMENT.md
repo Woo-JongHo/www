@@ -392,6 +392,8 @@ node scripts/verify-chat.ts는 빌드된 실제 Electron을 고립 profile과 cw
 
 ## Chat 표시 변경의 확인
 
+macOS의 답변 링크 동작은 빌드 후 `node scripts/verify-chat.ts --chat-link-window-only`로 확인한다. 격리한 Electron에서 일반 클릭, 웹·로컬 HTML·PNG 별도 창, 파일 누락 안내와 원래 대화의 초안·스크롤을 대조한다.
+
 빌드 후 `node scripts/verify-chat.ts --session-evidence-only <Bun 전체 성공 로그 경로>`로 격리한 Electron에서 405개 요청의 페이지 이동·재시작, 압축 기록 범위와 세션 전환, 전체 출력과 마지막 8줄의 TEST 표시를 대조한다. 입력은 공개해도 되는 테스트 결과만 사용한다. `--named-tests-only`는 이전 요청 선택과 신규 요청 전환을 검사한다.
 
 하네스 작업판은 빌드 후 `node scripts/verify-chat.ts --work-panel-only`로 검사한다. 격리한 WWW 작업 공간에서 공식 검증 근거를 만든 뒤 관련 입력을 바꾼다. 실제 Electron 상세 실행 모니터의 고정 검증 영역, 대화 전환과 재시작 복원, Native 프로토콜 표본의 다음 입력에서 작업·현재 과제·지문과 읽기 실패 시 상태를 확인한다.

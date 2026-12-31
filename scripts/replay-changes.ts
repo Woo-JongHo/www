@@ -55,7 +55,7 @@ function fragment(text: string, pattern: RegExp) {
 }
 
 function agentVisibility(read: Read) {
-  return fragment(read(tab), /const chatAgentOpen\s*=\s*(.*);/);
+  return fragment(read(tab), /const chatAgentOpen\s*=\s*(.*);/).trim();
 }
 
 function trials(read: Read, prompt: string): Trial[] {
@@ -164,7 +164,7 @@ function trials(read: Read, prompt: string): Trial[] {
       patches: sharedLabel ? [[requests, "80", "60"]] : [[requests, "80", "60"], [requests, "79", "59"]],
       verify(source, changed) {
         const fn = declarations(source(requests), ["REQUEST_LABEL_LIMIT", "testRequestsFor", "isTestRun"]);
-        const result = evaluate(fn + '\nconst turnId="t";testRequestsFor([{kind:"user",turnId,text:"가".repeat(90)},{kind:"command",turnId,threadId:"s",command:"bun test"}],"s",turnId,false)[0].label');
+        const result = evaluate(fn + '\nconst turnId="t";testRequestsFor([{kind:"user",turnId,threadId:"s",text:"가".repeat(90)},{kind:"command",turnId,threadId:"s",command:"bun test"}],"s",turnId,false)[0].label');
         assert.equal(result, "최근 요청 · " + "가".repeat(changed ? 59 : 79) + "…");
       },
     },

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { architectureCanonicalTool, architectureBoxboxMode, canonicalArchitectureJson, writeCanonicalArchitecture, extractArchitectureImports, generateArchitecture } from "../scripts/generate-architecture.ts";
 import architecture from "../src/architecture.generated.json";
-import { architectureConnections, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/ecosystem/model/architecture";
+import { architectureConnections, architectureFolders, architectureEdgePath, architectureLayout, architectureMatches, layerConnections } from "../src/ecosystem/model/architecture";
 import { managedArchitectureSources } from "../scripts/architecture-contract.ts";
 
 describe("코드 기반 설계도", () => {
@@ -92,6 +92,19 @@ describe("코드 기반 설계도", () => {
     expect(imports.some(({ edge, outgoing }) => outgoing && edge.to === "src/shared.ts" && edge.mode === "type")).toBe(true);
     expect(callers.some(({ outgoing }) => !outgoing)).toBe(true);
     for (const edge of layerConnections(architecture)) expect(edge.from).not.toBe(edge.to);
+  });
+
+  test("실제 폴더와 같은 기능 내부를 포함한 파일별 참조를 표시할 자료를 만든다", () => {
+    const roots = architectureFolders(architecture);
+    const src = roots.find(folder => folder.path === "src");
+    const ecosystem = src?.children.find(folder => folder.name === "ecosystem");
+    const renderer = ecosystem?.children.find(folder => folder.name === "renderer");
+    const file = "src/ecosystem/renderer/system-map.tsx";
+    expect(renderer?.files).toContain(file);
+    const refs = architectureConnections(architecture, file);
+    expect(refs.some(({ edge, outgoing }) => outgoing && edge.to === "src/ecosystem/model/system-map.ts")).toBe(true);
+    expect(refs.some(({ edge, outgoing }) => outgoing && edge.to === "src/ecosystem/model/architecture-tree.ts" && edge.mode === "type")).toBe(true);
+    expect(architectureConnections(architecture, "src/ecosystem/model/system-map.ts").some(({ edge, outgoing }) => !outgoing && edge.from === file)).toBe(true);
   });
 
   test("모든 모듈을 겹치지 않는 계층에 배치하고 연결선이 노드를 관통하지 않는다", () => {

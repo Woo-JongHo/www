@@ -17,6 +17,8 @@ import type { ConversationSelection, ProjectInfo, ResourceSnapshot, ScopedAppEve
 import { runNodeFixture } from "./fixtures/conversations-restart-runner";
 import { selected, setup, start, until, type Session } from "./fixtures/native-session-setup";
 
+test("시작 응답보다 먼저 종료한 턴은 실패와 다음 성공을 구분한다", () => runNodeFixture("native-session-node.ts", ["early-completion", join(import.meta.dir, "fixtures")], 4_750), 5_000);
+
 test("대화의 웹 링크만 외부 열기 호출로 전달한다", async () => {
   const openedUrls: string[] = [];
   const fixture = await setup({
