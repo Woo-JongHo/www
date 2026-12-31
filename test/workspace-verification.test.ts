@@ -28,8 +28,9 @@ test("TEST는 선택한 대화의 검사만 요청별로 묶고 최근 순서와
 });
 
 test("출력이 없어도 셸이 따옴표로 감싼 테스트 명령만 요청에 남긴다", () => {
-  const runs = [command("a", "/bin/bash -c 'bun test'"), command("a", '/bin/zsh -lc "node --test"')];
+  const runs = [command("a", "/bin/bash -c 'bun test'"), command("a", '/bin/zsh -lc "node --test"'), command("a", "cd src && bun test")];
   const blocks = [...runs, command("a", "bash -c 'bun testing'"), command("a", "echo 'bun test'")];
+  blocks.push(command("a", "echo '안내; bun test'"), command("a", 'printf "출력 && npm test"'));
   expect(testRequestsFor(blocks, "one", "a", false)[0].commands).toEqual(runs);
 });
 

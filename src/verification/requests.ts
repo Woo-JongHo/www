@@ -9,7 +9,10 @@ import type { Block, Projection } from "../chat/model/projection";
 export function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
   if (block.kind !== "command") return false;
   if (block.testObservation?.recognized) return true;
-  return /(?:^|[;&|\n]|\s-l?c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>"'])/.test(block.command);
+  const shell = block.command.match(/^\s*(?:\S*\/)?(?:bash|zsh|sh)\s+-l?c\s+(["'])([\s\S]*)\1\s*$/);
+  // 인용한 인수나 이스케이프한 구분자는 새 명령을 시작하지 않는다.
+  const commands = (shell?.[2] ?? block.command).replace(/\\[\s\S]|'[^']*(?:'|$)|"(?:\\[\s\S]|[^"\\])*(?:"|$)/g, "_");
+  return /(?:^|[;&|\n])\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(commands);
 }
 
 const REQUEST_LABEL_LIMIT = 80;
