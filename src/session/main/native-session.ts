@@ -175,6 +175,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       return;
     }
     if (method === "turn/userPrompt") {
+      delete context.latestTurnTiming;
       context.retainedTurn = { id: null, events: [entry], commandOutputLength: 0 };
       return;
     }
