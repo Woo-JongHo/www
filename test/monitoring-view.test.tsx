@@ -101,10 +101,11 @@ test("여러 프로젝트의 열린 탭 상태와 제공되지 않은 시간을 
 
 
 test("실패 탭은 마지막 세션 실패를 보여 주고 재연결이나 새 요청 이전의 오류는 무시한다", () => {
-  const failed = { method: "turn/completed", params: { turn: { status: "failed" } } };
+  const failed = { method: "turn/completed", completedActiveTurn: true as const, params: { turn: { status: "failed" } } };
   const warning = { method: "transport/error", params: {} };
   const command = { method: "item/completed", params: { item: { status: "failed" } } };
   expect(currentFailure([{ ...failed, params: { turn: { status: "failed", id: "이전" } } }, failed])).toEqual([failed]);
+  expect(currentFailure([{ method: "turn/startAccepted", params: {} }, { method: failed.method, params: failed.params }])).toEqual([]);
   expect(currentFailure([failed, warning, command])).toEqual([failed]);
   expect(currentFailure([warning, command])).toEqual([warning]);
   const closed = { method: "transport/closed", params: { message: "연결 종료" } };
