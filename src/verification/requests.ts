@@ -21,12 +21,15 @@ export function testRequestsFor(
   threadId: string | null,
   visibleTurnId: string | null,
   pending: boolean,
+  working = false,
 ): TestRequest[] {
   const currentTurnId = pending ? null : visibleTurnId;
   const requests = new Map<string, TestRequest>();
   const prompts = new Map<string, string>();
   for (const block of blocks) {
-    if (block.kind === "user" && block.turnId) prompts.set(block.turnId, block.text.trim());
+    if (block.kind === "user" && block.threadId === threadId && block.turnId && !block.steerStatus) {
+      prompts.set(block.turnId, block.text.trim());
+    }
   }
   for (const block of blocks) {
     if (!isTestRun(block) || !block.turnId || block.threadId !== threadId) continue;
@@ -45,7 +48,7 @@ export function testRequestsFor(
   if (pending) observed.unshift({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
   else if (currentTurnId && !requests.has(currentTurnId)) observed.unshift({
     turnId: currentTurnId,
-    label: "최근 요청 · 관측 결과 없음",
+    label: working ? "최근 요청 · 실행 중" : "최근 요청 · 관측 결과 없음",
     commands: [],
   });
   return observed;

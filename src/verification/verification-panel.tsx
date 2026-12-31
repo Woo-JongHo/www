@@ -17,7 +17,7 @@ export function VerificationPanel({ theme, panel }: PanelProps) {
   if (!panel.visible) return null;
   const {
     testPanel, testHeading, testWorkScope, testWorkDetail, turnTarget, linkedWork, switching,
-    pending, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
+    pending, working, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
     openWorkVerification, openTestOutput, closeTests, readArtifact, selectRequest, showRecent,
   } = panel;
   return (
@@ -45,6 +45,7 @@ export function VerificationPanel({ theme, panel }: PanelProps) {
           : <p className="na-empty" role="status">선택한 대화에서 작업 검증을 확인할 수 없습니다.</p>
           : pending || switching ? <p className="na-empty" role="status">현재 요청을 확인하는 중입니다.</p>
           : testCommands.length ? <ObservedTests commands={testCommands} onOpenOutput={openTestOutput}/>
+          : working ? <p className="na-empty" role="status">현재 요청을 실행 중입니다. 테스트가 관측되면 여기에 표시됩니다.</p>
           : <p className="na-empty" role="status">최근 요청에서 관측한 테스트 항목이 없습니다. 연결한 작업에 공식 검증 실행이 기록되면 작업 검증에서 볼 수 있습니다.</p>}
       </div>
     </section>

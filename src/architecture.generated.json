@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "2b0913b6eb04d5dc0f470369800dcd4032e98458ea28594c0afd1b48812f8efe",
+  "digest"       : "db4d3947e254ce9a22d634108ee9d34249484428a1809b11c32554c1ec0b8df2",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -752,8 +752,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · native-activity-view",
       "line"       : 1,
-      "lines"      : 422,
-      "digest"     : "e2c8fc590afa40d78fc4706e7db2762b16bd39f70d931d236f02795a760e0b9b",
+      "lines"      : 425,
+      "digest"     : "aefbabaeb119a40e48e972fb96dd090222373d272ea4a41b971618238534c8b0",
       "structureId": "arch.chat.activity.view"
     },
     {
@@ -2303,8 +2303,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · requests",
       "line"       : 1,
-      "lines"      : 113,
-      "digest"     : "3de1fbe3f048ad8cec3668e3a360fdfa5d31e93b032a6b29aa529c695d9c43c5",
+      "lines"      : 116,
+      "digest"     : "754ef4246719748c67eebc13343ea629e9f3065c95e0de222c61003f6bd1c1ca",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2315,7 +2315,7 @@
       "role"       : "앱 모듈 · use-verification",
       "line"       : 1,
       "lines"      : 183,
-      "digest"     : "cc12744c38858f1dfed5bc686cd47c59060b4af7d9bc763ce9fa0af563d5b024",
+      "digest"     : "9b016b27947ebe4097c3165b31466b00c552afdd4e34f8009ebbc799f30e9689",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2325,8 +2325,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · verification-panel",
       "line"       : 1,
-      "lines"      : 53,
-      "digest"     : "614da9f2eeb9775c77c1d7a7d429ba9072d2001b1bb6a10e6e4bed229e7dc5d8",
+      "lines"      : 54,
+      "digest"     : "3743d5c8f49840d40bb96f943a3030892b60529ac7c9dbd6dada28fe51ef460a",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -15967,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "8dad65987c1413e7ba664735a6f739292f92a198d4e45fdec2d1c2be6d0300ff",
+    "digest": "a45a47f9b7399a2511bf7bfa50dcd4c20fc9276ebb6de39db122f23c34acf212",
     "statecharts": {
       "models": [
         {

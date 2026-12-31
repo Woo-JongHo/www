@@ -392,7 +392,13 @@ export const ResourceActivitySidebar = memo(function ResourceActivitySidebar({ e
   const testObservationSeparate = showHookLimit || gaps.includes("write-failed");
   return <aside id={id} className="native-activity-panel agent-sidebar" hidden={hidden} aria-label="Agent와 작업 개요" data-testid={testId}>
     <header className="na-header">
-      <div className="na-heading"><h2>Agent</h2><div className="na-nav"><button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button></div></div>
+      <div className="na-heading">
+        <h2>Agent</h2>
+        <div className="na-nav">
+          {onOpenTests && <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>}
+          <button onClick={onOpenMonitor} aria-label="상세 실행 모니터 열기">상세 모니터</button>
+        </div>
+      </div>
       <ul className="ao-skills" aria-label="WWW 개발 스킬">
         {projection.skills.map(skill => <li key={skill.id} aria-current={!sending && skill.selected ? "true" : undefined}>
           <strong>{skill.name}</strong><small>{skill.label}{!sending && skill.read && <span className="ao-skill-read" aria-label="문서 읽기 관측"> · 읽음</span>}</small>
@@ -401,9 +407,6 @@ export const ResourceActivitySidebar = memo(function ResourceActivitySidebar({ e
     </header>
     <div className="na-scroll" tabIndex={0} aria-label="Agent와 작업 개요 스크롤">
       <AgentOverviewView projection={projection} sending={sending} showActivityContext={monitoring}/>
-      {onOpenTests && <div className="na-nav">
-        <button type="button" data-testid="test-view-nav" onClick={event => onOpenTests(event.currentTarget)}>TEST</button>
-      </div>}
       <footer className="na-source-note">
         {showHookLimit && <p>Hook 호출별 식별자가 제공되지 않아 Hook별 정확한 실행 횟수는 확인할 수 없습니다.</p>}
         {missing.length > 0 && <p className="na-warning" role="status">관측 이력 일부 확인 불가 · {missing.join(" · ")}</p>}

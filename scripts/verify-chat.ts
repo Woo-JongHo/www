@@ -1742,7 +1742,20 @@ try {
     const historyB = '[data-testid="conversation-item"][data-thread-id="history-b"]';
     const sidebar = '[data-testid="resource-sidebar"]:not([hidden])';
     const panel = '[data-testid="test-view"]';
-    const openTestView = () => session!.click(sidebar + ' [data-testid="test-view-nav"]');
+    const openTestView = async () => {
+      const point = object(await session!.evaluate(`(() => {
+        const button = document.querySelector('${sidebar} [data-testid="test-view-nav"]');
+        button.scrollIntoView({ block: "nearest" });
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        if (!button.contains(document.elementFromPoint(x, y))) throw Error("Agent TEST 버튼이 가려졌습니다.");
+        return { x, y };
+      })()`));
+      for (const type of ["mousePressed", "mouseReleased"]) {
+        await session!.command("Input.dispatchMouseEvent", { type, button: "left", clickCount: 1, ...point });
+      }
+    };
     const closeTestView = () => session!.click(panel + ' header button');
     const caseRows = (scope: string) => `Array.from(document.querySelectorAll(${JSON.stringify(scope + ' [data-testid="observed-test-case"]')}))`;
     const group = (scope: string, key: string) => scope + ` [data-test-group="${key}"]`;
@@ -1783,6 +1796,13 @@ try {
     if (await session.evaluate(button)) throw Error("실행 중인 턴에 본문 TEST가 표시됨");
     await fs.writeFile(path.join(workspace, "fixture-test-cases-release"), "release");
     await session.wait(observedGroups(panel), "한 명령의 두 대상과 분류 미확인 그룹에 Bun·TAP 사례 및 네 가지 판정 표시");
+    await session.wait(`(async () => {
+      const turn = document.querySelector('${panel}').dataset.testRequest;
+      const events = await window.www.events(await window.www.workspace());
+      const output = events.find(event => event.method === "item/completed" && event.params?.turnId === turn
+        && event.params.item?.type === "commandExecution" && event.params.item.command.startsWith("bun test "))?.params.item.aggregatedOutput;
+      return output && ${caseRows(panel)}.every(row => output.includes(row.querySelector("span").textContent));
+    })()`, "같은 요청의 Bun·TAP 완료 출력과 접힌 그룹을 포함한 TEST 사례명 대조");
     const windows = group(panel, windowsKey);
     const windowsGroup = `document.querySelector(${JSON.stringify(windows)})`;
     await session.wait(`${windowsGroup}?.open === false`, "통과한 그룹은 접힌 상태에서 요약을 표시");
@@ -1835,10 +1855,15 @@ try {
     await session.wait(`!document.querySelector('${panel}') && !${button}
       && document.activeElement?.dataset.testid !== 'turn-test'`, "대화 전환 시 기존 TEST와 원점 제거");
     await session.wait("document.querySelector('.transcript').innerText.includes('두 번째 저장 대화')", "다른 저장 대화 선택");
+    await session.command("Emulation.setDeviceMetricsOverride", { width: 1040, height: 680, deviceScaleFactor: 1, mobile: false });
+    await session.wait("document.querySelector('.workspace-agent-toggle')?.ariaExpanded === 'false'", "최소 창 너비에서 Agent 기본 접힘");
+    await session.click(".workspace-agent-toggle");
+    await session.wait(`document.querySelector('${sidebar} .na-header [data-testid="test-view-nav"]')?.checkVisibility()`, "1040px에서도 스크롤 영역 밖 Agent 헤더에 TEST 유지");
     await openTestView();
-    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})`, "다른 대화에서는 빈 TEST 상태이며 앞 대화 결과가 섞이지 않음");
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('최근 요청에서 관측한 테스트 항목이 없습니다')`, "다른 대화에서는 조회가 끝나면 빈 TEST 상태이며 앞 대화 결과가 섞이지 않음");
     await closeTestView();
     await session.wait("document.activeElement?.dataset.testid === 'test-view-nav'", "돌아갈 때 TEST 버튼으로 초점 복원");
+    await session.command("Emulation.clearDeviceMetricsOverride");
     await session.click(historyA);
     await session.wait("document.querySelector('.transcript').innerText.includes('저장된 답변')", "원래 저장 대화 선택");
     await openTestView();
@@ -1861,6 +1886,7 @@ try {
     await openTestView();
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector('[data-testid=observed-test-request-select]')?.selectedOptions[0]?.textContent.includes("관측 결과 확인 중") && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('현재 요청을 확인하는 중')`, "새 턴 ID를 기다리는 동안 이전 테스트를 숨김");
     await fs.writeFile(path.join(workspace, "fixture-timing-accept"), "");
+    await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector('${panel} [role=status]')?.textContent.includes('현재 요청을 실행 중입니다')`, "요청 수락 후 테스트가 아직 없으면 종료가 아닌 실행 중 상태 표시");
     await fs.writeFile(path.join(workspace, "fixture-timing-first-native"), "");
     await session.wait(`${caseRows(panel)}.length === 0 && document.querySelector(${JSON.stringify(panel + ' [role=status]')})?.textContent.includes('최근 요청에서 관측한 테스트 항목이 없습니다')`, "새 요청에 테스트가 없음을 표시");
     await session.evaluate(`(() => {

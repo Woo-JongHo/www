@@ -23,7 +23,21 @@ test("TEST는 선택한 대화의 검사만 요청별로 묶고 최근 순서와
     ["이전 요청 · 점검", ["bun test", "npm run test"]],
   ]);
   expect(testRequestsFor(blocks, "one", "c", false)[0]).toEqual({ turnId: "c", label: "최근 요청 · 관측 결과 없음", commands: [] });
+  expect(testRequestsFor(blocks, "one", "c", false, true)[0]).toEqual({ turnId: "c", label: "최근 요청 · 실행 중", commands: [] });
   expect(testRequestsFor(blocks, "one", "b", true)[0]).toEqual({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
+});
+
+test("TEST 요청 제목은 다른 대화의 같은 턴이나 추가 지시로 바뀌지 않는다", () => {
+  const prompt: Extract<Block, { kind: "user" }> = {
+    kind: "user", id: "u", threadId: "one", turnId: "a", text: "원래 요청", state: "accepted", error: null,
+  };
+  const blocks: Block[] = [
+    prompt, command("a"),
+    { ...prompt, id: "steer", text: "추가 지시", steerStatus: "accepted" },
+    { ...prompt, id: "other", threadId: "two", text: "다른 대화" },
+  ];
+  expect(testRequestsFor(blocks, "one", "a", false)[0].label).toBe("최근 요청 · 원래 요청");
+  expect(testRequestsFor(blocks.slice(0, 3), "one", "a", false)[0].label).toBe("최근 요청 · 원래 요청");
 });
 
 test("TEST 링크는 성공한 턴과 중단된 최근 턴을 구분하며 전환·실행 중에는 잘못된 요청을 노출하지 않는다", () => {

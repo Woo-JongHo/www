@@ -54,8 +54,8 @@ export function useVerification({
   const testWorkDetail = testWorkScope && !switching && testWorkScope.threadId === threadId
     && matchesSelection(testWorkScope.selection) && linkedWork?.detail?.workId === testWorkScope.workId
     ? linkedWork.detail : null;
-  const testRequests = useMemo(() => testRequestsFor(projection.blocks, projection.threadId, visibleTurnId, pending),
-    [projection.blocks, projection.threadId, visibleTurnId, pending]);
+  const testRequests = useMemo(() => testRequestsFor(projection.blocks, projection.threadId, visibleTurnId, pending, working),
+    [projection.blocks, projection.threadId, visibleTurnId, pending, working]);
   const summaryBlocked = switching || compacting || sending || pending;
   const { eligible, showTestSummary, testLinkTurn } = useMemo(() => testLinksFor(testRequests, {
     projection, threadId, visibleTurnId, working, summaryBlocked,
@@ -173,7 +173,7 @@ export function useVerification({
     panel: {
       visible: view === "tests" && (!turnTarget || !!strictRequest),
       testPanel, testHeading, testWorkScope, testWorkDetail, turnTarget, linkedWork, switching,
-      pending, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
+      pending, working, verificationPending, verificationComplete, testRequests, selectedTestRequest, testCommands,
       openWorkVerification, openTestOutput, closeTests, readArtifact,
       selectRequest: setTestTurnId,
       showRecent() { setTestWorkScope(null); focusTestHeading(); },
