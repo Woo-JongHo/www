@@ -9,7 +9,7 @@ import type { Block, Projection } from "../chat/model/projection";
 export function isTestRun(block: Block): block is Extract<Block, { kind: "command" }> {
   if (block.kind !== "command") return false;
   if (block.testObservation?.recognized) return true;
-  return /(?:^|[;&|\n]|\s-c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>])/.test(block.command);
+  return /(?:^|[;&|\n]|\s-l?c\s+["']?)\s*(?:bun(?:\s+run)?\s+test|npm\s+(?:run\s+)?test|node\s+--test)(?=\s|$|[;&|>"'])/.test(block.command);
 }
 
 const REQUEST_LABEL_LIMIT = 80;

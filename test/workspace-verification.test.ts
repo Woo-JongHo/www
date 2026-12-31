@@ -27,6 +27,12 @@ test("TEST는 선택한 대화의 검사만 요청별로 묶고 최근 순서와
   expect(testRequestsFor(blocks, "one", "b", true)[0]).toEqual({ turnId: "__pending__", label: "최근 요청 · 관측 결과 확인 중", commands: [] });
 });
 
+test("출력이 없어도 셸이 따옴표로 감싼 테스트 명령만 요청에 남긴다", () => {
+  const runs = [command("a", "/bin/bash -c 'bun test'"), command("a", '/bin/zsh -lc "node --test"')];
+  const blocks = [...runs, command("a", "bash -c 'bun testing'"), command("a", "echo 'bun test'")];
+  expect(testRequestsFor(blocks, "one", "a", false)[0].commands).toEqual(runs);
+});
+
 test("TEST 요청 제목은 다른 대화의 같은 턴이나 추가 지시로 바뀌지 않는다", () => {
   const prompt: Extract<Block, { kind: "user" }> = {
     kind: "user", id: "u", threadId: "one", turnId: "a", text: "원래 요청", state: "accepted", error: null,

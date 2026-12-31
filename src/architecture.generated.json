@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "fcf6703662ec345418ab0fe5e79572509fe1e701f9b1015a582b2d9ce0361f70",
+  "digest"       : "7e34c404b16861b7d7a2ef58b70f6e3860b05acdf4c79cca633a4a7aea2888c5",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -2304,7 +2304,7 @@
       "role"       : "앱 모듈 · requests",
       "line"       : 1,
       "lines"      : 116,
-      "digest"     : "754ef4246719748c67eebc13343ea629e9f3065c95e0de222c61003f6bd1c1ca",
+      "digest"     : "e1ca742596939104b94ef1a7f32a1c5425046136797e3fcd7bce4198813e5504",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -15967,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "27236fa0a1d461eafcfb7a83dd793f4089d3e9aca5f4d74d49ef432890fe55ab",
+    "digest": "36519e945053376df0f27c723c8bc571b0309d8ca15d9c1657b7df35685a4f51",
     "statecharts": {
       "models": [
         {
