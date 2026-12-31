@@ -55,6 +55,7 @@ export interface NativeSessionSummary {
   activeSubagentCount?   : number                                                        ;
   approvalCount          : number                                                        ;
   pendingApprovalEvents? : ScopedAppEvent[]                                              ;
+  failureEvent?: ScopedAppEvent;
   failed                 : boolean                                                       ;
   connectionGeneration   : number                                                        ;
   transport              : TransportState                                                ;

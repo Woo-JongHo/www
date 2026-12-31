@@ -14,11 +14,16 @@ async function earlyCompletion(s: Fixture) {
     ["turn/completed", "turn/startAccepted"]);
   assert.equal(session.summary().failed, true);
   assert.deepEqual(currentFailure(s.events).map(event => event.method), ["turn/completed"]);
+  const recent = await session.invoke("events:get", [selected(session)]) as typeof s.events;
+  assert.equal(recent.length, 2_000);
+  assert.deepEqual(currentFailure(recent), []);
+  assert.equal(session.summary().failureEvent?.method, "turn/completed");
   assert.ok(session.summary().latestTurnTiming?.endedAt);
   await assert.rejects(session.invoke("turn:start", [selected(session), threadId, "전송 실패 확인"]), /합성 전송 실패/);
   assert.equal(session.summary().latestTurnTiming, undefined);
   await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 성공"]);
   assert.equal(session.summary().failed, false);
+  assert.equal(session.summary().failureEvent, undefined);
   assert.deepEqual(currentFailure(s.events), []);
 }
 

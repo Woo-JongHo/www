@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "a21be9c77a132cb4c7525935997a93652f023fe70ca10f86a334ccd36359866d",
+  "digest"       : "4939f1f9146b96b8886442455a1500af392c96d9f6c7df0f91d605faa1cab72e",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1324,8 +1324,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · session",
       "line"       : 1,
-      "lines"      : 78,
-      "digest"     : "2e7aedd09e8a897598115e25b66caf12ea753e7cdef92536a52c22c6e3117cfc",
+      "lines"      : 79,
+      "digest"     : "35c1def1b95f8dacf54ba97851f7353c825a736b47644b12d9a54e8e23cc50bb",
       "structureId": "arch.native.protocol"
     },
     {
@@ -1665,8 +1665,8 @@
       "layer"      : "presentation",
       "role"       : "세션 활동·요약·이벤트와 모니터 탐색",
       "line"       : 1,
-      "lines"      : 185,
-      "digest"     : "bb9083e6602596237548ceb7e547fb9f4a2dfa23c0bd24b5aa0005f66d03e9c9",
+      "lines"      : 186,
+      "digest"     : "aca2af25971d1195394e7037236c2ae4c6c2f8ce30212336aa519b963ffce945",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2116,8 +2116,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1263,
-      "digest"     : "77d36cead39734007803376eff33308a016b146c17afa7133dc5ffc2b08ed3c5",
+      "lines"      : 1271,
+      "digest"     : "dd2271aba7b4e826d222c7a738b990e7fe3357ee4e071a2c7c068a82e01ab927",
       "structureId": "arch.native.lifecycle"
     },
     {

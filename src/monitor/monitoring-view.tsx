@@ -83,18 +83,19 @@ export function MonitoringView({
     <NativeActivityView {...activity} agentDiagnostics={sidebar.projection} key={workspace?.workspaceKey ?? "initial"} workspacePath={workspace?.path}
       hidden={!visible || panel !== "activity"} onClose={closeMonitor}
       onShowOverview={() => setPanel("overview")} onShowEvents={() => setPanel("events")}/>
-    <MonitorDetails monitoring={monitoring} theme={theme} activity={activity} overview={overview}/>
+    <MonitorDetails failure={sessions.find(session => session.id === sessionId && session.threadId === threadId)?.failureEvent}
+      monitoring={monitoring} theme={theme} activity={activity} overview={overview}/>
   </section>;
 }
 
-function MonitorDetails({ monitoring, theme, activity, overview }: Pick<MonitoringProps, "monitoring" | "theme" | "activity" | "overview">) {
+function MonitorDetails({ monitoring, theme, activity, overview, failure }: Pick<MonitoringProps, "monitoring" | "theme" | "activity" | "overview"> & { failure?: ScopedAppEvent }) {
   const { visible, panel, setPanel, closeMonitor } = monitoring ;
   const { events, threadId                       } = activity   ;
   const hidden = !visible || panel === "activity";
   const [localFilter, setLocalFilter] = useState<"all" | "errors" | "warnings" | "failure">("all");
   const eventFilter = monitoring.eventFilter ?? localFilter;
   const setEventFilter = monitoring.setEventFilter ?? setLocalFilter;
-  const filteredEvents = eventFilter === "failure" ? currentFailure(events) : eventFilter === "all" ? events : events.filter(event => eventSeverity(event) === eventFilter);
+  const filteredEvents = eventFilter === "failure" ? currentFailure(failure ? [failure] : events) : eventFilter === "all" ? events : events.filter(event => eventSeverity(event) === eventFilter);
   return <aside className="panel" data-chat-theme={theme} hidden={hidden}
     onKeyDown={event => { if (event.key === "Escape") closeMonitor(); }}>
     <div className="phead">
