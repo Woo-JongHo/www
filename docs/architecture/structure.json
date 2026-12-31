@@ -432,7 +432,8 @@
       "title"      : "대화 메시지 Markdown 표시",
       "description": "공개 답변을 Markdown·GFM으로 표시하고 코드 복사·인용 등 메시지 읽기 동작을 연결한다.",
       "allowedDependencies": [
-        "arch.chat.sessions.reading"
+        "arch.chat.sessions.reading",
+        "arch.native.protocol"
       ]
     },
     {

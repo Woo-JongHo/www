@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "69b7e1c8f3a18f07d0a569e42de088895b172cedd7758ba9a3a02698c9bab0e1",
+  "digest"       : "2b0913b6eb04d5dc0f470369800dcd4032e98458ea28594c0afd1b48812f8efe",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -763,8 +763,19 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 590,
-      "digest"     : "e9bbbc8210385851f0fc053e2f83f3b813c8a307d5c904647ee598f0676e44ff",
+      "lines"      : 668,
+      "digest"     : "56ee603fd15c51d652cda33bd6d047c34d92678e3a0a869ede139c75abe7ba09",
+      "structureId": "arch.native.lifecycle"
+    },
+    {
+      "id"         : "src/app/main/chat-link-window.ts",
+      "file"       : "src/app/main/chat-link-window.ts",
+      "title"      : "chat-link-window",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · chat-link-window",
+      "line"       : 1,
+      "lines"      : 95,
+      "digest"     : "3bf405199a511a851bdd85c2f7d04ca49200c283da2f1a2215ede50e9a370a35",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -774,8 +785,8 @@
       "layer"      : "contract",
       "role"       : "제한된 WwwApi 노출",
       "line"       : 1,
-      "lines"      : 81,
-      "digest"     : "b498f1b65ec8d6788f0294b0ea732d4268a7426b0d74b5778c9ed7c0b49613c2",
+      "lines"      : 83,
+      "digest"     : "4a1394e3d270b8f4b7a59a20c4127eac632634e4cfb9040fc860254d530cc061",
       "structureId": "arch.native.bridge"
     },
     {
@@ -818,8 +829,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-stage",
       "line"       : 1,
-      "lines"      : 196,
-      "digest"     : "84d0790762134cf8bb9d463956ebdc48d430773c967f3ae79fb443d2039a48dc",
+      "lines"      : 199,
+      "digest"     : "088dcd0dce8b99e4947cc6b7ec6e0747d964bf90f69de7c392610749c9b7264a",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1071,8 +1082,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-message",
       "line"       : 1,
-      "lines"      : 115,
-      "digest"     : "24c48111e17d2b3e87e9cbdc9f3dd154fa7c13fc9930785c68c23919a615febd",
+      "lines"      : 172,
+      "digest"     : "f1eaefdd790918f90bb16eafbb48b7a47c41b326fecf4085cf2982aac5d3e8c4",
       "structureId": "arch.chat.messages.markdown"
     },
     {
@@ -1269,8 +1280,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · ipc",
       "line"       : 1,
-      "lines"      : 70,
-      "digest"     : "4dbd89993fece2e1984f37beb907ff5a076200dff93bed72d80db2337fc7dce8",
+      "lines"      : 71,
+      "digest"     : "11ef67fcc47c0a1e70048d99ff2c3edd65bb1c210244977dfe9f8a2fc96967a0",
       "structureId": "arch.native.protocol"
     },
     {
@@ -2424,8 +2435,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 98,
-      "digest"     : "ae5a001105dce23424e45f5ac0236be447c74a5e9c1bbac49698e55a3be595b1",
+      "lines"      : 99,
+      "digest"     : "37c4d0f764fbe59cd8f180a2e6476af544412eb980f4f48db774d021ac8ea29e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -4895,7 +4906,7 @@
       "statement": "import { appBuildInfo } from \"../platform/model/build-info\";"
     },
     {
-      "id"       : "src/app/main.ts:522",
+      "id"       : "src/app/main.ts:550",
       "from"     : "src/app/main.ts",
       "to"       : "src/host/main/project-host.ts",
       "mode"     : "runtime",
@@ -4906,7 +4917,7 @@
       "statement": "import { openProjectHost } from \"../host/main/project-host\";"
     },
     {
-      "id"       : "src/app/main.ts:583",
+      "id"       : "src/app/main.ts:611",
       "from"     : "src/app/main.ts",
       "to"       : "src/host/main/session-host.ts",
       "mode"     : "runtime",
@@ -4917,7 +4928,7 @@
       "statement": "import { createSessionHost } from \"../host/main/session-host\";"
     },
     {
-      "id"       : "src/app/main.ts:646",
+      "id"       : "src/app/main.ts:674",
       "from"     : "src/app/main.ts",
       "to"       : "src/contracts/model/chat.ts",
       "mode"     : "runtime",
@@ -4928,7 +4939,7 @@
       "statement": "import { DEFAULT_CHAT_THEME, isChatTheme } from \"../contracts/model/chat\";"
     },
     {
-      "id"       : "src/app/main.ts:721",
+      "id"       : "src/app/main.ts:749",
       "from"     : "src/app/main.ts",
       "to"       : "src/contracts/model/dashboard.ts",
       "mode"     : "type",
@@ -4939,7 +4950,7 @@
       "statement": "import type { DashboardSnapshot } from \"../contracts/model/dashboard\";"
     },
     {
-      "id"       : "src/app/main.ts:792",
+      "id"       : "src/app/main.ts:820",
       "from"     : "src/app/main.ts",
       "to"       : "scripts/workflow/report-names.ts",
       "mode"     : "runtime",
@@ -4948,6 +4959,17 @@
       "line"     : 15,
       "endLine"  : 15,
       "statement": "import { reportFileStem } from \"../../scripts/workflow/report-names.ts\";"
+    },
+    {
+      "id"       : "src/app/main.ts:893",
+      "from"     : "src/app/main.ts",
+      "to"       : "src/app/main/chat-link-window.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./main/chat-link-window",
+      "line"     : 16,
+      "endLine"  : 16,
+      "statement": "import { chatWindowWebUrl, resolveChatLinkWindow } from \"./main/chat-link-window\";"
     },
     {
       "id"       : "src/app/preload.ts:133",
@@ -5069,6 +5091,28 @@
       "line"     : 13,
       "endLine"  : 13,
       "statement": "import type { ChatStatusInput } from \"./model/chat-status\";"
+    },
+    {
+      "id"       : "src/chat/chat-stage.tsx:601",
+      "from"     : "src/chat/chat-stage.tsx",
+      "to"       : "src/chat/renderer/chat-message.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./renderer/chat-message",
+      "line"     : 14,
+      "endLine"  : 14,
+      "statement": "import { ChatLinkSelection } from \"./renderer/chat-message\";"
+    },
+    {
+      "id"       : "src/chat/chat-stage.tsx:662",
+      "from"     : "src/chat/chat-stage.tsx",
+      "to"       : "src/contracts/model/workspace.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../contracts/model/workspace",
+      "line"     : 15,
+      "endLine"  : 15,
+      "statement": "import type { SelectionRef } from \"../contracts/model/workspace\";"
     },
     {
       "id"       : "src/chat/commands/command-view.tsx:279",
@@ -5707,6 +5751,17 @@
       "line"     : 14,
       "endLine"  : 14,
       "statement": "import type { ConversationReadingState } from \"../reading/memory\";"
+    },
+    {
+      "id"       : "src/chat/renderer/chat-message.tsx:370",
+      "from"     : "src/chat/renderer/chat-message.tsx",
+      "to"       : "src/contracts/model/workspace.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/workspace",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import type { SelectionRef } from \"../../contracts/model/workspace\";"
     },
     {
       "id"       : "src/chat/renderer/chat-send.ts:249",
@@ -10874,6 +10929,30 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/app/main/chat-link-window.ts",
+      "line"     : 5,
+      "specifier": "node:fs",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/chat-link-window.ts",
+      "line"     : 6,
+      "specifier": "node:fs/promises",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/chat-link-window.ts",
+      "line"     : 7,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/chat-link-window.ts",
+      "line"     : 8,
+      "specifier": "node:url",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/app/preload.ts",
       "line"     : 5,
       "specifier": "electron",
@@ -10997,6 +11076,12 @@
       "file"     : "src/chat/renderer/chat-message.tsx",
       "line"     : 7,
       "specifier": "remark-gfm",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/chat/renderer/chat-message.tsx",
+      "line"     : 8,
+      "specifier": "mdast",
       "reason"   : "external"
     },
     {
@@ -12399,7 +12484,8 @@
         "title"      : "대화 메시지 Markdown 표시",
         "description": "공개 답변을 Markdown·GFM으로 표시하고 코드 복사·인용 등 메시지 읽기 동작을 연결한다.",
         "allowedDependencies": [
-          "arch.chat.sessions.reading"
+          "arch.chat.sessions.reading",
+          "arch.native.protocol"
         ]
       },
       {
@@ -13758,6 +13844,14 @@
       },
       {
         "file": "src/app/main.ts",
+        "nodeId": "arch.native.lifecycle",
+        "requirementIds": [
+          "RESP-NATIVE-LIFECYCLE"
+        ],
+        "line": 2
+      },
+      {
+        "file": "src/app/main/chat-link-window.ts",
         "nodeId": "arch.native.lifecycle",
         "requirementIds": [
           "RESP-NATIVE-LIFECYCLE"
@@ -15873,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "6b3db43fb983dc62be59ebed00a61078ff6b39abd0a0f2c81385355a50b35bbf",
+    "digest": "8dad65987c1413e7ba664735a6f739292f92a198d4e45fdec2d1c2be6d0300ff",
     "statecharts": {
       "models": [
         {

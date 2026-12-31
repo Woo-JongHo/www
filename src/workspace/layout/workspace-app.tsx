@@ -59,6 +59,7 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
     <DashboardSurface active={active} workspace={workspace} view={view} dashboard={dashboard}/>
     <ChatStage chat={chat} active={active} visible={view === "chat"} theme={theme} tabs={chatTabs}
       switching={switching} sessionId={sessionId} threadId={threadId} connected={!!workspace}
+      linkSelection={switching ? null : workspace}
       projectName={currentProject?.name ?? workspace?.name}/>
     <AgentRail events={events} resources={resources} projection={agentOverview}
       toggle={<PanelToggle panel={agent} side="agent" controls={agentPanelId}/>}

@@ -228,6 +228,8 @@ Native 자동 보고서는 src/reports/main/native-report-input.ts의 공개 사
 
 src/session/main/conversations.ts는 Native thread/list·read·resume·turns/list 응답을 검증하고 공개 이력을 AppEvent snapshot으로 변환한다. Native가 대화 저장의 원본이며 WWW는 새 메시지 DB를 만들지 않는다. main은 현재 선택·진행 중 턴·승인·전환 guard를 소유하고 preload는 제한된 목록·선택·신규·외부 링크 IPC만 노출한다.
 
+답변의 별도 창 열기는 기본 창의 main 프레임과 현재 대화 선택을 확인하는 `link:open-window` IPC를 사용한다. `src/app/main/chat-link-window.ts`가 웹 주소와 로컬 산출물의 범위·유형을 검사한다. 별도 창은 애플리케이션 preload가 없는 샌드박스와 별도 브라우저 세션을 사용하며 로컬 산출물은 독립 문서로 전달한다.
+
 renderer는 thread/cwd별 초안·읽기 위치·따라가기와 logical row 상태를 소유한다. 명시적 대화 선택은 전환 세대와 사건 seq로 복원 snapshot·전환 중 도착한 live 사건을 병합하며 historical은 liveEvents에서 제외한다. 자동 재연결에서 main은 연결·선택·thread에 묶인 전환 큐로 read/resume 중 RPC 메시지를 보류하고, 복원 snapshot과 `conversation/reconnected` marker 다음에 한 번 배출한다. 큐는 2,000건·4 MiB로 제한하며 한도 초과는 명시 실패다. terminal snapshot의 같은 turn/item에 속한 늦은 started/delta는 내용과 관계없이 억제해 완료 상태를 다시 열지 않는다. 공개 완료 내용이 다른 authoritative `item/completed`, 새 turn/item과 실제 요청 ID가 있는 승인은 보존한다. 배출 중 실행·승인·중단 대기가 확인되면 새 prompt와 turn/start를 보내지 않는다. renderer는 marker 이전의 임의 사건을 받아들이도록 넓히지 않는다. 현재 `sameWorkspace`는 POSIX 절대경로를 검사하므로 Windows 드라이브·UNC 경로의 대화 재개는 지원이 입증되지 않았다. src/chat/renderer/chat-row-state.tsx와 chat-state.ts는 Ovis의 행 상태·입력·인용 코드를 개작하고 chat-message.tsx는 react-markdown/GFM을 실제 메시지에 연결한다. 출처·고정 revision·변형은 docs/third-party/ovis.md가 소유한다.
 
 복원은 기존 publish의 실시간 자동보고 경로를 항목마다 재호출하지 않는다. 원문 reasoning·과거 승인 요청은 복원 대상이 아니다. 완전한 snapshot marker와 실제 이력 절단을 구분하며 사용자 전송 결과 불확실을 자동 재전송으로 해결하지 않는다. 재개 시 저장된 모델 설정을 보존하고 승인·sandbox 정책은 기존 WWW Native Bypass 정책인 `never`·`danger-full-access`로 전환한다.

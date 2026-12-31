@@ -27,6 +27,7 @@ export interface WwwApi<MapSnapshot> {
   openConversation(selection: SelectionRef, threadId: string): Promise<ConversationSelection>;
   newConversation(selection: SelectionRef): Promise<ConversationSelection>;
   openExternal(url: string, sessionId?: string): Promise<void>;
+  openChatLinkWindow(url: string, selection: SelectionRef): Promise<{ ok: true } | { ok: false; message: string }>;
   connectProject(selection: SelectionRef, projectId: string): Promise<ConversationSelection | null>;
   workspace(sessionId?: string): Promise<WorkspaceSelection>;
   listProjects(selection: SelectionRef): Promise<readonly ProjectInfo[]>;

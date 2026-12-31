@@ -5,6 +5,7 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { createServer } from "node:net";
+import { createServer as createHttpServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanVerificationCaches, stopVerificationApp } from "./evidence-retention.ts";
@@ -23,6 +24,11 @@ const nativeSteer = process.argv.includes("--native-steer");
 const nativeTurnSummary = process.argv.includes("--native-turn-summary");
 const fixtureTurnSummary = process.argv.includes("--fixture-turn-summary");
 const nativeProbe = nativeSlash || nativeSteer || nativeTurnSummary;
+const linkWindowProbe = process.argv.includes("--chat-link-window-only");
+const linkProbeHtmlName = "비교 시안 #100%20.html";
+let linkProbeUrl = "";
+let releaseSlowLink: (() => void) | undefined;
+let linkServer: ReturnType<typeof createHttpServer> | null = null;
 const workVerificationProbe = process.argv.includes("--work-verification-only");
 const workPanelProbe = workVerificationProbe || process.argv.includes("--work-panel-only");
 await fs.mkdir(workspace);
@@ -104,7 +110,9 @@ async function seedHistory() {
       },
       {
         id: "saved-answer", type: "agentMessage",
-        phase: "final_answer", text: process.argv.includes("--bash-reading-only")
+        phase: "final_answer", text: linkWindowProbe
+          ? `## 링크 검증\n\n[웹 문서](${linkProbeUrl}) [HTML 문서](<${path.join(workspace, linkProbeHtmlName)}>) [PNG 이미지](${path.join(workspace, "safe.png")}) [없는 파일](${path.join(workspace, "missing.html")}) [상대 경로](./safe.html)\n\n` + "읽기 위치 보존 문단입니다.\n\n".repeat(100)
+          : process.argv.includes("--bash-reading-only")
           ? answer + "\n\n### 셸 명령\n\n```bash\n" + bashCommand + "\n```\n\n" +
             promptParagraph +
             "\n\n문장 속 `git status`는 인라인 코드로 읽습니다.\n\n$ 100.00은 비용입니다.\n\n$ git is a version control system.\n$ cat is a pet."
@@ -190,7 +198,7 @@ async function start(round: number, selectedWorkspace = workspace) {
   delete env.ELECTRON_RUN_AS_NODE;
   env.WWW_CODEX_BIN = nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts");
   const binary = path.join(root, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron");
-  const appRoot = workPanelProbe ? workspace : process.argv.includes("--reading-colors-only") ? await externalLinkProbe(round) : root;
+  const appRoot = workPanelProbe ? workspace : (process.argv.includes("--reading-colors-only") || linkWindowProbe) ? await externalLinkProbe(round) : root;
   const child: ChildProcess = spawn(binary, [appRoot, "--remote-debugging-port=" + port, "--user-data-dir=" + profile], {
     cwd: root, stdio: ["ignore", stdout.fd, stderr.fd],
     env: { ...env, WWW_PROBE_SHOW_WINDOW: process.argv.includes("--performance-only") ? "1" : "0", WWW_PROBE_PATH: path.join(directory, "disabled-probe.json"), WWW_NATIVE_PROBE: "1", WWW_PROBE_WORKSPACE: selectedWorkspace, WWW_CODEX_BIN: nativeExecutable?.executable ?? path.join(root, "test/fixtures/chat-ui-app-server.ts"), WWW_PROBE_NATIVE_REPORTS: "0" }
@@ -387,7 +395,7 @@ async function start(round: number, selectedWorkspace = workspace) {
     await click('[data-testid="chat-nav"]');
     if (!nativeProbe) await wait("document.querySelector('[data-thread-id=\"history-a\"]')", "프로젝트 저장 대화 목록");
     const toggleMonitor = async () => { const opened = await evaluate("!document.querySelector('[data-testid=\"session-monitoring\"]').hidden"); await click(opened ? '[data-testid="chat-nav"]' : '[data-testid="monitoring-nav"]'); };
-    return { command, evaluate, wait, click, pressPrompt, removeFirstImage, input, screenshot, measureLayout, measureNavigation, terminate, toggleMonitor };
+    return { command, evaluate, wait, click, pressPrompt, removeFirstImage, input, screenshot, measureLayout, measureNavigation, terminate, toggleMonitor, port };
   } catch (error) { await terminate(); throw error; }
 }
 
@@ -1433,6 +1441,131 @@ async function verifySessionEvidence(app: Awaited<ReturnType<typeof start>>, cou
   await app.wait(live + " && document.querySelector('.transcript').textContent.includes('검증 결과 [365]')", "과거 페이지와 실시간 결과를 중복 없이 병합");
 }
 
+// 실제 저장 대화의 Markdown 링크를 CDP 입력으로 클릭하고 별도 page를 관측한다.
+async function verifyChatLinkWindows(app: Awaited<ReturnType<typeof start>>) {
+  await app.click('[data-testid="conversation-item"][data-thread-id="history-a"]');
+  await app.wait("document.querySelector('.chat-markdown a[data-chat-link]')", "저장 답변 Markdown 링크 표시");
+  await app.input("새 창 검증 중 보존할 초안");
+  const pages = async (): Promise<Data[]> => {
+    const value: unknown = await (await fetch(`http://127.0.0.1:${app.port}/json/list`)).json();
+    if (!Array.isArray(value)) throw Error("CDP 대상 목록을 읽지 못했습니다.");
+    return value.map(object).filter(target => target.type === "page");
+  };
+  const inspect = async (target: Data, expression: string): Promise<unknown> => {
+    if (typeof target.webSocketDebuggerUrl !== "string") throw Error("새 창 디버거 주소가 없습니다.");
+    const socket = new WebSocket(target.webSocketDebuggerUrl);
+    try {
+      await new Promise<void>((resolve, reject) => { socket.addEventListener("open", () => resolve(), { once: true }); socket.addEventListener("error", () => reject(Error("새 창 디버거 연결 실패")), { once: true }); });
+      const result = await new Promise<Data>((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error("새 창 평가 제한 시간")), 5000);
+        socket.addEventListener("message", event => { const message = object(JSON.parse(String(event.data))); if (message.id === 1) { clearTimeout(timer); resolve(message); } });
+        socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+      });
+      if (result.error || object(result.result).exceptionDetails) throw Error(JSON.stringify(result));
+      return object(object(result.result).result).value;
+    } finally { socket.close(); }
+  };
+  const initial = await pages();
+  if (initial.length !== 1) throw Error("초기 채팅 page가 하나가 아닙니다: " + initial.length);
+  await app.click('.chat-markdown a[data-chat-link="' + linkProbeUrl + '"]');
+  const externalLog = path.join(directory, "external-links-1.jsonl");
+  let external = "";
+  for (let attempt = 0; attempt < 100 && !external; attempt++) { external = await fs.readFile(externalLog, "utf8").catch(() => ""); if (!external) await pause(50); }
+  if (external.trim() !== JSON.stringify(linkProbeUrl) || (await pages()).length !== 1) throw Error("일반 클릭의 외부 열기 또는 창 수가 다릅니다.");
+  checks.push("일반 클릭은 외부 열기, Command 클릭은 별도 창");
+  const wrongSelection = object(await app.evaluate(`(async () => {
+    const selection = await window.www.workspace();
+    return window.www.openChatLinkWindow(${JSON.stringify(linkProbeUrl)}, { ...selection, selectionEpoch: selection.selectionEpoch + 1 });
+  })()`));
+  if (wrongSelection.ok !== false || (await pages()).length !== 1) throw Error("선택 세대가 다른 요청에서 창이 생성됐습니다.");
+  checks.push("클릭 때의 대화 선택 세대와 일치하지 않는 요청 거부");
+  for (const [label, kind] of [["웹 문서", "web"], ["HTML 문서", "html"], ["PNG 이미지", "png"], ["없는 파일", "missing"]]) {
+    const selector = `.chat-markdown a[data-chat-link]`;
+    const position = object(await app.evaluate(`(() => { const node=[...document.querySelectorAll(${JSON.stringify(selector)})].find(a=>a.textContent===${JSON.stringify(label)}); if(!node)throw Error('링크 없음'); node.scrollIntoView({block:'center'}); const r=node.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,scroll:document.querySelector('.transcript').scrollTop}; })()`));
+    const before = await pages();
+    await app.command("Input.dispatchMouseEvent", { type: "mousePressed", x: position.x, y: position.y, button: "left", clickCount: 1, modifiers: 4 });
+    await app.command("Input.dispatchMouseEvent", { type: "mouseReleased", x: position.x, y: position.y, button: "left", clickCount: 1, modifiers: 4 });
+    if (kind === "missing") {
+      await app.wait("document.querySelector('.chat-message [role=status]')?.textContent.includes('파일을 찾을 수 없습니다')", "없는 파일 오류 표시");
+      await pause(300);
+      if ((await pages()).length !== before.length) throw Error("없는 파일에서 창이 생성됐습니다.");
+    } else {
+      let after: Data[] = [];
+      for (let attempt = 0; attempt < 100; attempt++) { after = await pages(); if (after.length > before.length) break; await pause(50); }
+      await pause(300);
+      after = await pages();
+      if (after.length !== before.length + 1) throw Error(`${label}: 창이 정확히 하나 생성되지 않았습니다: ${before.length} → ${after.length}`);
+      const added = after.find(target => !before.some(previous => previous.id === target.id));
+      if (!added) throw Error("새 창을 찾지 못했습니다.");
+      let facts: Data = {};
+      for (let attempt = 0; attempt < 100; attempt++) {
+        facts = object(await inspect(added, "({url:location.href,text:document.body?.innerText,hasNode:typeof require!=='undefined',hasBridge:typeof window.www!=='undefined',image:!!document.querySelector('img'),executed:window.__linkProbeExecuted===true})"));
+        if (kind === "web" && String(facts.text).includes("loopback link probe") || kind === "html" && facts.executed || kind === "png" && facts.image) break;
+        await pause(50);
+      }
+      if (facts.hasNode || facts.hasBridge) throw Error("새 창에 앱 권한이 노출됐습니다.");
+      if (kind === "web" && !String(facts.text).includes("loopback link probe")) throw Error("웹 창 문서를 확인하지 못했습니다.");
+      if (kind === "html" && (!String(facts.text).includes("local HTML probe") || !facts.executed)) throw Error("로컬 HTML 문서 또는 실행 확인 실패");
+      if (kind === "png" && !facts.image) throw Error("PNG 표시를 확인하지 못했습니다.");
+      checks.push(label + " 실제 Markdown 클릭으로 독립 창 하나와 안전 UI 확인");
+    }
+    const preserved = object(await app.evaluate("({draft:document.querySelector('[data-testid=prompt-input]').value,scroll:document.querySelector('.transcript').scrollTop})"));
+    if (preserved.draft !== "새 창 검증 중 보존할 초안" || preserved.scroll !== position.scroll) throw Error(label + " 클릭 뒤 초안 또는 스크롤이 바뀌었습니다.");
+  }
+  checks.push("없는 파일은 창 없이 오류 표시", "원래 대화의 초안과 클릭 직전 스크롤 보존");
+  const unsupported = object(await app.evaluate(`(() => {
+    const link = [...document.querySelectorAll(".chat-markdown a")].find(a => a.textContent === "상대 경로");
+    if (!link) throw Error("상대 링크가 없습니다.");
+    link.scrollIntoView({block:"center"});
+    const r = link.getBoundingClientRect();
+    return {x:r.x + r.width / 2, y:r.y + r.height / 2};
+  })()`));
+  const afterKnownLinks = (await pages()).length;
+  await app.command("Input.dispatchMouseEvent", { type: "mousePressed", x: unsupported.x, y: unsupported.y, button: "left", clickCount: 1, modifiers: 4 });
+  await app.command("Input.dispatchMouseEvent", { type: "mouseReleased", x: unsupported.x, y: unsupported.y, button: "left", clickCount: 1, modifiers: 4 });
+  await app.wait("document.querySelector('.chat-message [role=status]')?.textContent.includes('로컬 절대 경로')", "지원하지 않는 상대 주소의 차단 이유 표시");
+  if ((await pages()).length !== afterKnownLinks) throw Error("지원하지 않는 주소에서 창이 생성됐습니다.");
+
+  const original = object(await app.evaluate("window.www.workspace()"));
+  const currentSession = "document.querySelector('.session-surface:not([hidden])')?.dataset.sessionId";
+  await app.click('.session-surface:not([hidden]) .session-tab-create');
+  await app.wait(`${currentSession} && ${currentSession} !== ${JSON.stringify(original.sessionId)}`, "원래 대화의 초안을 유지한 채 다른 탭으로 전환");
+  const otherTab = await app.evaluate(currentSession);
+  const fromOrigin = object(await app.evaluate(`window.www.openChatLinkWindow(${JSON.stringify(linkProbeUrl)}, ${JSON.stringify(original)})`));
+  if (fromOrigin.ok !== true || (await pages()).length !== afterKnownLinks + 1 || await app.evaluate(currentSession) !== otherTab) {
+    throw Error("다른 탭 표시 중 클릭한 대화의 별도 창 열기 또는 탭 유지 실패");
+  }
+  checks.push("다른 탭 표시 중에도 클릭한 대화에 연결한 링크를 별도 창에서 열기");
+
+  const beforeDelayed = (await pages()).length;
+  const otherSelection = object(await app.evaluate(`window.www.workspace(${JSON.stringify(otherTab)})`));
+  const delayed = app.evaluate(`window.www.openChatLinkWindow(${JSON.stringify(linkProbeUrl + "?slow")}, ${JSON.stringify(otherSelection)})`);
+  try {
+    for (let attempt = 0; attempt < 100 && !releaseSlowLink; attempt++) await pause(50);
+    if (!releaseSlowLink) throw Error("느린 웹 링크의 요청을 관측하지 못했습니다.");
+    await app.evaluate(`window.www.newConversation(${JSON.stringify(otherSelection)})`);
+  } finally {
+    releaseSlowLink?.();
+  }
+  const invalidated = object(await delayed);
+  if (invalidated.ok !== false || (await pages()).length !== beforeDelayed) throw Error("로드 중 대상 대화가 바뀐 링크의 창을 차단하지 못했습니다.");
+  checks.push("느린 링크를 읽는 동안 같은 탭의 대화가 바뀌면 창을 닫고 실패 반환");
+
+  const refreshed = object(await app.evaluate(`window.www.workspace(${JSON.stringify(otherTab)})`));
+  await app.evaluate(`(() => {
+    window.__wwwStalledLinkResult = null;
+    window.www.openChatLinkWindow(${JSON.stringify(linkProbeUrl + "?stalled")}, ${JSON.stringify(refreshed)})
+      .then(result => { window.__wwwStalledLinkResult = result; });
+    return true;
+  })()`);
+  await app.wait("window.__wwwStalledLinkResult !== null", "응답 지연 탐지와 처리 완료", 20_000);
+  const stalled = object(await app.evaluate("window.__wwwStalledLinkResult"));
+  if (stalled.ok !== false || !String(stalled.message).includes("시간이 초과") || (await pages()).length !== beforeDelayed) {
+    throw Error("응답을 완료하지 않는 링크에서 시간 초과 또는 창 정리를 확인하지 못했습니다.");
+  }
+  checks.push("응답이 멈춘 웹 링크를 제한 시간 뒤에 정리하고 이유 표시");
+}
+
 async function verifyChat() {
 try {
   const panelProbe = process.argv.includes("--chat-panels-only");
@@ -1444,6 +1577,9 @@ try {
   const namedTestsBuild = namedTestsProbe ? ["run", "build"] : null;
   if (namedTestsBuild) execFileSync("npm", namedTestsBuild, { cwd: root, stdio: "inherit" });
   const namedTestsSource = namedTestsBuild ? buildInfo(root) : null;
+  const linkSource = linkWindowProbe ? buildInfo(root) : null;
+  const linkBuild = linkSource ? JSON.parse(await fs.readFile(path.join(root, "dist/build-info.json"), "utf8")) as unknown : null;
+  if (linkSource) assertPreviewBuiltSource(linkSource, linkSource, linkBuild, true);
   await seedProbeProjects(root, profile, [workspace]);
   const evidenceIndex = process.argv.indexOf("--session-evidence-only");
   if (evidenceIndex >= 0) {
@@ -1459,6 +1595,28 @@ try {
     console.log(JSON.stringify({ evidence: directory, checks }));
     return;
   }
+  if (linkWindowProbe) {
+    linkServer = createHttpServer((request, response) => {
+      const finish = () => {
+        if (response.destroyed) return;
+        response.writeHead(200, { "content-type": "text/html" });
+        response.end("<!doctype html><body>loopback link probe</body>");
+      };
+      if (request.url?.endsWith("?slow")) releaseSlowLink = finish;
+      else if (request.url?.endsWith("?stalled")) {
+        response.writeHead(200, { "content-type": "text/html" });
+        response.flushHeaders();
+      }
+      else finish();
+    });
+    await new Promise<void>(resolve => linkServer!.listen(0, "127.0.0.1", resolve));
+    const address = linkServer.address();
+    if (!address || typeof address === "string") throw Error("링크 검사용 서버 포트가 없습니다.");
+    linkProbeUrl = `http://127.0.0.1:${address.port}/link`;
+    await fs.writeFile(path.join(workspace, linkProbeHtmlName), '<!doctype html><body>local HTML probe<script>window.__linkProbeExecuted=true</script></body>');
+    await fs.writeFile(path.join(workspace, "비교 시안 #100 .html"), "<!doctype html><body>다른 파일</body>");
+    await fs.writeFile(path.join(workspace, "safe.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aWQAAAAASUVORK5CYII=", "base64"));
+  }
   if (!nativeProbe) await seedHistory();
   if (workVerificationProbe) return await verifyWorkEvidence();
   if (workPanelProbe) {
@@ -1468,6 +1626,27 @@ try {
   const catalogProbe = process.argv.includes("--catalog-pages-only");
   if (catalogProbe) await fs.writeFile(path.join(workspace, "fixture-paged-catalog"), "enabled\n");
   session = await start(1);
+  if (linkWindowProbe) {
+    if (!linkSource) throw Error("링크 검사에서 빌드의 소스 식별을 확인할 수 없습니다.");
+    await session.wait(`document.title === ${JSON.stringify(`WWW ${linkSource.label}`)}`, "현재 소스와 설치한 Electron 빌드 식별 일치");
+    try { await verifyChatLinkWindows(session); }
+    finally {
+      if (linkServer) {
+        await new Promise<void>(resolve => {
+          linkServer!.close(() => resolve());
+          linkServer!.closeAllConnections();
+        });
+        linkServer = null;
+      }
+    }
+    await session.terminate();
+    session = null;
+    assertPreviewBuiltSource(linkSource, buildInfo(root), linkBuild, true);
+    const summary = { result: "passed", scope: "chat-link-window-only", evidence: directory, checks };
+    await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
+    console.log(JSON.stringify(summary));
+    return;
+  }
   if (process.argv.includes("--transition-overflow-only")) {
     await verifyTransitionOverflow(session);
     await session.terminate();
@@ -3998,6 +4177,7 @@ try {
   await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary));
 } catch (error) {
+  if (linkServer) { await new Promise<void>(resolve => linkServer!.close(() => resolve())); linkServer = null; }
   await fs.writeFile(path.join(directory, "partial-checks.json"), JSON.stringify(checks, null, 2));
   await fs.writeFile(path.join(directory, "partial-metrics.json"), JSON.stringify(metrics, null, 2));
   if (session) {

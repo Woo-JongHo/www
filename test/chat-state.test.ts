@@ -113,6 +113,13 @@ describe("실제 Markdown/GFM 메시지 렌더러", () => {
     expect(html).not.toContain("href="      ) ;
     expect(html)    .toContain("민감 이미지") ;
   });
+
+  test("절대 경로 링크와 참조형 링크의 원본 파일명을 보존한다", () => {
+    const text = "[시안](</workspace/비교 #100%20.html>) [참조][시안]\n\n[시안]: </workspace/참조 100%20.html>";
+    const html = renderToStaticMarkup(createElement(ChatMessage, { text }));
+    expect(html).toContain('data-chat-link="/workspace/비교 #100%20.html"');
+    expect(html).toContain('data-chat-link="/workspace/참조 100%20.html"');
+  });
 });
 
 
