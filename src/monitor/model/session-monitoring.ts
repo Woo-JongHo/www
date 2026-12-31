@@ -1,0 +1,34 @@
+/**
+ * @moduleApi
+ * @architecture arch.chat.workspace
+ * @implements RESP-CHAT-WORKSPACE
+ */
+import type { ScopedAppEvent } from "../../shared";
+
+export type MonitorDestination = "approval" | "failed" | "activity";
+type MonitorEvent = Pick<ScopedAppEvent, "method" | "params">;
+
+/** 세션 실패를 일으킨 사건만 찾는다. 개별 명령 실패는 세션 실패가 아니다. */
+export function failureFilter(events: readonly MonitorEvent[]) {
+  for (let index = events.length - 1; index >= 0; index--) {
+    const event = events[index];
+    if (event.method === "transport/connected" || event.method === "turn/startAccepted") break;
+    if (event.method === "transport/error") return "warnings";
+    if (event.method === "transport/closed" || event.method === "turn/startFailed"
+      || (event.method === "turn/completed" && eventSeverity(event) === "errors")) return "errors";
+  }
+  return "all";
+}
+
+/** 명시된 결과를 오류로 분류하고, 별도 확인이 필요한 통신 진단을 경고로 표시한다. */
+export function eventSeverity(event: MonitorEvent): "errors" | "warnings" | null {
+  if (event.method === "transport/error") return "warnings";
+  if (event.method === "turn/startFailed" || event.method === "transport/closed") return "errors";
+  const params = event.params;
+  if (!params || typeof params !== "object" || Array.isArray(params)) return null;
+  for (const [key, value] of Object.entries(params)) {
+    if (key !== "turn" && key !== "item") continue;
+    if (value && typeof value === "object" && "status" in value && value.status === "failed") return "errors";
+  }
+  return null;
+}

@@ -139,8 +139,10 @@ verification: try {
     ftaProfile.prepare("INSERT INTO node_map_current(project_id,snapshot_id) VALUES('fta-origin',?)").run(lastInsertRowid);
   } finally { ftaProfile.close(); }
   const workspace   = path.join(directory, "workspace") ;
+  const alternateMonitorWorkspace = path.join(directory, "alternate-monitor");
+  await fs.mkdir(alternateMonitorWorkspace);
   const { staleWorkId, failedWorkId } = await prepareWorkEvidence(workspace);
-  await seedProbeProjects(root, profile, [workspace]);
+  await seedProbeProjects(root, profile, [workspace, alternateMonitorWorkspace]);
   const developmentModel = snapshot.structure.statecharts?.models.find(model => model.structureId === "arch.development.records.state");
   if (checkViolation && !developmentModel) throw Error("F14 시험할 개발 작업 상태도가 없습니다.");
   const appRoot = checkViolation && developmentModel
@@ -747,6 +749,26 @@ verification: try {
     await assert(`document.querySelector('${currentRow}')?.disabled===false && document.querySelector('[data-testid=new-conversation]').disabled && document.querySelector('[data-testid=conversation-item]:not([aria-current])')?.disabled`, "실행 중 현재 대화만 복귀 가능");
     await click(currentRow);
     await assert(`!document.querySelector('main.work').hidden && ${approvalPending}`, "현재 대화 복귀 후 승인 대기 유지");
+    await click('[data-testid="monitoring-nav"]');
+    await assert("document.querySelector('.monitoring-sessions')?.checkVisibility() && document.querySelector('.monitoring-sessions li button[aria-label$=\"승인 대기 열기\"]')", "열린 대화 모니터에서 실제 승인 대기 탭을 표시");
+    await click('.monitoring-sessions li button[aria-label$="승인 대기 열기"]');
+    await assert("document.querySelector('.session-surface:not([hidden]) main.work:not([hidden])')", "모니터 목록에서 대상 대화로 전환");
+    await assert("document.activeElement?.matches('[data-testid=approval-card].open')", "모니터에서 같은 세션의 대기 중인 승인 카드로 복귀");
+    const approvingTab = await evaluate("document.querySelector('.session-surface:not([hidden])')?.dataset.sessionId");
+    const otherTab = await evaluate(`(async()=>{
+      const selection = await window.www.workspace(${JSON.stringify(approvingTab)});
+      const tab = await window.www.createSession(selection);
+      const otherSelection = await window.www.workspace(tab.id);
+      await window.www.switchProject(otherSelection, "probe-alternate-monitor");
+      return tab.id;
+    })()`);
+    await click('[data-testid="monitoring-nav"]');
+    const monitorItem = '.session-surface:not([hidden]) .monitoring-sessions li button';
+    await assert(`document.querySelector('${monitorItem}[aria-label^="alternate-monitor "]') && document.querySelector('${monitorItem}[aria-label$="승인 대기 열기"]')`, "서로 다른 두 프로젝트의 열린 대화와 현재 상태를 함께 표시");
+    await click(`${monitorItem}[aria-label^="alternate-monitor "]`);
+    await assert(`document.querySelector('.session-surface:not([hidden])')?.dataset.sessionId===${JSON.stringify(otherTab)} && document.querySelector('.session-surface:not([hidden]) .monitoring-sessions')?.checkVisibility() && !document.querySelector('.session-surface:not([hidden]) [data-testid=approval-card].open')`, "다른 프로젝트로 이동해도 승인 기록이 섞이지 않음");
+    await click(`${monitorItem}[aria-label$="승인 대기 열기"]`);
+    await assert(`document.querySelector('.session-surface:not([hidden])')?.dataset.sessionId===${JSON.stringify(approvingTab)} && document.activeElement?.matches('[data-testid=approval-card].open')`, "다른 프로젝트의 모니터에서 승인 대기 원래 탭으로 이동");
     const result = { result: "passed", checks, evidence: path.relative(root, directory), coverage: "실제 Electron DOM·CDP 입력·화면 캡처, Native는 합성 fixture" };
     await fs.writeFile(path.join(directory, "result.json"), JSON.stringify(result, null, 2) + "\n");
     console.log(JSON.stringify(result));

@@ -282,7 +282,7 @@ function approvalStatus(block: ApprovalBlock, canDecide: boolean) {
 function ApprovalCard({ block, decide }: { block: ApprovalBlock; decide: TranscriptActions["decide"] }) {
   const token     = typeof block.approvalToken === "string" ? block.approvalToken : null ;
   const canDecide = block.supported && block.open && token !== null                      ;
-  return <div className={`approval ${block.open ? "open" : ""}`} data-testid="approval-card">
+  return <div className={`approval ${block.open ? "open" : ""}`} data-testid="approval-card" tabIndex={-1}>
     <div className="ahead">{approvalStatus(block, canDecide)}</div>
     <div className="abody">
       {block.summary}

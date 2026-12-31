@@ -71,13 +71,15 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
       theme      = {theme     }
       workspace  = {workspace }
       sessionId  = {sessionId }
+      sessions   = {props.monitorSessions ?? [session]}
+      onSelectSession = {props.onMonitorSelect ?? (() => {})}
       activity={{
         activityState, events, threadId, session: sameSession ? session : undefined,
         onOpenVerificationEvidence: openWorkVerification, workVerification,
       }}
       sidebar={{ resources, projection: agentOverview, onOpenTests: openTests, sending }}
       overview={{ turn: stream.turn, projection, chatInput, statusText, testSummary }}
-      onReturnChat={monitoring.returnChat}
+      onReturnChat={() => monitoring.returnChat()}
     />
     <WorkspaceSurfaces active={active} view={view} workspace={workspace} sessionId={sessionId}
       chat={switching ? undefined : chat}

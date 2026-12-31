@@ -3,7 +3,10 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
+import { SessionMonitoringList } from "./session-monitoring-list";
+import { eventSeverity, type MonitorDestination } from "./model/session-monitoring";
+import type { NativeSessionSummary } from "../shared";
 import      { NativeActivityView, ResourceActivitySidebar } from "../activity/renderer/native-activity-view" ;
 import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState, MonitorPanel } from "../shared";
 
@@ -12,6 +15,8 @@ export interface Monitoring {
   panel: MonitorPanel;
   setPanel(panel: Monitoring["panel"]): void;
   closeMonitor(): void;
+  eventFilter?: "all" | "errors" | "warnings";
+  setEventFilter?(filter: "all" | "errors" | "warnings"): void;
 }
 type Activity = ComponentProps<typeof NativeActivityView>;
 
@@ -53,10 +58,12 @@ interface MonitoringProps {
   sidebar      : MonitorSidebar                                              ;
   overview     : OverviewProps                                               ;
   onReturnChat : () => void                                                  ;
+  sessions: readonly NativeSessionSummary[];
+  onSelectSession(id: string, destination: MonitorDestination): void;
 }
 
 export function MonitoringView({
-  monitoring, theme, workspace, sessionId, activity, sidebar, overview, onReturnChat,
+  monitoring, theme, workspace, sessionId, activity, sidebar, overview, onReturnChat, sessions, onSelectSession,
 }: MonitoringProps) {
   const { visible, panel, setPanel, closeMonitor } = monitoring ;
   const { events, threadId                       } = activity   ;
@@ -70,6 +77,7 @@ export function MonitoringView({
         대화로 돌아가기{overview.turn.approvalCount ? ` · 승인 ${overview.turn.approvalCount}건 처리` : ""}
       </button>
     </header>
+    <SessionMonitoringList sessions={sessions} currentId={sessionId} onSelect={onSelectSession} visible={visible}/>
     <ResourceActivitySidebar {...sidebar} events={events} hidden={!visible}
       testId="monitoring-overview" onOpenMonitor={() => setPanel("activity")}/>
     <NativeActivityView {...activity} agentDiagnostics={sidebar.projection} key={workspace?.workspaceKey ?? "initial"} workspacePath={workspace?.path}
@@ -83,6 +91,10 @@ function MonitorDetails({ monitoring, theme, activity, overview }: Pick<Monitori
   const { visible, panel, setPanel, closeMonitor } = monitoring ;
   const { events, threadId                       } = activity   ;
   const hidden = !visible || panel === "activity";
+  const [localFilter, setLocalFilter] = useState<"all" | "errors" | "warnings">("all");
+  const eventFilter = monitoring.eventFilter ?? localFilter;
+  const setEventFilter = monitoring.setEventFilter ?? setLocalFilter;
+  const filteredEvents = eventFilter === "all" ? events : events.filter(event => eventSeverity(event) === eventFilter);
   return <aside className="panel" data-chat-theme={theme} hidden={hidden}
     onKeyDown={event => { if (event.key === "Escape") closeMonitor(); }}>
     <div className="phead">
@@ -99,7 +111,12 @@ function MonitorDetails({ monitoring, theme, activity, overview }: Pick<Monitori
       {!hidden && panel === "overview" && <MonitorOverview {...overview}/>}
       {!hidden && panel === "events" && <div className="ledger">
         {overview.projection.historyTruncated && <div className="history-warning">이벤트 앞부분이 없어 완전한 기록이 아닙니다.</div>}
-        {events.map(event => <div className="entry" key={`${event.processEpoch}:${event.connectionGeneration}:${event.seq}`}>
+        <div className="monitoring-event-filters" aria-label="이벤트 필터">
+          {(["all", "errors", "warnings"] as const).map(value => <button key={value} type="button"
+            aria-pressed={eventFilter === value} onClick={() => setEventFilter(value)}>{value === "all" ? "전체" : value === "errors" ? "오류" : "경고"}</button>)}
+        </div>
+        {filteredEvents.length === 0 && <p>해당하는 관측 사건이 없습니다.</p>}
+        {filteredEvents.map(event => <div className="entry" key={`${event.processEpoch}:${event.connectionGeneration}:${event.seq}`}>
           <span className="seq">{event.seq}</span><span className="prov">{event.kind}</span><span>{event.method}</span>
         </div>)}
       </div>}

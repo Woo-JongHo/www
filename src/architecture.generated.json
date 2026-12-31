@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "d3dd19a0c0e95172f195de985da5850dd5736724e73b242435b9299746ce154b",
+  "digest"       : "69b7e1c8f3a18f07d0a569e42de088895b172cedd7758ba9a3a02698c9bab0e1",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1138,7 +1138,7 @@
       "role"       : "대화 기록과 승인·턴 상태 표시",
       "line"       : 1,
       "lines"      : 392,
-      "digest"     : "9a07f1e0794a47f12aa55333eef67196d83e5d1111b5894b3a75eea949094f52",
+      "digest"     : "1751f8555af325b4e55a8489a132563ff87ec200ecc0ad76321f9cb3f24759dd",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1637,14 +1637,36 @@
       "structureId": "arch.native.lifecycle"
     },
     {
+      "id"         : "src/monitor/model/session-monitoring.ts",
+      "file"       : "src/monitor/model/session-monitoring.ts",
+      "title"      : "session-monitoring",
+      "layer"      : "model",
+      "role"       : "앱 모듈 · session-monitoring",
+      "line"       : 1,
+      "lines"      : 35,
+      "digest"     : "28c737f14fdd015590d054551fbf78b8966e1e9bb03b0133d2ab87d7b0273d4e",
+      "structureId": "arch.chat.workspace"
+    },
+    {
       "id"         : "src/monitor/monitoring-view.tsx",
       "file"       : "src/monitor/monitoring-view.tsx",
       "title"      : "monitoring-view",
       "layer"      : "presentation",
       "role"       : "세션 활동·요약·이벤트와 모니터 탐색",
       "line"       : 1,
-      "lines"      : 167,
-      "digest"     : "dcb9d0a1cb87c36aa6ec5a4c544e7ffcbcf297c01e27d17a12360697d9e224a9",
+      "lines"      : 184,
+      "digest"     : "eef5cc150b6d62bdbbf1626f349897e67634fbf5ec593f89fa07c4ac8929b1ba",
+      "structureId": "arch.chat.workspace"
+    },
+    {
+      "id"         : "src/monitor/session-monitoring-list.tsx",
+      "file"       : "src/monitor/session-monitoring-list.tsx",
+      "title"      : "session-monitoring-list",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · session-monitoring-list",
+      "line"       : 1,
+      "lines"      : 69,
+      "digest"     : "670d5d057552cb8d9b102a0807338ef3abe9d6dbec3d8073c611a37c03e66621",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2380,8 +2402,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · session-shell",
       "line"       : 1,
-      "lines"      : 88,
-      "digest"     : "8ae9ed50758f91102287fcb2afe588bedc3129322bbad3c1f4c960df815f81e6",
+      "lines"      : 98,
+      "digest"     : "a86e49a649541346abb76395d49ec39cb026162284caa4d63365a7cc49b4dca2",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2402,8 +2424,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 96,
-      "digest"     : "3420367d3528180da6bdaaaadbd739685764655e7b13edc1f291130ccfcafd5e",
+      "lines"      : 98,
+      "digest"     : "ae5a001105dce23424e45f5ac0236be447c74a5e9c1bbac49698e55a3be595b1",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2534,8 +2556,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · use-workspace-tab",
       "line"       : 1,
-      "lines"      : 134,
-      "digest"     : "6ed4e260c8c51ae164a529d453f625de737d9f10c02b3813179f5887e2ea5792",
+      "lines"      : 173,
+      "digest"     : "47630645b402e66db38e76d2e155c11f18662542fa4782c785078b3f694f9973",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -6952,26 +6974,92 @@
       "statement": "import { judgeNativeReport } from \"../../reports/main/report-judge\";"
     },
     {
-      "id"       : "src/monitor/monitoring-view.tsx:139",
-      "from"     : "src/monitor/monitoring-view.tsx",
-      "to"       : "src/activity/renderer/native-activity-view.tsx",
-      "mode"     : "runtime",
+      "id"       : "src/monitor/model/session-monitoring.ts:94",
+      "from"     : "src/monitor/model/session-monitoring.ts",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
       "syntax"   : "import",
-      "specifier": "../activity/renderer/native-activity-view",
-      "line"     : 7,
-      "endLine"  : 7,
-      "statement": "import      { NativeActivityView, ResourceActivitySidebar } from \"../activity/renderer/native-activity-view\" ;"
+      "specifier": "../../shared",
+      "line"     : 6,
+      "endLine"  : 6,
+      "statement": "import type { ScopedAppEvent } from \"../../shared\";"
     },
     {
-      "id"       : "src/monitor/monitoring-view.tsx:250",
+      "id"       : "src/monitor/monitoring-view.tsx:149",
+      "from"     : "src/monitor/monitoring-view.tsx",
+      "to"       : "src/monitor/session-monitoring-list.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./session-monitoring-list",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { SessionMonitoringList } from \"./session-monitoring-list\";"
+    },
+    {
+      "id"       : "src/monitor/monitoring-view.tsx:216",
+      "from"     : "src/monitor/monitoring-view.tsx",
+      "to"       : "src/monitor/model/session-monitoring.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "./model/session-monitoring",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import { eventSeverity, type MonitorDestination } from \"./model/session-monitoring\";"
+    },
+    {
+      "id"       : "src/monitor/monitoring-view.tsx:301",
       "from"     : "src/monitor/monitoring-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../shared",
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import type { NativeSessionSummary } from \"../shared\";"
+    },
+    {
+      "id"       : "src/monitor/monitoring-view.tsx:356",
+      "from"     : "src/monitor/monitoring-view.tsx",
+      "to"       : "src/activity/renderer/native-activity-view.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../activity/renderer/native-activity-view",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import      { NativeActivityView, ResourceActivitySidebar } from \"../activity/renderer/native-activity-view\" ;"
+    },
+    {
+      "id"       : "src/monitor/monitoring-view.tsx:467",
+      "from"     : "src/monitor/monitoring-view.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../shared",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState, MonitorPanel } from \"../shared\";"
+    },
+    {
+      "id"       : "src/monitor/session-monitoring-list.tsx:149",
+      "from"     : "src/monitor/session-monitoring-list.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../shared",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import type { NativeSessionSummary } from \"../shared\";"
+    },
+    {
+      "id"       : "src/monitor/session-monitoring-list.tsx:204",
+      "from"     : "src/monitor/session-monitoring-list.tsx",
+      "to"       : "src/monitor/model/session-monitoring.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "./model/session-monitoring",
       "line"     : 8,
       "endLine"  : 8,
-      "statement": "import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState, MonitorPanel } from \"../shared\";"
+      "statement": "import type { MonitorDestination } from \"./model/session-monitoring\";"
     },
     {
       "id"       : "src/node-map-cli.ts:420",
@@ -9099,23 +9187,34 @@
     {
       "id"       : "src/workspace/layout/session-shell.tsx:342",
       "from"     : "src/workspace/layout/session-shell.tsx",
+      "to"       : "src/monitor/model/session-monitoring.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../monitor/model/session-monitoring",
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import type { MonitorDestination } from \"../../monitor/model/session-monitoring\";"
+    },
+    {
+      "id"       : "src/workspace/layout/session-shell.tsx:424",
+      "from"     : "src/workspace/layout/session-shell.tsx",
       "to"       : "src/projects/use-sessions.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../projects/use-sessions",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import { useSessions } from \"../../projects/use-sessions\";"
     },
     {
-      "id"       : "src/workspace/layout/session-shell.tsx:401",
+      "id"       : "src/workspace/layout/session-shell.tsx:483",
       "from"     : "src/workspace/layout/session-shell.tsx",
       "to"       : "src/workspace/layout/workspace-app.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./workspace-app",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import { WorkspaceApp } from \"./workspace-app\";"
     },
     {
@@ -9781,56 +9880,67 @@
     {
       "id"       : "src/workspace/use-workspace-tab.ts:230",
       "from"     : "src/workspace/use-workspace-tab.ts",
+      "to"       : "src/monitor/model/session-monitoring.ts",
+      "mode"     : "mixed",
+      "syntax"   : "import",
+      "specifier": "../monitor/model/session-monitoring",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { failureFilter, type MonitorDestination } from \"../monitor/model/session-monitoring\";"
+    },
+    {
+      "id"       : "src/workspace/use-workspace-tab.ts:324",
+      "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/diagnostics/renderer-probe.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../diagnostics/renderer-probe",
-      "line"     : 7,
-      "endLine"  : 7,
-      "statement": "import { useRendererProbe } from \"../diagnostics/renderer-probe\";"
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import      { useRendererProbe             } from \"../diagnostics/renderer-probe\" ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:296",
+      "id"       : "src/workspace/use-workspace-tab.ts:408",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/projects/project-list.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../projects/project-list",
-      "line"     : 8,
-      "endLine"  : 8,
-      "statement": "import { useProjectList } from \"../projects/project-list\";"
+      "line"     : 9,
+      "endLine"  : 9,
+      "statement": "import      { useProjectList               } from \"../projects/project-list\"      ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:355",
+      "id"       : "src/workspace/use-workspace-tab.ts:492",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/workspace/use-workspace-chat.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./use-workspace-chat",
-      "line"     : 9,
-      "endLine"  : 9,
-      "statement": "import { useWorkspaceChat } from \"./use-workspace-chat\";"
+      "line"     : 10,
+      "endLine"  : 10,
+      "statement": "import      { useWorkspaceChat             } from \"./use-workspace-chat\"          ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:412",
+      "id"       : "src/workspace/use-workspace-tab.ts:576",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/projects/session-tabs.tsx",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../projects/session-tabs",
-      "line"     : 10,
-      "endLine"  : 10,
-      "statement": "import type { CloseInput, SessionTabsProps } from \"../projects/session-tabs\";"
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import type { CloseInput, SessionTabsProps } from \"../projects/session-tabs\"      ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:490",
+      "id"       : "src/workspace/use-workspace-tab.ts:660",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../shared",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import type { ChatTheme, NativeSessionSummary, SidebarPage, WorkspaceView, MonitorPanel } from \"../shared\";"
     },
     {
@@ -11149,6 +11259,12 @@
     },
     {
       "file"     : "src/monitor/monitoring-view.tsx",
+      "line"     : 6,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/monitor/session-monitoring-list.tsx",
       "line"     : 6,
       "specifier": "react",
       "reason"   : "external"
@@ -14281,7 +14397,23 @@
         "line": 4
       },
       {
+        "file": "src/monitor/model/session-monitoring.ts",
+        "nodeId": "arch.chat.workspace",
+        "requirementIds": [
+          "RESP-CHAT-WORKSPACE"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/monitor/monitoring-view.tsx",
+        "nodeId": "arch.chat.workspace",
+        "requirementIds": [
+          "RESP-CHAT-WORKSPACE"
+        ],
+        "line": 3
+      },
+      {
+        "file": "src/monitor/session-monitoring-list.tsx",
         "nodeId": "arch.chat.workspace",
         "requirementIds": [
           "RESP-CHAT-WORKSPACE"
@@ -15741,7 +15873,7 @@
         "line": 1
       }
     ],
-    "digest": "585fe046b0a855f92cb508003e729a58109a7a2270b413f8042d0df813622a2e",
+    "digest": "6b3db43fb983dc62be59ebed00a61078ff6b39abd0a0f2c81385355a50b35bbf",
     "statecharts": {
       "models": [
         {

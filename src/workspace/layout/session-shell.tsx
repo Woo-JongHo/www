@@ -7,6 +7,7 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import { DEFAULT_CHAT_THEME, type ChatTheme } from "../../contracts/model/chat";
 import { SessionApiProvider } from "../../bridge/renderer/session-api";
+import type { MonitorDestination } from "../../monitor/model/session-monitoring";
 import { useSessions } from "../../projects/use-sessions";
 import { WorkspaceApp } from "./workspace-app";
 
@@ -47,6 +48,12 @@ export function SessionShell() {
   };
   const { sessions, activeId, initialId, error, onCloseState, tabControls } = useSessions();
   const currentTheme = theme ?? DEFAULT_CHAT_THEME;
+  const [monitorRequest, setMonitorRequest] = useState<{ id: string; destination: MonitorDestination; serial: number } | null>(null);
+  const selectMonitorSession = (id: string, destination: MonitorDestination) => {
+    if (!sessions.some(session => session.id === id)) return;
+    setMonitorRequest(previous => ({ id, destination, serial: (previous?.serial ?? 0) + 1 }));
+    tabControls.onSelect(id);
+  };
 
   return (
     <div className="session-shell" data-chat-theme={currentTheme}>
@@ -67,6 +74,9 @@ export function SessionShell() {
             >
               <SessionApiProvider id={session.id}>
                 <WorkspaceApp
+                  monitorSessions = {sessions}
+                  onMonitorSelect = {selectMonitorSession}
+                  monitorRequest = {monitorRequest}
                   panels        = {panels                          }
                   session       = {session                         }
                   theme         = {currentTheme                    }
