@@ -31,6 +31,9 @@ test("시작 응답보다 먼저 실패한 턴은 모니터의 실패 상태와 
     expect(session.summary().latestTurnTiming?.endedAt).toBeTruthy();
     await expect(session.invoke("turn:start", [selected(session), threadId, "전송 실패 확인"])).rejects.toThrow("합성 전송 실패");
     expect(session.summary().latestTurnTiming).toBeUndefined();
+    await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 성공"]);
+    expect(session.summary().failed).toBe(false);
+    expect(currentFailure(fixture.events)).toEqual([]);
   } finally { await fixture.close(); }
 });
 

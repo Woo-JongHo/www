@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "45666a9745b7a191c690385f7db969db75e31ee59aee6fc706ac8dcf47a855cf",
+  "digest"       : "ccc14acbd953751848c5dfc9c5a19bb2ebcff112eda8dfc8b339fa7ad0ba5668",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -2117,7 +2117,7 @@
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
       "lines"      : 1263,
-      "digest"     : "f1c165a23e5b895681de22281e2690d031e1e8d856a6cb86dedd7536487b39da",
+      "digest"     : "f36b0c3be04fadd61e00e2d7d2d969237697803eaf2315c456a76967e72261b3",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -15967,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "920dc878f221ccb55e0a78c9dcbe4f4442d04ae3669ff30598c87fe915ce682e",
+    "digest": "06fec90de5f46d806b276abd57ca4f6b628ec049d80363dda0bcdb2080086e68",
     "statecharts": {
       "models": [
         {

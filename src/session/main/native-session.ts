@@ -238,7 +238,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     const params = optionalRecord(entry.params) ;
     const turn   = optionalRecord(params?.turn) ;
     if (["transport/closed", "transport/error", "turn/startFailed"].includes(entry.method) || (entry.method === "turn/completed" && turn?.status === "failed")) failed = true;
-    if (entry.method === "transport/connected" || (entry.method === "turn/startAccepted" && !params?.alreadyEnded)) failed = false;
+    if (entry.method === "transport/connected" || entry.method === "turn/userPrompt") failed = false;
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
     if (entry.kind === "transport" || entry.kind === "request" || entry.method.startsWith("approval/")
       || entry.method === "item/started" && optionalRecord(params?.item)?.type === "commandExecution"
