@@ -10,14 +10,21 @@ type MonitorEvent = Pick<ScopedAppEvent, "method" | "params">;
 
 /** 세션 실패를 일으킨 사건만 찾는다. 개별 명령 실패는 세션 실패가 아니다. */
 export function failureFilter(events: readonly MonitorEvent[]) {
+  let warned = false;
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index];
     if (event.method === "transport/connected" || event.method === "turn/startAccepted") break;
-    if (event.method === "transport/error") return "warnings";
+    if (event.method === "transport/error") warned = true;
     if (event.method === "transport/closed" || event.method === "turn/startFailed"
       || (event.method === "turn/completed" && eventSeverity(event) === "errors")) return "errors";
   }
-  return "all";
+  return warned ? "warnings" : "all";
+}
+
+export function eventMessage({ method, params }: MonitorEvent): string {
+  if (method !== "turn/startFailed" && method !== "transport/error") return "";
+  if (!params || typeof params !== "object" || !("message" in params) || typeof params.message !== "string") return "";
+  return params.message.slice(0, 500);
 }
 
 /** 명시된 결과를 오류로 분류하고, 별도 확인이 필요한 통신 진단을 경고로 표시한다. */

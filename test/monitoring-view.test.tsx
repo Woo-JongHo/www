@@ -8,7 +8,7 @@ import      { projectAgentOverview } from "../src/activity/model/agent-overview"
 import type { Block                } from "../src/chat/model/projection"                           ;
 import { SessionMonitoringList } from "../src/monitor/session-monitoring-list";
 import      { MonitoringView } from "../src/monitor/monitoring-view" ;
-import      { eventSeverity, failureFilter } from "../src/monitor/model/session-monitoring" ;
+import      { eventMessage, eventSeverity, failureFilter } from "../src/monitor/model/session-monitoring" ;
 
 import { createActivitySidebarState } from "../src/activity/model/activity-sidebar";
 import { visibleTurnSummary } from "../src/workspace/selection/conversation-stream";
@@ -104,7 +104,11 @@ test("실패 탭은 마지막 세션 실패를 보여 주고 재연결이나 새
   const failed = { method: "turn/completed", params: { turn: { status: "failed" } } };
   const warning = { method: "transport/error", params: {} };
   const command = { method: "item/completed", params: { item: { status: "failed" } } };
-  expect(failureFilter([failed, warning, command])).toBe("warnings");
+  expect(failureFilter([failed, warning, command])).toBe("errors");
+  expect(failureFilter([warning, command])).toBe("warnings");
+  expect(eventMessage({ method: "turn/startFailed", params: { message: "전송 실패", detail: "비공개" } })).toBe("전송 실패");
+  expect(eventMessage({ method: "transport/error", params: { message: "가".repeat(501) } })).toHaveLength(500);
+  expect(eventMessage({ method: "item/completed", params: { message: "비공개" } })).toBe("");
   expect(failureFilter([warning, failed])).toBe("errors");
   expect(failureFilter([failed, { method: "turn/startAccepted", params: {} }, command])).toBe("all");
   expect(failureFilter([warning, { method: "transport/connected", params: {} }])).toBe("all");

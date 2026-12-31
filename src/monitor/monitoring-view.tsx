@@ -5,7 +5,7 @@
  */
 import { useState, type ComponentProps } from "react";
 import { SessionMonitoringList } from "./session-monitoring-list";
-import { eventSeverity, type MonitorDestination } from "./model/session-monitoring";
+import { eventMessage, eventSeverity, type MonitorDestination } from "./model/session-monitoring";
 import type { NativeSessionSummary } from "../shared";
 import      { NativeActivityView, ResourceActivitySidebar } from "../activity/renderer/native-activity-view" ;
 import type { ExecutionResultCounts, InterruptState, ScopedAppEvent, TransportState, TurnState, MonitorPanel } from "../shared";
@@ -117,7 +117,7 @@ function MonitorDetails({ monitoring, theme, activity, overview }: Pick<Monitori
         </div>
         {filteredEvents.length === 0 && <p>해당하는 관측 사건이 없습니다.</p>}
         {filteredEvents.map(event => <div className="entry" key={`${event.processEpoch}:${event.connectionGeneration}:${event.seq}`}>
-          <span className="seq">{event.seq}</span><span className="prov">{event.kind}</span><span>{event.method}</span>
+          <span className="seq">{event.seq}</span><span className="prov">{event.kind}</span><span>{event.method}</span><span style={{ overflowWrap: "anywhere" }}>{eventMessage(event)}</span>
         </div>)}
       </div>}
     </div>
