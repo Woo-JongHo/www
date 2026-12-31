@@ -1192,7 +1192,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       const alreadyEnded = endedTurns.has(`${validThreadId}:${turnId}`);
       if (!alreadyEnded) activeTurnId = turnId;
       hasConversationHistory = true;
-      publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId, alreadyEnded } });
+      publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId } });
       return { turnId };
     } catch (error) {
       trace.cancel("failed");

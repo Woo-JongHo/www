@@ -14,10 +14,6 @@ export function currentFailure<T extends MonitorEvent>(events: readonly T[]): T[
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index];
     if (event.method === "transport/connected" || event.method === "turn/userPrompt") break;
-    if (event.method === "turn/startAccepted") {
-      const params = event.params;
-      if (!params || typeof params !== "object" || !("alreadyEnded" in params) || params.alreadyEnded !== true) break;
-    }
     if (event.method === "transport/error") warning ??= event;
     if (event.method === "transport/closed" || event.method === "turn/startFailed"
       || (event.completedActiveTurn && eventSeverity(event) === "errors")) return [event];

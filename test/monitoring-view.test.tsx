@@ -116,7 +116,10 @@ test("실패 탭은 마지막 세션 실패를 보여 주고 재연결이나 새
   expect(eventMessage({ method: "transport/error", params: { message: "가".repeat(501) } })).toHaveLength(500);
   expect(eventMessage({ method: "item/completed", params: { message: "비공개" } })).toBe("");
   expect(currentFailure([warning, failed])).toEqual([failed]);
-  expect(currentFailure([failed, { method: "turn/startAccepted", params: {} }, command])).toEqual([]);
+  const prompt = { method: "turn/userPrompt", params: {} };
+  const accepted = { method: "turn/startAccepted", params: {} };
+  expect(currentFailure([failed, prompt, accepted, command])).toEqual([]);
+  expect(currentFailure([failed, prompt, warning, accepted])).toEqual([warning]);
   expect(currentFailure([warning, { method: "transport/connected", params: {} }])).toEqual([]);
   expect(currentFailure([])).toEqual([]);
 });

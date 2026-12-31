@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "48cfb62b3d0d7987a6741a8fb1766b08aed60b073e488e0907a736f380ec46e6",
+  "digest"       : "a21be9c77a132cb4c7525935997a93652f023fe70ca10f86a334ccd36359866d",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1654,8 +1654,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · session-monitoring",
       "line"       : 1,
-      "lines"      : 53,
-      "digest"     : "b4d3189bdc53fc4083bc1e741cc58cd24cfbc4ec22cc54a2623ae4728d43da32",
+      "lines"      : 49,
+      "digest"     : "421053995a72d6b0688f6a4832668abbcb2a439629473aca8f396e6cebb5855d",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2117,7 +2117,7 @@
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
       "lines"      : 1263,
-      "digest"     : "f1d24f2adc97a908b0985e4af6c47f3816b8d60229cdb2cc25c6d96dd4e6a1b1",
+      "digest"     : "77d36cead39734007803376eff33308a016b146c17afa7133dc5ffc2b08ed3c5",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -15967,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "178cd2a1daa49fe5697e4c6f940c648652867bb3bd483b057cf4b784c19d6fc2",
+    "digest": "ef4e4e8f826156e40c54a594dd59b03fb9c7e5941295e5bd5727ef0e2642d799",
     "statecharts": {
       "models": [
         {
