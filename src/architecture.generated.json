@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "1fc57cb58691477852e1883aefee367ac1932950ecaa4302a940435ce3e61c1a",
+  "digest"       : "d387ef6065ee846bb5efe153eb7b996ff76346580841d4fcf2453a1a30ab618a",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1654,8 +1654,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · session-monitoring",
       "line"       : 1,
-      "lines"      : 35,
-      "digest"     : "28c737f14fdd015590d054551fbf78b8966e1e9bb03b0133d2ab87d7b0273d4e",
+      "lines"      : 42,
+      "digest"     : "06e89ec31ba92ea983ef0bcdbe6c940a3270de7bc7b3b2a013206590ad6e1556",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1665,8 +1665,8 @@
       "layer"      : "presentation",
       "role"       : "세션 활동·요약·이벤트와 모니터 탐색",
       "line"       : 1,
-      "lines"      : 184,
-      "digest"     : "eef5cc150b6d62bdbbf1626f349897e67634fbf5ec593f89fa07c4ac8929b1ba",
+      "lines"      : 185,
+      "digest"     : "bb9083e6602596237548ceb7e547fb9f4a2dfa23c0bd24b5aa0005f66d03e9c9",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2303,8 +2303,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · requests",
       "line"       : 1,
-      "lines"      : 116,
-      "digest"     : "e1ca742596939104b94ef1a7f32a1c5425046136797e3fcd7bce4198813e5504",
+      "lines"      : 123,
+      "digest"     : "546d96eed0fa6180b7c122c7075b9046ebcc67fff52e349fdf8cfe1e9746383b",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2315,7 +2315,7 @@
       "role"       : "앱 모듈 · use-verification",
       "line"       : 1,
       "lines"      : 183,
-      "digest"     : "9b016b27947ebe4097c3165b31466b00c552afdd4e34f8009ebbc799f30e9689",
+      "digest"     : "d4a08a4d3d128a35845c1447341361d06df90cb02d978d5f66b34337e785ed61",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2568,7 +2568,7 @@
       "role"       : "앱 모듈 · use-workspace-tab",
       "line"       : 1,
       "lines"      : 173,
-      "digest"     : "47630645b402e66db38e76d2e155c11f18662542fa4782c785078b3f694f9973",
+      "digest"     : "acf4decd9a5af3760cc996e9ab1563944e6c09fd20338ab390fbf70712634e8e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -7059,10 +7059,10 @@
       "specifier": "./model/session-monitoring",
       "line"     : 8,
       "endLine"  : 8,
-      "statement": "import { eventSeverity, type MonitorDestination } from \"./model/session-monitoring\";"
+      "statement": "import { currentFailure, eventMessage, eventSeverity, type MonitorDestination } from \"./model/session-monitoring\";"
     },
     {
-      "id"       : "src/monitor/monitoring-view.tsx:301",
+      "id"       : "src/monitor/monitoring-view.tsx:331",
       "from"     : "src/monitor/monitoring-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -7073,7 +7073,7 @@
       "statement": "import type { NativeSessionSummary } from \"../shared\";"
     },
     {
-      "id"       : "src/monitor/monitoring-view.tsx:356",
+      "id"       : "src/monitor/monitoring-view.tsx:386",
       "from"     : "src/monitor/monitoring-view.tsx",
       "to"       : "src/activity/renderer/native-activity-view.tsx",
       "mode"     : "runtime",
@@ -7084,7 +7084,7 @@
       "statement": "import      { NativeActivityView, ResourceActivitySidebar } from \"../activity/renderer/native-activity-view\" ;"
     },
     {
-      "id"       : "src/monitor/monitoring-view.tsx:467",
+      "id"       : "src/monitor/monitoring-view.tsx:497",
       "from"     : "src/monitor/monitoring-view.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -9017,7 +9017,7 @@
       "specifier": "./requests",
       "line"     : 11,
       "endLine"  : 11,
-      "statement": "import { summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from \"./requests\";"
+      "statement": "import { hasTestCases, summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from \"./requests\";"
     },
     {
       "id"       : "src/verification/verification-panel.tsx:141",
@@ -9936,15 +9936,15 @@
       "id"       : "src/workspace/use-workspace-tab.ts:230",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/monitor/model/session-monitoring.ts",
-      "mode"     : "mixed",
+      "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../monitor/model/session-monitoring",
       "line"     : 7,
       "endLine"  : 7,
-      "statement": "import { failureFilter, type MonitorDestination } from \"../monitor/model/session-monitoring\";"
+      "statement": "import type { MonitorDestination } from \"../monitor/model/session-monitoring\";"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:324",
+      "id"       : "src/workspace/use-workspace-tab.ts:309",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/diagnostics/renderer-probe.tsx",
       "mode"     : "runtime",
@@ -9955,7 +9955,7 @@
       "statement": "import      { useRendererProbe             } from \"../diagnostics/renderer-probe\" ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:408",
+      "id"       : "src/workspace/use-workspace-tab.ts:393",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/projects/project-list.tsx",
       "mode"     : "runtime",
@@ -9966,7 +9966,7 @@
       "statement": "import      { useProjectList               } from \"../projects/project-list\"      ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:492",
+      "id"       : "src/workspace/use-workspace-tab.ts:477",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/workspace/use-workspace-chat.tsx",
       "mode"     : "runtime",
@@ -9977,7 +9977,7 @@
       "statement": "import      { useWorkspaceChat             } from \"./use-workspace-chat\"          ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:576",
+      "id"       : "src/workspace/use-workspace-tab.ts:561",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/projects/session-tabs.tsx",
       "mode"     : "type",
@@ -9988,7 +9988,7 @@
       "statement": "import type { CloseInput, SessionTabsProps } from \"../projects/session-tabs\"      ;"
     },
     {
-      "id"       : "src/workspace/use-workspace-tab.ts:660",
+      "id"       : "src/workspace/use-workspace-tab.ts:645",
       "from"     : "src/workspace/use-workspace-tab.ts",
       "to"       : "src/shared.ts",
       "mode"     : "type",
@@ -15967,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "5ab76059ac917fe30fc70c35ba8baea1796b7de36d8915ee55441bc5e36280e4",
+    "digest": "caec67c60e007b8a8b4f90a77ba977104f8b329ab2ccbbdf90f7139a397b538e",
     "statecharts": {
       "models": [
         {
