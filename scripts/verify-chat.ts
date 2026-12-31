@@ -2689,7 +2689,10 @@ try {
       await session!.click('[data-testid="dashboard-nav"]');
       await session!.wait(`${themed('[data-testid="dashboard"]', background, foreground)} && getComputedStyle(document.querySelector('[data-testid="dashboard"]')).backgroundColor===${JSON.stringify(rgb)}`, `${label} 대시보드에 테마 적용`);
       await session!.click('[data-testid="ecosystem-nav"]');
-      await session!.wait(themed('.ecosystem-work', background, foreground), `${label} 생태계에 테마 토큰 적용`);
+      await session!.wait(themed('.ecosystem-shell', background, foreground), `${label} 생태계 기본 화면에 테마 토큰 적용`);
+      await session!.click('[data-testid="architecture-tab"]');
+      await session!.wait(themed('.ecosystem-work', background, foreground), `${label} 기능·책임 지도에 테마 토큰 적용`);
+      await session!.click('[data-testid="system-map-tab"]');
       await session!.click('[data-testid="reports-nav"]');
       await session!.wait(`${themed('.reports-work', background, foreground)} && getComputedStyle(document.querySelector('.reports-work')).backgroundColor===${JSON.stringify(rgb)}`, `${label} 보고서에 테마 적용`);
       await session!.click('[data-testid="monitoring-nav"]');
