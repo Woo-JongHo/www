@@ -1988,6 +1988,9 @@ try {
     const startAndInterrupt = async (prompt: string, command: string) => {
       await observed.input(prompt);
       await observed.pressPrompt("Enter");
+      const card = `Array.from(document.querySelectorAll('[data-testid="command-card"]')).find(node=>node.querySelector('.command-summary')?.textContent===${JSON.stringify(command)})`;
+      await observed.wait(`${card}?.querySelector('.command-heading')`, "중단할 명령의 카드 표시");
+      await observed.evaluate(`${card}.querySelector('.command-heading[aria-expanded="false"]')?.click()`);
       await observed.wait(`document.querySelector('[data-testid=prompt-input][data-working=true]') && Array.from(document.querySelectorAll('.cmdline')).some(node=>node.textContent===${JSON.stringify(command)})`, "실행 중 Native 명령과 입력 상태 표시");
       await observed.pressPrompt("Escape");
       await observed.wait("!document.querySelector('[data-testid=prompt-input][data-working=true]') && document.querySelector('[data-testid=\"working-status\"]')?.textContent.includes('턴 중단됨')", "현재 턴의 최종 중단을 확인");
