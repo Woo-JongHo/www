@@ -4,7 +4,7 @@ import type { Block } from "../src/chat/model/projection";
 import { conversationKey } from "../src/chat/model/chat-state";
 import { testLinksFor, testRequestsFor } from "../src/verification/requests";
 
-function command(turnId: string, text = "bun test", threadId = "one"): Block {
+function command(turnId: string, text = "bun test", threadId = "one"): Extract<Block, { kind: "command" }> {
   return {
     kind: "command", id: text, threadId, turnId, command: text, cwd: null, output: "", outputTruncated: false,
     running: false, status: "completed", exitCode: 0, startedAt: null, endedAt: null,
