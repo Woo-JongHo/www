@@ -107,7 +107,7 @@ test("실패 탭은 마지막 세션 실패를 보여 주고 재연결이나 새
   expect(currentFailure([{ ...failed, params: { turn: { status: "failed", id: "이전" } } }, failed])).toEqual([failed]);
   expect(currentFailure([{ method: "turn/startAccepted", params: {} }, { method: failed.method, params: failed.params }])).toEqual([]);
   expect(currentFailure([failed, warning, command])).toEqual([failed]);
-  expect(currentFailure([warning, command])).toEqual([warning]);
+  expect(currentFailure([warning, command])).toEqual([]);
   const closed = { method: "transport/closed", params: { message: "연결 종료" } };
   expect(currentFailure([warning, closed]).map(eventMessage)).toEqual(["연결 종료"]);
   expect(eventMessage(failed)).toBe("요청 실패 · 사유 미수집");
@@ -119,7 +119,7 @@ test("실패 탭은 마지막 세션 실패를 보여 주고 재연결이나 새
   const prompt = { method: "turn/userPrompt", params: {} };
   const accepted = { method: "turn/startAccepted", params: {} };
   expect(currentFailure([failed, prompt, accepted, command])).toEqual([]);
-  expect(currentFailure([failed, prompt, warning, accepted])).toEqual([warning]);
+  expect(currentFailure([failed, prompt, warning, accepted])).toEqual([]);
   expect(currentFailure([warning, { method: "transport/connected", params: {} }])).toEqual([]);
   expect(currentFailure([])).toEqual([]);
 });

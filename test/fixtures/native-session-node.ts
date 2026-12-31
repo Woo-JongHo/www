@@ -22,6 +22,7 @@ async function earlyCompletion(s: Fixture) {
   await assert.rejects(session.invoke("turn:start", [selected(session), threadId, "전송 실패 확인"]), /합성 전송 실패/);
   assert.equal(session.summary().latestTurnTiming, undefined);
   await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 성공"]);
+  assert.ok(s.events.some(event => event.method === "transport/error"));
   assert.equal(session.summary().failed, false);
   assert.equal(session.summary().failureEvent, undefined);
   assert.deepEqual(currentFailure(s.events), []);

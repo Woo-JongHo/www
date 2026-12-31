@@ -241,8 +241,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (entry.completedActiveTurn && turn?.status === "failed") {
       const message = optionalRecord(turn.error)?.message;
       failureEvent = { ...entry, params: { turn: { status: "failed", error: { message: typeof message === "string" ? message.slice(0, 500) : null } } } };
-    } else if (entry.method === "transport/closed" || entry.method === "turn/startFailed"
-      || entry.method === "transport/error" && (!failureEvent || failureEvent.method === "transport/error")) {
+    } else if (entry.method === "transport/closed" || entry.method === "turn/startFailed") {
       failureEvent = { ...entry, params: { message: typeof params?.message === "string" ? params.message.slice(0, 500) : null } };
     }
     if (entry.method === "transport/connected" || entry.method === "turn/userPrompt") failureEvent = undefined;
