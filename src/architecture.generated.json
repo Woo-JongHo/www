@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "966398e3c6be558b3e997e255d2e3dc0b467be5a15cc35fc356ef34a371fca7e",
+  "digest"       : "a0cef9c27ce7e6b383d4b09ee6f3b687886135e39fb69b91843b3efc6d808b0d",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1456,8 +1456,8 @@
       "layer"      : "model",
       "role"       : "계층·모듈 탐색과 결정적 배치",
       "line"       : 1,
-      "lines"      : 70,
-      "digest"     : "818184169237d0da946521a7d2e926e094dee88125dcb1258317c9e6adb21566",
+      "lines"      : 103,
+      "digest"     : "df7bec1418269960361ca147ccf3d69cd3a013401e8de51ac993b5974cb62403",
       "structureId": "arch.blueprint.layout"
     },
     {
@@ -1527,6 +1527,17 @@
       "structureId": "arch.blueprint.view"
     },
     {
+      "id"         : "src/ecosystem/renderer/code-map-view.tsx",
+      "file"       : "src/ecosystem/renderer/code-map-view.tsx",
+      "title"      : "code-map-view",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · code-map-view",
+      "line"       : 1,
+      "lines"      : 40,
+      "digest"     : "b267ebec8b3f5c53bf43bc97e3acf147631a260f650b3cfc077fb7178e238bcd",
+      "structureId": "arch.blueprint.view"
+    },
+    {
       "id"         : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "file"       : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "title"      : "ecosystem-guide",
@@ -1544,8 +1555,8 @@
       "layer"      : "presentation",
       "role"       : "코드 설계도와 생태계 안내 탐색",
       "line"       : 1,
-      "lines"      : 275,
-      "digest"     : "704b7db05717d8b66f14989e0499e28492f0a5bc5cce8cdcecc8fe5ec15a3562",
+      "lines"      : 280,
+      "digest"     : "8894e932b02b5a4faf4606c6498c4fbdbeb03c32b957ff90e373f35de9e98a7a",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -6611,6 +6622,28 @@
       "statement": "import type { TurnState } from \"../../shared\";"
     },
     {
+      "id"       : "src/ecosystem/renderer/code-map-view.tsx:137",
+      "from"     : "src/ecosystem/renderer/code-map-view.tsx",
+      "to"       : "src/shared.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../shared",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import type { WwwMapSnapshot } from \"../../shared\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/code-map-view.tsx:189",
+      "from"     : "src/ecosystem/renderer/code-map-view.tsx",
+      "to"       : "src/ecosystem/model/architecture.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../model/architecture",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import { architectureConnections, architectureFolders } from \"../model/architecture\";"
+    },
+    {
       "id"       : "src/ecosystem/renderer/ecosystem-guide.tsx:152",
       "from"     : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "to"       : "src/ecosystem/model/ecosystem.ts",
@@ -6701,23 +6734,34 @@
     {
       "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:638",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
+      "to"       : "src/ecosystem/renderer/code-map-view.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./code-map-view",
+      "line"     : 14,
+      "endLine"  : 14,
+      "statement": "import { CodeMapView } from \"./code-map-view\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:685",
+      "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/renderer/workflow-statechart-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./workflow-statechart-view",
-      "line"     : 14,
-      "endLine"  : 14,
+      "line"     : 15,
+      "endLine"  : 15,
       "statement": "import { WorkflowStatechartView } from \"./workflow-statechart-view\";"
     },
     {
-      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:707",
+      "id"       : "src/ecosystem/renderer/ecosystem-view.tsx:754",
       "from"     : "src/ecosystem/renderer/ecosystem-view.tsx",
       "to"       : "src/ecosystem/model/architecture-tree.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../model/architecture-tree",
-      "line"     : 15,
-      "endLine"  : 15,
+      "line"     : 16,
+      "endLine"  : 16,
       "statement": "import { createArchitectureTree, layoutResponsibilityGraph, responsibilityHierarchyPath, responsibilityEdgePath, responsibilityEdgePoints, responsibilityLines, responsibilityFit } from \"../model/architecture-tree\";"
     },
     {
@@ -11008,6 +11052,12 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/ecosystem/renderer/code-map-view.tsx",
+      "line"     : 6,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/ecosystem/renderer/ecosystem-guide.tsx",
       "line"     : 5,
       "specifier": "react",
@@ -14151,6 +14201,14 @@
         "line": 2
       },
       {
+        "file": "src/ecosystem/renderer/code-map-view.tsx",
+        "nodeId": "arch.blueprint.view",
+        "requirementIds": [
+          "RESP-BLUEPRINT-VIEW"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/ecosystem/renderer/ecosystem-guide.tsx",
         "nodeId": "arch.blueprint.view",
         "requirementIds": [
@@ -15683,7 +15741,7 @@
         "line": 1
       }
     ],
-    "digest": "cab5074a738144c2b74f88fe0f664b74a52ef12b9fb09c052d66729dfd741781",
+    "digest": "a47817e6696e52966324ffa2111433cfa2f835aa682c7ed82376b7abc4297a90",
     "statecharts": {
       "models": [
         {

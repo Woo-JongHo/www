@@ -266,6 +266,14 @@ verification: try {
     await click('[data-testid="ecosystem-nav"]');
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await assert("document.querySelector('[data-testid=system-map]')?.getBoundingClientRect().width>0 && document.querySelectorAll('[data-testid^=system-question-]').length===5", "Node Map에서 시스템 구조와 핵심 질문 다섯 개로 시작");
+    await click('[data-testid=code-map-tab]');
+    await assert("document.querySelector('.code-map')?.textContent.includes('정적 모듈 참조')", "파일 지도 분석 범위와 정적 참조 안내");
+    await evaluate("document.querySelectorAll('.code-map-tree details').forEach(e => e.open = true)");
+    await click('[data-file-path="src/ecosystem/renderer/system-map.tsx"]');
+    await assert("document.querySelector('[data-testid=code-map-selected]')?.textContent === 'src/ecosystem/renderer/system-map.tsx' && document.querySelector('.code-map-detail')?.textContent.includes('src/ecosystem/model/architecture-tree.ts') && document.querySelector('.code-map-detail')?.textContent.includes('타입 전용')", "파일 전체 경로와 타입 전용 참조");
+    await click('.code-map-reference button');
+    await assert("document.querySelector('[aria-label=\"이 파일을 참조하는 파일\"]')?.textContent.includes('src/ecosystem/renderer/system-map.tsx')", "대상 파일에서 들어오는 참조 확인");
+    await click('[data-testid=system-map-tab]');
     await click('[data-testid="architecture-tab"]');
     await assert("document.querySelector('.blueprint-work')?.getBoundingClientRect().width>0", "기능·책임 지도로 전환");
     if (checkViolation) {
