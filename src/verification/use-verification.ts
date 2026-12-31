@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject }
 import { projectWorkPanel, workVerificationState } from "../work-panel/model/work-panel";
 import type { AppEvent, SelectionRef, WorkspaceView } from "../shared";
 import type { Block, Projection } from "../chat/model/projection";
-import { summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from "./requests";
+import { hasTestCases, summarizeTestRuns, isTestRun, testLinksFor, testRequestsFor } from "./requests";
 
 interface VerificationInput {
   selection: {
@@ -117,7 +117,7 @@ export function useVerification({
     setTurnTarget(null);
     testOrigin.current = { view, trigger };
     const detail = linkedWork?.detail;
-    if (!recentTestCommands.length && !pending && !switching && detail?.verification?.runs.length) {
+    if (!hasTestCases(recentTestCommands) && !pending && !switching && detail?.verification?.runs.length) {
       openWorkVerification(detail.workId, trigger);
       return;
     }

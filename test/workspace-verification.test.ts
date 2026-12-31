@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import type { Block } from "../src/chat/model/projection";
 import { conversationKey } from "../src/chat/model/chat-state";
-import { testLinksFor, testRequestsFor } from "../src/verification/requests";
+import { hasTestCases, testLinksFor, testRequestsFor } from "../src/verification/requests";
 
 function command(turnId: string, text = "bun test", threadId = "one"): Extract<Block, { kind: "command" }> {
   return {
@@ -31,6 +31,15 @@ test("출력이 없어도 셸이 따옴표로 감싼 테스트 명령만 요청�
   const runs = [command("a", "/bin/bash -c 'bun test'"), command("a", '/bin/zsh -lc "node --test"')];
   const blocks = [...runs, command("a", "bash -c 'bun testing'"), command("a", "echo 'bun test'")];
   expect(testRequestsFor(blocks, "one", "a", false)[0].commands).toEqual(runs);
+});
+
+test("작업 검증보다 요청을 먼저 여는 기준은 명령 수가 아니라 관측한 사례다", () => {
+  const run = command("a");
+  expect(hasTestCases([run])).toBe(false);
+  run.testObservation = { recognized: true, cases: [], omitted: 0 };
+  expect(hasTestCases([run])).toBe(false);
+  run.testObservation = { recognized: true, cases: [{ name: "사례", status: "passed" }], omitted: 0 };
+  expect(hasTestCases([run])).toBe(true);
 });
 
 test("TEST 요청 제목은 다른 대화의 같은 턴이나 추가 지시로 바뀌지 않는다", () => {

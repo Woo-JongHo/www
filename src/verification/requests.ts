@@ -85,6 +85,10 @@ export function testLinksFor(
 
 type TestObservation = NonNullable<Extract<Block, { kind: "command" }>["testObservation"]>;
 
+export function hasTestCases(commands: TestRequest["commands"]): boolean {
+  return commands.some(({ testObservation }) => testObservation && (testObservation.cases.length || testObservation.omitted));
+}
+
 export function summarizeTestRuns(runs: readonly (TestObservation | undefined)[]): string | undefined {
   if (!runs.length) return undefined;
   let missing = 0;
