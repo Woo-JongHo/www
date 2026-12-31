@@ -6,7 +6,6 @@ import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
-import { currentFailure } from "../src/monitor/model/session-monitoring";
 import { projectAgentOverview } from "../src/activity/model/agent-overview";
 import { nativeCodexEnvironment } from "../src/codex/main/native-command";
 import { reduceConversationEvents, liveChatInput } from "../src/chat/model/chat-state";
@@ -18,24 +17,7 @@ import type { ConversationSelection, ProjectInfo, ResourceSnapshot, ScopedAppEve
 import { runNodeFixture } from "./fixtures/conversations-restart-runner";
 import { selected, setup, start, until, type Session } from "./fixtures/native-session-setup";
 
-test("시작 응답보다 먼저 실패한 턴은 모니터의 실패 상태와 종료 기록을 유지한다", async () => {
-  const fixture = await setup();
-  try {
-    const session = fixture.add("early-failure", fixture.first);
-    const threadId = await start(session);
-    await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 실패"]);
-    expect(fixture.events.filter(event => ["turn/completed", "turn/startAccepted"].includes(event.method)).map(event => event.method))
-      .toEqual(["turn/completed", "turn/startAccepted"]);
-    expect(session.summary().failed).toBe(true);
-    expect(currentFailure(fixture.events).map(event => event.method)).toEqual(["turn/completed"]);
-    expect(session.summary().latestTurnTiming?.endedAt).toBeTruthy();
-    await expect(session.invoke("turn:start", [selected(session), threadId, "전송 실패 확인"])).rejects.toThrow("합성 전송 실패");
-    expect(session.summary().latestTurnTiming).toBeUndefined();
-    await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 성공"]);
-    expect(session.summary().failed).toBe(false);
-    expect(currentFailure(fixture.events)).toEqual([]);
-  } finally { await fixture.close(); }
-});
+test("시작 응답보다 먼저 종료한 턴은 실패와 다음 성공을 구분한다", () => runNodeFixture("native-session-node.ts", ["early-completion", join(import.meta.dir, "fixtures")], 4_750), 5_000);
 
 test("대화의 웹 링크만 외부 열기 호출로 전달한다", async () => {
   const openedUrls: string[] = [];

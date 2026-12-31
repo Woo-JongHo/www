@@ -1,9 +1,26 @@
+import { currentFailure } from "../../src/monitor/model/session-monitoring";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { selected, setup, start, until } from "./native-session-setup";
 
 type Fixture = Awaited<ReturnType<typeof setup>>;
+
+async function earlyCompletion(s: Fixture) {
+  const session = s.add("early-failure", s.first);
+  const threadId = await start(session);
+  await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 실패"]);
+  assert.deepEqual(s.events.filter(event => ["turn/completed", "turn/startAccepted"].includes(event.method)).map(event => event.method),
+    ["turn/completed", "turn/startAccepted"]);
+  assert.equal(session.summary().failed, true);
+  assert.deepEqual(currentFailure(s.events).map(event => event.method), ["turn/completed"]);
+  assert.ok(session.summary().latestTurnTiming?.endedAt);
+  await assert.rejects(session.invoke("turn:start", [selected(session), threadId, "전송 실패 확인"]), /합성 전송 실패/);
+  assert.equal(session.summary().latestTurnTiming, undefined);
+  await session.invoke("turn:start", [selected(session), threadId, "시작 응답 전 성공"]);
+  assert.equal(session.summary().failed, false);
+  assert.deepEqual(currentFailure(s.events), []);
+}
 
 async function failureIsolation(s: Fixture) {
   const a = s.add("tab-a", s.first);
@@ -40,14 +57,14 @@ async function steer(s: Fixture) {
 }
 
 const [scenario, directory] = process.argv.slice(2);
-assert.ok((scenario === "failure-isolation" || scenario === "steer") && directory);
+assert.ok((scenario === "failure-isolation" || scenario === "steer" || scenario === "early-completion") && directory);
 const fixture = await setup({}, directory);
 let timer: ReturnType<typeof setTimeout> | undefined;
 try {
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error(`Native 세션 ${scenario} 응답 시간 초과`)), 3_500);
   });
-  await Promise.race([(scenario === "failure-isolation" ? failureIsolation : steer)(fixture), timeout]);
+  await Promise.race([(scenario === "failure-isolation" ? failureIsolation : scenario === "early-completion" ? earlyCompletion : steer)(fixture), timeout]);
 } finally {
   clearTimeout(timer);
   await fixture.close();
