@@ -235,6 +235,13 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     const turnId = "live-" + Date.now() + "-" + ++turnCounter;
     pending = { threadId, turnId, prompt };
+    if (prompt === "시작 응답 전 실패") {
+      notify("turn/started", { threadId, turn: { id: turnId } });
+      notify("turn/completed", { threadId, turn: { id: turnId, status: "failed", error: { message: "조기 실패" } } });
+      pending = null;
+      result(message.id, { turn: { id: turnId } });
+      continue;
+    }
     if (prompt.startsWith("시작 전 중단 경쟁 확인")) {
       result(message.id, { turn: { id: turnId, status: "inProgress" } });
       releaseAfter("fixture-interrupt-start", () => notify("turn/started", { threadId, turn: { id: turnId, status: "inProgress" } }));

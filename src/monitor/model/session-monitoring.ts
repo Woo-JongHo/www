@@ -13,7 +13,11 @@ export function currentFailure<T extends MonitorEvent>(events: readonly T[]): T[
   let warning: T | undefined;
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index];
-    if (event.method === "transport/connected" || event.method === "turn/startAccepted") break;
+    if (event.method === "transport/connected" || event.method === "turn/userPrompt") break;
+    if (event.method === "turn/startAccepted") {
+      const params = event.params;
+      if (!params || typeof params !== "object" || !("alreadyEnded" in params) || params.alreadyEnded !== true) break;
+    }
     if (event.method === "transport/error") warning ??= event;
     if (event.method === "transport/closed" || event.method === "turn/startFailed"
       || (event.method === "turn/completed" && eventSeverity(event) === "errors")) return [event];
@@ -29,7 +33,7 @@ export function eventMessage({ method, params }: MonitorEvent): string {
     return error && typeof error === "object" && "message" in error && typeof error.message === "string"
       ? error.message.slice(0, 500) : "요청 실패 · 사유 미수집";
   }
-  if (method !== "turn/startFailed" && method !== "transport/error") return "";
+  if (method !== "turn/startFailed" && method !== "transport/error" && method !== "transport/closed") return "";
   if (!params || typeof params !== "object" || !("message" in params) || typeof params.message !== "string") return "";
   return params.message.slice(0, 500);
 }

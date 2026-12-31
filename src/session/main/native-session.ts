@@ -237,7 +237,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     const params = optionalRecord(entry.params) ;
     const turn   = optionalRecord(params?.turn) ;
     if (["transport/closed", "transport/error", "turn/startFailed"].includes(entry.method) || (entry.method === "turn/completed" && turn?.status === "failed")) failed = true;
-    if (["transport/connected", "turn/startAccepted"].includes(entry.method)) failed = false;
+    if (entry.method === "transport/connected" || (entry.method === "turn/startAccepted" && !params?.alreadyEnded)) failed = false;
     if (entry.method === "turn/userPrompt" && title === "새 대화" && typeof params?.text === "string") title = params.text.slice(0, 40);
     if (entry.kind === "transport" || entry.kind === "request" || entry.method.startsWith("approval/")
       || entry.method === "item/started" && optionalRecord(params?.item)?.type === "commandExecution"
@@ -1188,9 +1188,10 @@ export function createNativeSession(options: NativeSessionOptions) {
       const turnId = requiredString(record(result.turn).id, "turn ID"                                                          ) ;
       trace.bindTurn(turnId);
       trace.mark("request", "completed");
-      if (!endedTurns.has(`${validThreadId}:${turnId}`)) activeTurnId = turnId;
+      const alreadyEnded = endedTurns.has(`${validThreadId}:${turnId}`);
+      if (!alreadyEnded) activeTurnId = turnId;
       hasConversationHistory = true;
-      publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId } });
+      publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId, alreadyEnded } });
       return { turnId };
     } catch (error) {
       trace.cancel("failed");
