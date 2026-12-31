@@ -1,6 +1,7 @@
 /** @verifies RESP-NATIVE-LIFECYCLE */
 import { expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, realpathSync } from "node:fs";
+import { mkdirSync } from "node:fs";
+import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openProjectHost } from "../src/host/main/project-host";
@@ -9,7 +10,7 @@ import { openMapStore } from "../src/node-map/main/node-map-store";
 import { removeSqliteFixture } from "./fixtures/remove-sqlite-fixture";
 
 test("프로필에 연결한 프로젝트의 두 탭은 같은 원장 세대와 대화 소유권을 사용한다", async () => {
-  const root     = realpathSync(mkdtempSync(join(tmpdir(), "www-host-")));
+  const root     = await realpath(await mkdtemp(join(tmpdir(), "www-host-")));
   const userData = join(root, "profile");
   const queries: string[] = [];
   const host = createSessionHost("00000000-0000-4000-8000-000000000001", true, async (_path, args) => {

@@ -1,5 +1,6 @@
 /** @verifies RESP-NATIVE-LIFECYCLE */
 import { expect, test } from "bun:test";
+import { resolve } from "node:path";
 import { createSessionChannels } from "../src/bridge/main/channels";
 import { registerProjectQueries } from "../src/dashboard/main/queries";
 import { commandFrom } from "../src/operations/main/operations";
@@ -48,5 +49,5 @@ test("보고서 열람 위치를 바꿔도 자동 보고서 수집은 현재 프
   session.useWorkspace("/next");
   await expect(channels.invoke("reports:native-enabled", ["true"])).rejects.toThrow("boolean");
   await expect(channels.invoke("reports:native-status", [])).resolves.toEqual({ enabled: false, jobs: [] });
-  expect(roots).toEqual(["/project", "/next", "/archive"]);
+  expect(roots).toEqual(["/project", "/next", resolve("/archive")]);
 });
