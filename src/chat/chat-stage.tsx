@@ -16,7 +16,7 @@ type Transcript = ComponentProps<typeof ChatTranscript>;
 type Composer   = ComponentProps<typeof ChatComposer>;
 type Failure    = ComponentProps<typeof FailedRequest>;
 
-interface StageStream extends Pick<Transcript, "projection" | "events" | "agentOverview" | "visibleTurnId" | "sendEventStart"> {
+interface StageStream extends Pick<Transcript, "projection" | "events" | "agentOverview" | "visibleTurnId"> {
   historyControls: ReactNode;
   chatInput: Pick<ChatStatusInput, "working" | "interrupt" | "approvals">;
   turn: Pick<Transcript, "activeBlocks" | "finalAnswer"> & Pick<Composer, "startedAt" | "lastActivityAt"> & {
@@ -102,7 +102,7 @@ function ChatBody({ chat, active, switching, sessionId, threadId, connected, pro
   const { draft, stream, commands, selectionBlocked, sending, pendingPrompt, promptInput, inputNotice,
     quote, decide, run, interrupt, attachImage, removeImage, restoreFailedDraft } = chat;
   const { composer, promptSnapshot, draftImage, imageReading, failedDraft, hasDraft } = draft;
-  const { historyControls, reading, projection, events, agentOverview, visibleTurnId, chatInput, sendEventStart } = stream;
+  const { historyControls, reading, projection, events, agentOverview, visibleTurnId, chatInput } = stream;
   const { currentKey, rowMemory, editDraft, scroll } = reading;
   const {
     transcriptRef          ,
@@ -154,7 +154,6 @@ function ChatBody({ chat, active, switching, sessionId, threadId, connected, pro
           active         = {active}
           switching      = {switching                }
           pendingPrompt  = {pendingPrompt            }
-          sendEventStart = {sendEventStart           }
           decide         = {decide                   }
           quote          = {quote                    }
         />

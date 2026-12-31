@@ -17,7 +17,6 @@ interface TranscriptProps extends RowProps {
   active         : boolean          ;
   switching      : boolean          ;
   pendingPrompt  : string | null    ;
-  sendEventStart : number           ;
 }
 
 export function ChatTranscript(props: TranscriptProps) {
@@ -27,7 +26,6 @@ export function ChatTranscript(props: TranscriptProps) {
     active         ,
     pendingPrompt  ,
     switching      ,
-    sendEventStart ,
     ...rows
   } = props;
 
@@ -47,7 +45,6 @@ export function ChatTranscript(props: TranscriptProps) {
       rows: { ...rows, turnTests: switching || pendingPrompt !== null ? undefined : rows.turnTests },
       anchors, switching, empty: blocks.length === 0 && !pendingPrompt,
     },
-    preparation : { events: rows.events, sinceSeq: sendEventStart }                          ,
     status      : { projection, activeBlocks, agentOverview, visibleTurnId, anchors }        ,
   };
 

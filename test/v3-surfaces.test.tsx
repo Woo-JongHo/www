@@ -78,7 +78,7 @@ test("패널 버튼은 선택한 쪽만 전환하고 현재 탭의 열림 상태
   expect(calls).toEqual(["navigation", "agent:false"]);
   const markup = render(<WorkspaceApp {...props} panels={panels} initial={false}/>);
   expect(markup).toContain('aria-label="사이드바 펼치기" aria-expanded="false"');
-  expect(markup).toContain('aria-label="오른쪽 Agent 패널" aria-expanded="true"');
+  expect(markup).toContain('aria-label="Agent 패널 닫기" aria-expanded="true"');
 }));
 
 test("프로젝트 목록은 접힌 탐색만 한 번 펼치고 Agent 선택을 건드리지 않는다", () => withWindow(() => {

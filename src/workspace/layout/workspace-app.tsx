@@ -27,7 +27,7 @@ function PanelToggle({ panel, side, controls }: PanelToggleProps) {
   return <button type="button" ref={button}
     className={left ? "sidebar-toggle" : "sidebar-toggle workspace-agent-toggle"}
     data-testid={left ? "sidebar-toggle" : undefined} title={label}
-    aria-label={left ? label : "오른쪽 Agent 패널"} aria-expanded={open} aria-controls={controls}
+    aria-label={label} aria-expanded={open} aria-controls={controls}
     onClick={toggle}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
       <rect x="3" y="5" width="18" height="14" rx="2"/><path d={left ? "M9 5v14" : "M15 5v14"}/>

@@ -20,7 +20,7 @@ import type { Block, ProcessBlock, Projection                                   
 import type { AppEvent, TurnState                                                   } from "../../contracts/model/events"         ;
 import      { transcriptProcessRows                                                 } from "./rows"               ;
 import type { TurnResult                                                            } from "./rows"               ;
-import      { preparationTrace, workTimes                                           } from "./timing"             ;
+import      { workTimes                                                               } from "./timing"             ;
 
 interface TranscriptActions {
   decide(id: string | number, decision: string, approvalToken: string | null): void;
@@ -46,14 +46,13 @@ interface TranscriptViewProps {
   content     : Omit<TranscriptContentProps, "children">          ;
   pending     : { text: string | null; blocks: readonly Block[] } ;
   body        : TranscriptBodyProps                               ;
-  preparation : { events: readonly AppEvent[]; sinceSeq: number } ;
   status      : CurrentTurnProps                                  ;
 }
 
 // ── 대화 기록 표시 순서 ────────────────────────────────────
 
 export function TranscriptView(props: TranscriptViewProps) {
-  const { history, content, pending, body, preparation, status } = props;
+  const { history, content, pending, body, status } = props;
 
   return (
     <>
@@ -62,7 +61,6 @@ export function TranscriptView(props: TranscriptViewProps) {
       <TranscriptContent {...content}>
         <PendingRequest    {...pending}     />
         <TranscriptBody    {...body}        />
-        <NativePreparation {...preparation} />
         <CurrentTurnStatus {...status}      />
       </TranscriptContent>
     </>
@@ -391,25 +389,3 @@ function TurnStatus({ blocks, turn, current, authenticationFailed = false, subag
     {status.map((message) => <p key={message}>{message}</p>)}
   </section>;
 }
-
-// ── 요청 준비 시간 ─────────────────────────────────────────
-
-const NativePreparation = memo(function NativePreparation({ events, sinceSeq }: TranscriptViewProps["preparation"]) {
-  const trace  = preparationTrace(events, sinceSeq) ;
-  const latest = trace.at        (-1              ) ;
-  if (!latest) return null;
-  const labels: Record<string, string> = {
-    request: "요청 준비", connect: "Native 연결", initialize: "Native 초기화",
-    "thread/start": "새 대화 준비", "thread/read": "대화 읽기", "thread/resume": "대화 재개",
-    "thread/turns/list": "대화 이력 확인", "turn/start": "요청 전달", "first-native": "첫 작업 소식 수신",
-  };
-  const stage = labels[latest.phase] ?? "요청 준비";
-
-  const state = latest.status === "started" ? "진행 중" : latest.status === "failed" ? "실패" : latest.status === "cancelled" ? "취소" : "확인됨";
-  return <section className="native-preparation" data-testid="native-preparation" aria-label="Native 요청 준비">
-    <p role="status">앱 관측 · {stage} {state}</p>
-    <details><summary>준비 시간 확인</summary><p className="muted">main 프로세스의 요청 시작부터 경과한 시간입니다. 첫 작업 소식 수신과 업무 완료는 다릅니다.</p>
-      <ol>{trace.map((item, index) => <li key={index}>{labels[item.phase] ?? item.phase} · {item.status === "started" ? "시작" : item.status === "completed" ? "확인" : item.status === "failed" ? "실패" : "취소"} · {(item.elapsedMs / 1000).toFixed(2)}초</li>)}</ol>
-    </details>
-  </section>;
-});

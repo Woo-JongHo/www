@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "a0cef9c27ce7e6b383d4b09ee6f3b687886135e39fb69b91843b3efc6d808b0d",
+  "digest"       : "d3dd19a0c0e95172f195de985da5850dd5736724e73b242435b9299746ce154b",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -818,8 +818,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-stage",
       "line"       : 1,
-      "lines"      : 197,
-      "digest"     : "609e060b64d7f1a2bb6de8906d76f9101146cf7cdbb02868f893d4429cb6a22d",
+      "lines"      : 196,
+      "digest"     : "84d0790762134cf8bb9d463956ebdc48d430773c967f3ae79fb443d2039a48dc",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1137,8 +1137,8 @@
       "layer"      : "presentation",
       "role"       : "대화 기록과 승인·턴 상태 표시",
       "line"       : 1,
-      "lines"      : 416,
-      "digest"     : "bf8ac6f2fee30424b55dd6f6006013f8bd4fa0e5bb4fd94464caebbf8aff5e1a",
+      "lines"      : 392,
+      "digest"     : "9a07f1e0794a47f12aa55333eef67196d83e5d1111b5894b3a75eea949094f52",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1148,8 +1148,8 @@
       "layer"      : "presentation",
       "role"       : "세션 상태와 대화 기록 화면 연결",
       "line"       : 1,
-      "lines"      : 56,
-      "digest"     : "8f36b27ab5b75b67d1ba612cbfc6dc4204f327ebb0f9a9eeea65fb84e6c4a2aa",
+      "lines"      : 53,
+      "digest"     : "389de4d5da85a8df443e43c59f76c3e09d01279518cf07a8d524927fe6b7125a",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2403,7 +2403,7 @@
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
       "lines"      : 96,
-      "digest"     : "e90c08aad972560e821d76341a4ea8a3b727ca623417ee1df3ddadbe024e3129",
+      "digest"     : "3420367d3528180da6bdaaaadbd739685764655e7b13edc1f291130ccfcafd5e",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -6003,7 +6003,7 @@
       "specifier": "./timing",
       "line"     : 23,
       "endLine"  : 23,
-      "statement": "import      { preparationTrace, workTimes                                           } from \"./timing\"             ;"
+      "statement": "import      { workTimes                                                               } from \"./timing\"             ;"
     },
     {
       "id"       : "src/chat/transcript/transcript.tsx:179",
@@ -15741,7 +15741,7 @@
         "line": 1
       }
     ],
-    "digest": "a47817e6696e52966324ffa2111433cfa2f835aa682c7ed82376b7abc4297a90",
+    "digest": "585fe046b0a855f92cb508003e729a58109a7a2270b413f8042d0df813622a2e",
     "statecharts": {
       "models": [
         {

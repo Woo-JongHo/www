@@ -1909,7 +1909,7 @@ try {
   }
   if (panelBuild) {
     const left = '[data-testid="sidebar-toggle"]';
-    const right = '[aria-label="오른쪽 Agent 패널"]';
+    const right = '.workspace-agent-toggle';
     const panelState = (navigation: boolean, agent: boolean) => `[[${JSON.stringify(left)}, ${navigation}], [${JSON.stringify(right)}, ${agent}]].every(([selector, open]) => {
       const button = document.querySelector(selector);
       const panel = document.getElementById(button?.getAttribute('aria-controls'));

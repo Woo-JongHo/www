@@ -266,6 +266,16 @@ verification: try {
     await click('[data-testid="ecosystem-nav"]');
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await assert("document.querySelector('[data-testid=system-map]')?.getBoundingClientRect().width>0 && document.querySelectorAll('[data-testid^=system-question-]').length===5", "Node Map에서 시스템 구조와 핵심 질문 다섯 개로 시작");
+    await command("Emulation.setDeviceMetricsOverride", { width: 1040, height: 680, deviceScaleFactor: 1, mobile: false });
+    const agentButton = '.workspace-agent-toggle';
+    const mapWidth = await evaluate("document.querySelector('.ecosystem-shell').getBoundingClientRect().width");
+    await assert("getComputedStyle(document.querySelector('.workspace-agent-rail')).position==='absolute' && document.querySelector('.workspace-agent-toggle')?.getAttribute('aria-expanded')==='false'", "좁은 Node Map의 Agent 버튼에는 전용 열이 없음");
+    await evaluate("document.querySelector('.workspace-agent-toggle').focus()");
+    await key("Enter");
+    await assert("document.querySelector('.agent-sidebar')?.checkVisibility() && document.activeElement?.matches('.workspace-agent-toggle[aria-expanded=true]')", "Node Map 키보드로 Agent 열기와 포커스 유지");
+    await click(agentButton);
+    await assert(`!document.querySelector('.agent-sidebar')?.checkVisibility() && document.querySelector('.ecosystem-shell').getBoundingClientRect().width===${JSON.stringify(mapWidth)}`, "Node Map에서 Agent를 닫아 본문 폭 다시 확인");
+    await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await click('[data-testid=code-map-tab]');
     await assert("document.querySelector('.code-map')?.textContent.includes('정적 모듈 참조')", "파일 지도 분석 범위와 정적 참조 안내");
     await evaluate("document.querySelectorAll('.code-map-tree details').forEach(e => e.open = true)");
