@@ -107,6 +107,8 @@ test("실패 탭은 마지막 세션 실패를 보여 주고 재연결이나 새
   expect(currentFailure([{ ...failed, params: { turn: { status: "failed", id: "이전" } } }, failed])).toEqual([failed]);
   expect(currentFailure([failed, warning, command])).toEqual([failed]);
   expect(currentFailure([warning, command])).toEqual([warning]);
+  expect(eventMessage(failed)).toBe("요청 실패 · 사유 미수집");
+  expect(eventMessage({ method: "turn/completed", params: { turn: { status: "failed", error: { message: "연결 실패", detail: "비공개" } } } })).toBe("연결 실패");
   expect(eventMessage({ method: "turn/startFailed", params: { message: "전송 실패", detail: "비공개" } })).toBe("전송 실패");
   expect(eventMessage({ method: "transport/error", params: { message: "가".repeat(501) } })).toHaveLength(500);
   expect(eventMessage({ method: "item/completed", params: { message: "비공개" } })).toBe("");

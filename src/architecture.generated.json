@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "d387ef6065ee846bb5efe153eb7b996ff76346580841d4fcf2453a1a30ab618a",
+  "digest"       : "d479a40b44c706f492f1754d2ad5349aeeb3048925c70c7308a6624c9ec6fdb2",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1654,8 +1654,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · session-monitoring",
       "line"       : 1,
-      "lines"      : 42,
-      "digest"     : "06e89ec31ba92ea983ef0bcdbe6c940a3270de7bc7b3b2a013206590ad6e1556",
+      "lines"      : 49,
+      "digest"     : "1b44a15c0e246b83fdfa032833f6a21d72ced21da660a49956a46ee23ba6e1c3",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -15967,7 +15967,7 @@
         "line": 1
       }
     ],
-    "digest": "caec67c60e007b8a8b4f90a77ba977104f8b329ab2ccbbdf90f7139a397b538e",
+    "digest": "bf08731975e8ebccf34706a986454d9684442cb7237432f7e4793cbebc0b79e6",
     "statecharts": {
       "models": [
         {

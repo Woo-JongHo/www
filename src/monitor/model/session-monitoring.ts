@@ -22,6 +22,13 @@ export function currentFailure<T extends MonitorEvent>(events: readonly T[]): T[
 }
 
 export function eventMessage({ method, params }: MonitorEvent): string {
+  if (method === "turn/completed") {
+    const turn = params && typeof params === "object" && "turn" in params ? params.turn : null;
+    if (!turn || typeof turn !== "object" || !("status" in turn) || turn.status !== "failed") return "";
+    const error = "error" in turn ? turn.error : null;
+    return error && typeof error === "object" && "message" in error && typeof error.message === "string"
+      ? error.message.slice(0, 500) : "요청 실패 · 사유 미수집";
+  }
   if (method !== "turn/startFailed" && method !== "transport/error") return "";
   if (!params || typeof params !== "object" || !("message" in params) || typeof params.message !== "string") return "";
   return params.message.slice(0, 500);
