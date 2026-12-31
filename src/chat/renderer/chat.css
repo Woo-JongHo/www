@@ -758,3 +758,80 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   width:var(--workspace-agent-width);min-width:0;grid-area:auto;
 }
 .session-surface:has(>[data-testid="test-view"])>.agent-sidebar [data-testid="test-view-nav"]{display:none}
+
+/* 기본 작업 공간은 탐색보다 문서 면을 한 단계 밝게 표시한다. */
+[data-chat-theme="www-workbench"] {
+  --sidebar: var(--bg);
+  --border: #23252a;
+  --text: #e5e5e6;
+  --muted: #8a8f98;
+  --accent: #d0d6e0;
+  --chat-selection-surface: var(--row);
+  --chat-selection-border: #383b3f;
+  --terminal-text: var(--text);
+  --chat-font-mono: "Berkeley Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter Variable", Inter, "WWW Pretendard", system-ui, sans-serif;
+  font-feature-settings: "cv01", "ss03", "zero";
+  letter-spacing: -.01em;
+}
+.session-surface[data-chat-theme="www-workbench"] {
+  --workbench-left: clamp(220px, 18vw, 260px);
+  --workspace-agent-width: var(--workbench-right);
+}
+@media (min-width: 1101px) {
+  .session-surface[data-chat-theme="www-workbench"]:has(> .work:not([hidden])):has(> .sidebar[data-sidebar-mode="expanded"]:not([hidden])) {
+    --chat-navigation-width: var(--workbench-left);
+  }
+  .session-surface[data-chat-theme="www-workbench"]:has(> .agent-sidebar:not([hidden])) {
+    --chat-agent-width: var(--workbench-right);
+  }
+}
+[data-chat-theme="www-workbench"] {
+  & .work:has(> .stage:first-child) { grid-template-rows: minmax(0, 1fr); }
+  & .work, & .workbench-start { background: var(--surface); }
+  & .work > .stage { padding: 0; }
+  & .stage > .pane { border: 0; border-radius: 0; }
+  & .chat-pane-title { padding-inline: 20px; gap: 8px; }
+  & .chat-pane-title .path:not(:empty)::before { content: "/"; margin-right: 8px; color: var(--muted); }
+  & .chat-top-status { padding: 8px 20px; background: var(--surface); }
+  & .chat-top-status-text strong, & .chat-pane-title .name, & .chat-role { font-weight: 510; }
+  & .transcript {
+    --chat-heading: white;
+    --chat-key-point: var(--text);
+    --chat-table-heading: var(--accent);
+    --chat-link: var(--accent);
+  }
+  & .work .chat-message { line-height: 1.5; }
+  & .compose { background: var(--raised); border: 1px solid #383b3f; border-radius: 12px; padding: 8px; }
+  & .compose:focus-within { border-color: var(--accent); outline: none; }
+  & .agent-sidebar {
+    --na-ink: var(--surface);
+    --na-surface: var(--raised);
+    --na-border: var(--border);
+    --na-divider: var(--border);
+    --na-text: var(--text);
+    --na-muted: var(--muted);
+    --na-accent: var(--accent);
+  }
+  & .agent-sidebar .na-header { padding: 12px 16px; }
+  & .agent-sidebar .na-heading { min-height: 24px; }
+  & .agent-sidebar .na-heading h2 { font-size: 14px; font-weight: 590; }
+  & .agent-sidebar .ao-skills { justify-content: space-between; gap: 8px; margin-top: 12px; }
+  & .agent-sidebar .ao-skills li { flex-direction: column; gap: 2px; }
+  & .agent-sidebar .na-scroll > .na-nav { padding: 8px 16px; }
+  & .agent-sidebar .na-nav button { font-size: 12px; padding: 4px 8px; border-radius: 6px; }
+  & .agent-sidebar .na-nav button:hover { background: var(--row); color: var(--text); }
+  & .agent-sidebar .ao-empty { font-size: 12px; }
+  & .status { font-size: 11px; gap: 12px; background: var(--bg); }
+  & .workbench-start > header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+  & .workbench-start h1 { margin: 0; font-size: 15px; font-weight: 510; letter-spacing: -.011em; }
+}
+@media (min-width: 1101px) {
+  .work[data-chat-theme="www-workbench"] .pane:has(> .chat-top-status) {
+    grid-template-columns: minmax(0, 1fr) fit-content(55%);
+    grid-template-rows: auto minmax(0, 1fr);
+    & .chat-pane-title { min-height: 44px; }
+    & .chat-top-status { min-width: 0; overflow-wrap: anywhere; }
+    & .conversation { grid-column: 1 / -1; }
+  }
+}

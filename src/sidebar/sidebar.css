@@ -126,3 +126,23 @@
   .target-sidebar .chat-conversations { margin-top: 6px; gap: 5px; }
   .target-sidebar .footer { padding-block: 6px; }
 }
+
+[data-chat-theme="www-workbench"] .target-sidebar {
+  --sidebar-selection: var(--row);
+  --sidebar-label: #d0d6e0;
+  & .brand { font-weight: 590; color: white; }
+  & .sec .project-switch { background: transparent; border-color: transparent; border-radius: 6px; }
+  & .sec .project-switch:hover { background: var(--raised); }
+  & .project-identity .name, & .workspace-nav button[aria-current="page"] { font-weight: 510; }
+  & .project-branch { font-family: var(--chat-font-mono); letter-spacing: -.013em; }
+  & .workspace-nav button { border-radius: 6px; gap: 8px; }
+  & .workspace-nav button:not([aria-current="page"]) svg { color: var(--muted); }
+  & .chat-conversation-heading strong { font-weight: 510; color: var(--muted); letter-spacing: 0; }
+  & [data-testid="new-conversation"]:enabled {
+    background: #e4f222;
+    color: var(--bg);
+    font-weight: 510;
+    padding-inline: 10px;
+  }
+  & [data-testid="new-conversation"]:enabled:hover { filter: brightness(.92); }
+}

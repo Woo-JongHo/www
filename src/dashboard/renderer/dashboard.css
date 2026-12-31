@@ -67,3 +67,19 @@
 .op-title small{display:block;margin-top:4px}
 .op-project{min-width:7em}.op-detail,.op-history{padding:12px;border:1px solid var(--border);border-radius:6px;margin:8px 0}
 .ops-legacy>summary{padding:12px 28px;color:var(--muted)}
+
+[data-chat-theme="www-workbench"] .dashboard {
+  background: var(--surface);
+  padding: 0 20px 20px;
+  & .dashboard-header {
+    align-items: center;
+    padding: 12px 20px;
+    margin: 0 -20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  & .dashboard-header h1 { font-size: 16px; letter-spacing: -.01em; font-weight: 590; }
+  & .dashboard-eyebrow, & .dashboard-column-heading h2, & .dashboard-card strong { font-weight: 510; }
+  & .dashboard-column { background: transparent; border: 0; padding: 4px; }
+  & .dashboard-card { background: var(--raised); border-radius: 12px; box-shadow: none; }
+  & .dashboard-card:hover { border-color: #383b3f; }
+}

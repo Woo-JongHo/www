@@ -592,6 +592,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Home/006-SQLite%20%EC%B9%B4%ED%83%88%EB%A1%9C%EA%B7%B8%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%84%A0%ED%83%9D/spec.md)
 - [작업 레코드](Home/006-SQLite%20%EC%B9%B4%ED%83%88%EB%A1%9C%EA%B7%B8%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%84%A0%ED%83%9D/work.json)
 
+### 007 — Linear 스타일 작업 공간과 탐색 구조
+
+- [명세](Home/007-Linear%20%EC%8A%A4%ED%83%80%EC%9D%BC%20%EC%9E%91%EC%97%85%20%EA%B3%B5%EA%B0%84%EA%B3%BC%20%ED%83%90%EC%83%89%20%EA%B5%AC%EC%A1%B0/spec.md)
+- [작업 레코드](Home/007-Linear%20%EC%8A%A4%ED%83%80%EC%9D%BC%20%EC%9E%91%EC%97%85%20%EA%B3%B5%EA%B0%84%EA%B3%BC%20%ED%83%90%EC%83%89%20%EA%B5%AC%EC%A1%B0/work.json)
+
 ## Release
 
 ### 001 — 커밋 버전과 릴리즈 및 CI CD 구축

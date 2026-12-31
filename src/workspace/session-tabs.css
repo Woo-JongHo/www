@@ -30,3 +30,8 @@
 .session-tabs-switcher .tab-project { flex-direction: column; align-items: stretch; }
 .session-tabs-switcher .tab-project-name { text-align: start; }
 .session-tabs-switcher .tab-project-group { border-inline-end: 0; }
+
+/* 상세 패널이 닫혀 있을 때에도 마지막 탭과 열기 버튼이 겹치지 않게 한다. */
+.session-surface[data-chat-theme="www-workbench"]:not(:has(> .agent-sidebar:not([hidden]))) .work > .session-tabs-bar {
+  padding-inline-end: 44px;
+}

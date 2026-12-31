@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-12cbf1b8-da69-45e0-ac2f-3e1df99c26ea",
+  "title"        : "Linear 스타일 작업 공간과 탐색 구조",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "ready",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "기본 다크 화면의 탐색과 본문 및 상세 패널을 구분하고 주요 동작만 라임색으로 표시한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    },
+    {
+      "id"         : "AC-2",
+      "description": "프로젝트와 대화 탐색, 패널 접기와 기존 테마 선택을 유지한다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "linear-workspace-20270101-01",
+    "requestHash": "ba2e9baab53ab967b3a8dff38e8ef92ba16ea67f829b93efadd806a1ed683463",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/chat/renderer/chat.css",
+        "src/sidebar/sidebar.css",
+        "src/workspace",
+        "src/dashboard",
+        "src/monitor",
+        "src/sidebar/sidebar-view.tsx",
+        "src/index.html",
+        "test/v3-surfaces.test.tsx",
+        "docs/specs/chat.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"npm\",\"run\",\"typecheck\"]",
+        "[\"npm\",\"run\",\"build\"]",
+        "[\"bun\",\"test\",\"test/v3-surfaces.test.tsx\",\"test/workspace-sidebar.test.ts\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "ba2e9baab53ab967b3a8dff38e8ef92ba16ea67f829b93efadd806a1ed683463"
+    },
+    "inputs": [
+      "build.ts",
+      "src",
+      "test"
+    ],
+    "nextAction": "build",
+    "verifications": [],
+    "reviews": [],
+    "reportingRequired": true
+  }
+}
