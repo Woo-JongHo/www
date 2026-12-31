@@ -15,3 +15,5 @@ macOS의 실제 Electron에서 합성 Native 서버가 제공하는 같은 저�
 - Space로 왼쪽 탐색과 오른쪽 Agent를 각각 접어도 버튼에 초점이 남는다. TEST에서 돌아오면 원래 버튼에 초점이 복원된다. 패널 검사 39개를 통과했다.
 
 키 입력은 Electron의 Chromium 디버깅 프로토콜을 사용했다. 실제 macOS 한글 입력기와 VoiceOver의 발화는 확인하지 않았다. 기존 개별 PR마다 당시 변경 전후를 다시 생성한 자료는 아니다.
+
+[PR #157·#209·#218의 개별 전후 화면과 키보드 검사](history/README.md)
