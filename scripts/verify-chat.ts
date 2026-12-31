@@ -1666,13 +1666,13 @@ try {
       const oldCards = document.querySelectorAll('[data-testid="result-summary"]').length;
       const turns=ended.map(({params})=>({
         threadId:params.threadId, id:params.turn.id,
-        items:events.filter(event=>event.params?.turnId===params.turn.id && event.method==="item/completed")
+        items:events.filter(event=>event.params?.threadId===params.threadId && event.params?.turnId===params.turn.id && event.method==="item/completed")
           .map(({params})=>({type:params.item?.type,phase:params.item?.phase,text:params.item?.type==="agentMessage"?params.item.text:undefined})),
-        plan:events.some(event=>event.method==="turn/plan/updated" && event.params?.turnId===params.turn.id),
+        plan:events.some(event=>event.method==="turn/plan/updated" && event.params?.threadId===params.threadId && event.params?.turnId===params.turn.id),
       }));
       return {turns, answers:answers.map(node=>node.textContent), statuses:statuses.map(node=>node.textContent), oldCards,
         transcript:document.querySelector(".transcript").innerText,
-        nativeEvents:events.filter(event=>["turn/plan/updated","item/completed","turn/completed"].includes(event.method))};
+        nativeEvents:events.filter(event=>["turn/plan/updated","www/todoPublished","item/completed","turn/completed"].includes(event.method))};
     })()`;
     const prompts = fixtureTurnSummary ? [
       { request: "요약 검증 첫째", expected: "첫째 결과 확인" },
@@ -1683,13 +1683,37 @@ try {
     ];
     const nativeAgent = `${evidence}.then(state=>{
       const first = state.turns[0];
-      const artifacts = state.nativeEvents.filter(event=>event.params?.turnId===first?.id);
-      const completed = artifacts.find(event=>event.params?.item?.type==="subAgentActivity" && event.params.item.kind==="completed");
-      const id = completed?.params.item.agentThreadId;
-      const progress = first?.items.find(item=>item.type==="agentMessage" && item.phase==="commentary")?.text;
-      return { id, progress, plan:first?.plan, widgetId:document.querySelector('[data-testid="resource-sidebar"] [data-agent-status="completed"]')?.dataset.agentId,
-        visibleProgress:document.querySelector('.transcript')?.textContent,
-        visiblePlan:!!document.querySelector('[data-testid="resource-sidebar"] [data-testid="agent-plan"]') };
+      const artifacts = state.nativeEvents.filter(event=>event.params?.threadId===first?.threadId && event.params?.turnId===first?.id);
+      const items = artifacts.filter(event=>event.method==="item/completed").map(event=>event.params.item);
+      const completed = items.find(item=>item?.type==="subAgentActivity" && item.kind==="completed");
+      const progress = items.findLast(item=>item?.type==="agentMessage" && item.phase==="commentary")?.text;
+      const summary = items.findLast(item=>item?.type==="reasoning" && item.summary?.length)?.summary.join("\\n\\n");
+      const sidebar = document.querySelector('[data-testid="resource-sidebar"]');
+      const agents = Array.from(sidebar.querySelectorAll('[data-agent-id]'));
+      const widget = agents.find(node=>node.dataset.agentStatus==="completed");
+      const native = artifacts.findLast(event=>event.method==="turn/plan/updated");
+      const todo = artifacts.findLast(event=>event.method==="www/todoPublished" && !event.historical);
+      const fromTodo = !!todo && (!native || todo.params.items.some(row=>row.description || row.children?.length));
+      const source = fromTodo ? todo : native;
+      const rows = fromTodo ? todo.params.items : native?.params.plan;
+      const panel = sidebar.querySelector('[data-testid="agent-plan"]');
+      const displayed = Array.from(panel?.querySelectorAll('[data-plan-index]') ?? []);
+      const planMatches = source ? !!panel && panel.querySelector("time")?.dateTime===source.at
+        && panel.querySelector(".ao-section-title").textContent.includes("공개 할 일")===fromTodo
+        && rows.length===displayed.length && rows.every((row,index)=>{
+          const node = displayed[index];
+          const copy = node.querySelector(".ao-plan-copy");
+          const children = Array.from(node.querySelectorAll('[data-testid="agent-plan-child"]'));
+          return node.dataset.planStatus===row.status && (copy.querySelector("summary span") ?? copy.firstChild).textContent===row.step
+            && copy.querySelector(".ao-plan-detail")?.textContent===row.description
+            && children.length===(row.children?.length ?? 0) && children.every((child,i)=>
+              child.dataset.planStatus===row.children[i].status && child.lastElementChild.firstChild.textContent===row.children[i].step);
+        }) : !panel;
+      return { id:completed?.agentThreadId, path:completed?.agentPath, progress, summary, plan:first?.plan,
+        source:source?.method, rows, planMatches, visiblePlan:!!panel, agentCount:agents.length,
+        widgetId:widget?.dataset.agentId, widgetPath:widget?.querySelector("strong")?.textContent,
+        visibleProgress:document.querySelector(".transcript .turn-process-preview-commentary")?.textContent,
+        visibleSummary:document.querySelector('.transcript [data-testid="public-summary-preview"]')?.lastChild.textContent };
     })`;
     for (const [index, { request, expected }] of prompts.entries()) {
       await session.input(request);
@@ -1699,7 +1723,8 @@ try {
         && state.answers[${index}]?.includes(${JSON.stringify(expected)}) && state.answers.length===${index + 1} && state.oldCards===0)`, `실제 Native ${index + 1}번째 종료와 같은 턴의 최종 답변·요약`, 60_000);
       if (!fixtureTurnSummary && index === 0) {
         await session.wait(`${nativeAgent}.then(agent=>agent.id && agent.id===agent.widgetId && agent.progress
-          && agent.visibleProgress?.includes(agent.progress) && agent.plan===agent.visiblePlan)`, "첫째 Native 공개 진행과 완료된 하위 작업의 원문·Agent 표시 일치, 계획 수신 여부 대조");
+          && agent.agentCount===1 && agent.path===agent.widgetPath && agent.visibleProgress===agent.progress
+          && agent.summary===agent.visibleSummary && agent.planMatches)`, "첫째 Native 공개 진행과 완료된 하위 작업의 원문·Agent 표시 일치, 계획 수신 여부 대조");
         await fs.writeFile(path.join(directory, "first-agent.json"), JSON.stringify(await session.evaluate(nativeAgent), null, 2));
       }
     }
@@ -1723,7 +1748,9 @@ try {
     if (fixtureTurnSummary) await session.wait(previousFailure, "저장 대화 재열기 뒤 첫째 실패가 같은 요약에 남음");
     if (!fixtureTurnSummary) {
       const firstAgent = object(JSON.parse(await fs.readFile(path.join(directory, "first-agent.json"), "utf8")));
-      await session.wait(`${nativeAgent}.then(agent=>agent.id===${JSON.stringify(firstAgent.id)} && agent.plan===${JSON.stringify(firstAgent.plan)} && !agent.widgetId)`,
+      await session.wait(`${nativeAgent}.then(agent=>agent.id===${JSON.stringify(firstAgent.id)} && agent.plan===${JSON.stringify(firstAgent.plan)} && agent.agentCount===0 && !agent.visiblePlan
+        && agent.progress===${JSON.stringify(firstAgent.progress)} && agent.progress===agent.visibleProgress
+        && agent.summary===${JSON.stringify(firstAgent.summary)} && agent.summary===agent.visibleSummary)`,
         "재열기 뒤 첫째 턴의 하위 작업과 계획 상태를 복원하고 둘째 턴 Agent 패널에 섞지 않음");
     }
     await fs.writeFile(path.join(directory, "reopened-turns.json"), JSON.stringify(await session.evaluate(evidence), null, 2));
