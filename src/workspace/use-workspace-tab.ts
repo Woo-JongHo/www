@@ -4,7 +4,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { failureFilter, type MonitorDestination } from "../monitor/model/session-monitoring";
+import type { MonitorDestination } from "../monitor/model/session-monitoring";
 import      { useRendererProbe             } from "../diagnostics/renderer-probe" ;
 import      { useProjectList               } from "../projects/project-list"      ;
 import      { useWorkspaceChat             } from "./use-workspace-chat"          ;
@@ -42,7 +42,7 @@ function useMonitoring(
   const origin        = useRef<WorkspaceView | null>(null) ;
   const monitorButton = useRef<HTMLButtonElement>(null)    ;
   const [panel, setPanel] = useState<MonitorPanel>("activity");
-  const [eventFilter, setEventFilter] = useState<"all" | "errors" | "warnings">("all");
+  const [eventFilter, setEventFilter] = useState<"all" | "errors" | "warnings" | "failure">("all");
   const closeMonitor = useCallback(() => {
     const previous = origin.current;
     origin.current = null;
@@ -114,7 +114,7 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
     else {
       monitoring.navigate("monitoring");
       monitoring.setPanel(request.destination === "failed" ? "events" : "activity");
-      if (request.destination === "failed") monitoring.setEventFilter(failureFilter(events));
+      if (request.destination === "failed") monitoring.setEventFilter("failure");
     }
   }, [active, props.monitorRequest, sessionId, session.threadId, sameSession, monitorSelectionChanging, events]);
   useLayoutEffect(() => {

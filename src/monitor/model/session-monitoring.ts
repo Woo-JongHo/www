@@ -9,16 +9,16 @@ export type MonitorDestination = "approval" | "failed" | "activity";
 type MonitorEvent = Pick<ScopedAppEvent, "method" | "params">;
 
 /** 세션 실패를 일으킨 사건만 찾는다. 개별 명령 실패는 세션 실패가 아니다. */
-export function failureFilter(events: readonly MonitorEvent[]) {
-  let warned = false;
+export function currentFailure<T extends MonitorEvent>(events: readonly T[]): T[] {
+  let warning: T | undefined;
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index];
     if (event.method === "transport/connected" || event.method === "turn/startAccepted") break;
-    if (event.method === "transport/error") warned = true;
+    if (event.method === "transport/error") warning ??= event;
     if (event.method === "transport/closed" || event.method === "turn/startFailed"
-      || (event.method === "turn/completed" && eventSeverity(event) === "errors")) return "errors";
+      || (event.method === "turn/completed" && eventSeverity(event) === "errors")) return [event];
   }
-  return warned ? "warnings" : "all";
+  return warning ? [warning] : [];
 }
 
 export function eventMessage({ method, params }: MonitorEvent): string {
