@@ -296,7 +296,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   if (request.method !== 'turn/start') return;
   const passed = readFileSync('src/value.ts', 'utf8').startsWith('//');
   const response = { verdict: passed ? 'pass' : 'fail',
-    findings: passed ? [] : ['src/value.ts의 변경 의도를 주석에 남기세요.'] };
+    findings: passed ? ['목적 대조: 표시값 2', '사용 경로: src/value.ts:1 내보낸 값을 화면에 표시', '검증 근거: 값 검사 통과', '반례: 초기값 1은 실패'] : ['src/value.ts의 변경 의도를 주석에 남기세요.'] };
   const item = value => send({ method: 'item/completed', params: { threadId, turnId, item: value } });
   send({ id: request.id, result: { turn: { id: turnId } } });
   item({ type: 'userMessage', id: 'input', content: request.params.input });

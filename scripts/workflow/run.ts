@@ -19,7 +19,7 @@ import { createCodexInvocation, codexCapabilities, spawnCodex, waitForCodex } fr
 import { withWorkflowTiming } from "./timing.ts";
 import { assessWork, advanceWork, authorizationDigest, completeWork, openWork, readWork, recordReview, resumeWork, retryWorkWriter, verifyWork, setDecompositionPlan, withWorkExecutionLease } from "./work.ts";
 import { captureSource, criteriaDigest } from "./evidence.ts";
-import { loadReviewPolicy, reviewInputSelectionMatches, runReview } from "./review.ts";
+import { loadReviewPolicy, reviewInputSelectionMatches, reviewRequestsMatch, runReview } from "./review.ts";
 import { artifactStatus, developmentTools } from "./artifacts.ts";
 
 import type { Approval, WorkRecord, WorkLocation, WorkDecision } from "./types.ts";
@@ -46,6 +46,7 @@ export interface WorkflowOptions extends JsonObject {
   allowReviewFallback?: boolean;
   reviewAuthority?: ReviewAuthority;
   reviewInputPaths?: string[];
+  reviewRequests?: string[];
   repo?              : string                  ;
   workId?            : string                  ;
   request?           : string                  ;
@@ -391,6 +392,9 @@ async function executeDevelopmentWorkflow(options: WorkflowOptions, dependencies
     if (pending.length) {
       throw new Error(`필수 검증의 현재 증거가 필요합니다 (${pending.map(criterion => criterion.id).join(", ")}). verify를 먼저 실행하세요.`);
     }
+    if (options.reviewRequests !== undefined && !reviewRequestsMatch(record, options.reviewRequests)) {
+      throw new Error("reviewRequests가 이 작업의 접수 원문과 다릅니다.");
+    }
     const previous = record.workflow.reviews.at(-1);
     if (assessment.review.usable && previous && options.reviewAuthority === undefined
       && (options.reviewInputPaths === undefined || reviewInputSelectionMatches(repo, previous, options.reviewInputPaths))) {
@@ -408,6 +412,7 @@ async function executeDevelopmentWorkflow(options: WorkflowOptions, dependencies
       workPath: assessment.path,
       directRequest: options.direct === true && typeof options.request === "string" ? { direct: true, request: options.request } : undefined,
       inputPaths     : options.reviewInputPaths,
+      reviewRequests : options.reviewRequests,
     });
     const recording = await recordReview({ repo, workId: work.record.id, review, requestId: record.workflow.requestId });
     return { executed: true, review, ...(recording.recorded ? { work: recording } : {}), recording };

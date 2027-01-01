@@ -55,7 +55,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   const item = value => send({ method: 'item/completed', params: { threadId, turnId, item: value } });
   send({ id: request.id, result: { turn: { id: turnId } } });
   item({ type: 'userMessage', id: 'input', content: request.params.input });
-  item({ type: 'agentMessage', id: 'answer', phase: 'final_answer', text: JSON.stringify({ verdict: 'pass', findings: ['검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.'] }) });
+  item({ type: 'agentMessage', id: 'answer', phase: 'final_answer', text: JSON.stringify({ verdict: 'pass', findings: ['목적 대조: 보고서 연결', '사용 경로: src/check.ts:1 검사 결과를 보고서에 연결', '검증 근거: 검증 원장', '반례: 실패한 검사는 미완료', '검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.'] }) });
   send({ method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'completed' } } });
 });
 `;
@@ -133,7 +133,7 @@ test("완료 조건은 저작을 요구하고 기존 서술에 실제 완료 상
   // 별도 JSON-RPC 테스트 프로세스의 영수증을 현재 정책으로 검증한다.
   await installReviewFixture(repo, t);
   const review = await runReview({
-    repo, work: current.record, workPath: current.path, source: current.source,
+    repo, reviewRequests: ['작업 보고서 연결 검증'], work: current.record, workPath: current.path, source: current.source,
     criteriaDigest: criteriaDigest(current.record), policyInfo: await loadReviewPolicy({ root: repo }),
   });
   assert.equal(review.verdict, "pass", review.execution.error ?? undefined);

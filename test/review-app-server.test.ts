@@ -40,12 +40,13 @@ readline.createInterface({input:process.stdin}).on('line', line=>{
  if(mode==='protocol') return process.stdout.write('invalid JSON\n');
  if(mode==='stderr') {process.stderr.write('x'.repeat(2100000));return;}
  if(mode==='approval') return send({id:77,method:'item/commandExecution/requestApproval',params:{}});
- if(mode.startsWith('work-')) { const fs=require('node:fs'); const w=JSON.parse(fs.readFileSync('work-record.json','utf8')); if(mode==='work-stage') w.workflow.nextAction='build'; if(mode==='work-criteria') w.criteria[0].description+=' drift'; if(mode==='work-request') w.workflow.requestHash='0'.repeat(64); fs.writeFileSync('work-record.json',JSON.stringify(w)); }
+ if(mode.startsWith('work-')) { const fs=require('node:fs'); const w=JSON.parse(fs.readFileSync('work-record.json','utf8')); if(mode==='work-stage') w.workflow.nextAction='build'; if(mode==='work-criteria') w.criteria[0].description+=' drift'; if(mode==='work-scope') w.workflow.authorization.writePaths.push('extra.ts'); if(mode==='work-request') w.workflow.requestHash='0'.repeat(64); fs.writeFileSync('work-record.json',JSON.stringify(w)); }
  if(mode==='source') require('node:fs').appendFileSync('input.ts','\n// drift');
  const item = (type, extra) => send({method:'item/completed',params:{threadId:'thread-fixture',turnId:'turn-fixture',item:{id:'item-fixture',type,...extra}}});
  item('userMessage',{clientId:null,content:[{...m.params.input[0],text_elements:[]}],startedAtMs:1,completedAtMs:2});
  if(mode==='read-failure'||mode==='slow-start-read-failure') {item('commandExecution',{command:'cat missing.ts',exitCode:1,status:'completed'});return;}
  if(mode==='write-command') item('commandExecution',{command:'sed -i s/a/b/ input.ts',exitCode:0,status:'completed'});
+ if(mode==='outside-source') item('commandExecution',{command:'cat other.ts',exitCode:0,status:'completed'});
  if(mode==='wrapper'||mode==='bundle-scope-missing-read') item('commandExecution',{command:"/bin/zsh -lc 'cat input.ts'",exitCode:0,status:'completed'});
  const rgRead={command:'rg -n absent input.ts',exitCode:1,status:'failed',aggregatedOutput:null};
  const readModes={
@@ -86,6 +87,10 @@ readline.createInterface({input:process.stdin}).on('line', line=>{
  if(mode==='commentary') item('agentMessage',{phase:'commentary',text:'검토를 시작합니다.'});
  const binding=JSON.parse(m.params.input[0].text.split('\n').at(-1));
  const findings=!mode.startsWith('bundle-scope-missing')&&binding.inputSelection?.omitted.length?['검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.']:[];
+ if(binding.purposeRequests && mode!=='missing-purpose') {
+   const location=mode==='bad-purpose-path'?'absent.ts:1':mode==='bad-purpose-line'?'input.ts:999':binding.inputBundle[0].path+':1';
+   findings.push('목적 대조: 읽기 전용 확인','사용 경로: '+location+(mode==='empty-description'?'에서':mode==='particle'?'에서 입력에서 결과까지 확인':' 입력에서 결과까지 확인'),'검증 근거: 입력 묶음과 결과 비교','반례: 입력 누락 여부 확인');
+ }
  if(mode!=='no-final') item('agentMessage',{phase:'final_answer',text: mode==='bad-final'?'plain text':JSON.stringify(mode==='rg-final-fail'?{verdict:'fail',findings:['실제 최종 결함 판정 보존']}:{verdict:'pass',findings})});
  // 완료가 turn/start response보다 빠른 경쟁을 의도적으로 만든다.
  send({method:'turn/completed',params:{threadId:'thread-fixture',turn:{id:'turn-fixture',status:'completed'}}});
@@ -180,7 +185,7 @@ async function options(repo: string) {
   const policyInfo = await loadReviewPolicy({ root });
   const request = '이 작업의 독립 검토는 Terra로 실행해줘';
   const authority: ReviewAuthority = { source: "cli_direct_user_request", workId: record.id, workRequestHash: record.workflow.requestHash, request, requestHash: hash(request), model: 'gpt-6.1-terra', stage: 'review', sourceDigest: source.digest, criteriaDigest: criteriaDigest(record), policyHash: policyInfo.hash };
-  return { repo, work: record, source, criteriaDigest: criteriaDigest(record), policyInfo, inputPaths: ['input.ts'], authority, directRequest: { direct: true, request } };
+  return { repo, work: record, reviewRequests: ['기존 구현 요청'], source, criteriaDigest: criteriaDigest(record), policyInfo, inputPaths: ['input.ts'], authority, directRequest: { direct: true, request } };
 }
 
 test('실제 subprocess RPC와 빠른 완료를 대조하고 server-selected Terra를 수용한다', async t => {
@@ -204,7 +209,9 @@ test('실제 subprocess RPC와 빠른 완료를 대조하고 server-selected Ter
   assert.equal(receipt.inputSnapshot.files[0].digest, hash(receipt.inputBundle[0].content));
   assert.equal(receipt.appServer.threadId, 'thread-fixture');
   assert.equal(receipt.appServer.turnId, 'turn-fixture');
-  assert.deepEqual(receipt.appServer.finalResponse, { verdict: 'pass', findings: [] });
+  assert.deepEqual(receipt.context.purposeRequests, ['기존 구현 요청']);
+  assert.deepEqual(receipt.appServer.finalResponse, { verdict: 'pass', findings: review.findings });
+  assert.ok(review.findings.includes('사용 경로: input.ts:1 입력에서 결과까지 확인'));
   for (const field of ['model', 'modelProvider', 'sandbox', 'cwd']) {
     const changed = structuredClone(receipt);
     const frame = changed.appServer.frames.find((v: { raw: string }) => JSON.parse(v.raw).result?.model);
@@ -237,6 +244,7 @@ test('실제 subprocess RPC와 빠른 완료를 대조하고 server-selected Ter
     () => { opts.work.workflow.requestHash = hash('other'); },
     () => { opts.work.workflow.authorization.requestHash = hash('other'); },
     () => { opts.work.workflow.authorization.source = 'renderer'; },
+    () => { opts.work.workflow.authorization.verifierCommands.push('changed'); },
     () => { opts.work.workflow.nextAction = 'build'; },
   ]) { const old = structuredClone(opts.work); mutate(); assert.equal(check().usable, false); Object.assign(opts.work, old); }
   const authorityPath = path.join(repo, review.authority.path);
@@ -246,6 +254,45 @@ test('실제 subprocess RPC와 빠른 완료를 대조하고 server-selected Ter
   await fs.writeFile(authorityPath, originalAuthority);
   await fs.appendFile(path.join(repo, 'input.ts'), '\n// changed');
   assert.equal(validateReview({ repo, work: opts.work, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash, review, sourceDigest: (await captureSource({ repo, inputs: ['input.ts'] })).digest, criteriaDigest: opts.criteriaDigest }).usable, false);
+});
+
+test('원문을 접수 순서와 대조하고 목적 누락과 잘못된 위치를 통과시키지 않는다', async t => {
+  const repo = await setup(t), opts = await options(repo);
+  for (const reviewRequests of [[], ['다른 요청'], ['기존 구현 요청', '추가']]) {
+    await assert.rejects(runReview({ ...opts, reviewRequests }), /reviewRequests/);
+  }
+  await assert.rejects(fs.access(path.join(repo, '.www/process-starts')), /ENOENT/);
+  for (const mode of ['missing-purpose', 'bad-purpose-path', 'bad-purpose-line', 'empty-description']) {
+    process.env.WWW_REVIEW_FIXTURE_MODE = mode;
+    const review = await runReview(opts);
+    assert.equal(review.verdict, 'not_run');
+    assert.equal(review.execution.error, 'purpose_review_missing');
+    const replay = validateReview({ repo, work: opts.work, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash,
+      review: { ...review, verdict: 'pass' }, sourceDigest: opts.source.digest, criteriaDigest: opts.criteriaDigest });
+    assert.ok(replay.reasons.includes('purpose_review_missing'));
+  }
+});
+
+test('후속 요청은 최초 요청을 대체하지 않고 연속 중복만 제거한다', async t => {
+  const repo = await setup(t), opts = await options(repo);
+  const current = opts.work.workflow;
+  const after = { requestId: current.requestId, authorization: current.authorization, inputs: current.inputs };
+  const before = { ...after, requestId: 'first', authorization: { ...current.authorization, requestHash: hash('최초 목적') } };
+  const entry = { version: 2 as const, authorizedAt: new Date().toISOString(), payloadDigest: hash('fixture'), before, after };
+  current.continuations = [{ ...entry, after: before }, entry];
+  for (const reviewRequests of [['기존 구현 요청'], ['기존 구현 요청', '최초 목적']]) {
+    await assert.rejects(runReview({ ...opts, reviewRequests }), /reviewRequests/);
+  }
+  const reviewRequests = ['최초 목적', '기존 구현 요청'];
+  process.env.WWW_REVIEW_FIXTURE_MODE = 'particle';
+  const review = await runReview({ ...opts, reviewRequests });
+  assert.equal(review.verdict, 'pass');
+  const receipt = JSON.parse(await fs.readFile(path.join(repo, review.receiptPath), 'utf8'));
+  assert.deepEqual(receipt.context.purposeRequests, reviewRequests);
+  const check = () => validateReview({ ...opts, review, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash, sourceDigest: opts.source.digest });
+  assert.equal(check().usable, true);
+  before.authorization.requestHash = hash('바뀐 목적');
+  assert.ok(check().reasons.includes('purpose_review_missing'));
 });
 
 test('합성 과거 영수증은 정확한 legacy/guided 템플릿만 받고 fail 판정을 보존한다', async t => {
@@ -275,7 +322,7 @@ test('합성 과거 영수증은 정확한 legacy/guided 템플릿만 받고 fai
     const synthetic = JSON.parse(original);
     if (promptVersion === undefined) delete synthetic.promptVersion;
     else synthetic.promptVersion = promptVersion;
-    const findings = verdict === 'fail' ? ['과거 합성 검토에서 보존할 결함'] : [];
+    const findings = verdict === 'fail' ? ['과거 합성 검토에서 보존할 결함'] : review.findings;
     const finalResponse = { verdict, findings };
     synthetic.appServer.finalResponse = finalResponse;
     synthetic.appServer.frames = synthetic.appServer.frames.map((frame: { direction: string; raw: string }) => {
@@ -419,7 +466,7 @@ test('실제 현재 work의 별도 Terra authority가 record/status/complete cor
   const policyInfo = await loadReviewPolicy({ root: repo });
   const request = '이번 검토는 Terra를 직접 선택한다';
   const authority: ReviewAuthority = { source: "cli_direct_user_request", workId, workRequestHash: before.record.workflow.requestHash, request, requestHash: hash(request), model: 'gpt-6.1-terra', stage: 'review', sourceDigest: assessment.source.digest, criteriaDigest: criteriaDigest(before.record), policyHash: policyInfo.hash };
-  const cliOptions = { repo, role: 'www-dev', direct: true, execute: true, eventId: 'review-event', request, decision: { intent: 'review', workId }, reviewAuthority: authority, reviewInputPaths: ['input.ts'] };
+  const cliOptions = { repo, role: 'www-dev', direct: true, execute: true, eventId: 'review-event', reviewRequests: ['기존 구현 요청'], request, decision: { intent: 'review', workId }, reviewAuthority: authority, reviewInputPaths: ['input.ts'] };
   const result = await withWorkLock(repo, async () => {
     const execution = await new Promise<{ code: number; stdout: string }>(resolve => execFile(process.execPath, [path.join(root, 'scripts/workflow.ts'), JSON.stringify(cliOptions)], { cwd: repo, timeout: 120_000 }, (error, stdout) => resolve({ code: error && 'code' in error && typeof error.code === 'number' ? error.code : error ? -1 : 0, stdout })));
     assert.equal(execution.code, 1, execution.stdout);
@@ -437,7 +484,8 @@ test('실제 현재 work의 별도 Terra authority가 record/status/complete cor
   assert.equal(after.review.usable, true);
   assert.equal(after.complete, true);
   assert.deepEqual(await runTypedWorkflow(reviewOptions), { executed: false, workId, reviewReused: after.record.workflow.reviews.at(-1)?.id });
-  await assert.rejects(runTypedWorkflow({ ...reviewOptions, reviewInputPaths: ['input.ts', '../other.ts'] }), /검토 입력은 프로젝트 내부 상대 경로/);
+  await assert.rejects(runTypedWorkflow({ ...reviewOptions, reviewRequests: ['다른 요청'] }), /reviewRequests/);
+  await assert.rejects(runTypedWorkflow({ ...reviewOptions, reviewRequests: ['기존 구현 요청'], reviewInputPaths: ['input.ts', '../other.ts'] }), /검토 입력은 프로젝트 내부 상대 경로/);
   assert.equal(await fs.readFile(path.join(repo, '.www/process-starts'), 'utf8'), 'started\n');
   const authored = await finishWorkReport({ repo, workId, narrative: { summary: '격리 RPC fixture 검토', before: '직접 Terra 선택 불가', after: '원장에 검토 기록 수용', changes: ['읽기 전용 결과를 수용했다.'], decisions: [], limitations: ['유료 모델 실행이 아니다.'], next: [] } });
   const reportAssessment = await assessReportedWork({ repo, workId });
@@ -461,7 +509,7 @@ test('검토 중 현재 단계·기준·접수 hash 변경은 durable not_run으
   const repo = await setup(t);
   await fs.mkdir(path.join(repo, 'agents/www'), { recursive: true });
   await fs.copyFile(path.join(root, 'agents/www/review-policy.json'), path.join(repo, 'agents/www/review-policy.json'));
-  for (const mode of ['work-stage', 'work-criteria', 'work-request']) {
+  for (const mode of ['work-stage', 'work-criteria', 'work-request', 'work-scope']) {
     const opts = await options(repo);
     const workPath = path.join(repo, 'work-record.json');
     await fs.writeFile(workPath, JSON.stringify(opts.work));
@@ -486,6 +534,14 @@ test('정상 wrapper 읽기를 실제 RPC subprocess에서 수용한다', async 
   assert.equal(result.verdict, 'pass');
   const receipt = JSON.parse(await fs.readFile(path.join(repo, result.receiptPath), 'utf8'));
   assert.deepEqual(receipt.appServer.readScope, { bundleOnly: false, commandsObserved: ["/bin/zsh -lc 'cat input.ts'"] });
+  await fs.writeFile(path.join(repo, 'other.ts'), 'outside');
+  process.env.WWW_REVIEW_FIXTURE_MODE = 'outside-source';
+  const opts = await options(repo);
+  const outside = await runReview(opts);
+  assert.equal(outside.execution.error, 'review_scope_undeclared');
+  const replay = validateReview({ repo, work: opts.work, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash,
+    review: { ...outside, verdict: 'pass' }, sourceDigest: opts.source.digest, criteriaDigest: opts.criteriaDigest });
+  assert.ok(replay.reasons.includes('review_scope_undeclared'));
 });
 
 
@@ -520,7 +576,7 @@ test('선택 bytes와 미포함 full manifest를 같은 prompt/receipt에 묶고
   assert.deepEqual(receipt.appServer.readScope, { bundleOnly: true, commandsObserved: [] });
   const validate = (candidate = review) => validateReview({ repo, work: opts.work, policy: opts.policyInfo.policy, policyHash: opts.policyInfo.hash, review: candidate, sourceDigest: opts.source.digest, criteriaDigest: opts.criteriaDigest });
   assert.equal(validate().usable, true);
-  assert.deepEqual(review.findings, ['검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.']);
+  assert.ok(review.findings.includes('검토 범위는 제공된 파일 묶음과 실제로 읽은 파일이다.'));
 
   const formerPath = path.join(repo, undeclared.receiptPath);
 
@@ -624,6 +680,12 @@ test('현재 작업의 기준/검증만 추가 선택하고 다른 작업의 원
   assert.equal(opts.work.workflow.reviews.at(-1)?.id, review.id);
   assert.equal(opts.work.workflow.nextAction, 'complete');
   assert.notEqual(await fs.readFile(path.join(repo, workPath), 'utf8'), beforeWork);
+  const ledger = await fs.readFile(path.join(repo, workPath));
+  const changed = JSON.parse(ledger.toString());
+  changed.workflow.authorization.writePaths.push('extra.ts');
+  await fs.writeFile(path.join(repo, workPath), JSON.stringify(changed));
+  assert.equal(check().usable, false);
+  await fs.writeFile(path.join(repo, workPath), ledger);
   assert.deepEqual(check(), { usable: true, reasons: [] });
   for (const name of ['spec.md', 'verification.md']) {
     const file = path.join(repo, directory, name);
