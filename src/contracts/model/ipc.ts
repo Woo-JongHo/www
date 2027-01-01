@@ -3,7 +3,7 @@
  * @architecture arch.native.protocol
  * @implements RESP-NATIVE-PROTOCOL
  */
-import type { DashboardSnapshot, DashboardWorkDetail } from "./dashboard";
+import type { DashboardSnapshot, DashboardWorkDetail, WorkDecision, WorkDecisionCommand } from "./dashboard";
 import type { OperationsCommand, OperationsSnapshot } from "./operations";
 import type { FtaNodeMap, RpaStandardSnapshot } from "./node-map";
 import type { ResourceSnapshot } from "./activity";
@@ -37,6 +37,12 @@ export interface WwwApi<MapSnapshot> {
   ftaNodeMap(selection: SelectionRef): Promise<FtaNodeMap>;
   rpaStandard(selection: SelectionRef): Promise<RpaStandardSnapshot>;
   dashboardWork(selection: SelectionRef, projectKey: string, workId: string): Promise<DashboardWorkDetail>;
+  workCatalog(selection: SelectionRef, projectKey: string): Promise<DashboardWorkDetail[]>;
+  changeWorkDecision(selection: SelectionRef, input: WorkDecisionCommand): Promise<WorkDecision>;
+  linkWork(selection: SelectionRef, threadId: string, workId: string): Promise<void>;
+  retryWorkVerification(selection: SelectionRef, input: {
+    threadId: string; workId: string; digest: string; attemptId: string; criterionIds: string[]; requestId: string;
+  }): Promise<{ attemptId: string; result: "passed" | "failed" }>;
   workVerificationArtifact(selection: SelectionRef, threadId: string, workId: string, attemptId: string, path: string): Promise<string>;
   selectWww(selection: SelectionRef): Promise<ConversationSelection>;
   setProjectFavorite(selection: SelectionRef, workspaceKey: string, favorite: boolean): Promise<void>;

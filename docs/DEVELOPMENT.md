@@ -470,3 +470,7 @@ enabled의 write/check는 동일 논리경로 `src/architecture.generated.json`�
 - 기준 커밋에서 한 작업이라도 표본을 평가하지 못하면 그 표본을 물려받은 커밋의 점수도 다시 계산한다. 최초 실행, 캐시 손상, 분석 코드나 TypeScript 버전 변경 시 전체 계산한다. 얕은 복제는 캐시 없이 보이는 이력만 계산한다. `npm run health -- --full`로 캐시를 읽지 않고 다시 만들 수 있다.
 - 결과에는 커밋 ID, 첫 부모, 제목, 시각, 변경 경로와 집계가 담긴다. 소스 본문과 작성자 이메일은 담지 않는다. 배포본에도 커밋 제목과 경로가 포함되므로 배포 전에 공개 범위를 확인한다.
 - 테스트는 `bun test test/architecture-health.test.ts test/health-view.test.tsx test/workspace-conversation-stream.test.ts`, Electron 연결은 빌드 뒤 `node scripts/verify-architecture.ts`로 확인한다.
+
+### Work 화면과 실행 경계 확인
+
+`bun test test/work-*.test.ts test/work-*.test.tsx test/native-session.test.ts`로 작업 조회·버전 충돌·연결·실패 재실행을 확인한다. W-24는 테스트 전용이다. 실행 확인은 별도 사용자 프로필과 격리된 작업 원장을 사용한다. 대화 연결과 결정 검토, 재실행의 네이티브 확인을 구분하고 취소 뒤 원장이 바뀌지 않았는지 확인한다. 실제 실행은 승인된 개별 Bun 또는 Node 테스트 파일만 지원한다. 단순 탐색으로 실행 권한이 부여되지 않는다.

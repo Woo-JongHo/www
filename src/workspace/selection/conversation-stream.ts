@@ -18,6 +18,39 @@ export function initialConversationStream(): ConversationStream {
   return { events: [], reconnect: null, activity: createActivitySidebarState() };
 }
 
+export function workMessageSources(blocks: readonly Block[], threadId: string | null) {
+  const sources: { id: string; label: string }[] = [];
+  if (!threadId) return sources;
+  for (let index = blocks.length - 1; index >= 0; index--) {
+    const block = blocks[index];
+    if (!block || block.threadId !== threadId || (block.kind !== "user" && block.kind !== "answer")) continue;
+    if (block.kind === "user" ? block.state !== "accepted" : block.streaming) continue;
+    let id = block.id;
+    if (block.kind === "user") {
+      // 추가 지시는 첫 질문과 턴을 공유한다.
+      if (block.nativeItemId && block.turnId) id = `history:${threadId}:${block.turnId}:${block.nativeItemId}`;
+      else if (!block.clientUserMessageId && block.turnId) id = block.turnId;
+    }
+    const preview = block.text.trim().slice(0, 80).replace(/\s+/g, " ");
+    if (preview) sources.push({ id, label: (block.kind === "user" ? "질문 · " : "답변 · ") + preview });
+  }
+  return sources;
+}
+
+export function workSourceTarget(blocks: readonly Block[], threadId: string | null, source: string) {
+  if (!threadId || !source) return null;
+  const current = blocks.filter(block => block.threadId === threadId);
+  const matches = current.filter(block => {
+    if (block.id === source) return true;
+    if (!block.turnId) return false;
+    if (block.kind === "answer") return block.id === `${threadId}:${block.turnId}:${source}`;
+    return block.kind === "user" && !!block.nativeItemId && (block.nativeItemId === source
+      || source === `history:${threadId}:${block.turnId}:${block.nativeItemId}`);
+  });
+  if (matches.length) return matches.length === 1 ? matches[0]!.id : null;
+  return current.find(block => block.turnId === source)?.id ?? null;
+}
+
 interface Arrival {
   selection: SelectionRef;
   threadId: string | null;

@@ -259,6 +259,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .monitoring-identity{padding:20px 24px;overflow-wrap:anywhere}.monitoring-identity h1{font-size:21px}.home-list-actions{display:grid;gap:8px;padding:8px 14px}.monitoring-work .na-scroll{overflow:visible}.monitoring-work .pbody{overflow:visible}
 
 .reports-screen{grid-column:2/-1;display:flex;min-height:0;min-width:0}.reports-screen>.reports-work{flex:1}
+.session-surface:has(>.workspace-work-screen:not([hidden])) {
+  grid-template-columns:clamp(165px,21vw,245px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 28px;
+}
+.workspace-work-screen { grid-area:1/2;display:flex;min-height:0;min-width:0 }
+.workspace-work-screen>.ww-work { flex:1;min-width:0;min-height:0 }
 .session-surface:has(.work:not([hidden])){grid-template-columns:268px minmax(0,1fr) 340px}
 .session-surface:has(.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){grid-template-columns:268px minmax(0,1fr) 0}
 .session-surface:has(.reports-screen:not([hidden])){grid-template-columns:220px minmax(0,1fr) 0}

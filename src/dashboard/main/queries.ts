@@ -4,7 +4,7 @@
  * @architecture arch.native.lifecycle
  * @implements RESP-NATIVE-LIFECYCLE
  */
-import { readDashboard, readDashboardWork } from "./dashboard";
+import { readDashboard, readDashboardWork, readWorkCatalog } from "./dashboard";
 import { readRpaStandard } from "../../node-map/main/rpa-standard";
 import type { FtaNodeMap, ProjectInfo } from "../../shared";
 import type { RegisterChannel } from "../../bridge/main/channels";
@@ -42,6 +42,19 @@ export function registerProjectQueries(handle: RegisterChannel, queries: Project
     assertSelection(expected);
     if (root === queries.wwwRoot || !registered.some(project => project.path === root)) return null;
     const result = await readRpaStandard(root);
+    assertSelection(expected);
+    return result;
+  });
+  handle("dashboard:catalog", async (_event, expected, projectKey) => {
+    assertSelection(expected);
+    if (typeof projectKey !== "string" || !projectKey || projectKey === "fta-origin") throw Error("프로젝트 식별자가 올바르지 않습니다.");
+    const root = queries.workspace();
+    const registered = await queries.projects();
+    assertSelection(expected);
+    const matches = registered.filter(item => item.projectId === projectKey);
+    const project = matches[0];
+    if (matches.length !== 1 || !project || !root || project.path !== root) throw Error("현재 선택한 프로젝트만 조회할 수 있습니다.");
+    const result = await readWorkCatalog({ key: projectKey, name: project.name, path: root, kind: project.isWww ? "www" : "rpa" });
     assertSelection(expected);
     return result;
   });

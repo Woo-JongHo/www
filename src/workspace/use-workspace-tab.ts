@@ -92,7 +92,7 @@ export function useWorkspaceTab(props: WorkspaceTabProps) {
   const agentToggleRef       = useRef<HTMLButtonElement>(null) ;
   const chat = useWorkspaceChat({
     session, active, view, agentToggleRef, themeReady, onThemeChange, setView,
-    catalogVisible: active && chatNavigationOpen && !projectList.projectListOpen && (view === "chat" || view === "ecosystem"),
+    catalogVisible: active && chatNavigationOpen && !projectList.projectListOpen && (view === "chat" || view === "work" || view === "ecosystem"),
   });
 
   const monitoring = useMonitoring(view, chat.promptInput, active && view === "monitoring",

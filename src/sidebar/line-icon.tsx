@@ -6,6 +6,7 @@
  * @implements RESP-CHAT-WORKSPACE
  */
 const iconPaths = {
+  work    : "M4 5h16v15H4zM8 5V3h8v2M8 12l3 3 5-6",
   network : "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
   search  : "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
   compose : "M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M17 3l4 4-9 9-5 1 1-5z",

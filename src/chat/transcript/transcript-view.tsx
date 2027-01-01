@@ -172,10 +172,12 @@ const TranscriptRows = memo(function TranscriptRows(props: GroupedRows) {
       ? { id: answerId, tabIndex: -1, role: "group", "aria-label": "Codex 최종 답변" }
       : undefined;
 
-    return <div className="chat-flow-item" key={currentKey + ":" + blockKey(block)} {...answerTarget}>
+    return <div className="chat-flow-item" key={currentKey + ":" + blockKey(block)} {...answerTarget}
+      data-work-message={process ? undefined : block.id} data-work-turn={block.turnId}
+      data-work-native={block.kind === "user" ? block.nativeItemId : undefined}>
       {process
         ? <TurnProcess blocks={process} memoryKey={"process:" + blockKey(block)} live={props.working && isCurrent(block)} elapsed={elapsed}>
-            {process.map(item => <div className="chat-flow-item" key={blockKey(item)}>{renderBlock(item)}</div>)}
+            {process.map(item => <div className="chat-flow-item" key={blockKey(item)} data-work-message={item.id}>{renderBlock(item)}</div>)}
           </TurnProcess>
         : renderBlock(block)}
       {result && <TurnStatus blocks={result.blocks} turn={result.turn} current={isCurrent(anchor)}

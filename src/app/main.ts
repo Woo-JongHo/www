@@ -67,11 +67,21 @@ function publishSessions(): void {
 }
 let mapTimer: ReturnType<typeof setInterval> | undefined;
 
+async function confirmWorkAction(message: string) {
+  if (!window || window.isDestroyed()) return false;
+  const { response } = await dialog.showMessageBox(window, {
+    type: "warning", message: "작업 변경을 확인해 주세요.", detail: message,
+    buttons: ["취소", "확인"], cancelId: 0, defaultId: 0,
+  });
+  return response === 1;
+}
+
 function addSession(workspace: string, projectId: string | null) {
   return sessionHost.addSession({
     id: randomUUID(), workspace, projectId, appVersion: appBuildInfo.version,
     ledger, projects: projectHost.projects, wwwRoot: WWW_ROOT, dist: DIST,
     allowDevelopmentTools: !ARCHIVED_APP,
+    confirmWorkAction,
     ftaNodeMap: projectHost.ftaNodeMap,
     onEvent: event => window?.webContents.send("app:event", event),
     onResources: snapshot => window?.webContents.send("activity:resources", snapshot),
@@ -313,8 +323,10 @@ function registerIpc(): void {
     const archiveTemp = (app.isPackaged || PROBE_PATH) && extname(APP_PATH) === ".asar" ? app.getPath("temp") : undefined;
     return { ...projectHost.wwwNodeMap(archiveTemp), health: healthHistory() };
   });
-  const scopedChannels = ["dashboard:get", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:older", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
-  for (const channel of scopedChannels) ipcMain.handle(channel, (_event, ...args: unknown[]) => {
+  const scopedChannels = ["dashboard:get", "dashboard:catalog", "dashboard:decision", "dashboard:link", "verification:retry", "verification:artifact", "rpa:standard", "rpa:node-map", "projects:www", "conversations:list", "conversations:older", "conversations:open", "conversations:new", "activity:refresh", "activity:resources", "projects:list", "projects:favorite", "projects:switch", "projects:connect", "thread:start", "models:list", "thread:compact", "thread:side-question", "thread:goal", "turn:start", "turn:steer", "turn:interrupt", "approval:respond", "events:get"];
+  for (const channel of scopedChannels) ipcMain.handle(channel, (event, ...args: unknown[]) => {
+    if ((channel === "dashboard:decision" || channel === "dashboard:link" || channel === "verification:retry")
+      && (!window || event.senderFrame !== window.webContents.mainFrame)) throw new Error("WWW 기본 창에서만 작업을 변경할 수 있습니다.");
     const { session, selection } = selectedSession(args[0]);
     const payload = args.slice(1);
     const service = feedback;

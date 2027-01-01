@@ -13,10 +13,10 @@ test("프로젝트에 따른 메뉴 노출과 실패·리포트 안내를 구분
   const origin   = sidebarNavigation({ ...state, projectId: "fta-origin", failedDraft: true, reportHint: "새 보고서" }) ;
   const standard = sidebarNavigation({ ...state, projectId: "other", showRpaStandard: true })                           ;
 
-  expect(normal.visiblePages.map(page => page.id)  ).toEqual      (["dashboard", "chat", "ecosystem", "reports", "monitoring"]                ) ;
+  expect(normal.visiblePages.map(page => page.id)).toEqual(["dashboard", "chat", "work", "ecosystem", "reports", "monitoring"]);
   expect(origin.visiblePages).toEqual(normal.visiblePages);
   expect(origin.visiblePages.filter(page => page.label === "Node Map").map(page => page.id)).toEqual(["ecosystem"]);
-  expect(standard.visiblePages.map(page => page.id)).toEqual      (["dashboard", "rpa-standard", "chat", "ecosystem", "reports", "monitoring"]) ;
+  expect(standard.visiblePages.map(page => page.id)).toEqual(["dashboard", "rpa-standard", "chat", "work", "ecosystem", "reports", "monitoring"]);
   expect(normal.hints                              ).toMatchObject({ chat: "", reports: "" }                                                  ) ;
   expect(origin.hints                              ).toMatchObject({ chat: "실패한 요청 확인", reports: "새 보고서" }                         ) ;
 });

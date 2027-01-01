@@ -1,10 +1,26 @@
 /** @verifies RESP-CHAT-WORKSPACE */
 import { expect, test } from "bun:test";
-import { advanceConversationStream, conversationStatus, initialConversationStream, visibleTurnSummary } from "../src/workspace/selection/conversation-stream";
+import { advanceConversationStream, conversationStatus, initialConversationStream, visibleTurnSummary, workMessageSources, workSourceTarget } from "../src/workspace/selection/conversation-stream";
+import { restoreConversationEvents } from "../src/session/main/conversations";
+import { project } from "../src/chat/model/projection";
 import type { ScopedAppEvent } from "../src/shared";
 
 const selection = { sessionId: "tab", workspaceKey: "repo", processEpoch: "host", selectionEpoch: 1 };
 const arrival = { selection, threadId: "a", snapshot: [], live: [], following: false, reset: false, resetActivity: false };
+
+test("Work 결정 출처에는 선택 대화에서 확정된 질문과 답변만 최신순으로 표시한다", () => {
+  const message = { kind: "answer", threadId: "a", turnId: "turn", id: "done", text: "최종\n답변", streaming: false } as const;
+  expect(workMessageSources([message], null)).toEqual([]);
+  expect(workMessageSources([
+    { kind: "user", id: "local", threadId: "a", turnId: "turn", text: "질문", state: "accepted", error: null },
+    { kind: "user", id: "steer", threadId: "a", turnId: "turn", text: "보충", state: "accepted", error: null, clientUserMessageId: "steer-id" },
+    message, { ...message, threadId: "b" }, { ...message, id: "partial", streaming: true },
+  ], "a")).toEqual([
+    { id: "done", label: "답변 · 최종 답변" },
+    { id: "steer", label: "질문 · 보충" },
+    { id: "turn", label: "질문 · 질문" },
+  ]);
+});
 
 function event(seq: number, method = "turn/started", connectionGeneration = 1): ScopedAppEvent {
   return {
@@ -12,6 +28,26 @@ function event(seq: number, method = "turn/started", connectionGeneration = 1): 
     params: { threadId: "a", turnId: "turn" },
   };
 }
+
+test("복원된 Work 출처는 같은 대화·턴의 원본 ID와 복원 ID를 모두 찾으며 중복은 추측하지 않는다", () => {
+  const thread = "thread-persisted";
+  const turn = { id: "turn-1", status: "completed", items: [
+    { type: "userMessage", id: "u-turn-1", content: [{ type: "text", text: "원문" }] },
+    { type: "agentMessage", id: "answer:1", text: "답변" },
+  ] };
+  const restore = (turns: typeof turn[]) => project(restoreConversationEvents(thread, turns, true)
+    .map((entry, seq) => ({ ...entry, seq, at: "2027-01-01" }))).blocks;
+  const blocks = restore([turn]);
+  const historyId = "history:thread-persisted:turn-1:u-turn-1";
+  for (const source of ["u-turn-1", historyId, "turn-1"]) expect(workSourceTarget(blocks, thread, source)).toBe(historyId);
+  expect(workSourceTarget(blocks, thread, "answer:1")).toBe("thread-persisted:turn-1:answer:1");
+  expect(workSourceTarget(blocks, "other", "u-turn-1")).toBeNull();
+  expect(workSourceTarget(blocks, thread, "history:thread-persisted:turn-2:u-turn-1")).toBeNull();
+  const repeated = restore([turn, { ...turn, id: "turn-2" }]);
+  expect(workSourceTarget(repeated, thread, "u-turn-1")).toBeNull();
+  expect(workSourceTarget(repeated, thread, historyId)).toBe(historyId);
+  expect(workMessageSources(repeated, thread).map(item => item.id)).toContain(historyId);
+});
 
 test("이전 내용을 읽는 동안 새 사건만 알리고 중복·다른 선택·다른 대화는 제외한다", () => {
   const first = advanceConversationStream(initialConversationStream(), { ...arrival, live: [event(1)] });

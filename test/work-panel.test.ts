@@ -338,6 +338,68 @@ test("원문을 읽는 동안 같은 작업의 패널 갱신이 실패하면 이
   } finally { panel.reset(); }
 });
 
+test("재실행 표시는 같은 작업 갱신에 유지하되 연결 전환이나 이력 재생으로 복원하지 않는다", async () => {
+  const events: AppEvent[] = [];
+  let digest = detail.digest;
+  const panel = createWorkPanelSession({
+    publish: value => events.push(event(events.length + 1, value)),
+    verificationPending: () => false, canRefresh: () => true, refresh: async () => null,
+    read: async () => ({ ...detail, digest }),
+  });
+  const refresh = () => panel.select("/workspace", "thread", [detail.workId], false, () => true);
+  const current = () => projectWorkPanel(events, "thread");
+  const target = { attemptId: "attempt-1", criterionIds: ["WORK-3"] };
+  try {
+    await refresh();
+    const finish = panel.beginRetry(target);
+    expect(workVerificationState(current()).checking).toBe(true);
+    expect(current()?.detail?.criteria).toEqual(detail.criteria);
+    digest = "b".repeat(64);
+    await refresh();
+    expect(current()?.retrying).toEqual(target);
+    expect(current()?.detail?.digest).toBe(digest);
+    expect(projectWorkPanel(events.map(row => ({ ...row, historical: true })), "thread")?.retrying).toBeUndefined();
+    finish();
+    expect(current()?.retrying).toBeUndefined();
+    const endOld = panel.beginRetry(target);
+    panel.reset();
+    await refresh();
+    expect(current()?.retrying).toBeUndefined();
+    panel.beginRetry({ ...target, attemptId: "attempt-2" });
+    endOld();
+    expect(current()?.retrying?.attemptId).toBe("attempt-2");
+    panel.clearRetry();
+    expect(current()?.retrying).toBeUndefined();
+    panel.beginRetry(target);
+    if (!panel.snapshot) throw Error("작업 연결 없음");
+    panel.publish({ ...panel.snapshot, workId: "other", detail: { ...detail, workId: "other" } });
+    expect(current()?.retrying).toBeUndefined();
+  } finally { panel.reset(); }
+});
+
+test("검증 로그를 IPC로 반환하기 전에 인증 정보만 가리고 실패 근거는 보존한다", async () => {
+  const threadId = "thread";
+  const channels = createSessionChannels(() => false, () => {});
+  const binding: WorkPanelSnapshot = {
+    threadId, workId: detail.workId, state: "available", detail, reason: null, capturedAt: detail.capturedAt,
+  };
+  const output = [
+    "T-041 expected A-B-C, actual A-C-B", "Authorization: Bearer privateValue",
+    '{"api_key": "privateValue with spaces"}', "Cookie: sid=privateValue; auth=privateValue",
+    "https://user:privateValue@example.test/log", "--password privateValue", "ghp_privateValue1234",
+    "-----BEGIN PRIVATE KEY-----", "privateValue", "-----END PRIVATE KEY-----", "T-042",
+  ].join("\n");
+  registerVerificationRead(channels.handle, () => {}, () => ({ root: "/workspace", threadId, binding, bindingEpoch: 1 }),
+    async () => output);
+  const result = await channels.invoke("verification:artifact", [threadId, {
+    threadId, workId: detail.workId, attemptId: "attempt", path: "output",
+  }]);
+  expect(result).not.toContain("privateValue");
+  expect(result).toContain("T-041 expected A-B-C, actual A-C-B");
+  expect(result).toContain("https://[REDACTED]@example.test/log");
+  expect(result).toContain("T-042");
+});
+
 test("조회 중 실패·다른 작업·초기화를 거쳐 같은 연결로 돌아와도 이전 원문을 폐기한다", async () => {
   const threadId = "thread";
   const panel = createWorkPanelSession({

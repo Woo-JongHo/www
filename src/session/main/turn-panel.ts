@@ -72,6 +72,36 @@ export function createTurnPanel(options: PanelOptions) {
     return nativeWorkPanelContext(snapshot) ?? (workPanel.snapshot?.threadId === thread ? null : undefined);
   }
 
+  async function link(threadId: string, workId: string, assertCurrent: () => void, confirm: (message: string) => Promise<void>) {
+    const root = options.workspace();
+    const epoch = workPanel.bindingEpoch;
+    const unchanged = workPanel.guard(options.selectionGuard(), false);
+    function current() {
+      assertCurrent();
+      const snapshot = workPanel.snapshot;
+      if (!unchanged() || epoch !== workPanel.bindingEpoch || (snapshot && (snapshot.threadId !== threadId || snapshot.state !== "ambiguous"))) {
+        throw new Error("작업 연결이 이미 있거나 선택 상태가 변경됐습니다.");
+      }
+      return true;
+    }
+    async function load() {
+      current();
+      const next = await workPanel.load(root, threadId, [workId]);
+      if (next?.state !== "available" || !next.detail || next.workId !== workId) throw new Error(next?.reason ?? "작업을 확인할 수 없습니다.");
+      const binding = await readWorkPanelBinding(root, threadId);
+      if (binding && binding.state !== "ambiguous") throw new Error("이미 연결됐거나 접수 확인을 기다리는 대화입니다.");
+      current();
+      return next;
+    }
+    const initial = await load();
+    await confirm(`현재 대화에 작업을 연결할까요? 이후 대화에 이 작업의 상태가 포함됩니다.\n대화 ${threadId}\n작업 ${workId}\n${initial.detail?.title}`);
+    const next = await load();
+    if (initial.detail?.digest !== next.detail?.digest) throw new Error("확인 중 작업이 변경됐습니다. 새로고침 후 다시 연결하세요.");
+    await workPanel.store(root, next, current);
+    current();
+    workPanel.apply(next);
+  }
+
   function steer(thread: string, text: string, selected: () => boolean, connected: () => boolean, active: () => boolean) {
     const ids = requestedWwwPlanWorkIds(text);
     const root = options.workspace();
@@ -126,5 +156,5 @@ export function createTurnPanel(options: PanelOptions) {
     return { ids, prepare, sending, accept, reject, enabled: options.enabled, get pending() { return prepared !== null; } };
   }
 
-  return { workPanel, register, restore, select, startContext, steer, requestedIds: requestedWwwPlanWorkIds };
+  return { workPanel, register, restore, select, link, startContext, steer, requestedIds: requestedWwwPlanWorkIds };
 }

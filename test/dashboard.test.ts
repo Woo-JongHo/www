@@ -602,7 +602,7 @@ test("상세 Markdown은 HTML·링크·이미지를 실행하지 않고 누락�
   });
 });
 
-test("작업판은 계획과 검증 문서만 읽고 칸반 상세와 같은 판정과 지문을 반환한다", async () => {
+test("작업판은 계획과 검증 문서만 반환하고 칸반 상세와 같은 판정과 지문을 반환한다", async () => {
   await fixture(async (project, _base, save) => {
     const value = record();
     const file = await save("panel", value);

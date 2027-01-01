@@ -16,6 +16,7 @@ import { createProjectRegistry } from "../src/projects/main/projects.mts";
 import type { ConversationSelection, ProjectInfo, ResourceSnapshot, ScopedAppEvent, SelectionRef } from "../src/shared";
 import { runNodeFixture } from "./fixtures/conversations-restart-runner";
 import { selected, setup, start, until, type Session } from "./fixtures/native-session-setup";
+import { readWorkPanelBinding, saveWorkPanelTransition } from "../src/work-panel/main/work-panel-binding";
 
 test("시작 응답보다 먼저 종료한 턴은 실패와 다음 성공을 구분한다", () => runNodeFixture("native-session-node.ts", ["early-completion", join(import.meta.dir, "fixtures")], 4_750), 5_000);
 
@@ -1218,6 +1219,77 @@ async function writeStageWork(root: string, folder = "one", id = STAGE_WORK_ID):
   await mkdir(path, { recursive: true });
   await writeFile(join(path, "work.json"), JSON.stringify({ schemaVersion: 2, id, title: "단계 관측", status: "in_progress", blockedReason: null, areas: ["ui"], owner: "ui", criteria: [{ id: "STAGE", description: "관측", required: true, result: "unverified" }] }));
 }
+
+test("Work 수동 연결은 현재 대화로 제한하고 취소·접수 대기·기존 연결을 보존한다", async () => {
+  const confirmations: string[] = [];
+  let approve = false;
+  const fixture = await setup({ confirmWorkAction: async message => { confirmations.push(message); return approve; } });
+  try {
+    await writeStageWork(fixture.first);
+    const session = fixture.add("link", fixture.first);
+    const thread = await start(session);
+    const link = (id = thread, work = STAGE_WORK_ID) => session.invoke("dashboard:link", [selected(session), id, work]);
+    await expect(link("other")).rejects.toThrow("현재 WWW 대화");
+    await expect(link(thread, "invalid")).rejects.toThrow("식별자");
+    await saveWorkPanelTransition(fixture.first, thread, { state: "pending", workId: STAGE_WORK_ID });
+    await expect(link()).rejects.toThrow("접수 확인");
+    expect(confirmations).toHaveLength(0);
+    await saveWorkPanelTransition(fixture.first, thread, { state: "ambiguous", workId: null });
+    await expect(link()).rejects.toThrow("취소");
+    expect((await readWorkPanelBinding(fixture.first, thread))?.state).toBe("ambiguous");
+    approve = true;
+    await link();
+    expect(confirmations[1]).toContain(STAGE_WORK_ID);
+    expect(await readWorkPanelBinding(fixture.first, thread)).toMatchObject({ state: "bound", workId: STAGE_WORK_ID });
+    expect(fixture.events.filter(event => event.method === "www/workPanel").at(-1)?.params)
+      .toMatchObject({ threadId: thread, state: "available", workId: STAGE_WORK_ID });
+    await expect(link()).rejects.toThrow("이미");
+    expect(confirmations).toHaveLength(2);
+    expect(session.summary().busy).toBe(false);
+  } finally { await fixture.close(); }
+});
+
+test("Work 연결 확인 중 대화가 바뀌면 새 대화나 이전 대화에 저장하지 않는다", async () => {
+  const confirming = Promise.withResolvers<boolean>();
+  let asked = false;
+  const fixture = await setup({ confirmWorkAction: async () => { asked = true; return confirming.promise; } });
+  try {
+    await writeStageWork(fixture.first);
+    const session = fixture.add("stale-link", fixture.first);
+    const thread = await start(session);
+    const link = () => session.invoke("dashboard:link", [selected(session), thread, STAGE_WORK_ID]);
+    const pending = link();
+    await until(() => asked);
+    await expect(link()).rejects.toThrow("이미");
+    await session.invoke("conversations:new", [selected(session)]);
+    confirming.resolve(true);
+    await expect(pending).rejects.toThrow("변경");
+    expect(await readWorkPanelBinding(fixture.first, thread)).toBeNull();
+    expect(fixture.events.some(event => event.method === "www/workPanel")).toBe(false);
+  } finally { confirming.resolve(false); await fixture.close(); }
+});
+
+test("Work 연결은 다른 프로젝트와 확인 중 내용이 변경된 작업을 거부한다", async () => {
+  let confirmations = 0;
+  const fixture = await setup({ confirmWorkAction: async () => {
+    confirmations++;
+    const file = join(fixture.first, "docs/work/Chat/one/work.json");
+    await writeFile(file, (await readFile(file, "utf8")).replace("단계 관측", "다른 목표"));
+    return true;
+  } });
+  try {
+    await writeStageWork(fixture.first);
+    const other = fixture.add("other-link", fixture.second);
+    const otherThread = await start(other);
+    await expect(other.invoke("dashboard:link", [selected(other), otherThread, STAGE_WORK_ID])).rejects.toThrow("현재 WWW 대화");
+    expect(confirmations).toBe(0);
+    const session = fixture.add("changed-link", fixture.first);
+    const thread = await start(session);
+    await expect(session.invoke("dashboard:link", [selected(session), thread, STAGE_WORK_ID])).rejects.toThrow("작업이 변경");
+    expect(confirmations).toBe(1);
+    expect(await readWorkPanelBinding(fixture.first, thread)).toBeNull();
+  } finally { await fixture.close(); }
+});
 
 test("새 프로젝트 대화의 공개 할 일은 실제 stdio 왕복에서 검증하고 마지막 목록만 보존한다", async () => {
   const fixture = await setup({ stageProbe: true });

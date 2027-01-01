@@ -28,9 +28,11 @@ export async function refreshSnapshot(
 
 export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelection>, view: WorkspaceView, setView: (view: WorkspaceView) => void, active: boolean) {
   const { workspace, matchesSelection, requireSelection, capture } = selection;
-  const [snapshot , setSnapshot] = useState<DashboardSnapshot | null>(null);
+  const [loaded, setLoaded] = useState<{ selected: SelectionRef; snapshot: DashboardSnapshot } | null>(null);
+  const snapshot = loaded && matchesSelection(loaded.selected) ? loaded.snapshot : null;
   const [loading  , setLoading ] = useState(false);
-  const [error    , setError   ] = useState("");
+  const [failure, setFailure] = useState<{ selected: SelectionRef; message: string } | null>(null);
+  const error = failure && matchesSelection(failure.selected) ? failure.message : "";
   const generation = useRef(0);
   const [targetKey      , setTargetKey     ] = useState<string | null>(null);
   const [operationFocus , setOperationFocus] = useState("");
@@ -50,8 +52,10 @@ export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelect
     const scope = capture();
     if (!scope) return;
     setLoading(true);
-    setError("");
-    await refreshSnapshot(api, scope, generation, setSnapshot, setError, () => setLoading(false));
+    await refreshSnapshot(api, scope, generation, value => {
+      setLoaded({ selected: scope.selected, snapshot: value });
+      setFailure(null);
+    }, message => setFailure({ selected: scope.selected, message }), () => setLoading(false));
   };
 
   const onLoadWork = useCallback(async (card: DashboardWork) => {
@@ -62,11 +66,11 @@ export function useDashboard(api: WwwApi, selection: ReturnType<typeof useSelect
   }, [api]);
 
   useEffect(() => {
-    if (!active || !workspace || (view !== "home" && view !== "dashboard")) return;
+    if (!active || !workspace || (view !== "home" && view !== "dashboard" && view !== "work")) return;
     void refreshDashboard();
     const timer = window.setInterval(() => { void refreshDashboard(); }, 15_000);
     return () => { window.clearInterval(timer); generation.current++; };
-  }, [active, workspace?.workspaceKey, workspace?.selectionEpoch, view === "home", view === "dashboard"]);
+  }, [active, workspace?.workspaceKey, workspace?.selectionEpoch, workspace?.processEpoch, view === "home", view === "dashboard", view === "work"]);
 
   return {
     snapshot, loading, error, onLoadWork, refreshDashboard,

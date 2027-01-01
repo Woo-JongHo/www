@@ -1,0 +1,161 @@
+{
+  "projectId": "www",
+  "workId": "W-24",
+  "title": "대화 이력 복원",
+  "goal": "앱 재시작 후 대화와 탭 순서 복원",
+  "branch": "fix/history-restore",
+  "revision": "demo-r1",
+  "environment": "demo-mac",
+  "mode": "execution",
+  "agents": [
+    {
+      "id": "Gemini",
+      "task": "분석",
+      "status": "done"
+    },
+    {
+      "id": "Codex",
+      "task": "저장소",
+      "status": "done"
+    },
+    {
+      "id": "Claude",
+      "task": "탭 복원",
+      "status": "awaiting_fix"
+    },
+    {
+      "id": "QA",
+      "task": "검증",
+      "status": "failed"
+    }
+  ],
+  "dependencies": [
+    [
+      "Gemini",
+      "Codex"
+    ],
+    [
+      "Gemini",
+      "Claude"
+    ],
+    [
+      "Codex",
+      "QA"
+    ],
+    [
+      "Claude",
+      "QA"
+    ]
+  ],
+  "decisions": [
+    {
+      "id": "D-05",
+      "title": "복원 시점 변경",
+      "source": "demo/chat/D-05",
+      "status": "proposed",
+      "version": 1,
+      "reason": "초기 로딩 지연 검토"
+    },
+    {
+      "id": "D-06",
+      "title": "탭 순서 별도 저장",
+      "source": "demo/chat/D-06",
+      "status": "adopted",
+      "version": 1,
+      "reason": "표시 순서와 수정 시각 분리"
+    },
+    {
+      "id": "D-07",
+      "title": "세션 ID 유지",
+      "source": "demo/chat/D-07",
+      "status": "adopted",
+      "version": 1,
+      "reason": "대화와 작업 연결 유지"
+    }
+  ],
+  "cases": [
+    {
+      "id": "T-041",
+      "title": "탭 순서 유지",
+      "decisionId": "D-06",
+      "version": 1,
+      "result": "failed",
+      "expected": "A-B-C",
+      "actual": "A-C-B"
+    },
+    {
+      "id": "T-042",
+      "title": "활성 탭 복구",
+      "decisionId": "D-06",
+      "version": 1,
+      "result": "failed",
+      "expected": "B",
+      "actual": "A"
+    },
+    {
+      "id": "T-043",
+      "title": "메시지 순서",
+      "decisionId": "D-07",
+      "version": 1,
+      "result": "passed",
+      "expected": "1-2",
+      "actual": "1-2"
+    },
+    {
+      "id": "T-044",
+      "title": "빈 대화 복원",
+      "decisionId": "D-06",
+      "version": 1,
+      "result": "passed",
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "id": "T-045",
+      "title": "세션 재연결",
+      "decisionId": "D-07",
+      "version": 1,
+      "result": "not_run",
+      "expected": "same ID",
+      "actual": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-30T05:08:00Z",
+      "type": "adopted",
+      "subject": "D-07"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-30T05:24:00Z",
+      "type": "handoff",
+      "subject": "Codex → QA"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-30T05:29:00Z",
+      "type": "handoff",
+      "subject": "Claude → QA"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-30T05:31:00Z",
+      "type": "failed",
+      "subject": "T-041"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-30T05:32:00Z",
+      "type": "failed",
+      "subject": "T-042"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-30T05:34:00Z",
+      "type": "fix_requested",
+      "subject": "QA → Claude"
+    }
+  ]
+}

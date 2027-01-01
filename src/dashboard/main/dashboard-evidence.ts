@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { constants, promises as fs } from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
-import { captureSource, createCriterionEvidenceReader } from "../../../scripts/workflow/evidence.ts";
+import { captureSource, createCriterionEvidenceReader, verificationCommandFailed } from "../../../scripts/workflow/evidence.ts";
 import type { Artifact, EvidenceObservations, ExecutionEnvironment, VerificationAttempt } from "../../../scripts/workflow/evidence.ts";
 import type { DashboardApplicability } from "../../contracts/model/dashboard";
 
@@ -151,7 +151,7 @@ const reasonText: Record<string, string> = {
 };
 
 export async function dashboardApplicability(root: string, value: Record<string, unknown>, observations?: DashboardObservations, currentRuns?: Set<string>): Promise<Map<string, DashboardApplicability>> {
-  const criteria = value.criteria as { id: string; required: boolean }[];
+  const criteria = value.criteria as { id: string; required: boolean; result: string }[];
   const result = new Map<string, DashboardApplicability>();
   const workflow = value.workflow as { verifications?: VerificationAttempt[]; continuations?: { authorizedAt: string; verificationStart?: number }[] } | undefined;
   const attempts = workflow?.verifications;
@@ -175,10 +175,18 @@ export async function dashboardApplicability(root: string, value: Record<string,
       return { status, reasons: [...reasons].map(r => reasonText[r] ?? r) };
     };
     for (const c of criteria) {
-      if (!c.required) { result.set(c.id, unknown("선택 기준입니다.")); continue; }
+      if (!c.required && !currentRuns) { result.set(c.id, unknown("선택 기준입니다.")); continue; }
       const latest = await read(c.id);
       if (!latest.length) { result.set(c.id, { status: "missing", reasons: ["검증 시도 없음"] }); continue; }
       const applicability = assess(latest);
+      // 실패한 명령은 완료 근거가 될 수 없어도 입력과 환경이 같으면 현재 실패로 표시한다.
+      if (c.result === "failed" && latest.every(entry => entry.reasons.every(reason => reason === "verification_failed"))
+        && latest.some(({ attempt }) => attempt.executor === "process" && attempt.result === "failed"
+          && verificationCommandFailed(attempt) && attempt.sourceStable === true && attempt.environmentStable === true
+          && attempt.artifactsStable !== false && (attempt.artifacts === undefined || attempt.artifactsStable === true))) {
+        applicability.failureCurrent = true;
+        if (latest.length === 1) applicability.failureRunId = latest[0].attempt.id;
+      }
       result.set(c.id, applicability);
       if (applicability.status === "current" && currentRuns) for (const { attempt } of latest) currentRuns.add(attempt.id);
     }

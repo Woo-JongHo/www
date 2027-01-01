@@ -5,6 +5,10 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import { useLayoutEffect, useMemo, useState } from "react";
+import { workMessageSources, workSourceTarget } from "../selection/conversation-stream";
+import { WorkView, type WorkViewInput } from "../../dashboard/renderer/work-view";
+import { acceptedFixRequests } from "../../dashboard/renderer/work-model";
 import { AgentRail, MonitoringView } from "../../monitor/monitoring-view";
 import { StatusBar } from "./status-bar";
 import { VerificationPanel } from "../../verification/verification-panel";
@@ -35,6 +39,13 @@ function PanelToggle({ panel, side, controls }: PanelToggleProps) {
   </button>;
 }
 
+function WorkSurface(props: WorkViewInput) {
+  const [opened, setOpened] = useState(props.active);
+  useLayoutEffect(() => { if (props.active) setOpened(true); }, [props.active]);
+  if (!opened && !props.active) return null;
+  return <div className="workspace-work-screen" hidden={!props.active}><WorkView {...props}/></div>;
+}
+
 export function WorkspaceApp(props: WorkspaceTabProps) {
   const { session, active, theme } = props;
   const tab = useWorkspaceTab(props);
@@ -48,6 +59,60 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
   const { testSummary, workVerification, openTests, openWorkVerification, panel } = chat.verification;
   const sessionId = session.id;
   const agentPanelId = `workspace-agent-${sessionId}`;
+  const workKey = JSON.stringify([workspace?.workspaceKey, workspace?.selectionEpoch, workspace?.processEpoch, threadId]);
+  const [origin, setOrigin] = useState<{ key: string; trigger: Element | null } | null>(null);
+  const workPanel = switching ? null : workVerification.panel;
+  const workActive = active && view === "work" && !switching;
+  const messageSources = useMemo(() => workActive && workPanel?.state === "available"
+    ? workMessageSources(projection.blocks, threadId) : [], [workActive, workPanel?.state, projection.blocks, threadId]);
+  const fixRequests = useMemo(() => workActive && sameSession && workPanel?.state === "available"
+    ? acceptedFixRequests(projection.blocks, events, threadId) : [], [workActive, sameSession, workPanel?.state, projection.blocks, events, threadId]);
+  const fromWork = origin?.key === workKey && !switching && view === "chat";
+  useLayoutEffect(() => {
+    if (!fromWork) setOrigin(null);
+  }, [fromWork]);
+
+  function openChat(source?: string, sourceThread?: string) {
+    if (switching || !workspace || !selection.matchesSelection(workspace) || selection.transition.threadRef.current !== threadId) return;
+    setOrigin({ key: workKey, trigger: document.activeElement });
+    tab.setView("chat");
+    requestAnimationFrame(() => {
+      const transcript = stream.reading.scroll.transcriptRef.current;
+      if (!transcript?.checkVisibility() || !selection.matchesSelection(workspace) || selection.transition.threadRef.current !== threadId) return;
+      if (!source) {
+        const approval = transcript.querySelector<HTMLElement>('[data-testid="approval-card"].open');
+        (approval ?? chat.promptInput.current)?.focus();
+        return;
+      }
+      const id = sourceThread && sourceThread !== threadId ? null : workSourceTarget(projection.blocks, threadId, source);
+      const target = id && transcript.querySelector<HTMLElement>(`[data-work-message="${CSS.escape(id)}"]`);
+      if (!target) {
+        chat.setInputNotice("현재 불러온 대화에서 근거 메시지를 찾지 못했습니다. 이전 이력과 출처를 확인하세요.");
+        transcript.focus();
+        return;
+      }
+      const process = target.closest("details");
+      if (process) process.open = true;
+      target.tabIndex = -1;
+      target.scrollIntoView({ block: "center" });
+      target.focus({ preventScroll: true });
+    });
+  }
+
+  function returnToWork() {
+    tab.setView("work");
+    requestAnimationFrame(() => {
+      if (origin?.trigger instanceof HTMLElement && origin.trigger.checkVisibility()) origin.trigger.focus({ preventScroll: true });
+    });
+  }
+
+  function draft(text: string) {
+    if (switching || !workspace || !selection.matchesSelection(workspace) || selection.transition.threadRef.current !== threadId) return;
+    const caret = chat.draft.composer.appendWorkDraft(text);
+    chat.setInputNotice(caret === null ? "입력 한도를 넘어 Work 초안을 추가하지 않았습니다." : "Work 초안을 추가했습니다. 검토 후 직접 전송하세요.");
+    openChat();
+    if (caret !== null) requestAnimationFrame(() => chat.promptInput.current?.setSelectionRange(caret, caret));
+  }
 
   return <>
     {projectPanel}
@@ -57,7 +122,13 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
       <p>왼쪽에서 작업할 프로젝트를 선택하세요.</p>
     </main>}
     <DashboardSurface active={active} workspace={workspace} view={view} dashboard={dashboard}/>
+    <WorkSurface key={workKey} active={workActive} workspace={workspace} threadId={threadId} messageSources={messageSources} fixRequests={fixRequests}
+      api={tab.api} panel={workPanel} snapshot={dashboard.snapshot} loading={dashboard.loading} error={dashboard.error}
+      onLoadWork={dashboard.onLoadWork} refresh={dashboard.refreshDashboard} openChat={openChat} draft={draft}
+      execution={!!workspace?.isWww && sameSession && workPanel?.state === "available" && !chat.selectionBlocked && chatInput.transport === "connected"}
+      approval={sameSession && chatInput.approvals > 0 ? `사용자 승인 ${chatInput.approvals}건 대기` : undefined}/>
     <ChatStage chat={chat} active={active} visible={view === "chat"} theme={theme} tabs={chatTabs}
+      returnToWork={fromWork ? returnToWork : undefined}
       switching={switching} sessionId={sessionId} threadId={threadId} connected={!!workspace}
       linkSelection={switching ? null : workspace}
       projectName={currentProject?.name ?? workspace?.name}/>

@@ -88,6 +88,7 @@ interface StageProps {
   connected: boolean;
   linkSelection?: SelectionRef | null;
   projectName?: string;
+  returnToWork?: () => void;
 }
 
 export function ChatStage({ active, visible, theme, tabs, ...props }: StageProps) {
@@ -100,7 +101,7 @@ export function ChatStage({ active, visible, theme, tabs, ...props }: StageProps
   </>;
 }
 
-function ChatBody({ chat, active, switching, sessionId, threadId, connected, linkSelection, projectName }:
+function ChatBody({ chat, active, switching, sessionId, threadId, connected, linkSelection, projectName, returnToWork }:
   Omit<StageProps, "visible" | "theme" | "tabs">) {
   const { draft, stream, commands, selectionBlocked, sending, pendingPrompt, promptInput, inputNotice,
     quote, decide, run, interrupt, attachImage, removeImage, restoreFailedDraft } = chat;
@@ -131,6 +132,7 @@ function ChatBody({ chat, active, switching, sessionId, threadId, connected, lin
       {historyControls}
     </div>
     <div className="chat-top-status">
+      {returnToWork && <button type="button" className="secondary" onClick={returnToWork}>← Work로 돌아가기</button>}
       <div role="status" className="chat-top-status-text">
         <strong data-tone={topStatus.tone}>{topStatus.label}</strong>
         {!switching && chatInput.approvals > 0 && <span>미결 승인 {chatInput.approvals}건</span>}

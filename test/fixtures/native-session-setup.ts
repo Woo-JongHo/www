@@ -24,7 +24,7 @@ export async function until(check: () => boolean): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
 }
-export async function setup(hooks: { createTurnEngine?: Parameters<typeof createNativeSession>[0]["createTurnEngine"]; beforeUpsert?: () => Promise<void>; projectIO?: ProjectRegistryIO; stageProbe?: boolean; compactionTimeoutMs?: number; onChild?: (child: ChildProcessWithoutNullStreams, count: number) => void; openExternal?: (url: string) => Promise<void> } = {}, fixtureDirectory = import.meta.dir) {
+export async function setup(hooks: { confirmWorkAction?: (message: string) => Promise<boolean>; createTurnEngine?: Parameters<typeof createNativeSession>[0]["createTurnEngine"]; beforeUpsert?: () => Promise<void>; projectIO?: ProjectRegistryIO; stageProbe?: boolean; compactionTimeoutMs?: number; onChild?: (child: ChildProcessWithoutNullStreams, count: number) => void; openExternal?: (url: string) => Promise<void> } = {}, fixtureDirectory = import.meta.dir) {
   const root = await realpath(await mkdtemp(join(tmpdir(), "www-sessions-")));
   const userData = join(root, "profile");
   const first = join(root, "first");
@@ -57,6 +57,7 @@ export async function setup(hooks: { createTurnEngine?: Parameters<typeof create
   function add(id: string, workspace: string, workspaceMetadata?: Parameters<typeof createNativeSession>[0]["workspaceMetadata"]) {
     const session = createNativeSession({
       createTurnEngine: hooks.createTurnEngine,
+      confirmWorkAction: hooks.confirmWorkAction,
       id, workspace, projectId: workspace === first ? "www" : workspace === second ? "second" : null, processEpoch, appVersion: "test", ledger, projects, createTurnPanel, workspaceMetadata: workspaceMetadata ?? readMetadata, wwwRoot: first, dist: root,
       reports: { enabled: false }, reportHarness: () => reports, ownership: sessions, compactionTimeoutMs: hooks.compactionTimeoutMs,
       onEvent: event => {

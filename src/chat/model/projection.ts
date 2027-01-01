@@ -146,6 +146,10 @@ export function project(events: readonly AppEvent[], retainedEvents: readonly Ap
       if (request) {
         request.state = "accepted";
         request.turnId = relatedTurnId;
+        if (event.historical && relatedThreadId && request.threadId === relatedThreadId && relatedTurnId) {
+          const prefix = `history:${relatedThreadId}:${relatedTurnId}:`;
+          if (id.startsWith(prefix) && id.length > prefix.length) request.nativeItemId = id.slice(prefix.length);
+        }
       }
       threadId = relatedThreadId;
       turnId = relatedTurnId;

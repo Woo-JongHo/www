@@ -25,6 +25,7 @@ function excerpt(value: string, limit: number): string {
 export interface WorkPanelSnapshot {
   threadId: string;
   verificationPending?: boolean;
+  retrying?: { attemptId: string; criterionIds: string[] };
   state: WorkPanelState;
   workId: string | null;
   detail: WorkPanelDetail | null;
@@ -45,7 +46,7 @@ function detail(value: unknown): WorkPanelDetail | null {
 
 /** 현재 thread의 마지막 main-process snapshot만 사용한다. Native 답변은 작업 상태를 바꾸지 못한다. */
 export function workVerificationState(panel: WorkPanelSnapshot | null, pending = false) {
-  const checking = pending || panel?.verificationPending === true;
+  const checking = pending || panel?.verificationPending === true || !!panel?.retrying;
   const work = panel?.state === "available" ? panel.detail : null;
   const required = work?.criteria.filter(item => item.required) ?? [];
   const complete = !checking && work?.status === "done" && !!work.verification?.currentRunIds.length
@@ -64,7 +65,13 @@ export function projectWorkPanel(events: readonly AppEvent[], threadId: string |
     const snapshot = detail(value.detail);
     if (value.state === "available" && (!snapshot || snapshot.workId !== value.workId)) continue;
     if (value.state !== "available" && snapshot !== null) continue;
+    const retry = snapshot && !event.historical ? record(value.retrying) : null;
+    const retrying = retry && typeof retry.attemptId === "string" && retry.attemptId
+      && Array.isArray(retry.criterionIds) && retry.criterionIds.length
+      && retry.criterionIds.every(id => typeof id === "string" && id.length)
+      ? { attemptId: retry.attemptId, criterionIds: retry.criterionIds } : undefined;
     return { threadId, verificationPending: value.verificationPending === true, state: value.state as WorkPanelState, workId: typeof value.workId === "string" ? value.workId : null,
+      ...(retrying ? { retrying } : {}),
       detail: snapshot, reason: typeof value.reason === "string" ? value.reason : null, capturedAt: value.capturedAt };
   }
   return null;

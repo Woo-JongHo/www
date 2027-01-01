@@ -103,11 +103,18 @@ export function createChatDraft(render: (view: DraftView) => void) {
   }
 
   function quote(value: string): number | null {
+    return append(draftWithQuote(current.text, value));
+  }
+
+  function appendWorkDraft(value: string): number | null {
+    return append(current.text ? current.text + "\n\n" + value : value);
+  }
+
+  function append(next: string): number | null {
     const { text, folded, images } = current;
-    const next = draftWithQuote(text, value);
     if (next.length > MAX_PROMPT_CHARS) return null;
 
-    // 접힌 본문은 그대로 두고 새 인용만 표시 문자열에 덧붙인다.
+    // 접힌 본문은 그대로 두고 새 내용만 표시 문자열에 덧붙인다.
     const display    = folded ? folded.text + next.slice(text.length) : next ;
     const nextFolded = folded ? { ...folded, text: display } : undefined     ;
 
@@ -172,7 +179,7 @@ export function createChatDraft(render: (view: DraftView) => void) {
   }
 
   return {
-    edit, write, setPrompt, quote, save, restore,
+    edit, write, setPrompt, quote, appendWorkDraft, save, restore,
     attach, removeImage, recover, restoreFailed,
     read          : () => current                                        ,
     blocked       : () => view.imageReading || view.failedDraft !== null ,

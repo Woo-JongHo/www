@@ -307,6 +307,20 @@ describe("세션별 초안과 첨부 관리", () => {
     expect(draft.read()).toBe(original);
   });
 
+  test("Work 수정 요청은 기존 초안·접힌 본문·첨부를 보존하며 한도 초과 시 변경하지 않는다", async () => {
+    const draft = createChatDraft(() => {});
+    const folds = [{ start: 0, end: 3, original: "원문입니다" }];
+    draft.edit("원문입니다", { text: "접힌글", folds });
+    await draft.attach(file, () => true, thumbnail);
+    expect(draft.appendWorkDraft("수정 요청")).toBe("접힌글\n\n수정 요청".length);
+    expect(draft.read().text).toBe("원문입니다\n\n수정 요청");
+    expect(draft.read().folded).toEqual({ text: "접힌글\n\n수정 요청", folds });
+    expect(draft.read().images[0]?.file).toBe(file);
+    const original = draft.read();
+    expect(draft.appendWorkDraft("a".repeat(MAX_PROMPT_CHARS))).toBeNull();
+    expect(draft.read()).toBe(original);
+  });
+
   test("전환 중 끝난 썸네일은 버리고 새 이미지 처리 중에는 실패한 초안을 덮어쓰지 않는다", async () => {
     const draft   = createChatDraft(() => {})                    ;
     let current   = true                                         ;
@@ -680,6 +694,14 @@ describe("대화 기록 표시", () => {
     const html = render([question], pending);
     expect(html).toContain('data-testid="user-request"');
     expect(html).not.toContain('data-testid="pending-user-request"');
+  });
+
+  test("Work 출처는 질문의 원본 식별자, 답변, 접힌 작업 과정과 턴을 각각 찾을 수 있다", () => {
+    const html = render([{ ...question, nativeItemId: "native-user" }, process("step"), answer]);
+    expect(html).toContain('data-work-native="native-user"');
+    expect(html).toContain('data-work-message="answer"');
+    expect(html).toContain('data-work-message="step"');
+    expect(html).toContain('data-work-turn="turn"');
   });
 
   test("관측 TEST는 완료 턴의 결과 앵커에만 한 번 표시한다", () => {

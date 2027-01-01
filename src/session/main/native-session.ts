@@ -16,6 +16,9 @@ import { basename, resolve } from "node:path";
 import { createConversationService, type ConversationEvent } from "./conversations";
 import { registerDevelopment } from "./development-tools";
 import { registerSessionProjects, type SessionProjectOptions } from "./session-projects";
+import { changeWorkDecision } from "../../dashboard/main/dashboard";
+import { decisionCommand } from "../../dashboard/main/work-decisions";
+import { registerWorkRetry } from "../../work-panel/main/verification";
 import { createThreadTransition, type ThreadTransition, type TransitionKind } from "./thread-transition";
 import { runNativeSideQuestion } from "./native-side-question";
 import type { ActivityLedger } from "../../activity/main/activity-ledger";
@@ -31,6 +34,7 @@ export interface NativeSessionOptions extends SessionProjectOptions {
   ledger: ActivityLedger;
   projectId: string | null;
   allowDevelopmentTools?: boolean;
+  confirmWorkAction?(message: string): Promise<boolean>;
   dist: string;
   ownership: {
     reserve(sessionId: string, workspaceKey: string, threadId: string): { commit(): void; rollback(): void };
@@ -563,6 +567,7 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   function connectionClosed(client: SessionClient, error: Error) {
+    workPanel.clearRetry();
     nativeTiming.cancel("failed");
     developmentBinding = null;
     todoBinding = null;
@@ -847,6 +852,67 @@ export function createNativeSession(options: NativeSessionOptions) {
   }
 
   panel.register(handle, assertSelection);
+  let linkingWork = false;
+  handle("dashboard:link", async (_event, expected, thread, work) => {
+    assertSelection(expected);
+    const threadId = requiredString(thread, "threadId");
+    const workId = requiredString(work, "workId");
+    const client = connection.client;
+    function assertCurrent() {
+      assertSelection(expected);
+      assertConversationIdle();
+      if (!client || client !== connection.client || !developmentAvailable() || projectId !== "www" || !threadStarted
+        || activeThreadId !== threadId || turns.pendingPlanSteer || turns.interruptingTurn || uncertainSelection) {
+        throw new Error("현재 WWW 대화에서만 작업을 연결할 수 있습니다.");
+      }
+    }
+    assertCurrent();
+    await activeProject();
+    assertCurrent();
+    if (linkingWork) throw new Error("이미 작업 연결을 확인하고 있습니다.");
+    linkingWork = true;
+    try {
+      await panel.link(threadId, workId, assertCurrent, async message => {
+        if (!await options.confirmWorkAction?.(message)) throw new Error("작업 연결을 취소했습니다.");
+        await activeProject();
+      });
+    } finally { linkingWork = false; }
+  });
+  registerWorkRetry(handle, assertSelection, () => {
+    assertConversationIdle();
+    return {
+      root: workspace, threadId: activeThreadId, binding: workPanel.snapshot, bindingEpoch: workPanel.bindingEpoch,
+      client: connection.client, activeProject, beginRetry: workPanel.beginRetry,
+      enabled: !stopping && developmentAvailable() && !!connection.client && !switchingConversation
+        && threadStarted && !turns.pendingPlanSteer && !turns.interruptingTurn && !uncertainSelection,
+    };
+  }, options.confirmWorkAction);
+  handle("dashboard:decision", async (_event, expected, input) => {
+    assertSelection(expected);
+    const command = decisionCommand(input);
+    const epoch = workPanel.bindingEpoch;
+    const client = connection.client;
+    function assertCurrent() {
+      assertSelection(expected);
+      assertConversationIdle();
+      const binding = workPanel.snapshot;
+      if (!client || client !== connection.client || !developmentAvailable() || projectId !== "www" || projectId !== command.projectKey
+        || !threadStarted || turns.pendingPlanSteer || turns.interruptingTurn || uncertainSelection
+        || activeThreadId !== command.threadId || epoch !== workPanel.bindingEpoch || binding?.state !== "available"
+        || binding.verificationPending || binding.threadId !== activeThreadId || binding.workId !== command.workId) {
+        throw new Error("현재 WWW 대화에 연결된 작업의 결정만 변경할 수 있습니다.");
+      }
+    }
+    assertCurrent();
+    const project = await activeProject();
+    assertCurrent();
+    return changeWorkDecision({ key: command.projectKey, name: "WWW", path: project.workspace, kind: "www" },
+      command, { assertCurrent, async confirm(message) {
+        if (!await options.confirmWorkAction?.(message)) return false;
+        await activeProject();
+        return true;
+      } });
+  });
   const { reports, readProjectMetadata } = registerSessionProjects(handle, options, {
     workspace: () => workspace, assertSelection, assertConversationIdle, switchWorkspace, publish, isCurrent,
   });

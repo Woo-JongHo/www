@@ -11,6 +11,9 @@ import * as fs from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { dashboardApplicability, dashboardObservations } from "./dashboard-evidence";
+import { commitDecision, decisionAccess, projectDecisions, type DecisionAccess } from "./work-decisions";
+import { publicVerificationLog } from "./public-verification-log";
+import type { WorkDecisionCommand } from "../../contracts/model/dashboard";
 import { parseGitHubIssueConfig, parseGitHubIssueSnapshot } from "./dashboard-github.mts";
 import { isTestSummary, type TestCaseObservation, type TestObservation } from "../../platform/model/test-observation.mts";
 import type { DashboardGitHubIssues, DashboardIssue, DashboardProject, DashboardProjectSnapshot, DashboardSnapshot, DashboardWork, DashboardWorkDetail, WorkStatus, WorkVerification, WorkVerificationRun } from "../../contracts/model/dashboard";
@@ -136,8 +139,9 @@ function observations(project: DashboardProject, budget: { bytes: number }) {
   return dashboardObservations(project.path, file => readBytes(project.path, file, budget, DASHBOARD_LIMITS.fileBytes), dir => directory(project.path, dir));
 }
 
-async function readProject(project: DashboardProject, budget: { bytes: number }, assessments?: (() => Promise<void>)[]): Promise<DashboardProjectSnapshot> {
-  const pending = new Map<DashboardWork, Record<string, unknown>>();
+async function readProject(project: DashboardProject, budget: { bytes: number }, assessments?: (() => Promise<void>)[],
+  records?: Map<DashboardWork, Record<string, unknown>>): Promise<DashboardProjectSnapshot> {
+  const pending = records ?? new Map<DashboardWork, Record<string, unknown>>();
   const cards: DashboardWork[] = [];
   const issues: DashboardIssue[] = [];
   const root = project.path;
@@ -177,7 +181,7 @@ async function readProject(project: DashboardProject, budget: { bytes: number },
               const bytes = await readBytes(root, file, budget, DASHBOARD_LIMITS.fileBytes);
               const { card, value } = parseWork(bytes, project.key, sourcePath(root, file));
               cards.push(card);
-              if (assessments) pending.set(card, value);
+              if (assessments || records) pending.set(card, value);
             } catch (error) { add(error, file); }
           } else if (entry.isDirectory()) {
             if (depth >= DASHBOARD_LIMITS.depth) add(new ReadFailure("depth_limit", "작업 기록 탐색 깊이 한도를 넘었습니다."), file);
@@ -429,10 +433,12 @@ function verificationTests(attempt: Record<string, unknown>): Pick<WorkVerificat
   };
 }
 
-function workVerification(value: Record<string, unknown>, current: Set<string>, report: string | null): WorkVerification | undefined {
+function workVerification(value: Record<string, unknown>, current: Set<string>, report: string | null,
+  criteria: DashboardWorkDetail["criteria"]): WorkVerification | undefined {
   const entered = verificationAttempts(value).reverse();
   if (!entered.length) return undefined;
-  const recent = entered.filter((attempt, index) => current.has(String(attempt.id)) || index < 32);
+  const failures = new Set(criteria.map(item => item.applicability?.failureRunId).filter(Boolean));
+  const recent = entered.filter((attempt, index) => index < 32 || current.has(String(attempt.id)) || failures.has(String(attempt.id)));
   const runs: WorkVerificationRun[] = [];
   const known = new Set<string>();
   for (const attempt of recent) {
@@ -456,6 +462,9 @@ function workVerification(value: Record<string, unknown>, current: Set<string>, 
         ...(attempt.artifactsStable === false ? ["등록 자료의 지문이 변경됨"] : []),
       ],
       startedAt: attempt.startedAt,
+      ...(text(attempt.completedAt, 64) ? { completedAt: attempt.completedAt } : {}),
+      ...(object(attempt.environment) && text(attempt.environment.platform, 64) && text(attempt.environment.arch, 64)
+        ? { environment: [attempt.environment.platform, attempt.environment.arch].join("/") } : {}),
       sourceHead: text(attempt.source.head, 64) ? attempt.source.head : null, sourceDigest: attempt.source.digest,
       criterionIds: Array.isArray(attempt.criterionIds) ? attempt.criterionIds.filter((id): id is string => text(id, 128)).slice(0, 500) : [],
       ...verificationTests(attempt),
@@ -494,8 +503,25 @@ export async function readDashboardWork(projects: readonly DashboardProject[], p
   return readWorkDetail(projects, projectKey, workId, ["spec", "design", "tasks", "verification"]);
 }
 
+function decisionReader(root: string, budget?: { bytes: number }) {
+  return (file: string, limit: number) => readBytes(root, file, budget ?? { bytes: limit }, limit);
+}
+
+export function withWorkDecisions(root: string, detail: DashboardWorkDetail, budget?: { bytes: number }) {
+  return projectDecisions(root, detail, decisionReader(root, budget));
+}
+
+export function changeWorkDecision(project: DashboardProject, input: WorkDecisionCommand, access: DecisionAccess) {
+  if (project.kind !== "www" || project.key !== input.projectKey) throw new Error("현재 WWW 프로젝트의 결정만 변경할 수 있습니다.");
+  return commitDecision(project.path, input, access,
+    () => readDashboardWork([project], project.key, input.workId), decisionReader(project.path));
+}
+
 export async function readDashboardWorkPanel(project: DashboardProject, workId: string): Promise<DashboardWorkDetail> {
-  return readWorkDetail([project], project.key, workId, ["tasks", "verification"]);
+  const detail = await readWorkDetail([project], project.key, workId, ["spec", "tasks", "verification"]);
+  // 같은 명세 지문을 사용하되 작업판에는 명세 원문을 전달하지 않는다.
+  detail.documents = detail.documents.filter(document => document.kind !== "spec");
+  return detail;
 }
 
 async function readWorkDocuments(project: DashboardProject, file: string,
@@ -516,6 +542,48 @@ async function readWorkDocuments(project: DashboardProject, file: string,
     }
   }
   return documents;
+}
+
+function workCriteria(value: Record<string, unknown>, states: Awaited<ReturnType<typeof dashboardApplicability>>): DashboardWorkDetail["criteria"] {
+  if (!Array.isArray(value.criteria)) throw new Error("작업 기준이 올바르지 않습니다.");
+  return value.criteria.map((criterion: Record<string, unknown>) => ({
+    id: criterion.id as string, description: criterion.description as string, required: criterion.required as boolean,
+    result: criterion.result as DashboardWorkDetail["criteria"][number]["result"],
+    applicability: states.get(criterion.id as string),
+    evidenceCount: Array.isArray(criterion.evidence) ? criterion.evidence.length : 0,
+  }));
+}
+
+/** 프로젝트를 한 번만 탐색한다. 문서와 실행 이력은 사용자가 선택한 작업의 상세에서만 읽는다. */
+export async function readWorkCatalog(project: DashboardProject): Promise<DashboardWorkDetail[]> {
+  const records = new Map<DashboardWork, Record<string, unknown>>();
+  const budget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
+  const snapshot = await readProject(project, budget, undefined, records);
+  if (snapshot.coverage === "partial" || snapshot.coverage === "failed") {
+    throw Error("프로젝트 작업 목록이 불완전합니다. " + snapshot.issues[0]?.message);
+  }
+  const reader = observations(project, budget);
+  const catalog: DashboardWorkDetail[] = [];
+  const decisionBudget = { bytes: DASHBOARD_LIMITS.totalBytes as number };
+  const capturedAt = new Date().toISOString();
+  for (const card of snapshot.cards) {
+    const value = records.get(card)!;
+    const currentRuns = new Set<string>();
+    const states = await dashboardApplicability(project.path, value, reader, currentRuns);
+    const criteria = workCriteria(value, states);
+    const detail = await withWorkDecisions(project.path, {
+      projectKey: project.key, workId: card.id, title: card.title, sourcePath: card.sourcePath, status: card.status,
+      owner: card.owner, areas: card.areas, blockedReason: card.blockedReason, nextAction: card.nextAction ?? null,
+      legacyKind: card.legacyKind, currentTaskId: null, plan: [], documents: [], capturedAt,
+      digest: createHash("sha256").update(JSON.stringify(value)).digest("hex"), criteria,
+      verification: workVerification(value, currentRuns, null, criteria),
+    }, decisionBudget);
+    // 결정 채택 이후 재검증 여부만 계산하고 실행 원문과 이력은 IPC에 싣지 않는다.
+    delete detail.verification;
+    delete detail.decisionEvents;
+    catalog.push(detail);
+  }
+  return catalog;
 }
 
 async function readWorkDetail(
@@ -543,15 +611,9 @@ async function readWorkDetail(
   const bytes = await readBytes(project.path, file, { bytes: DASHBOARD_LIMITS.fileBytes }, DASHBOARD_LIMITS.fileBytes);
   const { card: current, value } = parseWork(bytes, project.key, card.sourcePath);
   if (current.id !== card.id) throw new Error("작업 기록이 수집 중 변경되었습니다.");
-  if (!Array.isArray(value.criteria)) throw new Error("작업 기준이 올바르지 않습니다.");
   const currentRuns = new Set<string>();
   const states = await dashboardApplicability(project.path, value, observations(project, budgetFor(project)), currentRuns);
-  const criteria: DashboardWorkDetail["criteria"] = value.criteria.map((criterion: Record<string, unknown>) => ({
-    id: criterion.id as string, description: criterion.description as string, required: criterion.required as boolean,
-    result: criterion.result as DashboardWorkDetail["criteria"][number]["result"],
-    applicability: states.get(criterion.id as string),
-    evidenceCount: Array.isArray(criterion.evidence) ? criterion.evidence.length : 0,
-  }));
+  const criteria = workCriteria(value, states);
   const workflow = object(value.workflow) ? value.workflow : null;
   const units = workflow && object(workflow.decomposition) && Array.isArray(workflow.decomposition.units) ? workflow.decomposition.units : [];
   const plan: DashboardWorkDetail["plan"] = units.flatMap((unit): DashboardWorkDetail["plan"] => {
@@ -563,17 +625,21 @@ async function readWorkDetail(
   const documents = await readWorkDocuments(project, file, documentKinds);
   const finalBytes = await readBytes(project.path, file, { bytes: DASHBOARD_LIMITS.fileBytes }, DASHBOARD_LIMITS.fileBytes);
   if (!finalBytes.equals(bytes)) throw new Error("작업 기록이 수집 중 변경되었습니다.");
+  const spec = documents.find(document => document.kind === "spec");
   const tasks = documents.find(document => document.kind === "tasks");
   const verificationDocument = documents.find(document => document.kind === "verification");
   const digest = createHash("sha256").update(JSON.stringify({
     value,
+    specDocument: [spec?.status, spec?.content],
     planDocument: [tasks?.status, tasks?.content],
     verificationDocument: [verificationDocument?.status, verificationDocument?.content],
     criteria: criteria.map(item => [item.id, item.applicability?.status, item.applicability?.reasons]),
   })).digest("hex");
-  return { projectKey: project.key, workId: current.id, title: current.title, sourcePath: current.sourcePath, status: current.status,
+  const verification = workVerification(value, currentRuns, verificationDocument?.content ?? null, criteria);
+  if (verificationDocument?.content) verificationDocument.content = publicVerificationLog(verificationDocument.content);
+  return withWorkDecisions(project.path, { projectKey: project.key, workId: current.id, title: current.title, sourcePath: current.sourcePath, status: current.status,
     owner: current.owner, areas: current.areas,
     blockedReason: current.blockedReason, nextAction: current.nextAction ?? null, legacyKind: current.legacyKind,
     currentTaskId, plan, digest, capturedAt: new Date().toISOString(), criteria, documents,
-    verification: workVerification(value, currentRuns, verificationDocument?.content ?? null) };
+    verification, decisionAccess: project.kind === "www" ? decisionAccess(value) : "read" });
 }

@@ -30,6 +30,7 @@ export function createWorkPanelSession(options: WorkPanelSessionOptions) {
   let revision = 0;
   // 조회 시도와 구분한다. 같은 작업의 정상 새로고침은 원문 읽기를 무효화하지 않는다.
   let bindingEpoch = 0;
+  let retrying: WorkPanelSnapshot["retrying"];
   let watch: { threadId: string; workId: string; timer: ReturnType<typeof setInterval> } | null = null;
 
   function stopWatch(): void {
@@ -51,9 +52,26 @@ export function createWorkPanelSession(options: WorkPanelSessionOptions) {
   }
 
   function publish(input: WorkPanelSnapshot): void {
-    if (snapshot?.threadId !== input.threadId || snapshot.workId !== input.workId || snapshot.state !== input.state) bindingEpoch++;
-    snapshot = input;
-    options.publish(input);
+    if (snapshot?.threadId !== input.threadId || snapshot.workId !== input.workId || snapshot.state !== input.state) {
+      bindingEpoch++;
+      retrying = undefined;
+    }
+    snapshot = { ...input, retrying };
+    options.publish(snapshot);
+  }
+
+  function clearRetry() {
+    if (!retrying || !snapshot) return;
+    retrying = undefined;
+    publish(snapshot);
+  }
+
+  function beginRetry(target: NonNullable<WorkPanelSnapshot["retrying"]>) {
+    if (snapshot?.state !== "available" || retrying) throw new Error("재실행할 작업 연결을 확인하세요.");
+    const active = { ...target };
+    retrying = active;
+    publish(snapshot);
+    return () => { if (retrying === active) clearRetry(); };
   }
 
   function apply(input: WorkPanelSnapshot): void {
@@ -104,10 +122,11 @@ export function createWorkPanelSession(options: WorkPanelSessionOptions) {
   return {
     get bindingEpoch() { return bindingEpoch; },
     get snapshot() { return snapshot; },
-    apply, publish, load, store, guard, select,
+    apply, publish, load, store, guard, select, beginRetry, clearRetry,
     reset() {
       revision++;
       bindingEpoch++;
+      retrying = undefined;
       snapshot = null;
       stopWatch();
     },
