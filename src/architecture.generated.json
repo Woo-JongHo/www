@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "22b1dad6759f096f5aba318072f0f47a85bb5fc58066b321e89586b188074a24",
+  "digest"       : "5cb6efeeb6daeda2e6c96c9c56a1ac4a57e556a7fc959362a20303d0a903075e",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -257,8 +257,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · feedback-runner",
       "line"       : 1,
-      "lines"      : 631,
-      "digest"     : "737eecf3ba2c40f884f175acf0c6d2a3bb6b7e7dc3bf98dc57220baf013f852b",
+      "lines"      : 633,
+      "digest"     : "47fe2cb905ef7cd50b70675579d2febbfe0dad044c1f21673dd470c03271ea0c",
       "structureId": "arch.development.authoring"
     },
     {
@@ -290,8 +290,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · issue-loop",
       "line"       : 1,
-      "lines"      : 347,
-      "digest"     : "9f54ea16be2d0bd824f4d61515f48696e1d5bc3fc48f43e90e37dd5e474711d1",
+      "lines"      : 361,
+      "digest"     : "ee382a1818af4b65bc5e23ba03e5890c02b0bfa987f06a99a5c861fbd47901f2",
       "structureId": "arch.development.authoring"
     },
     {
@@ -532,8 +532,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · work",
       "line"       : 1,
-      "lines"      : 915,
-      "digest"     : "addaa3feff52e4431b681a4a5a9785445290e2ace879f15a46d3b54ad66d8ed9",
+      "lines"      : 926,
+      "digest"     : "1730a03a3e7acb59a5ae464f8b61000efdb3276a6f166ca32f42bc0c59f5f765",
       "structureId": "arch.development.records.state"
     },
     {
@@ -16671,7 +16671,7 @@
         "line": 1
       }
     ],
-    "digest": "20a2494311c27b1a7e1527a9462332e8eef844cc4ea2988a2f55f403e1ee8cc9",
+    "digest": "c3045f92a5f36a912209a20909092b76cbe049d977b91e89422db136a88d67cc",
     "statecharts": {
       "models": [
         {
@@ -16921,7 +16921,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "7ca6dc83842b6a84605546cf0f32c78cd4e56a9dfc1db1d5149647393ccf6d5e",
+      "sourceDigest": "91d809038b694847d1629a3b98eb6732881d5aebc0cd7e88599b596e508ad058",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -16953,7 +16953,7 @@
         },
         {
           "file": "scripts/workflow/work.ts",
-          "digest": "addaa3feff52e4431b681a4a5a9785445290e2ace879f15a46d3b54ad66d8ed9"
+          "digest": "1730a03a3e7acb59a5ae464f8b61000efdb3276a6f166ca32f42bc0c59f5f765"
         },
         {
           "file": "test/workflow-completion-faults.test.ts",
@@ -16969,7 +16969,7 @@
         },
         {
           "file": "test/workflow-work.test.ts",
-          "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
+          "digest": "e298b5f5dd8ed310acbab0036865129d00f86547ecdf04ee496f5c434f11c729"
         }
       ],
       "checks": {
@@ -17227,7 +17227,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "7ca6dc83842b6a84605546cf0f32c78cd4e56a9dfc1db1d5149647393ccf6d5e",
+    "sourceDigest": "91d809038b694847d1629a3b98eb6732881d5aebc0cd7e88599b596e508ad058",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -17259,7 +17259,7 @@
       },
       {
         "file": "scripts/workflow/work.ts",
-        "digest": "addaa3feff52e4431b681a4a5a9785445290e2ace879f15a46d3b54ad66d8ed9"
+        "digest": "1730a03a3e7acb59a5ae464f8b61000efdb3276a6f166ca32f42bc0c59f5f765"
       },
       {
         "file": "test/workflow-completion-faults.test.ts",
@@ -17275,7 +17275,7 @@
       },
       {
         "file": "test/workflow-work.test.ts",
-        "digest": "c4848a61f5362c7573dbc8acaca8bc431ebfc69bdb494458e6b9b4b24009e9e0"
+        "digest": "e298b5f5dd8ed310acbab0036865129d00f86547ecdf04ee496f5c434f11c729"
       }
     ],
     "checks": {

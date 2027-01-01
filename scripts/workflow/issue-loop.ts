@@ -86,7 +86,11 @@ async function preset(repo: string) {
   const executable = path.relative(repo, environment.executable.path).split(path.sep).join("/");
   if (!executable.startsWith("../") && !path.isAbsolute(executable) && writes.some(file => pathsOverlap(file, executable))) throw new Error("검증 실행파일은 이슈의 쓰기 범위에 포함할 수 없습니다.");
   const configuration = hash(JSON.stringify([source, protectedSource.digest, environment]));
-  return { writes, inputs, verifier: { command, args, baselineExitCode, criterionIds: [criterionId] }, configuration };
+  return {
+    writes, inputs, verifier: { command, args, baselineExitCode, criterionIds: [criterionId] }, configuration,
+    area: config.area === undefined ? undefined : text(config.area, "검증 설정의 작업 영역"),
+    kind: config.kind === undefined ? undefined : text(config.kind, "검증 설정의 작업 유형"),
+  };
 }
 
 function checkpoint(value: unknown): Checkpoint {
@@ -184,6 +188,13 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
   if (lock.recoverable && lock.owner && "token" in lock.owner) await recoverWorkLock({ repo, token: lock.owner.token, scope });
   return withWorkLock(repo, async () => {
     const config = await preset(repo);
+    const area = options.area === undefined ? config.area : text(options.area, "작업 영역");
+    const kind = options.kind === undefined ? config.kind : text(options.kind, "작업 유형");
+    const needsClassification = (area === undefined || kind === undefined)
+      && await fs.lstat(path.join(repo, "agents/www/work-areas.json")).then(() => true, error => {
+        if (error.code === "ENOENT") return false;
+        throw error;
+      });
     const approval = {
       implementation: true, writePaths: config.writes, mutationSurfaces: ["edit"],
       verifierCommands: [JSON.stringify([config.verifier.command, ...config.verifier.args])], commit: false, publish: false,
@@ -191,7 +202,10 @@ export async function runIssueLoop(options: JsonObject, runStage: StageRunner, a
     const work = await openWork({
       repo, request, requestId, direct: true, role: "www-dev", approval, inputs: config.inputs,
       decision: {
-        area: "Workflow", kind: "bug", intent: "verify", title: `이슈 수정 ${requestId.slice(-12)}`,
+        // 명시 분류 검사는 openWork가 같은 접수 ID의 재개를 처리한 뒤 적용한다.
+        area: area ?? "Workflow",
+        kind: needsClassification ? undefined : kind ?? "bug",
+        intent: "verify", title: `이슈 수정 ${requestId.slice(-12)}`,
         criteria: [{ id: criterionId, description: request.trim().replace(/\s+/g, " ") }],
       },
     });

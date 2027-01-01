@@ -115,12 +115,14 @@ export function feedbackPreset(request: string): JsonObject | null {
   const presets = [
     {
       id: "finder-codex",
+      area: "Native",
       matches: launch && codex && failure,
       inputs: ["src/codex/main/native-command.ts", "test/native-command.test.ts"],
       writes: ["src/codex/main/native-command.ts", "test/native-command.test.ts", "src/architecture.generated.json"],
     },
     {
       id: "chat-live",
+      area: "Chat",
       matches: /(채팅|대화|답변|chat)/.test(normalized)
         && /(실시간|진행|스트리밍|중단|추가 ?지시|working|stream)/.test(normalized)
         && /(안 ?보|안 ?됨|못|멈|사라|틀|불편|실패|느리)/.test(normalized),
@@ -135,6 +137,7 @@ export function feedbackPreset(request: string): JsonObject | null {
     },
     {
       id: "final-report",
+      area: "Chat",
       matches: /(최종|마지막|결과|보고|요약|final|report|summary)/.test(normalized)
         && /(답변|채팅|형식|패턴|정리|결과|보고|answer)/.test(normalized)
         && /(안 ?보|안 ?됨|못|누락|빠|틀|제각각|일관|불편|실패)/.test(normalized),
@@ -149,6 +152,7 @@ export function feedbackPreset(request: string): JsonObject | null {
     },
     {
       id: "right-activity",
+      area: "Activity",
       matches: /(오른쪽|우측|사이드바|사이드 ?패널|right|sidebar)/.test(normalized)
         && /(skill|스킬|단계|todo|할 ?일|체크|진행|활동)/.test(normalized)
         && /(안 ?(?:보|됨|돼|들어|떠|바뀌|켜)|못|꺼|멈|사라|틀|불편|실패|갱신)/.test(normalized),
@@ -168,6 +172,8 @@ export function feedbackPreset(request: string): JsonObject | null {
   if (matched.length !== 1) return null;
   const selected = matched[0]!;
   return {
+    area: selected.area,
+    kind: "bug",
     inputs: [...new Set([...selected.inputs, "scripts/workflow/feedback-verifier.ts"])],
     writePaths: [...selected.writes],
     verifierInputs: ["scripts/workflow/feedback-verifier.ts", "scripts/verify-chat.ts"],
@@ -275,6 +281,14 @@ async function withPreset<T>(repo: string, preset: JsonObject | null, action: (w
   let generated: string | null = null;
   if (!(await isFile(file))) {
     if (!preset) throw new Error("이 불편을 재현할 등록 검증기가 없습니다.");
+    const localRg = path.join(repo, ".www", "bin", "rg");
+    try {
+      if (!(await lstat(localRg)).isFile()) throw new Error("rg는 일반 파일이어야 합니다.");
+      await access(localRg, constants.X_OK);
+    } catch (error) {
+      throw new Error(`내장 회귀 검증에 필요한 로컬 rg를 확인하지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    process.env.PATH = `${path.dirname(localRg)}${path.delimiter}${process.env.PATH ?? ""}`;
     generated = `${JSON.stringify(preset, null, 2)}\n`;
     await writeFile(file, generated, { flag: "wx", mode: 0o600 });
   }
@@ -443,18 +457,6 @@ export async function runFeedback(options: FeedbackOptions, dependencies: Feedba
     return blockBaseline("허용된 원격 ref에서 배포 커밋을 고정하지 못했습니다.");
   }
   const preset = feedbackPreset(options.request);
-  if (preset) {
-    const localRg = path.join(repo, ".www", "bin", "rg");
-    try {
-      const stat = await lstat(localRg);
-      if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("rg는 일반 파일이어야 합니다.");
-      await access(localRg, constants.X_OK);
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      return blockBaseline(`내장 회귀 검증에 필요한 로컬 rg를 확인하지 못했습니다: ${reason}`);
-    }
-    process.env.PATH = `${path.dirname(localRg)}${path.delimiter}${process.env.PATH ?? ""}`;
-  }
   const localPreset = path.join(repo, ".www", "issue-loop.local.json");
   if (!preset && !(await isFile(localPreset))) {
     const reportPath = await blockedReport(repo, options.requestId, options.request, "재현 가능한 검증기가 등록되지 않았습니다.");

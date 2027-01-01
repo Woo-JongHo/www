@@ -10,6 +10,7 @@ import test from "node:test";
 import type { TestContext } from "node:test";
 import { promisify } from "node:util";
 import { runTypedWorkflow } from "../scripts/workflow.ts";
+import { runFeedback } from "../scripts/workflow/feedback-runner.ts";
 import { runIssueLoop } from "../scripts/workflow/issue-loop.ts";
 import { assessWork, readWork, verifyWork } from "../scripts/workflow/work.ts";
 
@@ -90,7 +91,7 @@ test("한 번 입력한 이슈가 실제 실패를 수정으로 돌리며 재개
     await writeFile(join(repo, source), `export const value = ${attempt};\n`);
   });
 
-  const options = requestFor(repo);
+  const options = { ...requestFor(repo), area: "Chat", kind: "maintenance" };
 
   const first = await runIssueLoop(options, runStage, authorBeforeAudit);
   assert.equal(first.loop.status, "blocked");
@@ -99,6 +100,8 @@ test("한 번 입력한 이슈가 실제 실패를 수정으로 돌리며 재개
   assert.ok(typeof first.workId === "string");
   const work = await readWork({ repo, workId: first.workId });
   assert.ok(work.record.schemaVersion === 2);
+  assert.match(work.path, /[\\/]Chat[\\/]/);
+  assert.equal(work.record.kind, "maintenance");
   assert.notEqual(work.record.status, "done");
   assert.deepEqual(work.record.workflow.verifications.map(attempt => attempt.result), ["failed", "failed", "passed"]);
   assert.equal(work.record.workflow.documentationReviews?.length ?? 0, 0);
@@ -122,6 +125,84 @@ test("기준선이 이미 통과하면 소스 수정 없이 이슈 재현을 차
   assert.equal(result.loop.status, "blocked");
   assert.equal(result.loop.phase, "baseline", JSON.stringify(result.loop));
   assert.deepEqual(calls, ["verify"]);
+});
+
+test("분류 목록 적용 뒤 기존 이슈는 같은 UUID로 재개하고 새 미분류 이슈는 원장을 만들지 않는다", async t => {
+  const repo = await repository(t, 2);
+  const { calls, runStage } = stageHarness(repo, async () => assert.fail("구현을 시작했다."));
+  const previous = await runIssueLoop(requestFor(repo), runStage, authorBeforeAudit);
+  const original = await readWork({ repo, workId: previous.workId });
+  assert.match(original.path, /[\\/]Workflow[\\/]/);
+  assert.equal(original.record.kind, "bug");
+  await writeFile(join(repo, "agents/www/work-areas.json"), JSON.stringify(["Workflow", "Chat"]));
+  const index = await readFile(join(repo, "docs/work/INDEX.md"), "utf8");
+  assert.equal((await runIssueLoop(requestFor(repo), runStage, authorBeforeAudit)).workId, previous.workId);
+  calls.length = 0;
+  for (const decision of [{}, { area: "Chat" }, { kind: "bug" }]) {
+    await assert.rejects(runIssueLoop({ ...requestFor(repo), ...decision, requestId: "unclassified" }, runStage, authorBeforeAudit), /kind를 명시/);
+  }
+  await assert.rejects(
+    runIssueLoop({ ...requestFor(repo), area: "Unknown", kind: "bug", requestId: "unregistered" }, runStage, authorBeforeAudit),
+    /등록되지 않은 작업 영역/,
+  );
+  assert.deepEqual(calls, []);
+  assert.equal(await readFile(join(repo, "docs/work/INDEX.md"), "utf8"), index);
+});
+
+test("자동 피드백은 내장 프리셋에 해당하는 요청도 실제 로컬 검증기 분류로 접수한다", { timeout: 30_000 }, async t => {
+  const repo = await repository(t, 2);
+  const request = "채팅 답변의 실시간 진행이 안 보여";
+  await writeFile(join(repo, "agents/www/work-areas.json"), JSON.stringify(["Chat", "Activity", "Workflow"]));
+  await writeFile(join(repo, ".www/development.local.json"), "{}\n");
+  const preset = join(repo, ".www/issue-loop.local.json");
+  const config = JSON.stringify({
+    ...JSON.parse(await readFile(preset, "utf8")),
+    area: "Activity", kind: "bug",
+  });
+  await writeFile(preset, config);
+  await exec("git", ["add", ".gitignore", "src", "checks", "agents", "docs"], { cwd: repo });
+  await exec("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "분류 기준 소스"], { cwd: repo });
+  const sha = (await exec("git", ["rev-parse", "HEAD"], { cwd: repo })).stdout.trim();
+  await exec("git", ["update-ref", "refs/remotes/origin/main", sha], { cwd: repo });
+
+  let workspace: string | undefined;
+  const result = await runFeedback({
+    requestId: "local-classification", request, repo, baseSha: sha, baseDirty: false, applyMode: "approval",
+    publish: { enabled: true, repository: "Woo-JongHo/www", remote: "origin" },
+  }, {
+    execute: async (_command, args) => {
+      if (args.includes("get-url")) return { code: 0, stdout: "https://github.com/Woo-JongHo/www.git\n", stderr: "" };
+      if (args.includes("ls-remote")) return { code: 0, stdout: `${sha}\trefs/heads/main\n`, stderr: "" };
+      if (args.includes("rev-parse")) return { code: 0, stdout: `${sha}\n`, stderr: "" };
+      assert.ok(args.includes("fetch") || args.includes("status"), args.join(" "));
+      return { code: 0, stdout: "", stderr: "" };
+    },
+    issueLoop: async (options, stage) => {
+      const outcome = await runIssueLoop(options, stage, authorBeforeAudit);
+      workspace = outcome.workspace;
+      return outcome;
+    },
+  });
+  assert.equal(result.stage, "blocked");
+  assert.match(result.message, /기준선에서 지정한 실패가 재현되지 않았습니다/);
+  assert.ok(workspace && result.workId);
+  const automatic = await readWork({ repo: workspace, workId: result.workId });
+  assert.match(automatic.path, /[\\/]Activity[\\/]/);
+  assert.equal(automatic.record.kind, "bug");
+  assert.equal(await readFile(preset, "utf8"), config);
+
+  const { runStage } = stageHarness(repo, async () => assert.fail("구현을 시작했다."));
+  const direct = await runIssueLoop({ ...requestFor(repo), request, area: "Activity", kind: "bug" }, runStage, authorBeforeAudit);
+  const directWork = await readWork({ repo, workId: direct.workId });
+  assert.match(directWork.path, /[\\/]Activity[\\/]/);
+  assert.equal(directWork.record.kind, automatic.record.kind);
+
+  const override = await runIssueLoop({
+    ...requestFor(repo), request, requestId: "explicit-classification", area: "Chat", kind: "maintenance",
+  }, runStage, authorBeforeAudit);
+  const explicit = await readWork({ repo, workId: override.workId });
+  assert.match(explicit.path, /[\\/]Chat[\\/]/);
+  assert.equal(explicit.record.kind, "maintenance");
 });
 
 test("검사 입력이 구현 중 바뀌면 후보를 검증하거나 승인하지 않는다", async t => {

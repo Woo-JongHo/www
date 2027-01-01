@@ -182,6 +182,17 @@ export async function openWork(options: NewWorkOptions = {}): Promise<WorkLocati
     const area     = areas.find((entry) =>
       entry.isDirectory()
       && entry.name.normalize("NFC").toLocaleLowerCase("und") === decision.area.normalize("NFC").toLocaleLowerCase("und"))?.name ?? decision.area;
+    // 목록을 둔 프로젝트만 신규 분류를 강제한다. 기존 UUID와 멱등 재시도는 위에서 반환한다.
+    const catalog = "agents/www/work-areas.json";
+    const fileInfo = await fs.lstat(path.join(root, catalog)).catch(error => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    if (fileInfo) {
+      if (!fileInfo.isFile() || fileInfo.size > 16_384) throw new Error("작업 영역 목록 파일을 확인하세요.");
+      const names: unknown = JSON.parse(await fs.readFile(await resolveInside(root, catalog), "utf8"));
+      if (!Array.isArray(names) || !names.every(segment) || !names.includes(area)) throw new Error("등록되지 않은 작업 영역입니다.");
+      if (!decision.kind || !["feature", "bug", "maintenance"].includes(decision.kind)) throw new Error("새 작업의 kind를 명시하세요.");
+    }
     const areaRoot = path.join(root, "docs", "work", area)                                       ;
     await fs.mkdir(areaRoot, { recursive: true });
     await resolveInside(root, areaRoot);

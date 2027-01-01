@@ -1776,3 +1776,16 @@ test("현재 후속 요청으로 공식 호스트를 실행하고 같은 원문�
   assert.equal(after.host?.ok, true);
   assert.equal((await inspectWorkLock({ repo, workId })).status, "absent");
 });
+test("영역 목록이 있으면 신규 접수에만 등록 영역과 명시 유형을 요구한다", async t => {
+  const repo = await repository(t);
+  const original = request(repo);
+  const catalog = join(repo, "agents/www/work-areas.json");
+  await writeFile(catalog, JSON.stringify(["Chat", "Work"]));
+  const invalid = (area: string, kind?: string) => openWork({ ...original, decision: { ...original.decision, area, kind } });
+  await assert.rejects(invalid("Chatt", "bug"), /등록되지 않은 작업 영역/);
+  await assert.rejects(invalid("Chat"), /kind/);
+  const saved = await openWork(original);
+  assert.equal(saved.record.kind, "bug");
+  await writeFile(catalog, '["Work"]');
+  assert.equal((await openWork(original)).record.id, saved.record.id);
+});

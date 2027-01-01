@@ -21,13 +21,15 @@ describe("피드백 자동 수정 실행기", () => {
   test("입력을 엄격하게 검사하고 표면별 고정 회귀만 내장 검증에 연결한다", () => {
     expect(() => parseFeedbackOptions({})).toThrow();
     const scenarios = [
-      ["Finder에서 앱을 열면 Codex를 찾지 못해 연결이 실패해", "finder-codex"],
-      ["채팅 답변의 실시간 진행이 안 보여", "chat-live"],
-      ["마지막 답변 결과 요약 형식이 제각각이라 불편해", "final-report"],
-      ["오른쪽 패널의 Skills와 Todo 진행이 갱신 안 돼", "right-activity"],
+      ["Finder에서 앱을 열면 Codex를 찾지 못해 연결이 실패해", "finder-codex", "Native"],
+      ["채팅 답변의 실시간 진행이 안 보여", "chat-live", "Chat"],
+      ["마지막 답변 결과 요약 형식이 제각각이라 불편해", "final-report", "Chat"],
+      ["오른쪽 패널의 Skills와 Todo 진행이 갱신 안 돼", "right-activity", "Activity"],
     ] as const;
-    for (const [request, scenario] of scenarios) {
+    for (const [request, scenario, area] of scenarios) {
       expect(feedbackPreset(request)).toMatchObject({
+        area,
+        kind: "bug",
         verifier: {
           args: ["scripts/workflow/feedback-verifier.ts", scenario],
           baselineExitCode: 7,

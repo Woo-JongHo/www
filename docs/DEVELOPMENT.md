@@ -189,10 +189,12 @@ WWW 프로젝트 유형(Desktop 포함)의 여섯 Skills 정본은 `skills/www/`
 
 ### 이슈 자동 실행
 
+피드백은 `.www/issue-loop.local.json`이 있으면 해당 설정을 사용한다. 없으면 내장 검증기가 Finder 실행은 Native, 실시간 대화와 최종 답변은 Chat, 우측 활동 패널은 Activity의 bug로 접수한다. 한 가지 증상으로 좁혀지지 않으면 검증기를 임의로 고르지 않는다.
+
 재현 가능한 버그는 검증자 설정을 한 번 준비한 체크아웃에서 이슈 텍스트로 시작한다. `.www/issue-loop.local.json`에는 작업 입력 `inputs`, 허용할 파일 `writePaths`, 작성 과정에서 고정할 검사 파일 `verifierInputs`, 정확한 검증 명령 `verifier.command`와 `verifier.args`, 기준선의 재현 실패 코드 `verifier.baselineExitCode`를 둔다. 검증기는 시작 상태에서 해당 문제를 재현하면 지정 코드, 요구 동작과 관련 회귀가 통과하면 0을 반환하도록 준비한다. 검사 파일과 감사 정책은 이슈 쓰기 목록과 겹칠 수 없다.
 
 ```sh
-npm run workflow -- '{"action":"issue-loop","direct":true,"execute":true,"request":"저장한 설정을 다시 열면 값이 기본값으로 돌아간다. 저장한 값이 표시되어야 한다."}'
+npm run workflow -- '{"action":"issue-loop","direct":true,"execute":true,"area":"Chat","kind":"bug","request":"채팅 답변의 실시간 진행이 보이지 않는다. 진행 중인 답변을 표시해야 한다."}'
 ```
 
 직접 실행 요청 한 번으로 기준선 검사, 공식 저작 하네스, 후보 재검증, 정책에 설정된 Terra의 읽기 전용 감사, 문서 영향 판단·저작 보고서와 기존 완료 판정을 같은 UUID에 연결한다. 감사가 적용되는 후보를 확정한 뒤 작성자 한 호출에서 문서별 판단과 결과 서술을 받는다. 필수 정본 외에 추가 문서를 함께 판단하려면 `inputs`에 파일 경로를 선언한다. 저장 직전에 감사 후보·기준·문서의 일치를 다시 확인한다. 검증이나 정상 실행된 감사가 수정 필요를 판정하면 이전 근거를 다음 작성 단계에 전달한다. 수정은 작업당 최대 세 번이다. 게시 권한은 이 진입점에서 부여하지 않는다.
