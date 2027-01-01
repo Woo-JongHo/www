@@ -434,8 +434,24 @@ process.exitCode = child.status ?? 1;
   const input=await readFile(path.join(repo,'.www/typed-received.txt'),'utf8');
   assert(input.includes('\n\n작성 하네스 관찰 데이터\n'));
   const sourceFiles=['AGENTS.md','agents/www/AGENT.md','docs/skills/WORKFLOW.md','skills/www/www-build/SKILL.md','agents/www/review-policy.json'];
-  for(const file of sourceFiles)assert(input.includes('--- '+file+' ---\n'+await readFile(path.join(repo,file),'utf8')));
   assert(Array.isArray(result.tools));assert.equal(result.tools.filter(item=>isRecord(item)&&item.status==='available').length,5);
+  for(const file of sourceFiles) {
+    const original = await readFile(path.join(repo,file),'utf8');
+    const marker = '--- '+file+' ---\n';
+    assert.equal(input.split(marker).length, 2);
+    if (file !== 'docs/skills/WORKFLOW.md') {
+      assert(input.includes(marker+original));
+      continue;
+    }
+    const body = input.split(marker)[1].split('\n\n--- skills/www/')[0];
+    const item = record(result.tools.find(entry => isRecord(entry) && entry.path === file));
+    assert(body.includes('## 수용 기준과 완료 조건'));
+    assert(!body.includes('## 독립 검토의 책임'));
+    assert(Buffer.byteLength(body) < Buffer.byteLength(original));
+    assert.equal(item.digest, createHash('sha256').update(original).digest('hex'));
+    assert.equal(item.excerptDigest, createHash('sha256').update(body).digest('hex'));
+    assert.equal(item.excerptBytes, Buffer.byteLength(body));
+  }
   for(const item of result.tools){assert(isRecord(item));assert.equal(item.provided,item.status==='available');assert.equal(item.hostAcceptance,'unconfirmed');}
   const relative=result.receiptPath;assert(typeof relative==='string');
   const receipt:unknown=JSON.parse(await readFile(path.join(repo,relative),'utf8'));assert(isRecord(receipt));

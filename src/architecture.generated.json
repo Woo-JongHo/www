@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "5cb6efeeb6daeda2e6c96c9c56a1ac4a57e556a7fc959362a20303d0a903075e",
+  "digest"       : "aa85da5a9e4675bf0094a2084facea3f9e5443d495632db58ee15fffb0a1cea6",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -158,8 +158,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · artifacts",
       "line"       : 1,
-      "lines"      : 149,
-      "digest"     : "101ae1a196123c15b2e327377b6d516750d03f7e7ad3ded575f654cfd2cf97d2",
+      "lines"      : 191,
+      "digest"     : "e62322e6446478118d54846de5b22b2adf1563bdb61b2c333bf93102d2bd7a34",
       "structureId": "arch.development.artifacts"
     },
     {
@@ -444,8 +444,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · run",
       "line"       : 1,
-      "lines"      : 953,
-      "digest"     : "d31486bc674636241edbb22a7489e3a1c4c66e63665be6d790f18f78963237e8",
+      "lines"      : 950,
+      "digest"     : "c04368d05f5ce21ddef37d06c1b0c52f8f34d52d1ebdae428719edda335460e2",
       "structureId": "arch.development.execution"
     },
     {
@@ -16671,7 +16671,7 @@
         "line": 1
       }
     ],
-    "digest": "c3045f92a5f36a912209a20909092b76cbe049d977b91e89422db136a88d67cc",
+    "digest": "e75260d0bb7ac3389e58480d5ce4a47ab5928cf31c50b597cc121600028d6174",
     "statecharts": {
       "models": [
         {
@@ -16921,7 +16921,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "91d809038b694847d1629a3b98eb6732881d5aebc0cd7e88599b596e508ad058",
+      "sourceDigest": "5328ffa28c0d3ce80586fbe433fb5e709f94fb9e4daa574a38d01ec551fc7648",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -16941,7 +16941,7 @@
         },
         {
           "file": "scripts/workflow/run.ts",
-          "digest": "d31486bc674636241edbb22a7489e3a1c4c66e63665be6d790f18f78963237e8"
+          "digest": "c04368d05f5ce21ddef37d06c1b0c52f8f34d52d1ebdae428719edda335460e2"
         },
         {
           "file": "scripts/workflow/statechart-guards.ts",
@@ -16961,7 +16961,7 @@
         },
         {
           "file": "test/workflow-development.test.ts",
-          "digest": "af1944f32446a42ab588dcfb6fd2d3325b9d0ebab4ac4d05d072cecb11c79192"
+          "digest": "55ed8e4ae52150af9ad84bc1d83bc0d30165aac81985d4013314c171991dd50b"
         },
         {
           "file": "test/workflow-statechart.test.ts",
@@ -17227,7 +17227,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "91d809038b694847d1629a3b98eb6732881d5aebc0cd7e88599b596e508ad058",
+    "sourceDigest": "5328ffa28c0d3ce80586fbe433fb5e709f94fb9e4daa574a38d01ec551fc7648",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -17247,7 +17247,7 @@
       },
       {
         "file": "scripts/workflow/run.ts",
-        "digest": "d31486bc674636241edbb22a7489e3a1c4c66e63665be6d790f18f78963237e8"
+        "digest": "c04368d05f5ce21ddef37d06c1b0c52f8f34d52d1ebdae428719edda335460e2"
       },
       {
         "file": "scripts/workflow/statechart-guards.ts",
@@ -17267,7 +17267,7 @@
       },
       {
         "file": "test/workflow-development.test.ts",
-        "digest": "af1944f32446a42ab588dcfb6fd2d3325b9d0ebab4ac4d05d072cecb11c79192"
+        "digest": "55ed8e4ae52150af9ad84bc1d83bc0d30165aac81985d4013314c171991dd50b"
       },
       {
         "file": "test/workflow-statechart.test.ts",

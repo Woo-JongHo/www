@@ -326,9 +326,9 @@ function modelExecution(allocation: ModelAllocation | undefined, model: string |
   };
 }
 
-async function developmentContext(repo: string, work: WorkLocation, skill: string, allocation?: ModelAllocation, unit?: DecompositionUnit, feedback?: unknown) {
+async function developmentContext(repo: string, work: WorkLocation, skill: string, writes: string[], allocation?: ModelAllocation, unit?: DecompositionUnit, feedback?: unknown) {
   if (work.record.schemaVersion !== 2) throw new Error("현재 개발 작업 계약이 필요합니다.");
-  const inventory = await developmentTools(repo, skill);
+  const inventory = await developmentTools(repo, skill, writes);
   const documents = inventory.documents.filter((doc): doc is { path: string; source: string } => doc.source !== null);
   for (const file of ["AGENTS.md", "agents/www/AGENT.md", "docs/skills/WORKFLOW.md", `skills/www/${skill}/SKILL.md`]) {
     if (!documents.some(doc => doc.path === file)) throw new Error(`역할 컨텍스트 정본이 없습니다: ${file}`);
@@ -341,6 +341,7 @@ async function developmentContext(repo: string, work: WorkLocation, skill: strin
     reviews,
     text: [
       "www-dev 역할이 직접 요청을 받아 선택한 실행 단계다. 기존 요청의 권한을 유지하며 아래 작업 UUID를 재사용한다.",
+      "이미 전달된 지침은 내용이 바뀐 경우에만 다시 읽는다.",
       "진행 중인 작업을 중복 접수하지 않는다. 현재 범위의 구현·검사·실패 수정은 이어가되 commit·push는 명시 요청이 없으면 수행하지 않는다.",
       `작업 정본: ${work.path}`,
       `작업 UUID: ${work.record.id}`,
@@ -452,25 +453,16 @@ async function executeDevelopmentWorkflow(options: WorkflowOptions, dependencies
     || !allocation?.inputs.every(file => currentUnit.inputs.some(scope => file === scope || file.startsWith(`${scope}/`))))) throw new Error("실행 배분이 분업 계획의 현재 단위 소유·입력과 다릅니다.");
   if (currentUnit && options.verifier && (options.verifier.command !== currentUnit.verification.command || JSON.stringify(options.verifier.args) !== JSON.stringify(currentUnit.verification.args)
     || !currentUnit.criterionIds.every(id => options.verifier?.criterionIds?.includes(id)))) throw new Error("실행 검증이 분업 단위의 검증·기준과 다릅니다.");
-  const context = await developmentContext(repo, work, route.skill, allocation, currentUnit, options.evidence);
+  const skill = route.skill;
+  const model = allocation?.model ?? options.model;
   if (options.sandbox !== undefined && !["read-only", "workspace-write"].includes(options.sandbox)) throw new Error("WWW 개발 역할은 read-only 또는 workspace-write 호스트 정책을 사용합니다.");
   const sandbox = options.sandbox ?? "workspace-write";
-  const invocation = createCodexInvocation({
-    repo,
-    systemPrompt : context.text                         ,
-    request      : options.request                      ,
-    model        : allocation?.model ?? options.model   ,
-    thinking     : options.thinking                     ,
-    sandbox                                              ,
-  });
   const verifier = options.verifier;
   const executionScopeDigest = hashRequest(JSON.stringify({ intent: route.intent, sandbox, writes, surfaces,
     thinking: options.thinking ?? null, requireHardGate: options.requireHardGate === true,
     verifier: verifier ? { command: verifier.command, args: verifier.args, criterionIds: verifier.criterionIds ?? [], artifactPaths: verifier.artifactPaths ?? [], ...(verifier.outputArtifactPaths?.length ? { outputArtifactPaths: verifier.outputArtifactPaths } : {}) } : null }));
-  const executionInvocation = dependencies.prepareInvocation ? dependencies.prepareInvocation(invocation) : invocation;
   const runtimeDirectory = path.join(repo, ".www", "runtime", work.record.id);
   await validateWritePaths(repo, [path.relative(repo, runtimeDirectory).split(path.sep).join("/")]);
-  const environment = checkEnvironment({ ...options.environment, repo, commands: dependencies.runProcess ? [] : [executionInvocation.command], env: options.env, outputDirectory: runtimeDirectory });
   const executor = dependencies.runProcess ? "injected" : "process";
 
   const env = mergeEnvironment(options.env);
@@ -487,10 +479,15 @@ async function executeDevelopmentWorkflow(options: WorkflowOptions, dependencies
       const sameRequest = prior.workRequestId === requestBinding.workRequestId && prior.workRequestHash === requestBinding.workRequestHash;
       if (!sameRequest || prior.executionRequestId !== executionRequestId || prior.executionRequestHash !== executionRequestHash
         || prior.executionScopeDigest !== executionScopeDigest) throw new Error("같은 event id의 실행 요청이 다릅니다.");
-      if (prior.type !== "status" || prior.skill !== route.skill || prior.requestedModel !== invocation.requestedModel || JSON.stringify(prior.allocation ?? null) !== JSON.stringify(allocation ?? null)
+      if (prior.type !== "status" || prior.skill !== skill || prior.requestedModel !== (model ?? null) || JSON.stringify(prior.allocation ?? null) !== JSON.stringify(allocation ?? null)
         || prior.planDigest !== (plan ? decompositionDigest(plan) : undefined)) throw new Error("같은 event id의 실행 요청이 다릅니다.");
       return { executed: false, duplicate: true, workId: work.record.id };
     }
+    // 임시 호스트는 이전 입력을 상속하지 않는다. 동일 사건만 재조립 없이 반환한다.
+    const context = await developmentContext(repo, work, skill, writes, allocation, currentUnit, options.evidence);
+    const invocation = createCodexInvocation({ repo, systemPrompt: context.text, request: options.request, model, thinking: options.thinking, sandbox });
+    const executionInvocation = dependencies.prepareInvocation ? dependencies.prepareInvocation(invocation) : invocation;
+    const environment = checkEnvironment({ ...options.environment, repo, commands: dependencies.runProcess ? [] : [executionInvocation.command], env: options.env, outputDirectory: runtimeDirectory });
     if (plan) await setDecompositionPlan({ repo, workId: work.record.id, plan });
     const previous = allocation ? await allocationHistory(repo, work.record.id, eventId, allocation) : [];
     if (plan && currentUnit) {

@@ -178,13 +178,36 @@ test("같은 사건 ID의 재실행은 같은 UUID를 반환하고 호스트를 
   const repo         = await repository(t)                                              ;
   let calls          = 0                                                                ;
   const options      = request(repo, { verifier: undefined })                           ;
-  const dependencies = { runProcess: async () => { calls += 1; return hostResult(); } } ;
+  const prompts: string[] = [];
+  const dependencies = {
+    prepareInvocation(invocation: ProcessInvocation) {
+      prompts.push(invocation.stdin ?? "");
+      return invocation;
+    },
+    runProcess: async () => { calls += 1; return hostResult({ inputDelivered: true }); },
+  };
   const first        = await runDevelopmentWorkflow(options, dependencies)              ;
   const repeated     = await runDevelopmentWorkflow(options, dependencies)              ;
   assert.equal(repeated.executed, false);
   assert.equal(repeated.duplicate, true);
   assert.equal(repeated.workId, first.workId);
   assert.equal(calls, 1);
+  assert.equal(prompts.length, 1);
+  assert.equal(prompts[0].split("--- docs/skills/WORKFLOW.md ---").length, 2);
+  assert.match(prompts[0], /## 수용 기준과 완료 조건/);
+  assert.doesNotMatch(prompts[0], /## 독립 검토의 책임/);
+  const contract = join(repo, "docs/skills/WORKFLOW.md");
+  await writeFile(contract, (await readFile(contract, "utf8")) + "\n## 추가 공통 경계\n새 실행에서 확인한다.\n");
+  const next = await runDevelopmentWorkflow({ ...options, eventId: "new-host" }, dependencies);
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[1], /## 추가 공통 경계/);
+  assert.match(prompts[1], /## 요청 접수와 권한 승계/);
+  const body = prompts[1].split("--- docs/skills/WORKFLOW.md ---\n")[1].split("\n\n--- skills/www/")[0];
+  const receipt = next.tools?.find(item => item.path === "docs/skills/WORKFLOW.md");
+  assert.equal(receipt?.provided, true);
+  assert.equal(receipt?.excerptDigest, createHash("sha256").update(body).digest("hex"));
+  assert.equal(receipt?.excerptBytes, Buffer.byteLength(body));
+  assert.notEqual(receipt?.digest, first.tools?.find(item => item.path === receipt?.path)?.digest);
   assert.equal((await readdir(join(repo, "docs/work/Chat"))).length, 1);
   assert.ok(first.workId);
   assert.equal((await readWork({ repo, workId: first.workId })).record.status, "in_progress");

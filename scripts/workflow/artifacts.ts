@@ -124,12 +124,50 @@ export async function artifactStatus(repo: string, work: WorkLocation) {
 }
 
 const SKILLS = ["spec", "design", "build", "diagnose", "verify", "commit", "report"];
-export async function developmentTools(repo: string, selectedSkill: unknown = "www-build") {
+// 공통 권한과 새 절은 항상 전달한다. 특정 단계 전용 절만 필요할 때 원문을 찾도록 한다.
+const sectionSkills = new Map<string, string[]>([
+  ["현행 기준과 정보별 정본", ["www-spec", "www-design"]],
+  ["기록 위치와 생성 시점", ["www-spec", "www-design"]],
+  ["`work.json` 규칙", ["www-spec", "www-verify"]],
+  ["검증 증거의 적용성", ["www-verify", "www-diagnose"]],
+  ["문서 영향 검토", ["www-design", "www-build", "www-verify"]],
+  ["기능 증거와 전체 저장소 검사 구분", ["www-build", "www-verify"]],
+  ["독립 검토의 책임", ["www-verify"]],
+  ["작업 분류", ["www-spec", "www-diagnose"]],
+]);
+
+function workflowExcerpt(source: string, skill: string) {
+  if (!/^# WWW 작업 기록 계약\r?\n/.test(source) || !["www-spec", "www-design", "www-build", "www-diagnose", "www-verify"].includes(skill)) return source;
+  const sections = source.split(/(?=^## )/m);
+  const headings = sections.map(section => section.split(/\r?\n/, 1)[0].slice(3));
+  if (new Set(headings).size !== headings.length || !["수용 기준과 완료 조건", ...sectionSkills.keys()].every(title => headings.includes(title))) return source;
+  const omitted: string[] = [];
+  const body = sections.filter((_, index) => {
+    const title = headings[index];
+    const skills = sectionSkills.get(title);
+    if (!skills || skills.includes(skill)) return true;
+    omitted.push(title);
+    return false;
+  }).join("");
+  return `${body}\n관련 작업 전에 docs/skills/WORKFLOW.md에서 해당 절을 읽는다 — ${omitted.join(" · ")}\n`;
+}
+
+export async function developmentTools(repo: string, selectedSkill: unknown = "www-build", writes: readonly string[] = []) {
   if (typeof selectedSkill !== "string" || !SKILLS.some(item => selectedSkill === `www-${item}`)) throw new Error("조회할 WWW 스킬이 올바르지 않습니다.");
-  const canonical = ["AGENTS.md", "agents/www/AGENT.md", "docs/skills/WORKFLOW.md", `skills/www/${selectedSkill}/SKILL.md`, "docs/skills/profiles/desktop.md", "agents/www/review-policy.json", "docs/skills/MODEL_POLICY.md"];
+  const workflowFile = (file: string) => file === "scripts/workflow.ts" || file.startsWith("scripts/workflow/");
+  const toolsOnly = selectedSkill === "www-build" && writes.some(workflowFile) && writes.every(file =>
+    !/[\\\0]/.test(file) && file.split("/").every(part => part && part !== "." && part !== "..") &&
+    (workflowFile(file) || /^test\/workflow-[^/]+\.test\.ts$/.test(file) || file === "src/architecture.generated.json"));
+  const canonical = [
+    "AGENTS.md", "agents/www/AGENT.md", "docs/skills/WORKFLOW.md", `skills/www/${selectedSkill}/SKILL.md`,
+    ...(toolsOnly ? [] : ["docs/skills/profiles/desktop.md"]),
+    "agents/www/review-policy.json", "docs/skills/MODEL_POLICY.md",
+  ];
   const root = await fs.realpath(repo);
-  const documents = await Promise.all(canonical.map(file => document(root, file)));
-  const items = await Promise.all(documents.map(async doc => {
+  const originals = await Promise.all(canonical.map(file => document(root, file)));
+  const documents = originals.map(doc => doc.path === "docs/skills/WORKFLOW.md" && doc.source
+    ? { ...doc, source: workflowExcerpt(doc.source, selectedSkill) } : doc);
+  const items = await Promise.all(originals.map(async (doc, index) => {
     const discoveryPath = doc.path.startsWith("skills/www/") ? `.agents/skills/${selectedSkill}/SKILL.md` : null;
     let discovery: "not_applicable" | "missing" | "matches" | "mismatch" | "outside" | "invalid" = discoveryPath ? "missing" : "not_applicable";
     if (discoveryPath) {
@@ -137,12 +175,16 @@ export async function developmentTools(repo: string, selectedSkill: unknown = "w
         const resolved = await fs.realpath(path.join(root, discoveryPath));
         if (!resolved.startsWith(`${root}${path.sep}`)) discovery = "outside";
         else {
-          const found = await document(root, path.relative(root, resolved).split(path.sep).join("/"));
+          const found = resolved === path.join(root, doc.path)
+            ? doc
+            : await document(root, path.relative(root, resolved).split(path.sep).join("/"));
           discovery = doc.source !== null && found.source === doc.source ? "matches" : "mismatch";
         }
       } catch (error) { discovery = object(error) && error.code === "ENOENT" ? "missing" : "invalid"; }
     }
-    return { path: doc.path, digest: doc.source === null ? null : hash(doc.source), status: doc.source === null ? "missing" : "available", discoveryPath, discovery, selection: "www-dev의 고정 정본", hostAcceptance: "unconfirmed" as const };
+    const body = documents[index].source;
+    const excerpt = body !== null && body !== doc.source ? { excerptDigest: hash(body), excerptBytes: Buffer.byteLength(body) } : {};
+    return { path: doc.path, digest: doc.source === null ? null : hash(doc.source), ...excerpt, status: doc.source === null ? "missing" : "available", discoveryPath, discovery, selection: "www-dev의 고정 정본", hostAcceptance: "unconfirmed" as const };
   }));
   return { selectedSkill, items, documents };
 }

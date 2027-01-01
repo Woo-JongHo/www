@@ -2,6 +2,7 @@
  * @verifies RESP-DEVELOPMENT-ARTIFACTS
  */
 import { afterEach, expect, test } from "bun:test";
+import { deepStrictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
@@ -19,12 +20,12 @@ async function put(repo: string, file: string, content: string) {
   await fs.mkdir(path.dirname(path.join(repo, file)), { recursive: true });
   await fs.writeFile(path.join(repo, file), content);
 }
-async function fixture() {
+async function fixture(writePaths = ["src"]) {
   const repo = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "www-artifacts-")));
   directories.push(repo);
   await put(repo, "docs/work/INDEX.md", "# 작업 목차\n");
   await put(repo, "src/item.ts", "export const value = 1;\n");
-  const work = await openWork({ repo, role: "www-dev", direct: true, requestId: "fixture", request: "즐겨찾기 기능 구현", decision: { intent: "design", area: "Workflow", title: "즐겨찾기", criteria: [{ id: "AC-1", description: "재시작 후 저장을 복원한다" }, { id: "AC-2", description: "누락한 프로젝트를 안내한다" }] }, approval: { implementation: true, writePaths: ["src"], mutationSurfaces: ["edit"], verifierCommands: [], commit: false, publish: false }, inputs: ["src"] });
+  const work = await openWork({ repo, role: "www-dev", direct: true, requestId: "fixture", request: "즐겨찾기 기능 구현", decision: { intent: writePaths.includes("scripts/workflow/run.ts") ? "build" : "design", area: "Workflow", title: "즐겨찾기", criteria: [{ id: "AC-1", description: "재시작 후 저장을 복원한다" }, { id: "AC-2", description: "누락한 프로젝트를 안내한다" }] }, approval: { implementation: true, writePaths, mutationSurfaces: ["edit"], verifierCommands: [], commit: false, publish: false }, inputs: ["src"] });
   return { repo, work };
 }
 async function submission(repo: string, work: WorkLocation, kind: "spec" | "consistency" = "spec") {
@@ -90,6 +91,34 @@ test("지적은 검토 상태와 별도로 보존하며 불완전·거짓 위치
   await expect(recordArtifactReview({ repo, workId: work.record.id, review: inconsistent })).rejects.toThrow("모든 기준");
   await expect(runTypedWorkflow({ action: "artifact-review", repo, workId: work.record.id, review: input })).rejects.toThrow("직접 요청");
   expect((await readWork({ repo, workId: work.record.id })).record.criteria[0].result).toBe("unverified");
+});
+
+test("단계별 공통 계약은 권한과 완료 조건을 유지하고 낯선 문서 구조는 원문으로 복구한다", async () => {
+  const { repo } = await fixture();
+  const file = "docs/skills/WORKFLOW.md";
+  const source = (await fs.readFile(file, "utf8")).replace(/\r?\n/g, "\r\n");
+  await put(repo, file, source);
+  for (const [skill, included, omitted] of [
+    ["www-spec", "작업 분류", "문서 영향 검토"],
+    ["www-design", "문서 영향 검토", "작업 분류"],
+    ["www-build", "기능 증거와 전체 저장소 검사 구분", "독립 검토의 책임"],
+    ["www-diagnose", "작업 분류", "문서 영향 검토"],
+    ["www-verify", "독립 검토의 책임", "작업 분류"],
+  ]) {
+    const inventory = await developmentTools(repo, skill);
+    const body = inventory.documents.find(doc => doc.path === file)?.source;
+    expect(body).toContain("## 요청 접수와 권한 승계");
+    expect(body).toContain("## 수용 기준과 완료 조건");
+    expect(body).toContain("## 책임과 변경 권한");
+    expect(body).toContain(`## ${included}`);
+    expect(body).not.toContain(`## ${omitted}`);
+    expect(body).toContain(omitted);
+    expect(inventory.items.find(item => item.path === file)?.digest).toBe(createHash("sha256").update(source).digest("hex"));
+  }
+  for (const changed of [source.replace("## 작업 분류", "## 분류 변경"), source + "\n## 작업 분류\n"]) {
+    await put(repo, file, changed);
+    expect((await developmentTools(repo)).documents.find(doc => doc.path === file)?.source).toBe(changed);
+  }
 });
 
 test("도구 출처는 정상·낡은·외부 발견 경로와 미제공·수용 미확인을 구분한다", async () => {
@@ -171,14 +200,62 @@ test("개발 호스트에 정본·출처·검토 상태를 실제 전달하고 �
   expect(receipt.artifactReviews[0].status).toBe("not_run");
 });
 
-async function deliveryFixture() {
-  const current = await fixture();
+async function deliveryFixture(writePaths?: string[]) {
+  const current = await fixture(writePaths);
   for (const file of ["AGENTS.md", "agents/www/AGENT.md", "docs/skills/WORKFLOW.md", "skills/www/www-design/SKILL.md", "docs/skills/profiles/desktop.md", "agents/www/review-policy.json", "docs/skills/MODEL_POLICY.md"]) await put(current.repo, file, `제공 정본: ${file}\n`);
   await put(current.repo, ".gitignore", ".www/\n");
   execFileSync("git", ["init", "-q", current.repo]);
   execFileSync("git", ["-C", current.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-qm", "fixture"]);
   return { ...current, options: { repo: current.repo, role: "www-dev", direct: true, execute: true, request: "제공 사실 확인", eventId: "delivery", decision: { workId: current.work.record.id, intent: "design" } } };
 }
+test("도구 전용 구현은 실제 쓰기 목록으로 호스트 본문과 영수증의 정본을 함께 선택한다", async () => {
+  const writes = ["scripts/workflow/run.ts", "test/workflow-artifacts.test.ts", "src/architecture.generated.json"];
+  const { repo, options } = await deliveryFixture([...writes, "src/item.ts"]);
+  const desktop = "docs/skills/profiles/desktop.md";
+  const skill = "skills/www/www-build/SKILL.md";
+  await put(repo, skill, "구현 지침");
+  await fs.mkdir(path.join(repo, ".agents/skills"), { recursive: true });
+  await fs.symlink("../../skills/www/www-build", path.join(repo, ".agents/skills/www-build"));
+  await fs.unlink(path.join(repo, desktop));
+  await fs.mkdir(path.join(repo, desktop));
+  let prompt = "";
+  const result = await runDevelopmentWorkflow({
+    ...options, decision: { ...options.decision, intent: "build" }, writes, surfaces: ["edit"],
+  }, { runProcess: async invocation => {
+    prompt = invocation.stdin ?? "";
+    return { ok: true, code: 0, outcome: "passed", stdout: "", stderr: "", outputTruncated: false, events: [], inputDelivered: true };
+  } });
+  expect(result.executed).toBe(true);
+  expect(prompt).not.toContain(desktop);
+  expect(prompt).toContain("이미 전달된 지침은 내용이 바뀐 경우에만 다시 읽는다.");
+  expect(result.tools).toHaveLength(6);
+  expect(result.tools?.[3]).toMatchObject({ discovery: "matches", provided: true });
+  deepStrictEqual(result.sources, result.tools?.map(item => ({ path: item.path, hash: item.digest })));
+  for (const item of result.tools ?? []) expect(prompt).toContain(`--- ${item.path} ---`);
+  if (typeof result.receiptPath !== "string") throw new Error("영수증 경로 누락");
+  const receipt: unknown = JSON.parse(await fs.readFile(path.join(repo, result.receiptPath), "utf8"));
+  if (!deliveryObject(receipt)) throw new Error("영수증 구조가 유효하지 않습니다.");
+  expect(receipt.tools).toEqual(result.tools);
+  expect(receipt.sources).toEqual(result.sources);
+});
+
+test("혼합·미상 범위는 데스크톱을 유지하고 호출마다 저장소별 정본을 다시 읽는다", async () => {
+  const { repo } = await deliveryFixture();
+  const entry = "scripts/workflow.ts";
+  const skill = "skills/www/www-build/SKILL.md";
+  for (const writes of [[], ["test/workflow-run.test.ts"], [entry, "src/item.ts"], [entry, "scripts/workflow/../other.ts"], [entry, "test/other.test.ts"]]) {
+    expect((await developmentTools(repo, "www-build", writes)).items).toHaveLength(7);
+  }
+  expect((await developmentTools(repo, "www-design", [entry])).items).toHaveLength(7);
+  const read = async (root: string) => (await developmentTools(root, "www-build", [entry])).documents[3].source;
+  expect(await read(repo)).toBeNull();
+  await put(repo, skill, "첫 지침");
+  expect(await read(repo)).toBe("첫 지침");
+  await put(repo, skill, "변경 지침");
+  expect(await read(repo)).toBe("변경 지침");
+  expect(await read((await fixture()).repo)).toBeNull();
+});
+
 function deliveryObject(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }
 async function deliveryReceipt(repo: string, receiptPath: unknown) {
   if (typeof receiptPath !== "string") throw new Error("실제 영수증 경로가 필요합니다.");
