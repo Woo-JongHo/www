@@ -6,6 +6,7 @@ dist/
 .env.*
 *.log
 *.png
+!src/app/www.png
 !spikes/tauri/src-tauri/icons/icon.png
 .DS_Store
 coverage/

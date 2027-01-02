@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "e1ccbfb5e3f2a4445850d404ed344ba727d4c36d360a6acb70c69e26a79555db",
+  "digest"       : "d9e1e23e09920467a7f347e72850d3a095022e963580e2c70ccecdf55b9c4181",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -48,8 +48,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · build",
       "line"       : 1,
-      "lines"      : 116,
-      "digest"     : "459a4ab8559344e466c57276b7c20b1593b21c10a629b180f4dbac6f5e3bdfc4",
+      "lines"      : 117,
+      "digest"     : "58f9ae6503c20482b5389de97f1df949dc7ce3e32c69f9618fea35c248e91875",
       "structureId": "arch.tooling.bundle"
     },
     {
@@ -763,8 +763,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 680,
-      "digest"     : "e0f07c78fb3b1dae242d222f1a5ae29f48fce071446c8e481178440ed9410fc3",
+      "lines"      : 688,
+      "digest"     : "3cfa442c35e547f43f2c7f21fe301925a50f7fc5eeea78f6d64d5905ad80c650",
       "structureId": "arch.native.lifecycle"
     },
     {

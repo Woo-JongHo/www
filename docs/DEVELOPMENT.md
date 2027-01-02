@@ -31,6 +31,15 @@ npm run check
 npm start
 ```
 
+macOS에서 실행 경로에 있는 `~/.local/bin/www`에 아래 두 줄을 저장하고 `chmod +x ~/.local/bin/www`를 실행하면 어느 폴더에서든 `www`로 개발 앱을 열 수 있다. 경로는 자신의 저장소 루트로 바꾼다.
+
+```sh
+#!/bin/sh
+exec npm --prefix "/path/to/01_www" start -- "$@"
+```
+
+실행할 때마다 현재 소스를 빌드한다. 이미 실행 중이면 기존 창을 앞으로 가져온다. 새 코드를 실행하려면 앱을 종료한 뒤 다시 연다.
+
 `WWW_CODEX_BIN`은 실행 파일 경로만 바꾼다. 사용자 입력으로 임의 spawn 옵션이나 환경을 받지 않는다.
 
 macOS에서 Electron이 채팅과 자동 보고서의 Native 프로세스를 실행할 때는 기존 PATH 뒤에 `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`을 보완한다. 데스크톱 기동 환경에서도 이 경로에 설치된 Codex CLI와 실행에 필요한 Node를 찾을 수 있다.

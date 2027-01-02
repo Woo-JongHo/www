@@ -588,7 +588,15 @@ function createWindow(): void {
   window.on("page-title-updated", (event) => event.preventDefault());
 }
 
+app.on("second-instance", () => {
+  if (!window || window.isDestroyed()) return;
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+});
+
 if (ownsInstance) void app.whenReady().then(async () => {
+  if (process.platform === "darwin") app.dock?.setIcon(join(DIST, "www.png"));
   mkdirSync(app.getPath("userData"), { recursive: true, mode: 0o700 });
   const userData = realpathSync(app.getPath("userData"));
   app.setPath("userData", userData);

@@ -88,6 +88,7 @@ await bundle( "preload.ts" ,  "node"  , "cjs" );
 await bundle("renderer.tsx", "browser", "iife");
 await bundleTool("app-update.ts");
 copyFileSync(join(root, "src", "index.html"), join(out, "index.html"));
+copyFileSync(join(root, "src", "app", "www.png"), join(out, "www.png"));
 copyFileSync(join(root, "src", "activity/renderer/native-activity.css"), join(out, "native-activity.css"));
 copyFileSync(join(root, "src", "chat/renderer/chat.css"), join(out, "chat.css"));
 copyFileSync(join(root, "src", "activity/renderer/agent-overview.css"), join(out, "agent-overview.css"));
