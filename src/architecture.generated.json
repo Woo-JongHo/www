@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "085d3bc5774ebe861bdbd441d68f47c84aab5496430ec4096cb82311ba129fd0",
+  "digest"       : "8a3d65ed14c1eba0ad2641425a882a7aad6ac705d8ab5e2d95a7cc6e5cb9bbf5",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1379,8 +1379,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · dashboard",
       "line"       : 1,
-      "lines"      : 646,
-      "digest"     : "52810241ddf6edaa45771a941383931f09f27995ca35dd4ca276463d5926b76a",
+      "lines"      : 651,
+      "digest"     : "3dd4352bf244a920996bb84e1de33eb92bdeb2cbb177f8797379fb87d003fa5e",
       "structureId": "arch.native.projects"
     },
     {
@@ -1423,8 +1423,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · dashboard-view",
       "line"       : 1,
-      "lines"      : 202,
-      "digest"     : "3e9d5bcbe2c3b0271449e1f9bfe61e7044fe51384904737df428aa5dac708fe8",
+      "lines"      : 204,
+      "digest"     : "2fa1c2247eca88cfde0135a87bd8843dc7818ce5e7b27ae1b09bdedcf391edee",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2127,8 +2127,8 @@
       "layer"      : "host",
       "role"       : "자동 보고서 큐와 수명주기",
       "line"       : 1,
-      "lines"      : 520,
-      "digest"     : "29da9196ffaedd672fcb6a0e4aee2135d46213ccbc83aa6bebcfdd4b54b3fe9a",
+      "lines"      : 521,
+      "digest"     : "e23075f6f678a05872a41e1c9bd2a0e6720455510a74033d8167bcfec4978fcc",
       "structureId": "arch.reports.queue"
     },
     {
@@ -16841,7 +16841,7 @@
         "line": 1
       }
     ],
-    "digest": "2d2fff605c35a1e9dbd4d06b3d3f52e09ec45ddd6a589141d59eb3658dbebcc4",
+    "digest": "a607ef9cfe395381c98edf0b09b0ce639eb84615501c73b32a6eb3bcac1e97f3",
     "statecharts": {
       "models": [
         {

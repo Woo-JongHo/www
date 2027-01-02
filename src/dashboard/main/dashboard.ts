@@ -91,7 +91,12 @@ function parseWork(bytes: Buffer, projectKey: string, source: string): { card: D
   if (new Set(ids).size !== ids.length) throw new ReadFailure("invalid_record", "작업의 수용 기준 ID가 중복됩니다.");
   const required = value.criteria.filter((criterion: Record<string, unknown>) => criterion.required);
   const nextAction = value.schemaVersion === 2 && object(value.workflow) && text(value.workflow.nextAction, 8000) ? value.workflow.nextAction : null;
-  const legacyKind = value.schemaVersion === 1 ? object(value.native) ? "native-summary" : "legacy" : undefined;
+  const nativeMarker = source.startsWith("docs/work/Native/")
+    && value.blockedReason === "Native 실행 요약이며 업무 수용·독립 검토는 별도입니다."
+    && value.criteria.length === 1 && value.criteria[0].id === "AC-NATIVE"
+    && value.criteria[0].description === "보고서 생성과 업무 수용을 구분한다"
+    && value.criteria[0].required === true && value.criteria[0].result === "unverified";
+  const legacyKind = value.schemaVersion === 1 ? object(value.native) || nativeMarker ? "native-summary" : "legacy" : undefined;
   return { value, card: { id: value.id, projectKey, title: value.title, status: value.status as WorkStatus, nextAction, legacyKind,
     blockedReason: value.blockedReason as string | null, sourcePath: source, areas: value.areas,
     owner: value.owner, requiredCriteria: required.length,
@@ -295,7 +300,7 @@ async function readDashboardGitHubIssues(
     if (snapshot.status === "failed") return { ...base, status: "failed" };
     const open = snapshot.issues.filter(issue => issue.state === "open");
     const linked = new Map(links.map(link => [link.number, link.workId]));
-    const workIds = new Set(board.flatMap(project => project.cards.map(card => card.id.toLowerCase())));
+    const workIds = new Set(board.flatMap(project => project.cards.filter(card => card.legacyKind !== "native-summary").map(card => card.id.toLowerCase())));
     const missingWork = open.filter(({ number }) => {
       const workId = linked.get(number);
       return workId !== undefined && !workIds.has(workId);

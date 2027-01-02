@@ -277,6 +277,10 @@ test("WWW 보드는 명시 이슈 연결과 GitHub 조회 집계를 로컬 작�
     expect(html).toContain("GitHub 이슈 미연결");
     expect((await readDashboard([www])).projects[0]?.cards).toHaveLength(2);
     expect((await readDashboard([project])).githubIssues).toBeUndefined();
+    await save("linked", { ...work, schemaVersion: 1, native: { turnId: "summary" } });
+    expect((await readDashboard([www])).githubIssues).toMatchObject({ open: 3, unlinkedOpen: 1, missingWorkOpen: 2 });
+    await save("linked", { ...work, native: { turnId: "promoted" } });
+    expect((await readDashboard([www])).githubIssues).toMatchObject({ missingWorkOpen: 1 });
     const invalid = await save("invalid", { ...record(), status: "invalid" });
     expect(await render()).toContain("연결 원장 미확인");
     expect(await render()).not.toContain("연결 원장 없음 1개");
@@ -663,5 +667,44 @@ test("같은 실제 시도의 기준 정의 변경을 목록·상세와 공식 �
     await fs.writeFile(join(project.path, inputs[0]!), "다른 동작");
     expect((await readDashboard([project])).projects[0]?.cards[0]?.currentCriteria).toBe(0);
     expect((await readDashboard([external])).projects[0]?.cards[0]?.unassessedCriteria).toBe(2);
+  });
+});
+
+
+test("구형 실행 요약은 별도 조회하고 명시 승격과 모호한 기록은 업무에 보존한다", async () => {
+  await fixture(async (project, _base, save) => {
+    const marker = { schemaVersion: 1, blockedReason: "Native 실행 요약이며 업무 수용·독립 검토는 별도입니다.",
+      criteria: [{ id: "AC-NATIVE", description: "보고서 생성과 업무 수용을 구분한다", required: true, result: "unverified", evidence: [] }] };
+    const native = record("verifying", { schemaVersion: 1, native: { turnId: "recorded" } });
+    const missing = record("verifying", marker);
+    const ambiguous = record("verifying", { ...marker, blockedReason: null });
+    const promoted = record("verifying", { native: { turnId: "recorded" } });
+    await save("native", native);
+    for (const value of [missing, ambiguous, promoted]) {
+      const old = await save(value.id, value);
+      const target = join(project.path, "docs", "work", "Native", value.id);
+      await fs.mkdir(dirname(target), { recursive: true });
+      await fs.rename(dirname(old), target);
+    }
+    const misplaced = record("verifying", marker);
+    await save("misplaced", misplaced);
+    const before = await fs.readFile(join(project.path, "docs", "work", "Native", missing.id, "work.json"), "utf8");
+    const snapshot = await readDashboard([project]);
+    const cards = snapshot.projects[0]!.cards;
+    expect(cards).toHaveLength(5);
+    expect(cards.filter(card => card.legacyKind === "native-summary").map(card => card.id).sort()).toEqual([native.id, missing.id].sort());
+    expect(cards.find(card => card.id === ambiguous.id)?.legacyKind).toBe("legacy");
+    expect(cards.find(card => card.id === misplaced.id)?.legacyKind).toBe("legacy");
+    expect(cards.find(card => card.id === promoted.id)?.legacyKind).toBeUndefined();
+    const html = renderToStaticMarkup(createElement(DashboardView, { snapshot, loading: false, error: null, onRefresh() {} }));
+    const board = html.split('aria-label="업무 상태별 작업"')[1]!.split('aria-label="실행 요약 목록"')[0]!;
+    expect(board).not.toContain(`data-work-id="${native.id}"`);
+    expect(board).not.toContain(`data-work-id="${missing.id}"`);
+    expect(board).toContain(`data-work-id="${promoted.id}"`);
+    expect(board).toContain(`data-work-id="${ambiguous.id}"`);
+    expect(html).toContain("실행 요약 2개 · 업무 집계 제외");
+    expect(html).toContain('data-testid="dashboard-summary-card"');
+    expect(await readDashboardWork([project], project.key, missing.id)).toMatchObject({ workId: missing.id, legacyKind: "native-summary" });
+    expect(await fs.readFile(join(project.path, "docs", "work", "Native", missing.id, "work.json"), "utf8")).toBe(before);
   });
 });

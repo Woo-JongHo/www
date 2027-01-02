@@ -327,6 +327,7 @@ async function registerWork(entry: Entry, decision: NativeReportDecision): Promi
           evidence    : []
         }],
         native        : {
+          kind      : "execution-summary"  ,
           key       : entry.job.key        ,
           threadId  : entry.input.threadId ,
           turnId    : entry.input.turnId   ,

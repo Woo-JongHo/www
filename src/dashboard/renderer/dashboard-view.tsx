@@ -58,6 +58,7 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
   const github = visible.some(({ project }) => project.kind === "www") ? snapshot?.githubIssues : undefined;
   const githubLinks = new Map(github?.links.map(({ workId, number }) => [workId, number]));
   const cards = visible.flatMap(({ cards, project, canonicalKey }) => cards.map((card) => ({ card, project, canonicalKey })));
+  const summaries = cards.filter(({ card }) => card.legacyKind === "native-summary");
   const responseKeys = new Set(responseWorkKeys);
   const needsResponse = (card: DashboardWork) => responseKeys.has(`${card.projectKey}:${card.id}`);
   const scope = projectKey === undefined ? `filter:${filter}` : `project:${projectKey}`;
@@ -68,7 +69,7 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
     const listedDetail = selectedProject && selected ? cards.find(({ card }) => card.id === selected.card.id && card.projectKey === selected.card.projectKey) : undefined;
     const selectionIncomplete = selectedProject?.coverage === "partial" || selectedProject?.coverage === "failed";
     const candidate = listedDetail ?? (selectionIncomplete && selected && selectedProject ? { card: selected.card, project: selectedProject.project, canonicalKey: selectedProject.canonicalKey } : undefined);
-    const detail = candidate && (showCancelled || candidate.card.status !== "cancelled") ? candidate : undefined;
+    const detail = candidate && (showCancelled || candidate.card.status !== "cancelled" || candidate.card.legacyKind === "native-summary") ? candidate : undefined;
     const detailKey = detail ? `${detail.card.projectKey}:${detail.card.id}` : null;
     const currentLoad = loaded && loaded.key === detailKey && loaded.scope === scope ? loaded : null;
     const detailSummary = detail && currentLoad?.value ? {
@@ -157,13 +158,14 @@ export function DashboardView({ snapshot, loading, error, projectKey, onRefresh,
     {incomplete && <p className="dashboard-notice">일부 프로젝트의 작업을 수집하지 못해 전체 작업 수는 확인되지 않았습니다.</p>}
     {snapshot && visible.length > 0 && <p className="dashboard-notice">업무 단계별 집계 · 이 보드 범위에서 수집한 로컬 work.json 기준</p>}
     {snapshot && visible.length > 0 && <div className="dashboard-board" aria-label="업무 상태별 작업">{displayColumns.map((column) => {
-      const items = cards.filter(({ card }) => workColumn(card, needsResponse(card)) === column);
+      const items = cards.filter(({ card }) => card.legacyKind !== "native-summary" && workColumn(card, needsResponse(card)) === column);
       return <section className="dashboard-column" key={column} aria-label={`${column} 작업`}><div className="dashboard-column-heading"><h2>{column}</h2><span aria-label={incomplete ? `확인 ${items.length}개, 전체 미확인` : `${items.length}개`}>{incomplete ? `확인 ${items.length}개` : items.length}</span></div>
         {items.length === 0 ? <p className="dashboard-column-empty">{incomplete ? "수집된 작업 없음 · 전체 미확인" : "표시할 작업 없음"}</p> : <ul>{items.map(({ card, project, canonicalKey }) => <li key={`${card.projectKey}:${card.id}`}><button type="button" className="dashboard-card" data-testid="dashboard-work-card" data-project-key={card.projectKey} data-work-id={card.id} onClick={(event) => { cardButton.current = event.currentTarget; if (detailKey !== `${card.projectKey}:${card.id}`) { request.current++; setLoaded(null); setSelected({ card, project, scope, retry: 0 }); } }}>
           <span className="dashboard-card-project" title={project.path}>{canonicalKey ? `연결 체크아웃 · ${project.name}` : project.name}</span><strong>{card.title}</strong><span className="dashboard-card-meta"><span>{statusLabels[card.status]}</span>{needsResponse(card) && <span className="dashboard-response">응답 필요</span>}{card.status === "verifying" && <span data-testid="dashboard-next-action">{nextActionLabel(card)}</span>}{(project.kind === "www" || canonicalKey) && github?.repository && <span>{githubLinks.has(card.id.toLowerCase()) ? `GitHub #${githubLinks.get(card.id.toLowerCase())}` : "GitHub 이슈 미연결"}</span>}</span>{card.blockedReason && <span className="dashboard-card-blocked">차단: {card.blockedReason}</span>}<small>기록된 필수 기준 {card.passedCriteria}/{card.requiredCriteria} · {currentCriteriaLabel(card.currentCriteria, card.unassessedCriteria, card.requiredCriteria)}</small>{card.assessmentReason && <small>{card.assessmentReason}</small>}
         </button></li>)}</ul>}
       </section>;
     })}</div>}
+    {summaries.length > 0 && <details className="dashboard-document" aria-label="실행 요약 목록"><summary>실행 요약 {summaries.length}개 · 업무 집계 제외</summary><ul>{summaries.map(({ card, project }) => <li key={`${card.projectKey}:${card.id}`}><button type="button" className="dashboard-card" data-testid="dashboard-summary-card" data-project-key={card.projectKey} data-work-id={card.id} onClick={(event) => { cardButton.current = event.currentTarget; if (detailKey !== `${card.projectKey}:${card.id}`) { request.current++; setLoaded(null); setSelected({ card, project, scope, retry: 0 }); } }}><span>{project.name}</span><strong>{card.title}</strong><small>{card.sourcePath} · {statusLabels[card.status]}</small>{card.status === "verifying" && <span data-testid="dashboard-next-action">{nextActionLabel(card)}</span>}</button></li>)}</ul></details>}
     {detail && detailSummary && <aside className="dashboard-detail" aria-label="작업 상세"><div className="dashboard-detail-heading"><h2 ref={detailHeading} tabIndex={-1}>작업 상세</h2><button type="button" onClick={closeDetail} aria-label="작업 상세 닫기">닫기</button></div><h3>{detailSummary.title}</h3><dl><dt>{detail.canonicalKey ? "출처 체크아웃" : "프로젝트"}</dt><dd title={detail.project.path}>{detail.project.name}</dd><dt>원본 업무 상태</dt><dd>{statusLabels[detailSummary.status]} ({detailSummary.status})</dd><dt>작업 UUID</dt><dd>{detail.card.id}</dd><dt>원본 경로</dt><dd>{detailSummary.sourcePath}</dd><dt>담당</dt><dd>{detailSummary.owner}</dd><dt>영역</dt><dd>{detailSummary.areas.join(", ") || "없음"}</dd><dt>차단 사유</dt><dd>{detailSummary.blockedReason ?? "없음"}</dd><dt>기록된 필수 기준</dt><dd>{detailSummary.passedCriteria}/{detailSummary.requiredCriteria}</dd><dt>현재 유효한 필수 기준</dt><dd>{currentCriteriaLabel(detailSummary.currentCriteria, detailSummary.unassessedCriteria, detailSummary.requiredCriteria)}</dd></dl>
       {selectionIncomplete && !listedDetail && <p role="status">현재 목록 수집이 불완전해 이 작업을 확인하지 못했습니다.{currentLoad?.value ? " 마지막으로 수집한 상세를 표시합니다." : " 상세 조회 결과를 확인해 주세요."}</p>}
       {onLoadWork && (!currentLoad || (!currentLoad.value && currentLoad.loading)) && <p role="status">작업 상세를 불러오는 중입니다.</p>}
