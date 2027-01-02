@@ -696,10 +696,13 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .session-surface:has(>.work:not([hidden])){
   --chat-navigation-width:268px;
   --chat-agent-width:340px;
-  grid-template-columns:var(--chat-navigation-width) minmax(0,1fr) var(--chat-agent-width);
+  --panel-space: calc(100vw - min(420px, 46vw));
+  --visible-agent: min(var(--chosen-agent, var(--chat-agent-width)), var(--panel-space) - min(160px, var(--chat-navigation-width)));
+  --visible-navigation: min(var(--chosen-navigation, var(--chat-navigation-width)), var(--panel-space) - var(--visible-agent));
+  grid-template-columns:var(--visible-navigation) minmax(0,1fr) var(--visible-agent);
 }
 .session-surface:has(>.work:not([hidden])):not(:has(>.sidebar:not([hidden]))){--chat-navigation-width:0px}
-.session-surface:has(>.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){--chat-agent-width:0px;grid-template-columns:var(--chat-navigation-width) minmax(0,1fr) 0}
+.session-surface:has(>.work:not([hidden])):not(:has(>.agent-sidebar:not([hidden]))){--chat-agent-width:0px;grid-template-columns:var(--visible-navigation) minmax(0,1fr) 0}
 .session-surface:has(>.work:not([hidden]))>.sidebar{grid-area:1/1}
 .session-surface:has(>.work:not([hidden]))>.work{grid-area:1/2}
 .session-surface:has(>.work:not([hidden]))>.native-activity-panel.agent-sidebar:not([hidden]){
@@ -848,3 +851,49 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
     & .conversation { grid-column: 1 / -1; }
   }
 }
+
+.session-surface:has(> .panel-divider[data-side="navigation"]):not(:has(> .work:not([hidden]))) {
+  --navigation-default: 220px;
+  grid-template-columns: min(var(--chosen-navigation, var(--navigation-default)), max(160px, 100% - min(420px, 46vw))) minmax(0, 1fr);
+  &:has(> .workbench-start) { --navigation-default: var(--workbench-left); }
+  &:has(> .workspace-work-screen:not([hidden])) { --navigation-default: clamp(165px, 21vw, 245px); }
+}
+.session-surface:has(> .workspace-agent-rail):not(:has(> .work:not([hidden]))) {
+  --workspace-agent-width: min(var(--chosen-agent, var(--workbench-right, min(340px, 31vw))), max(240px, 100vw - 160px - min(420px, 46vw)));
+  & > .panel-divider[data-side="agent"] {
+    grid-area: auto;
+    inset: 0 calc(var(--workspace-agent-width) - 4px) 28px auto;
+  }
+}
+.panel-divider {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0 -4px 0 auto;
+  width: 8px;
+  z-index: 10;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+.panel-divider[data-side="agent"] { grid-column: 3 / 4; inset-inline: -4px auto; }
+.panel-divider:is(:hover, :focus-visible, :active) {
+  outline: none;
+  background: linear-gradient(to right, transparent 3px, color-mix(in srgb, var(--accent) 40%, transparent) 3px 4px, transparent 4px);
+}
+.panel-divider:focus-visible:not(:active) { outline: 1px solid var(--accent); outline-offset: -3px; }
+.session-surface:has(> .panel-divider:active) { user-select: none; cursor: col-resize; }
+
+.status > .boxbox-update {
+  flex: none;
+  white-space: nowrap;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.status > .boxbox-update[data-state=available] { color: var(--accent); font-weight: 600; }
+.status > .boxbox-update:is([data-state=offline],[data-state=failed]) { color: var(--warn); }
+.status > .boxbox-update:hover { background: var(--raised); color: var(--text); }
+.status:has(.boxbox-update) > span:not(.grow) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

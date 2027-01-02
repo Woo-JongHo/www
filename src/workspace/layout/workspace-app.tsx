@@ -154,6 +154,7 @@ export function WorkspaceApp(props: WorkspaceTabProps) {
       onReturnChat={() => monitoring.returnChat()}
     />
     <WorkspaceSurfaces active={active} view={view} workspace={workspace} sessionId={sessionId}
+      navigationOpen={navigation.open} agentOpen={agent.open}
       chat={switching ? undefined : chat}
       mapUnit={dashboard.mapUnit} showRpaStandard={showRpaStandard}/>
     <StatusBar

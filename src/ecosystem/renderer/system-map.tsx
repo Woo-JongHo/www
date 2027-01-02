@@ -4,6 +4,7 @@
  */
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { systemFlows, systemNodes, systemParts, systemQuestions, systemSource, type SystemNode, type SystemPart, type SystemRoute } from "../model/system-map";
+import { PanelDivider } from "./panel-divider";
 import type { TreeData } from "../model/architecture-tree";
 
 const icons = {
@@ -16,13 +17,17 @@ const icons = {
 };
 
 type Card = keyof typeof icons;
-const positions: Record<Card, [number, number]> = {
-  renderer: [24, 42], main: [426, 42], engine: [828, 42],
-  storage: [24, 360], records: [426, 360], harness: [828, 360],
-};
-const cards: Card[] = ["renderer", "main", "engine", "storage", "records", "harness"];
-const width = 1110;
-const height = 580;
+const cards = {
+  renderer: { left: 24, top: 62, role: "화면", summary: "입력 전달과 응답 표시" },
+  main: { left: 430, top: 42, role: "핵심 처리", summary: "세션 분배와 실행 수명 관리" },
+  engine: { left: 896, top: 62, role: "외부 실행", summary: "대화와 도구 실행" },
+  storage: { left: 54, top: 375, role: "저장", summary: "프로젝트와 설정" },
+  records: { left: 490, top: 375, role: "저장", summary: "원장과 검증 근거" },
+  harness: { left: 896, top: 365, role: "조건부 실행", summary: "승인 범위의 구현과 검사" },
+} satisfies Record<Card, { left: number; top: number; role: string; summary: string }>;
+const cardOrder: Card[] = ["renderer", "main", "engine", "storage", "records", "harness"];
+const width = 1180;
+const height = 550;
 
 type Selection = { node: SystemNode; part?: SystemPart; route?: SystemRoute; step?: number };
 type Point = { x: number; y: number };
@@ -160,15 +165,16 @@ export function SystemMap({ active: visible, structure, onLocate }: { active: bo
     </button>;
   }
   function card(node: Card) {
-    const [left, top] = positions[node];
+    const { left, top, role, summary } = cards[node];
     const data = systemNodes[node];
-    return <section key={node} className="sm-node" style={{ left, top }} data-node={node} data-active={highlight(node)} data-selected={node === active}>
+    return <section key={node} className="sm-node" style={{ left, top }} data-node={node} data-role={role} data-active={highlight(node)} data-selected={node === active}>
       <button className="sm-node-title" data-testid={"system-node-" + node} aria-expanded={node === active}
         onClick={event => choose({ node }, event.currentTarget)}>
         <span className="sm-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[node]} /></svg></span>
-        <span><small>{data.label}</small><strong>{data.title}</strong></span>
+        <span><small>{role} · {data.label}</small><strong>{data.title}</strong></span>
         <span aria-hidden="true">›</span>{badge(node)}
       </button>
+      <div className="sm-summary">{summary}<small>하위 책임 {systemParts[node].length}개</small></div>
       {systemParts[node].map(part => <button className="sm-part" key={part.file} aria-pressed={selection?.part === part}
         onClick={event => choose({ node, part }, event.currentTarget)}>{part.title}<span aria-hidden="true">↗</span></button>)}
     </section>;
@@ -210,20 +216,21 @@ export function SystemMap({ active: visible, structure, onLocate }: { active: bo
               <defs><marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M1 1L9 5L1 9" stroke="context-stroke" strokeWidth="1.6" fill="none"/>
               </marker></defs>
-              {wire("renderer", "bridge", "M282 97H425", "요청", 354, 87)}
-              {wire("bridge", "renderer", "M426 191H283", "화면 갱신", 354, 212)}
-              {wire("main", "rpc", "M684 97H827", "호출", 756, 87)}
-              {wire("rpc", "main", "M828 191H685", "응답 · 알림", 756, 212)}
-              {wire("main", "storage", "M490 242V270Q490 280 480 280H163Q153 280 153 290V359", "조회 · 저장", 307, 280, true)}
-              {wire("main", "records", "M555 242V359", "작업 UUID", 555, 300, true)}
-              {wire("engine", "harness", "M957 242V359", "승인 시 CLI 호출", 957, 300)}
-              {wire("harness", "records", "M828 460H685", "검사 · 기록", 756, 447, true)}
+              {wire("renderer", "bridge", "M284 97H429", "요청", 357, 87)}
+              {wire("bridge", "renderer", "M430 191H285", "화면 갱신", 357, 212)}
+              {wire("main", "rpc", "M750 97H895", "호출", 823, 87)}
+              {wire("rpc", "main", "M896 191H751", "응답 · 알림", 823, 212)}
+              {wire("main", "storage", "M490 242V270Q490 280 480 280H164Q154 280 154 290V374", "조회 · 저장", 307, 280, true)}
+              {wire("main", "records", "M590 242V374", "작업 UUID", 590, 300, true)}
+              {wire("engine", "harness", "M1026 222V364", "승인 시 CLI 호출", 1026, 300)}
+              {wire("harness", "records", "M896 445H691", "검사 · 기록", 793, 428, true)}
             </svg>
-            {cards.map(card)}
-            {channel("bridge", 294)}{channel("rpc", 696)}
+            {cardOrder.map(card)}
+            {channel("bridge", 287)}{channel("rpc", 753)}
           </div>
         </div>
       </div>
+      {selection && target && visible && <PanelDivider side="detail"/>}
       {selection && target && <aside ref={detail} className="sm-detail" aria-label="선택한 구조 상세" data-testid="system-detail">
         <header><span>{route ? "실행 흐름" : systemNodes[selection.node].label}</span>
           <button onClick={close} aria-label="구조 상세 닫기" data-testid="system-close">×</button>

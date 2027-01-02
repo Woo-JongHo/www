@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "bcb51ea7c67df68a5806bcae65fa18dc932e76395c78c12a36041bbf70de6786",
+  "digest"       : "085d3bc5774ebe861bdbd441d68f47c84aab5496430ec4096cb82311ba129fd0",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1692,14 +1692,25 @@
       "structureId": "arch.blueprint.view"
     },
     {
+      "id"         : "src/ecosystem/renderer/panel-divider.tsx",
+      "file"       : "src/ecosystem/renderer/panel-divider.tsx",
+      "title"      : "panel-divider",
+      "layer"      : "presentation",
+      "role"       : "앱 모듈 · panel-divider",
+      "line"       : 1,
+      "lines"      : 106,
+      "digest"     : "f17a9c367ca232ccb30a2aee95d0ef3c86006d1272a710f31e1597c05121b504",
+      "structureId": "arch.blueprint.view"
+    },
+    {
       "id"         : "src/ecosystem/renderer/system-map.tsx",
       "file"       : "src/ecosystem/renderer/system-map.tsx",
       "title"      : "system-map",
       "layer"      : "presentation",
       "role"       : "앱 모듈 · system-map",
       "line"       : 1,
-      "lines"      : 258,
-      "digest"     : "4043f670e88716140d5945ccf42f6cdb13f6ba786612eea0f42a372f8a0f7100",
+      "lines"      : 265,
+      "digest"     : "02779c94499e54c5035f72463aa899c893e5e9dd6ecbbc53e2b1130dd2afac77",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -2556,8 +2567,8 @@
       "layer"      : "presentation",
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
-      "lines"      : 170,
-      "digest"     : "4dfeb81fa1eb8dc4524f620628f111289997d8424ba1a924401f4a1029857cf2",
+      "lines"      : 171,
+      "digest"     : "bf9ad25c7321db1d2f84d196e4ad5aa0da6177aa87fcea98acde984a055d96bc",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2567,8 +2578,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · workspace-surfaces",
       "line"       : 1,
-      "lines"      : 62,
-      "digest"     : "51b0710b2e96eca1015764cdb4fe006edc5c08eb7903c802b20d3474915ca3dc",
+      "lines"      : 67,
+      "digest"     : "fa50679512af768aff5ef7705e04309925416c35b0946db22af4fc679d7aa906",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -7295,12 +7306,23 @@
     {
       "id"       : "src/ecosystem/renderer/system-map.tsx:306",
       "from"     : "src/ecosystem/renderer/system-map.tsx",
+      "to"       : "src/ecosystem/renderer/panel-divider.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./panel-divider",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { PanelDivider } from \"./panel-divider\";"
+    },
+    {
+      "id"       : "src/ecosystem/renderer/system-map.tsx:354",
+      "from"     : "src/ecosystem/renderer/system-map.tsx",
       "to"       : "src/ecosystem/model/architecture-tree.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../model/architecture-tree",
-      "line"     : 7,
-      "endLine"  : 7,
+      "line"     : 8,
+      "endLine"  : 8,
       "statement": "import type { TreeData } from \"../model/architecture-tree\";"
     },
     {
@@ -9979,56 +10001,67 @@
     {
       "id"       : "src/workspace/layout/workspace-surfaces.tsx:157",
       "from"     : "src/workspace/layout/workspace-surfaces.tsx",
+      "to"       : "src/ecosystem/renderer/panel-divider.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../../ecosystem/renderer/panel-divider",
+      "line"     : 7,
+      "endLine"  : 7,
+      "statement": "import { PanelDivider } from \"../../ecosystem/renderer/panel-divider\";"
+    },
+    {
+      "id"       : "src/workspace/layout/workspace-surfaces.tsx:228",
+      "from"     : "src/workspace/layout/workspace-surfaces.tsx",
       "to"       : "src/ecosystem/renderer/ecosystem-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../ecosystem/renderer/ecosystem-view",
-      "line"     : 7,
-      "endLine"  : 7,
+      "line"     : 8,
+      "endLine"  : 8,
       "statement": "import { EcosystemView } from \"../../ecosystem/renderer/ecosystem-view\";"
     },
     {
-      "id"       : "src/workspace/layout/workspace-surfaces.tsx:230",
+      "id"       : "src/workspace/layout/workspace-surfaces.tsx:301",
       "from"     : "src/workspace/layout/workspace-surfaces.tsx",
       "to"       : "src/node-map/renderer/node-map-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../node-map/renderer/node-map-view",
-      "line"     : 8,
-      "endLine"  : 8,
+      "line"     : 9,
+      "endLine"  : 9,
       "statement": "import { NodeMapView } from \"../../node-map/renderer/node-map-view\";"
     },
     {
-      "id"       : "src/workspace/layout/workspace-surfaces.tsx:299",
+      "id"       : "src/workspace/layout/workspace-surfaces.tsx:370",
       "from"     : "src/workspace/layout/workspace-surfaces.tsx",
       "to"       : "src/node-map/renderer/rpa-standard-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../node-map/renderer/rpa-standard-view",
-      "line"     : 9,
-      "endLine"  : 9,
+      "line"     : 10,
+      "endLine"  : 10,
       "statement": "import { RpaStandardView } from \"../../node-map/renderer/rpa-standard-view\";"
     },
     {
-      "id"       : "src/workspace/layout/workspace-surfaces.tsx:376",
+      "id"       : "src/workspace/layout/workspace-surfaces.tsx:447",
       "from"     : "src/workspace/layout/workspace-surfaces.tsx",
       "to"       : "src/reports/renderer/reports-view.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../reports/renderer/reports-view",
-      "line"     : 10,
-      "endLine"  : 10,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import { ReportsView } from \"../../reports/renderer/reports-view\";"
     },
     {
-      "id"       : "src/workspace/layout/workspace-surfaces.tsx:443",
+      "id"       : "src/workspace/layout/workspace-surfaces.tsx:514",
       "from"     : "src/workspace/layout/workspace-surfaces.tsx",
       "to"       : "src/workspace/use-workspace-tab.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../use-workspace-tab",
-      "line"     : 11,
-      "endLine"  : 11,
+      "line"     : 12,
+      "endLine"  : 12,
       "statement": "import type { useWorkspaceTab } from \"../use-workspace-tab\";"
     },
     {
@@ -11934,6 +11967,12 @@
     {
       "file"     : "src/ecosystem/renderer/health-view.tsx",
       "line"     : 5,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/ecosystem/renderer/panel-divider.tsx",
+      "line"     : 6,
       "specifier": "react",
       "reason"   : "external"
     },
@@ -15203,6 +15242,14 @@
         "line": 2
       },
       {
+        "file": "src/ecosystem/renderer/panel-divider.tsx",
+        "nodeId": "arch.blueprint.view",
+        "requirementIds": [
+          "RESP-BLUEPRINT-VIEW"
+        ],
+        "line": 3
+      },
+      {
         "file": "src/ecosystem/renderer/system-map.tsx",
         "nodeId": "arch.blueprint.view",
         "requirementIds": [
@@ -16794,7 +16841,7 @@
         "line": 1
       }
     ],
-    "digest": "2b5e84f8987dcafd72896508bc4ba4da81fe9123f5646e11d301ed9f99bc80f8",
+    "digest": "2d2fff605c35a1e9dbd4d06b3d3f52e09ec45ddd6a589141d59eb3658dbebcc4",
     "statecharts": {
       "models": [
         {

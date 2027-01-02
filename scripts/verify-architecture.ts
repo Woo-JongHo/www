@@ -404,6 +404,27 @@ verification: try {
         });
     })()`, "전체 구조는 지도 폭과 높이를 확보하고 첫 화면에서 여섯 영역을 모두 표시");
     await capture("system-map");
+    await assert(`new Set([...document.querySelectorAll('.sm-node,.sm-channel')].map(n=>n.offsetWidth)).size===4 &&
+      [...document.querySelectorAll('.sm-node')].every(n=>n.scrollHeight<=n.clientHeight+1 && n.querySelector('.sm-part').checkVisibility())`, "네 크기와 확대 시 세부 책임 표시");
+    const resizeMap = async (side: string, delta: number) => {
+      const selector = `.panel-divider[data-side="${side}"]`;
+      const position = `document.querySelector('${selector}').getBoundingClientRect().x+4`;
+      const x = Number(await evaluate(position));
+      const mouse = (type: string, at: number, clickCount = 1) => command("Input.dispatchMouseEvent", {
+        type, x: at, y: 320, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount,
+      });
+      await mouse("mousePressed", x);
+      await mouse("mouseMoved", x + delta);
+      await mouse("mouseReleased", x + delta);
+      await assert(`Math.abs((${position})-${x+delta})<2`, side + " 경계 드래그");
+      await evaluate(`document.querySelector('${selector}').focus()`);
+      await key("ArrowRight");
+      await assert(`Math.abs((${position})-${x+delta+10})<2`, side + " 방향키 이동");
+      await mouse("mousePressed", x + delta + 10, 2);
+      await mouse("mouseReleased", x + delta + 10, 2);
+      await assert(`Math.abs((${position})-${x})<2`, side + " 기본 폭 복원");
+    };
+    await resizeMap("mapNavigation", 50);
     const systemZoom = "parseInt(document.querySelector('[data-testid=system-zoom]').textContent)";
     const initialZoom = Number(await evaluate(systemZoom));
     await click('[data-testid="system-wide"]');
@@ -438,6 +459,8 @@ verification: try {
     await click('[data-testid="system-fit"]');
     await assert("Math.abs(document.querySelector('.sm-canvas').scrollLeft - document.querySelector('.sm-board').getBoundingClientRect().width / 2) < 2", "크기 맞춤으로 전체 지도 중앙 복귀");
     await click('[data-testid="system-node-main"]');
+    await resizeMap("detail", -60);
+    await assert("document.querySelector('.sm-summary').checkVisibility() && !document.querySelector('.sm-part').checkVisibility()", "중간 배율은 역할과 책임 수 표시");
     await assert("document.querySelectorAll('.sm-detail .sm-child').length===3 && document.querySelector('.sm-detail').textContent.includes('턴 실행과 승인')", "메인 프로세스의 내부 구성 펼침");
     await click('.sm-detail .sm-child:nth-of-type(2)');
     await assert("document.querySelector('.sm-source').textContent.includes('src/session/main/conversations.ts')", "내부 대화 복원의 담당 파일");
@@ -460,6 +483,7 @@ verification: try {
     await command("Emulation.setDeviceMetricsOverride", { width: 860, height: 680, deviceScaleFactor: 1, mobile: false });
     await assert("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.system-map').scrollWidth<=document.querySelector('.system-map').clientWidth+1", "좁은 창에서 시스템 구조 및 질문 가로 넘침 없음");
     await assert("document.querySelector('.sm-board').dataset.density==='small' && [...document.querySelectorAll('.sm-node-title strong')].every(n=>n.scrollHeight<=n.closest('button').clientHeight && n.scrollWidth<=n.closest('button').clientWidth)", "좁은 창에서도 노드 제목은 카드 안에서 표시");
+    await assert("!document.querySelector('.sm-summary').checkVisibility() && !document.querySelector('.sm-part').checkVisibility() && !document.querySelector('.panel-divider[data-side=detail]').checkVisibility() && document.querySelector('.sm-detail').getBoundingClientRect().top >= document.querySelector('.sm-canvas').getBoundingClientRect().bottom-1", "축소 시 제목 중심으로 표시하고 상세는 아래에 배치");
     await capture("system-narrow");
     await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await click('[data-testid="system-map-locate"]');

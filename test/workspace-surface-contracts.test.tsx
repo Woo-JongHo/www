@@ -4,6 +4,7 @@
  * @verifies RESP-BLUEPRINT-VIEW
  * @verifies RESP-NATIVE-PROTOCOL
  */
+import { panelWidth } from "../src/ecosystem/renderer/panel-divider";
 import { expect, test } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
@@ -58,9 +59,22 @@ test("API 조회는 현재 탭 ID를 전달하고 다른 탭의 추가 지시는
     .rejects.toThrow("다른 대화 탭");
 });
 
+test("공통 탐색기와 Agent 경계는 모든 활성 화면에서 열린 패널에만 나타난다", () => {
+  const page = (view: React.ComponentProps<typeof WorkspaceSurfaces>["view"], active = true, open = true) => inTab(
+    <WorkspaceSurfaces navigationOpen={open} agentOpen={open} {...{ active, view, workspace }} showRpaStandard={false} sessionId="tab" mapUnit=""/>
+  );
+  for (const view of ["start", "home", "dashboard", "chat", "work", "monitoring", "tests", "reports", "node-map", "rpa-standard", "fta-operations", "ecosystem"] as const) {
+    const output = page(view);
+    expect(output).toContain(view === "ecosystem" ? 'data-side="mapNavigation"' : 'data-side="navigation"');
+    expect(output).toContain('data-side="agent"');
+  }
+  expect(page("work", false)).not.toContain("panel-divider");
+  expect(page("work", true, false)).not.toContain("panel-divider");
+});
+
 test("비활성 탭이나 프로필 없는 프로젝트는 RPA 표준 화면을 만들지 않는다", () => {
   const page = (active: boolean, showRpaStandard: boolean) => inTab(
-    <WorkspaceSurfaces {...{ active, showRpaStandard, workspace }} view="rpa-standard" sessionId="tab" mapUnit=""/>
+    <WorkspaceSurfaces navigationOpen agentOpen={false} {...{ active, showRpaStandard, workspace }} view="rpa-standard" sessionId="tab" mapUnit=""/>
   );
   const pending = inTab(<RpaStandardView workspace={workspace}/>);
   expect(pending).toContain("RPA 표준을 불러오는 중");
@@ -129,4 +143,13 @@ test("전송 중에는 직전 턴의 계획을 현재 요청처럼 노출하지 
   expect(view(false)).toContain("직전 계획");
   expect(view(true)).not.toContain("직전 계획");
   expect(view(true)).toContain("전송 중");
+});
+
+test("패널 폭은 각 패널의 최소 폭과 대화 공간을 확보한 한도 사이로 제한한다", () => {
+  expect(panelWidth("detail", 200, 560)).toBe(280);
+  expect(panelWidth("mapNavigation", 800, 500)).toBe(500);
+  expect(panelWidth("navigation", 50, 380)).toBe(160);
+  expect(panelWidth("agent", 50, 380)).toBe(240);
+  expect(panelWidth("agent", 850, 380)).toBe(380);
+  expect(panelWidth("navigation", 298.8, 380)).toBe(299);
 });
