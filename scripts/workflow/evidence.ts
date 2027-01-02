@@ -788,6 +788,29 @@ export interface EvidenceObservations {
   observedEnvironment(observation: VerificationEnvironmentObservation): Promise<string>;
 }
 
+function memoizeObservation<Args extends unknown[], Result>(read: (...args: Args) => Promise<Result>) {
+  const pending = new Map<string, Promise<Result>>();
+  return (...args: Args) => {
+    const key = JSON.stringify(args);
+    let result = pending.get(key);
+    if (!result) { result = read(...args); pending.set(key, result); }
+    return result;
+  };
+}
+
+function createEvidenceSnapshot(repo: string, observations?: EvidenceObservations) {
+  const root = memoizeObservation(() => fs.realpath(repo));
+  return {
+    source: memoizeObservation(async (inputs: string[], scope?: "chat007-monitor") => observations
+      ? observations.source(inputs, scope) : (await captureSource({ repo: await root(), inputs, scope })).digest),
+    artifacts: memoizeObservation(async (paths: string[]) => observations ? observations.artifacts(paths) : captureArtifacts(await root(), paths)),
+    environment: memoizeObservation(async (command: string) => observations ? observations.environment(command) : resolveExecutionEnvironment(await root(), command)),
+    observedEnvironment: memoizeObservation(async (observation: VerificationEnvironmentObservation) => observations
+      ? observations.observedEnvironment(observation) : observeVerificationEnvironment(await root(), observation)),
+    declaredEnvironment: memoizeObservation(async (environment: NonNullable<VerificationScope["environment"]>) => captureDeclaredEnvironment(await root(), environment)),
+  };
+}
+
 export function createCriterionEvidenceReader(options: {
   repo: string;
   record: unknown;
@@ -797,21 +820,32 @@ export function createCriterionEvidenceReader(options: {
 }) {
   const { repo, record, attempts, continuation, observations } = options;
   const chronological = currentVerifications(attempts, continuation);
-  const evaluations = new Map<VerificationAttempt, EvidenceEvaluation>();
+  // 같은 읽기 요청의 관측만 공유하며 새 reader는 파일과 환경을 다시 관측한다.
+  const snapshot = createEvidenceSnapshot(repo, observations);
+  const evaluations = new Map<VerificationAttempt, Promise<EvidenceEvaluation>>();
 
   return async (criterionId: string) => {
     const results: { attempt: VerificationAttempt; reasons: string[] }[] = [];
     const latest = latestVerificationGroup(chronological.filter(attempt => attempt.criterionIds.includes(criterionId)));
     for (const attempt of latest) {
-      const evaluation = evaluations.get(attempt) ?? await evaluateEvidence({ repo, record, attempt, observations });
-      evaluations.set(attempt, evaluation);
+      let pending = evaluations.get(attempt);
+      if (!pending) {
+        pending = evaluateEvidenceSnapshot({ repo, record, attempt, observations }, snapshot);
+        evaluations.set(attempt, pending);
+      }
+      const evaluation = await pending;
       results.push({ attempt, reasons: criterionEvidence(record, attempt, criterionId, evaluation).reasons });
     }
     return results;
   };
 }
 
-export async function evaluateEvidence({ repo, record, attempt, criterionId, observations }: { repo?: string; record?: unknown; attempt?: VerificationAttempt; criterionId?: string; observations?: EvidenceObservations } = {}): Promise<EvidenceEvaluation> {
+type EvidenceOptions = { repo?: string; record?: unknown; attempt?: VerificationAttempt; criterionId?: string; observations?: EvidenceObservations };
+export async function evaluateEvidence(options: EvidenceOptions = {}): Promise<EvidenceEvaluation> {
+  return evaluateEvidenceSnapshot(options);
+}
+
+async function evaluateEvidenceSnapshot({ repo, record, attempt, criterionId, observations }: EvidenceOptions, snapshot?: ReturnType<typeof createEvidenceSnapshot>): Promise<EvidenceEvaluation> {
   const reasons: string[] = [];
   if (!attempt || typeof attempt.id !== "string" || !/^attempt-[a-f0-9-]+$/i.test(attempt.id) || !HASH.test(attempt.source?.digest ?? "") || !HASH.test(attempt.criteriaDigest ?? "") || typeof attempt.command !== "string" || !attempt.command.trim() || attempt.command.includes("\0")) return { usable: false, reasons: ["invalid_attempt"] };
   if (attempt.executor !== "process") reasons.push("untrusted_executor");
@@ -857,7 +891,7 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
   const command = attempt.argumentsRedacted && !attempt.commandDigest
     ? attempt.environment?.executable?.path ?? attempt.command : currentArgv[0];
   try {
-    const environment = observations ? await observations.environment(command) : await resolveExecutionEnvironment(root, command);
+    const environment = snapshot ? await snapshot.environment(command) : observations ? await observations.environment(command) : await resolveExecutionEnvironment(root, command);
     if (!sameEnvironment(attempt.environment, environment)) reasons.push("environment_changed");
   } catch (error) {
     if (!observations) throw error;
@@ -873,7 +907,7 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
     // 이미 읽은 source/artifact 결과는 계속 판정해 알려진 stale을 숨기지 않는다.
     else if (observations) reasons.push("declared_environment_unavailable");
     else {
-      const current = await captureDeclaredEnvironment(root, declared);
+      const current = snapshot ? await snapshot.declaredEnvironment(declared) : await captureDeclaredEnvironment(root, declared);
       if (current.digest === null || priorDeclared.digest === null) reasons.push("declared_environment_unavailable");
       else if (current.digest !== priorDeclared.digest) reasons.push("declared_environment_changed");
     }
@@ -884,13 +918,13 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
     else if (observation.digest === null) reasons.push('environment_observation_unavailable');
     else {
       try {
-        if (await (observations ? observations.observedEnvironment(observation) : observeVerificationEnvironment(root, observation)) !== observation.digest) reasons.push('observed_environment_changed');
+        if (await (snapshot ? snapshot.observedEnvironment(observation) : observations ? observations.observedEnvironment(observation) : observeVerificationEnvironment(root, observation)) !== observation.digest) reasons.push('observed_environment_changed');
       } catch { reasons.push('environment_observation_unavailable'); }
     }
   }
   try {
     const scope = attempt.monitorObservation ? "chat007-monitor" : undefined;
-    const current = observations ? await observations.source(attempt.source.inputs, scope) : (await captureSource({ repo, inputs: attempt.source.inputs, scope })).digest;
+    const current = snapshot ? await snapshot.source(attempt.source.inputs, scope) : observations ? await observations.source(attempt.source.inputs, scope) : (await captureSource({ repo, inputs: attempt.source.inputs, scope })).digest;
     if (current !== attempt.source.digest) reasons.push("source_changed");
   } catch { reasons.push("source_unavailable"); }
   if (attempt.artifacts !== undefined) {
@@ -899,7 +933,7 @@ export async function evaluateEvidence({ repo, record, attempt, criterionId, obs
       if (attempt.artifactsStable !== true) reasons.push("verification_failed");
       try {
         const paths = attempt.artifacts.map(artifact => artifact.path);
-        const current = observations ? await observations.artifacts(paths) : await captureArtifacts(root, paths);
+        const current = snapshot ? await snapshot.artifacts(paths) : observations ? await observations.artifacts(paths) : await captureArtifacts(root, paths);
         if (artifactIdentity(current) !== artifactIdentity(attempt.artifacts)) reasons.push("artifacts_changed");
       } catch { reasons.push("artifacts_unavailable"); }
     }

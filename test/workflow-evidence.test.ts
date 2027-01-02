@@ -9,7 +9,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import test from "node:test";
 import { assessRepositoryCheck, captureRepositoryState, checkRepository } from "../scripts/workflow/consistency.ts";
-import { captureSource, criteriaDigest, evaluateEvidence, renderAttempt, verify } from "../scripts/workflow/evidence.ts";
+import { captureSource, createCriterionEvidenceReader, criteriaDigest, evaluateEvidence, renderAttempt, verify } from "../scripts/workflow/evidence.ts";
 import { openWork, readWork, verifyWork } from "../scripts/workflow/work.ts";
 import { dashboardApplicability } from "../src/dashboard/main/dashboard-evidence.ts";
 
@@ -61,6 +61,7 @@ for (const drift of ['dependency', 'environment', 'configuration', 'tool'] as co
     // 복제한 시도만 전달해도 세션의 in-memory 후보 없이 같은 관측 범위를 평가한다.
     const attempt = structuredClone(execution.attempt);
     assert.equal((await evaluateEvidence({ repo, record: record(), attempt })).usable, true);
+    assert.deepEqual((await createCriterionEvidenceReader({ repo, record: record(), attempts: [attempt] })("AC-1"))[0]?.reasons, []);
     if (drift === 'dependency') await writeFile(path.join(repo, 'node_modules/input'), 'after');
     if (drift === 'environment') process.env[variable] = 'after';
     if (drift === 'configuration') await writeFile(configuration, 'after');
@@ -68,6 +69,7 @@ for (const drift of ['dependency', 'environment', 'configuration', 'tool'] as co
     const evaluation = await evaluateEvidence({ repo, record: record(), attempt });
     assert.equal(evaluation.usable, false);
     assert.ok(evaluation.reasons.includes('observed_environment_changed'), evaluation.reasons.join(', '));
+    assert.ok((await createCriterionEvidenceReader({ repo, record: record(), attempts: [attempt] })("AC-1"))[0]?.reasons.includes('observed_environment_changed'));
   });
 }
 
@@ -285,6 +287,10 @@ test("제한된 대시보드 관찰은 선언 환경을 순회하지 않고 확�
   assert.equal((await evaluateEvidence({ repo, record: declaredRecord, attempt })).usable, true);
   const limited = await evaluateEvidence({ repo, record: declaredRecord, attempt, observations });
   assert.deepEqual(limited, { usable: false, reasons: ["declared_environment_unavailable"] });
+  assert.deepEqual((await createCriterionEvidenceReader({ repo, record: declaredRecord, attempts: [attempt] })("AC-1"))[0]?.reasons, []);
+  assert.deepEqual((await createCriterionEvidenceReader({ repo, record: declaredRecord, attempts: [attempt], observations })("AC-1"))[0]?.reasons, ["declared_environment_unavailable"]);
+  await writeFile(path.join(repo, "declared.env"), "변경한 선언 환경");
+  assert.ok((await createCriterionEvidenceReader({ repo, record: declaredRecord, attempts: [attempt] })("AC-1"))[0]?.reasons.includes("declared_environment_changed"));
   const dashboardObservations = { ...observations, missingArtifacts: new Set<string>() };
   const dashboardRecord = { ...declaredRecord, workflow: { ...declaredRecord.workflow, verifications: [attempt] } };
   assert.deepEqual((await dashboardApplicability(repo, dashboardRecord, dashboardObservations)).get("AC-1"), {
@@ -935,4 +941,49 @@ test("Bun 합계만 받은 검증은 개별 사례를 만들지 않고 근거와
   const both = await verify(options(repo, { command: process.execPath, args: ["summary.ts"], inputs: ["summary.ts"], artifactPaths: ["unrelated.log"] }));
   assert.deepEqual(both.testObservation, attempt.testObservation);
   assert.equal(both.registeredTests?.cases[0]?.name, "오래된 자료");
+});
+
+
+test("한 판정 요청의 동일 관측은 동시 기준·시도에서도 한 번만 읽고 새 요청은 drift를 다시 읽는다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  const attempt = await verify(options(repo, { criterionIds: ["AC-1", "AC-2"] }));
+  const other = { ...structuredClone(attempt), id: "attempt-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" };
+  const calls = { source: 0, environment: 0, artifacts: 0 };
+  attempt.artifacts = other.artifacts = [{ path: "check.ts", digest: "a".repeat(64), size: 1 }];
+  attempt.artifactsStable = other.artifactsStable = true;
+  const observations = {
+    source: async (inputs: string[]) => { calls.source++; return (await captureSource({ repo, inputs })).digest; },
+    environment: async () => { calls.environment++; return attempt.environment; },
+    artifacts: async () => { calls.artifacts++; return attempt.artifacts ?? []; },
+    observedEnvironment: async () => { throw new Error("관측 없음"); },
+  };
+  const configuration = { repo, record: record(), attempts: [attempt, other], observations };
+  const read = createCriterionEvidenceReader(configuration);
+  const evaluations = await Promise.all([read("AC-1"), read("AC-2")]);
+  assert.ok(evaluations.every(items => items.length === 2 && items.every(item => item.reasons.length === 0)));
+  assert.deepEqual(calls, { source: 1, environment: 1, artifacts: 1 });
+  await writeFile(path.join(repo, "src/value.ts"), "변경된 입력");
+  const fresh = await createCriterionEvidenceReader(configuration)("AC-1");
+  assert.ok(fresh.every(item => item.reasons.includes("source_changed")));
+  assert.deepEqual(calls, { source: 2, environment: 2, artifacts: 2 });
+});
+
+test("공유 관측 실패는 같은 요청에서 보존하고 새 요청에서 다시 관측한다", async t => {
+  const repo = await fixture(); t.after(() => rm(repo, { recursive: true, force: true }));
+  const attempt = await verify(options(repo, { criterionIds: ["AC-1", "AC-2"] }));
+  const other = { ...structuredClone(attempt), id: "attempt-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" };
+  let calls = 0;
+  const observations = {
+    source: async () => { calls++; throw new Error("읽기 실패"); },
+    environment: async () => attempt.environment,
+    artifacts: async () => [],
+    observedEnvironment: async () => { throw new Error("관측 없음"); },
+  };
+  const configuration = { repo, record: record(), attempts: [attempt, other], observations };
+  const read = createCriterionEvidenceReader(configuration);
+  assert.ok((await read("AC-1")).every(item => item.reasons.includes("source_unavailable")));
+  assert.ok((await read("AC-2")).every(item => item.reasons.includes("source_unavailable")));
+  assert.equal(calls, 1);
+  assert.ok((await createCriterionEvidenceReader(configuration)("AC-1")).every(item => item.reasons.includes("source_unavailable")));
+  assert.equal(calls, 2);
 });
