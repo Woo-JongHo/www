@@ -13,6 +13,7 @@ import { createSessionHost } from "../host/main/session-host";
 import { DEFAULT_CHAT_THEME, isChatTheme } from "../contracts/model/chat";
 import type { DashboardSnapshot } from "../contracts/model/dashboard";
 import { reportFileStem } from "../../scripts/workflow/report-names.ts";
+import { createBoxboxUpdater } from "./main/boxbox-update";
 import { chatWindowWebUrl, resolveChatLinkWindow } from "./main/chat-link-window";
 
 const APP_PATH = app.getAppPath();
@@ -238,6 +239,21 @@ function validEntry(value: unknown, version: "v1" | "v2" | "v3"): boolean {
 }
 
 function registerIpc(): void {
+  const boxboxUpdate = createBoxboxUpdater(async (current, latest, changes) => {
+    if (!window || stopping) return false;
+    const { response } = await dialog.showMessageBox(window, {
+      type: "info", title: "BoxBox 업데이트", message: `BoxBox v${current} → v${latest}`,
+      detail: `npm에서 boxbox-plugin@${latest}를 설치해 Codex만 업데이트합니다. 설치 후 Codex를 다시 시작하세요.\n\n${changes}`,
+      buttons: ["취소", "업데이트 설치"], defaultId: 0, cancelId: 0, noLink: true,
+    });
+    return response === 1 && !stopping;
+  });
+  ipcMain.handle("boxbox:update", (_event, target: unknown) => {
+    if (!window || _event.senderFrame !== window.webContents.mainFrame) throw Error("WWW 기본 창에서만 업데이트할 수 있습니다.");
+    if (PROBE_PATH || ["0", "off", "false"].includes(process.env.BOXBOX_UPDATE_CHECK?.toLowerCase() ?? "")) return null;
+    if (target !== undefined && typeof target !== "string") throw Error("설치 버전 오류");
+    return boxboxUpdate(target);
+  });
   ipcMain.handle("link:open-window", async (event, value: unknown, expected: unknown) => {
     if (!window || event.senderFrame !== window.webContents.mainFrame) {
       return { ok: false, message: "채팅의 대화 탭에서 링크를 열어 주세요." };

@@ -4,9 +4,48 @@
  * @architecture arch.chat.workspace
  * @implements RESP-CHAT-WORKSPACE
  */
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { BoxboxStatus } from "../../contracts/model/ipc";
 import { appBuildInfo } from "../../platform/model/build-info";
 import type { Projection } from "../../chat/model/projection";
 import type { ProjectInfo, ResourceScope, ScopedAppEvent, TransportState } from "../../shared";
+
+const BoxboxNotice = createContext<ReactNode>(null);
+
+export function BoxboxProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<BoxboxStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const refresh = useCallback(async (target?: string) => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      setStatus(await window.www.boxboxUpdate(target));
+    } catch {
+      setStatus(previous => previous?.current ? { current: previous.current, state: target ? "failed" : "offline" } : { current: null, state: "offline" });
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }, []);
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 86_400_000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+  const target = status?.state === "available" ? status.latest : undefined;
+  const notice = status && <button type="button" className="boxbox-update" data-state={status.state}
+    title={target ? "변경 사항과 설치 방법 확인" : "BoxBox 업데이트 다시 확인"}
+    disabled={busy} onClick={() => void refresh(target)}>
+    BoxBox{status.current && " v" + status.current}
+    {busy ? (target ? " · 업데이트 확인 중…" : " · 확인 중…") : target ? ` ↑ v${target} 업데이트 가능`
+      : status.state === "installed" ? " · Codex 재시작 필요"
+      : status.state === "offline" ? " · 조회 실패 · 재시도"
+      : status.state === "failed" ? " · 설치 확인 실패 · 재조회" : ""}
+  </button>;
+  return <BoxboxNotice.Provider value={notice}>{children}</BoxboxNotice.Provider>;
+}
 
 interface StatusBarProps {
   statusText             : string                        ;
@@ -30,6 +69,7 @@ function policyFor(events: readonly ScopedAppEvent[]) {
 
 export function StatusBar(props: StatusBarProps) {
   const { statusText, transport, events, warning, projects, projectStorageWarnings, error } = props;
+  const boxbox = useContext(BoxboxNotice);
   const missing = projectStorageWarnings.map(scope => {
     const project = projects.find(item => item.workspaceKey === scope.workspaceKey);
     return `${project?.name ?? scope.workspaceKey} · ${scope.threadId}`;
@@ -59,6 +99,7 @@ export function StatusBar(props: StatusBarProps) {
       )}
       <span className="grow"/>
       <span className="err">{error}</span>
+      {boxbox}
     </footer>
   );
 }

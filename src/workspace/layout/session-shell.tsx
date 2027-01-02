@@ -9,6 +9,7 @@ import { DEFAULT_CHAT_THEME, type ChatTheme } from "../../contracts/model/chat";
 import { SessionApiProvider } from "../../bridge/renderer/session-api";
 import type { MonitorDestination } from "../../monitor/model/session-monitoring";
 import { useSessions } from "../../projects/use-sessions";
+import { BoxboxProvider } from "./status-bar";
 import { WorkspaceApp } from "./workspace-app";
 
 // 좌우 패널의 수동 선택과 화면 너비는 창당 한 번만 구독하고, 탭별 화면과 포커스는 유지한다.
@@ -56,6 +57,7 @@ export function SessionShell() {
   };
 
   return (
+    <BoxboxProvider>
     <div className="session-shell" data-chat-theme={currentTheme}>
       <div className="session-surfaces">
         {sessions.length === 0 && <p role="status">{error || "대화 탭을 준비하고 있습니다."}</p>}
@@ -93,5 +95,6 @@ export function SessionShell() {
         })}
       </div>
     </div>
+    </BoxboxProvider>
   );
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "d9e1e23e09920467a7f347e72850d3a095022e963580e2c70ccecdf55b9c4181",
+  "digest"       : "14b6ef09fdb1b7e12994fc56235a0e7b3d59f98181453316a801f4806179d2d3",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -763,8 +763,19 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 688,
-      "digest"     : "3cfa442c35e547f43f2c7f21fe301925a50f7fc5eeea78f6d64d5905ad80c650",
+      "lines"      : 704,
+      "digest"     : "8fb34b2255556b1d8e7fafc15ea0b50e6e83b065fd740e85207743f724ac79ad",
+      "structureId": "arch.native.lifecycle"
+    },
+    {
+      "id"         : "src/app/main/boxbox-update.ts",
+      "file"       : "src/app/main/boxbox-update.ts",
+      "title"      : "boxbox-update",
+      "layer"      : "host",
+      "role"       : "앱 모듈 · boxbox-update",
+      "line"       : 1,
+      "lines"      : 115,
+      "digest"     : "c005f94d95c0a470ec68a0005a8b3b69658c72fe5e896f40322f1a82670bcbb1",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -785,8 +796,8 @@
       "layer"      : "contract",
       "role"       : "제한된 WwwApi 노출",
       "line"       : 1,
-      "lines"      : 87,
-      "digest"     : "cb66dd4ac66174fca4e6b9c64f07a1faa94b0100af19a34bb55b8f32c9ebfea7",
+      "lines"      : 88,
+      "digest"     : "db8b4aa17d93cbc1225d56fbc40305478aac670e3536094b0b205d827bce2315",
       "structureId": "arch.native.bridge"
     },
     {
@@ -1280,8 +1291,8 @@
       "layer"      : "model",
       "role"       : "앱 모듈 · ipc",
       "line"       : 1,
-      "lines"      : 77,
-      "digest"     : "c810909b45f417de0dbd0125525352dfa29a2f9d76726652ea11a39a31f9d611",
+      "lines"      : 83,
+      "digest"     : "cd078aafcba7616cb908b064447fdce4d23b7f6e4af53dec23aa147bf700c284",
       "structureId": "arch.native.protocol"
     },
     {
@@ -2523,8 +2534,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · session-shell",
       "line"       : 1,
-      "lines"      : 98,
-      "digest"     : "a86e49a649541346abb76395d49ec39cb026162284caa4d63365a7cc49b4dca2",
+      "lines"      : 101,
+      "digest"     : "9dc93812741bfd3e93427ba218ac07bcb16421f37d41dd8938d5b2f10766f202",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2534,8 +2545,8 @@
       "layer"      : "presentation",
       "role"       : "탭 실행 상태와 연결·저장 경고 표시",
       "line"       : 1,
-      "lines"      : 65,
-      "digest"     : "0f92e524a643ff704c8415fbca2149afd72ecd8f1ee302b8a5ed112d567fc8df",
+      "lines"      : 106,
+      "digest"     : "6af895e0a2647e1faa4181f845f95efd0e10426a9b122874164b6db4d57e091d",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -5073,13 +5084,46 @@
     {
       "id"       : "src/app/main.ts:893",
       "from"     : "src/app/main.ts",
+      "to"       : "src/app/main/boxbox-update.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./main/boxbox-update",
+      "line"     : 16,
+      "endLine"  : 16,
+      "statement": "import { createBoxboxUpdater } from \"./main/boxbox-update\";"
+    },
+    {
+      "id"       : "src/app/main.ts:953",
+      "from"     : "src/app/main.ts",
       "to"       : "src/app/main/chat-link-window.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./main/chat-link-window",
-      "line"     : 16,
-      "endLine"  : 16,
+      "line"     : 17,
+      "endLine"  : 17,
       "statement": "import { chatWindowWebUrl, resolveChatLinkWindow } from \"./main/chat-link-window\";"
+    },
+    {
+      "id"       : "src/app/main/boxbox-update.ts:356",
+      "from"     : "src/app/main/boxbox-update.ts",
+      "to"       : "src/codex/main/native-command.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../../codex/main/native-command",
+      "line"     : 11,
+      "endLine"  : 11,
+      "statement": "import { nativeCodexEnvironment, resolveNativeCodex } from \"../../codex/main/native-command\";"
+    },
+    {
+      "id"       : "src/app/main/boxbox-update.ts:450",
+      "from"     : "src/app/main/boxbox-update.ts",
+      "to"       : "src/contracts/model/ipc.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/ipc",
+      "line"     : 12,
+      "endLine"  : 12,
+      "statement": "import type { BoxboxStatus } from \"../../contracts/model/ipc\";"
     },
     {
       "id"       : "src/app/preload.ts:133",
@@ -6424,14 +6468,14 @@
       "statement": "import type { DevelopmentPolicyInfo, DevelopmentWorkStatus, WorkReportCatalog, WorkReportDocument, NativeReportJob } from \"./report\";"
     },
     {
-      "id"       : "src/contracts/model/ipc.ts:978",
+      "id"       : "src/contracts/model/ipc.ts:1239",
       "from"     : "src/contracts/model/ipc.ts",
       "to"       : "src/platform/model/feedback-contract.ts",
       "mode"     : "type",
       "syntax"   : "import-type",
       "specifier": "../../platform/model/feedback-contract",
-      "line"     : 18,
-      "endLine"  : 18,
+      "line"     : 24,
+      "endLine"  : 24,
       "statement": "import(\"../../platform/model/feedback-contract\").FeedbackApi"
     },
     {
@@ -9748,45 +9792,67 @@
     {
       "id"       : "src/workspace/layout/session-shell.tsx:483",
       "from"     : "src/workspace/layout/session-shell.tsx",
+      "to"       : "src/workspace/layout/status-bar.tsx",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "./status-bar",
+      "line"     : 12,
+      "endLine"  : 12,
+      "statement": "import { BoxboxProvider } from \"./status-bar\";"
+    },
+    {
+      "id"       : "src/workspace/layout/session-shell.tsx:530",
+      "from"     : "src/workspace/layout/session-shell.tsx",
       "to"       : "src/workspace/layout/workspace-app.tsx",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./workspace-app",
-      "line"     : 12,
-      "endLine"  : 12,
+      "line"     : 13,
+      "endLine"  : 13,
       "statement": "import { WorkspaceApp } from \"./workspace-app\";"
     },
     {
-      "id"       : "src/workspace/layout/status-bar.tsx:125",
+      "id"       : "src/workspace/layout/status-bar.tsx:234",
+      "from"     : "src/workspace/layout/status-bar.tsx",
+      "to"       : "src/contracts/model/ipc.ts",
+      "mode"     : "type",
+      "syntax"   : "import",
+      "specifier": "../../contracts/model/ipc",
+      "line"     : 8,
+      "endLine"  : 8,
+      "statement": "import type { BoxboxStatus } from \"../../contracts/model/ipc\";"
+    },
+    {
+      "id"       : "src/workspace/layout/status-bar.tsx:297",
       "from"     : "src/workspace/layout/status-bar.tsx",
       "to"       : "src/platform/model/build-info.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "../../platform/model/build-info",
-      "line"     : 7,
-      "endLine"  : 7,
+      "line"     : 9,
+      "endLine"  : 9,
       "statement": "import { appBuildInfo } from \"../../platform/model/build-info\";"
     },
     {
-      "id"       : "src/workspace/layout/status-bar.tsx:189",
+      "id"       : "src/workspace/layout/status-bar.tsx:361",
       "from"     : "src/workspace/layout/status-bar.tsx",
       "to"       : "src/chat/model/projection.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../../chat/model/projection",
-      "line"     : 8,
-      "endLine"  : 8,
+      "line"     : 10,
+      "endLine"  : 10,
       "statement": "import type { Projection } from \"../../chat/model/projection\";"
     },
     {
-      "id"       : "src/workspace/layout/status-bar.tsx:252",
+      "id"       : "src/workspace/layout/status-bar.tsx:424",
       "from"     : "src/workspace/layout/status-bar.tsx",
       "to"       : "src/shared.ts",
       "mode"     : "type",
       "syntax"   : "import",
       "specifier": "../../shared",
-      "line"     : 9,
-      "endLine"  : 9,
+      "line"     : 11,
+      "endLine"  : 11,
       "statement": "import type { ProjectInfo, ResourceScope, ScopedAppEvent, TransportState } from \"../../shared\";"
     },
     {
@@ -11446,6 +11512,42 @@
       "reason"   : "external"
     },
     {
+      "file"     : "src/app/main/boxbox-update.ts",
+      "line"     : 5,
+      "specifier": "node:child_process",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/boxbox-update.ts",
+      "line"     : 6,
+      "specifier": "node:fs",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/boxbox-update.ts",
+      "line"     : 7,
+      "specifier": "node:fs/promises",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/boxbox-update.ts",
+      "line"     : 8,
+      "specifier": "node:os",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/boxbox-update.ts",
+      "line"     : 9,
+      "specifier": "node:path",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/app/main/boxbox-update.ts",
+      "line"     : 10,
+      "specifier": "node:util",
+      "reason"   : "external"
+    },
+    {
       "file"     : "src/app/main/chat-link-window.ts",
       "line"     : 5,
       "specifier": "node:fs",
@@ -12533,6 +12635,12 @@
     },
     {
       "file"     : "src/workspace/layout/session-shell.tsx",
+      "line"     : 7,
+      "specifier": "react",
+      "reason"   : "external"
+    },
+    {
+      "file"     : "src/workspace/layout/status-bar.tsx",
       "line"     : 7,
       "specifier": "react",
       "reason"   : "external"
@@ -14423,6 +14531,14 @@
         "line": 2
       },
       {
+        "file": "src/app/main/boxbox-update.ts",
+        "nodeId": "arch.native.lifecycle",
+        "requirementIds": [
+          "RESP-NATIVE-LIFECYCLE"
+        ],
+        "line": 2
+      },
+      {
         "file": "src/app/main/chat-link-window.ts",
         "nodeId": "arch.native.lifecycle",
         "requirementIds": [
@@ -15914,6 +16030,13 @@
         "line": 2
       },
       {
+        "file": "test/boxbox-update.test.ts",
+        "requirementIds": [
+          "RESP-NATIVE-LIFECYCLE"
+        ],
+        "line": 2
+      },
+      {
         "file": "test/boxbox/work-json.test.ts",
         "requirementIds": [
           "RESP-DEVELOPMENT-RECORDS-SERIALIZATION"
@@ -16671,7 +16794,7 @@
         "line": 1
       }
     ],
-    "digest": "f57d94d214086cb1b4e944481538d92c181326ec3290cf295ec856d292df4069",
+    "digest": "6dc336c4fbfb312a627aab41662e9cd664b99c39c95a99903a36633f6896b2d0",
     "statecharts": {
       "models": [
         {

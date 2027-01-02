@@ -14,6 +14,7 @@ const api: WwwApi = {
     decide: (session, id, sha, accepted) => ipcRenderer.invoke("feedback:decide", session, id, sha, accepted),
     openReport: (session, id) => ipcRenderer.invoke("feedback:report", session, id),
   } : undefined,
+  boxboxUpdate: target => ipcRenderer.invoke("boxbox:update", target),
   chatTheme: () => ipcRenderer.invoke("chat-theme:get"),
   setChatTheme: (theme) => ipcRenderer.invoke("chat-theme:set", theme),
   listSessions: () => ipcRenderer.invoke("sessions:list"),

@@ -14,7 +14,13 @@ import type { ScopedAppEvent, RpcId } from "./events";
 import type { ConversationCatalog, SideQuestionContext } from "./conversation";
 import type { DevelopmentPolicyInfo, DevelopmentWorkStatus, WorkReportCatalog, WorkReportDocument, NativeReportJob } from "./report";
 
+export type BoxboxStatus = { current: null; state: "offline" } | { current: string } & (
+  | { state: "available"; latest: string }
+  | { state: "current" | "offline" | "installed" | "failed" }
+);
+
 export interface WwwApi<MapSnapshot> {
+  boxboxUpdate(target?: string): Promise<BoxboxStatus | null>;
   feedback?: import("../../platform/model/feedback-contract").FeedbackApi;
   chatTheme(): Promise<ChatTheme>;
   setChatTheme(theme: ChatTheme): Promise<ChatTheme>;
