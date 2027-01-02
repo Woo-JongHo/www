@@ -153,6 +153,10 @@ function jsonObject(value: unknown): Record<string, unknown> {
 /** 머신별 개발 설치 계약. 승인 근거는 기존 네 파일만 복사한다. */
 export function architectureCanonicalTool(root: string): CanonicalTool {
   const local  = jsonObject(JSON.parse(readFileSync(path.join(root, ".www/development.local.json"), "utf8"))) ;
+  return canonicalToolFromSettings(local);
+}
+
+export function canonicalToolFromSettings(local: Record<string, unknown>): CanonicalTool {
   const config = jsonObject(local.architectureCanonical)                                                      ;
   const text = (value: unknown): string => {
     if (typeof value !== "string" || !value) throw Error("BoxBox 개발 설치 설정이 누락됐습니다.");

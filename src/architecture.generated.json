@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "a7a6f4f8db2a10d6027aa82b8c74e099c85ecf77e53603611a09d32562c2826e",
+  "digest"       : "e1ccbfb5e3f2a4445850d404ed344ba727d4c36d360a6acb70c69e26a79555db",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -81,8 +81,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · generate-architecture",
       "line"       : 1,
-      "lines"      : 310,
-      "digest"     : "c6bf0c70af2c7dc3390d077fc6ac2bfb1bee6c33ea6d345de5190ca7b00a2664",
+      "lines"      : 314,
+      "digest"     : "809a64fbdbdd6b13de26851a5606d3883bfbf9dcc20cd1e9685fdae92df3134f",
       "structureId": "arch.tooling.map-generation"
     },
     {
@@ -103,8 +103,8 @@
       "layer"      : "tooling",
       "role"       : "앱 모듈 · workflow",
       "line"       : 1,
-      "lines"      : 541,
-      "digest"     : "c3e505ee09028815973d153f04c6a29e27920fce5771db6d314cf802c57da598",
+      "lines"      : 555,
+      "digest"     : "a78b10ed6d0837903cadff5f775d46d444de3ec93caf645335ba18a679993190",
       "structureId": "arch.development.authoring"
     },
     {
@@ -2805,7 +2805,7 @@
       "statement": "import { inspectReportLocks, maintainWorkReports, recoverReportLock } from \"./workflow/reports.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:794",
+      "id"       : "scripts/workflow.ts:805",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/source-policy.ts",
       "mode"     : "runtime",
@@ -2816,7 +2816,7 @@
       "statement": "import { assertTypeScriptWrites, checkSourcePolicy } from \"./source-policy.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:874",
+      "id"       : "scripts/workflow.ts:885",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/run.ts",
       "mode"     : "runtime",
@@ -2827,7 +2827,7 @@
       "statement": "import { runWorkflow, saveBoxboxReport } from \"./workflow/run.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:941",
+      "id"       : "scripts/workflow.ts:952",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/preflight.ts",
       "mode"     : "runtime",
@@ -2838,7 +2838,7 @@
       "statement": "import { validateWritePaths } from \"./workflow/preflight.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1003",
+      "id"       : "scripts/workflow.ts:1014",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/record.ts",
       "mode"     : "mixed",
@@ -2849,7 +2849,7 @@
       "statement": "import { appendEvent, CHAT_HARNESS_PHASES, isChatHarnessEventId, type ChatHarnessPhase } from \"./workflow/record.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1121",
+      "id"       : "scripts/workflow.ts:1132",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/route.ts",
       "mode"     : "runtime",
@@ -2860,7 +2860,7 @@
       "statement": "import { namedSkill } from \"./workflow/route.ts\";"
     },
     {
-      "id"       : "scripts/workflow.ts:1171",
+      "id"       : "scripts/workflow.ts:1182",
       "from"     : "scripts/workflow.ts",
       "to"       : "scripts/workflow/adapters/gjc.ts",
       "mode"     : "type",
@@ -16671,7 +16671,7 @@
         "line": 1
       }
     ],
-    "digest": "2bd32cfdbae1950746892dff20ff07a63e5bfb7139f357d10eee24daf3be343d",
+    "digest": "f57d94d214086cb1b4e944481538d92c181326ec3290cf295ec856d292df4069",
     "statecharts": {
       "models": [
         {

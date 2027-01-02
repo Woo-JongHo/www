@@ -9,6 +9,8 @@ import { chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } fr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { syncBoxbox } from '../scripts/boxbox-installation.ts';
 import { runTypedWorkflow, type CommandResult } from '../scripts/workflow.ts';
 
 const sourceRoot         = fileURLToPath(new URL('../', import.meta.url)) ;
@@ -461,3 +463,84 @@ process.exitCode = child.status ?? 1;
   assert(isRecord(runtime));assert.equal(runtime.bun,null);assert(typeof runtime.node==='string');
   console.log(JSON.stringify({typedGuidanceFixture:{runtime:runtime.node,executor:result.executor,inputDelivered:host.inputDelivered,provided:5,hostAcceptance:'unconfirmed',modelObserved:null,scope:'실제 Node fake-Codex stdio, compiler/BoxBox는 명시 test double; 모델호출 아님'}}));
 }, 110_000);
+
+test('활성 Codex 설치본만 검증하고 기존 핀·승인 및 동시 편집을 보존한다', async () => {
+  const home = await mkdtemp(path.join(tmpdir(), 'www-boxbox-sync-'));
+  fixtures.push(home);
+  const repo = path.join(home, 'repo');
+  const installs = path.join(home, 'installs');
+  const version = '0.3.10';
+  const source = path.join(installs, version);
+  const cache = path.join(home, 'plugins/cache/boxbox-plugins/boxbox', version);
+  const cli = path.join(source, 'runtime/node_modules/boxbox/dist/cli.js');
+  const node = await realpath(process.execPath);
+  const config = path.join(repo, '.www/development.local.json');
+  const registry = { preserved: '기존 승인' };
+  const settings = (v: string) => JSON.stringify({
+    boxboxNode: node, boxboxLauncher: path.join(installs, v, 'plugin/scripts/boxbox.mjs'),
+    architectureCanonical: { version: v, registry }, custom: true,
+  });
+  const before = settings('0.3.9');
+  await put(repo, '.www/development.local.json', before);
+  const registration = `[plugins."boxbox@boxbox-plugins"]\nenabled = true\n[marketplaces.boxbox-plugins]\nsource_type = "local"\nsource = ${JSON.stringify(source)}\n`;
+  await put(home, 'config.toml', registration.replace('true', 'false'));
+  const unexpected = () => assert.fail('검증 대상이 아닌 설치본');
+  assert.equal(syncBoxbox(repo, home, installs, unexpected), undefined);
+  await put(home, 'config.toml', registration);
+  const engineCliSha256 = createHash('sha256').update('engine').digest('hex');
+  await put(source, 'bundle.json', JSON.stringify({ version, npmName: 'boxbox-plugin', host: 'codex', engineCliSha256 }));
+  await put(cache, '.codex-plugin/plugin.json', JSON.stringify({ name: 'boxbox', version }));
+  for (const dir of [cache, path.join(source, 'plugin')]) {
+    await put(dir, 'runtime.json', JSON.stringify({ node, cli }));
+    await put(dir, 'scripts/boxbox.mjs', 'launcher');
+  }
+  await put(source, 'runtime/node_modules/boxbox/package.json', JSON.stringify({version}));
+  await put(source, 'runtime/node_modules/boxbox/dist/cli.js', 'damaged');
+  assert.throws(() => syncBoxbox(repo, home, installs, unexpected), /불일치/);
+  assert.equal(await readFile(config, 'utf8'), before);
+  await writeFile(cli, 'engine');
+  assert.throws(() => syncBoxbox(repo, home, installs, () => { throw Error('출력 불일치'); }), /출력 불일치/);
+  assert.equal(await readFile(config, 'utf8'), before);
+  const launcher = path.join(source, 'plugin/scripts/boxbox.mjs');
+  assert.throws(() => syncBoxbox(repo, home, installs, () => writeFileSync(launcher, 'changed')), /검사 중/);
+  assert.equal(await readFile(config, 'utf8'), before);
+  await writeFile(launcher, 'launcher');
+  assert.throws(() => syncBoxbox(repo, home, installs, () => writeFileSync(config, '다른 편집')), /검사 중/);
+  assert.equal(await readFile(config, 'utf8'), '다른 편집');
+  await writeFile(config, before);
+  assert.equal(syncBoxbox(repo, home, installs, (_, candidate) => {
+    assert.equal(candidate.boxboxLauncher, path.join(source, 'plugin/scripts/boxbox.mjs'));
+  }), version);
+  const updated = JSON.parse(await readFile(config, 'utf8'));
+  assert.deepEqual(updated.architectureCanonical, { version, registry, cli, cliSha256: engineCliSha256, runtime: path.join(source, 'plugin/runtime.json') });
+  assert.equal(updated.custom, true);
+  assert.equal(syncBoxbox(repo, home, installs, unexpected), undefined);
+  await writeFile(config, settings('0.4.0'));
+  assert.equal(syncBoxbox(repo, home, installs, unexpected), undefined);
+  assert.equal(await readFile(config, 'utf8'), settings('0.4.0'));
+});
+test('두 파일의 읽기 검사는 겹쳐도 guide와 check 결과는 입력 순서를 유지한다', async () => {
+  const repo = await fixture();
+  await put(repo, 'src/other.ts', 'export const other = 2;\n');
+  const tools = fakeTools();
+  const writes = ['src/item.ts', 'src/other.ts'];
+  let active = 0;
+  let peak = 0;
+  const result = await runTypedWorkflow(options(repo, { writes }), {
+    ...tools,
+    async runCommand(...args) {
+      if (!args[1].includes('guide')) return tools.runCommand(...args);
+      peak = Math.max(peak, ++active);
+      if (args[1].includes('src/item.ts')) await new Promise(resolve => setTimeout(resolve, 30));
+      active--;
+      return tools.runCommand(...args);
+    },
+  });
+  assert.equal(peak, 2);
+  const harness = record(result.harness);
+  assert.equal(harness.ok, true);
+  for (const stage of [record(harness.pre), record(harness.post)]) {
+    assert.ok(Array.isArray(stage.boxbox));
+    assert.deepEqual(stage.boxbox.map(item => record(item).file), writes);
+  }
+});

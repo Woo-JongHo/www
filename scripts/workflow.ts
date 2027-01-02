@@ -7,7 +7,7 @@ import { artifactContext, artifactStatus, developmentTools } from "./workflow/ar
 import { runReportedStage } from "./workflow/report-lifecycle.ts";
 import { runIssueLoop } from "./workflow/issue-loop.ts";
 import { inspectReportLocks, maintainWorkReports, recoverReportLock } from "./workflow/reports.ts";
-import { execFile, spawn } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { access, lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
@@ -128,12 +128,12 @@ async function boxbox(repo: string, local: LocalSettings, files: string[], befor
   }
   const mode = report.mode;
   if (mode === "off") return { status: "disabled", mode, observations, guides };
-  for (const file of files) {
+  async function inspect(file: string, index: number) {
     if (before) {
       const result = await run(local.boxboxNode, [local.boxboxLauncher, "guide", "--file", file, "--authoring", "--json"], repo);
-      guides.push(parseReport(result, file, true));
+      guides[index] = parseReport(result, file, true);
       try { await lstat(path.join(repo, file)); }
-      catch (error) { if (object(error) && error.code === "ENOENT") continue; throw error; }
+      catch (error) { if (object(error) && error.code === "ENOENT") return; throw error; }
     }
     const sourceHash = hash(await readFile(path.join(repo, file)));
     const result = await run(local.boxboxNode, [local.boxboxLauncher, "check", "--source", "--file", file, "--json"], repo) ;
@@ -148,12 +148,18 @@ async function boxbox(repo: string, local: LocalSettings, files: string[], befor
     }
     if (hash(await readFile(path.join(repo, file))) !== sourceHash) {
       if (before) throw Error(`BoxBox 검사 중 파일 변경: ${file}`);
-      changedFiles.push(file);
-      continue;
+      changedFiles[index] = file;
+      return;
     }
-    observations.push({ file, syntax: String(report.syntax.status), groups: Number(summary.groups), misaligned: Number(summary.misaligned), refused: Number(summary.refused), digest: hash(result.stdout), ...(reportPath ? { reportPath } : {}) });
+    observations[index] = { file, syntax: String(report.syntax.status), groups: Number(summary.groups), misaligned: Number(summary.misaligned), refused: Number(summary.refused), digest: hash(result.stdout), ...(reportPath ? { reportPath } : {}) };
   }
-  return { status: "checked", mode, observations, guides, ...(changedFiles.length ? { changedFiles } : {}) };
+  // 실패해도 이미 시작한 읽기는 모두 회수한 뒤 입력 순서로 보고한다.
+  for (let i = 0; i < files.length; i += 2) {
+    const pair = await Promise.allSettled(files.slice(i, i + 2).map((file, offset) => inspect(file, i + offset)));
+    for (const item of pair) if (item.status === "rejected") throw item.reason;
+  }
+  return { status: "checked", mode, observations: observations.filter(Boolean), guides,
+    ...(changedFiles.length ? { changedFiles: changedFiles.filter(Boolean) } : {}) };
 }
 
 async function typecheck(repo: string, policy: PolicyResult, run: NonNullable<HarnessDependencies["runCommand"]>): Promise<CommandResult[]> {
@@ -301,6 +307,14 @@ async function runTypedWorkflowCore(options: JsonObject, dependencies: HarnessDe
   const repo = await realpath(requestedRepo);
   if (typeof binding.repo === "string" && await realpath(binding.repo) !== repo) throw new Error("실행 저장소와 binding 저장소가 다릅니다.");
   await validateWritePaths(repo, [...writes, ...deletions]);
+  if (!dependencies.runCommand && !process.env.CI && !process.env.BOXBOX_CI_ROOT) {
+    const script = fileURLToPath(new URL("./boxbox-installation.ts", import.meta.url));
+    const sync = spawnSync("bun", ["--no-env-file", script, repo], {
+      cwd: path.dirname(script), encoding: "utf8", timeout: 120_000, maxBuffer: 4096,
+    });
+    if (sync.status !== 0) console.warn("BoxBox 자동 갱신 실패. 기존 설정을 확인합니다.", sync.error?.message ?? sync.stderr);
+    else if (sync.stdout.trim()) console.warn("BoxBox 로컬 설정 갱신", sync.stdout.trim());
+  }
   const local     = await settings(repo, Boolean(dependencies.runCommand)) ;
   const run       = dependencies.runCommand ?? command                     ;
   const prePolicy = await checkSourcePolicy(repo)                          ;

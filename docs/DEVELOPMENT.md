@@ -60,6 +60,7 @@ WWW가 소유하는 새 실행 코드·테스트·개발 도구는 TypeScript(`.
 - `npm run check:source`는 `node scripts/source-policy.ts`로 소스 정책을 검사한다.
 - `npm run typecheck`는 기존 타입 검사와 도구 프로젝트 검사를 함께 실행한다.
 - `npm run check`는 소스 정책·타입 검사와 기존 테스트·빌드를 함께 실행한다.
+- macOS에서 격리 시험의 `npm exec --offline`이 `ENOTCACHED`로 끝나면 먼저 `npm config get prefix`와 `command -v node`를 대조한다. 상속된 `npm_config_prefix`가 저장소를 가리키고 기본 설치 경로에서 Node가 확인되면 `env -u npm_config_prefix bun test test/woo-harness.test.ts -t '고정 사례 검사는 별도'`로 재현한 뒤 같은 환경에서 전체 검사를 실행한다. 전역 설정이나 오프라인 조건을 바꾸지 않는다.
 - `npm test`는 `scripts/test.ts`로 테스트를 찾는다. `.mjs`에서 이관한 Node 전용 테스트 목록은 실제 `node --test`로, 기존 TS 테스트와 새 테스트는 Bun으로 실행한다. Node 전용 테스트를 추가하거나 이름을 바꾸면 같은 실행기의 목록도 갱신한다. 목록에 지정한 테스트 파일이 없으면 조용히 생략하지 않고 실패한다.
 - 구현 실행의 공식 진입점은 `npm run workflow -- '<JSON>'` 또는 `node scripts/workflow.ts '<JSON>'`다. 기존 `scripts/workflow/run.ts`는 내부 실행부로 남는다.
 
@@ -69,7 +70,13 @@ managed TypeScript 변경으로 구조 생성물이 달라지는 단위는 `src/
 
 사전 소스 정책·타입·BoxBox 검사에서 발견한 기존 오류는 호스트의 작성 context로 전달해 수정할 수 있게 하며, 기존 오류 자체로 호스트 실행을 막지 않는다. 로컬 설정 누락, 도구 실행·JSON 파싱 실패와 안전하지 않은 쓰기 계획은 실행 전 실패한다. 사후 소스 정책·타입·BoxBox의 모드별 차단 오류는 전체 하네스의 `harness.ok: false`와 CLI exit 1로 판정한다. 사후 검사 전후의 TS·기존 JS·소스 정책·명시 프로젝트 설정 지문이 달라져도 실패한다. 실행 결과의 `executor`와 `toolExecutor`는 실제 프로세스와 주입 시험을 구분하며, 주입 시험의 성공을 실제 모델 실행으로 보고하지 않는다.
 
-타입·BoxBox·읽기 전용 구조 검사는 같은 소스에서 병렬로 실행하고 결과를 모두 받은 뒤 다음 단계로 넘어간다. 사전 파일 지문이 검사 중 바뀌면 호스트 실행을 차단한다. 승인된 구조 생성물이 필요한 사후 생성은 읽기 검사를 마친 뒤 실행한다.
+실제 저작 진입에서 쓰기 경로를 검사한 뒤 `scripts/boxbox-installation.ts`가 Bun으로 Codex의 사용자 설정을 읽는다. 활성화된 로컬 `boxbox@boxbox-plugins` 등록이 같은 설치 루트의 더 새 버전을 가리킬 때만 전환한다. 설치 번들·캐시의 런처와 runtime, CLI 해시, Node와 기존 승인 파일, 현재 구조 JSON의 출력 호환성을 검사한다. 통과하면 기존 로컬 설정의 설치 경로·CLI 해시·버전만 원자적으로 교체한다. 변경 중 충돌 또는 검증 실패 시 경고를 남기고 기존 설정으로 검사를 시도한다. 이전 설치본도 사용할 수 없으면 기존 실행 오류를 따른다.
+
+미리보기·조회·CI·주입 도구와 수동 설치 경로는 자동 갱신 대상에서 제외한다. 플러그인을 내려받거나 승인 규칙을 바꾸지 않는다. Node 경로 또는 버전 변경은 수동 확인이 필요하다. 구조 JSON의 호환성 검사는 별도 TypeScript 정렬 승인 검사를 대체하지 않는다.
+
+신규 작업은 [기능 분류](skills/WORKFLOW.md#작업-분류)를 따른다. issue-loop는 최상위 `area`와 `kind`를 우선하고 생략한 값은 실제 선택한 검증 설정에서 읽는다. 등록 목록이 있는 저장소는 새 작업의 분류가 불완전하면 접수를 중단한다. 기존 접수 ID의 재개는 원래 분류를 유지한다. 목록이 없는 외부 저장소에서만 생략한 값을 Workflow와 bug로 보완한다.
+
+BoxBox 파일 읽기는 두 개씩 실행하고 입력 순서로 결과를 보존한다. 같은 파일은 guide 뒤 check를 실행한다. 타입·BoxBox·읽기 전용 구조 검사는 같은 소스에서 병렬로 실행하고 결과를 모두 받은 뒤 다음 단계로 넘어간다. 사전 파일 지문이 검사 중 바뀌면 호스트 실행을 차단한다. 승인된 구조 생성물이 필요한 사후 생성은 읽기 검사를 마친 뒤 실행한다.
 
 작업 TEST 화면에서 실행 원문을 제공하려면 검증기의 `outputArtifactPaths`에 `.www/evidence/` 아래의 새 로그 경로를 stdout, stderr 순서로 최대 두 개 지정한다. 하나만 지정하면 stdout을 저장한다. 하네스는 검증 프로세스의 파이프에서 받은 바이트를 지정한 새 파일에 직접 저장한다. 이미 있는 파일을 덮어쓰지 않으며, 작업 기록에는 경로와 지문을 보존한다. 기존 `artifactPaths`는 실행 전부터 있던 등록 자료이며 화면에서 실행 원문과 구분한다.
 
@@ -445,7 +452,7 @@ GUI 프로세스와 루프백 디버깅 포트를 허용하는 데스크톱 실�
 
 코드 설계도 snapshot은 개발·빌드 시 설치된 BoxBox 공개 launcher의 project mode를 조회한다. OFF이면 외부 align/check 없이 결정적 JSON으로 생성하며, enabled이면 공개 CLI로 canonical 직렬화한다. 앱 runtime이나 work/report writer의 의존성이 아니다. 새 머신에서는 BoxBox 설치, 기존 프로젝트 JSON 승인 근거 복구, `.www/development.local.json` 설정이 먼저 필요하다. 모든 mode에서 설치·Node/CLI/runtime/package·기존 registry 출처를 검증한다. 설치·설정·승인 근거·mode 조회가 잘못되면 실패하며 OFF로 간주하지 않는다.
 
-기존 `boxboxNode`·`boxboxLauncher`를 유지하고 같은 로컬 설정에 `architectureCanonical` 객체를 추가한다. `runtime`은 설치 launcher의 상위 `runtime.json`, `cli`는 그 runtime의 실제 `cli` 경로다. `cliSha256`은 그 공개 CLI 파일의 SHA-256, `version`은 설치 package.json의 버전, `nodeVersion`은 고정 Node의 `--version` 출력이다. 이 값은 머신 설치를 직접 확인해 명시적으로 설정한다. 경로·Node 패치·승인 SHA를 제품 소스에 고정하지 않는다. generator는 launcher/runtime 연결, runtime의 node/cli, 실제 Node 버전, package 버전과 CLI SHA를 대조한다.
+기존 `boxboxNode`·`boxboxLauncher`를 유지하고 같은 로컬 설정에 `architectureCanonical` 객체를 추가한다. `runtime`은 설치 launcher의 상위 `runtime.json`, `cli`는 그 runtime의 실제 `cli` 경로다. `cliSha256`은 그 공개 CLI 파일의 SHA-256, `version`은 설치 package.json의 버전, `nodeVersion`은 고정 Node의 `--version` 출력이다. 최초 설정은 머신 설치를 직접 확인해 명시적으로 작성한다. 경로·Node 패치·승인 SHA를 제품 소스에 고정하지 않는다. generator는 launcher/runtime 연결, runtime의 node/cli, 실제 Node 버전, package 버전과 CLI SHA를 대조한다.
 
 `architectureCanonical.registry`에는 기존 `.boxbox/examples.jsonl`, `.boxbox/conventions.jsonl`, `.boxbox/decisions.jsonl`, `.boxbox/rules/json-scalar-fields.md` 네 파일의 전체 SHA-256만 넣는다. 새 승인 기록을 만들어 채우는 절차가 아니다. 실제 승인 변경 후에는 변경 이유와 원래 승인 증거를 확인하고 네 파일을 다시 읽어 로컬 pin을 갱신한다. TS 승인 추가도 공유 JSONL 전체 SHA를 바꾸므로 `승인 근거가 바뀌었습니다` 오류가 날 수 있다. 이 경우 JSON 승인이 새로 필요하다고 추측하거나 검증을 생략하지 않고 승인 이력과 설치·설정을 대조한다.
 
