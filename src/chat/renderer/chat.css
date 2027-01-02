@@ -808,11 +808,12 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
   & .chat-top-status { padding: 8px 20px; background: var(--surface); }
   & .chat-top-status-text strong, & .chat-pane-title .name, & .chat-role { font-weight: 510; }
   & .transcript {
-    --chat-heading: white;
-    --chat-key-point: var(--text);
+    --chat-heading: #ffbd94;
+    --chat-key-point: #8be1c3;
     --chat-table-heading: #b6bcc6;
-    --chat-link: var(--accent);
+    --chat-link: #8bcfff;
   }
+  & .transcript .agent .chat-markdown code:not(pre code) { color: #cbb6ff; }
   & .work .chat-message { line-height: 1.5; }
   & .compose { border-color: #383b3f; border-radius: 6px; }
   & .compose:focus-within { border-color: var(--accent); }

@@ -109,6 +109,14 @@ test("실제 stdio 사건의 공개 요약과 commentary를 투영하고 비공�
   }
 }, 5000);
 
+test("새 일반·개발 대화에서 boxbox 검사 결과와 한계를 한국어로 설명하도록 요청한다", () => {
+  for (const development of [false, true]) {
+    const { developerInstructions } = nativeThreadStartParams("/workspace", development);
+    expect(developerInstructions).toContain("boxbox는 소문자로 표기");
+    expect(developerInstructions).toMatch(/boxbox 검사 결과는 .*한국어 문장으로.*결과가 없으면 통과로 추정하지 마세요/);
+  }
+});
+
 test("WWW 단계 관측 도구는 명시한 새 WWW 대화에만 제공한다", () => {
   const ordinary = nativeThreadStartParams("/workspace");
   expect(ordinary.dynamicTools.map(tool => tool.name)).toEqual(["www_publish_todo"]);
