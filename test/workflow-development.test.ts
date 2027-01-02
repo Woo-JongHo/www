@@ -328,6 +328,13 @@ test("실패·상향·정상 인계 사용량은 같은 task의 시도 전체를
   assert.deepEqual(third.modelExecution?.accounting, { scope: "task", attempts: 3, missingUsageAttempts: 1, usageByField: { input_tokens: 140, output_tokens: 30 }, excludedFields: [], partialAggregation: true });
   assert.equal(third.modelExecution?.usage, null);
   assert.equal(third.modelExecution?.failure, null);
+  const fourth = await runDevelopmentWorkflow(request(repo, {
+    eventId: "fixture-sol", verifier: undefined,
+    allocation: allocation({ attempt: 4, ownerModel: "gpt-6.3-astra", model: "gpt-6.2-sol", kind: "integration", risk: "high",
+      previousAttempt: { eventId: "fixture-handoff", reason: "통합 결과 인계", kind: "handoff" } }),
+  }), { runProcess: async () => hostResult() });
+  assert.equal(fourth.modelExecution?.requested.model, "gpt-6.2-sol");
+  assert.equal(fourth.modelExecution?.accounting.attempts, 4);
 });
 
 test("모델 배분은 권한 확대·미완료 의존·근거 없는 재시도·환경 실패 상향을 실행 전에 거부한다", async (t) => {
@@ -339,9 +346,11 @@ test("모델 배분은 권한 확대·미완료 의존·근거 없는 재시도�
   await assert.rejects(runDevelopmentWorkflow(request(repo, { allocation: allocation({ attempt: 2, previousAttempt: { eventId: "missing", reason: "이전 시도가 없음", kind: "retry", failureCause: "quality" } }) }), runner), /이전 작업 시도/);
   assert.equal(calls, 0);
   await runDevelopmentWorkflow(request(repo, { allocation: allocation(), verifier: undefined }), runner);
-  await assert.rejects(runDevelopmentWorkflow(request(repo, {
-    eventId: "fixture-invalid-escalation", allocation: allocation({ attempt: 2, model: "gpt-6.1-terra", previousAttempt: { eventId: "fixture-execution-1", reason: "도구 경로가 잘못됨", kind: "retry", failureCause: "environment" } }),
-  }), runner), /모델 상향/);
+  for (const model of ["gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra"]) {
+    await assert.rejects(runDevelopmentWorkflow(request(repo, {
+      eventId: "fixture-invalid-escalation", allocation: allocation({ attempt: 2, model, previousAttempt: { eventId: "fixture-execution-1", reason: "도구 경로가 잘못됨", kind: "retry", failureCause: "environment" } }),
+    }), runner), /모델 상향/);
+  }
   assert.equal(calls, 1);
 });
 

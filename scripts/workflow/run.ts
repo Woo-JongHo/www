@@ -11,7 +11,7 @@ import path from "node:path";
 import { createGjcInvocation, gjcCapabilities, spawnGjc, waitForChild } from "./adapters/gjc.ts";
 import { createSessionBinding, findWorkRecord, loadCanonicalSkill, preflightMutation, validateSessionBinding, validateWritePaths } from "./preflight.ts";
 import { appendEvent, hostReceiptPath, readRuntime, runtimePaths } from "./record.ts";
-import { validateModelAllocation } from "./model-allocation.ts";
+import { modelRank, validateModelAllocation } from "./model-allocation.ts";
 import type { ModelAllocation } from "./model-allocation.ts";
 import { validateWorkDecomposition, decompositionDigest, assessUnitAcceptance, assessDecompositionCompletion, type DecompositionPlan, type DecompositionUnit, type UnitAcceptance } from "./decomposition.ts";
 import { hashRequest, routeRequest } from "./route.ts";
@@ -296,9 +296,8 @@ async function allocationHistory(repo: string, workId: string, eventId: string, 
     const passed = property(last?.host, "ok") === true && property(last?.host, "outcome") === "passed";
     if (allocation.previousAttempt.kind === "retry" && passed) throw new Error("성공한 시도는 실패 재시도로 기록할 수 없습니다. 인계 이유를 연결하세요.");
     if (!passed && !allocation.previousAttempt.failureCause) throw new Error("실패한 이전 시도를 재시도하거나 인계하려면 실패 원인이 필요합니다.");
-    const ranks: Record<string, number> = { "gpt-6-luna": 0, "gpt-6.1-terra": 1, "gpt-6.1-sol": 2 };
     const oldModel = property(previous.allocation, "model");
-    if (!passed && typeof oldModel === "string" && (ranks[allocation.model] ?? 0) > (ranks[oldModel] ?? 0) && !["capability", "quality"].includes(allocation.previousAttempt.failureCause ?? "")) throw new Error("실패 후 모델 상향에는 역량·품질 실패 근거가 필요합니다. 범위·입력·환경 문제는 먼저 바로잡으세요.");
+    if (!passed && modelRank(allocation.model) > modelRank(oldModel) && !["capability", "quality"].includes(allocation.previousAttempt.failureCause ?? "")) throw new Error("실패 후 모델 상향에는 역량·품질 실패 근거가 필요합니다. 범위·입력·환경 문제는 먼저 바로잡으세요.");
   }
   return receipts;
 }

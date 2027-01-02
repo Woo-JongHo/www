@@ -1,5 +1,6 @@
 /** @verifies RESP-DEVELOPMENT-EXECUTION */
 import { describe, expect, test } from "bun:test";
+import { deepStrictEqual } from "node:assert/strict";
 import { validateModelAllocation } from "../scripts/workflow/model-allocation.ts";
 
 const context = { inputs: ["src"], writes: ["src/a.ts"], authorizationWritePaths: ["src/a.ts"] };
@@ -14,6 +15,22 @@ describe("모델 배분 검증", () => {
     input.inputs.push("other");
     expect(result.inputs).toEqual(["src"]);
     expect(validateModelAllocation({ ...allocation(), inputs: ["src/a.ts"] }, context).inputs).toEqual(["src/a.ts"]);
+  });
+  test("고위험 소유자와 실행 모델을 그대로 보존한다", () => {
+    for (const ownerModel of ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-sol"]) {
+      for (const model of ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-sol"]) {
+        const input = { ...allocation(), ownerModel, model, kind: "integration", risk: "high" };
+        deepStrictEqual(validateModelAllocation(input, context), input);
+      }
+    }
+  });
+  test("미지원 모델과 상속 키를 거부한다", () => {
+    for (const key of ["unknown", "__proto__", "constructor", "toString"]) {
+      expect(() => validateModelAllocation({ ...allocation(), model: key }, context)).toThrow();
+      expect(() => validateModelAllocation({ ...allocation(), ownerModel: key }, context)).toThrow();
+      expect(() => validateModelAllocation({ ...allocation(), kind: key }, context)).toThrow();
+    }
+    expect(() => validateModelAllocation({ ...allocation(), ownerModel: "gpt-6.1-terra" }, context)).toThrow();
   });
   test("위험과 작업 종류에 맞는 최소 모델을 강제한다", () => {
     expect(() => validateModelAllocation({ ...allocation(), risk: "high" }, context)).toThrow();

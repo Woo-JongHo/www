@@ -79,7 +79,7 @@ managed TypeScript 변경으로 구조 생성물이 달라지는 단위는 `src/
 
 ### 작업 내부 모델 배분과 실행 영수증
 
-Sol이 통합 책임을 유지하며 내부 단위를 Luna·Terra·Sol로 나누는 판단은 [모델 배분 정본](skills/MODEL_POLICY.md)을 따른다. www-dev의 실제 개발 호스트 실행에는 선택적인 `allocation`을 전달한다. `taskId`, `ownerModel`, `kind`, `risk`, `model`, `reason`, `inputs`, `writePaths`, `dependencies`, `attempt`를 지정한다. 종류·위험에 비해 낮은 모델, 부모 입력·승인 밖 범위, 실행 쓰기 계획과 다른 배분, 지원하지 않는 추론 노력은 거부한다. 모델의 계정 가용성은 별도 실제 호출 결과로 판단한다.
+Astra 총괄과 Sol 구현·통합 등 역할 선택은 [모델 배분 정본](skills/MODEL_POLICY.md)을 따른다. www-dev에서 `allocation`은 분업 계획이 있을 때 필수이며 단일 실행에서는 생략할 수 있다. `taskId`, `ownerModel`, `kind`, `risk`, `model`, `reason`, `inputs`, `writePaths`, `dependencies`, `attempt`를 지정한다. 종류·위험에 비해 낮은 모델, 부모 입력·승인 밖 범위, 실행 쓰기 계획과 다른 배분, 지원하지 않는 추론 노력은 거부한다. 모델의 계정 가용성은 별도 실제 호출 결과로 판단한다.
 
 두 번째 이후 시도는 `previousAttempt`의 실제 `eventId`·`kind`(`retry` 또는 `handoff`)·사유와 연결한다. retry에는 실패 원인을 남긴다. 검증된 선행 호스트가 실패했다면 handoff도 실패 원인을 생략할 수 없으며, 성공 인계에는 가짜 실패 원인을 요구하지 않는다. 배분의 쓰기 경로와 실제 실행 계획은 순서와 무관하게 같은 집합이어야 한다. dependency는 같은 작업의 검증한 선행 호스트 종료이며 업무 수용이 아니다. 같은 UUID의 CLI 실행은 직렬이고, 외부 협업 병렬 저작은 파일 소유를 나눠 하나의 전후 검사 범위로 묶는다.
 
@@ -161,9 +161,9 @@ TypeScript·Python·strict JSON·YAML 작성은 파일별 `guide --file <파일>
 
 ## 제외한 기능과 Skills 정책
 
-기존 TUI/PTY 탭, xterm/node-pty, 요청/REPORT/WES 7단계 체계, 기존 에픽·규칙·영수증 훅·런타임 파일과 제어판 기능은 가져오지 않았다. 이 저장소의 `AGENTS.md`가 일반적인 저장소/브랜치/dirty 확인과 변경 보존, 검증, 커밋·푸시 제한을 직접 규정하므로 `woo-entry`는 대체됐다. `woo-feature-template`과 `session-goal`은 옛 TUI 흐름, `woo-commit`·`woo-issue`·`woo-pr`은 옛 control-plane, `html-error-report`는 현재 필요가 없어 제외했다. 깨진 `woo-code-readability` 심볼릭 링크도 복사하지 않았다.
+기존 TUI/PTY 탭, xterm/node-pty, 요청/REPORT/WES 7단계 체계, 기존 에픽·규칙·영수증 훅·런타임 파일과 제어판 기능은 가져오지 않았다. 이 저장소의 `AGENTS.md`가 일반적인 저장소/브랜치/dirty 확인과 변경 보존, 검증, 커밋·푸시 제한을 직접 규정하므로 `woo-entry`는 대체됐다. `woo-feature-template`과 `session-goal`은 옛 TUI 흐름, `woo-commit`·`woo-pr`은 옛 control-plane, `html-error-report`는 현재 필요가 없어 제외했다. 깨진 `woo-code-readability` 심볼릭 링크도 복사하지 않았다.
 
-WWW 프로젝트 유형(Desktop 포함)의 여섯 Skills 정본은 `skills/www/`이고 `.agents/skills/`에는 발견용 상대 심볼릭 링크만 둔다. 이것이 모든 클라이언트의 동적 호출을 보장하지는 않는다. `www-dev` 역할로 접수한 개발 요청에서는 필요한 스킬을 선택하고 사용자 명시 호출도 유지한다. 호출·권한·커밋·증거의 정본은 [공통 계약](skills/WORKFLOW.md)이다. 프로젝트 유형의 추가 검토는 [데스크톱 프로필](skills/profiles/desktop.md), 실제 요청의 합성 흐름은 [승인 대기 카드 예시](skills/examples/approval-waiting.md)를 참고한다. 미래의 `skills/rpa/`, `skills/web/`, `skills/plugin/`은 필요할 때 별도 채택하며 현재 생성하지 않는다.
+개발 단계와 보고서, 이슈 관리에 쓰는 스킬의 정본은 `skills/www/`이고 `.agents/skills/`에는 발견용 상대 심볼릭 링크만 둔다. 이것이 모든 클라이언트의 동적 호출을 보장하지는 않는다. `www-dev` 역할로 접수한 개발 요청에서는 필요한 스킬을 선택하고 사용자 명시 호출도 유지한다. 호출·권한·커밋·증거의 정본은 [공통 계약](skills/WORKFLOW.md)이다. 프로젝트 유형의 추가 검토는 [데스크톱 프로필](skills/profiles/desktop.md), 실제 요청의 합성 흐름은 [승인 대기 카드 예시](skills/examples/approval-waiting.md)를 참고한다. 미래의 `skills/rpa/`, `skills/web/`, `skills/plugin/`은 필요할 때 별도 채택하며 현재 생성하지 않는다.
 
 첫 제품 목표와 연결 작업의 실행 순서는 [Chat 통합 실행 계획](work/Chat/001-Native%20흐름%20통제와%20가독성/tasks.md)에 모은다. 이는 준비·BoxBox·개발 하네스·Chat 구현·실제 검증·승인된 게시를 잇는 계획이며 현재 구현 완료를 뜻하지 않는다.
 

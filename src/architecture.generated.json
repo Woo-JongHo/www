@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "2af2255f2b1c681bbb8ae8573318df0ae36b72931d428f9b99a395b9ed81cd14",
+  "digest"       : "3901b258bf561dbed7c56bbfdbe0d4c2ab0d943bc7766711bfd6b045371a93cd",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -323,8 +323,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · model-allocation",
       "line"       : 1,
-      "lines"      : 84,
-      "digest"     : "efb5879017eb309f8d2914dfc61e53c4947deac7ed9848153fef702e6d028513",
+      "lines"      : 90,
+      "digest"     : "53a1627b8c9ffc49748b8a75aedcc1baf272680414deecbfc7efe29c4502f955",
       "structureId": "arch.development.execution"
     },
     {
@@ -444,8 +444,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · run",
       "line"       : 1,
-      "lines"      : 955,
-      "digest"     : "f291b9449e86f5d54fa90bd5d102f293b37eb95692017da04dbff9ab737d88ca",
+      "lines"      : 954,
+      "digest"     : "0d41c826b3aa8919a07600f7371e00dba3d5039d1b02f7605801441b147685ae",
       "structureId": "arch.development.execution"
     },
     {
@@ -3759,10 +3759,10 @@
       "specifier": "./model-allocation.ts",
       "line"     : 14,
       "endLine"  : 14,
-      "statement": "import { validateModelAllocation } from \"./model-allocation.ts\";"
+      "statement": "import { modelRank, validateModelAllocation } from \"./model-allocation.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:818",
+      "id"       : "scripts/workflow/run.ts:829",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/model-allocation.ts",
       "mode"     : "type",
@@ -3773,7 +3773,7 @@
       "statement": "import type { ModelAllocation } from \"./model-allocation.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:880",
+      "id"       : "scripts/workflow/run.ts:891",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/decomposition.ts",
       "mode"     : "mixed",
@@ -3784,7 +3784,7 @@
       "statement": "import { validateWorkDecomposition, decompositionDigest, assessUnitAcceptance, assessDecompositionCompletion, type DecompositionPlan, type DecompositionUnit, type UnitAcceptance } from \"./decomposition.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1087",
+      "id"       : "scripts/workflow/run.ts:1098",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/route.ts",
       "mode"     : "runtime",
@@ -3795,7 +3795,7 @@
       "statement": "import { hashRequest, routeRequest } from \"./route.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1143",
+      "id"       : "scripts/workflow/run.ts:1154",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/adapters/codex.ts",
       "mode"     : "runtime",
@@ -3806,7 +3806,7 @@
       "statement": "import { createCodexInvocation, codexCapabilities, spawnCodex, waitForCodex } from \"./adapters/codex.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1249",
+      "id"       : "scripts/workflow/run.ts:1260",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/timing.ts",
       "mode"     : "runtime",
@@ -3817,7 +3817,7 @@
       "statement": "import { withWorkflowTiming } from \"./timing.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1299",
+      "id"       : "scripts/workflow/run.ts:1310",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/work.ts",
       "mode"     : "runtime",
@@ -3828,7 +3828,7 @@
       "statement": "import { assessWork, advanceWork, authorizationDigest, completeWork, openWork, readWork, recordReview, resumeWork, retryWorkWriter, verifyWork, setDecompositionPlan, withWorkExecutionLease } from \"./work.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1508",
+      "id"       : "scripts/workflow/run.ts:1519",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "runtime",
@@ -3839,7 +3839,7 @@
       "statement": "import { captureSource, criteriaDigest } from \"./evidence.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1571",
+      "id"       : "scripts/workflow/run.ts:1582",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "runtime",
@@ -3850,7 +3850,7 @@
       "statement": "import { loadReviewPolicy, reviewInputSelectionMatches, reviewRequestsMatch, runReview } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1680",
+      "id"       : "scripts/workflow/run.ts:1691",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/artifacts.ts",
       "mode"     : "runtime",
@@ -3861,7 +3861,7 @@
       "statement": "import { artifactStatus, developmentTools } from \"./artifacts.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1748",
+      "id"       : "scripts/workflow/run.ts:1759",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/types.ts",
       "mode"     : "type",
@@ -3872,7 +3872,7 @@
       "statement": "import type { Approval, WorkRecord, WorkLocation, WorkDecision } from \"./types.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1832",
+      "id"       : "scripts/workflow/run.ts:1843",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/work.ts",
       "mode"     : "type",
@@ -3883,7 +3883,7 @@
       "statement": "import type { WorkExecutionHost } from \"./work.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1884",
+      "id"       : "scripts/workflow/run.ts:1895",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/preflight.ts",
       "mode"     : "type",
@@ -3894,7 +3894,7 @@
       "statement": "import type { SessionBinding, CanonicalSkill, MutationResult } from \"./preflight.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:1970",
+      "id"       : "scripts/workflow/run.ts:1981",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/route.ts",
       "mode"     : "type",
@@ -3905,7 +3905,7 @@
       "statement": "import type { RouteResult } from \"./route.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2017",
+      "id"       : "scripts/workflow/run.ts:2028",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/adapters/gjc.ts",
       "mode"     : "type",
@@ -3916,7 +3916,7 @@
       "statement": "import type { ProcessInvocation, ProcessOptions, ProcessResult } from \"./adapters/gjc.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2108",
+      "id"       : "scripts/workflow/run.ts:2119",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/evidence.ts",
       "mode"     : "type",
@@ -3927,7 +3927,7 @@
       "statement": "import type { VerificationAttempt } from \"./evidence.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2166",
+      "id"       : "scripts/workflow/run.ts:2177",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "type",
@@ -3938,7 +3938,7 @@
       "statement": "import type { ReviewAuthority } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2218",
+      "id"       : "scripts/workflow/run.ts:2229",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/review.ts",
       "mode"     : "type",
@@ -3949,7 +3949,7 @@
       "statement": "import type { ReviewResult } from \"./review.ts\";"
     },
     {
-      "id"       : "scripts/workflow/run.ts:2267",
+      "id"       : "scripts/workflow/run.ts:2278",
       "from"     : "scripts/workflow/run.ts",
       "to"       : "scripts/workflow/record.ts",
       "mode"     : "type",
@@ -16671,7 +16671,7 @@
         "line": 1
       }
     ],
-    "digest": "39eca54a72b0c839917f83cd16f58a4840834b928d1737d7b76ad47f31fd0fef",
+    "digest": "17795dfcec687305661b4df3f486a4bbf4f3e451d29453af1665625b9658026b",
     "statecharts": {
       "models": [
         {
@@ -16921,7 +16921,7 @@
         }
       ],
       "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-      "sourceDigest": "898010a0419416db0e530b1e3619196969b419b1d2bee1fb1c4df9d1848e45fe",
+      "sourceDigest": "95c630b00264808fd9d24fe5b2f2b95f7043a9c8ef6e773aeecab69c94370ea5",
       "sources": [
         {
           "file": "scripts/workflow/completion-report.ts",
@@ -16941,7 +16941,7 @@
         },
         {
           "file": "scripts/workflow/run.ts",
-          "digest": "f291b9449e86f5d54fa90bd5d102f293b37eb95692017da04dbff9ab737d88ca"
+          "digest": "0d41c826b3aa8919a07600f7371e00dba3d5039d1b02f7605801441b147685ae"
         },
         {
           "file": "scripts/workflow/statechart-guards.ts",
@@ -16961,7 +16961,7 @@
         },
         {
           "file": "test/workflow-development.test.ts",
-          "digest": "55ed8e4ae52150af9ad84bc1d83bc0d30165aac81985d4013314c171991dd50b"
+          "digest": "b6cec6cf2f58ec1141960f753aee175806fa8d3ad174fbd8b9023fe2b411235b"
         },
         {
           "file": "test/workflow-statechart.test.ts",
@@ -17227,7 +17227,7 @@
       }
     ],
     "modelDigest": "a6e87a9317d0b36fe151ed30d7e85a73c7ad84f49ca2b5cbe6b0e24f630c33e6",
-    "sourceDigest": "898010a0419416db0e530b1e3619196969b419b1d2bee1fb1c4df9d1848e45fe",
+    "sourceDigest": "95c630b00264808fd9d24fe5b2f2b95f7043a9c8ef6e773aeecab69c94370ea5",
     "sources": [
       {
         "file": "scripts/workflow/completion-report.ts",
@@ -17247,7 +17247,7 @@
       },
       {
         "file": "scripts/workflow/run.ts",
-        "digest": "f291b9449e86f5d54fa90bd5d102f293b37eb95692017da04dbff9ab737d88ca"
+        "digest": "0d41c826b3aa8919a07600f7371e00dba3d5039d1b02f7605801441b147685ae"
       },
       {
         "file": "scripts/workflow/statechart-guards.ts",
@@ -17267,7 +17267,7 @@
       },
       {
         "file": "test/workflow-development.test.ts",
-        "digest": "55ed8e4ae52150af9ad84bc1d83bc0d30165aac81985d4013314c171991dd50b"
+        "digest": "b6cec6cf2f58ec1141960f753aee175806fa8d3ad174fbd8b9023fe2b411235b"
       },
       {
         "file": "test/workflow-statechart.test.ts",
