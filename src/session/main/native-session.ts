@@ -7,7 +7,7 @@
 import type { ResourceObservationInput, ResourceScope, ResourceSnapshot, AppEvent, ScopedAppEvent, RpcId, SelectionRef, WorkspaceSelection, SideQuestionContext, NativeReportJob, NativeGoalStatus, NativeGoalResult } from "../../shared";
 import { type ChildProcessWithoutNullStreams } from "node:child_process";
 import type { createTurnPanel } from "./turn-panel";
-import { registerTurnControl, type StartInput } from "./turn-control";
+import { registerTurnControl, type RequestStart, type StartInput } from "./turn-control";
 import { createSessionRuntime, type SessionClient, type SessionMessage } from "./session-runtime";
 import { createNativeLifecycle } from "./native-lifecycle";
 import { createHash, randomUUID } from "node:crypto";
@@ -52,7 +52,7 @@ export interface NativeSessionOptions extends SessionProjectOptions {
 const COMPACTION_TIMEOUT_MESSAGE = "압축 결과를 확인할 수 없습니다. 같은 대화를 다시 열어 주세요." ;
 const retainedCommandOutputLimit = 1_048_576                                                       ;
 const MAX_LIVE_EVENTS = 2_000;
-type RetainedTurn = { id: string | null; events: ScopedAppEvent[]; commandOutputLength: number };
+type RetainedTurn = { startedMs?: RequestStart; id: string | null; events: ScopedAppEvent[]; commandOutputLength: number };
 
 interface CompactTurn {
   id            : string | null                 ;
@@ -192,8 +192,12 @@ export function createNativeSession(options: NativeSessionOptions) {
     if (typeof turnId !== "string") return;
     if (method === "turn/started" || method === "turn/startAccepted") {
       const prior    = context.retainedTurn                                                                                             ;
-      const retained = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 } ;
+      const retained: RetainedTurn = prior && (prior.id === null || prior.id === turnId) ? prior : { id: turnId, events: [], commandOutputLength: 0 } ;
       retained.id = turnId;
+      if (method === "turn/started" && retained.startedMs === undefined) retained.startedMs = performance.now();
+      if (method === "turn/startAccepted" && entry.kind === "notification") {
+        retained.startedMs = params.requestStartedMs as RequestStart;
+      }
       if (!retained.events.some(event => event.method === method)) retained.events.push(entry);
       context.retainedTurn = retained;
     }
@@ -631,6 +635,12 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
     observeCompaction(method, params);
     if (method === "turn/completed" && turn && typeof turn.id === "string") completeTurn(client, params?.threadId, turn.id, turn.status);
+    // 긴 턴에서 시작 사건이 잘려도 종료 사건만으로 총 시간을 계산할 수 있다.
+    if (method === "turn/completed" && params) {
+      const retained = currentMonitorContext()?.retainedTurn;
+      const timing = retained && params.threadId === activeThreadId && retained.id === turn?.id ? retained : undefined;
+      message = { ...message, params: { ...params, requestStartedMs: timing?.startedMs, requestEndedMs: performance.now(), emitted: performance.now(), emittedAt: Date.now() } };
+    }
     deliverMessage(client, message, method, completesActiveTurn);
     if (interruptedByUser) void stopInterruptedTerminals(client, interruptedByUser.threadId, interruptedByUser.turnId);
     if (method === "serverRequest/resolved") lifecycle.resolved(client, message.params);
@@ -1196,7 +1206,7 @@ export function createNativeSession(options: NativeSessionOptions) {
     }
   });
 
-  async function startTurn(expected: SelectionRef, input: StartInput) {
+  async function startTurn(expected: SelectionRef, input: StartInput, requestStartedMs: RequestStart) {
     const { threadId: validThreadId, prompt } = input;
     const clientRequestId = randomUUID          ()                                         ;
     const trace           = nativeTiming.forTurn(validThreadId, () => isCurrent(expected)) ;
@@ -1265,7 +1275,7 @@ export function createNativeSession(options: NativeSessionOptions) {
       const alreadyEnded = endedTurns.has(`${validThreadId}:${turnId}`);
       if (!alreadyEnded) activeTurnId = turnId;
       hasConversationHistory = true;
-      publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId } });
+      publish({ kind: "notification", method: "turn/startAccepted", params: { clientRequestId, threadId: validThreadId, turnId, requestStartedMs, emitted: performance.now(), emittedAt: Date.now() } });
       return { turnId };
     } catch (error) {
       trace.cancel("failed");

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "d940dd37babe94959003f8b0a31077f6582f5362985a6e40c2b5c587791c13e3",
+  "digest"       : "aeb0a5da2cf78d7ea64e16de6db763bd4d1822ea609a6bc54caa680461dddbdc",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -763,8 +763,8 @@
       "layer"      : "host",
       "role"       : "앱·Native 수명주기와 IPC 처리",
       "line"       : 1,
-      "lines"      : 704,
-      "digest"     : "8fb34b2255556b1d8e7fafc15ea0b50e6e83b065fd740e85207743f724ac79ad",
+      "lines"      : 709,
+      "digest"     : "8ac1a9df63073e6223d3e6014fb2f862e8513378d450288bf42f8b7d4d73d6ca",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -796,8 +796,8 @@
       "layer"      : "contract",
       "role"       : "제한된 WwwApi 노출",
       "line"       : 1,
-      "lines"      : 88,
-      "digest"     : "db8b4aa17d93cbc1225d56fbc40305478aac670e3536094b0b205d827bce2315",
+      "lines"      : 129,
+      "digest"     : "ebd2de81858d424340b32a2ab2bd994b5198bfc2369e993b09399772de819ef1",
       "structureId": "arch.native.bridge"
     },
     {
@@ -1115,8 +1115,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · chat-send",
       "line"       : 1,
-      "lines"      : 199,
-      "digest"     : "d9f5412536bc2edb98ae1e2c7b3e8e6fc37369496d356a94ffd372431c5564ad",
+      "lines"      : 200,
+      "digest"     : "f076dd3a0b2036767b1fff92f4eea008b662c4023308cc2cfcd4c8118fd37e24",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1137,8 +1137,8 @@
       "layer"      : "presentation",
       "role"       : "연속 작업 묶음과 턴 결과 위치 결정",
       "line"       : 1,
-      "lines"      : 57,
-      "digest"     : "e20f1bfd4447236ced56a232332cab9ad1eff7989725bac7baa1ec2fafcd2cb2",
+      "lines"      : 53,
+      "digest"     : "5b77343d4590e8b9cb159d364d927497ed040ffb8d70114ea10000e91e67be4f",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1148,8 +1148,8 @@
       "layer"      : "presentation",
       "role"       : "작업 시간 계산과 요청 준비 이벤트 검증",
       "line"       : 1,
-      "lines"      : 90,
-      "digest"     : "52e89424f11a511d17d9339b0dd7701449111d2548e4f2b6f68495cc72886c60",
+      "lines"      : 113,
+      "digest"     : "5fe649e412fedb3f26eba05d99265a9b170cd0e46e41f1989333bfe9cee41365",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1159,8 +1159,8 @@
       "layer"      : "presentation",
       "role"       : "대화 기록과 승인·턴 상태 표시",
       "line"       : 1,
-      "lines"      : 394,
-      "digest"     : "232d7c11bc36347ca434321a6b28f0ac7c5f6d2493088b91604367d025376da8",
+      "lines"      : 417,
+      "digest"     : "30b6b56d4127e2aa26e49e464c12b4e06eebd550da6fe4ba0e7bc7c221f93942",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -1292,7 +1292,7 @@
       "role"       : "앱 모듈 · ipc",
       "line"       : 1,
       "lines"      : 83,
-      "digest"     : "cd078aafcba7616cb908b064447fdce4d23b7f6e4af53dec23aa147bf700c284",
+      "digest"     : "3b47e09c08eec083a84af5e585f027de78eca35dd60a48d0525c538f0df09c5e",
       "structureId": "arch.native.protocol"
     },
     {
@@ -2237,8 +2237,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · native-session",
       "line"       : 1,
-      "lines"      : 1336,
-      "digest"     : "f06915684ed5e25541cf2145d3a4a558844df17d1f08de34d9bdfb5a46345cda",
+      "lines"      : 1346,
+      "digest"     : "c9a44408b05f70f1a1f97b602299ec9d0be36e012136ddeaaa0d3f65c27129e5",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -2325,8 +2325,8 @@
       "layer"      : "host",
       "role"       : "앱 모듈 · turn-control",
       "line"       : 1,
-      "lines"      : 179,
-      "digest"     : "f53d376768df758160ba71e39fc7e4d0a7794aa14c63b0b911f0247db81ed904",
+      "lines"      : 192,
+      "digest"     : "a1903802c977492f16580cc61b7ffaa58dd3b9d2ea631394b5cadddeb5599c8b",
       "structureId": "arch.native.lifecycle"
     },
     {
@@ -6239,12 +6239,23 @@
     {
       "id"       : "src/chat/transcript/transcript-view.tsx:1701",
       "from"     : "src/chat/transcript/transcript-view.tsx",
+      "to"       : "src/chat/model/chat-state.ts",
+      "mode"     : "runtime",
+      "syntax"   : "import",
+      "specifier": "../model/chat-state",
+      "line"     : 23,
+      "endLine"  : 23,
+      "statement": "import      { conversationKey                                                       } from \"../model/chat-state\" ;"
+    },
+    {
+      "id"       : "src/chat/transcript/transcript-view.tsx:1816",
+      "from"     : "src/chat/transcript/transcript-view.tsx",
       "to"       : "src/chat/transcript/timing.ts",
       "mode"     : "runtime",
       "syntax"   : "import",
       "specifier": "./timing",
-      "line"     : 23,
-      "endLine"  : 23,
+      "line"     : 24,
+      "endLine"  : 24,
       "statement": "import      { workTimes                                                               } from \"./timing\"             ;"
     },
     {
@@ -8687,10 +8698,10 @@
       "specifier": "./turn-control",
       "line"     : 10,
       "endLine"  : 10,
-      "statement": "import { registerTurnControl, type StartInput } from \"./turn-control\";"
+      "statement": "import { registerTurnControl, type RequestStart, type StartInput } from \"./turn-control\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:571",
+      "id"       : "src/session/main/native-session.ts:590",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/session-runtime.ts",
       "mode"     : "mixed",
@@ -8701,7 +8712,7 @@
       "statement": "import { createSessionRuntime, type SessionClient, type SessionMessage } from \"./session-runtime\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:670",
+      "id"       : "src/session/main/native-session.ts:689",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/native-lifecycle.ts",
       "mode"     : "runtime",
@@ -8712,7 +8723,7 @@
       "statement": "import { createNativeLifecycle } from \"./native-lifecycle\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:871",
+      "id"       : "src/session/main/native-session.ts:890",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/conversations.ts",
       "mode"     : "mixed",
@@ -8723,7 +8734,7 @@
       "statement": "import { createConversationService, type ConversationEvent } from \"./conversations\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:956",
+      "id"       : "src/session/main/native-session.ts:975",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/development-tools.ts",
       "mode"     : "runtime",
@@ -8734,7 +8745,7 @@
       "statement": "import { registerDevelopment } from \"./development-tools\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1015",
+      "id"       : "src/session/main/native-session.ts:1034",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/session-projects.ts",
       "mode"     : "mixed",
@@ -8745,7 +8756,7 @@
       "statement": "import { registerSessionProjects, type SessionProjectOptions } from \"./session-projects\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1105",
+      "id"       : "src/session/main/native-session.ts:1124",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/dashboard/main/dashboard.ts",
       "mode"     : "runtime",
@@ -8756,7 +8767,7 @@
       "statement": "import { changeWorkDecision } from \"../../dashboard/main/dashboard\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1174",
+      "id"       : "src/session/main/native-session.ts:1193",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/dashboard/main/work-decisions.ts",
       "mode"     : "runtime",
@@ -8767,7 +8778,7 @@
       "statement": "import { decisionCommand } from \"../../dashboard/main/work-decisions\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1245",
+      "id"       : "src/session/main/native-session.ts:1264",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/work-panel/main/verification.ts",
       "mode"     : "runtime",
@@ -8778,7 +8789,7 @@
       "statement": "import { registerWorkRetry } from \"../../work-panel/main/verification\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1317",
+      "id"       : "src/session/main/native-session.ts:1336",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/thread-transition.ts",
       "mode"     : "mixed",
@@ -8789,7 +8800,7 @@
       "statement": "import { createThreadTransition, type ThreadTransition, type TransitionKind } from \"./thread-transition\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1423",
+      "id"       : "src/session/main/native-session.ts:1442",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/session/main/native-side-question.ts",
       "mode"     : "runtime",
@@ -8800,7 +8811,7 @@
       "statement": "import { runNativeSideQuestion } from \"./native-side-question\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1487",
+      "id"       : "src/session/main/native-session.ts:1506",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/activity/main/activity-ledger.ts",
       "mode"     : "type",
@@ -8811,7 +8822,7 @@
       "statement": "import type { ActivityLedger } from \"../../activity/main/activity-ledger\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1562",
+      "id"       : "src/session/main/native-session.ts:1581",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/activity/model/resources/ledger.ts",
       "mode"     : "runtime",
@@ -8822,7 +8833,7 @@
       "statement": "import { normalizeNativeResources } from \"../../activity/model/resources/ledger\";"
     },
     {
-      "id"       : "src/session/main/native-session.ts:1644",
+      "id"       : "src/session/main/native-session.ts:1663",
       "from"     : "src/session/main/native-session.ts",
       "to"       : "src/contracts/model/session.ts",
       "mode"     : "mixed",
@@ -16841,7 +16852,7 @@
         "line": 1
       }
     ],
-    "digest": "4086d95bb402958d3322995f64fea258cf4561a9647e5f96a65d6b38b45e8776",
+    "digest": "9a66652feff0cc457d571660df9c2b9c4d610bc33928606464cb4231b58c2c8a",
     "statecharts": {
       "models": [
         {

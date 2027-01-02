@@ -25,6 +25,7 @@ export async function sendChat(ctx: ChatSendContext): Promise<void> {
   if (!request) return;
   if (request.kind === "command") return ctx.runSlash(request.command, request.text);
 
+  const started = performance.now();
   const send = beginSend(ctx, request);
   try {
     ctx.view.onStart(request.pending);
@@ -34,7 +35,7 @@ export async function sendChat(ctx: ChatSendContext): Promise<void> {
     if (!isCurrent(send)) return;
 
     if (request.target) await steerTurn(send, request.target, images);
-    else await startNewTurn(send, images);
+    else await startNewTurn(send, images, started);
   } catch (failure) {
     if (!isCurrent(send)) return;
     ctx.composer.recover(request.draft);
@@ -67,7 +68,7 @@ interface SendView {
 }
 
 export interface ChatSendContext {
-  api      : Pick<WwwApi, "listModels" | "startThread" | "startTurn" | "steerTurn"> ;
+  api      : Pick<WwwApi, "listModels" | "startThread" | "startTurn" | "steerTurn">;
   state    : ChatSendState                                                          ;
   composer : SendComposer                                                           ;
   view     : SendView                                                               ;
@@ -179,7 +180,7 @@ async function validateModel(send: ActiveSend, model: ModelChoice) {
   }
 }
 
-async function startNewTurn(send: ActiveSend, images: string[]) {
+async function startNewTurn(send: ActiveSend, images: string[], started: number) {
   const { api, model, view } = send.ctx;
   const { selected, outgoing } = send.request;
   if (model?.effort !== undefined) {
@@ -193,6 +194,6 @@ async function startNewTurn(send: ActiveSend, images: string[]) {
     if (!isCurrent(send)) return;
     view.onThread(id, selected);
   }
-  await api.startTurn(selected, id, outgoing, model?.model, images, model?.effort);
+  await api.startTurn(selected, id, outgoing, model?.model, images, model?.effort, started);
   if (isCurrent(send)) view.onSent();
 }

@@ -24,7 +24,7 @@ test("같은 턴 ID가 다른 대화에 있어도 작업 묶음과 완료 답변
   const rows = transcriptProcessRows(blocks);
   expect(rows.map(row => row.process?.map(block => block.id))).toEqual([["1", "2"], ["3"], undefined, undefined]);
   const split = transcriptProcessRows([step("1", "a"), answer, step("2", "a"), last]);
-  expect(split.map(row => row.elapsedKey)).toEqual([conversationKey("a", "t"), undefined, undefined, conversationKey("b", "t")]);
+  expect(split.map(row => row.block.id)).toEqual(["1", "done", "2", "3"]);
   const anchors = resultAnchors(blocks, new Map([[conversationKey("a", "t"), "completed"], [conversationKey("b", "t"), "failed"]]));
   expect(anchors.get(answer)?.turn).toBe("completed");
   expect(anchors.get(last)?.turn).toBe("failed");
@@ -38,7 +38,29 @@ test("역전된 완료 시각과 저장 이력은 현재 턴의 소요 시간과
   const start = turn(1, "turn/started", "2026-12-29T00:01:00Z");
   const early = turn(2, "turn/completed", "2026-12-29T00:00:00Z");
   const done  = turn(3, "turn/completed", "2026-12-29T00:02:12Z");
-  expect(workTimes([start, early, done]).get(conversationKey("a", "t"))).toBe("1분 12초");
+  expect(workTimes([start, early, done]).get(conversationKey("a", "t"))).toBe("1m 12s");
+  const accepted = { ...done, method: "turn/startAccepted", params: { threadId: "a", turnId: "t", requestStartedMs: 50 } };
+  const other    = { ...done, params: { ...accepted.params, threadId: "b", requestStartedMs: 80, requestEndedMs: 90 } };
+  const ended    = { ...early, params: { threadId: "a", turnId: "t", requestEndedMs: 3_732_050 } };
+  const times    = workTimes([start, ended, accepted, other]);
+  expect(times.get(conversationKey("a", "t"))                         ).toBe("1h 2m 12s") ;
+  expect(times.get(conversationKey("b", "t"))                         ).toBe("<1s"      ) ;
+  expect(workTimes([start, early, { ...done, historical: true }]).size).toBe(0          ) ;
+  expect(workTimes([start, accepted]).size                            ).toBe(0          ) ;
+  expect(workTimes([done]).size                                       ).toBe(0          ) ;
+  expect(workTimes([start, accepted, done]).size).toBe(0);
+  expect(workTimes([start, done, accepted]).size).toBe(0);
+  expect(workTimes([start, { ...done, params: ended.params }]).size).toBe(0);
+  const observed = { ...done, params: { ...accepted.params, requestStartedMs: 3_731_000, requestEndedMs: 3_732_050 } };
+  expect(workTimes([observed]).get(conversationKey("a", "t"))).toBe("1s");
+  expect(workTimes([observed, accepted]).get(conversationKey("a", "t"))).toBe("1h 2m 12s");
+  const uncertain = { ...observed, params: { ...observed.params, requestStartedMs: undefined } };
+  expect(workTimes([start, uncertain]).size).toBe(0);
+  expect(workTimes([accepted, uncertain]).get(conversationKey("a", "t"))).toBe("1h 2m 12s");
+  const forward = { ...done, params: { ...accepted.params, requestEndedMs: 2_050 } };
+  expect(workTimes([start, forward]).get(conversationKey("a", "t"))).toBe("2s");
+  const delayed = { ...forward, params: { ...forward.params, receivedAtMs: 12_050 } };
+  expect(workTimes([start, delayed]).get(conversationKey("a", "t"))).toBe("2s");
   const timing = (seq: number, traceId: string, elapsedMs: number): AppEvent => ({
     ...start, seq, method: "diagnostics/timing", params: { threadId: "a", traceId, elapsedMs, phase: "request", status: "started", source: "www" },
   });

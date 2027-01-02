@@ -379,7 +379,12 @@ function registerIpc(): void {
       if (error) throw new Error(error);
     });
   }
-  ipcMain.handle("sessions:list", () => sessions.list().map(session => session.summary()));
+  ipcMain.handle("sessions:list", (_event, withClock) => {
+    const items = sessions.list().map(session => session.summary());
+    if (withClock !== true) return items;
+    const now = performance.now();
+    return { items, now, origin: Date.now() - now };
+  });
   ipcMain.handle("sessions:create", async (_event, expected: unknown) => {
     if (stopping) throw new Error("앱 종료 중");
     const source = expected === undefined ? sessions.get() : selectedSession(expected).session;

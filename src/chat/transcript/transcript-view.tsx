@@ -20,6 +20,7 @@ import type { Block, ProcessBlock, Projection                                   
 import type { AppEvent, TurnState                                                   } from "../../contracts/model/events"         ;
 import      { transcriptProcessRows                                                 } from "./rows"               ;
 import type { TurnResult                                                            } from "./rows"               ;
+import      { conversationKey                                                       } from "../model/chat-state" ;
 import      { workTimes                                                               } from "./timing"             ;
 
 interface TranscriptActions {
@@ -123,8 +124,9 @@ interface TranscriptBodyProps {
 }
 
 function TranscriptBody({ rows, anchors, switching, empty }: TranscriptBodyProps) {
-  if (empty) return <EmptyTranscript switching={switching}/>;
-  return <TranscriptRows {...rows} anchors={anchors}/>;
+  const times = useMemo(() => workTimes(rows.events), [rows.events]);
+  if (empty && (switching || !times.size)) return <EmptyTranscript switching={switching}/>;
+  return <TranscriptRows {...rows} anchors={anchors} times={times}/>;
 }
 
 function EmptyTranscript({ switching }: { switching: boolean }) {
@@ -138,10 +140,10 @@ function EmptyTranscript({ switching }: { switching: boolean }) {
 type GroupedRows = RowProps & { anchors: ReadonlyMap<Block, TurnResult> };
 
 /** 입력창이나 패널만 바뀔 때는 긴 대화의 행을 다시 만들지 않는다. */
-const TranscriptRows = memo(function TranscriptRows(props: GroupedRows) {
+const TranscriptRows = memo(function TranscriptRows(props: GroupedRows & { times: ReadonlyMap<string, string> }) {
   const {
     projection    ,
-    events        ,
+    times         ,
     agentOverview ,
     anchors       ,
     currentKey    ,
@@ -155,31 +157,47 @@ const TranscriptRows = memo(function TranscriptRows(props: GroupedRows) {
     () => transcriptProcessRows(projection.blocks),
     [projection.blocks]
   );
-  const times = useMemo(() => workTimes(events), [events]);
+
 
   const isCurrent  = (block: Block) => block.turnId === props.visibleTurnId && block.threadId === projection.threadId ;
   const renderBlock = (block: Block) => block.kind === "command"
     ? <MemoCommandView {...block}/>
     : <MemoBlockView block={block} decide={decide} quote={quote}/>;
 
-  return groups.map(({ block, process, elapsedKey }) => {
-    const elapsed = elapsedKey ? times.get(elapsedKey) : undefined;
+  // 본문이 없는 턴도 다음 답변 뒤로 밀리지 않도록 종료 순서대로 배치한다.
+  const anchored = new Set([...anchors.keys()].map(block => conversationKey(block.threadId!, block.turnId)));
+  const pending = projection.terminalTurns.keys();
+  const rendered: ReactNode[] = [];
+  function appendEmptyTurns(until?: string) {
+    for (const key of pending) {
+      if (key === until) break;
+      const value = times.get(key);
+      if (!value || anchored.has(key)) continue;
+      rendered.push(<div className="chat-flow-item" key={currentKey + ":elapsed:" + key}><Elapsed value={value}/></div>);
+    }
+  }
+  for (const { block, process } of groups) {
     const anchor = process?.find(item => anchors.has(item)) ?? block ;
     const result = anchors.get(anchor)                               ;
+    const key = result && anchor.threadId && anchor.turnId ? conversationKey(anchor.threadId, anchor.turnId) : null;
+    if (key) appendEmptyTurns(key);
+    else if (props.working && isCurrent(block)) appendEmptyTurns();
+    const elapsed = key && times.get(key);
     const issues = anchor.threadId === agentOverview.threadId && anchor.turnId
       ? agentOverview.turnResultIssues.get(anchor.turnId) : undefined;
     const answerTarget = block === finalAnswer
       ? { id: answerId, tabIndex: -1, role: "group", "aria-label": "Codex 최종 답변" }
       : undefined;
 
-    return <div className="chat-flow-item" key={currentKey + ":" + blockKey(block)} {...answerTarget}
+    rendered.push(<div className="chat-flow-item" key={currentKey + ":" + blockKey(block)} {...answerTarget}
       data-work-message={process ? undefined : block.id} data-work-turn={block.turnId}
       data-work-native={block.kind === "user" ? block.nativeItemId : undefined}>
       {process
-        ? <TurnProcess blocks={process} memoryKey={"process:" + blockKey(block)} live={props.working && isCurrent(block)} elapsed={elapsed}>
+        ? <TurnProcess blocks={process} memoryKey={"process:" + blockKey(block)} live={props.working && isCurrent(block)}>
             {process.map(item => <div className="chat-flow-item" key={blockKey(item)} data-work-message={item.id}>{renderBlock(item)}</div>)}
           </TurnProcess>
         : renderBlock(block)}
+      {elapsed && <Elapsed value={elapsed}/>}
       {result && <TurnStatus blocks={result.blocks} turn={result.turn} current={isCurrent(anchor)}
         authenticationFailed={isCurrent(anchor) && projection.authenticationFailed}
         subagentIssue={issues?.subagentIssue} mcpToolFailures={issues?.mcpToolFailures}/>}
@@ -187,9 +205,15 @@ const TranscriptRows = memo(function TranscriptRows(props: GroupedRows) {
         && !(props.working && isCurrent(anchor)) && props.turnTests?.eligible.has(anchor.turnId)
         && <button type="button" className="secondary" data-testid="turn-test" data-turn={anchor.turnId}
           onClick={event => props.turnTests?.open(anchor.turnId!, event.currentTarget)}>관측 테스트 보기</button>}
-    </div>;
-  });
+    </div>);
+  }
+  appendEmptyTurns();
+  return rendered;
 });
+
+function Elapsed({ value }: { value: string }) {
+  return <small className="muted" data-testid="turn-elapsed" lang="en">{`Worked for ${value}`}</small>;
+}
 
 function blockKey(block: Block): string {
   if (block.kind === "approval") return block.id;
@@ -301,11 +325,10 @@ function ApprovalCard({ block, decide }: { block: ApprovalBlock; decide: Transcr
 
 // ── 작업 과정과 턴 상태 ───────────────────────────────────
 
-function TurnProcess({ blocks, memoryKey, live, elapsed, children }: {
+function TurnProcess({ blocks, memoryKey, live, children }: {
   blocks    : readonly ProcessBlock[] ;
   memoryKey : string                  ;
   live      : boolean                 ;
-  elapsed?  : string                  ;
   children  : ReactNode               ;
 }) {
   const [open, setOpen, hasPreference] = useChatRowToggle(memoryKey, false);
@@ -329,7 +352,7 @@ function TurnProcess({ blocks, memoryKey, live, elapsed, children }: {
     <details open={expanded} onToggle={(event) => {
       if (event.currentTarget.open !== expanded) setOpen(event.currentTarget.open);
     }}>
-      <summary>{elapsed ? `${elapsed} 작업함` : "작업 과정"}</summary>
+      <summary>작업 과정</summary>
       <div className="turn-process-items">{children}</div>
     </details>
     {progress?.kind === "explanation" && <p className="turn-process-preview turn-process-preview-commentary">{progress.text}</p>}

@@ -1,6 +1,10 @@
 /**
  * @verifies RESP-NATIVE-LIFECYCLE
  */
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { workTimes } from "../src/chat/transcript/timing";
+import { ChatTranscript } from "../src/chat/transcript/transcript";
 import { describe, expect, test } from "bun:test";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -46,7 +50,17 @@ test("목표가 활성인 대화에서도 실행 및 승인 경계를 유지한�
     ]);
     expect(goal).toMatchObject({ goal: { status: "active" } });
 
+    for (const invalid of [-1, NaN, Infinity, "1", Number.MAX_VALUE, { rendererStartedMs: -1 }, { rendererStartedMs: NaN }]) {
+      await expect(session.invoke("turn:start", [selected(session), thread, "준비 시간 확인", undefined, [], undefined, invalid])).rejects.toThrow("요청 준비 시간");
+    }
+    const beforeSend = performance.now();
     await session.invoke("turn:start", [selected(session), thread, "목표 진행 중 승인 확인"]);
+    const accepted = fixture.events.find(event => event.sessionId === session.id && event.method === "turn/startAccepted")?.params;
+    if (!accepted || typeof accepted !== "object" || !("requestStartedMs" in accepted) || typeof accepted.requestStartedMs !== "number") {
+      throw new Error("요청 시작 관측이 없습니다.");
+    }
+    expect(accepted.requestStartedMs).toBeGreaterThanOrEqual(beforeSend);
+    expect(accepted.requestStartedMs).toBeLessThanOrEqual(performance.now());
     await until(() => session.summary().approvalCount === 1);
     await expect(session.invoke("thread:goal", [selected(session), thread, { operation: "clear" }])).rejects.toThrow("승인 요청");
     expect(session.summary().approvalCount).toBe(1);
@@ -186,9 +200,16 @@ test("이력 절단 뒤 현재 Native 턴에 추가 지시를 보내며 닫힌 �
     const threadId = await start(session);
     const selection = selected(session);
     const prompt = "스트리밍 앞선 명령 종료 확인";
-    const { turnId } = await session.invoke("turn:start", [selection, threadId, prompt]) as { turnId: string };
+    const preparedAt = performance.now();
+    await Bun.sleep(30);
+    const { turnId } = await session.invoke("turn:start", [selection, threadId, prompt, undefined, [], undefined, preparedAt]) as { turnId: string };
     const turnLifecycle = fixture.events.filter(event => ["turn/started", "turn/startAccepted"].includes(event.method));
     expect(turnLifecycle.map(event => event.method)).toEqual(["turn/started", "turn/startAccepted"]);
+    const accepted = turnLifecycle[1]?.params;
+    if (!accepted || typeof accepted !== "object" || !("requestStartedMs" in accepted) || typeof accepted.requestStartedMs !== "number") {
+      throw new Error("시작 시각이 없습니다.");
+    }
+    expect(accepted.requestStartedMs).toBe(preparedAt);
     expect(fixture.latestSummaries().find(snapshot => snapshot.id === session.id)).toMatchObject({ activeTurnId: turnId, turnStarting: false });
     await until(() => fixture.events.filter(event => event.method === "fixture/stream").length === 2_050);
     const events = await session.invoke("events:get", [selection]) as ScopedAppEvent[];
@@ -243,6 +264,19 @@ test("이력 절단 뒤 현재 Native 턴에 추가 지시를 보내며 닫힌 �
     if (!interrupted) throw new Error("중단 요청 전에 세션 상태를 받지 못했습니다.");
     expect(status(interrupted).steer).toBe(false);
     await interrupt;
+    await until(() => fixture.events.some(event => event.method === "turn/completed" && event.sessionId === session.id));
+    const recent = await session.invoke("events:get", [selection]) as ScopedAppEvent[];
+    expect(recent.some(event => event.method === "turn/startAccepted" || event.method === "turn/started")).toBe(false);
+    expect(recent.find(event => event.method === "turn/completed")?.params).toMatchObject({ requestStartedMs: accepted.requestStartedMs });
+    const retained   = session.summary().latestTurnEvents ;
+    const projection = project(recent, retained)          ;
+    const html = renderToStaticMarkup(createElement(ChatTranscript, {
+      projection, events: recent, activeBlocks: projection.blocks, visibleTurnId: turnId, working: false,
+      agentOverview: projectAgentOverview(recent, threadId, undefined, retained),
+      answerId: "answer", currentKey: session.id, rowMemory: new Map(), active: true, switching: false,
+      pendingPrompt: null, decide: () => {}, quote: () => {},
+    }));
+    expect(html.match(/Worked for /g)).toHaveLength(1);
 
     fixture.children[0]?.kill();
     await until(() => session.summary().transport === "closed");
@@ -402,6 +436,9 @@ test("부모 턴 중단 뒤 실행 중인 하위 작업은 같은 탭의 작업 
     inject(child, "turn/started", { threadId: "agent-A", turn: { id: "agent-turn" } });
     inject(child, "turn/completed", { threadId, turn: { ...parentTurn, status: "interrupted" } });
     expect(a.summary()).toMatchObject({ busy: false, activeSubagentCount: 1 });
+    const live = s.events.filter(event => event.sessionId === a.id);
+    expect(live.some(event => event.method === "turn/startAccepted")).toBe(false);
+    expect(workTimes(live).size).toBe(1);
     const before = a.workspaceInfo();
     const projects = await a.invoke("projects:list", [before]) as { path: string; projectId: string }[];
     const target = projects.find(project => project.path === s.first)!;

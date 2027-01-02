@@ -14,11 +14,13 @@ import type { registerDevelopment } from "./development-tools";
 // IPC 입력에서 이미 검증한 이미지 배열만 받고, 작업 맥락은 세션이 채운다.
 export type StartInput = Omit<TurnStartRequest, "image" | "workContext"> & { image: string[] };
 
+export type RequestStart = number | { rendererStartedMs: number; dispatched: number; received: number; transit: number };
+
 interface TurnContext {
   createEngine: TurnEngineFactory;
   connect(): Promise<JsonRpcClient>;
   publish(event: Omit<AppEvent, "seq" | "at">): void;
-  startTurn(expected: SelectionRef, input: StartInput): Promise<{ turnId: string }>;
+  startTurn(expected: SelectionRef, input: StartInput, requestStartedMs: RequestStart): Promise<{ turnId: string }>;
   selection(value: unknown): SelectionRef;
   isCurrent(expected: SelectionRef): boolean;
   current(): {
@@ -53,7 +55,18 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
   let interruptingTurn: string | null = null;
   let pendingPlanSteer: Promise<void> | null = null;
 
-  handle("turn:start", async (_event, rawSelection: unknown, threadId: unknown, text: unknown, model: unknown, image: unknown, effort: unknown) => {
+  handle("turn:start", async (_event, rawSelection: unknown, threadId: unknown, text: unknown, model: unknown, image: unknown, effort: unknown, preparedAt: unknown = performance.now()) => {
+    const received = performance.now();
+    let start: RequestStart;
+    if (typeof preparedAt === "number" && Number.isFinite(preparedAt) && preparedAt >= 0 && preparedAt <= received + 2) {
+      start = Math.min(preparedAt, received);
+    } else if (preparedAt && typeof preparedAt === "object" && "rendererStartedMs" in preparedAt
+      && typeof preparedAt.rendererStartedMs === "number" && Number.isFinite(preparedAt.rendererStartedMs)
+      && "dispatched" in preparedAt && typeof preparedAt.dispatched === "number" && Number.isFinite(preparedAt.dispatched)
+      && "sentAt" in preparedAt && typeof preparedAt.sentAt === "number" && Number.isFinite(preparedAt.sentAt)
+      && preparedAt.rendererStartedMs >= 0 && preparedAt.rendererStartedMs <= preparedAt.dispatched) {
+      start = { rendererStartedMs: preparedAt.rendererStartedMs, dispatched: preparedAt.dispatched, received, transit: Date.now() - preparedAt.sentAt };
+    } else throw new Error("요청 준비 시간이 올바르지 않습니다.");
     const expected = ctx.selection(rawSelection);
     const validThreadId = requiredString(threadId, "thread ID");
     ctx.assertConversationIdle();
@@ -64,7 +77,7 @@ export function registerTurnControl(handle: RegisterChannel, ctx: TurnContext) {
     if (effort !== undefined && (typeof model !== "string" || typeof effort !== "string" || !effort.trim() || effort.length > 64)) throw new Error("유효한 추론 노력을 선택해 주세요.");
     turnStarting = true;
     try {
-      return await ctx.startTurn(expected, { threadId: validThreadId, prompt: text, model, image: chatImage, effort });
+      return await ctx.startTurn(expected, { threadId: validThreadId, prompt: text, model, image: chatImage, effort }, start);
     } finally {
       turnStarting = false;
     }

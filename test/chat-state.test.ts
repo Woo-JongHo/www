@@ -368,6 +368,7 @@ describe("메시지 전송과 재연결 실패 초안 복구", () => {
       set images(value: readonly ChatAttachment[]) { composer.write({ ...composer.read(), images: value }); },
       get folded() { return composer.read().folded; },
       set folded(value: FoldedDraft | undefined) { composer.edit(composer.read().text, value); },
+      preparedAt: undefined as number | undefined,
       pending: null as string | null, sending: false, error: "", notice: "", calls: 0,
       sent: [] as string[], lastPayload: [] as readonly string[], events: [] as string[],
       get failed() { return failedDraft?.text ?? null; },
@@ -377,7 +378,8 @@ describe("메시지 전송과 재연결 실패 초안 복구", () => {
       api   : {
         async listModels() { state.events.push("models"); return []; },
         async startThread() { state.events.push("thread"); return { threadId: "new" }; },
-        startTurn(_selection, id, text, _model, files) {
+        startTurn(_selection, id, text, _model, files, _effort, preparedAt) {
+          state.preparedAt = preparedAt;
           state.events.push("turn:" + id);
           state.lastPayload = typeof files === "string" ? [files] : files ?? [];
           state.calls++;
@@ -426,6 +428,24 @@ describe("메시지 전송과 재연결 실패 초안 복구", () => {
     const marker: ScopedAppEvent = { ...selected, connectionGeneration: 2, seq: 12, at: "", kind: "notification", method: "conversation/reconnected", params: { threadId: "thread", events: snapshot } };
     return { renderer, state, selected, marker, reject, started, ctx, finish };
   }
+
+  test("대화 생성이 지연돼도 화면 전송 시작 시점을 전달한다", async () => {
+    const s = await sending();
+    s.ctx.threadId = null;
+    let opening = 0;
+    s.ctx.api.startThread = async () => {
+      opening = performance.now();
+      await Bun.sleep(30);
+      return { threadId: "new" };
+    };
+    const before = performance.now();
+    const pending = s.renderer.run();
+    await s.started;
+    s.finish({ turnId: "first" });
+    await pending;
+    expect(s.state.preparedAt).toBeGreaterThanOrEqual(before);
+    expect(s.state.preparedAt).toBeLessThanOrEqual(opening);
+  });
 
   test("새 대화를 선택한 뒤 한 번만 전송하고 성공 후 목록을 갱신한다", async () => {
     const s = await sending();
@@ -732,10 +752,29 @@ describe("대화 기록 표시", () => {
     }));
     const html = render([process("첫 작업"), process("다음 작업"), approval, process("승인 뒤")], { events });
     expect(html.match(/data-testid="turn-process"/g)).toHaveLength(2                                           ) ;
-    expect(html.match(/1분 5초 작업함/g)            ).toHaveLength(1                                           ) ;
+    expect(html.match(/Worked for 1m 5s/g)          ).toHaveLength(1                                           ) ;
     expect(html.match(/data-testid="turn-status"/g) ).toHaveLength(1                                           ) ;
     expect(html.indexOf("승인 뒤")                  ).toBeLessThan(html.indexOf("최종 답변을 받지 못했습니다.")) ;
     expect(html                                     ).toContain   ('data-decision="acceptForSession"'          ) ;
+  });
+
+  test("작업 묶음 유무와 관계없이 마지막 답변 아래에만 요청 총 시간을 표시한다", () => {
+    const events: AppEvent[] = [{
+      method: "turn/completed", seq: 9, at: new Date(222_000).toISOString(), kind: "notification",
+      params: { ...scope, requestStartedMs: 50, requestEndedMs: 222_050 },
+    }];
+    const projection: Projection = {
+      ...project([]), ...scope, blocks: [], turn: "completed",
+      terminalTurns: new Map([[conversationKey(scope.threadId, scope.turnId), "completed"]]),
+    };
+    expect(render([], { events, projection }).match(/Worked for 3m 42s/g)).toHaveLength(1);
+    for (const blocks of [[answer], [process("도구"), approval, process("계속"), { ...answer, id: "first", text: "앞" }, answer, process("뒤")]]) {
+      const html = render(blocks, { events, projection: { ...projection, blocks } });
+      expect(html.match(/Worked for 3m 42s/g)).toHaveLength(1);
+      expect(html.indexOf("최종 본문")).toBeLessThan(html.indexOf("Worked for"));
+      if (blocks.length > 1) expect(html.indexOf("Worked for")).toBeLessThan(html.indexOf("뒤"));
+    }
+    expect(render([answer], { events: [{ ...events[0]!, historical: true }] })).not.toContain("Worked for");
   });
 
   test("최종 답변을 이동 대상으로 지정하고 뒤에 작업이 와도 결과를 답변 옆에 둔다", () => {
