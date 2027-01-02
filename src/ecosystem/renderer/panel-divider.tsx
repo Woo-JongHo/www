@@ -5,7 +5,7 @@
  */
 import { useLayoutEffect, useRef } from "react";
 
-const minimum = { navigation: 160, agent: 240, mapNavigation: 160, detail: 280 };
+const minimum = { navigation: 0, agent: 0, mapNavigation: 0, detail: 280 };
 type PanelSide = keyof typeof minimum;
 
 export function panelWidth(side: PanelSide, requested: number, available: number) {
@@ -14,7 +14,7 @@ export function panelWidth(side: PanelSide, requested: number, available: number
 
 const preferredWidths: Partial<Record<PanelSide, number>> = {};
 
-export function PanelDivider({ side }: { side: PanelSide }) {
+export function PanelDivider({ side, onCollapse }: { side: PanelSide; onCollapse?: () => void }) {
   const left = side === "navigation" || side === "mapNavigation";
   const content = side === "detail" ? ".sm-canvas" : null;
   const selector = left ? ".sidebar" : side === "detail" ? ".sm-detail" : ".agent-sidebar";
@@ -50,7 +50,7 @@ export function PanelDivider({ side }: { side: PanelSide }) {
     if (preferredWidths[side] === undefined) {
       try {
         const saved = Number(localStorage.getItem(key));
-        if (Number.isSafeInteger(saved) && saved >= minimum[side]) preferredWidths[side] = saved;
+        if (Number.isSafeInteger(saved) && saved > 0 && saved >= minimum[side]) preferredWidths[side] = saved;
       } catch { /* 저장이 제한된 창에서도 크기를 조절한다. */ }
     }
     const width = preferredWidths[side];
@@ -73,6 +73,14 @@ export function PanelDivider({ side }: { side: PanelSide }) {
     } catch { /* 현재 창의 선택은 유지한다. */ }
   }
 
+  function commitWidth(previous: number, width?: number) {
+    if (width === undefined) return;
+    if (onCollapse && width <= (left ? 64 : 16)) {
+      save(previous);
+      onCollapse();
+    } else save(width);
+  }
+
   return <div ref={ref} className="panel-divider" data-side={side} role="separator"
     aria-orientation="vertical" aria-label={left ? "탐색기 너비" : side === "detail" ? "구조 상세 너비" : "Agent 너비"} tabIndex={0}
     title="끌어서 너비 조절 · 더블클릭으로 기본값 복원"
@@ -85,11 +93,18 @@ export function PanelDivider({ side }: { side: PanelSide }) {
     }}
     onPointerMove={event => {
       if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-      preferredWidths[side] = resize(drag.current.width + (event.clientX - drag.current.x) * (left ? 1 : -1));
+      resize(drag.current.width + (event.clientX - drag.current.x) * (left ? 1 : -1));
+    }}
+    onPointerUp={event => {
+      if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+      const { x, width } = drag.current;
+      drag.current = null;
+      if (event.clientX !== x) commitWidth(width, resize(width + (event.clientX - x) * (left ? 1 : -1)));
+      else resize(width);
     }}
     onLostPointerCapture={() => {
+      if (drag.current) resize(drag.current.width);
       drag.current = null;
-      save(preferredWidths[side]);
     }}
     onDoubleClick={() => {
       save();
@@ -100,6 +115,6 @@ export function PanelDivider({ side }: { side: PanelSide }) {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       const width = resize();
-      if (width !== undefined) save(resize(width + ((event.key === "ArrowRight") === left ? 10 : -10)));
+      if (width !== undefined) commitWidth(width, resize(width + ((event.key === "ArrowRight") === left ? 10 : -10)));
     }}/>
 }

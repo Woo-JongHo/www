@@ -15,8 +15,8 @@ type Tab = ReturnType<typeof useWorkspaceTab>;
 
 interface Surfaces {
   active: boolean;
-  navigationOpen: boolean;
-  agentOpen: boolean;
+  navigation: Pick<Tab["navigation"], "open" | "toggle">;
+  agent: Pick<Tab["agent"], "open" | "toggle">;
   view: Tab["view"];
   workspace: Tab["selection"]["workspace"];
   sessionId: string;
@@ -52,12 +52,12 @@ function observeChat({ stream, sending, sendFailed }: Tab["chat"]) {
   };
 }
 
-export function WorkspaceSurfaces({ active, navigationOpen, agentOpen, view, workspace, sessionId, mapUnit, showRpaStandard, chat }: Surfaces) {
+export function WorkspaceSurfaces({ active, navigation, agent, view, workspace, sessionId, mapUnit, showRpaStandard, chat }: Surfaces) {
   const visible = active && view === "ecosystem";
   const observation = visible && chat?.stream.sameSession ? observeChat(chat) : undefined;
   return <>
-    {active && navigationOpen && <PanelDivider side={visible ? "mapNavigation" : "navigation"}/>}
-    {active && agentOpen && <PanelDivider side="agent"/>}
+    {active && navigation.open && <PanelDivider onCollapse={navigation.toggle} side={visible ? "mapNavigation" : "navigation"}/>}
+    {active && agent.open && <PanelDivider onCollapse={agent.toggle} side="agent"/>}
     <EcosystemView hidden={!visible} namespace={sessionId} observation={observation}/>
     {active && view === "node-map" && workspace && <NodeMapView key={workspace.workspaceKey} workspace={workspace} initialUnit={mapUnit}/>}
     {active && view === "rpa-standard" && showRpaStandard && workspace && <RpaStandardView key={`${workspace.workspaceKey}:${workspace.selectionEpoch}`} workspace={workspace}/>}

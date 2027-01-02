@@ -61,7 +61,7 @@ test("API 조회는 현재 탭 ID를 전달하고 다른 탭의 추가 지시는
 
 test("공통 탐색기와 Agent 경계는 모든 활성 화면에서 열린 패널에만 나타난다", () => {
   const page = (view: React.ComponentProps<typeof WorkspaceSurfaces>["view"], active = true, open = true) => inTab(
-    <WorkspaceSurfaces navigationOpen={open} agentOpen={open} {...{ active, view, workspace }} showRpaStandard={false} sessionId="tab" mapUnit=""/>
+    <WorkspaceSurfaces navigation={{ open, toggle: unexpected }} agent={{ open, toggle: unexpected }} {...{ active, view, workspace }} showRpaStandard={false} sessionId="tab" mapUnit=""/>
   );
   for (const view of ["start", "home", "dashboard", "chat", "work", "monitoring", "tests", "reports", "node-map", "rpa-standard", "fta-operations", "ecosystem"] as const) {
     const output = page(view);
@@ -74,7 +74,7 @@ test("공통 탐색기와 Agent 경계는 모든 활성 화면에서 열린 패�
 
 test("비활성 탭이나 프로필 없는 프로젝트는 RPA 표준 화면을 만들지 않는다", () => {
   const page = (active: boolean, showRpaStandard: boolean) => inTab(
-    <WorkspaceSurfaces navigationOpen agentOpen={false} {...{ active, showRpaStandard, workspace }} view="rpa-standard" sessionId="tab" mapUnit=""/>
+    <WorkspaceSurfaces navigation={{ open: true, toggle: unexpected }} agent={{ open: false, toggle: unexpected }} {...{ active, showRpaStandard, workspace }} view="rpa-standard" sessionId="tab" mapUnit=""/>
   );
   const pending = inTab(<RpaStandardView workspace={workspace}/>);
   expect(pending).toContain("RPA 표준을 불러오는 중");
@@ -145,11 +145,13 @@ test("전송 중에는 직전 턴의 계획을 현재 요청처럼 노출하지 
   expect(view(true)).toContain("전송 중");
 });
 
-test("패널 폭은 각 패널의 최소 폭과 대화 공간을 확보한 한도 사이로 제한한다", () => {
+test("사이드바는 0까지 줄이고 상세 패널 최소 폭과 본문 공간은 유지한다", () => {
   expect(panelWidth("detail", 200, 560)).toBe(280);
   expect(panelWidth("mapNavigation", 800, 500)).toBe(500);
-  expect(panelWidth("navigation", 50, 380)).toBe(160);
-  expect(panelWidth("agent", 50, 380)).toBe(240);
+  expect(panelWidth("navigation", 50, 380)).toBe(50);
+  expect(panelWidth("agent", 50, 380)).toBe(50);
+  expect(panelWidth("mapNavigation", -10, 380)).toBe(0);
+  expect(panelWidth("agent", 0, 380)).toBe(0);
   expect(panelWidth("agent", 850, 380)).toBe(380);
   expect(panelWidth("navigation", 298.8, 380)).toBe(299);
 });

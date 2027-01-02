@@ -187,6 +187,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/039-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/spec.md)
 - [작업 레코드](Chat/039-%EA%B4%80%EC%B8%A1%20%EC%9B%90%EC%9E%A5%20%EC%8B%9D%EB%B3%84%20%EC%A0%9C%ED%95%9C%20%EC%95%88%EB%82%B4%20%EA%B0%9C%EC%84%A0/work.json)
 
+### 040 — 사이드바 드래그 축소와 접기
+
+- [명세](Chat/040-%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EB%93%9C%EB%9E%98%EA%B7%B8%20%EC%B6%95%EC%86%8C%EC%99%80%20%EC%A0%91%EA%B8%B0/spec.md)
+- [작업 레코드](Chat/040-%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EB%93%9C%EB%9E%98%EA%B7%B8%20%EC%B6%95%EC%86%8C%EC%99%80%20%EC%A0%91%EA%B8%B0/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화

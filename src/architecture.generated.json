@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "d9ba569e167804199f0e5e14b7f5a80c22ce13266b496229f9e6b0394dd2e8aa",
+  "digest"       : "e5269037a1dce50abdd8ac18934e6f2207acda297a7ee57119941d5996d876b8",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -1698,8 +1698,8 @@
       "layer"      : "presentation",
       "role"       : "앱 모듈 · panel-divider",
       "line"       : 1,
-      "lines"      : 106,
-      "digest"     : "f17a9c367ca232ccb30a2aee95d0ef3c86006d1272a710f31e1597c05121b504",
+      "lines"      : 121,
+      "digest"     : "616366754285cf8d4bc767dd9f6e4b40df0f23b6c9f65fa40332a94a8d9933e4",
       "structureId": "arch.blueprint.view"
     },
     {
@@ -2568,7 +2568,7 @@
       "role"       : "탭별 프로젝트·대화 상태와 화면 조립",
       "line"       : 1,
       "lines"      : 171,
-      "digest"     : "bf9ad25c7321db1d2f84d196e4ad5aa0da6177aa87fcea98acde984a055d96bc",
+      "digest"     : "7611530b394978c605e69633970b5327cc9809e6d8b0577502eb7ba39df6c05c",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -2579,7 +2579,7 @@
       "role"       : "앱 모듈 · workspace-surfaces",
       "line"       : 1,
       "lines"      : 67,
-      "digest"     : "fa50679512af768aff5ef7705e04309925416c35b0946db22af4fc679d7aa906",
+      "digest"     : "38e117ee7b6ef8525c8c75b812b1325a961992ef928336655fdf6dee8fdb50c4",
       "structureId": "arch.chat.workspace"
     },
     {
@@ -16841,7 +16841,7 @@
         "line": 1
       }
     ],
-    "digest": "bf7aa6f52bb8fbecb33b70d97b3fdf308da67680f1e9135ba1a87b5c57be4f80",
+    "digest": "050b42a7a57d0737e8da0d2095d144ca766e7f2be78152baf943ed4b41f7dec1",
     "statecharts": {
       "models": [
         {

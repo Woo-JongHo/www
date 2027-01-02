@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id"           : "work-1c3d375c-2777-48b2-9983-25b25a404f9a",
+  "title"        : "사이드바 드래그 축소와 접기",
+  "kind"         : "feature",
+  "areas": [
+    "dev"
+  ],
+  "owner"        : "dev",
+  "status"       : "verifying",
+  "blockedReason": null,
+  "relations": [],
+  "criteria": [
+    {
+      "id"         : "AC-1",
+      "description": "좌우 사이드바를 기존 최소 폭 아래로 줄이고 끝에서 접은 뒤 다시 펼칠 수 있다.",
+      "required"   : true,
+      "result"     : "unverified",
+      "evidence": []
+    }
+  ],
+  "workflow": {
+    "role"       : "www-dev",
+    "requestId"  : "sidebar-drag-close-20270102",
+    "requestHash": "a00f40cf805e5c6ec293eb9c1b0dc1c7454d54d65551e4b4e2231ae659ec5460",
+    "authorization": {
+      "implementation": true,
+      "writePaths": [
+        "src/ecosystem/renderer/panel-divider.tsx",
+        "src/workspace/layout/workspace-app.tsx",
+        "src/workspace/layout/workspace-surfaces.tsx",
+        "test/workspace-surface-contracts.test.tsx",
+        "docs/specs/chat.md"
+      ],
+      "mutationSurfaces": [
+        "edit"
+      ],
+      "verifierCommands": [
+        "[\"bun\",\"test\",\"test/workspace-surface-contracts.test.tsx\"]"
+      ],
+      "commit"     : false,
+      "publish"    : false,
+      "source"     : "direct_user_request",
+      "requestHash": "a00f40cf805e5c6ec293eb9c1b0dc1c7454d54d65551e4b4e2231ae659ec5460"
+    },
+    "inputs": [
+      "docs/specs/chat.md",
+      "src/ecosystem/renderer/panel-divider.tsx",
+      "src/workspace/layout/workspace-app.tsx",
+      "src/workspace/layout/workspace-surfaces.tsx",
+      "test/workspace-surface-contracts.test.tsx"
+    ],
+    "nextAction": "build",
+    "verifications": [],
+    "reviews": []
+  }
+}
