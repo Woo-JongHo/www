@@ -114,8 +114,10 @@ function readerNullable(value: unknown): string | null {
 
 export function parseReportReader(input: unknown): ReportReader {
   const value = objectValue(input);
-  exactFields(value, ["story", "requirements", "checks", "decisions", "references", "nextActions"]);
+  const context = ["input", "request", "intent", "design"].filter(key => key in value);
+  exactFields(value, ["story", "requirements", "checks", "decisions", "references", "nextActions", ...context]);
   return {
+    ...Object.fromEntries(context.map(key => [key, readerNullable(value[key])])),
     story        : text(value.story, 8000),
     requirements : readerRows(value.requirements, (row) => {
       exactFields(row, ["requirement", "result", "evidence", "limitations"]);

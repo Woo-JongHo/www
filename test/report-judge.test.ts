@@ -26,6 +26,10 @@ const input: NativeReportInput = {
 const report = { needed: true, reason: "구현과 검증 내용을 다시 읽을 가치가 있습니다.", title: "작업을 보고서로 읽습니다", narrative: { summary: "보고서 화면을 구현했습니다.", before: "대화에서 변경 내용을 찾아야 했습니다.", after: "리포트 화면에서 확인합니다.", changes: ["보고서 화면 연결"], decisions: ["기록과 저작 설명을 구분했습니다."], limitations: ["관찰된 명령 종료만 확인했습니다. 업무 수용은 미확인입니다."], next: [] } };
 
 const reader: ReportReader = {
+  input        : input.prompt ,
+  request      : "작업 결과를 보고서로 보여 달라는 요청입니다." ,
+  intent       : "대화 전체를 다시 읽는 시간을 줄이는 것이 목적입니다." ,
+  design       : "답변과 검사 결과를 연결해 보고서로 표시합니다." ,
   story        : "대화에서 작업을 찾기 어려워 보고서 화면을 요청했습니다. 공개 답변에는 화면을 연결했다는 기록이 있습니다. npm test 종료 코드 0을 관찰했지만 앱 수용은 미확인입니다. 화면 수용 여부는 별도로 확인해야 합니다." ,
   requirements : [{ requirement: "작업을 보고서로 읽기", result: "Native 답변에 화면 연결이 기록됨", evidence: "src/reports/renderer/reports-view.tsx", limitations: "실제 앱 확인은 미수행" }]                                                 ,
   checks       : [{ target: "보고서 관련 테스트", method: "npm test", expected: null, observed: "종료 코드 0", limitations: "업무 수용 확인과 별개" }]                                                                         ,
@@ -122,9 +126,16 @@ test("새 독자 양식은 실제 subprocess를 거쳐 보존하고 다음 출�
   const turn     = requests.find((value) => JSON.stringify(value).includes('"turn/start"'))                             ;
   const source   = JSON.stringify(turn)                                                                                 ;
   assert.match(source, /"required":\["summary","before","after","changes","decisions","limitations","next","reader"\]/);
-  assert.match(source, /"required":\["story","requirements","checks","decisions","references","nextActions"\]/);
+  assert.match(source, /"required":\["story","requirements","checks","decisions","references","nextActions","input","request","intent","design"\]/);
   assert.match(source, /"story":\{"type":"string","minLength":1,"maxLength":8000\}/);
   assert.match(source, /"maxItems":20/);
+});
+
+test("실제 입력과 다른 인용은 제거하고 해석은 남긴다", async (t) => {
+  const fixture = await server(t, "normal", { ...report, narrative: { ...report.narrative, reader } });
+  const result = await fixture.judge({ ...input, prompt: "다른 요청" });
+  assert.equal(result.narrative?.reader?.input, null);
+  assert.equal(result.narrative?.reader?.intent, reader.intent);
 });
 
 test("독자 양식의 nullable 필드와 빈 배열은 허용하고 누락·null·잘못된 형식은 거부한다", async (t) => {

@@ -82,8 +82,12 @@ function readerRows(properties: Record<string, unknown>) {
 const readerSchema = {
   type                 : "object"                                                                      ,
   additionalProperties : false                                                                         ,
-  required             : ["story", "requirements", "checks", "decisions", "references", "nextActions"] ,
+  required             : ["story", "requirements", "checks", "decisions", "references", "nextActions", "input", "request", "intent", "design"] ,
   properties: {
+    input        : readerNullableText ,
+    request      : readerNullableText ,
+    intent       : readerNullableText ,
+    design       : readerNullableText ,
     story        : {
       type      : "string" ,
       minLength : 1        ,
@@ -162,7 +166,11 @@ const INSTRUCTIONS = [
   "인사, 짧은 사실 질문, 단순 확인, 짧은 안내는 needed=false로 판단한다. 구현, 조사, 설계, 의미 있는 대안 비교와 결정, 여러 변경 또는 유의미한 검증은 보고서가 유용할 규모라면 needed=true다. 실패·부분 수행도 설명할 내용이 있으면 보고서가 필요하다.",
   "판단은 실제 작업 내용과 설명 가치에 근거한다. 단순 글자 수나 파일 개수만으로 결정하지 않는다.",
   "needed=false이면 narrative=null이다. needed=true이면 짧고 이해하기 쉬운 title과 summary,before,after,changes,decisions,limitations,next,reader를 작성한다.",
-  "reader.story는 3~5문장으로 왜 시작했는지, 결과, 확인한 범위, 중요한 한계와 다음 행동을 자연스러운 산문으로 잇는다. reader.requirements는 요청한 요구와 실제 결과를 대응하고 근거와 한계를 적는다.",
+  "독자가 읽는 본문은 Input, 해석, 작업 과정, 결과 네 단락이다. reader.intent는 독자의 말로 목적 한 문장, changes는 실제 한 일만 쉬운 말로 최대 세 항목, summary는 사용자에게 달라진 결과 한두 문장으로 쓴다. 첫 limitations와 next는 결과에 꼭 필요한 경우에만 짧게 쓴다. 파일명·검사 수·기술 근거는 상세 기록에만 둔다.",
+  "reader.input에는 prompt에서 사용자가 직접 쓴 요청 문장을 그대로 인용한다. 짧으면 전체를, 길면 핵심 요청이 담긴 연속된 구간만 복사한다. 따옴표를 추가하거나 수정하지 않는다. 개인정보·자격 증명·비밀·제공된 외부 문서나 코드가 포함된 경우에는 null로 둔다.",
+  "reader.intent는 목적만, before는 실제로 관찰한 문제와 제약만, reader.decisions는 판단과 근거만, reader.design은 선택한 해결 방식만 쓴다. after에는 결과를 적고 각 항목의 문장을 반복하지 않는다.",
+  "summary는 사용자가 달라진 점과 남은 한계를 바로 알 수 있는 짧은 결론으로 쓴다. reader.request에는 사용자가 직접 요청하거나 정정한 내용을 민감정보 없이 요약한다. reader.intent에는 그 요청에서 해석한 목적을 사용자 확정 사항과 구분해 쓴다. reader.design에는 실제 해결 구조와 접근을 쓴다. 각각 한두 문장으로 쓰고 근거가 없으면 null을 쓴다.",
+  "reader.story에는 결과를 이해하는 데 필요한 배경과 범위를 짧게 서술한다. reader.requirements는 요구와 결과를 대응한다. 필드 간 같은 문장 반복을 피한다. reader.nextActions의 첫 항목은 다음 세션에서 바로 할 수 있는 구체적인 행동으로 쓴다.",
   "reader.checks는 검사 대상·방법·기대 결과·관측 결과·미확인 범위를 구분한다. 자료가 없는 nullable 필드는 null, 관찰 항목이 없는 배열은 빈 배열로 쓴다. 공개 Native 내용에서 확인된 과거 기록과 지금 실제 수행한 검증을 구분한다.",
   "reader.decisions는 실제 대안이나 중요한 판단이 있을 때만 작성한다. 문제·근거·실제로 고려한 대안·선택·상충을 설명하며 대안 개수나 인용을 억지로 만들지 않는다. reader.references는 제공된 근거의 경로에 읽는 목적을 붙인다. 제공되지 않은 참고 자료를 만들지 않는다.",
   "reader.nextActions는 할 일·담당·완료 조건·영향을 적되 담당이 미확인이면 owner=null이다. 새 서술을 채우려고 검증 통과나 업무 완료를 발명하지 않는다.",
@@ -289,6 +297,9 @@ export async function judgeNativeReport(input: NativeReportInput, options: Repor
         const output = [...turn.messages.values()].join("\n");
         if (!output || output.length > 96_000) throw new Error("보고서 판단의 최종 응답이 없거나 제한을 넘었습니다.");
         const parsed = decision(output);
+        const reader = parsed.narrative?.reader;
+        // 요약이나 모델이 만든 문장을 사용자의 발언으로 표시하지 않는다.
+        if (reader?.input && !input.prompt.includes(reader.input)) reader.input = null;
         stopped = true;
         resolve(parsed);
       } catch (error: unknown) { rejectOnce(new ReportJudgeError("REPORT_JUDGE_INVALID_RESPONSE", error instanceof Error ? error.message : String(error))); }

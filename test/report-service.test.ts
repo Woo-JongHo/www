@@ -137,7 +137,7 @@ test("iframe 보기만 정확한 생성 목차를 srcdoc 내부 주소로 바꾸
   const savedHtml = written.html;
   const original = (await createReportService({ workspace: () => repo }).read(written.report.id)).html;
   const frame = reportFrameHtml(original);
-  for (let index = 1; index <= 6; index++) {
+  for (let index = 1; index <= 4; index++) {
     assert.ok(original.includes(`href="#section-${index}"`));
     assert.ok(frame.includes(`href="about:srcdoc#section-${index}"`));
   }
@@ -145,7 +145,7 @@ test("iframe 보기만 정확한 생성 목차를 srcdoc 내부 주소로 바꾸
   assert.equal(written.html, savedHtml);
   assert.match(frame, /base-uri 'none'/);
   assert.doesNotMatch(frame, /<script|<base/);
-  const other = 'href="#section-7" href="#section-1-other" href="#other" &lt;a href=&quot;#section-2&quot;&gt;';
+  const other = 'href="#section-5" href="#section-1-other" href="#other" &lt;a href=&quot;#section-2&quot;&gt;';
   assert.equal(reportFrameHtml(other), other);
   assert.equal(reportFrameHtml(frame), frame);
   assert.equal((await createReportService({ workspace: () => repo }).read(written.report.id)).html, original);

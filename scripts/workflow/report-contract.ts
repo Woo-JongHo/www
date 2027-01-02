@@ -3,6 +3,10 @@
  * @implements RESP-DEVELOPMENT-REPORTING-STORAGE
  */
 export interface ReportReader {
+  input?       : string | null ;
+  request?     : string | null ;
+  intent?      : string | null ;
+  design?      : string | null ;
   story        : string ;
   requirements : {
     requirement : string        ;

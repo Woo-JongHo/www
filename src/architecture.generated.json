@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "digest"       : "8a3d65ed14c1eba0ad2641425a882a7aad6ac705d8ab5e2d95a7cc6e5cb9bbf5",
+  "digest"       : "d9ba569e167804199f0e5e14b7f5a80c22ce13266b496229f9e6b0394dd2e8aa",
   "scope"        : "src와 scripts/workflow의 TypeScript (선언 파일 제외), build.ts, workflow.ts, source-policy.ts, generate-architecture.ts, architecture-contract.ts, check-architecture.ts",
   "layers": [
     {
@@ -356,8 +356,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · report-contract",
       "line"       : 1,
-      "lines"      : 146,
-      "digest"     : "6c58c0227c030f69701c1d596fc769aa8eb8b2a52c5f8eb779db37c7bf26b68d",
+      "lines"      : 150,
+      "digest"     : "dac5015ddd28eba247aebff75747efef94c97b9eb76c57023a0ed56a0a941c2a",
       "structureId": "arch.development.reporting.storage"
     },
     {
@@ -389,8 +389,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · report-view",
       "line"       : 1,
-      "lines"      : 203,
-      "digest"     : "0917904ae2fe9909b3249f699370681c30867ac912f69e17e73214b768699053",
+      "lines"      : 270,
+      "digest"     : "2349788d9fbea19da3d1ce39f4e02c6bae75d74eb692b002cfbb732609ab9096",
       "structureId": "arch.development.reporting.document"
     },
     {
@@ -400,8 +400,8 @@
       "layer"      : "workflow",
       "role"       : "개발 절차 모듈 · reports",
       "line"       : 1,
-      "lines"      : 907,
-      "digest"     : "38a6ea9101f0eed4e2bff0c5a41846ca7254691672a9bdc0104831463913225d",
+      "lines"      : 909,
+      "digest"     : "46736c30f5ec1518b6d6bd8d6944bb993b919c00fdbc40f030f6d68c98ca89b5",
       "structureId": "arch.development.reporting.storage"
     },
     {
@@ -2138,8 +2138,8 @@
       "layer"      : "host",
       "role"       : "별도 읽기 전용 Native 보고서 판단",
       "line"       : 1,
-      "lines"      : 375,
-      "digest"     : "8d1302cfd48becdbcf741e85de5ccf1120755c6d4a99047eabc1ad9029514888",
+      "lines"      : 386,
+      "digest"     : "503d158e6f57f2276a622c000104782736fffef377598dcbf83dd0d83d9e2a55",
       "structureId": "arch.reports.judgement"
     },
     {
@@ -2172,7 +2172,7 @@
       "role"       : "앱 모듈 · reports-view",
       "line"       : 1,
       "lines"      : 226,
-      "digest"     : "d93e6fb61b12f2bc0a47120727dd0183339be2c2b43e6f056a1ca1e16a53aeec",
+      "digest"     : "21b71cfa11bc30d223406de5a5afaca002247d7041499f6dd70406f92efd1e32",
       "structureId": "arch.reports.view"
     },
     {
@@ -16841,7 +16841,7 @@
         "line": 1
       }
     ],
-    "digest": "a607ef9cfe395381c98edf0b09b0ce639eb84615501c73b32a6eb3bcac1e97f3",
+    "digest": "bf7aa6f52bb8fbecb33b70d97b3fdf308da67680f1e9135ba1a87b5c57be4f80",
     "statecharts": {
       "models": [
         {

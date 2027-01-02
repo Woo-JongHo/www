@@ -2,7 +2,7 @@
  * @verifies RESP-REPORTS-VIEW
  */
 import { expect, test } from "bun:test";
-import { reportReader, reportSelection } from "../src/reports/renderer/reports-view";
+import { reportFrameHtml, reportReader, reportSelection } from "../src/reports/renderer/reports-view";
 import type { WorkReportCatalog, WorkReportDocument, WorkReportSummary } from "../src/shared";
 
 const report: WorkReportSummary = {
@@ -44,4 +44,9 @@ test("읽기 실패는 같은 선택에서만 표시하고 재시도 중에는 �
   expect(reportReader(failed, "/a", report.id)).toBe(failed);
   expect(reportReader(failed, "/b", report.id)).toEqual({ status: "reading" });
   expect(reportReader(null, "/a", report.id)).toEqual({ status: "reading" });
+});
+
+
+test("앱에서도 결과로 바로 이동하는 네 번째 목차를 연결한다", () => {
+  expect(reportFrameHtml('href="#section-4"')).toBe('href="about:srcdoc#section-4"');
 });

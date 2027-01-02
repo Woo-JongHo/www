@@ -16,7 +16,7 @@ const outcomes: Record<WorkReportSummary["outcome"], string> = {
 };
 
 export function reportFrameHtml(html: string): string {
-  return html.replaceAll(/href="#(section-[1-6])"/g, 'href="about:srcdoc#$1"');
+  return html.replaceAll(/href="#(section-[1-4])"/g, 'href="about:srcdoc#$1"');
 }
 
 interface ReportFilter {

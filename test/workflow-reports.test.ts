@@ -2,15 +2,15 @@
  * @verifies RESP-DEVELOPMENT-REPORTING-DOCUMENT
  * @verifies RESP-DEVELOPMENT-REPORTING-STORAGE
  */
-import { reportFileStem, reportRevisionFileStem } from "../scripts/workflow/report-names.ts";
+import      { reportFileStem, reportRevisionFileStem } from "../scripts/workflow/report-names.ts" ;
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { spawn, spawnSync } from "node:child_process";
-import { promises as fs } from "node:fs";
+import      { randomUUID                             } from "node:crypto"                         ;
+import      { spawn, spawnSync                       } from "node:child_process"                  ;
+import      { promises as fs                         } from "node:fs"                             ;
 import os from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
-import type { ReportNarrative, ReportReader } from "../scripts/workflow/reports.ts";
+import type { ReportNarrative, ReportReader          } from "../scripts/workflow/reports.ts"      ;
 import { captureWorkReport, listWorkReports, publishWorkReport, readWorkReport, renderWorkReport, parseReportReader, maintainWorkReports, inspectReportLocks, recoverReportLock } from "../scripts/workflow/reports.ts";
 
 interface FixtureRecord {
@@ -103,15 +103,16 @@ test("작성 보고서는 독립 HTML과 JSON 이력을 보존하고 주입 문�
   assert.match(result.html, /default-src 'none'/);
   assert.match(result.html, /prefers-reduced-motion:reduce/);
   assert.match(result.html, /@media print/);
+  assert.match(result.html, /<p class="print-note">[^<]+<\/p>\s*<details class="evidence">/);
   assert.match(result.html, /@media\(max-width:790px\)/);
-  for (const section of ["요구와 결과", "기록된 변경", "기록에 남은 주요 선택", "무엇을 어떻게 확인했나요", "확인하지 못한 범위", "남은 일과 해소 행동"]) assert.ok(result.html.includes(section));
+  for (const section of ["요구별 결과와 검증 기록", "실행한 변경", "기록에 남은 주요 선택", "무엇을 어떻게 확인했나요", "확인하지 못한 범위", "남은 일과 해소 행동"]) assert.ok(result.html.includes(section));
 });
 
 
-test("여섯 절과 내부 목차는 미기록·완료·인쇄에서 사실을 보존한다", async (t) => {
+test("네 절과 내부 목차는 미기록·완료·인쇄에서 사실을 보존한다", async (t) => {
   const f = await fixture(t);
   const partial = await captureWorkReport(f);
-  const sections = ["결론과 상태", "문제와 접근", "변경 결과", "검증과 한계", "남은 일과 완료 조건", "변경 이력과 상세 근거"];
+  const sections = ["Input", "해석", "작업 과정", "결과"];
   for (const [index, title] of sections.entries()) {
     assert.match(partial.html, new RegExp(`href="#section-${index + 1}"`));
     assert.match(partial.html, new RegExp(`id="section-${index + 1}"[^>]*><h2><span[^>]*>0${index + 1}</span>${title}`));
@@ -124,7 +125,7 @@ test("여섯 절과 내부 목차는 미기록·완료·인쇄에서 사실을 �
   await f.save();
   const complete = await captureWorkReport(f);
   assert.match(complete.html, /저장 당시 기록된 남은 일이 없습니다/);
-  assert.doesNotMatch(complete.html.split('<section class="chapter" id="section-6">')[0], /남은 일과 완료 조건이 기록되지 않았습니다/);
+  assert.doesNotMatch(complete.html.split('id="report-history"')[0], /남은 일과 완료 조건이 기록되지 않았습니다/);
 });
 
 test("차단된 완료 기록은 남은 일이 없다고 표시하지 않는다", async (t) => {
@@ -285,6 +286,26 @@ test("reader 계약은 모든 필드·null·경계 크기를 보존하고 잘못
   for (const invalid of [{ ...reader(), extra: true }, { ...reader(), checks: undefined }, reader({ story: "가".repeat(8001) }), reader({ requirements: Array.from({ length: 21 }, () => reader().requirements[0]) }), { ...reader(), checks: [{ target: "대상", method: "방법", expected: undefined, observed: null, limitations: null }] }, { ...reader(), references: [{ path: "파일", purpose: "목적", other: "값" }] }]) assert.throws(() => parseReportReader(invalid));
 });
 
+test("원문과 해석, 설계를 구분하고 판정과 기술 근거보다 먼저 읽는다", async (t) => {
+  const f = await fixture(t);
+  assert.match((await captureWorkReport(f)).html, /사용자 원문이 기록되지 않았습니다/);
+  const context = reader({ input: "원문 <질문>\n줄바꿈", request: "보고서를 <쉽게>", intent: "재개 비용 절감", design: "첫 화면에 요점 배치" });
+  const saved = await publishWorkReport({ ...f, narrative: narrative({ reader: context, next: ["화면 확인"] }) });
+  const { html, report } = await readWorkReport({ repo: f.repo, reportId: saved.report.id });
+  assert.deepEqual(report.narrative?.reader, context);
+  assert.match(html, /요청 요약<\/dt><dd>보고서를 &lt;쉽게&gt;/);
+  assert.match(html, /<blockquote>원문 &lt;질문&gt;\n줄바꿈<\/blockquote>/);
+  assert.ok(html.indexOf("<blockquote>") < html.indexOf("재개 비용 절감"));
+  assert.ok(html.indexOf("재개 비용 절감") < html.indexOf("첫 화면에 요점 배치"));
+  assert.ok(html.indexOf("첫 화면에 요점 배치") < html.indexOf('class="state-grid"'));
+  const brief = html.split('<details class="evidence">')[0];
+  assert.equal(brief.match(/<section class="chapter"/g)?.length, 4);
+  assert.doesNotMatch(brief, /state-grid"|저장 당시 검사|원시 근거|요청 요약/);
+  assert.match(brief, /독립 검토를 실행합니다/);
+  assert.throws(() => parseReportReader({ ...context, request: 1 }));
+  assert.equal(parseReportReader({ ...context, design: null }).design, null);
+});
+
 test("reader는 저장·읽기에 보존되고 story에는 정확한 산문만 담긴다", async (t) => {
   const f            = await fixture(t)                                                                ;
   const value        = reader()                                                                        ;
@@ -294,7 +315,7 @@ test("reader는 저장·읽기에 보존되고 story에는 정확한 산문만 �
   const read         = await readWorkReport({ repo: f.repo, reportId: saved.report.id })               ;
   assert.deepEqual(read.report.narrative?.reader, value);
   assert.equal(read.html.match(/<div id="report-story" class="story">([\s\S]*?)<\/div>/)?.[1], value.story);
-  assert.ok(read.html.indexOf('id="report-story"') < read.html.indexOf('<div class="state-grid"'));
+  assert.ok(read.html.indexOf('<div class="state-grid"') < read.html.indexOf('id="report-story"'));
   const body = bodyBeforeRaw(read.html);
   assert.match(body, /기록에 남은 주요 선택/);
   for (const decision of saved.report.narrative?.decisions ?? []) assert.ok(body.includes(decision));
@@ -312,7 +333,7 @@ test("완료된 reader의 빈 후속 행동도 원래 남은 일을 지우지 �
   f.record.status = "done";
   await f.save();
   const saved = await publishWorkReport({ ...f, narrative: narrative({ next: ["Windows 재검증"], reader: reader({ nextActions: [] }) }) });
-  const next = saved.html.split('<section class="chapter" id="section-5">')[1].split('<section class="chapter" id="section-6">')[0];
+  const next = saved.html.split('id="report-next"')[1].split("</section>")[0];
   assert.match(next, /Windows 재검증/);
   assert.doesNotMatch(next, /저장 당시 기록된 남은 일이 없습니다/);
 });
@@ -320,7 +341,7 @@ test("완료된 reader의 빈 후속 행동도 원래 남은 일을 지우지 �
 test("reader 후속 행동과 기존 서술의 서로 다른 남은 일을 함께 표시한다", async (t) => {
   const f = await fixture(t);
   const saved = await publishWorkReport({ ...f, narrative: narrative({ next: ["Windows 재검증"], reader: reader() }) });
-  const next = saved.html.split('<section class="chapter" id="section-5">')[1].split('<section class="chapter" id="section-6">')[0];
+  const next = saved.html.split('id="report-next"')[1].split("</section>")[0];
   assert.match(next, /Windows 재검증/);
   assert.match(next, /독립 검토를 실행합니다/);
 });
@@ -330,7 +351,7 @@ test("reader의 서술과 실패한 수용 기준 판정을 함께 보여 준다
   f.record.criteria[0].result = "failed";
   await f.save();
   const saved = await publishWorkReport({ ...f, narrative: narrative({ reader: reader() }) });
-  const results = saved.html.split('<section class="chapter" id="section-3">')[1].split('<section class="chapter" id="section-4">')[0];
+  const results = saved.html.split('<details class="evidence">')[1].split('id="report-raw"')[0];
   assert.match(results, /읽기 순서를 바꿨습니다/);
   assert.match(results, /보고서에서 변경 내용을 읽는다/);
   assert.match(results, /당시 실패로 기록/);
@@ -408,8 +429,8 @@ async function makeLegacy(f: Awaited<ReturnType<typeof fixture>>, report: import
 }
 
 test("보고서 이름은 같은 제목에 안정적이며 안전 문자와 분해형 바이트 길이를 제한한다", () => {
-  const base = { title: "한글 / 경로: 제목\n\u202e" };
-  const stem = reportFileStem(base);
+  const base = { title: "한글 / 경로: 제목\n\u202e" } ;
+  const stem = reportFileStem(base)                   ;
   assert.match(stem, /^report-한글 - 경로- 제목/);
   assert.match(stem, /-[a-f0-9]{16}$/);
   assert.doesNotMatch(stem, /[/:\n\u202e]/u);
@@ -540,9 +561,9 @@ test("종료된 소유자의 관찰 토큰만 명시 회수하고 중단 이전�
   const child = spawnSync(process.execPath, ["-e", "process.exit(0)"]);
   assert.equal(child.status, 0);
   assert.throws(() => process.kill(child.pid, 0), (error) => typeof error === "object" && error !== null && "code" in error && error.code === "ESRCH");
-  const directory = path.relative(f.repo, path.join(f.directory, "reports"));
-  const file = path.join(f.repo, directory, ".report-write.lock");
-  const token = randomUUID();
+  const directory = path.relative(f.repo, path.join(f.directory, "reports")) ;
+  const file      = path.join    (f.repo, directory, ".report-write.lock"  ) ;
+  const token     = randomUUID   ()                                          ;
   await fs.writeFile(file, JSON.stringify({ token, pid: child.pid, hostname: os.hostname(), createdAt: new Date().toISOString() }));
   const inspection = await inspectReportLocks(f);
   assert.equal(inspection.locks[0].status, "owner_exited");
@@ -556,9 +577,9 @@ test("종료된 소유자의 관찰 토큰만 명시 회수하고 중단 이전�
 test("살아 있는·다른 호스트·알 수 없는 보고서 잠금과 잘못된 복구 경로는 보존한다", async (t) => {
   const f = await fixture(t);
   await captureWorkReport(f);
-  const directory = path.relative(f.repo, path.join(f.directory, "reports"));
-  const file = path.join(f.repo, directory, ".report-write.lock");
-  const token = randomUUID();
+  const directory = path.relative(f.repo, path.join(f.directory, "reports")) ;
+  const file      = path.join    (f.repo, directory, ".report-write.lock"  ) ;
+  const token     = randomUUID   ()                                          ;
   for (const [source, expected] of [
     [JSON.stringify({ token, pid: process.pid, hostname: os.hostname(), createdAt: new Date().toISOString() }), "owner_alive"],
     [JSON.stringify({ token, pid: process.pid, hostname: "another-host", createdAt: new Date().toISOString() }), "different_host"],
