@@ -192,6 +192,11 @@ Native와의 대화에서 실행 흐름을 통제하고 진행·근거·승인·
 - [명세](Chat/040-%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EB%93%9C%EB%9E%98%EA%B7%B8%20%EC%B6%95%EC%86%8C%EC%99%80%20%EC%A0%91%EA%B8%B0/spec.md)
 - [작업 레코드](Chat/040-%EC%82%AC%EC%9D%B4%EB%93%9C%EB%B0%94%20%EB%93%9C%EB%9E%98%EA%B7%B8%20%EC%B6%95%EC%86%8C%EC%99%80%20%EC%A0%91%EA%B8%B0/work.json)
 
+### 041 — 명령과 혼합 출력의 구문 강조
+
+- [명세](Chat/041-%EB%AA%85%EB%A0%B9%EA%B3%BC%20%ED%98%BC%ED%95%A9%20%EC%B6%9C%EB%A0%A5%EC%9D%98%20%EA%B5%AC%EB%AC%B8%20%EA%B0%95%EC%A1%B0/spec.md)
+- [작업 레코드](Chat/041-%EB%AA%85%EB%A0%B9%EA%B3%BC%20%ED%98%BC%ED%95%A9%20%EC%B6%9C%EB%A0%A5%EC%9D%98%20%EA%B5%AC%EB%AC%B8%20%EA%B0%95%EC%A1%B0/work.json)
+
 ## Workflow
 
 ### 001 — Skills 실행과 개발 기록 자동화

@@ -27,11 +27,11 @@ test("접힌 명령은 상태와 미리보기를 표시하고 펼친 뒤 전체 
     expect(collapsed).toContain("git status");
     expect(collapsed).toContain("실행 종료");
     expect(collapsed).toContain('aria-expanded="false"');
-    expect(collapsed).toContain("다음 명령");
+    expect(collapsed.replace(/<[^>]+>/g, "")).toContain("다음 명령");
     expect(collapsed).toContain("command-command-sample");
     for (const hidden of ["/프로젝트", "command-details", "원문 복사"]) expect(collapsed).not.toContain(hidden);
     const expanded = renderCommand(block);
-    for (const shown of ["다음 명령", "/프로젝트", output || "출력 없음"]) expect(expanded).toContain(shown);
+    for (const shown of ["다음 명령", "/프로젝트", output || "출력 없음"]) expect(expanded.replace(/<[^>]+>/g, "")).toContain(shown);
     expect(expanded).toContain('aria-expanded="true"');
   }
 });
@@ -58,7 +58,7 @@ test("접힌 카드도 셸·혼합 로그를 강조하고 보관 원문을 바�
   if (block?.kind !== "command") throw Error("명령 없음");
   const html = renderCommand(block, false);
   expect(html).toContain('class="syntax-option">--version');
-  expect(html).toContain('class="syntax-literal">ERROR');
+  expect(html).toContain('class="syntax-error">ERROR');
   expect(html).toContain('class="syntax-number">42');
   expect(shellTokens(command).map(token => token.text).join("")).toBe(command);
   expect(commandLogTokens(output).map(token => token.text).join("")).toBe(output);
@@ -72,11 +72,11 @@ test("실행 중 접힌 출력은 원문이고 종료 뒤 같은 출력은 강�
   if (block?.kind !== "command") throw Error("명령 없음");
   const live = renderCommand({ ...block, running: true }, false);
   expect(live).toContain('class="syntax-executable">node');
-  expect(live).not.toContain('class="syntax-literal">ERROR');
+  expect(live).not.toContain('class="syntax-error">ERROR');
   expect(live).not.toContain('class="syntax-number">42');
 
   const settled = renderCommand(block, false);
-  expect(settled).toContain('class="syntax-literal">ERROR');
+  expect(settled).toContain('class="syntax-error">ERROR');
   expect(settled).toContain('class="syntax-number">42');
 });
 
@@ -133,7 +133,7 @@ test("HTML과 혼합 로그는 태그·스택·JSON을 색 토큰으로만 구�
   const raw = '[ERROR] 검사 실패 {"code":42}\r\n    at check (test.ts:9:2)\r\n<img src=x onerror=alert(1)>&amp;\r\n';
   const tokens = commandLogTokens(raw);
   expect(tokens.map(({ text }) => text).join("")).toBe(raw);
-  expect(tokens).toContainEqual({ text: "ERROR", kind: "literal" });
+  expect(tokens).toContainEqual({ text: "ERROR", kind: "error" });
   expect(tokens).toContainEqual({ text: "at check (test.ts:9:2)", kind: "option" });
   expect(tokens).toContainEqual({ text: "42", kind: "number" });
   expect(tokens).toContainEqual({ text: "<img src=x onerror=alert(1)>", kind: "key" });
@@ -290,4 +290,48 @@ test("요청 개요는 결과가 없는 명령과 실제 0건 합계를 구분�
   expect(summarizeTestRuns([])).toBeUndefined();
   expect(summarizeTestRuns([full, { ...empty, summary: { passed: 0, failed: 0, skipped: 0, todo: 0, total: 0 } }]))
     .toBe("테스트 결과 통과 92개 · 실패 0개");
+});
+
+test("셸 래퍼 안의 명령과 혼합 출력을 접힌 카드와 상세에서 강조한다", () => {
+  const command = `/bin/zsh -lc "git diff --stat src/app.ts; sed -n '1,8p' build.ts | head -3"`;
+  const output = [
+    " 59 expect() calls", "Ran 8 tests across 1 file. [264.00ms]",
+    " src/app.ts | 12 +++--", " 1 file changed, 3 insertions(+), 2 deletions(-)",
+    "  const snapshot = generateArchitecture(root);", '  if (snapshot.errors) throw new Error("중단");',
+    "  // 원문 보존", " 0 fail", " 3 pass", "WARN: 확인", "@@ -1 +1 @@", "+new", "-old", "",
+  ].join("\r\n");
+  const item  = { id: "mixed", type: "commandExecution", command, status: "completed", exitCode: 0, aggregatedOutput: output }                ;
+  const block = project([{ seq: 1, at: "2027-01-02T00:00:00Z", kind: "notification", method: "item/completed", params: { item } }]).blocks[0] ;
+  if (block?.kind !== "command") throw Error("명령 없음");
+  for (const open of [false, true]) {
+    const html = renderCommand(block, open);
+    for (const [kind, text] of [
+      ["muted", "/bin/zsh -lc"], ["executable", "git"], ["option", "--stat"], ["executable", "head"],
+      ["path", "src/app.ts"], ["number", "59"], ["duration", "264.00ms"], ["success", "+++"],
+      ["error", "--"], ["keyword", "const"], ["function", "generateArchitecture"], ["comment", "// 원문 보존"],
+      ["success", "0 fail"], ["success", "3 pass"], ["warning", "WARN"], ["success", "+new"], ["error", "-old"],
+    ]) expect(html).toContain('class="syntax-' + kind + '">' + text);
+  }
+  expect(shellTokens(command).map(t => t.text).join("")    )    .toBe     (command         ) ;
+  expect(commandLogTokens(output).map(t => t.text).join(""))    .toBe     (output          ) ;
+  expect(renderCommand(block, true, true)                  ).not.toContain("syntax-keyword") ;
+});
+
+test("따옴표와 불완전한 셸 입력, 코드와 일반 문장을 손실 없이 구분한다", () => {
+  for (const cmd of ["bash -c 'echo a && npm test'", '/bin/zsh -lc "echo 미완성', "echo 'git diff --stat'", "sh -c 'ls'\n"]) {
+    expect(shellTokens(cmd).map(t => t.text).join("")).toBe(cmd);
+  }
+  expect(shellTokens("echo 'git diff --stat'")        ).toContainEqual({ kind: "string", text: "'git diff --stat'" }) ;
+  expect(commandLogTokens("일반 메시지 123")          ).toEqual       ([{ kind: "plain", text: "일반 메시지 123" }] ) ;
+  expect(commandLogTokens('const message = "2 fail";')).toContainEqual({ kind: "string", text: '"2 fail"' }         ) ;
+  expect(commandLogTokens("2 fail")                   ).toContainEqual({ kind: "error", text: "2 fail" }            ) ;
+  expect(commandLogTokens('print("hello")')           ).toContainEqual({ kind: "function", text: "print" }          ) ;
+});
+
+test("일반 로그의 기호와 셸 줄 연속을 변경 줄이나 명령으로 오인하지 않는다", () => {
+  const log = commandLogTokens("+ warning: failed\n- Connection refused");
+  expect(log.some(token => token.kind === "success")).toBe          (false                                ) ;
+  expect(log                                        ).toContainEqual({ kind: "warning", text: "warning" } ) ;
+  expect(shellTokens("echo hello\\\nworld")         ).toContainEqual({ kind: "plain", text: "world" }     ) ;
+  expect(shellTokens("echo hello\nworld")           ).toContainEqual({ kind: "executable", text: "world" }) ;
 });

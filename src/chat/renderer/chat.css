@@ -163,8 +163,15 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .command-card .syntax-string{color:var(--syntax-string)}
 .command-card .syntax-number{color:var(--syntax-number)}
 .command-card .syntax-literal{color:var(--syntax-literal)}
-.command-card .syntax-executable{color:var(--accent)}
+.command-card .syntax-executable{color:var(--accent);font-weight:600}
 .command-card .syntax-path{color:var(--syntax-number)}
+.command-card :is(.syntax-muted,.syntax-comment){color:var(--muted)}
+.command-card .syntax-comment{font-style:italic}
+.command-card .syntax-keyword{color:var(--syntax-keyword)}
+.command-card :is(.syntax-function,.syntax-duration){color:var(--info)}
+.command-card .syntax-success{color:var(--ok)}
+.command-card .syntax-warning{color:var(--warn)}
+.command-card .syntax-error{color:var(--error)}
 .command-output-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;color:var(--muted);font:11px/1.6 system-ui,sans-serif}
 .command-output-tools button{font:inherit;padding:3px 8px;border:1px solid var(--border);border-radius:4px;background:var(--raised);color:var(--text);cursor:pointer}
 .command-output-tools button:disabled{opacity:.5;cursor:default}
@@ -207,9 +214,9 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-b
 .chat-markdown code,.chat-code{background:var(--surface)}
 .chat-code pre,.chat-code code{color:var(--text)}
 .chat-code code{white-space:inherit;overflow-wrap:anywhere}
-.command-card{--syntax-key:var(--info);--syntax-string:var(--accent);--syntax-number:var(--warn);--syntax-literal:var(--chat-steel)}
+.command-card{--syntax-key:var(--info);--syntax-string:var(--ok);--syntax-number:var(--warn);--syntax-literal:var(--syntax-keyword);--syntax-keyword:light-dark(#7541a3,#d6b0ff)}
 .command-output pre,.chat-code pre,.files pre{max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
-.command-card .cmdline{color:var(--accent)}
+.command-card .cmdline{color:var(--text)}
 .command-card pre{max-width:100%}
 .chat-code pre{max-width:100%}
 .chat-code.is-shell{

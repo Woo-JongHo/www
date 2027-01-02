@@ -4,7 +4,8 @@
  */
 export interface SyntaxToken {
   text: string;
-  kind: 'executable' | 'key' | 'path' | 'string' | 'number' | 'literal' | 'option' | 'plain';
+  kind: 'executable' | 'key' | 'path' | 'string' | 'number' | 'literal' | 'option' | 'plain'
+    | 'muted' | 'keyword' | 'function' | 'comment' | 'success' | 'warning' | 'error' | 'duration';
 }
 
 export function jsonTokens(text: string): SyntaxToken[] {
@@ -16,9 +17,23 @@ export function jsonTokens(text: string): SyntaxToken[] {
 }
 
 export function shellTokens(text: string): SyntaxToken[] {
+  const wrapper = /^(\s*(?:\/(?:[^\s/]+\/)*)?(?:ba|z|da|k)?sh\s+-[il]*c\s+)(["'])([\s\S]*)\2(\s*)$/.exec(text);
+  if (!wrapper) return shellBody(text);
+  const [, prefix, quote, body, trailing] = wrapper;
+  return [
+    { text: prefix + quote, kind: "muted" },
+    ...shellBody(body),
+    { text: quote + trailing, kind: "muted" },
+  ];
+}
+
+function shellBody(text: string): SyntaxToken[] {
   let executable = true;
-  return (text.match(/'(?:[^']*)'|"(?:\\[\s\S]|[^"\\])*"|\s+|&&|\|\||[|;&()]|[^\s'"|;&()]+|./g) ?? []).map(token => {
-    if (/^\s+$/.test(token)) return { text: token, kind: 'plain' as const };
+  return (text.match(/'(?:[^']*)'|"(?:\\[\s\S]|[^"\\])*"|\s+|&&|\|\||[|;&()]|[^\s'"|;&()]+|./g) ?? []).map((token, index, parts) => {
+    if (/^\s+$/.test(token)) {
+      if (token.includes("\n") && !/(?:^|[^\\])(?:\\\\)*\\$/.test(parts[index - 1] ?? "")) executable = true;
+      return { text: token, kind: 'plain' as const };
+    }
     if (/^(?:&&|\|\||[|;&])$/.test(token)) {
       executable = true;
       return { text: token, kind: 'plain' as const };
@@ -28,11 +43,32 @@ export function shellTokens(text: string): SyntaxToken[] {
       executable = false;
       return { text: token, kind: 'executable' as const };
     }
-    if (/^--?[a-zA-Z]/.test(token)) return { text: token, kind: 'option' as const };
-    if (/(?:^|=)(?:\.{1,2}[\\/]|[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(token) || /\//.test(token)) {
+    if (/^--?[a-zA-Z0-9]/.test(token)) return { text: token, kind: 'option' as const };
+    if (/(?:^|=)(?:\.{1,2}[\\/]|[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(token) || /\/|\.\w+$/.test(token)) {
       return { text: token, kind: 'path' as const };
     }
     return { text: token, kind: 'plain' as const };
+  });
+}
+
+function mark(tokens: SyntaxToken[], line: string, pattern: RegExp, classify: (word: string, match: RegExpExecArray) => SyntaxToken["kind"]) {
+  let start = 0;
+  for (const match of line.matchAll(pattern)) {
+    if (match.index > start) tokens.push({ text: line.slice(start, match.index), kind: "plain" });
+    tokens.push({ text: match[0], kind: classify(match[0], match) });
+    start = match.index + match[0].length;
+  }
+  if (start < line.length) tokens.push({ text: line.slice(start), kind: "plain" });
+}
+
+function addCode(tokens: SyntaxToken[], line: string) {
+  const syntax = /\/\/[^\r\n]*|#[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|if|else|for|while|return|throw|new|function|class|import|export|from|async|await|def|try|catch|except|raise|type|interface|fn|pub|use|match|true|false|null|undefined|None|True|False)\b|\b([a-zA-Z_$][\w$]*)(?=\s*\()|\b\d+(?:\.\d+)?\b/g;
+  mark(tokens, line, syntax, (word, match) => {
+    if (/^(?:\/\/|#)/.test(word)                                    ) return "comment";
+    if (/^["'`]/.test(word)                                         ) return "string";
+    if (/^\d/.test(word)                                            ) return "number";
+    if (/^(?:true|false|null|undefined|None|True|False)$/.test(word)) return "literal";
+    return match[1] ? "function" : "keyword";
   });
 }
 
@@ -46,14 +82,30 @@ function addLogText(tokens: SyntaxToken[], line: string): void {
     return;
   }
 
-  let start = 0;
-  for (const marker of line.matchAll(/<\/?[A-Z][^<>\r\n]*>|<!DOCTYPE[ \t]+html[^<>\r\n]*>|\b(?:ERROR|WARN(?:ING)?|INFO|DEBUG|FATAL|[A-Z][A-Z0-9_]{0,64}(?:Error|Exception))(?=[\s:\]])/gi)) {
-    const index = marker.index!;
-    if (index > start) tokens.push({ text: line.slice(start, index), kind: "plain" });
-    tokens.push({ text: marker[0], kind: marker[0].startsWith("<") ? "key" : "literal" });
-    start = index + marker[0].length;
+  const stat = /^([ \t]*)(\S[^|\r\n]*?\S|\S)[ \t]+\|[ \t]+\d+/.exec(line);
+  if (stat) {
+    if (stat[1]) tokens.push({ text: stat[1], kind: "plain" });
+    tokens.push({ text: stat[2], kind: "path" });
+    line = line.slice(stat[1].length + stat[2].length);
   }
-  if (start < line.length) tokens.push({ text: line.slice(start), kind: "plain" });
+  const code = /^\s*(?:\/\/|# |(?:const|let|var|function|import|export|return|throw|class|async|await|def|from|raise|fn|pub|interface|type)\s|(?:if|for|while|catch)\s*\(|[\w$.]+\s*(?:\(|=(?!=)|:\s+[^,]+,))/;
+  if (!stat && code.test(line) && !/^\s*(?:ERROR|WARN|INFO|DEBUG|FATAL|\w+Error)\b/i.test(line)) {
+    addCode(tokens, line);
+    return;
+  }
+
+  const summary = stat || /\b(?:expect\(\) calls?|tests? across|files? changed|insertions?|deletions?|passed|failed|skipped|pass|fail)\b|\b\d+(?:\.\d+)?(?:ms|µs|s)\b/i.test(line);
+  const markers = /<\/?[A-Z][^<>\r\n]*>|<!DOCTYPE[ \t]+html[^<>\r\n]*>|\b(?:ERROR|WARN(?:ING)?|INFO|DEBUG|FATAL|[A-Z][A-Z0-9_]{0,64}(?:Error|Exception))\b/gi;
+  const results = /\b\d+(?:\.\d+)?(?:ms|µs|s)\b|\b(?:\d+[ \t]+)?(?:pass(?:ed)?|fail(?:ed)?|skipped|insertions?|deletions?)\b|\b\d+\b|(?<=[\d (])\++|(?<=[\d (+])-+|\b(?:error|warn(?:ing)?|fatal|debug|info)\b/gi;
+  mark(tokens, line, summary ? results : markers, word => {
+    if (word.startsWith("<")                      ) return "key";
+    if (/^\d+(?:\.\d+)?(?:ms|µs|s)$/.test(word)   ) return "duration";
+    if (/^\d+$/.test(word)                        ) return "number";
+    if (/warn|skipped/i.test(word)                ) return "warning";
+    if (/^(?:info|debug)$/i.test(word)            ) return "option";
+    if (/^\+|pass|insertion|^0\s+fail/i.test(word)) return "success";
+    return "error";
+  });
 }
 
 /** 렌더러에 텍스트 토큰만 전달하고, 혼합 출력의 공백과 구분자를 보존한다. */
@@ -64,8 +116,19 @@ export function commandLogTokens(text: string): SyntaxToken[] {
       return jsonTokens(text);
     } catch { /* 완전한 JSON이 아니면 줄 단위 로그로 계속 처리한다. */ }
   }
-  const tokens: SyntaxToken[] = [];
+  const tokens: SyntaxToken[] = []    ;
+  let inHunk                  = false ;
   for (const line of text.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+    if (/^(?:diff --git |index [a-f\d]+\.\.|@@ |--- |\+\+\+ )/.test(line)) {
+      inHunk = line.startsWith("@@ ");
+      tokens.push({ text: line, kind: "key" });
+      continue;
+    }
+    if (inHunk && /^[+-]/.test(line)) {
+      tokens.push({ text: line, kind: line[0] === "+" ? "success" : "error" });
+      continue;
+    }
+    if (!line.startsWith(" ")) inHunk = false;
     const start = line.search(/[\[{](?=[ \t]*(?:["{[}\]\d-]|true|false|null))/);
     if (start >= 0 && line.length - start <= 32768) {
       const fragment = line.slice(start);
